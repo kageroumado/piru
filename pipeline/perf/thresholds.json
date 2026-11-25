@@ -5,6 +5,10 @@
     "hang_ms": 250,
     "total_stall_ms_per_step": { "warn": 500, "fail": 2000 }
   },
+  "frames": {
+    "_doc": "Hitch time: milliseconds the main thread was late for a display refresh, per second of the step. The flows scroll and present far faster than a hand does, so the levels sit well above Apple's 5 and 10 ms/s for ordinary use.",
+    "hitch_ms_per_s": { "warn": 50, "fail": 400 }
+  },
   "cpu": {
     "main_cpu_share": { "warn": 0.6, "fail": 0.9 },
     "main_cpu_ms_per_step": { "warn": 1500, "fail": 6000 }

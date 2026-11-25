@@ -70,6 +70,12 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     )
     parser.add_argument("--simulator", default=None, help="simulator name (default 'Piru Perf')")
     parser.add_argument(
+        "--launch-arg",
+        action="append",
+        default=[],
+        help="extra launch argument for the measured launch (repeatable), e.g. --launch-arg=-piruSkin --launch-arg=tsuki",
+    )
+    parser.add_argument(
         "--baseline", type=Path, help="report.json of an earlier run to compare against"
     )
     parser.add_argument(
@@ -153,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
             flows=flows,
             loops=args.loops,
             now=args.now or default_now(),
-            extra=[],
+            extra=args.launch_arg,
         )
         meta.update({"device": name, "udid": udid, "app": str(app), "now": plan.now})
         meta["seed"] = ios.seed(plan)

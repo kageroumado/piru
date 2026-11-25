@@ -106,15 +106,17 @@
 
         /// Scrolls the screen's main scroll view to its end and back, a page at
         /// a time, each page an animated move the next one interrupts — a fling.
+        /// `stride` is the share of a page each move covers: under a third of
+        /// one is a thumb dragging at reading speed.
         /// Returns the pages moved, or a note when there is nothing to scroll.
-        func scrollEndToEnd(budget seconds: Double = 12, pause: Double = 0.12) async -> String {
+        func scrollEndToEnd(budget seconds: Double = 12, pause: Double = 0.12, stride: Double = 0.9) async -> String {
             #if canImport(UIKit)
                 guard let view = mainScrollView() else { return "no scroll view" }
                 let deadline = Date.now.addingTimeInterval(seconds)
                 var pages = 0
                 var lastExtent: CGFloat = -1
                 while Date.now < deadline {
-                    let offset = view.contentOffset.y + view.bounds.height * 0.9
+                    let offset = view.contentOffset.y + view.bounds.height * stride
                     let limit = view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height
                     if offset >= limit {
                         if view.contentSize.height == lastExtent { break }
@@ -126,12 +128,12 @@
                 }
                 let back = Date.now.addingTimeInterval(seconds / 2)
                 while view.contentOffset.y > -view.adjustedContentInset.top + 1, Date.now < back {
-                    let offset = max(view.contentOffset.y - view.bounds.height * 1.8, -view.adjustedContentInset.top)
+                    let offset = max(view.contentOffset.y - view.bounds.height * stride * 2, -view.adjustedContentInset.top)
                     view.setContentOffset(CGPoint(x: view.contentOffset.x, y: offset), animated: true)
                     pages += 1
                     await wait(pause)
                 }
-                return "\(pages) pages, extent \(Int(view.contentSize.height)) pt"
+                return "\(pages) moves, extent \(Int(view.contentSize.height)) pt"
             #else
                 return "scrolling is iOS only"
             #endif

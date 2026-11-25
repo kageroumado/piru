@@ -9,6 +9,7 @@ pipeline/perf/run.py                                         # heavy fixture, ev
 pipeline/perf/run.py --fixture stress --flows journal-scroll,quicklog --loops 3
 pipeline/perf/run.py --no-build --baseline <earlier run>/report.json
 pipeline/perf/run.py --analyze-only <run dir>                # re-read a run with new thresholds
+pipeline/perf/run.py --simulator "iPhone Duo" --flows timeline-scroll --launch-arg=-piruSkin --launch-arg=tsuki
 pipeline/perf/run.py --ci                                    # the CI subset and gate
 pipeline/perf/run.py --platform android --apk app-release-debugsigned.apk
 ```
@@ -30,7 +31,10 @@ not finish.
    `PIRU_PERF_DERIVED_DATA` names), `SourcePackages` and `CompilationCache`
    under it; otherwise xcodebuild's defaults apply.
 2. **Simulator** "Piru Perf" (iPhone 18 Pro Max, iOS 27), created on first use.
-   `PIRU_PERF_DEVICE_TYPE` and `PIRU_PERF_RUNTIME` override both.
+   `PIRU_PERF_DEVICE_TYPE` and `PIRU_PERF_RUNTIME` override both;
+   `--simulator <name>` records on an existing one instead (an iPhone Duo runs
+   in the pose it was left in). `--launch-arg` passes the measured launch an
+   extra argument, such as a skin to wear.
 3. **Seed** (`-piruPerfSeedOnly`): one launch wipes the perf store and writes the
    fixture, selects the Journal tab in its Days grouping, then writes
    `app/seeded.json` and is terminated. The perf store is `perf.store`, its own
@@ -74,7 +78,7 @@ and a generator next to the others. Keep it seeded (`PerfRNG`) and dated from
 | Flow | Steps |
 |---|---|
 | `journal-scroll` | each Journal grouping, scrolled end to end in flings and back |
-| `timeline-scroll` | the vertical timeline opened and scrolled end to end |
+| `timeline-scroll` | the vertical timeline opened, scrolled at reading speed (a quarter page per move), then in flings end to end |
 | `open-close` | the 30 newest entries opened and closed, then the 30 newest sessions |
 | `quicklog` | four rounds: open the quick log, type a search, close, commit three doses through `DoseLogService.logBatch` |
 | `library-search` | Search typed one character at a time (70 ms apart), three queries |
@@ -101,7 +105,8 @@ Each step is an `os_signpost` interval (`glass.kagerou.piru.perf`, Points of
 Interest, name `step`) and a row in `steps.json` with what the app measured
 itself: wall time, main-thread and process CPU, footprint at start, end and
 peak (sampled every 50 ms off the main thread), context switches, every main
-run-loop busy span over 50 ms, and counters (`PerfProbe`): SQL statements per
+run-loop busy span over 50 ms, the display refreshes the main thread kept up
+with and the ones it missed (`frames`, from a display link), and counters (`PerfProbe`): SQL statements per
 GRDB connection, `SubstanceLibrary.resolveFull` calls, `lookup` calls and
 lookups that missed the batch cache.
 
@@ -114,6 +119,7 @@ pass `--thresholds <file>`.
 |---|---|---|
 | Main thread | longest run-loop stall; hangs from the Hangs instrument | 100 / 250 ms |
 | | total stalled time over 100 ms | 500 / 2,000 ms |
+| Frames | hitch time: ms late for a display refresh, per second of the step | 50 / 400 ms/s |
 | | share of the main thread blocked (locks, I/O, IPC), from the leaf frame | 25 / 60 % |
 | CPU | main-thread CPU | 1.5 / 6 s |
 | | main-thread CPU as a share of wall time | 60 / 90 % |
