@@ -71,11 +71,26 @@ enum TimelineGutterFont {
     case daySecondary
 }
 
+extension TimelineGutterFont {
+    /// The primary role's size at the default text size, and its cap.
+    static let primarySize: CGFloat = 13
+    static let primaryMaximumSize: CGFloat = 17
+
+    /// The primary role at an already scaled and capped `size`, for a mark
+    /// drawn on a canvas, where no view modifier scales it.
+    static func primary(size: CGFloat) -> Font {
+        .system(size: size, weight: .semibold, design: .rounded).monospacedDigit()
+    }
+}
+
 extension View {
     func timelineGutterFont(_ role: TimelineGutterFont) -> some View {
         switch role {
         case .primary:
-            scaledSystemFont(size: 13, weight: .semibold, design: .rounded, relativeTo: .footnote, maximumSize: 17, monospacedDigit: true)
+            scaledSystemFont(
+                size: TimelineGutterFont.primarySize, weight: .semibold, design: .rounded,
+                relativeTo: .footnote, maximumSize: TimelineGutterFont.primaryMaximumSize, monospacedDigit: true,
+            )
         case .secondary:
             scaledSystemFont(size: 11, design: .rounded, relativeTo: .caption2, maximumSize: 14, monospacedDigit: true)
         case .dayPrimary:
@@ -90,24 +105,78 @@ extension View {
 
 /// One hour on the ruler, as the locale writes an hour on its own — "1 AM"
 /// where the day runs in twelves, "13" where it runs to twenty-four.
-struct TimelineHourMark: View {
-    let text: String
-
-    var body: some View {
-        TimelineGutterMark(lines: .one) {
-            Text(verbatim: text)
-                .timelineGutterFont(.primary)
-                .foregroundStyle(Theme.secondaryLabel)
-        }
-        .accessibilityHidden(true)
-    }
-
+///
+/// The strip draws its hour pills on its canvas (``draw(_:atY:fontSize:in:)``):
+/// a day holds up to two dozen, each four layers as a view, and they are
+/// decoration that VoiceOver skips. They follow the ``TimelineGutterMark``
+/// recipe to the pixel.
+enum TimelineHourMark {
     /// The hour-only label for `date` in the current locale and the user's
     /// 12/24 h preference.
     static func label(for date: Date) -> String {
         date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .abbreviated)))
     }
+
+    #if !os(Android)
+        /// Draws the pill for the hour at slice-local `y`, hanging from the
+        /// strip's leading edge. `fontSize` is the primary gutter size, scaled
+        /// and capped by the caller.
+        static func draw(_ label: String, atY y: CGFloat, fontSize: CGFloat, in context: inout GraphicsContext) {
+            let text = context.resolve(
+                Text(verbatim: label)
+                    .font(TimelineGutterFont.primary(size: fontSize))
+                    .foregroundStyle(Theme.secondaryLabel),
+            )
+            let textSize = text.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity))
+            // Views land on whole pixels; so does the pill.
+            let scale = context.environment.displayScale
+            func snapped(_ value: CGFloat) -> CGFloat {
+                (value * scale).rounded() / scale
+            }
+            let height = max(TimelineGutterMarkMetrics.singleLineHeight, textSize.height)
+            let rect = CGRect(
+                x: TimelineGutter.edgeInset,
+                y: snapped(y - TimelineGutterMarkMetrics.singleLineHeight / 2),
+                width: textSize.width + TimelineGutterMarkMetrics.horizontalPadding * 2,
+                height: height,
+            )
+            let shape = RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
+            context.fill(shape.path(in: rect), with: .color(Theme.background))
+            context.fill(shape.path(in: rect), with: .color(Color.primary.opacity(0.05)))
+            context.stroke(
+                shape.inset(by: 0.5).path(in: rect),
+                with: .color(Color.primary.opacity(Theme.Opacity.hairline)),
+                lineWidth: 1,
+            )
+            context.draw(
+                text,
+                at: CGPoint(
+                    x: rect.minX + TimelineGutterMarkMetrics.horizontalPadding,
+                    y: snapped(rect.minY + (height - textSize.height) / 2),
+                ),
+                anchor: .topLeading,
+            )
+        }
+    #endif
 }
+
+#if os(Android)
+    /// The hour pill as a view. Android's canvas lays every draw out as a view
+    /// of its own and only estimates a text's width, so a pill drawn there
+    /// would neither fit its label nor save a view.
+    struct TimelineHourPill: View {
+        let text: String
+
+        var body: some View {
+            TimelineGutterMark(lines: .one) {
+                Text(verbatim: text)
+                    .timelineGutterFont(.primary)
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            .accessibilityHidden(true)
+        }
+    }
+#endif
 
 // MARK: - Now
 
