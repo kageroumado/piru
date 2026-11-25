@@ -630,11 +630,15 @@ struct SessionEnvelopeButton: View {
                         .fill(Color.primary.opacity(0.015))
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                        .strokeBorder(
-                            TimelineGlass.edgeHighlight(colorScheme: colorScheme, floor: Color.primary.opacity(0.06)),
-                            lineWidth: 0.5,
-                        )
+                    // The gradient as its own layer under a hairline mask, never
+                    // as the stroke's paint: a gradient-painted shape is
+                    // rasterized on the main thread across its whole bounding
+                    // box, which for an envelope is ~25 ms the frame it scrolls in.
+                    TimelineGlass.edgeHighlight(colorScheme: colorScheme, floor: Color.primary.opacity(0.06))
+                        .mask {
+                            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                                .strokeBorder(lineWidth: 0.5)
+                        }
                 }
                 .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.04), radius: 12, y: 4)
         case .edged, .soft, .paper, .neon, .frosted:
