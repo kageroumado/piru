@@ -1,0 +1,170 @@
+diff --git a/Sources/SkipSwiftUI/Graphics/Path.swift b/Sources/SkipSwiftUI/Graphics/Path.swift
+index f515229..d6c017e 100644
+--- a/Sources/SkipSwiftUI/Graphics/Path.swift
++++ b/Sources/SkipSwiftUI/Graphics/Path.swift
+@@ -2,6 +2,7 @@
+ #if !ROBOLECTRIC && canImport(CoreGraphics)
+ import CoreGraphics
+ #endif
++import Foundation
+ import SkipUI
+ 
+ /* @frozen */ public struct Path : Equatable /*, LosslessStringConvertible @unchecked Sendable */ {
+@@ -78,6 +79,18 @@ import SkipUI
+         fatalError()
+     }
+ 
++    /// The path as move, line, curve and close elements, in the order it was built, or `nil`
++    /// for a path combined from two others (`intersection`, `union`, `subtracting`,
++    /// `symmetricDifference`), whose outline only the Java path knows. Rectangles, rounded
++    /// rectangles, ellipses and arcs come as the lines and cubic curves that trace them.
++    public var elements: [Element]? {
++        var elements: [Element] = []
++        for step in steps {
++            guard step.appendElements(to: &elements) else { return nil }
++        }
++        return elements
++    }
++
+     @available(*, unavailable)
+     public func strokedPath(_ style: StrokeStyle) -> Path {
+         fatalError()
+@@ -169,6 +182,138 @@ enum PathStep : Equatable, Sendable {
+     }
+ }
+ 
++extension PathStep {
++    /// Appends the step's elements; `false` for a step with no element form.
++    func appendElements(to elements: inout [Path.Element]) -> Bool {
++        switch self {
++        case .move(let end):
++            elements.append(.move(to: end))
++        case .line(let end):
++            elements.append(.line(to: end))
++        case .quadCurve(let end, let control):
++            elements.append(.quadCurve(to: end, control: control))
++        case .curve(let end, let control1, let control2):
++            elements.append(.curve(to: end, control1: control1, control2: control2))
++        case .closeSubpath:
++            elements.append(.closeSubpath)
++        case .rect(let rect, let transform):
++            Self.appendRect(rect, corners: [(0, 0), (0, 0), (0, 0), (0, 0)], transform: transform, to: &elements)
++        case .roundedRect(let rect, let cornerSize, _, let transform):
++            let corner = (Swift.min(Swift.max(cornerSize.width, 0), rect.width / 2), Swift.min(Swift.max(cornerSize.height, 0), rect.height / 2))
++            Self.appendRect(rect, corners: [corner, corner, corner, corner], transform: transform, to: &elements)
++        case .unevenRoundedRect(let rect, let radii, _, let transform):
++            let limit = Swift.min(rect.width, rect.height) / 2
++            let corners = [radii.topLeading, radii.topTrailing, radii.bottomTrailing, radii.bottomLeading].map { radius in
++                let clamped = Swift.min(Swift.max(radius, 0), limit)
++                return (clamped, clamped)
++            }
++            Self.appendRect(rect, corners: corners, transform: transform, to: &elements)
++        case .ellipse(let rect, let transform):
++            let corner = (rect.width / 2, rect.height / 2)
++            Self.appendRect(rect, corners: [corner, corner, corner, corner], transform: transform, to: &elements)
++        case .relativeArc(let center, let radius, let startAngle, let delta, let transform):
++            Self.appendArc(center: center, radius: radius, start: startAngle.radians, delta: delta.radians, transform: transform, to: &elements)
++        case .arc(let center, let radius, let startAngle, let endAngle, let clockwise, let transform):
++            // In the flipped coordinate system a counterclockwise arc sweeps by a positive
++            // angle. An arc that ends where it starts is empty, as SwiftUI draws it.
++            var delta = endAngle.radians - startAngle.radians
++            if clockwise {
++                if delta > 0 { delta -= 2 * Double.pi }
++            } else {
++                if delta < 0 { delta += 2 * Double.pi }
++            }
++            Self.appendArc(center: center, radius: radius, start: startAngle.radians, delta: delta, transform: transform, to: &elements)
++        case .path(let path, let transform):
++            guard let added = path.elements else { return false }
++            elements.append(contentsOf: transform.isIdentity ? added : added.map { $0.applying(transform) })
++        case .applying(let transform):
++            elements = elements.map { $0.applying(transform) }
++        case .offsetBy(let dx, let dy):
++            let transform = CGAffineTransform(translationX: dx, y: dy)
++            elements = elements.map { $0.applying(transform) }
++        case .intersection, .union, .subtracting, .symmetricDifference:
++            return false
++        }
++        return true
++    }
++
++    /// The control distance, as a fraction of the radius, of the cubic that traces a quarter circle.
++    private static let quarterCircleControl = 0.5522847498307936
++
++    /// A rectangle traced clockwise from its top edge, as Android's `addRect` and
++    /// `addRoundRect` trace it. `corners` are the (x, y) radii of the top-left, top-right,
++    /// bottom-right and bottom-left corners, each a quarter ellipse.
++    private static func appendRect(_ rect: CGRect, corners: [(CGFloat, CGFloat)], transform: CGAffineTransform, to elements: inout [Path.Element]) {
++        let k = CGFloat(quarterCircleControl)
++        let (minX, minY, maxX, maxY) = (rect.minX, rect.minY, rect.maxX, rect.maxY)
++        let (tl, tr, br, bl) = (corners[0], corners[1], corners[2], corners[3])
++        var current = CGPoint(x: minX + tl.0, y: minY)
++        var added: [Path.Element] = [.move(to: current)]
++        func line(to end: CGPoint) {
++            guard end != current else { return }
++            added.append(.line(to: end))
++            current = end
++        }
++        func corner(to end: CGPoint, _ control1: CGPoint, _ control2: CGPoint) {
++            guard end != current else { return }
++            added.append(.curve(to: end, control1: control1, control2: control2))
++            current = end
++        }
++        line(to: CGPoint(x: maxX - tr.0, y: minY))
++        corner(to: CGPoint(x: maxX, y: minY + tr.1), CGPoint(x: maxX - tr.0 + k * tr.0, y: minY), CGPoint(x: maxX, y: minY + tr.1 - k * tr.1))
++        line(to: CGPoint(x: maxX, y: maxY - br.1))
++        corner(to: CGPoint(x: maxX - br.0, y: maxY), CGPoint(x: maxX, y: maxY - br.1 + k * br.1), CGPoint(x: maxX - br.0 + k * br.0, y: maxY))
++        line(to: CGPoint(x: minX + bl.0, y: maxY))
++        corner(to: CGPoint(x: minX, y: maxY - bl.1), CGPoint(x: minX + bl.0 - k * bl.0, y: maxY), CGPoint(x: minX, y: maxY - bl.1 + k * bl.1))
++        line(to: CGPoint(x: minX, y: minY + tl.1))
++        corner(to: CGPoint(x: minX + tl.0, y: minY), CGPoint(x: minX, y: minY + tl.1 - k * tl.1), CGPoint(x: minX + tl.0 - k * tl.0, y: minY))
++        added.append(.closeSubpath)
++        elements.append(contentsOf: transform.isIdentity ? added : added.map { $0.applying(transform) })
++    }
++
++    /// An arc of `delta` radians from `start`, as cubics of at most a quarter turn each. It
++    /// continues the open subpath with a line to its first point, or starts one there.
++    private static func appendArc(center: CGPoint, radius: CGFloat, start: Double, delta: Double, transform: CGAffineTransform, to elements: inout [Path.Element]) {
++        let sweep = Swift.max(-2 * Double.pi, Swift.min(2 * Double.pi, delta))
++        func point(_ angle: Double) -> CGPoint {
++            CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle))).applying(transform)
++        }
++        let continues: Bool
++        switch elements.last {
++        case nil, .closeSubpath: continues = false
++        default: continues = true
++        }
++        elements.append(continues ? .line(to: point(start)) : .move(to: point(start)))
++        let segments = Swift.max(1, Int((abs(sweep) / (Double.pi / 2)).rounded(.up)))
++        let step = sweep / Double(segments)
++        let control = CGFloat(4.0 / 3.0 * tan(step / 4)) * radius
++        for index in 0 ..< segments {
++            let from = start + Double(index) * step
++            let to = from + step
++            let control1 = CGPoint(x: center.x + radius * CGFloat(cos(from)) - control * CGFloat(sin(from)), y: center.y + radius * CGFloat(sin(from)) + control * CGFloat(cos(from)))
++            let control2 = CGPoint(x: center.x + radius * CGFloat(cos(to)) + control * CGFloat(sin(to)), y: center.y + radius * CGFloat(sin(to)) - control * CGFloat(cos(to)))
++            elements.append(.curve(to: point(to), control1: control1.applying(transform), control2: control2.applying(transform)))
++        }
++    }
++}
++
++extension Path.Element {
++    func applying(_ transform: CGAffineTransform) -> Path.Element {
++        switch self {
++        case .move(let end):
++            return .move(to: end.applying(transform))
++        case .line(let end):
++            return .line(to: end.applying(transform))
++        case .quadCurve(let end, let control):
++            return .quadCurve(to: end.applying(transform), control: control.applying(transform))
++        case .curve(let end, let control1, let control2):
++            return .curve(to: end.applying(transform), control1: control1.applying(transform), control2: control2.applying(transform))
++        case .closeSubpath:
++            return .closeSubpath
++        }
++    }
++}
++
+ extension Path : /* BitwiseCopyable, */ Sendable {
+     public mutating func move(to end: CGPoint) {
+         steps.append(.move(end))
