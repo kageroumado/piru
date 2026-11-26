@@ -653,15 +653,25 @@ struct SessionEnvelopeButton: View {
                         .fill(Color.primary.opacity(0.015))
                 }
                 .overlay {
-                    // The gradient as its own layer under a hairline mask, never
-                    // as the stroke's paint: a gradient-painted shape is
-                    // rasterized on the main thread across its whole bounding
-                    // box, which for an envelope is ~25 ms the frame it scrolls in.
-                    TimelineGlass.edgeHighlight(colorScheme: colorScheme, floor: Color.primary.opacity(0.06))
-                        .mask {
-                            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                                .strokeBorder(lineWidth: 0.5)
-                        }
+                    #if os(Android)
+                        // Compose paints a gradient stroke on the GPU, and a mask
+                        // there is two offscreen buffers the size of the envelope.
+                        RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                            .strokeBorder(
+                                TimelineGlass.edgeHighlight(colorScheme: colorScheme, floor: Color.primary.opacity(0.06)),
+                                lineWidth: 0.5,
+                            )
+                    #else
+                        // The gradient as its own layer under a hairline mask, never
+                        // as the stroke's paint: a gradient-painted shape is
+                        // rasterized on the main thread across its whole bounding
+                        // box, which for an envelope is ~25 ms the frame it scrolls in.
+                        TimelineGlass.edgeHighlight(colorScheme: colorScheme, floor: Color.primary.opacity(0.06))
+                            .mask {
+                                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                                    .strokeBorder(lineWidth: 0.5)
+                            }
+                    #endif
                 }
                 .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.04), radius: 12, y: 4)
         case .edged, .soft, .paper, .neon, .frosted:
