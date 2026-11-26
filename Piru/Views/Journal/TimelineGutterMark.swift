@@ -22,22 +22,17 @@ struct TimelineGutterMark<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
         content()
             .lineLimit(1)
             .padding(.horizontal, TimelineGutterMarkMetrics.horizontalPadding)
             .frame(minHeight: lines == .one ? TimelineGutterMarkMetrics.singleLineHeight : TimelineGutterMarkMetrics.twoLineHeight)
+            // Back to front: the page color, the tint over it, the hairline on top.
             .background {
-                RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                    .fill(Theme.background)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                            .fill(Color.primary.opacity(0.05))
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(Theme.Opacity.hairline), lineWidth: 1)
-                    }
+                shape.strokeBorder(Color.primary.opacity(Theme.Opacity.hairline), lineWidth: 1)
             }
+            .background(Color.primary.opacity(0.05), in: shape)
+            .background(Theme.background, in: shape)
     }
 }
 
