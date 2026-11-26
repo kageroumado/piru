@@ -19,7 +19,10 @@
   rewrite it with its line-1 reason, and revert.
 - **The dependency graph is locked** by `android/app/Package.resolved`, vendored clones included
   (their commits are deterministic). After changing a vendor patch or a dependency, build, then
-  copy `$PIRU_ANDROID_STAGE/Package.resolved` back over it and commit both together.
+  copy `$PIRU_ANDROID_STAGE/Package.resolved` back over it and commit both together. The build
+  that follows a vendor patch resolves again and moves unvendored packages to newer releases
+  (skip-lib, skip-unit): keep their pins, change only the vendored revisions in the committed
+  file (by hand, in SwiftPM's own formatting), and build once more against it.
 - **A vendor patch can leave its Kotlin stale.** skipstone does not re-transpile a dependency
   whose checkout moved, and phase 1 stops before reaching it. After changing a skip-ui or
   skip-fuse-ui patch, run phase 1 for that target (`swift build --triple arm64-apple-ios …
