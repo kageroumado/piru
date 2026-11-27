@@ -48,6 +48,9 @@ struct TimelineStripDayContent: View {
                 gutterMarks
                 doseDots
                 bubbleColumn(width: columnWidth)
+                #if os(Android)
+                    .environment(\.timelineBubbleWidth, bubbleWidth)
+                #endif
                     .offset(x: columnX)
             }
         }
