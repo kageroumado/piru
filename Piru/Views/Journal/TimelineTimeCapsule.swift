@@ -31,19 +31,31 @@ struct TimelineTimeCapsule: View {
     var hasDotSlot = true
 
     var body: some View {
-        TimelineGutterMark(lines: .one) {
-            let parts = TimelineGutter.timeParts(date)
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: parts.hour)
-                    .timelineGutterFont(.primary)
-                Text(verbatim: parts.rest)
-                    .timelineGutterFont(.secondary)
-                    .foregroundStyle(Theme.secondaryLabel)
+        let parts = TimelineGutter.timeParts(date)
+        #if os(Android)
+            TimelineDrawnMark(
+                rows: [[
+                    CanvasLabel(parts.hour, font: TimelineGutterFont.primary.drawnFont, color: .primary),
+                    CanvasLabel(parts.rest, font: TimelineGutterFont.secondary.drawnFont, color: Theme.secondaryLabel),
+                ]],
+                leadingPadding: hasDotSlot ? Self.dotSlotWidth : 0,
+            )
+            .view
+            .accessibilityLabel(Text(date.formatted(date: .omitted, time: .shortened)))
+        #else
+            TimelineGutterMark(lines: .one) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(verbatim: parts.hour)
+                        .timelineGutterFont(.primary)
+                    Text(verbatim: parts.rest)
+                        .timelineGutterFont(.secondary)
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+                .padding(.leading, hasDotSlot ? Self.dotSlotWidth : 0)
             }
-            .padding(.leading, hasDotSlot ? Self.dotSlotWidth : 0)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date.formatted(date: .omitted, time: .shortened)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(date.formatted(date: .omitted, time: .shortened)))
+        #endif
     }
 
     /// Room for the dot on the axis plus the dot gap, inside the recipe's

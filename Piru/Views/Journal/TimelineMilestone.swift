@@ -232,12 +232,19 @@ struct TimelineWordStateMark: View {
     let state: TimelineDayLayout.WordState
 
     var body: some View {
-        TimelineGutterMark(lines: .one) {
-            Text(state.word)
-                .timelineGutterFont(.primary)
-                .foregroundStyle(state.band.labelColor)
-        }
-        .accessibilityElement(children: .combine)
+        #if os(Android)
+            let word = String(localized: state.word)
+            TimelineDrawnMark(rows: [[CanvasLabel(word, font: TimelineGutterFont.primary.drawnFont, color: state.band.labelColor)]])
+                .view
+                .accessibilityLabel(Text(verbatim: word))
+        #else
+            TimelineGutterMark(lines: .one) {
+                Text(state.word)
+                    .timelineGutterFont(.primary)
+                    .foregroundStyle(state.band.labelColor)
+            }
+            .accessibilityElement(children: .combine)
+        #endif
     }
 }
 

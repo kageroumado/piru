@@ -13,10 +13,8 @@ struct TimelineStripDayContent: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.selectedRecord) private var selectedRecord
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
-    #if !os(Android)
-        /// The hour pills' text size, which the canvas cannot scale itself.
-        @ScaledMetric(relativeTo: .footnote) private var hourMarkFontSize = TimelineGutterFont.primarySize
-    #endif
+    /// The hour pills' text size, which the canvas cannot scale itself.
+    @ScaledMetric(relativeTo: .footnote) private var hourMarkFontSize = TimelineGutterFont.primary.size
 
     /// Horizontal inset of every bubble within its column, so a session
     /// envelope's edge stays visible around the bubbles it wraps.
@@ -75,14 +73,6 @@ struct TimelineStripDayContent: View {
     /// (``drawHourMarks(in:visibleY:)``).
     private var gutterMarks: some View {
         ZStack(alignment: .topLeading) {
-            #if os(Android)
-                ForEach(day.hourTicks) { tick in
-                    if let label = tick.label {
-                        TimelineHourPill(text: label)
-                            .offset(x: TimelineGutter.edgeInset, y: tick.y - TimelineGutterMarkMetrics.singleLineHeight / 2)
-                    }
-                }
-            #endif
             ForEach(day.cardGroups.filter(\.showsTimeLabel)) { group in
                 TimelineTimeCapsule(date: group.representativeTime)
                     .offset(x: TimelineGutter.edgeInset, y: group.labelY - TimelineGutterMarkMetrics.singleLineHeight / 2)
@@ -350,22 +340,18 @@ struct TimelineStripDayContent: View {
             context.blendMode = .normal
         }
 
-        #if !os(Android)
-            drawHourMarks(in: &context, visibleY: visibleY)
-        #endif
+        drawHourMarks(in: &context, visibleY: visibleY)
     }
 
-    #if !os(Android)
-        /// The hour pills, last: opaque, each covers the axis, the gridline and
-        /// the curves it hangs across, and the live edge's fade leaves it whole.
-        private func drawHourMarks(in context: inout GraphicsContext, visibleY: ClosedRange<CGFloat>) {
-            let fontSize = min(hourMarkFontSize, TimelineGutterFont.primaryMaximumSize)
-            for tick in day.hourTicks where visibleY.contains(tick.y) {
-                guard let label = tick.label else { continue }
-                TimelineHourMark.draw(label, atY: tick.y, fontSize: fontSize, in: &context)
-            }
+    /// The hour pills, last: opaque, each covers the axis, the gridline and
+    /// the curves it hangs across, and the live edge's fade leaves it whole.
+    private func drawHourMarks(in context: inout GraphicsContext, visibleY: ClosedRange<CGFloat>) {
+        let fontSize = min(hourMarkFontSize, TimelineGutterFont.primary.maximumSize)
+        for tick in day.hourTicks where visibleY.contains(tick.y) {
+            guard let label = tick.label else { continue }
+            TimelineHourMark.draw(label, atY: tick.y, fontSize: fontSize, in: &context)
         }
-    #endif
+    }
 
     /// A milestone's dot on the curve, and the hairline rung out to its mark
     /// in the lane. The rung fades toward the mark so the dot — the moment
