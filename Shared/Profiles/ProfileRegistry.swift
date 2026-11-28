@@ -15,8 +15,10 @@ nonisolated enum ProfileRegistry {
     /// Bumped when the file changes shape, so an older build reading a newer
     /// file falls back to the owner instead of half-decoding it. 2: the owner
     /// has an id of its own, which a version-1 build would read as a second
-    /// profile on the owner's store.
-    static let formatVersion = 2
+    /// profile on the owner's store. 3: a profile can carry a
+    /// ``PiruProfile/Role``, which a version-2 build would list like any
+    /// other; only a file holding one is written as 3.
+    static let formatVersion = 3
 
     private struct File: Codable {
         var version: Int
@@ -51,10 +53,25 @@ nonisolated enum ProfileRegistry {
 
     private static let cache = Mutex<Cached?>(nil)
 
-    /// Every profile, the owner first. The file is re-read only when its
-    /// modification date moves, so the hot paths (notification identifiers, the
-    /// store generation) cost a `stat`.
-    static func load(from directory: URL = containerURL) -> [PiruProfile] {
+    /// The profiles the journal that is showing holds: the user's own, or
+    /// the decoy's while it shows (``JournalLens``). Everything that lists
+    /// profiles reads this, so nothing can show one lens's people in the other.
+    static func load(from directory: URL = containerURL, defaults: UserDefaults = groupDefaults) -> [PiruProfile] {
+        visible(loadAll(from: directory), lens: PrivacySettings.lens(defaults: defaults))
+    }
+
+    /// `profiles` as `lens` shows them. A decoy lens with no decoy profile
+    /// shows the user's own: there is nothing else to open.
+    static func visible(_ profiles: [PiruProfile], lens: JournalLens) -> [PiruProfile] {
+        let shown = profiles.filter { $0.lens == lens }
+        return shown.isEmpty ? profiles.filter { $0.lens == .real } : shown
+    }
+
+    /// Every profile on disk whatever the lens, the owner first: for the
+    /// registry's own bookkeeping and for whoever changes the lens. The file
+    /// is re-read only when its modification date moves, so the hot paths
+    /// (notification identifiers, the store generation) cost a `stat`.
+    static func loadAll(from directory: URL = containerURL) -> [PiruProfile] {
         let url = directory.appendingPathComponent(fileName)
         let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
         if let hit = cache.withLock({ $0 }), hit.path == url.path, hit.modified == modified {
@@ -87,14 +104,16 @@ nonisolated enum ProfileRegistry {
         return [owner ?? .defaultOwner(name: defaultOwnerName)] + others
     }
 
-    /// Whether more than the owner is on this device.
-    static func hasMultipleProfiles(in directory: URL = containerURL) -> Bool {
-        load(from: directory).count > 1
+    /// Whether the journal that is showing holds more than one profile.
+    static func hasMultipleProfiles(in directory: URL = containerURL, defaults: UserDefaults = groupDefaults) -> Bool {
+        load(from: directory, defaults: defaults).count > 1
     }
 
-    /// The owner's id on this device.
+    /// The owner's id on this device: whoever is on the owner's store,
+    /// whatever lens shows. Per-profile keys hang off it (``ProfileScope``),
+    /// so it never follows the lens.
     static func ownerID(in directory: URL = containerURL) -> UUID {
-        load(from: directory)[0].id
+        loadAll(from: directory)[0].id
     }
 
     /// `id`, or the owner's for the legacy owner id.
@@ -106,9 +125,11 @@ nonisolated enum ProfileRegistry {
         id == PiruProfile.legacyOwnerID || id == ownerID(in: directory)
     }
 
+    /// The profile with `id` whatever the lens: code that already holds an
+    /// id (a pinned scope, a notification identifier) resolves it here.
     static func profile(id: UUID, in directory: URL = containerURL) -> PiruProfile? {
         let id = canonical(id, in: directory)
-        return load(from: directory).first { $0.id == id }
+        return loadAll(from: directory).first { $0.id == id }
     }
 
     // MARK: - Writing
@@ -116,7 +137,7 @@ nonisolated enum ProfileRegistry {
     /// Writes the list atomically, so a widget reading mid-write sees the old
     /// file or the new one, never half of either.
     static func save(_ profiles: [PiruProfile], to directory: URL = containerURL) throws {
-        let file = File(version: formatVersion, profiles: normalized(profiles))
+        let file = File(version: profiles.contains { $0.role != nil } ? formatVersion : 2, profiles: normalized(profiles))
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
@@ -152,15 +173,17 @@ nonisolated enum ProfileRegistry {
 
     // MARK: - Active profile
 
-    /// The profile the app, the widgets and the watch open; the owner when
-    /// nothing is set or the stored id names a profile that no longer exists.
+    /// The profile the app, the widgets and the watch open: the stored one
+    /// when the journal that is showing holds it, and otherwise that
+    /// journal's first (the owner; the decoy while the decoy shows). So the
+    /// lens alone decides which journal a launch opens.
     static func activeProfileID(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> UUID {
-        let owner = ownerID(in: directory)
-        guard let raw = defaults.string(forKey: activeProfileKey),
-              let id = UUID(uuidString: raw),
-              let profile = profile(id: id, in: directory)
-        else { return owner }
-        return profile.id
+        let shown = load(from: directory, defaults: defaults)
+        if let raw = defaults.string(forKey: activeProfileKey), let id = UUID(uuidString: raw),
+           shown.contains(where: { $0.id == canonical(id, in: directory) }) {
+            return canonical(id, in: directory)
+        }
+        return shown.first?.id ?? ownerID(in: directory)
     }
 
     /// Records the active profile; the owner is recorded as no value, so a

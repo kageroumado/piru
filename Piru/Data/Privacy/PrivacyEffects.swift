@@ -9,8 +9,19 @@ enum PrivacyEffects {
     /// Wire the effects to the stores. Called once, as the store opens.
     static func install() {
         PrivacyStore.shared.detailsVisibilityChanged = { applyDetailsVisibility() }
-        // Hide Details follows App Lock until it is chosen.
-        AppLockStore.shared.enabledChanged = { PrivacyStore.shared.reload() }
+        DecoyEffects.install()
+        let lock = AppLockStore.shared
+        let decoy = DecoyJournal.shared
+        lock.listen { event in
+            switch event {
+            // Hide Details follows App Lock until it is chosen.
+            case .enabledChanged: PrivacyStore.shared.reload()
+            case .locked: decoy.locked()
+            case .unlocked: break
+            }
+        }
+        lock.opening = { lens in await decoy.opening(lens) }
+        lock.decoyPasscodeChanged = { decoy.passcodeChanged(isSet: $0) }
     }
 
     /// The notification pass in flight. Passes run one after another, and

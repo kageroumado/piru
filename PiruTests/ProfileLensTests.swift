@@ -1,0 +1,266 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Piru
+
+/// A profile directory over a scratch folder, with the defaults it reads.
+@MainActor
+struct LensFixture {
+    let directory: ProfileDirectory
+    let folder: URL
+    let defaults: UserDefaults
+
+    init() throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defaults = try #require(UserDefaults(suiteName: "piru.tests.lens.\(UUID().uuidString)"))
+        directory = Self.open(folder: folder, defaults: defaults)
+    }
+
+    /// The directory a relaunch would make over the same folder and defaults.
+    func relaunched() -> ProfileDirectory {
+        Self.open(folder: folder, defaults: defaults)
+    }
+
+    private static func open(folder: URL, defaults: UserDefaults) -> ProfileDirectory {
+        let directory = ProfileDirectory(
+            directory: folder, defaults: defaults,
+            identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+        ) { _, url in
+            StoreRecovery.openContainer(at: url).container
+        }
+        directory.openActiveStore()
+        return directory
+    }
+
+    /// Flip the lens and open the journal it shows, as ``DecoyJournal`` does.
+    func show(_ lens: JournalLens) throws {
+        directory.setLens(lens)
+        let target = try #require(directory.profiles.first)
+        _ = directory.activate(target.id)
+    }
+}
+
+@Suite("Profiles — the journal lens")
+@MainActor
+struct ProfileLensTests {
+    @Test
+    func `Each lens shows its own profiles, owner and people, and nothing of the other's`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let owner = directory.owner
+        let alice = try directory.addProfile(name: "Alice")
+        let friend = try directory.savePerson(
+            personID: UUID(), name: "Friend", avatar: .monogram(for: "Friend"), publicKey: Data(repeating: 1, count: 32),
+        )
+        let decoy = try directory.addDecoyProfile()
+
+        // The user's own journal: the decoy is nowhere.
+        #expect(directory.lens == .real)
+        #expect(directory.profiles.map(\.id) == [owner.id, alice.id])
+        #expect(directory.owner.id == owner.id)
+        #expect(directory.people.map(\.id) == [friend.id])
+        #expect(directory.everyone.map(\.id) == [owner.id, alice.id, friend.id])
+        #expect(directory.profile(id: decoy.id) == nil)
+        #expect(directory.container(for: decoy.id, writable: false) == nil)
+        #expect(directory.activate(decoy.id) == nil)
+        #expect(directory.hiddenProfiles.map(\.id) == [decoy.id])
+
+        // The decoy journal: one person, no people, and the real ones gone.
+        try fixture.show(.decoy)
+        #expect(directory.profiles.map(\.id) == [decoy.id])
+        #expect(directory.owner.id == decoy.id)
+        #expect(directory.people.isEmpty)
+        #expect(directory.everyone.map(\.id) == [decoy.id])
+        #expect(!directory.hasMultipleProfiles)
+        #expect(directory.activeProfile.id == decoy.id)
+        #expect(directory.profile(id: alice.id) == nil)
+        #expect(directory.profile(id: friend.id) == nil)
+        #expect(directory.person(id: friend.id) == nil)
+        #expect(directory.container(for: owner.id, writable: false) == nil)
+        #expect(directory.activate(alice.id) == nil)
+        #expect(directory.canonical(PiruProfile.legacyOwnerID) == decoy.id)
+        #expect(Set(directory.hiddenProfiles.map(\.id)) == [owner.id, alice.id])
+        // It wears the owner's name and color, so Profiles reads the same.
+        #expect(directory.owner.name == owner.name)
+        #expect(directory.owner.color == owner.color)
+    }
+
+    @Test
+    func `The registry the widgets read follows the same lens`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let owner = directory.owner
+        let alice = try directory.addProfile(name: "Alice")
+        let decoy = try directory.addDecoyProfile()
+        _ = directory.activate(alice.id)
+
+        func shown() -> [UUID] {
+            ProfileRegistry.load(from: fixture.folder, defaults: fixture.defaults).map(\.id)
+        }
+        func active() -> UUID {
+            ProfileRegistry.activeProfileID(defaults: fixture.defaults, directory: fixture.folder)
+        }
+        #expect(shown() == [owner.id, alice.id])
+        #expect(active() == alice.id)
+        #expect(ProfileRegistry.hasMultipleProfiles(in: fixture.folder, defaults: fixture.defaults))
+
+        // Flipping the lens alone moves what a launch, and a widget, opens.
+        directory.setLens(.decoy)
+        #expect(shown() == [decoy.id])
+        #expect(active() == decoy.id)
+        #expect(!ProfileRegistry.hasMultipleProfiles(in: fixture.folder, defaults: fixture.defaults))
+        #expect(ProfileRegistry.activeStoreURL(defaults: fixture.defaults, directory: fixture.folder).lastPathComponent == decoy.storeFileName)
+        #expect(fixture.relaunched().activeProfileID == decoy.id)
+
+        // Back: the profile the journal was left on is the one that opens.
+        directory.setLens(.real)
+        #expect(active() == alice.id)
+
+        // Owning stays with the owner's store, so per-profile keys never move.
+        #expect(ProfileRegistry.ownerID(in: fixture.folder) == owner.id)
+        #expect(!ProfileRegistry.isOwner(decoy.id, in: fixture.folder))
+        #expect(ProfileScope.key("k", for: decoy.id) != "k")
+    }
+
+    @Test
+    func `A write made in one lens never drops or changes the other's profiles`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let owner = directory.owner
+        let alice = try directory.addProfile(name: "Alice")
+        let friend = try directory.savePerson(
+            personID: UUID(), name: "Friend", avatar: .monogram(for: "Friend"), publicKey: Data(repeating: 1, count: 32),
+        )
+        let decoy = try directory.addDecoyProfile()
+        try fixture.show(.decoy)
+
+        // Added while the decoy shows: a profile and a person of the decoy's.
+        let guest = try directory.addProfile(name: "Guest")
+        let other = try directory.savePerson(
+            personID: UUID(), name: "Other", avatar: .monogram(for: "Other"), publicKey: Data(repeating: 2, count: 32),
+        )
+        #expect(directory.profiles.map(\.id) == [decoy.id, guest.id])
+        #expect(directory.people.map(\.id) == [other.id])
+
+        // The real ones cannot be reached from here.
+        var renamed = alice
+        renamed.name = "Renamed"
+        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.update(renamed) }
+        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.deleteProfile(id: alice.id) }
+        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.removePerson(id: friend.id) }
+        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.deleteProfile(id: decoy.id) }
+        #expect(throws: (any Error).self) {
+            try directory.savePerson(personID: friend.id, name: "Friend", avatar: .monogram(for: "F"), publicKey: friend.publicKey)
+        }
+
+        try fixture.show(.real)
+        #expect(directory.profiles.map(\.id) == [owner.id, alice.id])
+        #expect(directory.profiles.map(\.name) == [owner.name, "Alice"])
+        #expect(directory.people.map(\.id) == [friend.id])
+        #expect(Set(directory.hiddenProfiles.map(\.id)) == [decoy.id, guest.id])
+
+        // Both sets are on disk, and a relaunch reads them back.
+        let relaunched = fixture.relaunched()
+        #expect(relaunched.profiles.map(\.id) == [owner.id, alice.id])
+        #expect(ProfileRegistry.loadAll(from: fixture.folder).count == 4)
+    }
+
+    @Test
+    func `Removing the decoy journal deletes its files and leaves the real ones`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let alice = try directory.addProfile(name: "Alice")
+        _ = try #require(directory.container(for: alice.id, writable: true))
+        let decoy = try directory.addDecoyProfile()
+        let container = try #require(directory.decoyContainer())
+        container.mainContext.insert(DoseEntry(substance: "Caffeine", amount: 95))
+        try container.mainContext.save()
+        let store = directory.storeURL(for: decoy)
+        #expect(FileManager.default.fileExists(atPath: store.path))
+
+        // The decoy's store stays in device backups; the real ones may leave.
+        #expect(!directory.backedUpStoreFileNames.contains(decoy.storeFileName))
+        #expect(directory.backedUpStoreFileNames.contains(alice.storeFileName))
+
+        try directory.removeDecoyJournal()
+        #expect(directory.decoyProfile == nil)
+        let left = try FileManager.default.contentsOfDirectory(atPath: fixture.folder.path)
+        #expect(!left.contains { $0.hasPrefix(decoy.storeFileName) })
+        #expect(left.contains(alice.storeFileName))
+        #expect(directory.profiles.count == 2)
+    }
+
+    @Test
+    func `Only a registry holding a decoy is written in the newer format`() throws {
+        let fixture = try LensFixture()
+        func version() throws -> Int {
+            let data = try Data(contentsOf: fixture.folder.appendingPathComponent(ProfileRegistry.fileName))
+            let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            return try #require(object["version"] as? Int)
+        }
+        try fixture.directory.addProfile(name: "Alice")
+        #expect(try version() == 2)
+        try fixture.directory.addDecoyProfile()
+        #expect(try version() == 3)
+        try fixture.directory.removeDecoyJournal()
+        #expect(try version() == 2)
+    }
+
+    // MARK: - Every reader goes through the lens
+
+    /// What sees past the lens, and the only files that may use it.
+    private static let behindTheLens: [String: Set<String>] = [
+        "ProfileRegistry.loadAll(": ["ProfileRegistry.swift", "ProfileDirectory.swift"],
+        "PeopleRegistry.load(": ["ProfileDirectory.swift"],
+        ".setLens(": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+        "PrivacySettings.setLens(": ["ProfileDirectory.swift"],
+        ".decoyProfile": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+        ".decoyContainer(": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+        ".hiddenProfiles": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+        ".addDecoyProfile(": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+        ".removeDecoyJournal(": ["ProfileDirectory.swift", "DecoyJournal.swift"],
+    ]
+
+    private static func appSources(file: StaticString = #filePath) throws -> [URL: String] {
+        let root = URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
+        var result: [URL: String] = [:]
+        for dir in ["Piru", "Shared", "PiruWidget", "PiruLiveActivityExtension"] {
+            guard let walker = FileManager.default.enumerator(at: root.appendingPathComponent(dir), includingPropertiesForKeys: nil) else { continue }
+            for case let url as URL in walker where url.pathExtension == "swift" {
+                result[url] = try String(contentsOf: url, encoding: .utf8)
+            }
+        }
+        #expect(result.count > 100, "source scan found too few files at \(root.path)")
+        return result
+    }
+
+    @Test
+    func `Nothing outside the directory and the decoy journal sees past the lens`() throws {
+        for (url, text) in try Self.appSources() {
+            for (needle, allowed) in Self.behindTheLens where text.contains(needle) {
+                #expect(
+                    allowed.contains(url.lastPathComponent),
+                    "\(url.lastPathComponent) uses \(needle), which sees past the journal lens",
+                )
+            }
+        }
+    }
+
+    @Test
+    func `The directory's lists are derived through the lens, with the whole registry kept private`() throws {
+        let sources = try Self.appSources()
+        let directory = try #require(sources.first { $0.key.lastPathComponent == "ProfileDirectory.swift" }?.value)
+        #expect(directory.contains("private var registry: [PiruProfile]"))
+        #expect(directory.contains("private var pairedPeople: [PiruPerson]"))
+        #expect(directory.contains("ProfileRegistry.visible(registry, lens: lens)"))
+        // The lists every caller reads hold no storage of their own.
+        for stored in ["private(set) var profiles", "private(set) var people", "var profiles: [PiruProfile] =", "var people: [PiruPerson] ="] {
+            #expect(!directory.contains(stored), "ProfileDirectory stores \(stored)")
+        }
+        // Outside the two files, the unlensed registry is never read.
+        for (url, text) in sources where !["ProfileRegistry.swift", "ProfileDirectory.swift"].contains(url.lastPathComponent) {
+            #expect(!text.contains("loadAll("), "\(url.lastPathComponent) reads every profile, past the lens")
+        }
+    }
+}

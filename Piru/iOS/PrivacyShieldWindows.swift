@@ -43,12 +43,13 @@ final class PrivacyShieldWindows {
             AppLockStore.shared.returningToForeground()
             shields.refresh()
         }
-        AppLockStore.shared.locking = { [weak self] in
-            // A keyboard is drawn above every window of the app.
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        AppLockStore.shared.listen { [weak self] event in
+            if event == .locked {
+                // A keyboard is drawn above every window of the app.
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
             self?.refresh()
         }
-        AppLockStore.shared.unlocked = { [weak self] in self?.refresh() }
         PrivacyStore.shared.switcherBlurChanged = { [weak self] in self?.refresh() }
     }
 

@@ -3901,6 +3901,28 @@ ES = {
     "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key.": "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave.",
     "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.": "Tu diario está en la copia cifrada de Piru en este dispositivo. Tu frase de contraseña la abre.",
     "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.": "Todo lo que Piru guarda en la app en este dispositivo. Las copias del dispositivo y de iCloud no incluyen tu diario; la copia cifrada de Piru lo restaura.",
+    # Decoy Journal
+    "Decoy Journal": "Diario señuelo",
+    "Needs App Lock": "Requiere el bloqueo de la app",
+    "A second journal of coffee and vitamins that opens in place of yours.": "Un segundo diario de café y vitaminas que se abre en lugar del tuyo.",
+    "Everyday": "Día a día",
+    "Coffee and vitamins, most days": "Café y vitaminas, casi todos los días",
+    "Shows": "Muestra",
+    "Decoy Passcode": "Código señuelo",
+    "At the lock screen": "En la pantalla de bloqueo",
+    "Back Tap": "Tocar atrás",
+    "Set up in Shortcuts": "Se configura en Atajos",
+    "Every Launch": "En cada inicio",
+    "Until you enter your passcode": "Hasta que ingreses tu código",
+    "Open It With": "Se abre con",
+    "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.": "Tu código en la pantalla de bloqueo trae de vuelta tu diario. Face ID abre el diario que se esté mostrando.",
+    "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.": "Para Tocar atrás, crea un atajo con la acción Cambiar diario de Piru y elígelo en Configuración ▸ Accesibilidad ▸ Tocar ▸ Tocar atrás.",
+    "Turn Off Decoy Journal?": "¿Desactivar el diario señuelo?",
+    "Delete Decoy Journal": "Eliminar el diario señuelo",
+    "Turning it off deletes the decoy journal and everything logged in it.": "Al desactivarlo se elimina el diario señuelo y todo lo registrado en él.",
+    "Couldn't Change Decoy Journal": "No se pudo cambiar el diario señuelo",
+    "Switch Journal": "Cambiar diario",
+    "Switches the journal Piru shows.": "Cambia el diario que muestra Piru.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

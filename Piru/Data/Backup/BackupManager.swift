@@ -92,21 +92,35 @@ final class BackupManager {
 
     // MARK: - State
 
+    // The sealed backups hold the user's own journals. While the decoy
+    // journal shows, the backup page there reads and writes choices of its
+    // own (``PrivacySettings/key(_:defaults:)``) and no file: nothing done
+    // from the decoy can restore, replace, re-key or delete the real backup.
+
+    /// The user's own journal is showing, so the sealed backups are in reach.
+    private var reachesSealedBackups: Bool {
+        PrivacySettings.lens(defaults: defaults) == .real
+    }
+
     /// Whether automatic iCloud backups are enabled. Off by default.
     var autoICloudEnabled: Bool {
-        get { defaults.bool(forKey: Self.autoEnabledKey) }
+        get { defaults.bool(forKey: PrivacySettings.key(Self.autoEnabledKey, defaults: defaults)) }
         set {
-            defaults.set(newValue, forKey: Self.autoEnabledKey)
+            defaults.set(newValue, forKey: PrivacySettings.key(Self.autoEnabledKey, defaults: defaults))
         }
     }
 
     /// When the last successful backup completed (`nil` if never).
     var lastBackupDate: Date? {
         get {
-            let t = defaults.double(forKey: Self.lastDateKey)
+            let t = defaults.double(forKey: PrivacySettings.key(Self.lastDateKey, defaults: defaults))
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
-        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lastDateKey) }
+        set {
+            defaults.set(
+                newValue?.timeIntervalSince1970 ?? 0, forKey: PrivacySettings.key(Self.lastDateKey, defaults: defaults),
+            )
+        }
     }
 
     /// Whether the user has an iCloud account available (does not guarantee the
@@ -154,6 +168,9 @@ final class BackupManager {
     /// whose copy is current, and a call within ``minInterval`` of the last.
     /// Ends by bringing the device-backup exclusion in line with the outcome.
     func runAutomaticBackup(context: ModelContext) async {
+        // The sealed file from before the decoy journal showed stays as it
+        // is: writing one now would replace it with the decoy.
+        guard reachesSealedBackups else { return }
         if case .running = status { return }
         if let last = lastLocalBackupDate, lastLocalRunSucceeded, Date().timeIntervalSince(last) < Self.minInterval { return }
         guard let local = Self.localBackupURL else { return }
@@ -276,6 +293,7 @@ final class BackupManager {
     /// Seal automatic backups with a passphrase-derived key from now on
     /// (`nil` goes back to the key in iCloud Keychain), and write one now.
     func setAutomaticPassphrase(_ passphrase: String?, context: ModelContext) async throws {
+        guard reachesSealedBackups else { return }
         try await Task.detached {
             if let passphrase {
                 try BackupCrypto.setAutomaticPassphrase(passphrase)
@@ -299,7 +317,7 @@ final class BackupManager {
     /// preferences say this install once wrote the sealed file. Delete
     /// Everything removes both, so a journal emptied on purpose stays empty.
     func restoreAfterDeviceRestoreIfNeeded(container: ModelContainer, passphrase: String? = nil) async {
-        guard lastLocalBackupDate != nil, let local = Self.localBackupURL,
+        guard reachesSealedBackups, lastLocalBackupDate != nil, let local = Self.localBackupURL,
               FileManager.default.fileExists(atPath: local.path),
               StoreRecovery.launchUserDataCount(at: StoreRecovery.ownerStoreURL()) == 0
         else {
@@ -351,6 +369,7 @@ final class BackupManager {
     /// it's not yet local.
     @discardableResult
     func restoreFromICloud(passphrase: String?, strategy: RestoreStrategy, context: ModelContext) async throws -> Bool {
+        guard reachesSealedBackups else { throw ManagerError.noBackupFound }
         guard let data = try await Task.detached(operation: { try Self.readICloud() }).value else {
             throw ManagerError.noBackupFound
         }
@@ -435,7 +454,7 @@ final class BackupManager {
     /// the file checks can block.
     @concurrent
     nonisolated static func iCloudBackupExists() async -> Bool {
-        guard let docs = try? iCloudDocumentsURL() else { return false }
+        guard PrivacySettings.lens() == .real, let docs = try? iCloudDocumentsURL() else { return false }
         let file = docs.appendingPathComponent(backupFilename)
         if FileManager.default.fileExists(atPath: file.path) { return true }
         let placeholder = docs.appendingPathComponent(".\(backupFilename).icloud")
@@ -444,6 +463,7 @@ final class BackupManager {
 
     /// Remove the iCloud backup file and reset tracking state.
     func removeICloudBackup() async throws {
+        guard reachesSealedBackups else { return }
         try await Task.detached { try Self.deleteICloudFile() }.value
         lastBackupDate = nil
         lastBackupHash = nil
@@ -455,6 +475,7 @@ final class BackupManager {
     func disableAndRemoveBackup() async {
         autoICloudEnabled = false
         lastBackupDate = nil
+        guard reachesSealedBackups else { return }
         lastBackupHash = nil
         lastLocalBackupDate = nil
         lastLocalHash = nil

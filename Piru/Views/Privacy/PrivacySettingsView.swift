@@ -4,14 +4,22 @@ import SwiftUI
 /// files are kept.
 struct PrivacySettingsView: View {
     @State private var lock = AppLockStore.shared
+    @State private var decoy = DecoyJournal.shared
     @State private var asking: PasscodeSetupView.Purpose?
 
     var body: some View {
         List {
             Group {
                 AppLockSection(asking: $asking)
+                // While the decoy journal shows, the page holds nothing that
+                // names it or that reaches the real journal's backup.
+                if !decoy.isShowing {
+                    DecoyJournalSection()
+                }
                 OutsidePiruSection()
-                FilesSection()
+                if !decoy.isShowing {
+                    FilesSection()
+                }
             }
             .listRowBackground(CardBackground())
         }
@@ -124,6 +132,39 @@ private struct DevicePasscodeNote: View {
                 Text("Your iPhone passcode doesn't open Piru.")
             }
         #endif
+    }
+}
+
+// MARK: - Decoy Journal
+
+/// The row into the Decoy Journal page. It needs App Lock: the passcode is
+/// the way back.
+private struct DecoyJournalSection: View {
+    @State private var lock = AppLockStore.shared
+    @State private var decoy = DecoyJournal.shared
+
+    var body: some View {
+        Section {
+            if lock.isEnabled {
+                NavigationLink {
+                    DecoyJournalView()
+                } label: {
+                    HStack {
+                        Label("Decoy Journal", systemImage: "book.closed")
+                        Spacer()
+                        Text(decoy.isEnabled ? "On" : "Off")
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                }
+            } else {
+                HStack {
+                    Label("Decoy Journal", systemImage: "book.closed")
+                    Spacer()
+                    Text("Needs App Lock")
+                }
+                .foregroundStyle(Theme.secondaryLabel)
+            }
+        }
     }
 }
 

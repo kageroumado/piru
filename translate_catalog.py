@@ -8327,6 +8327,43 @@ T = {
         "Piru 在这台设备上存储的全部内容。设备备份和 iCloud 备份不包含你的日记；Piru 自己的加密备份可以恢复它。",
         "Piru 在這部裝置上儲存的全部內容。裝置備份和 iCloud 備份不包含你的日記；Piru 自己的加密備份可以還原它。",
     ),
+    # Decoy Journal
+    "Decoy Journal": ("伪装日记", "偽裝日記"),
+    "Needs App Lock": ("需要应用锁", "需要 App 鎖定"),
+    "A second journal of coffee and vitamins that opens in place of yours.": (
+        "第二本日记，记的是咖啡和维生素，会代替你的日记打开。",
+        "第二本日記，記的是咖啡和維他命，會代替你的日記打開。",
+    ),
+    "Everyday": ("日常", "日常"),
+    "Coffee and vitamins, most days": (
+        "咖啡和维生素，大多数日子都有",
+        "咖啡和維他命，大多數日子都有",
+    ),
+    "Shows": ("显示内容", "顯示內容"),
+    "Decoy Passcode": ("伪装密码", "偽裝密碼"),
+    "At the lock screen": ("在锁定界面输入", "在鎖定畫面輸入"),
+    "Back Tap": ("轻点背面", "背面輕點"),
+    "Set up in Shortcuts": ("在“快捷指令”中设置", "在「捷徑」中設定"),
+    "Every Launch": ("每次启动", "每次啟動"),
+    "Until you enter your passcode": ("直到你输入密码", "直到你輸入密碼"),
+    "Open It With": ("打开方式", "打開方式"),
+    "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.": (
+        "在锁定界面输入你的密码即可回到你的日记。面容 ID 打开的是当前显示的那本日记。",
+        "在鎖定畫面輸入你的密碼即可回到你的日記。Face ID 打開的是目前顯示的那本日記。",
+    ),
+    "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.": (
+        "要使用“轻点背面”，请用 Piru 的“切换日记”操作创建一个快捷指令，然后在“设置 ▸ 辅助功能 ▸ 触控 ▸ 轻点背面”中选择它。",
+        "要使用「背面輕點」，請用 Piru 的「切換日記」動作建立一個捷徑，然後在「設定 ▸ 輔助使用 ▸ 觸控 ▸ 背面輕點」中選擇它。",
+    ),
+    "Turn Off Decoy Journal?": ("关闭伪装日记？", "關閉偽裝日記？"),
+    "Delete Decoy Journal": ("删除伪装日记", "刪除偽裝日記"),
+    "Turning it off deletes the decoy journal and everything logged in it.": (
+        "关闭后会删除伪装日记以及其中记录的全部内容。",
+        "關閉後會刪除偽裝日記以及其中記錄的全部內容。",
+    ),
+    "Couldn't Change Decoy Journal": ("无法更改伪装日记", "無法更改偽裝日記"),
+    "Switch Journal": ("切换日记", "切換日記"),
+    "Switches the journal Piru shows.": ("切换 Piru 显示的日记。", "切換 Piru 顯示的日記。"),
 }
 
 # Widget translations
@@ -10215,6 +10252,34 @@ if __name__ == "__main__":
             "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.",
             "Restore",
             "Passphrase",
+        }
+    )
+    # Decoy Journal
+    NEW_KEYS.update(
+        {
+            "Decoy Journal",
+            "On",
+            "Off",
+            "Needs App Lock",
+            "A second journal of coffee and vitamins that opens in place of yours.",
+            "Everyday",
+            "Coffee and vitamins, most days",
+            "Shows",
+            "Decoy Passcode",
+            "At the lock screen",
+            "Back Tap",
+            "Set up in Shortcuts",
+            "Every Launch",
+            "Until you enter your passcode",
+            "Open It With",
+            "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.",
+            "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.",
+            "Turn Off Decoy Journal?",
+            "Delete Decoy Journal",
+            "Turning it off deletes the decoy journal and everything logged in it.",
+            "Couldn't Change Decoy Journal",
+            "Switch Journal",
+            "Switches the journal Piru shows.",
         }
     )
     print("--- Piru main app catalog ---")

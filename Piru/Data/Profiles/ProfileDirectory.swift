@@ -12,6 +12,14 @@ import SwiftData
 ///
 /// Changing the active profile is ``ProfileSwitcher``'s job; this type only
 /// opens the store and records the choice.
+///
+/// **The lens.** The directory holds every profile on the device, and shows
+/// them through one ``JournalLens``: the user's own journals, or the decoy
+/// journal alone. ``profiles``, ``owner``, ``people`` and ``everyone`` are all
+/// derived through it, so whatever lists profiles (the switcher, backups,
+/// exports, the watch binding, reminder sync) shows one lens's people and can
+/// never show the other's. Only ``DecoyJournal`` changes the lens, and only
+/// the members under "Behind the lens" see past it.
 @Observable
 @MainActor
 final class ProfileDirectory {
@@ -31,13 +39,27 @@ final class ProfileDirectory {
         }
     }
 
-    /// Every profile, the owner first.
-    private(set) var profiles: [PiruProfile]
-    /// People on other devices this one has paired with. Their profiles hold
-    /// what they share and draw like anyone's on a shared session, but they are
-    /// no journal here: the switcher, quick log and inventory list ``profiles``.
-    private(set) var people: [PiruPerson]
+    /// Every profile on the device whatever the lens, the owner first.
+    private var registry: [PiruProfile]
+    /// Everyone paired with, whatever the lens.
+    private var pairedPeople: [PiruPerson]
+    /// Which journal shows. Changed by ``setLens(_:)`` alone.
+    private(set) var lens: JournalLens
     private(set) var activeProfileID: UUID
+
+    /// Every profile of the journal that is showing, its owner first.
+    var profiles: [PiruProfile] {
+        ProfileRegistry.visible(registry, lens: lens)
+    }
+
+    /// People on other devices this one has paired with, in the journal that
+    /// is showing. Their profiles hold what they share and draw like anyone's
+    /// on a shared session, but they are no journal here: the switcher, quick
+    /// log and inventory list ``profiles``.
+    var people: [PiruPerson] {
+        let shown = profiles.first?.lens ?? .real
+        return pairedPeople.filter { $0.profile.lens == shown }
+    }
     /// The active profile's store. Set by ``openActiveStore()`` before any view
     /// reads it.
     private(set) var openedActiveContainer: ModelContainer?
@@ -74,8 +96,9 @@ final class ProfileDirectory {
         self.defaults = defaults
         self.opener = opener ?? Self.openStore
         Self.migrateLegacyOwner(in: directory, defaults: defaults, identities: identities)
-        profiles = ProfileRegistry.load(from: directory)
-        people = PeopleRegistry.load(from: directory)
+        registry = ProfileRegistry.loadAll(from: directory)
+        pairedPeople = PeopleRegistry.load(from: directory)
+        lens = PrivacySettings.lens(defaults: defaults)
         activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
     }
 
@@ -85,7 +108,7 @@ final class ProfileDirectory {
     /// it and dropped from the old one after, so a launch cut short between the
     /// steps loses nothing.
     private static func migrateLegacyOwner(in directory: URL, defaults: UserDefaults, identities: ShareIdentityStore) {
-        guard ProfileRegistry.load(from: directory)[0].id == PiruProfile.legacyOwnerID else { return }
+        guard ProfileRegistry.loadAll(from: directory)[0].id == PiruProfile.legacyOwnerID else { return }
         let newID = UUID()
         let legacy = PiruProfile.legacyOwnerID
         if let data = identities.storage.read(profileID: legacy) {
@@ -112,8 +135,11 @@ final class ProfileDirectory {
         profiles.first { $0.id == activeProfileID } ?? owner
     }
 
+    /// Whose device this is, in the journal that is showing: the owner, or
+    /// the decoy while the decoy shows.
     var owner: PiruProfile {
-        profiles.first(where: \.isOwner) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
+        let shown = profiles
+        return shown.first(where: \.isOwner) ?? shown.first ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
     }
 
     var hasMultipleProfiles: Bool {
@@ -165,10 +191,84 @@ final class ProfileDirectory {
             : directory.appendingPathComponent(profile.storeFileName)
     }
 
-    /// The store files of every journal that leaves device backups when
-    /// Piru's own backup can restore it (``DeviceBackupExclusion``).
+    // MARK: - Behind the lens
+
+    // The members here see past the lens. Each says why it must, and
+    // `ProfileLensTests` keeps every other reader on the lensed members above.
+
+    /// Show the other journal. ``DecoyJournal`` calls this, then switches to
+    /// that journal's profile; nothing else may.
+    func setLens(_ lens: JournalLens) {
+        PrivacySettings.setLens(lens, defaults: defaults)
+        self.lens = lens
+        // Before the store opens, the lens alone decides which journal a
+        // launch opens.
+        if openedActiveContainer == nil {
+            activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+        }
+    }
+
+    /// The decoy journal's own profile, shown or hidden.
+    var decoyProfile: PiruProfile? {
+        registry.first(where: \.isDecoy)
+    }
+
+    /// The profiles the lens hides right now: the entry and exit steps act on
+    /// what belongs to them (pending reminders, caches).
+    var hiddenProfiles: [PiruProfile] {
+        let shown = Set(profiles.map(\.id))
+        return registry.filter { !shown.contains($0.id) }
+    }
+
+    /// The store files of the user's own journals and of what the people
+    /// paired there share, whatever shows. They leave device backups when
+    /// Piru's own backup can restore them (``DeviceBackupExclusion``); the
+    /// decoy's store stays in, so a backup holds an ordinary journal.
     var backedUpStoreFileNames: [String] {
-        profiles.map { storeURL(for: $0).lastPathComponent }
+        (registry + pairedPeople.map(\.profile)).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
+    }
+
+    /// Make the decoy journal's profile. It wears the owner's name, avatar
+    /// and color, so Settings ▸ Profiles reads the same in both journals.
+    @discardableResult
+    func addDecoyProfile() throws -> PiruProfile {
+        if let decoyProfile { return decoyProfile }
+        let realOwner = registry.first(where: \.isOwner) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
+        let decoy = PiruProfile.new(
+            name: realOwner.name, avatar: realOwner.avatar.withPhoto(nil), color: realOwner.color, role: .decoy,
+        )
+        try save(registry + [decoy])
+        return decoy
+    }
+
+    /// The decoy journal's store, opened for writing while it is hidden: the
+    /// routine is written into it before it first shows.
+    func decoyContainer() -> ModelContainer? {
+        decoyProfile.map(writableContainer(for:))
+    }
+
+    /// Remove the decoy journal and everything in its lens, deleting the
+    /// store files outright: unlike a deleted profile's, they hold nothing
+    /// worth setting aside. The user's own journal must be showing.
+    func removeDecoyJournal() throws {
+        precondition(lens == .real, "Show the real journal before removing the decoy")
+        let decoys = registry.filter(\.isDecoy) + pairedPeople.map(\.profile).filter(\.isDecoy)
+        for profile in decoys {
+            for writable in [true, false] {
+                openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
+            }
+        }
+        let people = pairedPeople.filter { !$0.profile.isDecoy }
+        try PeopleRegistry.save(people, to: directory)
+        pairedPeople = people
+        try save(registry.filter { !$0.isDecoy })
+        for profile in decoys {
+            let store = storeURL(for: profile)
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+                where name.hasPrefix(store.lastPathComponent) {
+                try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+            }
+        }
     }
 
     // MARK: - Opening stores
@@ -188,12 +288,14 @@ final class ProfileDirectory {
     private func remapLegacyOwnerShares() {
         guard defaults.bool(forKey: Self.legacySharesPendingKey) else { return }
         let legacy = PiruProfile.legacyOwnerID
-        for profile in profiles where !profile.isOwner {
-            guard let context = container(for: profile.id, writable: true)?.mainContext else { continue }
+        // A one-time repair of the user's own journals, whatever shows.
+        let ownerID = ProfileRegistry.ownerID(in: directory)
+        for profile in registry where !profile.isOwner && !profile.isDecoy {
+            let context = writableContainer(for: profile).mainContext
             let items = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
             var changed = false
             for item in items where item.sharedWith.contains(legacy) {
-                item.sharedWith = item.sharedWith.map { $0 == legacy ? owner.id : $0 }
+                item.sharedWith = item.sharedWith.map { $0 == legacy ? ownerID : $0 }
                 changed = true
             }
             if changed { try? context.save() }
@@ -285,22 +387,26 @@ final class ProfileDirectory {
     func addProfile(name: String, avatar: ProfileAvatar? = nil, color: ProfileColor? = nil) throws -> PiruProfile {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
+        // A profile belongs to the journal it was added in.
         let profile = PiruProfile.new(
             name: trimmed,
             avatar: avatar ?? .monogram(for: trimmed),
             color: color ?? .next(after: profiles.map(\.color)),
+            role: owner.role,
         )
-        try save(profiles + [profile])
+        try save(registry + [profile])
         return profile
     }
 
     /// Replace a profile's name, avatar and color. The id and store stay.
     func update(_ profile: PiruProfile) throws {
-        guard let index = profiles.firstIndex(where: { $0.id == profile.id }) else { throw DirectoryError.unknownProfile }
+        guard profiles.contains(where: { $0.id == profile.id }),
+              let index = registry.firstIndex(where: { $0.id == profile.id }) else { throw DirectoryError.unknownProfile }
         var updated = profile
         updated.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        updated.role = registry[index].role
         guard !updated.name.isEmpty else { throw DirectoryError.emptyName }
-        var next = profiles
+        var next = registry
         next[index] = updated
         try save(next)
     }
@@ -312,14 +418,14 @@ final class ProfileDirectory {
     /// from first.
     func deleteProfile(id: UUID) throws {
         guard let profile = profiles.first(where: { $0.id == canonical(id) }) else { throw DirectoryError.unknownProfile }
-        guard !profile.isOwner else { throw DirectoryError.ownerCannotBeDeleted }
+        guard profile.id != owner.id else { throw DirectoryError.ownerCannotBeDeleted }
         precondition(id != activeProfileID, "Switch away from a profile before deleting it")
         for writable in [true, false] {
             if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
                 try? container.mainContext.save()
             }
         }
-        try save(profiles.filter { $0.id != id })
+        try save(registry.filter { $0.id != id })
         StoreRecovery.backUpStore(at: storeURL(for: profile), reason: StoreRecovery.profileDeleteReason)
         Logger.storeRecovery.notice("Deleted a profile; its store was set aside")
     }
@@ -329,14 +435,17 @@ final class ProfileDirectory {
     /// with `takingDetails`; any other id becomes a new profile on a store of
     /// its own.
     func restoreProfile(_ incoming: PiruProfile, as id: UUID, takingDetails: Bool) throws {
-        var next = profiles
+        var next = registry
         if let index = next.firstIndex(where: { $0.id == id }) {
-            guard takingDetails else { return }
+            // A profile of the other journal is no profile here.
+            guard takingDetails, profiles.contains(where: { $0.id == id }) else { return }
             next[index].name = incoming.name
             next[index].avatar = incoming.avatar
             next[index].color = incoming.color
         } else {
-            next.append(incoming.reidentified(as: id, asOwner: false))
+            var restored = incoming.reidentified(as: id, asOwner: false)
+            restored.role = owner.role
+            next.append(restored)
         }
         try save(next)
     }
@@ -355,12 +464,14 @@ final class ProfileDirectory {
     ) throws -> PiruPerson {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
-        guard personID != PiruProfile.legacyOwnerID, !profiles.contains(where: { $0.id == personID }) else {
+        guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
             throw DirectoryError.unknownProfile
         }
-        var next = people
+        var next = pairedPeople
         let person: PiruPerson
         if let index = next.firstIndex(where: { $0.id == personID }) {
+            // Paired in the other journal: no person here.
+            guard next[index].profile.lens == owner.lens else { throw DirectoryError.unknownProfile }
             guard next[index].publicKey == publicKey || replacingKey else {
                 throw SessionSharingError.keyChanged(name: next[index].profile.name)
             }
@@ -370,17 +481,20 @@ final class ProfileDirectory {
             person = PiruPerson(profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt)
             next[index] = person
         } else {
-            person = PiruPerson.new(
+            var paired = PiruPerson.new(
                 personID: personID,
                 name: trimmed,
                 avatar: avatar.withPhoto(nil),
                 color: color(forNewPerson: personID),
                 publicKey: publicKey,
             )
+            // A person belongs to the journal they were paired in.
+            paired.profile.role = owner.role
+            person = paired
             next.append(person)
         }
         try PeopleRegistry.save(next, to: directory)
-        people = next
+        pairedPeople = next
         return person
     }
 
@@ -393,17 +507,18 @@ final class ProfileDirectory {
                 try? container.mainContext.save()
             }
         }
-        let next = people.filter { $0.id != id }
+        let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
-        people = next
+        pairedPeople = next
         StoreRecovery.backUpStore(at: storeURL(for: person.profile), reason: StoreRecovery.profileDeleteReason)
     }
 
     private func save(_ next: [PiruProfile]) throws {
         try ProfileRegistry.save(next, to: directory)
-        profiles = ProfileRegistry.normalized(next)
+        registry = ProfileRegistry.normalized(next)
         // Only after a write: a registry that failed to decode reads as the
         // owner alone, and a sweep then would take everyone else's photo.
-        ProfilePhotoStore.sweep(keeping: profiles, in: directory)
+        // Every profile's photo is kept, whatever the lens shows.
+        ProfilePhotoStore.sweep(keeping: registry, in: directory)
     }
 }

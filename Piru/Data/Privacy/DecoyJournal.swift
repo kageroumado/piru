@@ -1,0 +1,220 @@
+import Foundation
+import Observation
+import os
+import SwiftData
+
+/// The decoy journal: a second journal with an everyday routine in it, shown
+/// in place of the user's own, and the three ways into it.
+///
+/// It is a profile behind the ``JournalLens`` on ``ProfileDirectory``. Showing
+/// it flips the lens and switches to its profile, which already rebinds every
+/// store-backed singleton, rebuilds the root and reloads the widgets.
+///
+/// - **In**: the decoy passcode at the lock screen, the Switch Journal
+///   shortcut, or Every Launch.
+/// - **Back**: the real passcode at the lock screen, and nothing else. Face
+///   ID opens whichever journal is showing.
+@Observable
+@MainActor
+final class DecoyJournal {
+    static let shared = DecoyJournal()
+
+    private static let passcodeKey = "privacy.decoy.usesPasscode"
+    private static let shortcutKey = "privacy.decoy.allowsShortcut"
+    private static let everyLaunchKey = "privacy.decoy.everyLaunch"
+    private static let seedKey = "privacy.decoy.seed"
+    private static let filledThroughKey = "privacy.decoy.filledThrough"
+    private static let returnProfileKey = "privacy.decoy.returnProfile"
+
+    /// The decoy journal exists.
+    private(set) var isEnabled: Bool
+    /// A decoy passcode opens it from the lock screen.
+    private(set) var usesPasscode: Bool
+    /// The Switch Journal shortcut (Back Tap) opens it.
+    private(set) var allowsShortcut: Bool
+    /// Every cold launch and every lock shows it, until the passcode is typed.
+    private(set) var showsEveryLaunch: Bool
+
+    /// What entering and leaving do outside the profile switch: the steps
+    /// for what the lens cannot cover (``DecoyEffects``).
+    @ObservationIgnored var entered: @MainActor (_ hidden: [PiruProfile]) async -> Void = { _ in }
+    @ObservationIgnored var left: @MainActor () async -> Void = {}
+
+    @ObservationIgnored private let directory: ProfileDirectory
+    @ObservationIgnored private let vault: PasscodeVault
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let switchTo: @MainActor (UUID, ProfileDirectory) async -> Void
+    @ObservationIgnored private let now: () -> Date
+
+    init(
+        directory: ProfileDirectory = .shared,
+        vault: PasscodeVault = .shared,
+        defaults: UserDefaults = PrivacySettings.defaults,
+        switchTo: @escaping @MainActor (UUID, ProfileDirectory) async -> Void = { await ProfileSwitcher.switchTo($0, directory: $1) },
+        now: @escaping () -> Date = Date.init,
+    ) {
+        self.directory = directory
+        self.vault = vault
+        self.defaults = defaults
+        self.switchTo = switchTo
+        self.now = now
+        isEnabled = directory.decoyProfile != nil
+        usesPasscode = defaults.bool(forKey: Self.passcodeKey)
+        allowsShortcut = defaults.bool(forKey: Self.shortcutKey)
+        showsEveryLaunch = defaults.bool(forKey: Self.everyLaunchKey)
+    }
+
+    /// The decoy journal is the one showing.
+    var isShowing: Bool {
+        directory.lens == .decoy
+    }
+
+    // MARK: - Turning it on and off
+
+    /// Make the decoy journal and write nine weeks of the routine into it.
+    /// The user's own journal stays the one showing.
+    func turnOn() async throws {
+        guard !isShowing, !isEnabled else { return }
+        let profile = try directory.addDecoyProfile()
+        var generator = SystemRandomNumberGenerator()
+        defaults.set(String(generator.next()), forKey: Self.seedKey)
+        defaults.removeObject(forKey: Self.filledThroughKey)
+        await SubstanceStore.shared.ensureAllLoaded()
+        if let container = directory.decoyContainer() {
+            fillRoutine(in: container, profile: profile)
+        }
+        setAllowsShortcut(true)
+        isEnabled = true
+    }
+
+    /// Delete the decoy journal and its passcode. Only from the user's own
+    /// journal: the decoy never shows the switch.
+    func turnOff() async throws {
+        guard !isShowing, isEnabled else { return }
+        try await vault.setDecoyPasscode(nil)
+        try directory.removeDecoyJournal()
+        for key in [
+            Self.passcodeKey, Self.shortcutKey, Self.everyLaunchKey, Self.seedKey, Self.filledThroughKey,
+            Self.returnProfileKey,
+        ] {
+            defaults.removeObject(forKey: key)
+        }
+        isEnabled = false
+        usesPasscode = false
+        allowsShortcut = false
+        showsEveryLaunch = false
+    }
+
+    // MARK: - Ways in
+
+    /// Set the decoy passcode, or remove it for `nil`.
+    func setPasscode(_ passcode: String?) async throws {
+        try await vault.setDecoyPasscode(passcode)
+        passcodeChanged(isSet: passcode != nil)
+    }
+
+    /// The decoy passcode was set or removed, here or from the decoy's own
+    /// Privacy page.
+    func passcodeChanged(isSet: Bool) {
+        usesPasscode = isSet
+        defaults.set(isSet, forKey: Self.passcodeKey)
+    }
+
+    func setAllowsShortcut(_ allows: Bool) {
+        allowsShortcut = allows
+        defaults.set(allows, forKey: Self.shortcutKey)
+    }
+
+    func setShowsEveryLaunch(_ shows: Bool) {
+        showsEveryLaunch = shows
+        defaults.set(shows, forKey: Self.everyLaunchKey)
+    }
+
+    // MARK: - Showing
+
+    /// Before the store opens on a cold launch: with Every Launch on, the
+    /// launch opens the decoy journal. The active profile is whichever the
+    /// lens shows first, so flipping the lens is all it takes.
+    func prepareLaunch() {
+        guard isEnabled, showsEveryLaunch, !isShowing else { return }
+        rememberReturnProfile()
+        directory.setLens(.decoy)
+    }
+
+    /// After the launch passes: the decoy journal a launch opened is brought
+    /// up to now, and what the lens cannot cover is put in order.
+    func finishLaunch() async {
+        guard isShowing, let profile = directory.decoyProfile else { return }
+        fillRoutine(in: directory.activeContainer, profile: profile)
+        await entered(directory.hiddenProfiles)
+    }
+
+    /// Piru locked: with Every Launch on, it comes back as the decoy journal.
+    func locked() {
+        guard isEnabled, showsEveryLaunch, !isShowing else { return }
+        Task(name: "Show decoy journal on lock") { await show() }
+    }
+
+    /// The Switch Journal shortcut ran.
+    func shortcutRan() async {
+        guard allowsShortcut else { return }
+        await show()
+    }
+
+    /// The lock screen is about to lift: `lens` is the journal the typed code
+    /// opens, `nil` when biometrics opened whichever one is showing.
+    func opening(_ lens: JournalLens?) async {
+        switch lens {
+        case .decoy: await show()
+        case .real: await showReal()
+        case nil: break
+        }
+    }
+
+    /// Show the decoy journal in place of the user's own.
+    func show() async {
+        guard isEnabled, !isShowing, let profile = directory.decoyProfile else { return }
+        rememberReturnProfile()
+        directory.setLens(.decoy)
+        await switchTo(profile.id, directory)
+        fillRoutine(in: directory.activeContainer, profile: profile)
+        await entered(directory.hiddenProfiles)
+        journalChanged()
+    }
+
+    /// Bring the user's own journal back, on the profile it was left on.
+    func showReal() async {
+        guard isShowing else { return }
+        let stored = defaults.string(forKey: Self.returnProfileKey).flatMap(UUID.init(uuidString:))
+        directory.setLens(.real)
+        let target = stored.flatMap { id in directory.profiles.first { $0.id == id } } ?? directory.owner
+        await switchTo(target.id, directory)
+        await left()
+        journalChanged()
+    }
+
+    private func rememberReturnProfile() {
+        defaults.set(directory.activeProfileID.uuidString, forKey: Self.returnProfileKey)
+    }
+
+    /// The choices kept per journal are read again.
+    private func journalChanged() {
+        AppLockStore.shared.journalChanged()
+        PrivacyStore.shared.reload()
+    }
+
+    // MARK: - The routine
+
+    /// Log the routine's doses from where it was last filled up to now, so
+    /// the decoy journal never has a gap that dates the switch.
+    private func fillRoutine(in container: ModelContainer, profile: PiruProfile) {
+        guard let seed = defaults.string(forKey: Self.seedKey).flatMap(UInt64.init) else { return }
+        let through = defaults.object(forKey: Self.filledThroughKey) as? Date
+        let moment = now()
+        let doses = DecoyRoutine.doses(after: through, upTo: moment, seed: seed)
+        ProfileScope.$pinned.withValue(profile.id) {
+            DecoyRoutine.log(doses, into: container.mainContext)
+        }
+        defaults.set(moment, forKey: Self.filledThroughKey)
+    }
+}

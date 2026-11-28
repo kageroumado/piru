@@ -43,6 +43,9 @@ final class AppLockStore {
     private static let lockDelayKey = "privacy.appLock.lockDelay"
     private static let failedAttemptsKey = "privacy.appLock.failedAttempts"
     private static let delayStartKey = "privacy.appLock.delayStart"
+    /// App Lock reads as off while the decoy journal shows. Set from the
+    /// decoy's own Privacy page; the real passcode is untouched by it.
+    private static let suspendedKey = "privacy.appLock.suspended"
 
     /// Seconds since boot, counting sleep. Setting the date in Settings
     /// leaves it alone, so neither a wrong-code delay nor Lock After can be
@@ -72,12 +75,30 @@ final class AppLockStore {
     /// Runs before the lock screen lifts: `lens` is the journal the code that
     /// was typed opens, `nil` when biometrics opened whichever one is showing.
     @ObservationIgnored var opening: @MainActor (JournalLens?) async -> Void = { _ in }
-    /// Runs as Piru locks.
-    @ObservationIgnored var locking: @MainActor () -> Void = {}
-    /// Runs after App Lock was turned on or off.
-    @ObservationIgnored var enabledChanged: @MainActor () -> Void = {}
-    /// Runs once the lock screen has lifted.
-    @ObservationIgnored var unlocked: @MainActor () -> Void = {}
+    /// The decoy passcode was set or removed from the decoy's own Privacy page.
+    @ObservationIgnored var decoyPasscodeChanged: @MainActor (_ isSet: Bool) -> Void = { _ in }
+
+    enum Event {
+        /// Piru locked.
+        case locked
+        /// The lock screen lifted.
+        case unlocked
+        /// App Lock was turned on or off.
+        case enabledChanged
+    }
+
+    @ObservationIgnored private var listeners: [@MainActor (Event) -> Void] = []
+
+    /// Hear about every lock, unlock and on/off change from now on.
+    func listen(_ listener: @escaping @MainActor (Event) -> Void) {
+        listeners.append(listener)
+    }
+
+    private func announce(_ event: Event) {
+        for listener in listeners {
+            listener(event)
+        }
+    }
 
     @ObservationIgnored private let vault: PasscodeVault
     @ObservationIgnored private let biometrics: @Sendable (JournalLens) -> (any BiometricUnlocking)?
@@ -103,7 +124,7 @@ final class AppLockStore {
         self.defaults = defaults
         self.now = now
         self.uptime = uptime
-        let enabled = PrivacySettings.appLockEnabled(defaults: defaults)
+        let enabled = Self.readEnabled(defaults)
         isEnabled = enabled
         isLocked = enabled
         usesBiometrics = Self.readUsesBiometrics(defaults)
@@ -167,7 +188,7 @@ final class AppLockStore {
         guard isEnabled, !isLocked else { return }
         isLocked = true
         startsBiometrics = !manual
-        locking()
+        announce(.locked)
     }
 
     /// The app moved to the background: the Lock After clock starts.
@@ -255,7 +276,7 @@ final class AppLockStore {
     private func lift() {
         isLocked = false
         startsBiometrics = true
-        unlocked()
+        announce(.unlocked)
     }
 
     // MARK: - Wrong codes
@@ -301,25 +322,54 @@ final class AppLockStore {
 
     // MARK: - Settings
 
+    // While the decoy journal shows, this page acts on the decoy's own
+    // passcode and never on the real one: whoever holds the phone there may
+    // know the decoy passcode, and must not be able to change or remove the
+    // way back with it.
+
     /// Turn App Lock on with a first passcode. Piru stays open.
     func enable(passcode: String) async throws {
-        try await vault.setPasscode(passcode)
-        PrivacySettings.setAppLockEnabled(true, defaults: defaults)
+        if lens == .decoy {
+            try await vault.setDecoyPasscode(passcode, allowingPasscode: true)
+            defaults.removeObject(forKey: Self.suspendedKey)
+            decoyPasscodeChanged(true)
+        } else {
+            try await vault.setPasscode(passcode)
+            PrivacySettings.setAppLockEnabled(true, defaults: defaults)
+        }
         isEnabled = true
         clearFailures()
         refreshBiometry()
         setUsesBiometrics(biometry != nil)
-        enabledChanged()
+        announce(.enabledChanged)
     }
 
-    /// Turn App Lock off and forget both codes.
+    /// Turn App Lock off and forget both codes. From the decoy journal only
+    /// the decoy passcode goes, and App Lock reads as off there: the real
+    /// passcode stays, and turning App Lock back on there brings back the
+    /// lock screen it is typed at.
     func disable() async throws {
+        guard lens == .real else {
+            try await vault.setDecoyPasscode(nil)
+            defaults.set(true, forKey: Self.suspendedKey)
+            decoyPasscodeChanged(false)
+            biometricKey?.unenroll()
+            isEnabled = false
+            clearFailures()
+            announce(.enabledChanged)
+            return
+        }
         try await vault.remove()
         turnedOff()
     }
 
     func changePasscode(to passcode: String) async throws {
-        try await vault.setPasscode(passcode)
+        if lens == .decoy {
+            try await vault.setDecoyPasscode(passcode, allowingPasscode: true)
+            decoyPasscodeChanged(true)
+        } else {
+            try await vault.setPasscode(passcode)
+        }
         clearFailures()
     }
 
@@ -346,6 +396,8 @@ final class AppLockStore {
 
     /// Read the choices kept per journal again, after the journal changed.
     func journalChanged() {
+        isEnabled = Self.readEnabled(defaults)
+        if !isEnabled, isLocked { lift() }
         usesBiometrics = Self.readUsesBiometrics(defaults)
         lockDelay = Self.readLockDelay(defaults)
         refreshBiometry()
@@ -365,17 +417,25 @@ final class AppLockStore {
 
     private func turnedOff() {
         PrivacySettings.setAppLockEnabled(false, defaults: defaults)
+        defaults.removeObject(forKey: Self.suspendedKey)
         forgetBiometricKeys()
         isEnabled = false
         clearFailures()
         if isLocked { lift() }
-        enabledChanged()
+        announce(.enabledChanged)
     }
 
     private func forgetBiometricKeys() {
         for lens in [JournalLens.real, .decoy] {
             biometrics(lens)?.unenroll()
         }
+    }
+
+    /// App Lock as the journal that is showing has it: on with a passcode
+    /// set, unless it was turned off from the decoy journal while that shows.
+    private static func readEnabled(_ defaults: UserDefaults) -> Bool {
+        guard PrivacySettings.appLockEnabled(defaults: defaults) else { return false }
+        return !(PrivacySettings.lens(defaults: defaults) == .decoy && defaults.bool(forKey: suspendedKey))
     }
 
     private static func readUsesBiometrics(_ defaults: UserDefaults) -> Bool {

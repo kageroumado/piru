@@ -39,6 +39,8 @@ enum AppLaunch {
         // restored (backing up the empty store first; never deleting). This
         // covers the widget-creates-empty-store race. Another profile's store
         // just opens. See ProfileDirectory and StoreRecovery.
+        // With Every Launch on, this launch opens the decoy journal.
+        DecoyJournal.shared.prepareLaunch()
         let container = ProfileDirectory.shared.openActiveStore()
 
         // Before any view reads the profile, the tolerance cache, custom
@@ -138,6 +140,7 @@ enum AppLaunch {
         // already logged.
         await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
         await syncOtherProfilesReminders()
+        await DecoyJournal.shared.finishLaunch()
         // Whatever is pending or delivered matches Hide Details as it stands.
         PrivacyEffects.reconcileNotifications()
         // Shared items' stock follows every profile's dose log from here on.
