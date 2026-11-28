@@ -199,6 +199,10 @@ nonisolated struct GraphicsContext {
         let scale = recording.display.scale
         return (value * scale + 0.501).rounded(.down) / scale
     }
+    /// Whether the views around the canvas lay out from the right edge.
+    var isRightToLeft: Bool { recording.display.isRightToLeft }
+    /// How far the user's text size scales a font, and with it a symbol sized by one.
+    var fontScale: CGFloat { recording.display.fontScale }
     var transform: CGAffineTransform = .identity
     var opacity: Double = 1
     var blendMode: BlendMode = .normal
@@ -334,6 +338,8 @@ nonisolated struct GraphicsContext {
     /// A transform moves and turns a label; its size is its font's.
     private func draw(_ label: CanvasLabel, _ shading: Shading, at point: CGPoint, anchor: UnitPoint, width: CGFloat) {
         let metrics = CanvasLabelMetrics.fitting(label, width: width)
+        // A label with no room draws nothing.
+        guard metrics.cutWidth != 0 else { return }
         let color = if case let .color(color) = shading { color } else { label.color }
         drawing().label(
             label,
@@ -341,7 +347,7 @@ nonisolated struct GraphicsContext {
             anchor: point.applying(transform),
             offset: CGPoint(x: -anchor.x * metrics.size.width, y: -anchor.y * metrics.size.height),
             rotation: rotation,
-            maxWidth: metrics.isCut ? width : 0,
+            maxWidth: metrics.cutWidth ?? 0,
         )
     }
 
@@ -596,14 +602,20 @@ nonisolated struct CanvasDisplay: Equatable {
     var scale: CGFloat = 1
     /// How far the user's text size scales a font.
     var fontScale: CGFloat = 1
+    /// What the system's Bold Text setting adds to every font weight.
+    var fontWeightAdjustment = 0
+    /// Whether views lay out from the right edge.
+    var isRightToLeft = false
 
     /// The device's metrics now. A change since the last recording drops the label
     /// measurements kept from it.
     static func current() -> CanvasDisplay {
         var display = CanvasDisplay()
-        if let parts = (try? CanvasLabelMetrics.kotlin?.displayMetrics() as String?)?.split(separator: ","), parts.count == 2,
-           let scale = Double(parts[0]), let fontScale = Double(parts[1]), scale > 0 {
-            display = CanvasDisplay(scale: CGFloat(scale), fontScale: CGFloat(fontScale))
+        if let parts = (try? CanvasLabelMetrics.kotlin?.displayMetrics() as String?)?.split(separator: ","), parts.count == 4,
+           let scale = Double(parts[0]), let fontScale = Double(parts[1]), let adjustment = Int(parts[2]), scale > 0 {
+            display = CanvasDisplay(
+                scale: CGFloat(scale), fontScale: CGFloat(fontScale), fontWeightAdjustment: adjustment, isRightToLeft: parts[3] == "1",
+            )
         }
         CanvasLabelMetrics.adopt(display)
         return display
@@ -615,8 +627,9 @@ nonisolated struct CanvasDisplay: Equatable {
 nonisolated struct CanvasLabelMetrics {
     var size: CGSize = .zero
     var baseline: CGFloat = 0
-    /// Whether the label ran past the width it was measured in and ends in an ellipsis.
-    var isCut = false
+    /// The width the label is cut at, ending in an ellipsis, when it ran past the width it was
+    /// measured in. Zero is a label given no room at all.
+    var cutWidth: CGFloat?
 
     private struct Key: Hashable {
         let string: String
@@ -645,8 +658,12 @@ nonisolated struct CanvasLabelMetrics {
     static func fitting(_ label: CanvasLabel, width: CGFloat) -> CanvasLabelMetrics {
         let natural = measured(label, width: 0)
         guard width.isFinite, natural.size.width > width else { return natural }
-        var cut = measured(label, width: max(width, 1))
-        cut.isCut = true
+        // Kotlin reads a width of 0 as none, so a label with no room is never measured there.
+        guard width > 0 else {
+            return CanvasLabelMetrics(size: CGSize(width: 0, height: natural.size.height), baseline: natural.baseline, cutWidth: 0)
+        }
+        var cut = measured(label, width: width)
+        cut.cutWidth = width
         return cut
     }
 

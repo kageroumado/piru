@@ -6,6 +6,7 @@
 package piru.module
 
 import android.content.Context
+import android.os.Build
 import android.view.View
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextLayoutResult
@@ -32,18 +33,33 @@ class AndroidCanvasText {
 
         private val context: Context get() = ProcessInfo.processInfo.androidContext
 
-        private val measurer: TextMeasurer by lazy {
-            TextMeasurer(createFontFamilyResolver(context), Density(context), LayoutDirection.Ltr, 1024)
-        }
+        /// What the system's Bold Text setting adds to every font weight.
+        private val fontWeightAdjustment: Int
+            get() = if (Build.VERSION.SDK_INT >= 31) context.resources.configuration.fontWeightAdjustment else 0
+
+        private var kept: Pair<Int, TextMeasurer>? = null
+
+        /// One measurer for as long as Bold Text holds: a font resolver reads the setting when
+        /// it is made, so a change of it takes a new resolver.
+        private val measurer: TextMeasurer
+            @Synchronized get() {
+                val adjustment = fontWeightAdjustment
+                kept?.let { if (it.first == adjustment) return it.second }
+                return TextMeasurer(createFontFamilyResolver(context), Density(context), LayoutDirection.Ltr, 1024)
+                    .also { kept = Pair(adjustment, it) }
+            }
 
         private val layoutDirection: LayoutDirection
             get() = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-        /// Pixels per point, and how far the user's text size scales a font, as "density,scale".
+        /// What a label's measurements hold for, as "density,scale,adjustment,rtl": pixels per
+        /// point, how far the user's text size scales a font, what Bold Text adds to a weight,
+        /// and 1 when views lay out from the right edge.
         @JvmStatic
         fun displayMetrics(): String {
-            val metrics = context.resources.displayMetrics
-            return "${metrics.density},${context.resources.configuration.fontScale}"
+            val resources = context.resources
+            val rightToLeft = if (layoutDirection == LayoutDirection.Rtl) 1 else 0
+            return "${resources.displayMetrics.density},${resources.configuration.fontScale},$fontWeightAdjustment,$rightToLeft"
         }
 
         /// The label's width, height and first baseline in points, as "width,height,baseline".

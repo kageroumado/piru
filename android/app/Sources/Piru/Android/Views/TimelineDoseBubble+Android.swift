@@ -28,6 +28,20 @@ struct TimelineDrawnBubble {
         SizedCanvas { context in draw(in: &context) }
     }
 
+    /// Where the bubble's content sits across it: every measure runs from the leading edge,
+    /// which is the right one in a right-to-left layout.
+    private struct Frame {
+        let width: CGFloat
+        let isRightToLeft: Bool
+        let snapped: (CGFloat) -> CGFloat
+
+        /// The left edge of a piece `width` wide that starts `offset` from the leading edge.
+        func x(_ offset: CGFloat, width: CGFloat) -> CGFloat {
+            isRightToLeft ? self.width - offset - width : offset
+        }
+    }
+
+    /// The chevron symbol's size at the default text size; it grows with the text, as a symbol in a font does.
     private static let chevronSize: CGFloat = 11
     private static let chipHorizontalPadding = CapsuleChipSize.compact.horizontalPadding
     private static let chipVerticalPadding = CapsuleChipSize.compact.verticalPadding
@@ -52,27 +66,31 @@ struct TimelineDrawnBubble {
 
         let padding = snapped(Spacing.lg)
         let gap = snapped(Spacing.md)
-        let chevron = snapped(Self.chevronSize)
+        let frame = Frame(width: rect.width, isRightToLeft: context.isRightToLeft, snapped: snapped)
+        let chevron = snapped(Self.chevronSize * context.fontScale)
+        let chevronOffset = rect.width - padding - chevron
         let chevronRect = CGRect(
-            x: rect.maxX - padding - chevron, y: snapped((rect.height - chevron) / 2), width: chevron, height: chevron,
+            x: frame.x(chevronOffset, width: chevron), y: snapped((rect.height - chevron) / 2), width: chevron, height: chevron,
         )
-        drawChevron(in: chevronRect, context: &context)
+        drawChevron(in: chevronRect, pointsLeft: frame.isRightToLeft, context: &context)
 
-        let content = CGRect(x: padding, y: 0, width: chevronRect.minX - gap - padding, height: rect.height)
+        // The content's span, measured from the leading edge.
+        let content = CGRect(x: padding, y: 0, width: chevronOffset - gap - padding, height: rect.height)
         switch style {
         case .full:
-            drawFull(in: content, context: &context, snapped: snapped)
+            drawFull(in: content, context: &context, frame: frame)
         case .compact:
-            drawCompact(in: content, context: &context, snapped: snapped)
+            drawCompact(in: content, context: &context, frame: frame)
         }
         return rect.size
     }
 
     /// The dot, then the name over the dose and its route chip.
-    private func drawFull(in content: CGRect, context: inout GraphicsContext, snapped: (CGFloat) -> CGFloat) {
+    private func drawFull(in content: CGRect, context: inout GraphicsContext, frame: Frame) {
+        let snapped = frame.snapped
         let dot = snapped(LegendDot.Size.regular.diameter)
         context.fill(
-            Path(ellipseIn: CGRect(x: content.minX, y: snapped((content.height - dot) / 2), width: dot, height: dot)),
+            Path(ellipseIn: CGRect(x: frame.x(content.minX, width: dot), y: snapped((content.height - dot) / 2), width: dot, height: dot)),
             with: .color(dotColor),
         )
         let left = content.minX + dot + snapped(Spacing.md)
@@ -105,16 +123,19 @@ struct TimelineDrawnBubble {
 
         let rowHeight = max(doseSize.height, chipSize.height)
         let top = snapped((content.height - (nameSize.height + snapped(Spacing.xxs) + rowHeight)) / 2)
-        context.draw(nameText, in: CGRect(x: left, y: top, width: width, height: nameSize.height))
+        context.draw(nameText, in: CGRect(x: frame.x(left, width: nameSize.width), y: top, width: width, height: nameSize.height))
 
         let rowTop = top + nameSize.height + snapped(Spacing.xxs)
         context.draw(
             doseText,
-            in: CGRect(x: left, y: rowTop + snapped((rowHeight - doseSize.height) / 2), width: doseBounds.width, height: doseSize.height),
+            in: CGRect(
+                x: frame.x(left, width: doseSize.width), y: rowTop + snapped((rowHeight - doseSize.height) / 2),
+                width: doseBounds.width, height: doseSize.height,
+            ),
         )
         if let route, let chipText {
             let chip = CGRect(
-                x: left + doseSize.width + chipGap,
+                x: frame.x(left + doseSize.width + chipGap, width: chipSize.width),
                 y: rowTop + snapped((rowHeight - chipSize.height) / 2),
                 width: chipSize.width,
                 height: chipSize.height,
@@ -129,7 +150,8 @@ struct TimelineDrawnBubble {
     }
 
     /// The name and the dose on one baseline; the dose keeps its width and the name gives way.
-    private func drawCompact(in content: CGRect, context: inout GraphicsContext, snapped: (CGFloat) -> CGFloat) {
+    private func drawCompact(in content: CGRect, context: inout GraphicsContext, frame: Frame) {
+        let snapped = frame.snapped
         // The spacer between the texts and the chevron keeps its minimum, and the row's own gap.
         let width = max(0, content.width - snapped(Spacing.xs) - snapped(Spacing.md))
         let doseText = context.resolve(doseLabel)
@@ -145,12 +167,15 @@ struct TimelineDrawnBubble {
         let top = snapped((content.height - height) / 2)
         context.draw(
             nameText,
-            in: CGRect(x: content.minX, y: top + ascent - nameBaseline, width: nameBounds.width, height: nameSize.height),
+            in: CGRect(
+                x: frame.x(content.minX, width: nameSize.width), y: top + ascent - nameBaseline,
+                width: nameBounds.width, height: nameSize.height,
+            ),
         )
         context.draw(
             doseText,
             in: CGRect(
-                x: content.minX + nameSize.width + snapped(Spacing.sm), y: top + ascent - doseBaseline,
+                x: frame.x(content.minX + nameSize.width + snapped(Spacing.sm), width: doseSize.width), y: top + ascent - doseBaseline,
                 width: doseSize.width, height: doseSize.height,
             ),
         )
@@ -169,13 +194,17 @@ struct TimelineDrawnBubble {
     /// The disclosure chevron, matched to the `chevron.right` symbol a laid-out bubble shows at
     /// caption size: its outline as a round-capped stroke, and its color. SkipUI tints a bundled
     /// symbol twice, the vector's fill and then the icon, so a symbol in the tertiary label
-    /// (60 % of the secondary) shows at 36 %.
-    private func drawChevron(in rect: CGRect, context: inout GraphicsContext) {
+    /// (60 % of the secondary) shows at 36 %. Compose turns the symbol in a right-to-left
+    /// layout, where it points left.
+    private func drawChevron(in rect: CGRect, pointsLeft: Bool, context: inout GraphicsContext) {
         let weight = rect.width * 0.138
+        func x(_ fraction: CGFloat) -> CGFloat {
+            rect.minX + rect.width * (pointsLeft ? 1 - fraction : fraction)
+        }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + rect.width * 0.241, y: rect.minY + weight / 2))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.69, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.241, y: rect.maxY - weight / 2))
+        path.move(to: CGPoint(x: x(0.241), y: rect.minY + weight / 2))
+        path.addLine(to: CGPoint(x: x(0.69), y: rect.midY))
+        path.addLine(to: CGPoint(x: x(0.241), y: rect.maxY - weight / 2))
         context.stroke(
             path,
             with: .color(Theme.secondaryLabel.opacity(0.36)),

@@ -58,5 +58,8 @@ nonisolated struct CanvasFont: Hashable {
             let scale = environment.displayScale
             return (value * scale).rounded() / scale
         }
+
+        /// Whether the views around the canvas lay out from the right edge.
+        var isRightToLeft: Bool { environment.layoutDirection == .rightToLeft }
     }
 #endif
