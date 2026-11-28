@@ -5,7 +5,7 @@ struct InteractionCheckerView: View {
     @Query(sort: \DoseEntry.timestamp, order: .reverse) private var allEntries: [DoseEntry]
     @Query private var substanceColors: [SubstanceColor]
 
-    @State private var selected: [String] = []
+    @State private var selected: [Pick] = []
     @State private var results: [InteractionResult] = []
     @State private var combinationMetabolites: [CombinationMetabolite.Formation] = []
     @State private var searchText = ""
@@ -18,14 +18,30 @@ struct InteractionCheckerView: View {
         substanceColors.colorMap
     }
 
-    /// Per-substance use counts, sorted most-used first — bucketed once per
+    /// A substance in the picker: the name the checker matches on, and what the
+    /// user calls it (``Substance/displayTitle``) for the chip.
+    private struct Pick {
+        let name: String
+        let title: String
+
+        init(_ name: String) {
+            self.name = name
+            title = SubstanceLibrary.lookup(name)?.displayTitle ?? name
+        }
+    }
+
+    private var selectedNames: [String] {
+        selected.map(\.name)
+    }
+
+    /// Logged substances, most-used first — bucketed and titled once per
     /// dose-log revision in the `.task`, not per body pass.
-    @State private var usedCounts: [(name: String, count: Int)] = []
+    @State private var usedCounts: [Pick] = []
 
     /// Top 6 most-used substances, excluding already-selected ones — a cheap
     /// filter over the precomputed unique-substance counts.
-    private var mostUsed: [(name: String, count: Int)] {
-        let selectedLower = Set(selected.map { $0.lowercased() })
+    private var mostUsed: [Pick] {
+        let selectedLower = Set(selected.map { $0.name.lowercased() })
         return Array(
             usedCounts
                 .filter { !selectedLower.contains($0.name.lowercased()) }
@@ -46,7 +62,7 @@ struct InteractionCheckerView: View {
         }
         usedCounts = counts.values
             .sorted { $0.count > $1.count }
-            .map { (name: $0.displayName, count: $0.count) }
+            .map { Pick($0.displayName) }
     }
 
     private var hasExactMatch: Bool {
@@ -135,10 +151,10 @@ struct InteractionCheckerView: View {
     private var selectedSection: some View {
         if !selected.isEmpty {
             FlowLayout(spacing: Spacing.md) {
-                ForEach(selected, id: \.self) { name in
-                    substanceCapsule(name, removable: true) {
+                ForEach(selected, id: \.name) { pick in
+                    substanceCapsule(pick, removable: true) {
                         withAnimation(.easeInOut(duration: 0.2)) {
-                            selected.removeAll { $0 == name }
+                            selected.removeAll { $0.name == pick.name }
                             recheckInteractions()
                         }
                     }
@@ -250,7 +266,7 @@ struct InteractionCheckerView: View {
 
                 FlowLayout(spacing: Spacing.md) {
                     ForEach(mostUsed, id: \.name) { item in
-                        substanceCapsule(item.name, removable: false) {
+                        substanceCapsule(item, removable: false) {
                             addSubstance(item.name)
                         }
                     }
@@ -261,7 +277,7 @@ struct InteractionCheckerView: View {
     }
 
     private var searchDropdown: some View {
-        let selectedLower = Set(selected.map { $0.lowercased() })
+        let selectedLower = Set(selected.map { $0.name.lowercased() })
         let shown = Array(searchResults.filter { !selectedLower.contains($0.substance.name.lowercased()) }.prefix(6))
         let showCustom = !searchText.isEmpty && !hasExactMatch
 
@@ -335,8 +351,8 @@ struct InteractionCheckerView: View {
 
     // MARK: - Capsule View
 
-    private func substanceCapsule(_ name: String, removable: Bool, action: @escaping () -> Void) -> some View {
-        let color = colorMap[name.lowercased()] ?? Theme.accent
+    private func substanceCapsule(_ pick: Pick, removable: Bool, action: @escaping () -> Void) -> some View {
+        let color = colorMap[pick.name.lowercased()] ?? Theme.accent
 
         return Button(action: action) {
             HStack(spacing: 5) {
@@ -347,7 +363,7 @@ struct InteractionCheckerView: View {
                 } else {
                     SubstanceChipDot(color: color)
                 }
-                Text(name)
+                Text(pick.title)
                     .font(.subheadline.weight(.medium))
             }
             .padding(.horizontal, Spacing.xl)
@@ -358,7 +374,7 @@ struct InteractionCheckerView: View {
             .foregroundStyle(Color.primary)
             .clipShape(skinChipShape())
         }
-        .accessibilityLabel(removable ? Text("Remove \(name)") : Text(name))
+        .accessibilityLabel(removable ? Text("Remove \(pick.title)") : Text(pick.title))
     }
 
     // MARK: - Actions
@@ -366,11 +382,11 @@ struct InteractionCheckerView: View {
     private func addSubstance(_ name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
-        guard !selected.contains(where: { $0.lowercased() == trimmed.lowercased() }) else { return }
+        guard !selected.contains(where: { $0.name.lowercased() == trimmed.lowercased() }) else { return }
         guard selected.count < 8 else { return }
 
         withAnimation(.easeInOut(duration: 0.2)) {
-            selected.append(trimmed)
+            selected.append(Pick(trimmed))
         }
         searchText = ""
         searchResults = []
@@ -385,9 +401,9 @@ struct InteractionCheckerView: View {
             combinationMetabolites = []
             return
         }
-        results = InteractionChecker.checkBatch(selected, against: [], policy: .explore)
+        results = InteractionChecker.checkBatch(selectedNames, against: [], policy: .explore)
         combinationMetabolites = CombinationMetabolite.formed(
-            among: selected, catalog: SubstanceStore.shared.combinationMetabolites(),
+            among: selectedNames, catalog: SubstanceStore.shared.combinationMetabolites(),
         )
     }
 

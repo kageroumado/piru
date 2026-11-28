@@ -50,7 +50,7 @@ struct SessionSafetySection: View {
                     }
                 }
                 ForEach(pkFindings) { finding in
-                    PKInteractionRow(hit: finding.hit)
+                    PKInteractionRow(hit: finding.hit, title: finding.title)
                 }
                 if let hrSummary {
                     hrSummaryRow(hrSummary)

@@ -198,8 +198,8 @@ extension SessionStateExport {
                 InteractionLine(
                     id: UUID(),
                     severity: result.severity,
-                    a: result.substanceA,
-                    b: result.substanceB,
+                    a: result.titleA,
+                    b: result.titleB,
                     detail: cleanDescription(result.description),
                 )
             }
