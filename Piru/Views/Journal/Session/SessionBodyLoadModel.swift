@@ -139,12 +139,16 @@ struct SessionBodyLoadModel {
             return CustomSubstanceStore.shared.displayName(for: canonical, fallback: product)
         }
 
-        /// Whether anything can be said about this substance's clearance. The
-        /// calculator skips a dose it cannot model, so without this check the
-        /// two reasons for being skipped are indistinguishable downstream.
-        func hasHalfLife(_ name: String) -> Bool {
+        /// Whether anything can be said about this substance's clearance: a
+        /// half-life, or a fixed clearance rate (alcohol). The calculator skips a
+        /// dose it cannot model, so without this check the two reasons for being
+        /// skipped are indistinguishable downstream.
+        func clearanceIsModeled(_ name: String) -> Bool {
             guard let substance = SubstanceLibrary.lookup(name) else { return false }
             return PKResolver.halfLifeMinutes(substance: substance) != nil
+                || SubstanceStore.shared.zeroOrderKinetics(
+                    forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+                ) != nil
         }
 
         let scheduled = scheduledMeds(in: entries.first?.modelContext)
@@ -192,7 +196,7 @@ struct SessionBodyLoadModel {
         let dropped = groups
             .filter { key, _ in !covered.contains(key) }
             .compactMap { _, group -> Cleared? in
-                let unmodeled = !hasHalfLife(group.name)
+                let unmodeled = !clearanceIsModeled(group.name)
                 guard unmodeled || group.count > 1 else { return nil }
                 return Cleared(
                     displayName: title(canonical: group.name, products: group.products),
@@ -271,9 +275,8 @@ struct SessionBodyLoadModel {
     private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance) -> Date? {
         // A release still running (Jornay PM's 10 h lag, Concerta's core) holds the
         // dose in the body past ten half-lives of a tablet, so the horizon covers it.
-        let releaseEnd = active.doses.map(\.kinetics.releaseEndMinutes).max() ?? 0
-        let horizonMinutes = active.halfLifeMinutes * 10 + releaseEnd
-        let stepMinutes = max(1.0, active.halfLifeMinutes / 200)
+        let horizonMinutes = active.doses.map { $0.kinetics.tailMinutes(halfLives: 10) }.max() ?? 0
+        let stepMinutes = max(1.0, active.halfLifeMinutes.map { $0 / 200 } ?? horizonMinutes / 2_000)
         let now = Date.now
         var minutesAhead = 0.0
         while minutesAhead <= horizonMinutes {

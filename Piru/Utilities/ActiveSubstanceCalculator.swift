@@ -13,7 +13,8 @@ struct ActiveSubstance: Identifiable {
     /// A quantity in ``unit``, for converting ``totalRemaining`` to another unit of its family.
     let unitOf: DoseQuantity
     let color: Color
-    let halfLifeMinutes: Double
+    /// `nil` for a substance cleared at a fixed rate (alcohol), which has none.
+    let halfLifeMinutes: Double?
     let totalDosed: Double
     let totalRemaining: Double
     let doses: [DoseInfo]
@@ -76,7 +77,7 @@ enum ActiveSubstanceCalculator {
             let name: String
             let family: DoseQuantity.Family
         }
-        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
+        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double?, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
 
         for entry in entries {
             let substance = cachedLookup(entry.substance)
@@ -84,7 +85,7 @@ enum ActiveSubstanceCalculator {
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             // Supplements (whose readout would be "clear in 5 months" noise) and doses
             // whose release nobody authored get no estimate; a depot decays on its
-            // slow depot half-life (see `modeledKinetics`).
+            // slow depot half-life, alcohol at its fixed rate (see `modeledKinetics`).
             guard let modeled = entry.modeledKinetics(substance: substance) else { continue }
             let kinetics = modeled.kinetics
             let halfLife = modeled.halfLifeMinutes

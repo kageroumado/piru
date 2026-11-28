@@ -1439,7 +1439,7 @@ struct TimelineStripBuilder {
         guard let modeled = entry.modeledKinetics(substance: substance) else { return nil }
 
         let elapsed = now.timeIntervalSince(entry.timestamp) / 60
-        let horizon = modeled.halfLifeMinutes * 6 + modeled.kinetics.releaseEndMinutes
+        let horizon = modeled.kinetics.tailMinutes(halfLives: 6)
         guard elapsed >= 0, elapsed < horizon else { return nil }
 
         let fraction = modeled.kinetics.fractionRemaining(at: elapsed)

@@ -9,8 +9,8 @@ struct InteractionOverlapTests {
     private func curves(offsetB: Double = 0) -> (InteractionOverlap.Curve, InteractionOverlap.Curve) {
         let shortKe = Foundation.log(2.0) / 180, longKe = Foundation.log(2.0) / (43 * 60)
         return (
-            InteractionOverlap.Curve(ke: shortKe, ka: 0.03, offsetMinutes: 0),
-            InteractionOverlap.Curve(ke: longKe, ka: 0.02, offsetMinutes: offsetB),
+            InteractionOverlap.Curve(kinetics: .immediate(ke: shortKe, ka: 0.03), offsetMinutes: 0),
+            InteractionOverlap.Curve(kinetics: .immediate(ke: longKe, ka: 0.02), offsetMinutes: offsetB),
         )
     }
 
