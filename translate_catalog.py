@@ -8230,6 +8230,63 @@ T = {
         "記錄一次注射用雌二醇或睪固酮酯，即可查看估算濃度。",
     ),
     "Log an Injection": ("记录注射", "記錄注射"),
+    # App Lock and Privacy
+    "App Lock": ("应用锁", "App 鎖定"),
+    "Lock Piru": ("锁定 Piru", "鎖定 Piru"),
+    "Face ID": ("面容 ID", "Face ID"),
+    "Touch ID": ("触控 ID", "Touch ID"),
+    "Optic ID": ("视控 ID", "Optic ID"),
+    "Fingerprint or Face": ("指纹或面部", "指紋或臉部"),
+    "Change Passcode": ("更改密码", "更改密碼"),
+    "Lock After": ("锁定时间", "鎖定時間"),
+    "Immediately": ("立即", "立即"),
+    "1 Minute": ("1 分钟", "1 分鐘"),
+    "15 Minutes": ("15 分钟", "15 分鐘"),
+    "Lock Now": ("立即锁定", "立即鎖定"),
+    "Your iPhone passcode doesn't open Piru.": (
+        "iPhone 密码无法打开 Piru。",
+        "iPhone 密碼無法打開 Piru。",
+    ),
+    "Your iPad passcode doesn't open Piru.": (
+        "iPad 密码无法打开 Piru。",
+        "iPad 密碼無法打開 Piru。",
+    ),
+    "Your Mac password doesn't open Piru.": ("Mac 密码无法打开 Piru。", "Mac 密碼無法打開 Piru。"),
+    "Your phone's screen lock doesn't open Piru.": (
+        "手机的锁屏密码无法打开 Piru。",
+        "手機的螢幕鎖定密碼無法打開 Piru。",
+    ),
+    "Outside Piru": ("Piru 之外", "Piru 之外"),
+    "Hide Details": ("隐藏详情", "隱藏詳細資訊"),
+    "Blur in App Switcher": ("在 App 切换器中模糊", "在 App 切換器中模糊"),
+    "Notifications, widgets and the Live Activity show the time, never what or how much.": (
+        "通知、小组件和实时活动只显示时间，不显示内容和剂量。",
+        "通知、小工具和即時動態只顯示時間，不顯示內容和劑量。",
+    ),
+    "Enter Piru Passcode": ("输入 Piru 密码", "輸入 Piru 密碼"),
+    "Use Face ID": ("使用面容 ID", "使用 Face ID"),
+    "Use Touch ID": ("使用触控 ID", "使用 Touch ID"),
+    "Use Optic ID": ("使用视控 ID", "使用 Optic ID"),
+    "Use Fingerprint or Face": ("使用指纹或面部", "使用指紋或臉部"),
+    "Try again at %@": ("请在 %@ 重试", "請在 %@ 重試"),
+    "Passcode": ("密码", "密碼"),
+    "%lld of %lld digits entered": ("已输入 %1$lld / %2$lld 位", "已輸入 %1$lld / %2$lld 位"),
+    "Open Piru": ("打开 Piru", "打開 Piru"),
+    "Enter Your Passcode": ("输入你的密码", "輸入你的密碼"),
+    "Create a Decoy Passcode": ("创建伪装密码", "建立偽裝密碼"),
+    "Enter a New Passcode": ("输入新密码", "輸入新密碼"),
+    "Create a Piru Passcode": ("创建 Piru 密码", "建立 Piru 密碼"),
+    "Enter It Again": ("再次输入", "再次輸入"),
+    "Those didn't match. Start again.": (
+        "两次输入不一致，请重新开始。",
+        "兩次輸入不一致，請重新開始。",
+    ),
+    "That passcode is taken. Pick another.": (
+        "这个密码已被使用，请换一个。",
+        "這個密碼已被使用，請換一個。",
+    ),
+    "Couldn't save the passcode. Try again.": ("无法保存密码，请重试。", "無法儲存密碼，請重試。"),
+    "Reminder": ("提醒", "提醒"),
 }
 
 # Widget translations
@@ -8275,6 +8332,14 @@ WT = {
     "%lldh %lldm": ("%1$lld 小时 %2$lld 分钟", "%1$lld 小時 %2$lld 分鐘"),
     "%@ %@": ("%@ %@", "%@ %@"),
     "%lld": ("%lld", "%lld"),
+    # Hide Details
+    "Nothing active": ("没有进行中的项目", "沒有進行中的項目"),
+    "%lld active": ("%lld 项进行中", "%lld 項進行中"),
+    "Since %@": ("自 %@ 起", "自 %@ 起"),
+    "Last entry": ("上一条记录", "上一筆紀錄"),
+    "Next reminder": ("下一个提醒", "下一個提醒"),
+    "%lld of %lld today": ("今天 %1$lld / %2$lld", "今天 %1$lld / %2$lld"),
+    "%lld items": ("%lld 项", "%lld 項"),
 }
 
 # Watch app strings. The watch has its own catalog; shared words ("Log",
@@ -10040,6 +10105,51 @@ if __name__ == "__main__":
     )
     # The ± on an estimated dose.
     NEW_KEYS.update({"Might be off by", "%@ %@, give or take %@", "give or take %@ %@"})
+    # App Lock and Privacy
+    NEW_KEYS.update(
+        {
+            "App Lock",
+            "Lock Piru",
+            "Face ID",
+            "Touch ID",
+            "Optic ID",
+            "Fingerprint or Face",
+            "Change Passcode",
+            "Lock After",
+            "Immediately",
+            "1 Minute",
+            "15 Minutes",
+            "Lock Now",
+            "Your iPhone passcode doesn't open Piru.",
+            "Your iPad passcode doesn't open Piru.",
+            "Your Mac password doesn't open Piru.",
+            "Your phone's screen lock doesn't open Piru.",
+            "Outside Piru",
+            "Hide Details",
+            "Blur in App Switcher",
+            "Notifications, widgets and the Live Activity show the time, never what or how much.",
+            "Enter Piru Passcode",
+            "Use Face ID",
+            "Use Touch ID",
+            "Use Optic ID",
+            "Use Fingerprint or Face",
+            "Try again at %@",
+            "Passcode",
+            "%lld of %lld digits entered",
+            "Open Piru",
+            "Enter Your Passcode",
+            "Create a Decoy Passcode",
+            "Enter a New Passcode",
+            "Create a Piru Passcode",
+            "Enter It Again",
+            "Those didn't match. Start again.",
+            "That passcode is taken. Pick another.",
+            "Couldn't save the passcode. Try again.",
+            "Reminder",
+            "Privacy",
+            "Delete",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",
@@ -10059,7 +10169,18 @@ if __name__ == "__main__":
     # Widget reuses many Shared model strings (RouteOfAdministration, DoseFrequency, etc.)
     # Keep the widget's insert set to just the handful of strings the widget target
     # actually shows, so it stays a small subset.
-    WIDGET_NEW_KEYS: set[str] = set()
+    WIDGET_NEW_KEYS: set[str] = {
+        "Nothing active",
+        "%lld active",
+        "Since %@",
+        "No entries yet",
+        "Last entry",
+        "Nothing due",
+        "Due now",
+        "Next reminder",
+        "%lld of %lld today",
+        "%lld items",
+    }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
         project_root / "PiruWidget/Localizable.xcstrings",

@@ -74,6 +74,12 @@ struct PiruApp: App {
         AppLaunch.openStore()
         storeOpening.end()
 
+        // The lock screen and the app-switcher blur, over every scene from
+        // its first frame.
+        #if os(iOS)
+            PrivacyShieldWindows.shared.install()
+        #endif
+
         // Reads what this person owns and starts listening for purchases that
         // land outside a purchase call (Ask to Buy, refunds, another device).
         SkinShop.shared.start()
@@ -110,6 +116,9 @@ struct PiruApp: App {
                     }
                 }
             }
+            #if !os(iOS)
+            .privacyShield()
+            #endif
             #if DEBUG && os(iOS)
             .statusBarHidden(ScreenshotTour.wantsWallpapers)
             #endif

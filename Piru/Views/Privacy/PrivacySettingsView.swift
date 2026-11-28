@@ -1,0 +1,160 @@
+import SwiftUI
+
+/// Settings ▸ Privacy: App Lock, what shows outside Piru, and how the journal
+/// files are kept.
+struct PrivacySettingsView: View {
+    @State private var lock = AppLockStore.shared
+    @State private var asking: PasscodeSetupView.Purpose?
+
+    var body: some View {
+        List {
+            Group {
+                AppLockSection(asking: $asking)
+                OutsidePiruSection()
+            }
+            .listRowBackground(CardBackground())
+        }
+        .themedPage()
+        .navigationTitle("Privacy")
+        .inlineNavigationTitle()
+        // On the page, never on a section: a sheet on a `Section` is
+        // presented once per row, and the presentations collide.
+        .sheet(item: $asking) { purpose in
+            PasscodeSetupView(purpose: purpose) { passcode in
+                switch purpose {
+                case .turnOn: try await lock.enable(passcode: passcode)
+                case .change: try await lock.changePasscode(to: passcode)
+                case .turnOff: try await lock.disable()
+                case .decoy: break
+                }
+            }
+        }
+    }
+}
+
+// MARK: - App Lock
+
+private struct AppLockSection: View {
+    @Binding var asking: PasscodeSetupView.Purpose?
+    @State private var lock = AppLockStore.shared
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { lock.isEnabled },
+                set: { asking = $0 ? .turnOn : .turnOff },
+            )) {
+                Label("Lock Piru", systemImage: "lock")
+            }
+            .tint(Theme.accent)
+
+            if lock.isEnabled {
+                if let biometry = lock.biometry {
+                    Toggle(isOn: Binding(
+                        get: { lock.usesBiometrics },
+                        set: { lock.setUsesBiometrics($0) },
+                    )) {
+                        Label { biometry.name } icon: { Image(systemName: biometry.symbol) }
+                    }
+                    .tint(Theme.accent)
+                }
+
+                Button {
+                    asking = .change
+                } label: {
+                    HStack {
+                        Label("Change Passcode", systemImage: "circle.grid.3x3")
+                        Spacer()
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.tertiaryLabel)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+
+                Picker(selection: Binding(
+                    get: { lock.lockDelay },
+                    set: { lock.setLockDelay($0) },
+                )) {
+                    ForEach(AppLockStore.LockDelay.allCases) { delay in
+                        delay.label.tag(delay)
+                    }
+                } label: {
+                    Label("Lock After", systemImage: "timer")
+                }
+
+                Button {
+                    lock.lock(manual: true)
+                } label: {
+                    Label("Lock Now", systemImage: "lock.fill")
+                }
+            }
+        } header: {
+            Text("App Lock")
+        } footer: {
+            DevicePasscodeNote()
+        }
+    }
+}
+
+extension AppLockStore.LockDelay {
+    var label: Text {
+        switch self {
+        case .immediately: Text("Immediately")
+        case .oneMinute: Text("1 Minute")
+        case .fifteenMinutes: Text("15 Minutes")
+        }
+    }
+}
+
+/// Says that the device's own passcode stays out of it, in the device's words.
+private struct DevicePasscodeNote: View {
+    var body: some View {
+        #if os(macOS)
+            Text("Your Mac password doesn't open Piru.")
+        #elseif os(Android)
+            Text("Your phone's screen lock doesn't open Piru.")
+        #else
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                Text("Your iPad passcode doesn't open Piru.")
+            } else {
+                Text("Your iPhone passcode doesn't open Piru.")
+            }
+        #endif
+    }
+}
+
+// MARK: - Outside Piru
+
+private struct OutsidePiruSection: View {
+    @State private var privacy = PrivacyStore.shared
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { privacy.hidesDetails },
+                set: { privacy.setHidesDetails($0) },
+            )) {
+                Label("Hide Details", systemImage: "eye.slash")
+            }
+            .tint(Theme.accent)
+            .disabled(privacy.sealsWhenLocked)
+
+            #if os(iOS)
+                Toggle(isOn: Binding(
+                    get: { privacy.blursAppSwitcher },
+                    set: { privacy.setBlursAppSwitcher($0) },
+                )) {
+                    Label("Blur in App Switcher", systemImage: "rectangle.on.rectangle")
+                }
+                .tint(Theme.accent)
+            #endif
+        } header: {
+            Text("Outside Piru")
+        } footer: {
+            Text("Notifications, widgets and the Live Activity show the time, never what or how much.")
+        }
+    }
+}

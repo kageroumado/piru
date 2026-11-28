@@ -144,6 +144,11 @@ private struct ScreensSection: View {
                 Label("Journal", systemImage: "book")
             }
             NavigationLink {
+                PrivacySettingsView()
+            } label: {
+                Label("Privacy", systemImage: "hand.raised")
+            }
+            NavigationLink {
                 TabsSettingsView()
             } label: {
                 Label("Tabs", systemImage: "dock.rectangle")

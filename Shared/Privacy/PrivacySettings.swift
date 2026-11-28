@@ -1,0 +1,98 @@
+import Foundation
+
+/// Which journal the app, the widgets and the Live Activity show.
+nonisolated enum JournalLens: String, Sendable {
+    /// Every profile the user made.
+    case real
+    /// The decoy journal alone.
+    case decoy
+}
+
+/// The Settings ▸ Privacy choices every target reads, kept in the App Group
+/// defaults so the widgets and the Live Activity agree with the app.
+///
+/// The choices a person holding the phone can change from the Privacy page
+/// (``hidesDetails``, ``blursAppSwitcher``) are kept once per ``JournalLens``:
+/// a change made while the decoy shows stays with the decoy.
+nonisolated enum PrivacySettings {
+    static let lensKey = "privacy.lens"
+    static let appLockEnabledKey = "privacy.appLock.enabled"
+    static let hidesDetailsKey = "privacy.hidesDetails"
+    static let blursAppSwitcherKey = "privacy.blursAppSwitcher"
+    static let sealsWhenLockedKey = "privacy.sealsWhenLocked"
+
+    static var defaults: UserDefaults {
+        ProfileRegistry.groupDefaults
+    }
+
+    // MARK: - Lens
+
+    static func lens(defaults: UserDefaults = defaults) -> JournalLens {
+        defaults.string(forKey: lensKey).flatMap(JournalLens.init(rawValue:)) ?? .real
+    }
+
+    /// The real lens is recorded as no value, so a device that never had a
+    /// decoy and one showing its real journal read alike.
+    static func setLens(_ lens: JournalLens, defaults: UserDefaults = defaults) {
+        if lens == .real {
+            defaults.removeObject(forKey: lensKey)
+        } else {
+            defaults.set(lens.rawValue, forKey: lensKey)
+        }
+    }
+
+    /// `base` under the real lens, `base.decoy` under the decoy.
+    static func key(_ base: String, defaults: UserDefaults = defaults) -> String {
+        lens(defaults: defaults) == .real ? base : "\(base).\(JournalLens.decoy.rawValue)"
+    }
+
+    // MARK: - App Lock
+
+    /// Whether App Lock is on. A mirror of the passcode item's presence in the
+    /// Keychain, for the targets and launch paths that cannot read it.
+    static func appLockEnabled(defaults: UserDefaults = defaults) -> Bool {
+        defaults.bool(forKey: appLockEnabledKey)
+    }
+
+    static func setAppLockEnabled(_ enabled: Bool, defaults: UserDefaults = defaults) {
+        defaults.set(enabled, forKey: appLockEnabledKey)
+    }
+
+    // MARK: - Outside Piru
+
+    /// Notifications, widgets and the Live Activity show "Piru" and a time,
+    /// never a name or an amount. On unless switched off while App Lock is on;
+    /// always on while the journal is sealed.
+    static func hidesDetails(defaults: UserDefaults = defaults) -> Bool {
+        if sealsWhenLocked(defaults: defaults) { return true }
+        let key = key(hidesDetailsKey, defaults: defaults)
+        guard defaults.object(forKey: key) != nil else { return appLockEnabled(defaults: defaults) }
+        return defaults.bool(forKey: key)
+    }
+
+    static func setHidesDetails(_ hides: Bool, defaults: UserDefaults = defaults) {
+        defaults.set(hides, forKey: key(hidesDetailsKey, defaults: defaults))
+    }
+
+    /// The app-switcher card is blurred. On for everyone until switched off.
+    static func blursAppSwitcher(defaults: UserDefaults = defaults) -> Bool {
+        let key = key(blursAppSwitcherKey, defaults: defaults)
+        guard defaults.object(forKey: key) != nil else { return true }
+        return defaults.bool(forKey: key)
+    }
+
+    static func setBlursAppSwitcher(_ blurs: Bool, defaults: UserDefaults = defaults) {
+        defaults.set(blurs, forKey: key(blursAppSwitcherKey, defaults: defaults))
+    }
+
+    // MARK: - Files
+
+    /// Seal When iPhone Locks: every store is `NSFileProtectionComplete`.
+    static func sealsWhenLocked(defaults: UserDefaults = defaults) -> Bool {
+        defaults.bool(forKey: sealsWhenLockedKey)
+    }
+
+    static func setSealsWhenLocked(_ seals: Bool, defaults: UserDefaults = defaults) {
+        defaults.set(seals, forKey: sealsWhenLockedKey)
+    }
+}

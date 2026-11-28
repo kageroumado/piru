@@ -22,6 +22,7 @@ nonisolated extension Logger {
         case liveActivity = "LiveActivity"
         case medsMigrator = "MedsMigrator"
         case notificationPrefs = "NotificationPrefs"
+        case privacy = "Privacy"
         case psidBackfill = "PSIDBackfill"
         case psidRepin = "PSIDRepin"
         case routeTour = "RouteTour"
@@ -57,6 +58,7 @@ nonisolated extension Logger {
     static let liveActivity = Logger(.liveActivity)
     static let medsMigrator = Logger(.medsMigrator)
     static let notificationPrefs = Logger(.notificationPrefs)
+    static let privacy = Logger(.privacy)
     static let psidBackfill = Logger(.psidBackfill)
     static let psidRepin = Logger(.psidRepin)
     static let routeTour = Logger(.routeTour)

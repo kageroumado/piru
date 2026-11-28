@@ -87,6 +87,7 @@ enum AppLaunch {
     /// store's migrations and backfills, restore the active session, and roll
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
+        await AppLockStore.shared.reconcile()
         // Touch the store so its singleton init runs (opens the SQLite, seeds
         // preferences) before the first view query — then await the batch
         // prefill it kicked off. Everything below (session backfill's per-dose
