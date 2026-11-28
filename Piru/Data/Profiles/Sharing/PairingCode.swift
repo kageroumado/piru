@@ -9,22 +9,29 @@ nonisolated struct PairingCode: Hashable, Sendable {
     let publicKey: Data
     let name: String
     let avatar: ProfileAvatar
+    /// The person this code is shown back to, right after scanning theirs: it
+    /// tells them this side already holds their key, so their scan completes
+    /// the pairing both ways. `nil` for a first scan. An app that predates the
+    /// field ignores the query item.
+    let shownTo: UUID?
 
     private static let host = "pair"
 
-    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar) {
+    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil) {
         self.personID = personID
         self.publicKey = publicKey
         self.name = name
         self.avatar = avatar
+        self.shownTo = shownTo
     }
 
-    init(identity: ShareIdentity, profile: PiruProfile) {
+    init(identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil) {
         self.init(
             personID: identity.personID,
             publicKey: identity.publicKey.rawRepresentation,
             name: profile.name,
             avatar: profile.avatar.withPhoto(nil),
+            shownTo: shownTo,
         )
     }
 
@@ -39,6 +46,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
             URLQueryItem(name: "n", value: name),
         ]
         items.append(URLQueryItem(name: avatar.kind == .emoji ? "e" : "m", value: avatar.text))
+        if let shownTo {
+            items.append(URLQueryItem(name: "p", value: shownTo.uuidString.lowercased()))
+        }
         components.queryItems = items
         return components.url ?? URL(fileURLWithPath: "/")
     }
@@ -66,7 +76,10 @@ nonisolated struct PairingCode: Hashable, Sendable {
         } else {
             .monogram(for: name)
         }
-        self.init(personID: id, publicKey: key, name: name, avatar: avatar)
+        self.init(
+            personID: id, publicKey: key, name: name, avatar: avatar,
+            shownTo: value("p").flatMap(UUID.init(uuidString:)),
+        )
     }
 }
 

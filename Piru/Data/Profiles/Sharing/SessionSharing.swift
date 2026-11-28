@@ -263,6 +263,17 @@ enum ShareReceiver {
         return mine.id
     }
 
+    /// Whether `code` was shown back to the active profile after its owner
+    /// scanned this profile's code, so pairing with it completes both sides.
+    static func completesBothWays(
+        _ code: PairingCode,
+        directory: ProfileDirectory = .shared,
+        identities: ShareIdentityStore = .shared,
+    ) -> Bool {
+        guard let shownTo = code.shownTo else { return false }
+        return identities.existingIdentity(for: directory.activeProfileID)?.personID == shownTo
+    }
+
     /// Whether `code` names someone already paired under a different key.
     static func changesKey(_ code: PairingCode, directory: ProfileDirectory = .shared) -> Bool {
         directory.person(id: code.personID).map { $0.publicKey != code.publicKey } ?? false

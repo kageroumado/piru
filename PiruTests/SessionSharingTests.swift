@@ -189,6 +189,32 @@ struct SessionSharingTests {
     }
 
     @Test
+    func `A code shown back after a scan completes the pairing both ways`() throws {
+        let kiri = try Phone(ownerName: "Kiri")
+        let bob = try Phone(ownerName: "Bob")
+        let bobID = try bob.identities.identity(for: bob.directory.activeProfileID).personID
+
+        // Kiri scans Bob, then shows her code back to him.
+        try kiri.pair(with: bob)
+        let shownBack = try PairingCode(
+            identity: kiri.identities.identity(for: kiri.directory.activeProfileID),
+            profile: kiri.directory.activeProfile,
+            shownTo: bobID,
+        )
+        let scanned = try #require(PairingCode(url: shownBack.url))
+        #expect(scanned.shownTo == bobID)
+        #expect(ShareReceiver.completesBothWays(scanned, directory: bob.directory, identities: bob.identities))
+
+        // A first scan, or a code shown back to someone else, says nothing.
+        #expect(try !ShareReceiver.completesBothWays(kiri.code(), directory: bob.directory, identities: bob.identities))
+        let elsewhere = PairingCode(
+            personID: scanned.personID, publicKey: scanned.publicKey, name: scanned.name, avatar: scanned.avatar,
+            shownTo: UUID(),
+        )
+        #expect(!ShareReceiver.completesBothWays(elsewhere, directory: bob.directory, identities: bob.identities))
+    }
+
+    @Test
     func `A code that gives a paired person a new key needs the explicit re-pair`() throws {
         let kiri = try Phone(ownerName: "Kiri")
         let bob = try Phone(ownerName: "Bob")

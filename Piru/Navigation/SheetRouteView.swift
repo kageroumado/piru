@@ -78,9 +78,9 @@ struct SheetRouteView: View {
             }
             .presentationDetents([.medium, .large])
 
-        case .pairing:
+        case let .pairing(shownTo):
             NavigationStack {
-                PairingView()
+                PairingView(shownTo: shownTo)
                     .withCancellationCloseButton()
             }
 
