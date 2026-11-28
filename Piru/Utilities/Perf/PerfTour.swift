@@ -46,6 +46,10 @@
         /// the kernel's start time arbitrarily early.
         private static var hookedAt = Date.now
 
+        #if os(iOS)
+            private static let frameMonitor = FrameMonitor()
+        #endif
+
         /// The launch hook: seed, or run the flows.
         static func start(container: ModelContainer) {
             guard let directory else { return }
@@ -99,6 +103,8 @@
             let involuntarySwitches: Int
             let counters: [String: Int]
             let stalls: [RunLoopStallMonitor.Span]
+            /// `nil` where no display link runs (the Mac).
+            let frames: FrameReading?
             var note: String?
         }
 
@@ -133,7 +139,11 @@
             let tourStart = Date.now
             var report = Report()
             report.fixture = PerfFixtures.requested?.rawValue
-            report.device = ProcessInfo.processInfo.hostName
+            // The simulator's name from its environment. Never
+            // `ProcessInfo.hostName`: it resolves the name through DNS on the
+            // calling thread, and held the main actor 35 s before the first
+            // step on a network whose resolver was down.
+            report.device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
             report.system = ProcessInfo.processInfo.operatingSystemVersionString
             report.configuration = _isDebugAssertConfiguration() ? "debug-assert" : "optimized"
             await SubstanceStore.shared.ensureAllLoaded()
@@ -152,6 +162,9 @@
                 footprintMB: Double(PerfProbe.footprint()) / 1_048_576,
             )
             _ = monitor.drain()
+            #if os(iOS)
+                frameMonitor.start()
+            #endif
             // Let launch-time passes finish so the first step measures itself.
             try? await Task.sleep(for: .seconds(3))
             TabLayoutStore.shared.setEphemeral(.default)
@@ -183,6 +196,9 @@
             let label = "\(flow)/\(step.name)#\(loop)"
             write(["step": label], to: driver.directory.appending(path: "progress.json"))
             _ = monitor.drain()
+            #if os(iOS)
+                _ = frameMonitor.drain()
+            #endif
             let peak = FootprintSampler()
             let counters = PerfProbe.snapshot()
             let switches = PerfProbe.contextSwitches()
@@ -205,6 +221,11 @@
             }
             let switchesAfter = PerfProbe.contextSwitches()
             let endFootprint = PerfProbe.footprint()
+            #if os(iOS)
+                let frames: FrameReading? = frameMonitor.drain()
+            #else
+                let frames: FrameReading? = nil
+            #endif
             return StepResult(
                 flow: flow, step: step.name, loop: loop, startEpoch: start.timeIntervalSince1970, wallMs: wall,
                 mainCPUMs: PerfProbe.threadCPUMilliseconds() - mainCPU,
@@ -213,7 +234,7 @@
                 footprintPeakMB: Double(max(peak.stop(), endFootprint)) / 1_048_576,
                 voluntarySwitches: switchesAfter.voluntary - switches.voluntary,
                 involuntarySwitches: switchesAfter.involuntary - switches.involuntary,
-                counters: delta, stalls: monitor.drain(), note: note,
+                counters: delta, stalls: monitor.drain(), frames: frames, note: note,
             )
         }
 

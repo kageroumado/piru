@@ -21,6 +21,9 @@
                     await driver.wait(1.5)
                     return nil
                 },
+                Step("glide") { driver in
+                    await driver.scrollEndToEnd(budget: 10, stride: 0.25)
+                },
                 Step("scroll") { driver in
                     await driver.scrollEndToEnd(budget: 15)
                 },

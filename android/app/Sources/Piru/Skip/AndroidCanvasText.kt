@@ -1,0 +1,130 @@
+// Text for the Canvas stand-in (Android/SwiftUI/Canvas+Android.swift). A canvas label is a
+// string with its font as values; this file turns the values into the text style SkipUI gives
+// a `Text` in that font, measures the label for the renderer while it records, and lays it out
+// again for the node that draws it. Both go through one TextMeasurer, whose cache makes the
+// second layout a lookup.
+package piru.module
+
+import android.content.Context
+import android.view.View
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import skip.foundation.ProcessInfo
+
+class AndroidCanvasText {
+    companion object {
+        /// The theme's type scale, which a text style font is cut from. The canvas node sets
+        /// it from the composition it draws in.
+        @Volatile
+        var typography = Typography()
+
+        private val context: Context get() = ProcessInfo.processInfo.androidContext
+
+        private val measurer: TextMeasurer by lazy {
+            TextMeasurer(createFontFamilyResolver(context), Density(context), LayoutDirection.Ltr, 1024)
+        }
+
+        private val layoutDirection: LayoutDirection
+            get() = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+        /// Pixels per point, and how far the user's text size scales a font, as "density,scale".
+        @JvmStatic
+        fun displayMetrics(): String {
+            val metrics = context.resources.displayMetrics
+            return "${metrics.density},${context.resources.configuration.fontScale}"
+        }
+
+        /// The label's width, height and first baseline in points, as "width,height,baseline".
+        /// `maxWidth` is the width it truncates at, or 0 for none.
+        @JvmStatic
+        fun measure(string: String, kind: Double, value: Double, weight: Double, design: Double, maxWidth: Double): String {
+            val density = Density(context)
+            val style = style(kind.toInt(), value.toFloat(), weight.toInt(), design.toInt())
+            val layout = layout(string, style, (maxWidth * density.density).toFloat(), density)
+            val scale = density.density
+            return "${layout.size.width / scale},${layout.size.height / scale},${layout.firstBaseline / scale}"
+        }
+
+        /// One line of text, cut with an ellipsis at `maxWidth` pixels when that is above 0.
+        fun layout(string: String, style: TextStyle, maxWidth: Float, density: Density): TextLayoutResult {
+            val constraints = if (maxWidth > 0f) Constraints(maxWidth = maxWidth.toInt().coerceAtLeast(1)) else Constraints()
+            return measurer.measure(
+                text = string,
+                style = style,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false,
+                maxLines = 1,
+                constraints = constraints,
+                layoutDirection = layoutDirection,
+                density = density,
+            )
+        }
+
+        /// The style SkipUI's `Text` takes from a font: `Font.system(size:weight:design:)` for
+        /// kind 0 with `value` the size, or the text style numbered `value` for kind 1, with the
+        /// weight and design set over it when their code names one.
+        fun style(kind: Int, value: Float, weight: Int, design: Int): TextStyle {
+            var style = if (kind == 0) TextStyle(fontSize = value.sp) else textStyle(value.toInt())
+            fontWeight(weight)?.let { style = style.copy(fontWeight = it) }
+            fontFamily(design)?.let { style = style.copy(fontFamily = it) }
+            return style.copy(lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both))
+        }
+
+        /// SwiftUI's text styles on Material's type scale, as SkipUI's `Font` maps them.
+        private fun textStyle(code: Int): TextStyle {
+            val type = typography
+            return when (code) {
+                0 -> adjust(type.titleLarge, 10f)
+                1 -> adjust(type.headlineMedium, -2f)
+                2 -> adjust(type.headlineSmall, -4f)
+                3 -> adjust(type.headlineSmall, -6f)
+                4 -> type.titleMedium
+                5 -> type.titleSmall
+                6 -> type.bodyLarge
+                7 -> adjust(type.bodyMedium, 1f)
+                8 -> type.bodySmall
+                9 -> adjust(type.bodySmall, -0.75f)
+                10 -> adjust(type.bodySmall, -1f)
+                else -> type.bodyMedium
+            }
+        }
+
+        private fun adjust(style: TextStyle, amount: Float): TextStyle {
+            val lineHeight = if (style.lineHeight == TextUnit.Unspecified) style.lineHeight else (style.lineHeight.value + amount).sp
+            return style.copy(fontSize = (style.fontSize.value + amount).sp, lineHeight = lineHeight)
+        }
+
+        private fun fontWeight(code: Int): FontWeight? = when (code) {
+            -3 -> FontWeight.Thin
+            -2 -> FontWeight.ExtraLight
+            -1 -> FontWeight.Light
+            0 -> FontWeight.Normal
+            1 -> FontWeight.Medium
+            2 -> FontWeight.SemiBold
+            3 -> FontWeight.Bold
+            4 -> FontWeight.ExtraBold
+            5 -> FontWeight.Black
+            else -> null
+        }
+
+        private fun fontFamily(code: Int): FontFamily? = when (code) {
+            0 -> FontFamily.Default
+            1 -> FontFamily.Serif
+            2 -> FontFamily.SansSerif
+            3 -> FontFamily.Monospace
+            else -> null
+        }
+    }
+}

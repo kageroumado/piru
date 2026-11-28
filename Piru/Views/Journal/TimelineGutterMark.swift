@@ -22,22 +22,17 @@ struct TimelineGutterMark<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
         content()
             .lineLimit(1)
             .padding(.horizontal, TimelineGutterMarkMetrics.horizontalPadding)
             .frame(minHeight: lines == .one ? TimelineGutterMarkMetrics.singleLineHeight : TimelineGutterMarkMetrics.twoLineHeight)
+            // Back to front: the page color, the tint over it, the hairline on top.
             .background {
-                RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                    .fill(Theme.background)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                            .fill(Color.primary.opacity(0.05))
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TimelineGutterMarkMetrics.cornerRadius, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(Theme.Opacity.hairline), lineWidth: 1)
-                    }
+                shape.strokeBorder(Color.primary.opacity(Theme.Opacity.hairline), lineWidth: 1)
             }
+            .background(Color.primary.opacity(0.05), in: shape)
+            .background(Theme.background, in: shape)
     }
 }
 
@@ -71,41 +66,190 @@ enum TimelineGutterFont {
     case daySecondary
 }
 
-extension View {
-    func timelineGutterFont(_ role: TimelineGutterFont) -> some View {
-        switch role {
-        case .primary:
-            scaledSystemFont(size: 13, weight: .semibold, design: .rounded, relativeTo: .footnote, maximumSize: 17, monospacedDigit: true)
-        case .secondary:
-            scaledSystemFont(size: 11, design: .rounded, relativeTo: .caption2, maximumSize: 14, monospacedDigit: true)
-        case .dayPrimary:
-            scaledSystemFont(size: 14, weight: .semibold, design: .rounded, relativeTo: .footnote, maximumSize: 18)
-        case .daySecondary:
-            scaledSystemFont(size: 12, design: .rounded, relativeTo: .caption, maximumSize: 15, monospacedDigit: true)
+extension TimelineGutterFont {
+    /// The role's size at the default text size.
+    var size: CGFloat {
+        switch self {
+        case .primary: 13
+        case .secondary: 11
+        case .dayPrimary: 14
+        case .daySecondary: 12
         }
     }
+
+    /// The cap on the role's size.
+    var maximumSize: CGFloat {
+        switch self {
+        case .primary: 17
+        case .secondary: 14
+        case .dayPrimary: 18
+        case .daySecondary: 15
+        }
+    }
+
+    /// The text style the role scales with.
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .primary, .dayPrimary: .footnote
+        case .secondary: .caption2
+        case .daySecondary: .caption
+        }
+    }
+
+    var weight: Font.Weight {
+        switch self {
+        case .primary, .dayPrimary: .semibold
+        case .secondary, .daySecondary: .regular
+        }
+    }
+
+    var monospacedDigit: Bool {
+        self != .dayPrimary
+    }
+
+    /// The role at an already scaled and capped `size`, for a mark drawn on a
+    /// canvas, where no view modifier scales it.
+    func canvasFont(size: CGFloat) -> CanvasFont {
+        .system(size: size, weight: weight, design: .rounded, monospacedDigit: monospacedDigit)
+    }
+
+    #if os(Android)
+        /// The role at the device's text size, scaled and capped as
+        /// ``SwiftUI/View/timelineGutterFont(_:)`` scales it.
+        var drawnFont: CanvasFont {
+            canvasFont(size: min(ScaledMetric(wrappedValue: size, relativeTo: textStyle).wrappedValue, maximumSize))
+        }
+    #endif
 }
+
+extension View {
+    func timelineGutterFont(_ role: TimelineGutterFont) -> some View {
+        scaledSystemFont(
+            size: role.size, weight: role.weight, design: .rounded,
+            relativeTo: role.textStyle, maximumSize: role.maximumSize, monospacedDigit: role.monospacedDigit,
+        )
+    }
+}
+
+// MARK: - The recipe on a canvas
+
+/// A gutter mark as a canvas draws it: the ``TimelineGutterMark`` recipe's
+/// fills and hairline around rows of text, to the pixel a view of it lands on.
+///
+/// The strip draws its hour pills this way on every platform. Android draws
+/// all of its marks so: a view there costs by its node count, and a drawn
+/// mark is one node.
+struct TimelineDrawnMark {
+    /// One row of text, its runs side by side on a shared baseline; the day
+    /// tag stacks two.
+    var rows: [[CanvasLabel]]
+    /// The dot a mark carries on the axis, ahead of its text.
+    var dot: Color?
+    /// Padding ahead of the content, inside the recipe's own.
+    var leadingPadding: CGFloat = 0
+
+    /// Draws the mark with its top leading corner at `origin` and returns its
+    /// size.
+    @discardableResult
+    func draw(at origin: CGPoint, in context: inout GraphicsContext) -> CGSize {
+        // Views land on whole pixels; so does every measure of the mark.
+        let snapped = context.snapped
+        let unbounded = CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
+        let rows = self.rows.map { row in
+            let runs = row.map { label in
+                let text = context.resolve(label)
+                let size = text.measure(in: unbounded)
+                return (text: text, size: size, baseline: text.firstBaseline(in: unbounded))
+            }
+            let ascent = runs.map(\.baseline).max() ?? 0
+            let descent = runs.map { $0.size.height - $0.baseline }.max() ?? 0
+            // A lone run is exactly its own height; summing its two halves can land a hair off.
+            let height = runs.count == 1 ? runs[0].size.height : ascent + descent
+            return (runs: runs, width: runs.reduce(0) { $0 + $1.size.width }, ascent: ascent, height: height)
+        }
+        let dotSize = snapped(TimelineGutterMarkMetrics.dotSize)
+        let dotWidth = dot == nil ? 0 : dotSize + snapped(TimelineGutterMarkMetrics.dotSpacing)
+        let contentHeight = max(rows.reduce(0) { $0 + $1.height }, dot == nil ? 0 : dotSize)
+        let padding = snapped(TimelineGutterMarkMetrics.horizontalPadding)
+        let leading = padding + snapped(leadingPadding)
+        let minimumHeight = rows.count > 1 ? TimelineGutterMarkMetrics.twoLineHeight : TimelineGutterMarkMetrics.singleLineHeight
+        let height = max(snapped(minimumHeight), contentHeight)
+        let rect = CGRect(
+            x: snapped(origin.x),
+            y: snapped(origin.y),
+            width: leading + dotWidth + (rows.map(\.width).max() ?? 0) + padding,
+            height: height,
+        )
+
+        let radius = TimelineGutterMarkMetrics.cornerRadius
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        context.fill(shape.path(in: rect), with: .color(Theme.background))
+        context.fill(shape.path(in: rect), with: .color(Color.primary.opacity(0.05)))
+        // The hairline's rect and radius are inset here, NOT with `inset(by:)`: SkipFuseUI's
+        // inset shape answers `path(in:)` with the shape's own path, so the stroke would
+        // straddle the mark's edge on Android.
+        context.stroke(
+            RoundedRectangle(cornerRadius: radius - 0.5, style: .continuous).path(in: rect.insetBy(dx: 0.5, dy: 0.5)),
+            with: .color(Color.primary.opacity(Theme.Opacity.hairline)),
+            lineWidth: 1,
+        )
+
+        let contentTop = snapped(rect.minY + (height - contentHeight) / 2)
+        if let dot {
+            let dotRect = CGRect(
+                x: rect.minX + leading,
+                y: contentTop + snapped((contentHeight - dotSize) / 2),
+                width: dotSize,
+                height: dotSize,
+            )
+            context.fill(Path(ellipseIn: dotRect), with: .color(dot))
+        }
+        var y = contentTop + snapped((contentHeight - rows.reduce(0) { $0 + $1.height }) / 2)
+        for row in rows {
+            var x = rect.minX + leading + dotWidth
+            for run in row.runs {
+                context.draw(run.text, at: CGPoint(x: x, y: y + row.ascent - run.baseline), anchor: .topLeading)
+                x += run.size.width
+            }
+            y += row.height
+        }
+        return rect.size
+    }
+}
+
+#if os(Android)
+    extension TimelineDrawnMark {
+        /// The mark as a view of its own, the size it draws.
+        var view: some View {
+            SizedCanvas { context in draw(at: .zero, in: &context) }
+        }
+    }
+#endif
 
 // MARK: - Hour ruler
 
 /// One hour on the ruler, as the locale writes an hour on its own — "1 AM"
 /// where the day runs in twelves, "13" where it runs to twenty-four.
-struct TimelineHourMark: View {
-    let text: String
-
-    var body: some View {
-        TimelineGutterMark(lines: .one) {
-            Text(verbatim: text)
-                .timelineGutterFont(.primary)
-                .foregroundStyle(Theme.secondaryLabel)
-        }
-        .accessibilityHidden(true)
-    }
-
+///
+/// The strip draws its hour pills on its canvas (``draw(_:atY:fontSize:in:)``):
+/// a day holds up to two dozen, each four layers as a view, and they are
+/// decoration that VoiceOver skips.
+enum TimelineHourMark {
     /// The hour-only label for `date` in the current locale and the user's
     /// 12/24 h preference.
     static func label(for date: Date) -> String {
         date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .abbreviated)))
+    }
+
+    /// Draws the pill for the hour at slice-local `y`, hanging from the
+    /// strip's leading edge. `fontSize` is the primary gutter size, scaled
+    /// and capped by the caller.
+    static func draw(_ label: String, atY y: CGFloat, fontSize: CGFloat, in context: inout GraphicsContext) {
+        let label = CanvasLabel(label, font: TimelineGutterFont.primary.canvasFont(size: fontSize), color: Theme.secondaryLabel)
+        TimelineDrawnMark(rows: [[label]]).draw(
+            at: CGPoint(x: TimelineGutter.edgeInset, y: y - TimelineGutterMarkMetrics.singleLineHeight / 2),
+            in: &context,
+        )
     }
 }
 
@@ -115,19 +259,29 @@ struct TimelineHourMark: View {
 /// recipe with the accent tint.
 struct TimelineNowMark: View {
     var body: some View {
-        TimelineGutterMark(lines: .one) {
-            HStack(alignment: .center, spacing: TimelineGutterMarkMetrics.dotSpacing) {
-                Circle()
-                    .fill(Theme.accent)
-                    .frame(width: TimelineGutterMarkMetrics.dotSize, height: TimelineGutterMarkMetrics.dotSize)
-                    .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] }
-                Text("Now")
-                    .timelineGutterFont(.primary)
-                    .foregroundStyle(Theme.accent)
+        #if os(Android)
+            TimelineDrawnMark(
+                rows: [[CanvasLabel(String(localized: "Now"), font: TimelineGutterFont.primary.drawnFont, color: Theme.accent)]],
+                dot: Theme.accent,
+                leadingPadding: TimelineGutterMarkMetrics.dotLeadingPadding,
+            )
+            .view
+            .accessibilityLabel(Text("Now"))
+        #else
+            TimelineGutterMark(lines: .one) {
+                HStack(alignment: .center, spacing: TimelineGutterMarkMetrics.dotSpacing) {
+                    Circle()
+                        .fill(Theme.accent)
+                        .frame(width: TimelineGutterMarkMetrics.dotSize, height: TimelineGutterMarkMetrics.dotSize)
+                        .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] }
+                    Text("Now")
+                        .timelineGutterFont(.primary)
+                        .foregroundStyle(Theme.accent)
+                }
+                .padding(.leading, TimelineGutterMarkMetrics.dotLeadingPadding)
             }
-            .padding(.leading, TimelineGutterMarkMetrics.dotLeadingPadding)
-        }
-        .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .combine)
+        #endif
     }
 }
 
@@ -140,17 +294,27 @@ struct TimelineDayHeader: View {
     let isToday: Bool
 
     var body: some View {
-        TimelineGutterMark(lines: .two) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(primaryText)
-                    .timelineGutterFont(.dayPrimary)
-                    .foregroundStyle(isToday ? .primary : Theme.secondaryLabel)
-                Text(Self.dateText(date))
-                    .timelineGutterFont(.daySecondary)
-                    .foregroundStyle(Theme.secondaryLabel)
+        #if os(Android)
+            let dateText = Self.dateText(date)
+            TimelineDrawnMark(rows: [
+                [CanvasLabel(primaryText, font: TimelineGutterFont.dayPrimary.drawnFont, color: isToday ? .primary : Theme.secondaryLabel)],
+                [CanvasLabel(dateText, font: TimelineGutterFont.daySecondary.drawnFont, color: Theme.secondaryLabel)],
+            ])
+            .view
+            .accessibilityLabel(Text(verbatim: "\(primaryText), \(dateText)"))
+        #else
+            TimelineGutterMark(lines: .two) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(primaryText)
+                        .timelineGutterFont(.dayPrimary)
+                        .foregroundStyle(isToday ? .primary : Theme.secondaryLabel)
+                    Text(Self.dateText(date))
+                        .timelineGutterFont(.daySecondary)
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
             }
-        }
-        .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .combine)
+        #endif
     }
 
     /// Month and day, plus the year when it isn't the current one, in the

@@ -82,7 +82,19 @@ def inapp_metrics(step: dict, th: dict) -> dict:
     hitch, hang = th["main_thread"]["hitch_ms"], th["main_thread"]["hang_ms"]
     over_hitch = [s["durationMs"] for s in stalls if s["durationMs"] >= hitch]
     wall = max(step["wallMs"], 1)
+    frames = step.get("frames") or {}
     return {
+        **(
+            {
+                "frames_shown_per_s": round(frames["frames"] / (wall / 1000), 1),
+                "dropped_frames": frames["dropped"],
+                "hitch_ms": round(frames["hitchMs"], 1),
+                "hitch_ms_per_s": round(frames["hitchMs"] / (wall / 1000), 1),
+                "longest_frame_gap_ms": round(frames["longestGapMs"], 1),
+            }
+            if frames.get("frames")
+            else {}
+        ),
         "wall_ms": round(step["wallMs"], 1),
         "main_cpu_ms": round(step["mainCPUMs"], 1),
         "process_cpu_ms": round(step["processCPUMs"], 1),
@@ -118,6 +130,15 @@ def check_inapp(key: str, m: dict, th: dict, findings: Findings) -> None:
         m["total_stall_ms"],
         th["main_thread"]["total_stall_ms_per_step"],
     )
+    if "hitch_ms_per_s" in m:
+        findings.check(
+            "frames",
+            key,
+            "hitch_ms_per_s",
+            m["hitch_ms_per_s"],
+            th["frames"]["hitch_ms_per_s"],
+            f"{m['dropped_frames']} refreshes missed, the longest gap {m['longest_frame_gap_ms']:.0f} ms",
+        )
     findings.check(
         "cpu",
         key,
@@ -453,8 +474,8 @@ def markdown(report: dict) -> str:
         "",
         "## Steps",
         "",
-        "| step | wall ms | main CPU ms | longest stall ms | hangs | peak MB | Δ MB | counters | trace |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| step | wall ms | main CPU ms | longest stall ms | hangs | dropped frames | hitch ms/s | peak MB | Δ MB | counters | trace |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for step in report["steps"]:
         m = step["metrics"]
@@ -462,7 +483,7 @@ def markdown(report: dict) -> str:
         tr = step.get("trace") or {}
         trace_cell = ", ".join(f"{k} {v}" for k, v in (tr.get("counts") or {}).items())
         lines.append(
-            f"| `{step['key']}` | {m['wall_ms']:.0f} | {m['main_cpu_ms']:.0f} | {m['longest_stall_ms']:.0f} | {m['hangs']} | {m['footprint_peak_mb']:.0f} | {m['footprint_growth_mb']:+.0f} | {counters} | {trace_cell} |"
+            f"| `{step['key']}` | {m['wall_ms']:.0f} | {m['main_cpu_ms']:.0f} | {m['longest_stall_ms']:.0f} | {m['hangs']} | {m.get('dropped_frames', '')} | {m.get('hitch_ms_per_s', '')} | {m['footprint_peak_mb']:.0f} | {m['footprint_growth_mb']:+.0f} | {counters} | {trace_cell} |"
         )
     if report.get("trace"):
         lines += ["", "## Heaviest functions (whole run, main thread, self time)", ""]

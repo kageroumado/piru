@@ -167,11 +167,11 @@ extension View {
 
     /// Liquid Glass is Apple's; on Android the same surface is a quiet translucent fill.
     func androidGlassEffect(_: Glass = .regular, in shape: some Shape, isEnabled _: Bool = true) -> some View {
-        background(shape.fill(Color.platformSecondarySystemBackground))
+        background(Color.platformSecondarySystemBackground, in: shape)
     }
 
     func androidGlassEffect(_: Glass = .regular, isEnabled _: Bool = true) -> some View {
-        background(Capsule().fill(Color.platformSecondarySystemBackground))
+        background(Color.platformSecondarySystemBackground, in: Capsule())
     }
 }
 

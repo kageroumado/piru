@@ -21,6 +21,9 @@ struct TimelineDoseBubble: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.rendersTimelineFlat) private var rendersFlat
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #if os(Android)
+        @Environment(\.timelineBubbleWidth) private var stripWidth
+    #endif
 
     static let cornerRadius: CGFloat = 14
 
@@ -108,7 +111,49 @@ struct TimelineDoseBubble: View {
         .timelineDoseSwipe(item, bubbleWidth: Self.width(for: style))
     }
 
+    @ViewBuilder
     private var bubbleLabel: some View {
+        #if os(Android)
+            if let drawn {
+                drawn.view
+                    .shadow(color: .black.opacity(TimelineGlass.shadowOpacity(colorScheme: colorScheme)), radius: 10, y: 4)
+                    .accessibilityLabel(Text(verbatim: drawn.accessibilityText))
+            } else {
+                laidOutLabel
+            }
+        #else
+            laidOutLabel
+        #endif
+    }
+
+    #if os(Android)
+        /// The bubble as one drawing: on the strip, where its width is known,
+        /// when it shows nothing that moves or is a view of its own (elapsed
+        /// time, a readout, a session mark).
+        private var drawn: TimelineDrawnBubble? {
+            guard let stripWidth, sharedSessionID == nil, !rendersFlat, !hasReadout,
+                  !DoseElapsedLabel.applies(to: item.timestamp, now: DebugClock.now)
+            else { return nil }
+            return TimelineDrawnBubble(
+                name: displayName,
+                dose: doseText,
+                route: dynamicTypeSize.isAccessibilitySize ? nil : item.route,
+                dotColor: isActive ? item.color : item.color.opacity(Theme.Opacity.muted),
+                style: style,
+                width: stripWidth,
+                colorScheme: colorScheme,
+            )
+        }
+
+        /// Whether ``trailingReadout`` shows anything.
+        private var hasReadout: Bool {
+            if pkMode { return item.remainingFraction != nil && isActive }
+            guard let state = item.state else { return false }
+            return state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60) > DebugClock.now
+        }
+    #endif
+
+    private var laidOutLabel: some View {
         HStack(spacing: Spacing.md) {
             switch style {
             case .full:

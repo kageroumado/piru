@@ -287,6 +287,7 @@ Each rule below cost a measured stall in a long journal. Evidence and before/aft
 - **A long build on the main actor runs in yielding chunks** and stops when its input revision moves.
 - **An offscreen render is cached under a key of everything it shows** (skin, wording, scale), made one per frame, and skipped when its caller is gone.
 - **On Android, every per-element bridge call is a JNI call.** A PortableData pass (filter, sort, merge) reports no reads to Skip's registrar, and a view repeated per row keeps its modifiers few, since each one builds a Java view.
+- **On Android, a view costs by its node count.** `.background(style, in: shape)` is drawn by the view's own node; `.background { view }` and `.overlay { view }` each add a layout and two containers. A `Canvas` is one node per run of fills, strokes and `CanvasLabel`s; a drawn `Text` is a view. The timeline's marks and still dose bubbles are drawn for this reason (`TimelineDrawnMark`, `TimelineDrawnBubble`): give a per-row view that only shows text and shapes a drawn form before adding views to it.
 - **Measure Android on a phone with a `PIRU_PROFILE=profileable` build.** The emulator renders every frame slowly, so compare it only with itself.
 - **A perf finding cites its step's counters (`lookup`, SQL, `resolveFull`) before its times.** Counts stay put under host load; times move.
 

@@ -393,6 +393,9 @@
                 stage.select(.tolerance, at: DebugClock.now.addingTimeInterval(2 * 86_400))
                 stage.push(.insight(.tolerance), in: .insights)
             },
+            chart("chart-timeline", pages: 6, state: "the vertical timeline pushed from the Journal, opened at Now") { stage in
+                stage.push(.timeline, in: .journal)
+            },
         ].flatMap(\.self)
 
         /// One chart screen, plus a screen per page below the fold.

@@ -3,6 +3,9 @@
     import Foundation
     import GRDB
     import os
+    #if os(iOS)
+        import QuartzCore
+    #endif
 
     /// The in-process half of `pipeline/perf/`: counters for the work a trace
     /// cannot count exactly, a main run-loop stall monitor, and the step marks
@@ -102,6 +105,62 @@
     }
 
     // MARK: - Run-loop stalls
+
+    /// The display refreshes a step got a turn on and the ones it missed.
+    struct FrameReading: Codable {
+        /// Refreshes the main thread was called for.
+        var frames = 0
+        /// Refreshes that passed with the main thread still busy.
+        var dropped = 0
+        /// Time past one refresh interval, summed over the late frames.
+        var hitchMs = 0.0
+        var longestGapMs = 0.0
+        /// The refresh interval the display link ran at.
+        var refreshMs = 0.0
+    }
+
+    #if os(iOS)
+        /// Reads ``FrameReading`` off a display link: it fires once per refresh
+        /// while the main thread keeps up, and a late callback's timestamp shows
+        /// how many refreshes passed without one. Those are the frames a scroll
+        /// drops.
+        @MainActor
+        final class FrameMonitor: NSObject {
+            private var link: CADisplayLink?
+            private var lastTimestamp: CFTimeInterval = 0
+            private var reading = FrameReading()
+
+            func start() {
+                let link = CADisplayLink(target: self, selector: #selector(tick))
+                // The display's fastest rate, so a frame late for a 120 Hz
+                // scroll is seen as late.
+                link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
+                link.add(to: .main, forMode: .common)
+                self.link = link
+            }
+
+            /// Clears the reading collected so far and returns it.
+            func drain() -> FrameReading {
+                defer { reading = FrameReading() }
+                return reading
+            }
+
+            @objc
+            private func tick(_ link: CADisplayLink) {
+                let interval = link.targetTimestamp - link.timestamp
+                defer { lastTimestamp = link.timestamp }
+                reading.frames += 1
+                reading.refreshMs = interval * 1000
+                guard lastTimestamp > 0, interval > 0 else { return }
+                let gap = link.timestamp - lastTimestamp
+                reading.longestGapMs = max(reading.longestGapMs, gap * 1000)
+                let missed = Int((gap / interval).rounded()) - 1
+                guard missed > 0 else { return }
+                reading.dropped += missed
+                reading.hitchMs += (gap - interval) * 1000
+            }
+        }
+    #endif
 
     /// Measures how long the main run loop stays busy between two waits. A busy
     /// span is the time from waking to going back to sleep: a span over 100 ms
