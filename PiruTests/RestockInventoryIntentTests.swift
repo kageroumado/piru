@@ -3,11 +3,11 @@ import SwiftData
 import Testing
 @testable import Piru
 
-/// The headless restock behind Restock Doses and Restock All Doses: the
+/// The headless restock behind Restock Inventory and Restock All Inventory: the
 /// restock form's write, through the inventory service, with no form.
 @MainActor
-@Suite("Restock Doses intent")
-struct RestockDosesIntentTests {
+@Suite("Restock Inventory intent")
+struct RestockInventoryIntentTests {
     /// Held for the test's lifetime: a `ModelContext` does not retain its container.
     private let container: ModelContainer
 

@@ -258,7 +258,7 @@ enum InventoryMath {
 
     /// What was last bought, in the item's unit: the most recent restock or
     /// initial amount. The amount a restock repeats when none is given (the
-    /// restock form's prefill, the Restock Doses action); `nil` before any
+    /// restock form's prefill, the Restock Inventory action); `nil` before any
     /// positive one.
     static func lastRefill(of item: InventoryItem) -> Double? {
         let last = item.manualEvents

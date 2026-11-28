@@ -80884,18 +80884,18 @@
         }
       }
     },
-    "Restock All Doses" : {
+    "Restock All Inventory" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reponer todas las dosis"
+            "value" : "Reponer todo el inventario"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reponer todas las dosis"
+            "value" : "Reponer todo el inventario"
           }
         },
         "zh-Hans" : {
@@ -80908,34 +80908,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "補充全部庫存"
-          }
-        }
-      }
-    },
-    "Restock Doses" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reponer dosis"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reponer dosis"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "补充库存"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "補充庫存"
           }
         }
       }
@@ -80964,6 +80936,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "補充每個追蹤的項目"
+          }
+        }
+      }
+    },
+    "Restock Inventory" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer inventario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer inventario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补充库存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補充庫存"
           }
         }
       }

@@ -43,19 +43,19 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             systemImageName: "doc.text",
         )
         AppShortcut(
-            intent: RestockDosesIntent(),
+            intent: RestockInventoryIntent(),
             phrases: [
-                "Restock doses in \(.applicationName)",
+                "Restock inventory in \(.applicationName)",
                 "Restock in \(.applicationName)",
             ],
-            shortTitle: "Restock Doses",
+            shortTitle: "Restock Inventory",
             systemImageName: "shippingbox",
         )
         AppShortcut(
-            intent: RestockAllDosesIntent(),
+            intent: RestockAllInventoryIntent(),
             phrases: [
                 "Restock everything in \(.applicationName)",
-                "Restock all doses in \(.applicationName)",
+                "Restock all inventory in \(.applicationName)",
             ],
             shortTitle: "Restock All",
             systemImageName: "shippingbox.fill",

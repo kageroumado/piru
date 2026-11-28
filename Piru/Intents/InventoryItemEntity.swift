@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 import SwiftData
 
-/// A tracked inventory item as a Shortcuts value: the parameter Restock Doses
+/// A tracked inventory item as a Shortcuts value: the parameter Restock Inventory
 /// takes, and what both restock actions return, so a later step can read the
 /// stock on hand or branch on Low on Stock.
 struct InventoryItemEntity: AppEntity {

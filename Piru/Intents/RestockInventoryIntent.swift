@@ -6,12 +6,12 @@ import SwiftData
 #endif
 import WidgetKit
 
-/// "Restock Doses": adds stock to the tracked items a shortcut names, with no
+/// "Restock Inventory": adds stock to the tracked items a shortcut names, with no
 /// screen — a tap on an NFC tag when a refill is picked up. Each item takes
 /// the given amount in its own unit, or repeats its last refill. Returns the
 /// items as they stand after the restock.
-struct RestockDosesIntent: AppIntent {
-    static let title: LocalizedStringResource = "Restock Doses"
+struct RestockInventoryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Restock Inventory"
     static let description = IntentDescription(
         "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.",
         categoryName: "Inventory",
@@ -51,11 +51,11 @@ struct RestockDosesIntent: AppIntent {
     }
 }
 
-/// "Restock All Doses": repeats every tracked item's last refill, with no
+/// "Restock All Inventory": repeats every tracked item's last refill, with no
 /// screen — the shortcut to run after a pharmacy trip. An item with no earlier
 /// refill is left as it is and named in the dialog.
-struct RestockAllDosesIntent: AppIntent {
-    static let title: LocalizedStringResource = "Restock All Doses"
+struct RestockAllInventoryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Restock All Inventory"
     static let description = IntentDescription(
         "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.",
         categoryName: "Inventory",

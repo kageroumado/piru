@@ -8230,7 +8230,7 @@ T = {
         "記錄一次注射用雌二醇或睪固酮酯，即可查看估算濃度。",
     ),
     "Log an Injection": ("记录注射", "記錄注射"),
-    "Restock Doses": ("补充库存", "補充庫存"),
+    "Restock Inventory": ("补充库存", "補充庫存"),
     "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.": (
         "不打开 Piru 即为追踪的项目补充库存，并返回每项新的现有量。",
         "不開啟 Piru 即為追蹤的項目補充庫存，並傳回每項新的現有量。",
@@ -8250,7 +8250,7 @@ T = {
         "新的總量在庫存條上顯示為滿量。",
     ),
     "Restock ${items} by ${amount}": ("为${items}补充${amount}", "為${items}補充${amount}"),
-    "Restock All Doses": ("补充全部库存", "補充全部庫存"),
+    "Restock All Inventory": ("补充全部库存", "補充全部庫存"),
     "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.": (
         "不打开 Piru 即为每个追踪的项目重复上次的补充量，并返回每项新的现有量。",
         "不開啟 Piru 即為每個追蹤的項目重複上次的補充量，並傳回每項新的現有量。",
@@ -9658,7 +9658,7 @@ if __name__ == "__main__":
     )
     NEW_KEYS.update(
         {
-            "Restock Doses",
+            "Restock Inventory",
             "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.",
             "Items",
             "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.",
@@ -9666,7 +9666,7 @@ if __name__ == "__main__":
             "The new total reads as a full supply on the supply bar.",
             "The new totals read as a full supply on the supply bar.",
             "Restock ${items} by ${amount}",
-            "Restock All Doses",
+            "Restock All Inventory",
             "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.",
             "Restock every tracked item",
             "Restock All",
