@@ -415,12 +415,7 @@ enum SessionNotificationScheduler {
             return
         }
 
-        let trigger = UNTimeIntervalNotificationTrigger(
-            timeInterval: timeInterval,
-            repeats: false,
-        )
-
-        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        let request = NotificationDisclosure.oneShot(identifier: id, content: content, after: timeInterval)
         UNUserNotificationCenter.current().add(request) { error in
             if let error {
                 Logger.sessionNotifications.error("Failed to schedule \(category) notification: \(error.localizedDescription)")

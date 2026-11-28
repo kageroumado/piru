@@ -9,10 +9,12 @@ struct RecentDoseWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: RecentDoseProvider()) { entry in
-            RecentDoseView(entry: entry)
-                .containerBackground(for: .widget) {
-                    WidgetBackground()
-                }
+            WidgetDetails(hidden: entry.hiddenSummary) {
+                RecentDoseView(entry: entry)
+            }
+            .containerBackground(for: .widget) {
+                WidgetBackground()
+            }
         }
         .configurationDisplayName("Last Entry")
         .description("See your most recent entry and when it was recorded.")

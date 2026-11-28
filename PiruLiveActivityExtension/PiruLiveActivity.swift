@@ -6,26 +6,60 @@ struct PiruLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PiruActivityAttributes.self) { context in
             let url = Self.deepLinkURL(for: context.state.activeSubstances)
-            LockScreenView(context: context)
-                .widgetURL(url)
+            if PrivacySettings.hidesDetails() {
+                HiddenLockScreenView(state: context.state)
+                    .widgetURL(url)
+            } else {
+                LockScreenView(context: context)
+                    .widgetURL(url)
+            }
         } dynamicIsland: { context in
-            DynamicIsland {
+            // Settings ▸ Privacy ▸ Hide Details; the app pushes an update
+            // when the choice changes.
+            let hidden = PrivacySettings.hidesDetails()
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    ExpandedLeadingView(context: context)
+                    if hidden {
+                        HiddenActivityMark()
+                            .padding(.leading, 6)
+                            .padding(.top, 2)
+                    } else {
+                        ExpandedLeadingView(context: context)
+                    }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    ExpandedTrailingView(context: context)
+                    if hidden {
+                        HiddenElapsedView(state: context.state)
+                            .padding(.trailing, 6)
+                            .padding(.top, 2)
+                    } else {
+                        ExpandedTrailingView(context: context)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    ExpandedBottomView(context: context)
-                        .widgetURL(Self.deepLinkURL(for: context.state.activeSubstances))
+                    if !hidden {
+                        ExpandedBottomView(context: context)
+                            .widgetURL(Self.deepLinkURL(for: context.state.activeSubstances))
+                    }
                 }
             } compactLeading: {
-                CompactLeadingView(context: context)
+                if hidden {
+                    HiddenActivityMark()
+                } else {
+                    CompactLeadingView(context: context)
+                }
             } compactTrailing: {
-                CompactTrailingView(context: context)
+                if hidden {
+                    HiddenElapsedView(state: context.state)
+                } else {
+                    CompactTrailingView(context: context)
+                }
             } minimal: {
-                MinimalView(context: context)
+                if hidden {
+                    HiddenActivityMark()
+                } else {
+                    MinimalView(context: context)
+                }
             }
         }
     }

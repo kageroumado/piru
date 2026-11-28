@@ -8,6 +8,10 @@ nonisolated extension UNMutableNotificationContent {
     ///
     /// With more than one profile on the device the title names whose
     /// journal it is about ("Alice · Concerta"; ``ProfileScope``).
+    ///
+    /// With Hide Details on the notification shows "Piru" and "Reminder", and
+    /// keeps the title and body in its `userInfo` (``NotificationDisclosure``).
+    /// A caller adding to `userInfo` merges into it.
     convenience init(
         title: String,
         body: String,
@@ -17,8 +21,15 @@ nonisolated extension UNMutableNotificationContent {
         interruptionLevel: UNNotificationInterruptionLevel = .active,
     ) {
         self.init()
-        self.title = ProfileScope.personalized(title)
-        self.body = body
+        if PrivacySettings.hidesDetails() {
+            self.title = NotificationDisclosure.hiddenTitle
+            self.body = NotificationDisclosure.hiddenBody
+            userInfo[NotificationDisclosure.plainTitleKey] = ProfileScope.personalized(title)
+            userInfo[NotificationDisclosure.plainBodyKey] = body
+        } else {
+            self.title = ProfileScope.personalized(title)
+            self.body = body
+        }
         categoryIdentifier = category
         if let threadIdentifier {
             self.threadIdentifier = threadIdentifier

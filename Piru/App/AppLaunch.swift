@@ -57,6 +57,8 @@ enum AppLaunch {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
 
+        PrivacyEffects.install()
+
         // Register every notification category once, here — not as a side
         // effect of whichever type happens to schedule first.
         DoseNotificationManager.registerCategories()

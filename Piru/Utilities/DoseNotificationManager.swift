@@ -592,22 +592,22 @@ enum DoseNotificationManager {
                 deepLink: primary.deepLink,
                 quiet: primary.quiet,
             )
-            let trigger: UNNotificationTrigger
+            let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
                 let interval = fireDate.timeIntervalSince(.now)
                 guard interval > 0 else { continue }
-                trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, after: interval)
             } else {
                 var components = DateComponents()
                 components.hour = primary.timeMinutes / 60
                 components.minute = primary.timeMinutes % 60
-                trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+                request = UNNotificationRequest(
+                    identifier: primary.identifier,
+                    content: content,
+                    trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true),
+                )
             }
-            try? await center.add(UNNotificationRequest(
-                identifier: primary.identifier,
-                content: content,
-                trigger: trigger,
-            ))
+            try? await center.add(request)
             if JournalResetGeneration.current() != generation {
                 center.removePendingNotificationRequests(withIdentifiers: [primary.identifier])
                 return
@@ -628,11 +628,8 @@ enum DoseNotificationManager {
                 deepLink: followUp.deepLink,
                 quiet: followUp.quiet,
             )
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
-            try? await center.add(UNNotificationRequest(
-                identifier: followUp.identifier,
-                content: content,
-                trigger: trigger,
+            try? await center.add(NotificationDisclosure.oneShot(
+                identifier: followUp.identifier, content: content, after: interval,
             ))
             if JournalResetGeneration.current() != generation {
                 center.removePendingNotificationRequests(withIdentifiers: [followUp.identifier])
@@ -721,9 +718,8 @@ enum DoseNotificationManager {
             interruptionLevel: quiet ? .passive : NotificationPreferencesStore.interruptionLevel(for: type),
         )
         content.relevanceScore = quiet ? 0.3 : (type == .routine ? 1.0 : 0.6)
-        var userInfo: [String: Any] = [skipTargetUserInfoKey: skipTarget]
-        if let deepLink { userInfo[deepLinkUserInfoKey] = deepLink }
-        content.userInfo = userInfo
+        content.userInfo[skipTargetUserInfoKey] = skipTarget
+        if let deepLink { content.userInfo[deepLinkUserInfoKey] = deepLink }
         return content
     }
 
@@ -795,7 +791,7 @@ enum DoseNotificationManager {
             category: inventoryCategoryID,
             threadIdentifier: inventoryThreadIdentifier,
         )
-        content.userInfo = [deepLinkUserInfoKey: "\(DeepLink.scheme)://inventory/\(itemID.uuidString)"]
+        content.userInfo[deepLinkUserInfoKey] = "\(DeepLink.scheme)://inventory/\(itemID.uuidString)"
         UNUserNotificationCenter.current().add(UNNotificationRequest(
             identifier: inventoryNotificationIdentifier(itemID),
             content: content,
