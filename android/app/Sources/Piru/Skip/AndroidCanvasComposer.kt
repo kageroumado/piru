@@ -70,7 +70,9 @@ class AndroidCanvasComposer(
         }
         Spacer(
             modifier = modifier.drawWithCache {
-                val draws = Decoder(program, palette, paths, strings, this).draws()
+                // The density as a value: the text measurer keeps layouts by it, and this scope
+                // is one object whose font scale changes under it.
+                val draws = Decoder(program, palette, paths, strings, Density(density, fontScale)).draws()
                 onDrawBehind {
                     // A canvas shows nothing past its edges, which the strip's tiles rely on.
                     clipRect {
