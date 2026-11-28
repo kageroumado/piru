@@ -1,0 +1,98 @@
+import Foundation
+import Testing
+import UserNotifications
+@testable import Piru
+
+@Suite("Privacy — notifications while the decoy shows")
+struct DecoyNotificationsTests {
+    private let other = UUID()
+
+    private func content(_ title: String, _ body: String) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.userInfo = [DoseNotificationManager.deepLinkUserInfoKey: "piru://meds"]
+        return content
+    }
+
+    @Test
+    func `An identifier says whose request it is and what kind`() {
+        let namespace = other.uuidString.lowercased()
+        let cases: [(String, NotificationType?, Bool)] = [
+            ("piru.notif.routine.Concerta", .routine, true),
+            ("piru.notif.routineFollowUp.Concerta.3.1", .routineFollowUp, true),
+            ("piru.notif.phase.\(UUID().uuidString).peak", .phase, false),
+            ("piru.notif.checkIn.\(UUID().uuidString).2", .checkIn, false),
+            ("piru.notif.inventory.\(UUID().uuidString)", .inventory, false),
+            ("piru.notif.\(namespace).routine.Vitamin D", .routine, true),
+            ("piru.notif.\(namespace).hydration.\(UUID().uuidString).1", .hydration, false),
+            ("routineReminder_Concerta", .routine, true),
+            ("inventoryLowStock_\(UUID().uuidString)", .inventory, false),
+        ]
+        for (identifier, type, reminder) in cases {
+            let parsed = DecoyNotifications.classify(identifier)
+            #expect(parsed.type == type, "\(identifier)")
+            #expect(DecoyNotifications.isReminder(parsed.type) == reminder, "\(identifier)")
+        }
+        #expect(DecoyNotifications.classify("piru.notif.\(namespace).routine.X").profile == other)
+        #expect(DecoyNotifications.classify("piru.notif.routine.X").profile == ProfileRegistry.ownerID())
+    }
+
+    @Test
+    func `A reminder of a hidden profile keeps its identifier and trigger and loses its words`() throws {
+        var components = DateComponents()
+        components.hour = 8
+        let request = UNNotificationRequest(
+            identifier: "piru.notif.routine.Concerta",
+            content: content("Concerta", "Morning dose · 36 mg"),
+            trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true),
+        )
+        let hidden = try #require(NotificationDisclosure.rewritten(request, hidden: true))
+        #expect(hidden.identifier == request.identifier)
+        #expect(hidden.content.title == "Piru")
+        #expect(!hidden.content.body.contains("36"))
+        #expect((hidden.trigger as? UNCalendarNotificationTrigger)?.dateComponents.hour == 8)
+        // On the way back it says what it said.
+        let back = try #require(NotificationDisclosure.rewritten(hidden, hidden: false))
+        #expect(back.content.title == "Concerta")
+    }
+
+    @Test
+    func `Held requests wait in a file and go back at their own moment`() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).archive")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let scheduled = Date(timeIntervalSince1970: 1_800_000_000)
+        let peak = NotificationDisclosure.oneShot(
+            identifier: "piru.notif.phase.a.peak", content: content("2C-B", "Peak"), after: 3_600, now: scheduled,
+        )
+        let checkIn = NotificationDisclosure.oneShot(
+            identifier: "piru.notif.checkIn.b.1", content: content("How is it going?", "Add a note"), after: 600, now: scheduled,
+        )
+        DecoyNotifications.saveHeld([peak, checkIn, peak], to: file)
+        #expect(DeviceBackupExclusion.isExcluded(file))
+
+        let held = DecoyNotifications.loadHeld(from: file)
+        #expect(held.map(\.identifier) == ["piru.notif.checkIn.b.1", "piru.notif.phase.a.peak"])
+        #expect(held.first { $0.identifier.contains("phase") }?.content.title == "2C-B")
+
+        // Half an hour later: the check-in's moment has passed, the peak
+        // alert goes back for the half hour left.
+        let later = scheduled.addingTimeInterval(1_800)
+        let restored = held.compactMap { DecoyNotifications.rescheduled($0, hidden: false, now: later) }
+        #expect(restored.map(\.identifier) == ["piru.notif.phase.a.peak"])
+        #expect((restored.first?.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval == 1_800)
+        #expect(restored.first?.content.title == "2C-B")
+
+        // With Hide Details on it goes back in the hidden form.
+        let hidden = try #require(DecoyNotifications.rescheduled(peak, hidden: true, now: later))
+        #expect(hidden.content.title == "Piru")
+    }
+
+    @Test
+    func `Nothing is held when nothing was withdrawn`() {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).archive")
+        DecoyNotifications.saveHeld([], to: file)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(DecoyNotifications.loadHeld(from: file).isEmpty)
+    }
+}

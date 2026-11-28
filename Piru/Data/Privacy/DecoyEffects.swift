@@ -14,12 +14,16 @@ enum DecoyEffects {
 
     /// The decoy journal is showing; `hidden` are the profiles behind it.
     /// Every step can run again: a cold launch into the decoy runs them all.
-    static func entered(hidden _: [PiruProfile]) async {
+    static func entered(hidden: [PiruProfile]) async {
+        // Their reminders keep firing in the hidden form; their session
+        // nudges, check-ins and stock alerts are held until the way back.
+        await DecoyNotifications.hide(profiles: Set(hidden.map(\.id)))
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// The user's own journal is back.
     static func left() async {
+        await DecoyNotifications.restore(hidesDetails: PrivacySettings.hidesDetails())
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
