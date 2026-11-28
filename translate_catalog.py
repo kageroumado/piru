@@ -8230,6 +8230,72 @@ T = {
         "記錄一次注射用雌二醇或睪固酮酯，即可查看估算濃度。",
     ),
     "Log an Injection": ("记录注射", "記錄注射"),
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.": (
+        "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。",
+        "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。",
+    ),
+    "Crushed (taken as immediate release)": ("碾碎服用（按速释计）", "磨碎服用（按速釋計）"),
+    "%@ · crushed": ("%@ · 碾碎", "%@ · 磨碎"),
+    "Search scope": ("搜索范围", "搜尋範圍"),
+    "Calibration": ("校准", "校準"),
+    "Feeling, energy and dopamine curves based on the entries this model supports.": (
+        "根据模型支持的记录估计感受、精力与多巴胺曲线。",
+        "根據模型支援的記錄估計感受、精力與多巴胺曲線。",
+    ),
+    "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.": (
+        "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "Dopamine stores": ("多巴胺储存", "多巴胺儲存"),
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.": (
+        "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。",
+        "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。",
+    ),
+    "resting": ("静息", "靜息"),
+    "full": ("充满", "充滿"),
+    "Peaks about %@ after the first dose": ("约在首剂后 %@ 达到峰值", "約在首劑後 %@ 達到峰值"),
+    "Lowest at %@ full, about %@ after the first dose": (
+        "最低降至 %1$@，约在首剂后 %2$@",
+        "最低降至 %1$@，約在首劑後 %2$@",
+    ),
+    "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.": (
+        "苯丙胺类释放剂会把多巴胺从储存囊泡移入细胞质，再经反向运转的多巴胺转运体将其排出细胞。",
+        "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。",
+    ),
+    "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.": (
+        "在模型中，释放剂会消耗储存，再摄取抑制剂则不会。合成会补充储存：多巴胺偏高时较慢，储存偏低越久则越快。储存越空，释放剂对多巴胺的提升越小，因此在储存偏低时追加的剂量提升得比第一剂少。",
+        "在模型中，釋放劑會消耗儲存，再攝取抑制劑則不會。合成會補充儲存：多巴胺偏高時較慢，儲存偏低越久則越快。儲存越空，釋放劑對多巴胺的提升越小，因此在儲存偏低時追加的劑量提升得比第一劑少。",
+    ),
+    "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.": (
+        "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "1 day ago": ("1 天前", "1 天前"),
+    "Discard Note": ("放弃备注", "放棄備註"),
+    "Discard Summary": ("放弃总结", "放棄總結"),
+    "Add Session Note": ("添加场次备注", "新增場次備註"),
+    "Opens Piru on a new note, or the summary, of your most recent session.": (
+        "在 Piru 中为你最近的场次打开一条新备注或总结。",
+        "在 Piru 中為你最近的場次開啟一則新備註或總結。",
+    ),
+    "Add ${kind} to the latest session": ("为最近的场次添加${kind}", "為最近的場次新增${kind}"),
+    "There is no session to add a note to yet.": (
+        "还没有可以添加备注的场次。",
+        "還沒有可以新增備註的場次。",
+    ),
+    "Note Kind": ("备注类型", "備註類型"),
+    "^[%lld more check-in](inflect: true)": ("另有 %lld 次状态确认", "另有 %lld 次狀態確認"),
+    "Counted from your %@ dose": ("从你 %@ 的剂量起算", "從你 %@ 的劑量起算"),
+    "^[%lld combination](inflect: true)": ("%lld 种组合", "%lld 種組合"),
+    "Paired both ways. You can send each other sessions.": (
+        "已双向配对。你们可以互相发送场次了。",
+        "已雙向配對。你們可以互相傳送場次了。",
+    ),
+    "Unlock to Open Your Journal": ("解锁后打开你的日记", "解鎖後打開你的日記"),
+    "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.": (
+        "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。",
+        "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。",
+    ),
 }
 
 # Widget translations
@@ -9486,6 +9552,45 @@ if __name__ == "__main__":
             "Seizure risk at heavy doses. Pregabalin overdoses have caused seizures, and the amphetamine label warns that stimulants can lower the seizure threshold.",
             "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing.",
             "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Search scope",
+            "Calibration",
+            "Feeling, energy and dopamine curves based on the entries this model supports.",
+            "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.",
+            "Dopamine stores",
+            "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.",
+            "resting",
+            "full",
+            "Peaks about %@ after the first dose",
+            "Lowest at %@ full, about %@ after the first dose",
+            "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.",
+            "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.",
+            "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.",
+            "1 day ago",
+            "%lldh %lldm ago",
+            "Discard Note",
+            "Discard Summary",
+            "Add Session Note",
+            "Opens Piru on a new note, or the summary, of your most recent session.",
+            "Add ${kind} to the latest session",
+            "There is no session to add a note to yet.",
+            "Note Kind",
+            "^[%lld more check-in](inflect: true)",
+            "Counted from your %@ dose",
+            "^[%lld combination](inflect: true)",
+            "Paired both ways. You can send each other sessions.",
+            "Unlock to Open Your Journal",
+            "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.",
+            "Crushed (taken as immediate release)",
+            "%@ · crushed",
         }
     )
     NEW_KEYS.add("^[%lld result](inflect: true)")
