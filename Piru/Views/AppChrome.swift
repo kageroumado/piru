@@ -78,3 +78,25 @@ extension View {
         }
     }
 }
+
+#if os(iOS)
+    extension ToolbarContent {
+        /// Keeps an item that draws its own control in a vertical bar (iPhone Duo),
+        /// which by default shows only symbol items and leaves custom views out.
+        /// Only for a control that fits the bar's width.
+        @ToolbarContentBuilder
+        func fitsVerticalBar() -> some ToolbarContent {
+            // `axisBehavior` exists only in the iOS 27.1 SDK; CI's older Xcode
+            // compiles this without it.
+            #if compiler(>=6.4)
+                if #available(iOS 27.1, *) {
+                    axisBehavior(.verticalPreferred)
+                } else {
+                    self
+                }
+            #else
+                self
+            #endif
+        }
+    }
+#endif

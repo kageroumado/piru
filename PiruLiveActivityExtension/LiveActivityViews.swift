@@ -55,11 +55,13 @@ enum SessionTiming {
             }
             boundaries.append((.ended, sub.totalMinutes))
 
+            var previous = sub.doseTimestamp
             for (phase, minutes) in boundaries {
                 let date = sub.doseTimestamp.addingTimeInterval(minutes * 60)
+                defer { previous = date }
                 guard date > now else { continue }
                 if next == nil || date < next!.date {
-                    next = PhaseTransition(phase: phase, date: date, color: sub.tint.color)
+                    next = PhaseTransition(phase: phase, start: previous, date: date, color: sub.tint.color)
                 }
             }
         }
@@ -71,8 +73,15 @@ enum SessionTiming {
 /// substance it belongs to.
 struct PhaseTransition {
     let phase: SessionPhase
+    /// When the phase before it began (the dose itself for the first one).
+    let start: Date
     let date: Date
     let color: Color
+
+    /// The stretch the countdown to this change runs over.
+    var lead: ClosedRange<Date> {
+        min(start, date) ... date
+    }
 }
 
 /// Phases a dose transitions *into*, each with a glyph so the island can show
@@ -244,10 +253,14 @@ struct ElapsedTimerView: View {
 /// Icon tinted with the color of the substance whose boundary is next.
 struct NextPhaseView: View {
     /// - `compact`: countdown + icon only (Dynamic Island compact trailing).
+    /// - `gauge`: the icon inside a ring that drains to the change, for a
+    ///   compact island the system narrows (a vertical island on iPhone Duo,
+    ///   an iPhone in landscape). Round like the session rings on the other side.
     /// - `stacked`: name + icon over the countdown, trailing-aligned — mirrors
     ///   `ElapsedTimerView`'s stacked style (expanded island + Lock Screen).
     enum Style {
         case compact
+        case gauge
         case stacked
     }
 
@@ -263,6 +276,18 @@ struct NextPhaseView: View {
                     icon(size: CompactMetrics.iconFontSize)
                         .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
                 }
+            case .gauge:
+                ZStack {
+                    ProgressView(timerInterval: transition.lead, countsDown: true) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .progressViewStyle(.circular)
+                    .tint(transition.color)
+                    icon(size: CompactMetrics.gaugeIconFontSize)
+                }
+                .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
             case .stacked:
                 // Mirror of the leading side's [ring + text stack]: the phase
                 // glyph matches the rings' 26 pt footprint.
@@ -483,20 +508,29 @@ struct ExpandedBottomView: View {
 
 /// Mirror of the compact trailing side: icon on the outside, time on the
 /// inside — rings + elapsed. `CompactMetrics` keeps the two sides symmetric.
+/// A narrowed island shows the rings alone, facing the trailing side's gauge.
 struct CompactLeadingView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
 
     var body: some View {
-        HStack(spacing: 4) {
-            SessionRingsView(state: context.state, ringSpacing: 4)
-                .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
-            elapsed
-                .font(.caption.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: 50, alignment: .leading)
+        CompactIslandSlot {
+            rings
+        } wide: {
+            HStack(spacing: 4) {
+                rings
+                elapsed
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: 50, alignment: .leading)
+            }
         }
+    }
+
+    private var rings: some View {
+        SessionRingsView(state: context.state, ringSpacing: 4)
+            .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
     }
 
     /// Counts up while the session runs, then holds at the session's length.
@@ -513,6 +547,39 @@ struct CompactLeadingView: View {
 enum CompactMetrics {
     static let iconSide: CGFloat = 18
     static let iconFontSize: CGFloat = 13
+    /// The phase glyph inside the `gauge` ring, small enough to clear its stroke.
+    static let gaugeIconFontSize: CGFloat = 8
+}
+
+/// One side of the compact island in two forms: `narrow` where the system
+/// limits the island's width (a vertical island on iPhone Duo, an iPhone in
+/// landscape), where it cannot grow to fit text, and `wide` everywhere else.
+struct CompactIslandSlot<Narrow: View, Wide: View>: View {
+    @ViewBuilder let narrow: Narrow
+    @ViewBuilder let wide: Wide
+
+    var body: some View {
+        if #available(iOS 27.0, *) {
+            IslandWidthSwitch(narrow: narrow, wide: wide)
+        } else {
+            wide
+        }
+    }
+}
+
+@available(iOS 27.0, *)
+private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
+    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
+    let narrow: Narrow
+    let wide: Wide
+
+    var body: some View {
+        if isLimitedInWidth {
+            narrow
+        } else {
+            wide
+        }
+    }
 }
 
 struct CompactTrailingView: View {
@@ -520,7 +587,11 @@ struct CompactTrailingView: View {
 
     var body: some View {
         if let transition = SessionTiming.nextTransition(context.state) {
-            NextPhaseView(transition: transition, style: .compact)
+            CompactIslandSlot {
+                NextPhaseView(transition: transition, style: .gauge)
+            } wide: {
+                NextPhaseView(transition: transition, style: .compact)
+            }
         } else {
             // No upcoming boundary — the session has run its course (elapsed
             // already lives on the leading side).
