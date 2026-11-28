@@ -179,10 +179,11 @@ nonisolated enum StoreRecovery {
     /// written into it fragments the journal across two stores, the worst
     /// outcome this path can produce.
     static func openContainer(at storeURL: URL) -> OpenedStore {
-        // .none is critical: SwiftData would otherwise auto-enable CloudKit
-        // mirroring, which this schema can't satisfy (non-optional attributes,
-        // .unique constraints), failing every container open. iCloud entitlements
-        // are removed for App Store submission (Guideline 5.1.3(ii)).
+        // .none is critical: the app carries iCloud (CloudDocuments)
+        // entitlements for its encrypted backup file, and SwiftData would
+        // otherwise auto-enable CloudKit mirroring, which this schema can't
+        // satisfy (non-optional attributes, .unique constraints), failing
+        // every container open.
         let config = ModelConfiguration(url: storeURL, cloudKitDatabase: .none)
 
         // The `quick_check` gate keeps a corrupt store from reaching SwiftData's

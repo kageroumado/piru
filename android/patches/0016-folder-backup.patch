@@ -26,7 +26,7 @@ index b9ec05ef..fa018b02 100644
 +            #if os(Android)
 +                FolderBackupSection()
 +            #else
-             // ICloudBackupSection() — gated for App Store submission (Guideline 5.1.3(ii))
+             ICloudBackupSection()
 +            #endif
              ExportImportSection(
                  isGenerating: model.isGenerating,
