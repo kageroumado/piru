@@ -188,7 +188,7 @@ struct SessionSafetySection: View {
                 severities[key] = warning.severity
                 mechanisms[key] = warning.mechanism
             }
-            pairs[key, default: []].append("\(warning.substanceA) + \(warning.substanceB)")
+            pairs[key, default: []].append("\(warning.titleA) + \(warning.titleB)")
             substanceAs[key, default: []].append(warning.substanceA)
             substanceBs[key, default: []].append(warning.substanceB)
             if let existing = severities[key], warning.severity.rawValue > existing.rawValue {
