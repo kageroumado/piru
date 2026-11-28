@@ -7,7 +7,6 @@ package piru.module
 
 import android.content.Context
 import android.os.Build
-import android.view.View
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -49,32 +48,31 @@ class AndroidCanvasText {
                     .also { kept = Pair(adjustment, it) }
             }
 
-        private val layoutDirection: LayoutDirection
-            get() = if (context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
-
-        /// What a label's measurements hold for, as "density,scale,adjustment,rtl": pixels per
-        /// point, how far the user's text size scales a font, what Bold Text adds to a weight,
-        /// and 1 when views lay out from the right edge.
+        /// What a label's measurements hold for, as "density,scale,adjustment": pixels per
+        /// point, how far the user's text size scales a font, and what Bold Text adds to a weight.
         @JvmStatic
         fun displayMetrics(): String {
             val resources = context.resources
-            val rightToLeft = if (layoutDirection == LayoutDirection.Rtl) 1 else 0
-            return "${resources.displayMetrics.density},${resources.configuration.fontScale},$fontWeightAdjustment,$rightToLeft"
+            return "${resources.displayMetrics.density},${resources.configuration.fontScale},$fontWeightAdjustment"
         }
 
         /// The label's width, height and first baseline in points, as "width,height,baseline".
-        /// `maxWidth` is the width it truncates at, or 0 for none.
+        /// `maxWidth` is the width it truncates at, or 0 for none; `rightToLeft` is 1 in a canvas
+        /// whose layout runs from the right edge.
         @JvmStatic
-        fun measure(string: String, kind: Double, value: Double, weight: Double, design: Double, maxWidth: Double): String {
+        fun measure(
+            string: String, kind: Double, value: Double, weight: Double, design: Double, maxWidth: Double, rightToLeft: Double,
+        ): String {
             val density = Density(context)
             val style = style(kind.toInt(), value.toFloat(), weight.toInt(), design.toInt())
-            val layout = layout(string, style, (maxWidth * density.density).toFloat(), density)
+            val direction = if (rightToLeft != 0.0) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val layout = layout(string, style, (maxWidth * density.density).toFloat(), density, direction)
             val scale = density.density
             return "${layout.size.width / scale},${layout.size.height / scale},${layout.firstBaseline / scale}"
         }
 
         /// One line of text, cut with an ellipsis at `maxWidth` pixels when that is above 0.
-        fun layout(string: String, style: TextStyle, maxWidth: Float, density: Density): TextLayoutResult {
+        fun layout(string: String, style: TextStyle, maxWidth: Float, density: Density, direction: LayoutDirection): TextLayoutResult {
             val constraints = if (maxWidth > 0f) Constraints(maxWidth = maxWidth.toInt().coerceAtLeast(1)) else Constraints()
             return measurer.measure(
                 text = string,
@@ -83,7 +81,7 @@ class AndroidCanvasText {
                 softWrap = false,
                 maxLines = 1,
                 constraints = constraints,
-                layoutDirection = layoutDirection,
+                layoutDirection = direction,
                 density = density,
             )
         }
