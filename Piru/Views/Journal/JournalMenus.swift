@@ -18,13 +18,12 @@ struct JournalOptionsButton: View {
     @State private var pendingAction: JournalMenuAction?
 
     var body: some View {
-        Button {
+        // A titled symbol button, so a vertical bar (iPhone Duo) keeps it as a
+        // bar item of its own rather than hosting a custom view.
+        Button("More", systemImage: "ellipsis") {
             showsOptions = true
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.sectionTitle)
         }
-        .accessibilityLabel(Text("More"))
+        .font(.sectionTitle)
         .popover(isPresented: $showsOptions) {
             JournalOptionsMenu(grouping: $grouping, groupKey: $groupKey) { action in
                 pendingAction = action
@@ -242,10 +241,9 @@ struct JournalFilterMenu<Display: View>: View {
             Menu {
                 menuContent
             } label: {
-                Image(systemName: "line.3.horizontal.decrease")
+                Label("View Options", systemImage: "line.3.horizontal.decrease")
                     .font(.sectionTitle)
             }
-            .accessibilityLabel(Text("View Options"))
             .accessibilityValue(filterValue)
         }
     }

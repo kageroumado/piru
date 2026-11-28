@@ -246,6 +246,11 @@ struct EntryListView: View {
                         }
                     }
                 }
+                // With a filter on, the menu is a styled control, which a vertical
+                // bar would otherwise leave out.
+                #if os(iOS)
+                .fitsVerticalBar()
+                #endif
                 ProfileToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
