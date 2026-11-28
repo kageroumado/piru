@@ -1,6 +1,9 @@
 import AppIntents
 import Foundation
 import SwiftData
+#if canImport(UIKit)
+    import UIKit
+#endif
 import WidgetKit
 
 /// "Restock Doses": adds stock to the tracked items a shortcut names, with no
@@ -135,6 +138,12 @@ enum InventoryRestocker {
     /// those other profiles share with it, in the list's manual order and
     /// then by name.
     static func trackedItems(in context: ModelContext) -> [InventoryItem] {
+        // Nothing while the device is locked: what someone keeps in stock is
+        // health data, and Siri answers queries and suggestions on the lock
+        // screen. Every entity query and both restock actions read through here.
+        #if canImport(UIKit)
+            guard UIApplication.shared.isProtectedDataAvailable else { return [] }
+        #endif
         let own = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
         let titled = (own + SharedInventory.shared.sharedIn.map(\.item)).map { (item: $0, title: $0.displayTitle) }
         return titled.sorted { lhs, rhs in

@@ -1,9 +1,6 @@
 import AppIntents
 import Foundation
 import SwiftData
-#if canImport(UIKit)
-    import UIKit
-#endif
 
 /// A tracked inventory item as a Shortcuts value: the parameter Restock Doses
 /// takes, and what both restock actions return, so a later step can read the
@@ -78,11 +75,6 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
 
     @MainActor
     func suggestedEntities() async throws -> [InventoryItemEntity] {
-        // Nothing while the device is locked: what someone keeps in stock is
-        // health data, and Siri shows suggestions on the lock screen.
-        #if canImport(UIKit)
-            guard UIApplication.shared.isProtectedDataAvailable else { return [] }
-        #endif
         guard let context = DoseIntentLogger.modelContainer?.mainContext else { return [] }
         await SubstanceStore.shared.ensureAllLoaded()
         return InventoryRestocker.trackedItems(in: context).map { InventoryItemEntity($0) }
