@@ -98,11 +98,12 @@ struct TimelineStripDayContent: View {
     private func milestoneMarks(bubbleLeft: CGFloat, laneWidth: CGFloat, trailingEdge: CGFloat) -> some View {
         let x = TimelineMilestoneLane.markX(axisX: TimelineGutter.axisX, curveWidth: laneWidth)
         return ForEach(day.milestones) { milestone in
-            if TimelineMilestoneLane.fits(
+            let width = TimelineMilestoneLane.markWidth(
                 markX: x, bubbleLeft: bubbleLeft,
                 trailingEdge: trailingEdge, clearOfCards: milestone.clearOfCards,
-            ) {
-                TimelineMilestoneMark(milestone: milestone, color: milestoneColor)
+            )
+            if width >= TimelineMilestoneLane.minimumMarkWidth {
+                TimelineMilestoneMark(milestone: milestone, color: milestoneColor, width: width)
                     .offset(x: x, y: milestone.y - TimelineMilestoneLane.markHeight / 2)
             }
         }
