@@ -44,6 +44,13 @@ final class AppLockStore {
     private static let failedAttemptsKey = "privacy.appLock.failedAttempts"
     private static let delayStartKey = "privacy.appLock.delayStart"
 
+    /// Seconds since boot, counting sleep. Setting the date in Settings
+    /// leaves it alone, so neither a wrong-code delay nor Lock After can be
+    /// skipped that way; a restart begins it again from zero.
+    nonisolated static func secondsSinceBoot() -> TimeInterval {
+        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / 1_000_000_000
+    }
+
     // MARK: - State
 
     /// App Lock is on.
@@ -76,16 +83,18 @@ final class AppLockStore {
     @ObservationIgnored private let biometrics: @Sendable (JournalLens) -> (any BiometricUnlocking)?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let uptime: () -> TimeInterval
     /// A code is answered no sooner than this, so opening the journal that is
     /// showing and switching to the other one look alike.
     @ObservationIgnored private let answerDuration: Duration
-    @ObservationIgnored private var backgroundedAt: Date?
+    @ObservationIgnored private var backgroundedAt: TimeInterval?
 
     init(
         vault: PasscodeVault = .shared,
         biometrics: @escaping @Sendable (JournalLens) -> (any BiometricUnlocking)? = AppLockStore.keychainBiometrics,
         defaults: UserDefaults = PrivacySettings.defaults,
         now: @escaping () -> Date = Date.init,
+        uptime: @escaping () -> TimeInterval = AppLockStore.secondsSinceBoot,
         answerDuration: Duration = .milliseconds(450),
     ) {
         self.answerDuration = answerDuration
@@ -93,6 +102,7 @@ final class AppLockStore {
         self.biometrics = biometrics
         self.defaults = defaults
         self.now = now
+        self.uptime = uptime
         let enabled = PrivacySettings.appLockEnabled(defaults: defaults)
         isEnabled = enabled
         isLocked = enabled
@@ -163,18 +173,17 @@ final class AppLockStore {
     /// The app moved to the background: the Lock After clock starts.
     func movedToBackground() {
         guard isEnabled else { return }
-        backgroundedAt = now()
+        backgroundedAt = uptime()
         if lockDelay == .immediately {
             lock(manual: false)
         }
     }
 
     /// The app is coming back: lock if it was away for Lock After or longer.
-    /// A clock that ran backwards while away locks too.
     func returningToForeground() {
         guard let backgroundedAt else { return }
         self.backgroundedAt = nil
-        let away = now().timeIntervalSince(backgroundedAt)
+        let away = uptime() - backgroundedAt
         if away < 0 || away >= TimeInterval(lockDelay.rawValue) {
             lock(manual: false)
         }
@@ -255,7 +264,7 @@ final class AppLockStore {
         let failures = defaults.integer(forKey: Self.failedAttemptsKey) + 1
         defaults.set(failures, forKey: Self.failedAttemptsKey)
         guard failures > Self.freeAttempts else { return .wrong }
-        defaults.set(now().timeIntervalSinceReferenceDate, forKey: Self.delayStartKey)
+        defaults.set(uptime(), forKey: Self.delayStartKey)
         let until = currentDelayEnd() ?? now()
         retryAfter = until
         return .delayed(until: until)
@@ -268,18 +277,21 @@ final class AppLockStore {
     }
 
     /// When the running delay ends, or `nil` when codes are being checked.
-    /// A clock set back to before the delay began starts the delay again.
+    ///
+    /// The delay is measured in seconds since boot, which the date in
+    /// Settings does not move. After a restart that clock starts over, and
+    /// so does the delay.
     private func currentDelayEnd() -> Date? {
         let failures = defaults.integer(forKey: Self.failedAttemptsKey)
         guard failures > Self.freeAttempts, defaults.object(forKey: Self.delayStartKey) != nil else { return nil }
         let length = Self.delays[min(failures - Self.freeAttempts - 1, Self.delays.count - 1)]
-        var start = Date(timeIntervalSinceReferenceDate: defaults.double(forKey: Self.delayStartKey))
-        if now() < start {
-            start = now()
-            defaults.set(start.timeIntervalSinceReferenceDate, forKey: Self.delayStartKey)
+        var start = defaults.double(forKey: Self.delayStartKey)
+        if uptime() < start {
+            start = uptime()
+            defaults.set(start, forKey: Self.delayStartKey)
         }
-        let end = start.addingTimeInterval(length)
-        return now() < end ? end : nil
+        let remaining = length - (uptime() - start)
+        return remaining > 0 ? now().addingTimeInterval(remaining) : nil
     }
 
     /// Drop a delay that has run out, so the keypad comes back.

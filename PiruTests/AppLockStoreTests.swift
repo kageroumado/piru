@@ -42,7 +42,16 @@ final class AppLockFixture {
     let storage = InMemorySecretStorage()
     let vault: PasscodeVault
     let biometrics = [JournalLens.real: FakeBiometrics(), .decoy: FakeBiometrics()]
+    /// The wall clock, which someone holding the phone can set.
     var clock = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    /// Seconds since boot, which they cannot.
+    var uptime: TimeInterval = 5_000
+
+    /// Let `seconds` pass on both clocks.
+    func wait(_ seconds: TimeInterval) {
+        clock += seconds
+        uptime += seconds
+    }
 
     init() throws {
         defaults = try #require(UserDefaults(suiteName: "piru.tests.app-lock.\(UUID().uuidString)"))
@@ -53,7 +62,8 @@ final class AppLockFixture {
     func launch() -> AppLockStore {
         let biometrics = biometrics
         return AppLockStore(
-            vault: vault, biometrics: { biometrics[$0] }, defaults: defaults, now: { [unowned self] in clock }, answerDuration: .zero,
+            vault: vault, biometrics: { biometrics[$0] }, defaults: defaults, now: { [unowned self] in clock },
+            uptime: { [unowned self] in uptime }, answerDuration: .zero,
         )
     }
 }
@@ -104,25 +114,32 @@ struct AppLockStoreTests {
         lock.setLockDelay(.oneMinute)
         lock.movedToBackground()
         #expect(!lock.isLocked)
-        fixture.clock += 59
+        fixture.wait(59)
         lock.returningToForeground()
         #expect(!lock.isLocked)
 
         lock.movedToBackground()
-        fixture.clock += 60
+        fixture.wait(60)
         lock.returningToForeground()
         #expect(lock.isLocked)
         #expect(lock.startsBiometrics)
     }
 
     @Test
-    func `A clock set back while away locks`() async throws {
+    func `Setting the date forward while away does not lock sooner or skip the lock`() async throws {
         let fixture = try AppLockFixture()
         let lock = fixture.launch()
         try await lock.enable(passcode: "111111")
         lock.setLockDelay(.fifteenMinutes)
         lock.movedToBackground()
-        fixture.clock -= 3_600
+        fixture.clock += 86_400
+        fixture.uptime += 30
+        lock.returningToForeground()
+        #expect(!lock.isLocked)
+
+        lock.movedToBackground()
+        fixture.clock -= 86_400
+        fixture.uptime += 900
         lock.returningToForeground()
         #expect(lock.isLocked)
     }
@@ -158,18 +175,18 @@ struct AppLockStoreTests {
         // The delay outlives the process.
         #expect(fixture.launch().retryAfter == first)
 
-        fixture.clock += 61
+        fixture.wait(61)
         lock.refreshDelay()
         #expect(lock.retryAfter == nil)
         #expect(await lock.submit("000000") == .delayed(until: fixture.clock.addingTimeInterval(300)))
-        fixture.clock += 301
+        fixture.wait(301)
         #expect(await lock.submit("000000") == .delayed(until: fixture.clock.addingTimeInterval(900)))
-        fixture.clock += 901
+        fixture.wait(901)
         #expect(await lock.submit("000000") == .delayed(until: fixture.clock.addingTimeInterval(3_600)))
-        fixture.clock += 3_601
+        fixture.wait(3_601)
         #expect(await lock.submit("000000") == .delayed(until: fixture.clock.addingTimeInterval(3_600)))
 
-        fixture.clock += 3_601
+        fixture.wait(3_601)
         #expect(await lock.submit("111111") == .accepted)
         #expect(lock.retryAfter == nil)
         lock.lock(manual: true)
@@ -177,15 +194,21 @@ struct AppLockStoreTests {
     }
 
     @Test
-    func `A clock set back during a delay starts the delay again`() async throws {
+    func `Setting the date forward does not end a delay, and a restart begins it again`() async throws {
         let fixture = try AppLockFixture()
         try await fixture.launch().enable(passcode: "111111")
         let lock = fixture.launch()
         for _ in 0 ..< 5 {
             await lock.submit("000000")
         }
-        fixture.clock -= 86_400
+        fixture.clock += 86_400
         #expect(await lock.submit("111111") == .delayed(until: fixture.clock.addingTimeInterval(60)))
+
+        // After a restart the boot clock reads less than when the delay began.
+        fixture.uptime = 12
+        #expect(await fixture.launch().submit("111111") == .delayed(until: fixture.clock.addingTimeInterval(60)))
+        fixture.wait(61)
+        #expect(await lock.submit("111111") == .accepted)
     }
 
     @Test
@@ -257,7 +280,7 @@ struct AppLockStoreTests {
     }
 
     @Test
-    func `A locked device keeps App Lock on`() async throws {
+    func `A Keychain that cannot be read keeps App Lock on`() async throws {
         let fixture = try AppLockFixture()
         try await fixture.launch().enable(passcode: "111111")
         fixture.storage.setDeviceLocked(true)

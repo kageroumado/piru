@@ -13,15 +13,37 @@ enum PrivacyEffects {
         AppLockStore.shared.enabledChanged = { PrivacyStore.shared.reload() }
     }
 
+    /// The notification pass in flight. Passes run one after another, and
+    /// each reads the choice when it starts, so the last one always leaves
+    /// the notifications matching it.
+    private static var notificationPass: Task<Void, Never>?
+
     /// Bring everything outside Piru in line with Hide Details as it stands.
     static func applyDetailsVisibility() {
-        let hidden = PrivacySettings.hidesDetails()
         WidgetCenter.shared.reloadAllTimelines()
         LiveActivityManager.shared.resumeIfRunning()
-        Task(name: "Apply Hide Details to notifications") {
-            await NotificationDisclosure.rewritePending(hidden: hidden)
+        reconcileNotifications()
+    }
+
+    /// Put every pending and delivered notification in the form Hide Details
+    /// asks for. Runs when the choice changes, at launch and on every return
+    /// to the foreground, which also catches a request a scheduler built
+    /// just before the choice changed.
+    static func reconcileNotifications() {
+        let previous = notificationPass
+        notificationPass = Task(name: "Apply Hide Details to notifications") {
+            await previous?.value
+            let hidden = PrivacySettings.hidesDetails()
+            let removed = await NotificationDisclosure.rewritePending(hidden: hidden)
             if hidden {
                 await NotificationDisclosure.hideDelivered()
+            }
+            // Reminders that could not be rewritten in place are scheduled
+            // again, in the form the choice asks for.
+            if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {
+                await SubstanceStore.shared.ensureAllLoaded()
+                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+                await AppLaunch.syncOtherProfilesReminders()
             }
         }
     }

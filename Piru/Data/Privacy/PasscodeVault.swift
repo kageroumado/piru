@@ -28,7 +28,8 @@ actor PasscodeVault {
     enum Presence: Equatable, Sendable {
         case absent
         case present
-        /// The device is locked, so the secret cannot be read yet.
+        /// The secret could not be read: the device is locked, or the Keychain
+        /// failed. It may well exist, so App Lock stays as it is.
         case unreadable
     }
 
@@ -69,10 +70,9 @@ actor PasscodeVault {
     func presence() -> Presence {
         do {
             return try storage.read() == nil ? .absent : .present
-        } catch .deviceLocked {
-            return .unreadable
         } catch {
-            return .absent
+            // Only a clean "no such item" reads as absent.
+            return .unreadable
         }
     }
 

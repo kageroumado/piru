@@ -81,15 +81,35 @@ nonisolated enum NotificationDisclosure {
 
     /// Switch every pending request `matching` accepts to the hidden or the
     /// plain form. Adding a request under a pending identifier replaces it.
+    ///
+    /// A one-shot scheduled before fire dates were recorded cannot be
+    /// rewritten at its own moment. When hiding, such a request is removed
+    /// instead of being left to say what it says; the identifiers come back
+    /// so the caller can have its scheduler make them again.
+    @discardableResult
     static func rewritePending(
         hidden: Bool,
         center: UNUserNotificationCenter = .current(),
         matching: @Sendable (String) -> Bool = { _ in true },
-    ) async {
+    ) async -> [String] {
+        var removed: [String] = []
         for request in await center.pendingNotificationRequests() where matching(request.identifier) {
-            guard let rewritten = rewritten(request, hidden: hidden) else { continue }
-            try? await center.add(rewritten)
+            if let rewritten = rewritten(request, hidden: hidden) {
+                try? await center.add(rewritten)
+            } else if hidden, !isHidden(request.content), !firesInThePast(request) {
+                removed.append(request.identifier)
+            }
         }
+        center.removePendingNotificationRequests(withIdentifiers: removed)
+        return removed
+    }
+
+    /// A one-shot whose recorded moment has passed: about to be delivered or
+    /// dropped by the system either way.
+    private static func firesInThePast(_ request: UNNotificationRequest, now: Date = .now) -> Bool {
+        guard request.trigger is UNTimeIntervalNotificationTrigger,
+              let fires = request.content.userInfo[fireDateKey] as? TimeInterval else { return false }
+        return fires <= now.timeIntervalSince1970
     }
 
     /// Put every notification already on the Lock Screen in the hidden form.
