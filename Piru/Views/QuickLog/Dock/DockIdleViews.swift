@@ -131,7 +131,7 @@ extension DockShortcut {
         case .myMeds:
             navigator.open(.myMeds, home: .journal)
         case .addNote:
-            guard navigator.sheetStack.isEmpty, let id = mostRecentSessionID(in: modelContext) else { return }
+            guard navigator.sheetStack.isEmpty, let id = ActiveSessionManager.shared.currentSession(in: modelContext)?.id else { return }
             navigator.present(.sessionNoteEditor(sessionID: id))
         case let .favorite(substance):
             // Stages the substance at its reference dose; the user still commits.
