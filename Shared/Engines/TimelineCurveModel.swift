@@ -28,7 +28,8 @@ nonisolated enum TimelineCurveModel {
         let stackedAmplitudeFactors: [Double]
         let peakCurveValue: Double
         let yNormalization: Double
-        /// `renderedTail(threshold: 0.04)` — the full scrollable extent.
+        /// `renderedTail(threshold: 0.01)` — the full scrollable extent, out to
+        /// where the last drawn curve meets the baseline.
         let rawDataTail: Double
         /// `renderedTail(threshold: 0.20, framing: true)` — labeled-active window.
         let rawActivityTail: Double
@@ -90,7 +91,7 @@ nonisolated enum TimelineCurveModel {
         )
         let yNorm = min(1.0 / peak, 20.0)
         let displayCap = dayBounded ? 24 * 60 : maxDisplayMinutes
-        let dataTail = Self.renderedTail(threshold: 0.04, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
+        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         return Derived(
             earliestDose: earliest,

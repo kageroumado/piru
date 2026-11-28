@@ -497,7 +497,7 @@ struct TimelineGraphRenderer {
 
         // Clip every draw to the inset plot column. A curve is drawn out to
         // `curveExtent` (its ~1.5 % taper), which can run a hair past the
-        // at-rest visible span (a 4 %-height threshold) — so its elimination
+        // at-rest visible span (a 1 %-height threshold) — so its elimination
         // tail would otherwise bleed into the right inset and clip at the bare
         // canvas edge, leaving the curve flush-right but inset-left (the
         // asymmetric-padding bug). Clipping to `[graphInset, width-graphInset]`
