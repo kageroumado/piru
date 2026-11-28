@@ -27,6 +27,10 @@ enum ProfileSwitcher {
         AppNavigator.shared.resetAllPaths()
         WidgetCenter.shared.reloadAllTimelines()
         await SubstanceStore.shared.ensureAllLoaded()
+        // The mirrors the widgets read are this journal's from here on: the
+        // display names were rewritten on bind, and the product-med map is
+        // built, and published, on its first read.
+        _ = CustomSubstanceStore.shared.productMeds
         // Its session recovery re-arms the Live Activity for the new journal.
         await AppLaunch.profileOpened(container: container)
     }
