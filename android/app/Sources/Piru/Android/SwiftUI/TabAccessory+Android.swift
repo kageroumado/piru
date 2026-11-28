@@ -81,17 +81,24 @@ private struct FoldingDock<Accessory: View>: View {
 
     var body: some View {
         let folded = DockFold.shared.isFolded
-        accessory
-            .environment(\.tabViewBottomAccessoryPlacement, folded ? .inline : .expanded)
-            .frame(width: folded ? Self.foldedSize.width : nil, height: folded ? Self.foldedSize.height : 52)
-            // iOS's glass bar: gray on a dark page (a shadow cannot show on black),
-            // near-white on a light one, edged by a hairline.
-            .background(Capsule().fill(.androidThickMaterial))
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
-            .clipShape(Capsule())
-            .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
-            .frame(maxWidth: .infinity, alignment: folded ? .trailing : .center)
-            .padding(.horizontal, 16)
+        // The spacer, not a trailing-aligned `maxWidth: .infinity` frame, puts the folded
+        // capsule on the right: on Android a view's modifiers become one Compose node, where
+        // that frame's fill would override the capsule's width and stretch its background.
+        HStack(spacing: 0) {
+            if folded {
+                Spacer(minLength: 0)
+            }
+            accessory
+                .environment(\.tabViewBottomAccessoryPlacement, folded ? .inline : .expanded)
+                .frame(width: folded ? Self.foldedSize.width : nil, height: folded ? Self.foldedSize.height : 52)
+                // iOS's glass bar: gray on a dark page (a shadow cannot show on black),
+                // near-white on a light one, edged by a hairline.
+                .background(Capsule().fill(.androidThickMaterial))
+                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+                .clipShape(Capsule())
+                .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+        }
+        .padding(.horizontal, 16)
             .padding(.bottom, Self.navigationBarClearance)
             .animation(.snappy, value: folded)
             .onChange(of: navigator.selectedTab) {
