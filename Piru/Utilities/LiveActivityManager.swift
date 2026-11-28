@@ -64,7 +64,7 @@ struct DoseSnapshot {
     /// - Starts, updates, and ends the `Activity<PiruActivityAttributes>` widget.
     /// - Drives a phase-boundary-aligned refresh `Timer` while a session is active so
     ///   the widget's phase label and countdown target stay current. The graph's
-    ///   now rail, the rings and the Elapsed clock are time-driven views that
+    ///   now line, the rings and the Elapsed clock are time-driven views that
     ///   advance without a push.
     /// - Recovers session state across cold launches by reading the running activity's
     ///   `contentState` (see `recoverEntriesFromActivity`), and re-arms every update

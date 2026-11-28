@@ -392,7 +392,7 @@ struct LockScreenView: View {
     /// graph 80 + timer row ~29 + spacing 8 + padding 24 ≈ 141.
     private var liveCard: some View {
         VStack(spacing: 8) {
-            // Curves change only with a push; the now rail advances on its own.
+            // Curves change only with a push; the now line advances on its own.
             TimelineGraphView(
                 substances: state.activeSubstances,
                 currentTime: .now,

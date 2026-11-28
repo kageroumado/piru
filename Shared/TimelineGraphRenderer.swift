@@ -648,9 +648,9 @@ struct TimelineGraphRenderer {
         // Only while the session is live. Once every dose's effect window has
         // ended, a bar pinned at "now" is a stray rule in dead space, and the
         // axis doesn't stretch to reach it (see `spanIncludingMarkers`).
-        // Skipped on compact graphs, where a full-height line reads as a
-        // glitch, not a "you are here" cue; the Live Activity marks now with
-        // its own time-driven rail (`TimelineGraphView.timeDrivenNow`).
+        // Skipped on compact graphs: a thumbnail is not redrawn as time passes,
+        // and the Live Activity draws its own line that the system moves
+        // (`TimelineGraphView.timeDrivenNow`).
         if !compact, hasActiveNow, scrubX == nil, nowMinutes >= 0,
            nowX >= graphInset, nowX <= graphInset + graphWidth {
             let indicatorBottom = graphTop + graphHeight + belowCurvesTotal
