@@ -71,10 +71,9 @@ enum SummaryStatsResolver {
                 currency: meta.currency, substance: meta.substance, entry: entry,
                 doseMg: doseMg, opioids: opioids, benzos: benzos,
             )
-            let (ke, ka) = rateConstants(substance: meta.substance, entry: entry)
             doses.append(SummaryDose(
                 substanceIndex: meta.index, timestamp: entry.timestamp,
-                exposure: exposure, ke: ke, ka: ka,
+                exposure: exposure, kinetics: entry.modeledKinetics(substance: meta.substance)?.kinetics,
             ))
         }
 
@@ -137,23 +136,5 @@ enum SummaryStatsResolver {
         case .commonDose: String(localized: "common doses")
         case .milligrams: "mg"
         }
-    }
-
-    // MARK: - Overlap PK params
-
-    /// `(ke, ka)` for the overlap body-load pass — `nil` for supplements and
-    /// unmodeled forms, which are excluded from co-exposure the same way they're
-    /// excluded from the body-load graph.
-    private static func rateConstants(substance: Substance?, entry: DoseEntry) -> (Double?, Double?) {
-        if substance?.modelsBodyLoad == false { return (nil, nil) }
-        let productDuration = entry.productDuration
-        if productDuration == nil, entry.namesUnmodeledForm { return (nil, nil) }
-        guard let params = PKResolver.params(
-            substance: substance,
-            duration: entry.applyingMeal(
-                to: productDuration ?? substance?.resolveDuration(for: entry.route, saltForm: entry.saltForm, isomer: entry.isomer),
-            ),
-        ) else { return (nil, nil) }
-        return (params.ke, params.ka)
     }
 }

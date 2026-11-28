@@ -1487,6 +1487,27 @@ CREATE TABLE product_durations (
     total_min          REAL, total_max          REAL
 );
 
+-- Per-product drug-RELEASE profiles (product-release.json) — the plasma side of an
+-- extended-release product, kept apart from its effect envelope above. One row per
+-- release input: `fraction` of the dose, `lag_min` before it starts, and `kind`
+-- 'first_order' (absorbed like the parent's immediate-release tablet; `tmax_min`
+-- the plasma Tmax that input reaches alone, NULL for the parent's own) or
+-- 'zero_order' (constant rate across `duration_min`). The app sums the inputs on
+-- the parent's elimination half-life for every body-load figure of the dose. Read
+-- by SubstanceStore.productRelease(forProduct:) keyed on `product_normalized`.
+CREATE TABLE product_release (
+    product_normalized TEXT NOT NULL,
+    input_index        INTEGER NOT NULL,
+    product            TEXT NOT NULL,
+    substance_id       INTEGER REFERENCES substances(id),
+    fraction           REAL NOT NULL,
+    kind               TEXT NOT NULL CHECK (kind IN ('first_order', 'zero_order')),
+    lag_min            REAL NOT NULL DEFAULT 0,
+    tmax_min           REAL,
+    duration_min       REAL,
+    PRIMARY KEY (product_normalized, input_index)
+);
+
 -- Depot (oil/IM) PK parameters for injectable hormone esters (data/curated/
 -- ester_pk/*.json) — the three-compartment rate constants the Injection Levels
 -- tool needs to draw a serum-level curve for estradiol/testosterone esters. Rates
@@ -14022,6 +14043,67 @@ class Build:
             "product_durations_missing_parent": len(missing_parent),
         }
 
+    def build_product_release(self) -> dict[str, int]:
+        """Load per-product drug-release profiles (product-release.json) into
+        `product_release`, one row per input, so an extended-release product's body
+        load follows its real release (an immediate overcoat plus an osmotic core,
+        two bead populations hours apart) rather than one absorption rate.
+
+        Same keying and coverage discipline as build_product_durations(). A product
+        whose fractions do not sum to 1 (within 0.01), or an input lacking the field
+        its kind needs, is a curation error and fails the build."""
+        inserted, missing_parent = 0, []
+        for row in collision_registry.product_release_registry():
+            parent, product = row["parent"], row["product"]
+            prow = self.cur.execute(
+                "SELECT id FROM substances WHERE canonical_name=?", (parent,)
+            ).fetchone()
+            if prow is None:
+                missing_parent.append(f"{product} ({parent})")
+                continue
+            inputs = row.get("inputs", [])
+            total = sum(i["fraction"] for i in inputs)
+            if not inputs or abs(total - 1) > 0.01:
+                raise ValueError(f"product-release.json: {product} fractions sum to {total}, not 1")
+            for index, item in enumerate(inputs):
+                kind = item["kind"]
+                if kind not in ("first_order", "zero_order"):
+                    raise ValueError(
+                        f"product-release.json: {product} input {index} has unknown kind {kind!r}"
+                    )
+                if kind == "zero_order" and not item.get("duration_min"):
+                    raise ValueError(
+                        f"product-release.json: {product} input {index} is zero_order "
+                        "without duration_min"
+                    )
+                self.cur.execute(
+                    "INSERT OR REPLACE INTO product_release (product_normalized, input_index, "
+                    "product, substance_id, fraction, kind, lag_min, tmax_min, duration_min) "
+                    "VALUES (?,?,?,?,?,?,?,?,?)",
+                    (
+                        product.lower().strip(),
+                        index,
+                        product,
+                        prow[0],
+                        item["fraction"],
+                        kind,
+                        item.get("lag_min") or 0,
+                        item.get("tmax_min"),
+                        item.get("duration_min"),
+                    ),
+                )
+            inserted += 1
+        if missing_parent:
+            print(
+                f"  product release: {len(missing_parent)} product(s) whose parent "
+                f"substance is absent, skipped: {', '.join(missing_parent)}",
+                file=sys.stderr,
+            )
+        return {
+            "product_release": inserted,
+            "product_release_missing_parent": len(missing_parent),
+        }
+
     def build_ester_pk(self) -> dict[str, int]:
         """Load depot PK parameters for injectable hormone esters (ester_pk/*.json)
         into `ester_pk`, so the Injection Levels tool can draw a serum-level curve.
@@ -16450,6 +16532,8 @@ def main() -> int:
     print(f"Product strengths: {strengths}", file=sys.stderr)
     product_durations = build.build_product_durations()
     print(f"Product durations: {product_durations}", file=sys.stderr)
+    product_release = build.build_product_release()
+    print(f"Product release: {product_release}", file=sys.stderr)
     ester_pk = build.build_ester_pk()
     print(f"Ester PK: {ester_pk}", file=sys.stderr)
     coded = build.build_product_codes()
