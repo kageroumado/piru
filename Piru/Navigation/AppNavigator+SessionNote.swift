@@ -6,7 +6,7 @@ extension AppNavigator {
     /// dock's Add Note and Add Summary slots and the Add Session Note shortcut
     /// all land here. Returns `false` when there is no session to write on.
     @discardableResult
-    func presentNoteEditorOnLatestSession(summary: Bool, in context: ModelContext) -> Bool {
+    func presentNoteEditorOnCurrentSession(summary: Bool, in context: ModelContext) -> Bool {
         guard let session = ActiveSessionManager.shared.currentSession(in: context) else { return false }
         if summary {
             let note = SessionNoteService.ensureSummaryNote(for: session)

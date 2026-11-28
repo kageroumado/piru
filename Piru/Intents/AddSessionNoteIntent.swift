@@ -49,7 +49,7 @@ struct AddSessionNoteIntent: AppIntent {
         let navigator = AppNavigator.shared
         // A note sheet already open keeps what is typed in it.
         if case .sessionNoteEditor? = navigator.sheetStack.last { return .result() }
-        guard navigator.presentNoteEditorOnLatestSession(summary: kind == .summary, in: container.mainContext) else {
+        guard navigator.presentNoteEditorOnCurrentSession(summary: kind == .summary, in: container.mainContext) else {
             throw Failure.noSession
         }
         return .result()

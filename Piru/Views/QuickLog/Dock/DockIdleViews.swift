@@ -132,7 +132,7 @@ extension DockShortcut {
             navigator.open(.myMeds, home: .journal)
         case .addNote, .addSummary:
             guard navigator.sheetStack.isEmpty else { return }
-            navigator.presentNoteEditorOnLatestSession(summary: self == .addSummary, in: modelContext)
+            navigator.presentNoteEditorOnCurrentSession(summary: self == .addSummary, in: modelContext)
         case let .favorite(substance):
             // Stages the substance at its reference dose; the user still commits.
             OnboardingTips.logDoseInvoked()
