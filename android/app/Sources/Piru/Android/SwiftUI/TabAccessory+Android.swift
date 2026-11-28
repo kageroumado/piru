@@ -90,7 +90,12 @@ private struct FoldingDock<Accessory: View>: View {
             }
             accessory
                 .environment(\.tabViewBottomAccessoryPlacement, folded ? .inline : .expanded)
-                .frame(width: folded ? Self.foldedSize.width : nil, height: folded ? Self.foldedSize.height : 52)
+                .frame(
+                    minWidth: folded ? Self.foldedSize.width : nil,
+                    maxWidth: folded ? Self.foldedSize.width : .infinity,
+                    minHeight: folded ? Self.foldedSize.height : 52,
+                    maxHeight: folded ? Self.foldedSize.height : 52,
+                )
                 // iOS's glass bar: gray on a dark page (a shadow cannot show on black),
                 // near-white on a light one, edged by a hairline.
                 .background(Capsule().fill(.androidThickMaterial))
