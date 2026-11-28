@@ -243,6 +243,7 @@ struct MyMedsCard: View {
                     }
                 }
             }
+            .headerFoldDetail()
 
             let lines = infoLines(slots: slots)
             if !lines.isEmpty {
@@ -251,6 +252,7 @@ struct MyMedsCard: View {
                         infoLine(line)
                     }
                 }
+                .headerFoldDetail()
             }
         }
         .padding(.vertical, Spacing.lg)
@@ -464,11 +466,13 @@ private struct MyMedsHeader: View {
                         Text("\(takenCount)/\(total)")
                             .monospacedDigit()
                             .captionSecondary()
+                            .headerFoldDetail()
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .infoLineTrailingSlot()
+                    .headerFoldDetail()
             }
             .contentShape(Rectangle())
         }
@@ -517,11 +521,14 @@ private struct MyMedsFoldedRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .lineLimit(1)
+                    .headerFoldDetail()
                 Spacer(minLength: 0)
                 checks
+                    .headerFoldDetail()
             }
             // The full card's header row is as tall as its chevron slot; at
-            // the same height the two titles sit on one line as they cross-fade.
+            // the same height the two titles lie on one another, so the fold
+            // shows one title throughout.
             .frame(minHeight: IconSize.iconCompact)
             .padding(.vertical, Spacing.lg)
             .padding(.horizontal, Spacing.xxl)
