@@ -338,6 +338,33 @@ struct JournalModelTests {
         #expect(!quiet.hasActiveFilters)
     }
 
+    /// A Dexamfetamine dose is stored as Amphetamine with isomer D, so search
+    /// has to match the title the journal prints, not only the stored name.
+    @Test
+    func `Search finds a dose by the title it shows`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        context.insert(DoseEntry(substance: "Amphetamine", amount: 10, isomer: "D", timestamp: .now.addingTimeInterval(-3600)))
+        context.insert(DoseEntry(substance: substanceName, amount: 100, timestamp: .now.addingTimeInterval(-60)))
+        try context.save()
+        let entries = try context.fetch(
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]),
+        )
+        let dex = try #require(entries.first { $0.substance == "Amphetamine" })
+        let title = DoseTitle.resolve(for: dex)
+        try #require(!dex.substance.localizedCaseInsensitiveContains(title), "the isomer must compose its own title")
+
+        let model = JournalModel()
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+        model.rebuildGroups(
+            entries: entries, grouping: .timeline, searchText: title,
+            filterTags: [], filterCategories: [], filterRoutes: [],
+            stackRedoses: true, revision: 0,
+        )
+        #expect(model.filtered.map(\.id) == [dex.id])
+    }
+
     @Test
     func `Each Hidden Classes switch covers its Library families`() {
         #expect(JournalVisibility.hiddenCategories(supplements: false, meds: false).isEmpty)
