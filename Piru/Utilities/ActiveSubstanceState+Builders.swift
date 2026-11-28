@@ -134,7 +134,7 @@ extension ActiveSubstanceState {
         if let duration = entry.applyingMeal(to: productDuration ?? substance.timelineDuration(
             for: entry.route, saltForm: entry.saltForm, isomer: entry.isomer,
         )) {
-            return ActiveSubstanceState(
+            let state = ActiveSubstanceState(
                 // Canonical common name, so a dose logged under an alias (e.g. "Lysergic Acid
                 // Diethylamide") labels its curve "LSD" like the rest of the app.
                 name: substance.displayTitle,
@@ -157,8 +157,48 @@ extension ActiveSubstanceState {
                     forSubstanceName: substance.name, weightKg: weightKg,
                 ),
             )
+            // A product a classroom study measured draws that course; its envelope
+            // still gives the fall past the last measured hour.
+            guard let state, let points = entry.productEffectCourse else { return state }
+            return state.following(points)
         }
         return nil
+    }
+
+    /// This dose drawn along a measured course of effect (`points`, relative to their
+    /// peak) instead of its phase bell. Past the last point the curve leaves along this
+    /// state's own falling side, so the envelope still decides how the effect ends.
+    func following(_ points: [EffectCourse.Point]) -> ActiveSubstanceState {
+        let envelope = TimelineCurveModel.EffectCurveParams(for: self)
+        return following(EffectCourse(points: points, fallSigma: envelope.sigmaDown, fallExponent: envelope.exponentDown))
+    }
+
+    /// This dose drawn along `course`, its phase boundaries read off the course.
+    func following(_ course: EffectCourse) -> ActiveSubstanceState {
+        ActiveSubstanceState(
+            substanceName: substanceName,
+            canonicalName: canonicalName,
+            tint: tint,
+            doseTimestamp: doseTimestamp,
+            amount: amount,
+            unit: unit,
+            route: route,
+            onsetEndMinutes: onsetEndMinutes,
+            comeupEndMinutes: comeupEndMinutes,
+            peakEndMinutes: peakEndMinutes,
+            offsetEndMinutes: offsetEndMinutes,
+            afterglowEndMinutes: afterglowEndMinutes,
+            totalMinutes: totalMinutes,
+            doseIntensity: doseIntensity,
+            doseMagnitude: doseMagnitude,
+            heavyThresholdMagnitude: heavyThresholdMagnitude,
+            doseIsUnscaled: doseIsUnscaled,
+            tachyphylaxis: tachyphylaxis,
+            bodyWeightKg: bodyWeightKg,
+            zeroOrder: zeroOrder,
+            peakSpreadMinutes: peakSpreadMinutes,
+            effectCourse: course,
+        )
     }
 
     /// Resolve a half-life (minutes) for a duration-less dose, through the shared ``PKResolver``.

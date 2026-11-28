@@ -404,6 +404,8 @@ nonisolated enum TimelineCurveModel {
            let shape = PKModel.zeroOrderShape(doseMg: doseMg, at: minutes, kinetics: kinetics) {
             return shape
         }
+        // An extended-release product a classroom study measured follows that course.
+        if let course = s.effectCourse { return course.value(at: minutes) }
         return EffectCurveParams(for: s).value(at: minutes)
     }
 
@@ -595,9 +597,12 @@ nonisolated enum TimelineCurveModel {
     /// `[peakEnd, total]` we fade the curve by up to `tachyphylaxis` via a
     /// smoothstep, so it lands at baseline by `totalMinutes` instead of trailing
     /// off on the slow elimination tail. Onset and peak are untouched.
+    ///
+    /// A measured course (``ActiveSubstanceState/effectCourse``) already carries
+    /// the tolerance that developed while it was measured, so it passes ungated.
     nonisolated static func toleranceGate(at minutes: Double, for s: ActiveSubstanceState) -> Double {
         let kappa = s.tachyphylaxis
-        guard kappa > 0 else { return 1 }
+        guard kappa > 0, s.effectCourse == nil else { return 1 }
         let peakEnd = s.peakEndMinutes
         let end = max(s.totalMinutes, peakEnd + 1)
         guard minutes > peakEnd else { return 1 }
@@ -617,6 +622,9 @@ nonisolated enum TimelineCurveModel {
         if let (kinetics, doseMg) = zeroOrderKinetics(for: s) {
             let clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
             if clear > 0 { return min(max(clear * 1.04, 1), Self.maxDisplayMinutes) }
+        }
+        if let course = s.effectCourse {
+            return min(max(course.fallMinutes(toFraction: 0.015), 1), Self.maxDisplayMinutes)
         }
         // The falling limb crosses a threshold θ at μ + σ↓·(−2·ln θ)^(1/q); at
         // 1.5% the curve has just left the tail anchor (3% at offsetEnd) and
@@ -670,6 +678,10 @@ nonisolated enum TimelineCurveModel {
         let full = curveExtent(for: s)
         if zeroOrderKinetics(for: s) != nil { return full }
         guard fraction > 0 else { return full }
+        if let course = s.effectCourse {
+            guard fraction < 1 else { return min(max(course.peakMinutes, 1), full) }
+            return min(max(course.fallMinutes(toFraction: fraction), 1), full)
+        }
         let params = EffectCurveParams(for: s)
         guard fraction < 1 else { return min(max(params.mu, 1), full) }
         let t = params.mu + params.sigmaDown * pow(-2 * log(fraction), 1 / params.exponentDown)

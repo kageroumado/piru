@@ -74,6 +74,21 @@ extension DoseEntry {
         return SubstanceLibrary.productRelease(for: productName)
     }
 
+    /// The measured time course of effect of the product this dose names
+    /// (`product_effect_course`), the points its timeline curve passes. `nil` for a
+    /// plain dose, a product with no authored course or no envelope to end it, or one
+    /// taken as immediate release.
+    @MainActor var productEffectCourse: [EffectCourse.Point]? {
+        guard let productName, !productName.isEmpty, !Self.takenAsImmediateRelease(releaseForm),
+              let points = SubstanceLibrary.productEffectCourse(for: productName),
+              let envelope = productDuration
+        else { return nil }
+        // A meal before the dose moves the course later by the minutes it moves the
+        // envelope's onset, so both curves of the product start late together.
+        let delay = max((applyingMeal(to: envelope)?.onset?.min ?? 0) - (envelope.onset?.min ?? 0), 0)
+        return points.map { EffectCourse.Point(minutes: $0.minutes + delay, effect: $0.effect) }
+    }
+
     /// Whether the body-load model knows how this dose is released: the base form, or
     /// a named product with an authored release profile or effect envelope. A dose
     /// without one gets no body-load figure (a depot is decided separately).

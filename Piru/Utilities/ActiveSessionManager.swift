@@ -343,7 +343,7 @@ final class ActiveSessionManager {
                 dose: substance?.quantity(item.snapshot.amount, unit: item.snapshot.unit),
                 ladder: substance?.scalingLadder(for: item.snapshot.route),
             )
-            return ActiveSubstanceState(
+            let state = ActiveSubstanceState(
                 // The snapshot's resolved title (the brand as logged), never the
                 // canonical substance name.
                 name: item.snapshot.title,
@@ -361,6 +361,9 @@ final class ActiveSessionManager {
                     SubstanceStore.shared.zeroOrderKinetics(forSubstanceName: $0.name, weightKg: weightKg)
                 },
             )
+            // The measured course of an extended-release product, as the timeline draws it.
+            guard let state, let course = item.snapshot.effectCourse else { return state }
+            return state.following(course)
         }
     }
 
@@ -383,8 +386,15 @@ final class ActiveSessionManager {
         // body-load readout, not the quick-log dock. See PKResolver.isDepot.
         if PKResolver.isDepot(entry: entry) { return nil }
         // A named ER product (Concerta, Adderall XR) opens its active-session window
-        // from its own authored envelope rather than getting no window at all.
-        if let productDuration = entry.productDuration { return entry.applyingMeal(to: productDuration) }
+        // from its own authored envelope rather than getting no window at all, or from
+        // its measured effect course when a classroom study measured one.
+        if let productDuration = entry.productDuration {
+            if entry.productEffectCourse != nil,
+               let state = ActiveSubstanceState.from(entry: entry, substance: substance, tint: .neutral) {
+                return DurationProfile(fromState: state)
+            }
+            return entry.applyingMeal(to: productDuration)
+        }
         return entry.applyingMeal(
             to: resolveDuration(substance: substance, route: entry.route, namesUnmodeledForm: entry.namesUnmodeledForm),
         )

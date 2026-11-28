@@ -25,6 +25,11 @@ struct DoseSnapshot {
     /// entry, so without this they show the raw canonical string — a dose logged
     /// as Concerta reading "Methylphenidate" on the Lock Screen.
     let title: String
+    /// The measured effect course of the product the dose names, as the timeline
+    /// draws it (``DoseEntry/productEffectCourse`` ending on the product's envelope),
+    /// so the Live Activity and the accessory draw the same curve. `nil` for every
+    /// dose without one.
+    let effectCourse: EffectCourse?
 
     init(entry: DoseEntry) {
         self.id = entry.id
@@ -34,6 +39,9 @@ struct DoseSnapshot {
         self.route = entry.route
         self.timestamp = entry.timestamp
         self.title = DoseTitle.resolve(for: entry)
+        self.effectCourse = entry.productEffectCourse == nil
+            ? nil
+            : ActiveSubstanceState.from(entry: entry, tint: .neutral)?.effectCourse
     }
 
     init(
@@ -44,6 +52,7 @@ struct DoseSnapshot {
         route: RouteOfAdministration,
         timestamp: Date,
         title: String? = nil,
+        effectCourse: EffectCourse? = nil,
     ) {
         self.id = id
         self.substance = substance
@@ -54,6 +63,7 @@ struct DoseSnapshot {
         // Recovered from a running Live Activity, which carries no entry
         // reference — the substance string is all there is.
         self.title = title ?? substance
+        self.effectCourse = effectCourse
     }
 }
 
@@ -162,6 +172,7 @@ struct DoseSnapshot {
                     unit: state.unit,
                     route: RouteOfAdministration.from(string: state.route),
                     timestamp: state.doseTimestamp,
+                    effectCourse: state.effectCourse,
                 )
                 let duration = DurationProfile(fromState: state)
                 return (snapshot: snapshot, duration: duration, tint: state.tint)

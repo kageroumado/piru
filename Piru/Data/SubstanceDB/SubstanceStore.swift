@@ -286,6 +286,11 @@ final class SubstanceStore {
     /// load by a small separate read so its absence in an older bundled DB leaves the
     /// product on the single absorption rate fitted to its effect envelope.
     private(set) var productReleaseIndex: [String: ProductRelease] = [:]
+    /// Lowercased product name → its measured time course of effect
+    /// (`product_effect_course`): the points the timeline's effect curve passes for a
+    /// dose logged under the product. Built at load by a small separate read so its
+    /// absence in an older bundled DB leaves every product on its duration envelope.
+    private(set) var productEffectCourseIndex: [String: [EffectCourse.Point]] = [:]
     /// `ester_id` → depot PK parameters for an injectable hormone ester
     /// (`ester_pk`). Feeds the Injection Levels tool's three-compartment serum-level
     /// curve. Built at load by a small separate read so its absence in an older
@@ -1049,6 +1054,15 @@ final class SubstanceStore {
             self.productReleaseIndex = inputs.mapValues { ProductRelease(inputs: $0) }
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_release unavailable (\(error.localizedDescription, privacy: .public)) — extended-release body load uses the envelope fit")
+        }
+
+        // Per-product effect courses (`product_effect_course`), read separately for the
+        // same reason: an older bundled DB predating the table leaves every product's
+        // effect curve on its duration envelope.
+        do {
+            self.productEffectCourseIndex = try substancesDB.read { db in try SubstanceStore.loadEffectCourses(db) }
+        } catch {
+            Logger.substanceStore.warning("buildIndexes: product_effect_course unavailable (\(error.localizedDescription, privacy: .public)) — extended-release effect curves use the envelope")
         }
 
         // Depot PK parameters for injectable hormone esters (`ester_pk`), read
