@@ -60,5 +60,15 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             shortTitle: "Restock All",
             systemImageName: "shippingbox.fill",
         )
+        AppShortcut(
+            intent: OpenScreenIntent(),
+            phrases: [
+                "Open \(\.$screen) in \(.applicationName)",
+                "Show \(\.$screen) in \(.applicationName)",
+                "Open a screen in \(.applicationName)",
+            ],
+            shortTitle: "Open Screen",
+            systemImageName: "rectangle.portrait.on.rectangle.portrait",
+        )
     }
 }
