@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Owns the Journal's *derived* state — per-entry resolution, the grouped
 /// buckets, the color map, the category facets, and the tag list — plus the
-/// selection those buckets are derived under: the funnel's three filter facets
-/// and which Grouped sections are folded shut. All of it lives outside the
+/// selection those buckets are derived under: the funnel's filter facets
+/// (``filters``) and which Grouped sections are folded shut. All of it lives outside the
 /// view's `body` instead of in a web of `@State` caches.
 ///
 /// The view passes in its `@Query` results and the grouping choice (a persisted
@@ -156,37 +156,17 @@ final class JournalModel {
 
     // MARK: - Selection
 
-    // The funnel menu's three facets: tag, category, route. Within a facet the
-    // values OR; across facets they AND. (Substance and date filtering were
-    // dropped: substance duplicates Search, and a chronological day list makes
-    // time windows pointless — the calendar *scrolls* to a day instead.)
-    var filterTags: Set<String> = []
-    var filterCategories: Set<SubstanceCategory> = []
-    var filterRoutes: Set<RouteOfAdministration> = []
+    /// The funnel menu's facet selection the buckets are built under: the
+    /// Journal's shared one, or a private one for the Search tab's journal.
+    let filters: JournalFilters
+
+    init(filters: JournalFilters = JournalFilters()) {
+        self.filters = filters
+    }
 
     /// Which Grouped-view sections the user has folded shut.
     var collapsedSubstances: Set<String> = []
     var collapsedCategories: Set<SubstanceCategory> = []
-
-    var hasActiveFilters: Bool {
-        !filterTags.isEmpty || !filterCategories.isEmpty || !filterRoutes.isEmpty
-    }
-
-    /// A fingerprint of the whole facet selection, for a view that needs to
-    /// react to *any* filter change as one event.
-    var filterSignature: Int {
-        var hasher = Hasher()
-        hasher.combine(filterTags)
-        hasher.combine(filterCategories)
-        hasher.combine(filterRoutes)
-        return hasher.finalize()
-    }
-
-    func clearFilters() {
-        filterTags = []
-        filterCategories = []
-        filterRoutes = []
-    }
 
     /// The classes Settings ▸ Journal ▸ Hidden Classes keeps out of the list
     /// (``JournalVisibility``). A standing preference rather than a funnel
@@ -200,7 +180,7 @@ final class JournalModel {
         rebuildFacets(entries: entries)
         // A category the menu no longer lists cannot be unselected, and would
         // leave the list filtered to nothing.
-        filterCategories.formIntersection(categories)
+        filters.categories.formIntersection(categories)
     }
 
     func toggleCollapsed(substance: String) {
@@ -627,9 +607,9 @@ final class JournalModel {
             grouping: grouping,
             groupKey: groupKey,
             searchText: searchText,
-            filterTags: filterTags,
-            filterCategories: filterCategories,
-            filterRoutes: filterRoutes,
+            filterTags: filters.tags,
+            filterCategories: filters.categories,
+            filterRoutes: filters.routes,
             hiddenCategories: hiddenCategories,
             stackRedoses: stackRedoses,
             revision: revision,

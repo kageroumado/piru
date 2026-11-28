@@ -62,46 +62,17 @@ nonisolated enum TimelineCurveScale: String, Codable, CaseIterable {
     }
 }
 
-/// The vertical timeline's display options as one `Menu` — zoom, curve
-/// mode and curve scale as submenus that show their current value, then the
-/// three toggles.
-/// Both surfaces that draw the strip (the pushed Timeline screen's toolbar
-/// and the Journal's Timeline grouping) present this same menu over the same
-/// app-group defaults, so a change made on either shows on the other.
+/// The vertical timeline's display options — zoom, curve mode and curve scale
+/// as submenus that show their current value, then the three toggles — as the
+/// first section of ``JournalFilterMenu``. Both surfaces that draw the strip
+/// (the pushed Timeline screen and the Journal's Timeline grouping) present
+/// these rows over the same app-group defaults, so a change made on either
+/// shows on the other.
 ///
 /// Zoom, curves, and gap compression describe the strip's geometry, so with
 /// the axis off — the bubbles stacked as a plain list — they are left out
 /// rather than offered with no visible effect. (`.disabled` on a menu-style
 /// `Picker` inside a `Menu` renders it fully active.)
-struct TimelineOptionsMenu<Label: View>: View {
-    @Binding var zoom: Double
-    @Binding var compressGaps: Bool
-    @Binding var pkCurves: Bool
-    @Binding var curveScale: TimelineCurveScale
-    @Binding var showsAxis: Bool
-    @Binding var bubbleStyle: TimelineBubbleStyle
-    @ViewBuilder let label: () -> Label
-
-    var body: some View {
-        Menu {
-            TimelineOptionsMenuContent(
-                zoom: $zoom,
-                compressGaps: $compressGaps,
-                pkCurves: $pkCurves,
-                curveScale: $curveScale,
-                showsAxis: $showsAxis,
-                bubbleStyle: $bubbleStyle,
-            )
-        } label: {
-            label()
-        }
-        .accessibilityLabel(Text("Display Options"))
-        .accessibilityValue(Text(verbatim: TimelineZoom.label(zoom)))
-    }
-}
-
-/// The rows of ``TimelineOptionsMenu``, for a menu that carries them beside
-/// other options (the Journal's filter menu).
 struct TimelineOptionsMenuContent: View {
     @Binding var zoom: Double
     @Binding var compressGaps: Bool

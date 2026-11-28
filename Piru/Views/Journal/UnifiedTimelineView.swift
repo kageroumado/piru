@@ -30,6 +30,10 @@ struct UnifiedTimelineView: View {
 
     @Query private var substanceColors: [SubstanceColor]
     @State private var model = UnifiedTimelineModel()
+    /// The Journal's filter selection and the facet values its menu lists,
+    /// taken over from the Journal when it has resolved the log, else resolved
+    /// here. While a filter is set the strip shows the doses it keeps.
+    @State private var journal = JournalModel(filters: .shared)
     /// Bubble heights grow with the text size, so a change re-lays the strip.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingCalendar = false
@@ -73,17 +77,22 @@ struct UnifiedTimelineView: View {
             .onGeometryChange(for: CGFloat.self) { TimelineViewportHeight.visible(in: $0) } action: { viewportHeight.value = $0 }
             .skinBackdrop()
             .simultaneousGesture(magnification)
+            .safeAreaBar(edge: .top) {
+                if journal.filters.hasActiveFilters {
+                    JournalActiveFilterBar(filters: journal.filters)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .platformTopBarTrailing) {
-                    TimelineOptionsMenu(
-                        zoom: $zoom,
-                        compressGaps: $compressGaps,
-                        pkCurves: $pkCurves,
-                        curveScale: $curveScale,
-                        showsAxis: $showsAxis,
-                        bubbleStyle: $bubbleStyle,
-                    ) {
-                        Image(systemName: "slider.horizontal.3")
+                    JournalFilterMenu(model: journal, filters: journal.filters) {
+                        TimelineOptionsMenuContent(
+                            zoom: $zoom,
+                            compressGaps: $compressGaps,
+                            pkCurves: $pkCurves,
+                            curveScale: $curveScale,
+                            showsAxis: $showsAxis,
+                            bubbleStyle: $bubbleStyle,
+                        )
                     }
                 }
                 ToolbarItem(placement: .platformTopBarTrailing) {
@@ -114,12 +123,15 @@ struct UnifiedTimelineView: View {
                 else { return }
                 proxy.scrollTo(target.id, anchor: target.anchor)
             }
+            .task(id: DoseLogService.shared.revision) { await deriveFacets() }
             .task(id: rebuildKey) {
-                let hidden = JournalVisibility.hiddenCategories(supplements: hidesSupplements, meds: hidesMeds)
+                let hidden = hiddenCategories
+                let isFiltered = journal.filters.hasActiveFilters
                 // The launch cache first, as the Journal's strip does: a hit
                 // paints without building the strip on the main actor. It holds
-                // the whole log, so a strip with classes hidden builds instead.
-                if hidden.isEmpty, model.days.isEmpty,
+                // the whole log, so a strip with classes hidden or a filter set
+                // builds instead.
+                if !isFiltered, hidden.isEmpty, model.days.isEmpty,
                    await model.restoreCached(
                        container: modelContext.container,
                        revision: rebuildKey.hashValue,
@@ -133,8 +145,11 @@ struct UnifiedTimelineView: View {
                    ) {
                     return
                 }
+                // Re-filter against this revision's doses first: a filter result
+                // left from before the commit can hold a dose it deleted.
+                if isFiltered { regroup() }
                 await model.rebuild(
-                    entries: entries,
+                    entries: isFiltered ? journal.filtered : entries,
                     colors: substanceColors,
                     colorMap: substanceColors.colorMap,
                     revision: rebuildKey.hashValue,
@@ -146,13 +161,57 @@ struct UnifiedTimelineView: View {
                     bubbleStyle: bubbleStyle,
                     showsVitals: showsVitals,
                     hiding: hidden,
+                    cacheable: !isFiltered && hidden.isEmpty,
                 )
             }
         }
     }
 
+    /// The strip's inputs. With a filter set, the log revision the facets were
+    /// resolved at is one of them: a category filter keeps a dose only once its
+    /// category is known.
     private var rebuildKey: String {
-        "\(DoseLogService.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)"
+        let filters = journal.filters.hasActiveFilters ? "\(journal.filters.signature)|\(journal.builtLogRevision ?? -1)" : "-"
+        return "\(DoseLogService.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
+    }
+
+    private var hiddenCategories: Set<SubstanceCategory> {
+        JournalVisibility.hiddenCategories(supplements: hidesSupplements, meds: hidesMeds)
+    }
+
+    /// Resolves each dose's category for the filter menu and the filtered
+    /// strip: a Journal that has resolved this store hands its state over, so
+    /// opening the screen from the Journal resolves nothing.
+    private func deriveFacets() async {
+        let revision = DoseLogService.shared.revision
+        if journal.isDerived(atLogRevision: revision) { return }
+        let isFirst = !journal.hasStartedLoading
+        journal.hasStartedLoading = true
+        if isFirst, journal.takeOver(in: modelContext, revision: revision, colors: substanceColors) {
+            regroup()
+            return
+        }
+        await journal.rebuildDerived(entries: entries, colors: substanceColors)
+        guard !Task.isCancelled else { return }
+        journal.markDerived(logRevision: revision)
+        journal.handOver(in: modelContext)
+        regroup()
+    }
+
+    /// Re-filters the log under the shared selection. The timeline grouping
+    /// builds no session cards, so redose stacking and the day boundary leave
+    /// its result alone.
+    private func regroup() {
+        journal.setHiddenCategories(hiddenCategories, entries: entries)
+        journal.regroup(
+            entries: entries,
+            grouping: .timeline,
+            groupKey: .substance,
+            searchText: "",
+            stackRedoses: false,
+            revision: DoseLogService.shared.revision,
+            dayBoundaryHour: Calendar.sessionDayBoundaryHour,
+        )
     }
 
     /// Pinch on the graph: preview by stretching vertically while the fingers
@@ -201,10 +260,17 @@ struct UnifiedTimelineView: View {
         }
     }
 
-    /// "No Entries Yet" for an empty log; a log whose every entry is in a
-    /// hidden class says where they went.
+    /// "No Entries Yet" for an empty log; a filter that keeps nothing, or a
+    /// log whose every entry is in a hidden class, says where they went.
     @ViewBuilder private var emptyState: some View {
-        if entries.isEmpty || !(hidesSupplements || hidesMeds) {
+        if !entries.isEmpty, journal.filters.hasActiveFilters {
+            ContentUnavailableView(
+                "No Results",
+                systemImage: "magnifyingglass",
+                description: Text("Try adjusting your filters."),
+            )
+            .padding(.top, 60)
+        } else if entries.isEmpty || !(hidesSupplements || hidesMeds) {
             ContentUnavailableView(
                 "No Entries Yet",
                 systemImage: "clock",

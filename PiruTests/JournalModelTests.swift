@@ -291,7 +291,7 @@ struct JournalModelTests {
         #expect(model.filtered.isEmpty)
         #expect(model.sessionDays.isEmpty)
         #expect(model.categories.isEmpty)
-        #expect(!model.hasActiveFilters)
+        #expect(!model.filters.hasActiveFilters)
     }
 
     /// A Quiet med is grouped under Supplements in My Meds, so the Supplements
@@ -330,12 +330,12 @@ struct JournalModelTests {
         quiet.refreshColorMap([])
         await quiet.rebuildDerived(entries: entries, colors: [])
         entries.forEach { $0.isBackgroundMed = true }
-        quiet.filterCategories = [.other]
+        quiet.filters.categories = [.other]
         hide(quiet, entries)
         #expect(quiet.filtered.isEmpty)
         #expect(quiet.categories.isEmpty)
-        #expect(quiet.filterCategories.isEmpty)
-        #expect(!quiet.hasActiveFilters)
+        #expect(quiet.filters.categories.isEmpty)
+        #expect(!quiet.filters.hasActiveFilters)
     }
 
     @Test
