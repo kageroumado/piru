@@ -88,9 +88,9 @@ struct SessionBodyLoadModel {
             /// The group's first dose; every later one is summed in its unit.
             var unitOf: DoseQuantity
             var count = 0
-            /// Every `productName` the group's doses were logged under — the
-            /// user's own word for the substance (a brand, or a Chinese alias
-            /// like 美金刚). Empty string stands for "logged under the canonical
+            /// Every product title the group's doses were logged under — the
+            /// user's own word for the substance (a brand, "OxyContin · crushed",
+            /// or a Chinese alias like 美金刚). Empty string stands for "logged under the canonical
             /// name", so a mixed group can't be titled by one product.
             var products: Set<String> = []
         }
@@ -107,7 +107,8 @@ struct SessionBodyLoadModel {
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             let canonical = substance?.name ?? entry.substance
             let key = GroupKey(name: canonical.lowercased(), family: dose.family)
-            let product = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let productName = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let product = productName.isEmpty ? "" : DoseTitle.productTitle(productName, releaseForm: entry.releaseForm)
             if var group = groups[key] {
                 // The key's family guarantees the two convert.
                 guard let amount = dose.value(inUnitOf: group.unitOf) else { continue }
