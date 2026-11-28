@@ -12,9 +12,8 @@ import SwiftUI
 /// buildup×, and time to reach steady state.
 struct SubstanceEliminationCurve: View {
     let active: ActiveSubstance
-    /// What the surrounding row calls this substance. `ActiveSubstance.name` is
-    /// always the canonical English name, so without this VoiceOver announces
-    /// "Memantine" under a row the user sees as 美金刚.
+    /// What the surrounding row calls this substance, when it names it differently
+    /// from ``ActiveSubstance/displayName`` (a session row titled by its product).
     var displayName: String?
     var projection: SteadyStateProjection?
 
@@ -48,7 +47,7 @@ struct SubstanceEliminationCurve: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Elimination curve for \(displayName ?? active.name)"))
+        .accessibilityLabel(Text("Elimination curve for \(displayName ?? active.displayName)"))
         .accessibilityValue(Text("\(active.totalRemaining.doseFormatted) \(active.unit) remaining, \(Int(active.eliminatedFraction * 100))% eliminated, half-life \(Self.formatDuration(halfLife))"))
     }
 

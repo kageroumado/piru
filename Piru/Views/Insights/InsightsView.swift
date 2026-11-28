@@ -256,7 +256,7 @@ struct InsightsView: View {
             } else {
                 VStack(spacing: Spacing.lg) {
                     ForEach(model.active.prefix(3)) { sub in
-                        GlanceRow(dotColor: sub.color, title: Text(CustomSubstanceStore.shared.displayName(for: sub.name))) {
+                        GlanceRow(dotColor: sub.color, title: Text(sub.displayName)) {
                             Text("\(sub.totalRemaining.doseFormatted) \(sub.unit)")
                                 .sectionLabel()
                                 .foregroundStyle(sub.color)
