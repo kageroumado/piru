@@ -36,9 +36,8 @@ struct MoveToSessionView: View {
     }
 
     /// Whether the dose can join `session` keeping its current timestamp without
-    /// stretching the session across a long quiescent gap. True when the dose
-    /// already falls inside the session's span, or within the clustering sleep
-    /// ceiling (8 h) of either edge — the same reach the heuristic would group.
+    /// stretching the session across a long quiescent gap or past a day: see
+    /// ``SessionClustering/canJoinKeepingTime(doseTime:sessionFirst:sessionLast:)``.
     /// A far session is still selectable, but moving there re-times the dose so
     /// the session doesn't balloon into a multi-day span.
     private func isNear(_ session: Session) -> Bool {
@@ -257,8 +256,9 @@ private struct SessionTargetRow: View {
 /// Re-time step for moving a dose into a session it isn't close to in time.
 /// Rather than carrying the dose's original timestamp — which would stretch the
 /// target across days — the user picks a new time *within that session's day*, so
-/// the session stays a coherent same-day span. The picker is clamped to the day
-/// and defaults to just after the session's last dose, the natural "extend it"
+/// the session stays a coherent same-day span. The picker is clamped to the day,
+/// and to the times that keep the session inside the clustering horizon, and
+/// defaults to just after the session's last dose, the natural "extend it"
 /// choice.
 private struct RetimeMoveView: View {
     let dose: DoseEntry
@@ -272,18 +272,27 @@ private struct RetimeMoveView: View {
         self.doseName = doseName
         self.session = session
         self.onConfirm = onConfirm
+        let range = Self.range(for: session)
+        let last = session.lastDoseDate ?? session.startDate
+        _draft = State(initialValue: min(max(last, range.lowerBound), range.upperBound))
+    }
+
+    /// The session's calendar day, narrowed to
+    /// ``SessionClustering/horizonWindow(sessionFirst:sessionLast:)``. Never
+    /// empty: the session's own first dose lies in both.
+    private static func range(for session: Session) -> ClosedRange<Date> {
         let cal = Calendar.current
         let dayStart = cal.startOfDay(for: session.startDate)
         let dayEnd = cal.date(byAdding: DateComponents(day: 1, second: -1), to: dayStart) ?? dayStart
-        let last = session.orderedDoses.last?.timestamp ?? session.startDate
-        _draft = State(initialValue: min(max(last, dayStart), dayEnd))
+        let window = SessionClustering.horizonWindow(
+            sessionFirst: session.startDate,
+            sessionLast: session.lastDoseDate ?? session.startDate,
+        )
+        return (dayStart ... dayEnd).clamped(to: window)
     }
 
     private var dayRange: ClosedRange<Date> {
-        let cal = Calendar.current
-        let dayStart = cal.startOfDay(for: session.startDate)
-        let dayEnd = cal.date(byAdding: DateComponents(day: 1, second: -1), to: dayStart) ?? dayStart
-        return dayStart ... dayEnd
+        Self.range(for: session)
     }
 
     private var dayLabel: String {

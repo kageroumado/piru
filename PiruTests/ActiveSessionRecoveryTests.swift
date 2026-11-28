@@ -229,4 +229,47 @@ struct ActiveSessionRecoveryTests {
         #expect(ActiveSessionManager.shared.activeEntries.count == 1)
         ActiveSessionManager.shared.clearSession()
     }
+
+    // MARK: - Current session
+
+    /// A session of one Caffeine dose at `offset` seconds from now.
+    private func session(at offset: TimeInterval, in context: ModelContext) -> Session {
+        let timestamp = Date.now.addingTimeInterval(offset)
+        let session = Session(startDate: timestamp)
+        let entry = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: timestamp)
+        context.insert(session)
+        context.insert(entry)
+        entry.session = session
+        return session
+    }
+
+    @Test
+    func `With nothing running, the current session is the latest that has started`() throws {
+        ActiveSessionManager.shared.clearSession()
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let past = session(at: -20 * 3_600, in: context)
+        _ = session(at: 30 * 3_600, in: context)
+        _ = session(at: 60 * 3_600, in: context)
+        try context.save()
+
+        #expect(ActiveSessionManager.shared.currentSession(in: context)?.id == past.id)
+    }
+
+    @Test
+    func `A session planned for later never outranks the live one`() throws {
+        ActiveSessionManager.shared.clearSession()
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let live = session(at: -30 * 60, in: context)
+        _ = session(at: 20 * 60, in: context)
+        _ = session(at: 30 * 3_600, in: context)
+        try context.save()
+
+        ActiveSessionManager.shared.recoverSession(container: container)
+
+        #expect(ActiveSessionManager.shared.liveSession(in: context)?.id == live.id)
+        #expect(ActiveSessionManager.shared.currentSession(in: context)?.id == live.id)
+        ActiveSessionManager.shared.clearSession()
+    }
 }

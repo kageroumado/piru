@@ -58,8 +58,8 @@ enum DataExportImport {
         switch format {
         case .piru: try encodeJSON(makePiruFile(context: context, customStore: customStore, settings: settings))
         case .piruEveryone: try exportBackupJSON(context: context)
-        case .psyLog: try encodeJSON(makePsyLogFile(context: context))
-        case .psyLogEveryone: try encodeJSON(makePsyLogFile(people: everyone(activeContext: context)))
+        case .psyLog: try encodeJSON(makePsyLogFile(context: context, customStore: customStore))
+        case .psyLogEveryone: try encodeJSON(makePsyLogFile(people: everyone(activeContext: context, customStore: customStore)))
         case .spreadsheet: try spreadsheetCSV(context: context)
         }
     }
@@ -81,10 +81,10 @@ enum DataExportImport {
             let file = try makeBackupFile(context: context)
             return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
         case .psyLog:
-            let file = try makePsyLogFile(context: context)
+            let file = try makePsyLogFile(context: context, customStore: customStore)
             return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
         case .psyLogEveryone:
-            let file = try makePsyLogFile(people: everyone(activeContext: context))
+            let file = try makePsyLogFile(people: everyone(activeContext: context, customStore: customStore))
             return try await Task.detached(priority: .userInitiated) { try encodeJSON(file) }.value
         case .spreadsheet:
             return try spreadsheetCSV(context: context)

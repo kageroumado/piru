@@ -44,9 +44,16 @@ struct SessionSafetySection: View {
                             interactionRow(group)
                         }
                     } label: {
-                        Text("^[\(partition.folded.count) more combination](inflect: true)")
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.secondaryLabel)
+                        // "More" only when rows sit above the fold to be more than.
+                        Group {
+                            if partition.shown.isEmpty {
+                                Text("^[\(partition.folded.count) combination](inflect: true)")
+                            } else {
+                                Text("^[\(partition.folded.count) more combination](inflect: true)")
+                            }
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
                     }
                 }
                 ForEach(pkFindings) { finding in

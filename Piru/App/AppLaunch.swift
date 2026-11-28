@@ -146,9 +146,9 @@ enum AppLaunch {
         // Backfill sessions for any pre-session-model history. Idempotent
         // and failure-isolated (only sets the optional relationship).
         SessionService.ensureSessionsPopulated(in: container.mainContext)
-        // One-time: break up multi-day sessions that the flat-ceiling
-        // heuristic chained together (nonstop redosing / long-acting tails).
-        SessionService.resplitOverlongSessions(in: container.mainContext)
+        // One-time: break up sessions spanning a day or more into the
+        // sessions their rest gaps make.
+        SessionService.repairOverlongSessions(in: container.mainContext)
         // Give every pre-notes summary its place on the session
         // timeline (additive; idempotent). Gated: its walk over every
         // session with a summary only finds new work after a restore
