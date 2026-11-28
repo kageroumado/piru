@@ -51,8 +51,9 @@ enum PlatformPasteboard {
         #endif
     }
 
-    /// Copy a secret: it stays on this device and leaves the pasteboard
-    /// after two minutes.
+    /// Copy a secret: it leaves the pasteboard after two minutes. On iOS it
+    /// also stays on this device; a Mac shares its pasteboard with the
+    /// user's other devices whatever an item asks.
     static func copySecret(_ string: String) {
         #if canImport(UIKit)
             UIPasteboard.general.setItems(
@@ -60,8 +61,17 @@ enum PlatformPasteboard {
                 options: [.localOnly: true, .expirationDate: Date(timeIntervalSinceNow: 120)],
             )
         #elseif canImport(AppKit)
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(string, forType: .string)
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(string, forType: .string)
+            // Clipboard managers keep an item marked this way out of their history.
+            pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+            let copied = pasteboard.changeCount
+            Task(name: "Clear copied secret") {
+                try? await Task.sleep(for: .seconds(120))
+                // Still the secret: nothing was copied since.
+                if NSPasteboard.general.changeCount == copied { NSPasteboard.general.clearContents() }
+            }
         #endif
     }
 

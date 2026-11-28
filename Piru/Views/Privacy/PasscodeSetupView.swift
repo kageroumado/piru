@@ -12,7 +12,8 @@ struct PasscodeSetupView: View {
         case turnOff
         /// A passcode for the decoy journal.
         case decoy
-        /// The current passcode, before something only its holder may see.
+        /// The current passcode, before something only its holder may see
+        /// or change.
         case confirm
 
         var id: String {

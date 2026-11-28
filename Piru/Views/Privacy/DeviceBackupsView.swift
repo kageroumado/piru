@@ -5,9 +5,19 @@ import SwiftUI
 /// journal or Piru's encrypted backup of it, and the key that backup is
 /// sealed with.
 struct DeviceBackupsView: View {
+    /// What can be done to the backup key. With App Lock on, each one asks
+    /// for the Piru passcode first: whoever sees the key, or swaps in a key
+    /// or passphrase of their own, can open every backup Piru makes.
+    private enum KeyAction {
+        case show
+        case enter
+        case usePassphrase
+        case useDeviceKey
+    }
+
     private enum Sheet: Identifiable {
         case passphrase
-        case passcode
+        case passcode(KeyAction)
         case key(String)
         case enterKey
 
@@ -24,9 +34,9 @@ struct DeviceBackupsView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var backups = BackupManager.shared
     @State private var sheet: Sheet?
-    /// The backup key, read behind the passcode sheet and shown once that
+    /// The action the passcode sheet let through, carried out once that
     /// sheet has closed.
-    @State private var keyToShow: String?
+    @State private var confirmed: KeyAction?
     @State private var enteringPassphrase = false
     @State private var typedPassphrase = ""
     @State private var failure: String?
@@ -49,15 +59,15 @@ struct DeviceBackupsView: View {
                     PendingRestoreSection(
                         pending: pending,
                         enterPassphrase: { enteringPassphrase = true },
-                        enterKey: { sheet = .enterKey },
+                        enterKey: { begin(.enter) },
                     )
                 } else {
                     BackupKeySection(
                         key: backups.automaticKey,
-                        show: showKey,
-                        enter: { sheet = .enterKey },
-                        usePassphrase: { sheet = .passphrase },
-                        useDeviceKey: useDeviceKey,
+                        show: { begin(.show) },
+                        enter: { begin(.enter) },
+                        usePassphrase: { begin(.usePassphrase) },
+                        useDeviceKey: { begin(.useDeviceKey) },
                     )
                 }
             }
@@ -75,8 +85,8 @@ struct DeviceBackupsView: View {
                         await run { try await backups.setAutomaticPassphrase(passphrase, context: modelContext) }
                     }
                 }
-            case .passcode:
-                PasscodeSetupView(purpose: .confirm) { _ in keyToShow = await readKey() }
+            case let .passcode(action):
+                PasscodeSetupView(purpose: .confirm) { _ in confirmed = action }
             case let .key(text):
                 BackupKeySheet(key: text)
             case .enterKey:
@@ -108,31 +118,35 @@ struct DeviceBackupsView: View {
         }
     }
 
-    /// With App Lock on, the key shows only after the Piru passcode: whoever
-    /// holds it opens every backup Piru made.
-    private func showKey() {
+    private func begin(_ action: KeyAction) {
         if AppLockStore.shared.isEnabled {
-            sheet = .passcode
+            sheet = .passcode(action)
         } else {
-            Task(name: "Read backup key") {
-                if let text = await readKey() { sheet = .key(text) }
-            }
+            perform(action)
         }
     }
 
-    private func readKey() async -> String? {
-        do {
-            return try await backups.deviceKeyText()
-        } catch {
-            failure = error.localizedDescription
-            return nil
+    private func perform(_ action: KeyAction) {
+        switch action {
+        case .show:
+            Task(name: "Read backup key") {
+                await run {
+                    if let text = try await backups.deviceKeyText() { sheet = .key(text) }
+                }
+            }
+        case .enter:
+            sheet = .enterKey
+        case .usePassphrase:
+            sheet = .passphrase
+        case .useDeviceKey:
+            useDeviceKey()
         }
     }
 
     private func sheetClosed() {
-        guard let text = keyToShow else { return }
-        keyToShow = nil
-        sheet = .key(text)
+        guard let action = confirmed else { return }
+        confirmed = nil
+        perform(action)
     }
 
     private func useDeviceKey() {
