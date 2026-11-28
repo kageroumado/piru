@@ -12,6 +12,11 @@ struct DailyCategoryGroup: Identifiable {
     let icon: String
     let items: [DailyMedSnapshot]
     let remaining: [DailyMedSnapshot]
+    /// What a tap on the pill stages
+    /// (``MedTimeGroup/pillMembers(of:items:todayEntries:calendar:now:boundaryHour:)``):
+    /// the remaining meds due within the hour, else every remaining one, else
+    /// every member again for a re-log.
+    let toStage: [DailyMedSnapshot]
     /// The members whose earliest uncovered slot has opened *in this group* —
     /// a med at 8:00 and 20:00 is due on the Morning pill in the morning and
     /// never on Evening's until its second slot opens. Empty for PRN meds.

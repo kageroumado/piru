@@ -77,4 +77,56 @@ struct RoutineStagingTests {
         let dose = DoseEntry(medication: prn, timestamp: at(10))
         #expect(names(MedTimeGroup.membersToStage(of: .asNeeded, items: [prn], todayEntries: [dose], calendar: calendar)) == ["ZZTestMedA"])
     }
+
+    @Test
+    func `A med not scheduled today is left out`() {
+        let weekday = calendar.component(.weekday, from: day)
+        let offDay = DailyDoseItem(
+            substance: "ZZTestMedA", amount: 10, frequency: .specificDays,
+            frequencyDays: [weekday % 7 + 1], reminderTimesMinutes: [8 * 60],
+        )
+        let staged = MedTimeGroup.membersToStage(
+            of: .morning, items: [offDay], todayEntries: [], calendar: calendar, now: at(8),
+        )
+        #expect(staged.isEmpty)
+    }
+
+    @Test
+    func `A pill tap stages only the meds due within the hour`() {
+        let early = med("ZZTestMedA", times: [7 * 60])
+        let late = med("ZZTestMedB", times: [11 * 60])
+        let staged = MedTimeGroup.pillMembers(
+            of: .morning, items: [early, late], todayEntries: [], calendar: calendar, now: at(7),
+        )
+        #expect(names(staged) == ["ZZTestMedA"])
+    }
+
+    @Test
+    func `A pill tap leaves out the meds already taken`() {
+        let taken = med("ZZTestMedA", times: [21 * 60 + 30])
+        let pending = med("ZZTestMedB", times: [21 * 60 + 30])
+        let dose = DoseEntry(medication: taken, timestamp: at(21, 30))
+        let staged = MedTimeGroup.pillMembers(
+            of: .night, items: [taken, pending], todayEntries: [dose], calendar: calendar, now: at(21, 40),
+        )
+        #expect(names(staged) == ["ZZTestMedB"])
+    }
+
+    @Test
+    func `A pill with nothing due soon stages every open med, and a done pill re-logs them all`() {
+        let first = med("ZZTestMedA", times: [21 * 60 + 30])
+        let second = med("ZZTestMedB", times: [22 * 60])
+        let early = MedTimeGroup.pillMembers(
+            of: .night, items: [first, second], todayEntries: [], calendar: calendar, now: at(9),
+        )
+        #expect(Set(names(early)) == ["ZZTestMedA", "ZZTestMedB"])
+        let doses = [
+            DoseEntry(medication: first, timestamp: at(21, 30)),
+            DoseEntry(medication: second, timestamp: at(22)),
+        ]
+        let done = MedTimeGroup.pillMembers(
+            of: .night, items: [first, second], todayEntries: doses, calendar: calendar, now: at(22, 10),
+        )
+        #expect(Set(names(done)) == ["ZZTestMedA", "ZZTestMedB"])
+    }
 }
