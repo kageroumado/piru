@@ -28,11 +28,16 @@ final class JournalHeaderFold {
 
     /// The scroll phase the last offset change arrived in. Only a finger or
     /// its momentum moves the fold, so a programmatic scroll (the opening
-    /// scroll to Now) and the content shifting under a changed inset leave it.
+    /// scroll to Now) leaves it.
     @ObservationIgnored var phase: ScrollPhase = .idle
 
-    func scrolled(by delta: CGFloat) {
-        guard delta != 0, movesFold(delta: delta) else { return }
+    /// Folds by `delta` of scrolling. A change in which the top inset moved is
+    /// the header's own resize coming back, not the finger: the scroll view
+    /// re-anchors the offset to the new inset, mid-list as well as at the top.
+    /// Never read it as travel — each fold step would fold the header again,
+    /// and under a tall card that loop does not settle inside one layout pass.
+    func scrolled(by delta: CGFloat, insetMoved: Bool) {
+        guard delta != 0, !insetMoved, movesFold(delta: delta) else { return }
         let next = min(1, max(0, progress + delta / foldDistance))
         if next != progress {
             progress = next
@@ -107,14 +112,7 @@ private struct HeaderFoldScrollTracker: ViewModifier {
                     let bottom = max(top, geometry.contentSize.height - geometry.containerSize.height + geometry.contentInsets.bottom)
                     return Sample(offset: min(max(geometry.contentOffset.y, top), bottom), topInset: geometry.contentInsets.top)
                 } action: { old, new in
-                    // A sample whose top inset moved is the header's own
-                    // resize coming back, not the finger: UIKit re-anchors the
-                    // offset to the new inset, mid-list as well as at the top.
-                    // Never read it as travel — each fold step would fold the
-                    // header again, and under a tall card that loop does not
-                    // settle inside one layout pass.
-                    guard new.topInset == old.topInset else { return }
-                    fold.scrolled(by: new.offset - old.offset)
+                    fold.scrolled(by: new.offset - old.offset, insetMoved: new.topInset != old.topInset)
                 }
                 .onScrollPhaseChange { _, newPhase in
                     fold.phaseChanged(to: newPhase)
