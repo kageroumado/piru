@@ -20,12 +20,17 @@ enum TrayTime: Equatable {
         }
     }
 
+    /// "45 min ago", "2h ago", "1h 30m ago"; a full day, the longest preset
+    /// (``DoseTimeDefaults/range``), reads "1 day ago".
     static func offsetLabel(minutes: Int) -> String {
-        // Whole hours read as "2h ago"; anything with leftover minutes stays in
-        // minutes ("90 min ago") rather than rounding down to a wrong "1h ago".
-        minutes >= 60 && minutes % 60 == 0
-            ? String(localized: "\(minutes / 60)h ago")
-            : String(localized: "\(minutes) min ago")
+        let hours = minutes / 60
+        let rest = minutes % 60
+        return switch (hours, rest) {
+        case (24, 0): String(localized: "1 day ago")
+        case (0, _): String(localized: "\(minutes) min ago")
+        case (_, 0): String(localized: "\(hours)h ago")
+        default: String(localized: "\(hours)h \(rest)m ago")
+        }
     }
 
     /// Short label for the When chip.

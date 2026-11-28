@@ -27,15 +27,20 @@ struct DoseTimeAddSheet: View {
                 Section {
                     HStack(spacing: 0) {
                         Picker("Hours", selection: $hours) {
-                            ForEach(0 ..< 24) { Text("\($0) h").tag($0) }
+                            ForEach(0 ... 24, id: \.self) { Text("\($0) h").tag($0) }
                         }
                         .wheelPickerStyle()
+                        // A full day is the longest preset, so 24 h holds no minutes.
                         Picker("Minutes", selection: $minutes) {
                             ForEach(0 ..< 60) { Text("\($0) min").tag($0) }
                         }
                         .wheelPickerStyle()
+                        .disabled(hours == 24)
                     }
                     .labelsHidden()
+                    .onChange(of: hours) { _, newHours in
+                        if newHours == 24 { minutes = 0 }
+                    }
                 } footer: {
                     if isDuplicate {
                         Text("That preset already exists.")
