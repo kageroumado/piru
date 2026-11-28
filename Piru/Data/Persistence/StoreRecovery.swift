@@ -114,6 +114,10 @@ nonisolated enum StoreRecovery {
     static func prepareCanonicalStore() -> URL {
         let canonical = ownerStoreURL()
 
+        // Sealed, on a locked phone: the store cannot be read, which says
+        // nothing about what is in it. Recovery leaves it exactly as it is.
+        if StoreSeal.isSealedShut(canonical) { return canonical }
+
         // Canonical already holds data → nothing to do (the common, fast path).
         // Counted with plain SQL on a read-only connection, so a launch that
         // finds data writes nothing to the App Group store before the real
@@ -618,6 +622,11 @@ final class StoreLaunchState {
     /// The underlying open-failure description, surfaced only in the diagnostics
     /// report sent to the developer (never shown raw to the user).
     var failureDetail: String?
+
+    /// `true` while the app runs on a stand-in store because the journal is
+    /// sealed and the phone is locked (Seal When iPhone Locks). Nothing is
+    /// wrong: the journal opens at the next unlock.
+    var sealedUntilUnlock = false
 
     private init() {}
 }

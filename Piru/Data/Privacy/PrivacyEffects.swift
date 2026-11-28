@@ -9,6 +9,7 @@ enum PrivacyEffects {
     /// Wire the effects to the stores. Called once, as the store opens.
     static func install() {
         PrivacyStore.shared.detailsVisibilityChanged = { applyDetailsVisibility() }
+        PrivacyStore.shared.sealChanged = { applySeal() }
         DecoyEffects.install()
         let lock = AppLockStore.shared
         let decoy = DecoyJournal.shared
@@ -22,6 +23,35 @@ enum PrivacyEffects {
         }
         lock.opening = { lens in await decoy.opening(lens) }
         lock.decoyPasscodeChanged = { decoy.passcodeChanged(isSet: $0) }
+    }
+
+    /// Give every journal file the protection Seal When iPhone Locks asks
+    /// for. Runs when the choice changes, at every store open and on every
+    /// move to the background: SQLite's sidecars are made again unsealed.
+    static func applySeal() {
+        let sealed = PrivacySettings.sealsWhenLocked()
+        let container = ProfileDirectory.shared.containerURL
+        Task.detached(name: "Apply journal file protection", priority: .utility) {
+            StoreSeal.apply(sealed: sealed, container: container)
+        }
+    }
+
+    /// The phone unlocked: a journal that was sealed shut at launch opens
+    /// now, and everything bound to the stand-in is bound to it.
+    static func protectedDataBecameAvailable() async {
+        guard let container = ProfileDirectory.shared.reopenAfterUnlock() else {
+            // The journal was open all along: only what waited for the
+            // unlock is left to do.
+            #if os(iOS)
+                PhoneSyncCoordinator.shared.logHeld()
+            #endif
+            return
+        }
+        StoreBinding.bindAll(to: container)
+        DoseLogService.shared.storeSwitched()
+        WidgetCenter.shared.reloadAllTimelines()
+        await SubstanceStore.shared.ensureAllLoaded()
+        await AppLaunch.profileOpened(container: container)
     }
 
     /// The notification pass in flight. Passes run one after another, and

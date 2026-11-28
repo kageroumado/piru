@@ -60,8 +60,10 @@ enum AppLaunch {
         }
 
         PrivacyEffects.install()
-        // The journal files carry their device-backup flag from the first open.
+        // The journal files carry their device-backup flag and their file
+        // protection from the first open.
         BackupManager.shared.refreshDeviceBackupExclusion()
+        PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side
         // effect of whichever type happens to schedule first.
@@ -75,6 +77,7 @@ enum AppLaunch {
     /// process (or ever). Every pass is idempotent or gated per profile.
     static func profileOpened(container: ModelContainer) async {
         BackupManager.shared.refreshDeviceBackupExclusion()
+        PrivacyEffects.applySeal()
         LaunchPassGate.run("duplicateEntryIDs", container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
@@ -95,6 +98,13 @@ enum AppLaunch {
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
         await AppLockStore.shared.reconcile()
+        // Sealed, on a locked phone: there is no journal to run a pass over.
+        // They run from ``becameActive(container:)`` once it opens.
+        guard !StoreLaunchState.shared.sealedUntilUnlock else {
+            _ = SubstanceStore.shared.count
+            await SubstanceStore.shared.ensureAllLoaded()
+            return
+        }
         // After a device restore the journal comes back from the sealed
         // backup, before any pass reads it.
         await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
@@ -278,6 +288,12 @@ enum AppLaunch {
     /// reminder horizon, so doses logged from the widget or other surfaces
     /// while away are reflected and a crossed threshold can notify.
     static func becameActive(container: ModelContainer) {
+        // A launch on a locked phone ran on the sealed stand-in; the phone is
+        // unlocked now, so the journal opens. The passes below run on it.
+        if StoreLaunchState.shared.sealedUntilUnlock {
+            Task(name: "Open journal after unlock") { await PrivacyEffects.protectedDataBecameAvailable() }
+            return
+        }
         // The gate shares its name with the launch pass, so the first
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
@@ -326,6 +342,11 @@ enum AppLaunch {
     /// change-gated internally). A host that can be suspended keeps the process
     /// alive until this returns.
     static func enteredBackground(container: ModelContainer) async {
+        // Before the phone can lock: the sidecars SQLite made since the last
+        // pass are sealed too.
+        PrivacyEffects.applySeal()
+        // A journal sealed shut has nothing to back up from.
+        guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
     }
 }

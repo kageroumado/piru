@@ -17,6 +17,8 @@ final class PrivacyStore {
     @ObservationIgnored var detailsVisibilityChanged: @MainActor () -> Void = {}
     /// Runs after ``blursAppSwitcher`` changed.
     @ObservationIgnored var switcherBlurChanged: @MainActor () -> Void = {}
+    /// Runs after ``sealsWhenLocked`` changed.
+    @ObservationIgnored var sealChanged: @MainActor () -> Void = {}
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -35,6 +37,14 @@ final class PrivacyStore {
     func setBlursAppSwitcher(_ blurs: Bool) {
         PrivacySettings.setBlursAppSwitcher(blurs, defaults: defaults)
         reload()
+    }
+
+    /// Seal When iPhone Locks. Turning it on holds Hide Details on: a
+    /// notification or a widget cannot read a sealed journal to show one.
+    func setSealsWhenLocked(_ seals: Bool) {
+        PrivacySettings.setSealsWhenLocked(seals, defaults: defaults)
+        reload()
+        sealChanged()
     }
 
     /// Read every choice again: App Lock was turned on or off (Hide Details

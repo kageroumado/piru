@@ -78,6 +78,14 @@ struct PiruApp: App {
         // its first frame.
         #if os(iOS)
             PrivacyShieldWindows.shared.install()
+            // Seal When iPhone Locks: what waited for the unlock happens now.
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            ) { _ in
+                Task(name: "Protected data available") { @MainActor in
+                    await PrivacyEffects.protectedDataBecameAvailable()
+                }
+            }
         #endif
 
         // Reads what this person owns and starts listening for purchases that

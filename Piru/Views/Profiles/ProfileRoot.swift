@@ -15,7 +15,14 @@ struct ProfileRoot<Content: View>: View {
 
     var body: some View {
         content()
-            .id(directory.activeProfileID)
+            .id(RootIdentity(profile: directory.activeProfileID, storeEpoch: directory.storeEpoch))
             .modelContainer(directory.activeContainer)
     }
+}
+
+/// What the root is rebuilt on: another profile, or the same profile's store
+/// opened again (after an unlock, when the journal is sealed).
+private struct RootIdentity: Hashable {
+    let profile: UUID
+    let storeEpoch: Int
 }

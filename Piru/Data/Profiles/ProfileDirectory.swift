@@ -45,6 +45,9 @@ final class ProfileDirectory {
     private var pairedPeople: [PiruPerson]
     /// Which journal shows. Changed by ``setLens(_:)`` alone.
     private(set) var lens: JournalLens
+    /// Moves when the active profile's store is opened again in place
+    /// (``reopenAfterUnlock()``), so the root rebuilds on it.
+    private(set) var storeEpoch = 0
     private(set) var activeProfileID: UUID
 
     /// Every profile of the journal that is showing, its owner first.
@@ -333,6 +336,13 @@ final class ProfileDirectory {
     /// The owner's store goes through recovery, exactly as launch always did;
     /// anyone else's just opens, creating the file the first time.
     private static func openStore(_ profile: PiruProfile, at url: URL) -> ModelContainer {
+        // Sealed, on a locked phone: a stand-in that holds nothing, until the
+        // unlock. Opening the real file would fail, and a failed open is how
+        // a damaged store is told.
+        if StoreSeal.isSealedShut(url) {
+            StoreLaunchState.shared.sealedUntilUnlock = true
+            return sealedStandIn()
+        }
         if profile.isOwner {
             StoreRecovery.prepareCanonicalStore()
         }
@@ -342,6 +352,32 @@ final class ProfileDirectory {
             StoreLaunchState.shared.storeUnavailable = true
         }
         return opened.container
+    }
+
+    private static func sealedStandIn() -> ModelContainer {
+        do {
+            return try ModelContainer(
+                for: Schema(PiruSchema.models),
+                configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+            )
+        } catch {
+            fatalError("Failed to create even an in-memory ModelContainer: \(error)")
+        }
+    }
+
+    /// The phone unlocked while the app was running on the sealed stand-in:
+    /// open the real stores. Returns the active one for the caller to bind,
+    /// or `nil` when nothing was sealed shut.
+    func reopenAfterUnlock() -> ModelContainer? {
+        guard StoreLaunchState.shared.sealedUntilUnlock, !StoreSeal.isSealedShut(storeURL(for: activeProfile)) else {
+            return nil
+        }
+        StoreLaunchState.shared.sealedUntilUnlock = false
+        openContainers.removeAll()
+        let container = writableContainer(for: activeProfile)
+        openedActiveContainer = container
+        storeEpoch += 1
+        return container
     }
 
     private static func openReadOnly(at url: URL) -> ModelContainer {

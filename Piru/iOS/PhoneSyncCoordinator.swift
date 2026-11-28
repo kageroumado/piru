@@ -1,6 +1,7 @@
 import Foundation
 import os
 import SwiftData
+import UIKit
 import WatchConnectivity
 
 /// The phone half of the Apple Watch sync. Owns the
@@ -33,15 +34,13 @@ final class PhoneSyncCoordinator: NSObject {
         let session = WCSession.default
         session.delegate = self
         session.activate()
+        // Doses that arrived for this journal while it could not take them
+        // (the other journal was bound, or it was sealed on a locked phone)
+        // are logged now.
+        logHeld()
         if changed {
-            // Doses that arrived for this journal while the other one was
-            // bound are logged now, and the watch, which keeps the last
-            // manifest it was sent, gets this journal's.
-            for var payload in WatchJournalBinding.takeHeld(for: journal) {
-                // Logged from this journal's list, under an earlier generation.
-                payload.journalGeneration = JournalResetGeneration.current()
-                log(payload)
-            }
+            // The watch keeps the last manifest it was sent: it gets this
+            // journal's.
             pushManifest()
         }
 
@@ -133,6 +132,14 @@ final class PhoneSyncCoordinator: NSObject {
     /// and never logged into this one.
     private func receive(_ payload: WatchDosePayload) {
         guard let journal else { return }
+        // Seal When iPhone Locks: nothing writes the journal while the phone
+        // is locked. The dose waits, and arrives after the unlock.
+        if PrivacySettings.sealsWhenLocked(),
+           StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable {
+            WatchJournalBinding.hold(payload, for: journal)
+            Logger.watchSync.notice("received watch dose → held until the phone unlocks")
+            return
+        }
         let generation = payload.journalGeneration ?? 0
         if generation != JournalResetGeneration.current(),
            let owner = WatchJournalBinding.journal(ofGeneration: generation), owner != journal {
@@ -141,6 +148,17 @@ final class PhoneSyncCoordinator: NSObject {
             return
         }
         log(payload)
+    }
+
+    /// Log every dose held for the bound journal. Called at each bind and
+    /// when the phone unlocks.
+    func logHeld() {
+        guard let journal, !StoreLaunchState.shared.sealedUntilUnlock else { return }
+        for var payload in WatchJournalBinding.takeHeld(for: journal) {
+            // Held for this journal, whatever generation it was logged under.
+            payload.journalGeneration = JournalResetGeneration.current()
+            log(payload)
+        }
     }
 
     /// Log `payload` into the bound journal, under that journal's scope: its

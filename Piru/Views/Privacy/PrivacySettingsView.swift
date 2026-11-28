@@ -205,8 +205,24 @@ private struct OutsidePiruSection: View {
 
 private struct FilesSection: View {
     @State private var backups = BackupManager.shared
+    @State private var privacy = PrivacyStore.shared
 
     var body: some View {
+        #if os(iOS)
+            Section {
+                Toggle(isOn: Binding(
+                    get: { privacy.sealsWhenLocked },
+                    set: { privacy.setSealsWhenLocked($0) },
+                )) {
+                    Label(SealNote.title, systemImage: "lock.doc")
+                }
+                .tint(Theme.accent)
+            } header: {
+                Text("Files")
+            } footer: {
+                Text(SealNote.footer)
+            }
+        #endif
         Section {
             NavigationLink {
                 DeviceBackupsView()
@@ -219,7 +235,28 @@ private struct FilesSection: View {
                 }
             }
         } header: {
-            Text("Files")
+            #if !os(iOS)
+                Text("Files")
+            #endif
         }
     }
 }
+
+#if os(iOS)
+    /// Seal When iPhone Locks, named for the device in hand.
+    private enum SealNote {
+        static var isPad: Bool {
+            UIDevice.current.userInterfaceIdiom == .pad
+        }
+
+        static var title: LocalizedStringKey {
+            isPad ? "Seal When iPad Locks" : "Seal When iPhone Locks"
+        }
+
+        static var footer: LocalizedStringKey {
+            isPad
+                ? "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock."
+                : "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock."
+        }
+    }
+#endif
