@@ -193,8 +193,11 @@ nonisolated enum MechanisticSessionModel {
         }
 
         // Real content extent: the last hour any mechanistic channel is still
-        // meaningfully active (or the last dose). The window/scroller frame this,
-        // not the padded `tMax`, so short sessions fit whole and hide the scroller.
+        // meaningfully active (or the last dose), stretched to where the
+        // dopamine channels settle when they show, since the stores refill
+        // after the felt effects end. Every chart frames this, not the padded
+        // `tMax`, so short sessions fit whole and hide the scroller, and the
+        // lens and dopamine charts share one time axis.
         var contentSpan = doses.map(\.hours).max() ?? 0
         for lens in activeLenses {
             guard let channel = lens.channel else { continue }
@@ -212,13 +215,14 @@ nonisolated enum MechanisticSessionModel {
             }
         }
         contentSpan = min(max(contentSpan + 0.5, 1), tMax)
+        let dopamine = DopamineExtent.of(timeline, contentSpan: contentSpan, tMax: tMax)
 
         return Result(
             timeline: timeline,
             ranges: ranges,
-            contentSpan: contentSpan,
+            contentSpan: dopamine?.span ?? contentSpan,
             activeLenses: activeLenses,
-            dopamine: DopamineExtent.of(timeline, contentSpan: contentSpan, tMax: tMax),
+            dopamine: dopamine,
         )
     }
 
