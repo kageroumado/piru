@@ -21,6 +21,9 @@ final class JournalModel {
     /// regrouping then read from here instead of re-resolving on every tap.
     nonisolated struct EntryDerived: Codable, Sendable {
         let category: SubstanceCategory
+        /// The dose's ``DoseTitle``: what the journal calls it, and what search
+        /// matches besides the stored name (Dexamfetamine, Paracetamol, a relabel).
+        let title: String
         let state: ActiveSubstanceState?
         let marker: DoseMarker?
     }
@@ -352,7 +355,8 @@ final class JournalModel {
     /// Everything the resolution reads that lives outside the dose log and the
     /// color map, folded into the launch cache's key so a change to any of it
     /// misses: the body weight scaling dose intensity, the custom-substance
-    /// overlay, the substance database in use and its source order.
+    /// overlay, the substance database in use and its source order, and the
+    /// region the titles are spelled for.
     private static func deriveCacheKey(entries: [DoseEntry], colorSignature: Int) -> JournalDeriveCache.Key {
         JournalDeriveCache.Key(
             storeGeneration: DoseLogService.storeGeneration,
@@ -362,6 +366,7 @@ final class JournalModel {
             weightKg: UserProfileStore.shared.effectiveWeightKg,
             customSignature: LaunchCacheInputs.customSubstanceSignature,
             databaseSignature: LaunchCacheInputs.databaseSignature,
+            region: LaunchCacheInputs.region,
             appBuild: LaunchCacheInputs.appBuild,
         )
     }
@@ -408,7 +413,7 @@ final class JournalModel {
                 unit: entry.unit,
             )
             : nil
-        return EntryDerived(category: category, state: state, marker: marker)
+        return EntryDerived(category: category, title: title, state: state, marker: marker)
     }
 
     /// Incrementally resolve each entry's category, timeline inputs, and color.
@@ -832,8 +837,13 @@ final class JournalModel {
                     }
                 }
             } else {
+                // The stored name alone misses what the user sees: a Dexamfetamine
+                // dose is stored as Amphetamine with isomer D, and a UK
+                // Paracetamol dose as Acetaminophen.
                 result = result.filter {
                     $0.substance.localizedCaseInsensitiveContains(query) ||
+                        (derived[$0.persistentModelID]?.title.localizedCaseInsensitiveContains(query) ?? false) ||
+                        ($0.productName?.localizedCaseInsensitiveContains(query) ?? false) ||
                         ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
                         $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
                 }

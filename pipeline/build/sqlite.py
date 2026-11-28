@@ -6281,6 +6281,16 @@ _ALIAS_BLOCKLIST: dict[str, set[str]] = {
         "san pedro/trichocereus cactus alkaloid",
     },
     "caffeine": {"coffee"},
+    # Hyoscine butylbromide (Buscopan) is butylscopolamine, a quaternary ammonium
+    # held outside the brain: a peripheral gut antispasmodic, a different drug.
+    # Sources list it among scopolamine's synonyms with the qualifier in a
+    # parenthetical, which _add_alias strips.
+    "scopolamine": {
+        "hyoscine butylbromide",
+        "butylscopolamine",
+        "scopolamine butylbromide",
+        "buscopan",
+    },
     # Distinct compounds wrongly cross-aliased (dangerous in a HR tracker).
     # "ma" = methamphetamine abbrev. "tenamfetamine" is the INN of **MDA**, not
     # MDMA (PubChem CID 1614, C10H13NO2, vs midomafetamine CID 1615, C11H15NO2) —

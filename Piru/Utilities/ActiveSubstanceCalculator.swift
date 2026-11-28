@@ -3,7 +3,12 @@ import SwiftUI
 // MARK: - Active Substance Model
 
 struct ActiveSubstance: Identifiable {
+    /// The canonical substance name: the key for colors, half-lives and lookups.
     let name: String
+    /// What the user calls these doses: their shared ``DoseTitle`` (Dexamfetamine,
+    /// Concerta, the user's relabel), or the substance's ``Substance/displayTitle``
+    /// (Paracetamol in a UK region, 普瑞巴林 in Chinese) when the doses disagree.
+    let displayName: String
     let unit: String
     /// A quantity in ``unit``, for converting ``totalRemaining`` to another unit of its family.
     let unitOf: DoseQuantity
@@ -82,7 +87,7 @@ enum ActiveSubstanceCalculator {
             let name: String
             let family: DoseQuantity.Family
         }
-        var grouped: [GroupKey: (name: String, unit: String, unitOf: DoseQuantity, halfLife: Double, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
+        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
 
         for entry in entries {
             let substance = cachedLookup(entry.substance)
@@ -127,6 +132,7 @@ enum ActiveSubstanceCalculator {
 
             let name = substance?.name ?? entry.substance
             let key = GroupKey(name: name, family: dose.family)
+            let title = DoseTitle.resolve(for: entry)
 
             if var existing = grouped[key] {
                 // Express this dose in the group's established unit; the key's
@@ -141,10 +147,13 @@ enum ActiveSubstanceCalculator {
                 existing.totalDosed += amount
                 existing.totalRemaining += converted
                 existing.activeUntil = [existing.activeUntil, activeUntil].compactMap(\.self).max()
+                if existing.title != title { existing.title = nil }
                 grouped[key] = existing
             } else {
                 grouped[key] = (
                     name: name,
+                    title: title,
+                    fallbackTitle: substance?.displayTitle ?? entry.substance,
                     // The unit the user actually logged. Taking it from the
                     // library's `defaultUnit` instead printed "7.2 mg" under two
                     // 3.6 g doses of gabapentin — right number, wrong suffix.
@@ -167,6 +176,7 @@ enum ActiveSubstanceCalculator {
             let color = colorMap[info.name.lowercased()] ?? Theme.accent
             return ActiveSubstance(
                 name: info.name,
+                displayName: info.title ?? info.fallbackTitle,
                 unit: info.unit,
                 unitOf: info.unitOf,
                 color: color,

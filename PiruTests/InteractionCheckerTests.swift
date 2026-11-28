@@ -409,4 +409,18 @@ struct InteractionCheckerTests {
         #expect(danger.leadClause.count < danger.description.count)
         #expect(!danger.leadClause.isEmpty)
     }
+
+    /// A pair reads in the names the user sees: the catalog title (酒精 in a
+    /// Chinese UI, Paracetamol in the UK), and for a logged dose its own title.
+    @Test
+    func `A pair carries display titles beside the names it matched on`() throws {
+        let pair = try #require(InteractionChecker.checkBatch(["Alcohol", "Pregabalin"], against: []).first)
+        #expect(pair.titleA == SubstanceLibrary.lookup(pair.substanceA)?.displayTitle)
+        #expect(pair.titleB == SubstanceLibrary.lookup(pair.substanceB)?.displayTitle)
+
+        let dose = DoseEntry(substance: "Pregabalin", amount: 150, productName: "Lyrica")
+        let found = try #require(InteractionChecker.check("Alcohol", against: [dose], policy: .explore).first { $0.counterpart != nil })
+        #expect(found.substanceB == "Pregabalin")
+        #expect(found.titleB == "Lyrica")
+    }
 }
