@@ -367,26 +367,18 @@ final class QuickLogContentModel {
     /// rows deleted since the caller's `@Query` result or since
     /// ``cachedTodayEntries`` was captured are dropped before any read.
     func makeDailyGroups(dailyDoseItems allItems: [DailyDoseItem], now: Date = .now) -> [DailyCategoryGroup] {
-        let dailyDoseItems = allItems.filter { !$0.isDeleted }
+        let today = Calendar.current.journalDay(for: now, boundaryHour: Calendar.sessionDayBoundaryHour)
+        // A med off its schedule today (a weekday or every-N-days med on an
+        // off day) has no pill, no count and nothing to stage.
+        let dailyDoseItems = allItems.filter { !$0.isDeleted && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today)) }
         guard !dailyDoseItems.isEmpty else { return [] }
 
-        let dueSlots = DueNowSlot.derive(items: dailyDoseItems, todayEntries: liveTodayEntries, now: now)
+        let todayEntries = liveTodayEntries
+        let dueSlots = DueNowSlot.derive(items: dailyDoseItems, todayEntries: todayEntries, now: now)
         func due(in group: MedTimeGroup) -> [DueNowSlot] {
             dueSlots.filter { slot in
                 slot.slotMinutes.map { MedTimeGroup.group(forMinutes: $0) == group } ?? (group == .anytime)
             }
-        }
-
-        func remaining(in items: [DailyDoseItem]) -> [DailyMedSnapshot] {
-            // Join via the shared adherence matcher (identity OR name, same
-            // route) — a "Concerta" med is satisfied by a dose logged as
-            // Methylphenidate XR, and the count agrees with My Meds even when
-            // PSID resolves the two sides differently. A multi-time med needs
-            // one dose per slot before it stops counting as remaining, so its
-            // morning log doesn't mark its evening group's pill done.
-            items
-                .filter { takenToday($0) < max(1, $0.reminderTimesMinutes.count) }
-                .map(DailyMedSnapshot.init)
         }
 
         var groups: [DailyCategoryGroup] = MedTimeGroup.allCases.compactMap { group in
@@ -394,6 +386,12 @@ final class QuickLogContentModel {
             let items = dailyDoseItems.filter { MedTimeGroup.belongs($0, to: group) }
             guard !items.isEmpty else { return nil }
             let snapshots = items.map(DailyMedSnapshot.init)
+            // The count, the reminder and the tap share one slot rule
+            // (``MedTimeGroup/membersToStage(of:items:todayEntries:calendar:now:)``):
+            // a multi-time med stays remaining until this group's own slot is
+            // covered, so its morning dose doesn't mark Evening done.
+            let remaining = MedTimeGroup.membersToStage(of: group, items: items, todayEntries: todayEntries, now: now)
+            let toStage = MedTimeGroup.pillMembers(of: group, items: items, todayEntries: todayEntries, now: now)
             // A slot holding one med is titled by the med: "✓ Anytime" reads
             // as a substance called Anytime being checked, "✓ Memantine" reads
             // as the med being taken. The slot's icon still says when.
@@ -403,7 +401,8 @@ final class QuickLogContentModel {
                 title: title,
                 icon: group.symbol,
                 items: snapshots,
-                remaining: remaining(in: items),
+                remaining: remaining.map(DailyMedSnapshot.init),
+                toStage: toStage.map(DailyMedSnapshot.init),
                 due: due(in: group),
             )
         }
@@ -419,6 +418,7 @@ final class QuickLogContentModel {
                 icon: "cross.vial",
                 items: [snapshot],
                 remaining: capped ? [] : [snapshot],
+                toStage: [snapshot],
                 due: [],
             ))
         }
