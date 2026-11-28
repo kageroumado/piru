@@ -266,7 +266,7 @@ enum SteadyStateProjectionBuilder {
         for entry in entries where entry.timestamp >= cutoff && entry.timestamp <= now {
             let substance = lookup(entry.substance)
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
-            if entry.productDuration == nil, entry.namesUnmodeledForm { continue }
+            if !entry.hasModeledRelease { continue }
             let name = substance?.name ?? entry.substance
             let key = name.lowercased()
             if var group = groups[key] {

@@ -31,7 +31,7 @@ struct SummaryStatsTests {
         // 30-day window; used on days 0, 1, 2, then 10, then nothing after.
         let subs = [substance("X", .milligrams)]
         let usedDays = [0, 1, 2, 10]
-        let doses = usedDays.map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, ke: nil, ka: nil) }
+        let doses = usedDays.map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, kinetics: nil) }
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(29), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         let h = report.holidays
         #expect(h.totalDays == 30)
@@ -46,7 +46,7 @@ struct SummaryStatsTests {
     func `Days before the journal's first entry are neither days used nor a break`() {
         // A 90-day window over a journal that began on its 87th day: used on days 86 and 88.
         let subs = [substance("X", .milligrams)]
-        let doses = [86, 88].map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, ke: nil, ka: nil) }
+        let doses = [86, 88].map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, kinetics: nil) }
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(89), journalStart: day(86), calendar: cal, dayBoundaryHour: 0)
         let h = report.holidays
         #expect(h.totalDays == 4)
@@ -59,7 +59,7 @@ struct SummaryStatsTests {
     @Test
     func `A journal that began before the window is counted over the whole window`() {
         let subs = [substance("X", .milligrams)]
-        let doses = [-40, 5].map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, ke: nil, ka: nil) }
+        let doses = [-40, 5].map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, kinetics: nil) }
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(29), journalStart: day(-40), calendar: cal, dayBoundaryHour: 0)
         #expect(report.holidays.totalDays == 30)
         #expect(report.holidays.daysUsed == 1)
@@ -72,7 +72,7 @@ struct SummaryStatsTests {
     func `Doses cut to the range still count the whole range of an older journal`() {
         // A 90-day report on a journal begun 400 days earlier, used on days 80–89 only.
         let subs = [substance("X", .milligrams)]
-        let doses = (80 ... 89).map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, ke: nil, ka: nil) }
+        let doses = (80 ... 89).map { SummaryDose(substanceIndex: 0, timestamp: day($0).addingTimeInterval(3_600), exposure: 5, kinetics: nil) }
         let end = day(89).addingTimeInterval(23 * 3_600)
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: end, journalStart: day(-400), calendar: cal, dayBoundaryHour: 0)
         #expect(report.holidays.totalDays == 90)
@@ -86,7 +86,7 @@ struct SummaryStatsTests {
     func `Days used count journal days`() {
         let subs = [substance("X", .milligrams)]
         let doses = [day(1).addingTimeInterval(22 * 3_600), day(2).addingTimeInterval(2 * 3_600)]
-            .map { SummaryDose(substanceIndex: 0, timestamp: $0, exposure: 5, ke: nil, ka: nil) }
+            .map { SummaryDose(substanceIndex: 0, timestamp: $0, exposure: 5, kinetics: nil) }
         let journal = SummaryStats.report(substances: subs, doses: doses, start: day(0).addingTimeInterval(12 * 3_600), end: day(4), journalStart: nil, calendar: cal, dayBoundaryHour: 4)
         #expect(journal.holidays.daysUsed == 1)
         let calendarDays = SummaryStats.report(substances: subs, doses: doses, start: day(0).addingTimeInterval(12 * 3_600), end: day(4), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
@@ -100,9 +100,9 @@ struct SummaryStatsTests {
         let subs = [substance("Oxy", .mme)]
         // Three doses: two on day 0 (30 + 15 MME), one on day 4 (45 MME).
         let doses = [
-            SummaryDose(substanceIndex: 0, timestamp: day(0).addingTimeInterval(3_600), exposure: 30, ke: nil, ka: nil),
-            SummaryDose(substanceIndex: 0, timestamp: day(0).addingTimeInterval(7_200), exposure: 15, ke: nil, ka: nil),
-            SummaryDose(substanceIndex: 0, timestamp: day(4).addingTimeInterval(3_600), exposure: 45, ke: nil, ka: nil),
+            SummaryDose(substanceIndex: 0, timestamp: day(0).addingTimeInterval(3_600), exposure: 30, kinetics: nil),
+            SummaryDose(substanceIndex: 0, timestamp: day(0).addingTimeInterval(7_200), exposure: 15, kinetics: nil),
+            SummaryDose(substanceIndex: 0, timestamp: day(4).addingTimeInterval(3_600), exposure: 45, kinetics: nil),
         ]
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(9), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         let e = try #require(report.exposure.first)
@@ -121,7 +121,7 @@ struct SummaryStatsTests {
     func `Rising dose is detected; flat is steady`() throws {
         // Rising: 6 doses over 40 days, first third ~10, last third ~30.
         let rising = [10.0, 11, 20, 22, 30, 31].enumerated().map { i, v in
-            SummaryDose(substanceIndex: 0, timestamp: day(i * 8).addingTimeInterval(3_600), exposure: v, ke: nil, ka: nil)
+            SummaryDose(substanceIndex: 0, timestamp: day(i * 8).addingTimeInterval(3_600), exposure: v, kinetics: nil)
         }
         var report = SummaryStats.report(substances: [substance("X", .milligrams)], doses: rising, start: day(0), end: day(41), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         var s = try #require(report.escalation.first)
@@ -130,7 +130,7 @@ struct SummaryStatsTests {
 
         // Flat: same dose throughout.
         let flat = (0 ..< 6).map { i in
-            SummaryDose(substanceIndex: 0, timestamp: day(i * 8).addingTimeInterval(3_600), exposure: 20, ke: nil, ka: nil)
+            SummaryDose(substanceIndex: 0, timestamp: day(i * 8).addingTimeInterval(3_600), exposure: 20, kinetics: nil)
         }
         report = SummaryStats.report(substances: [substance("X", .milligrams)], doses: flat, start: day(0), end: day(41), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         s = try #require(report.escalation.first)
@@ -141,7 +141,7 @@ struct SummaryStatsTests {
     func `Too few doses or too short a span yields no escalation stat`() {
         // Only 4 doses — below the minimum.
         let few = (0 ..< 4).map { i in
-            SummaryDose(substanceIndex: 0, timestamp: day(i * 10).addingTimeInterval(3_600), exposure: Double(10 + i * 10), ke: nil, ka: nil)
+            SummaryDose(substanceIndex: 0, timestamp: day(i * 10).addingTimeInterval(3_600), exposure: Double(10 + i * 10), kinetics: nil)
         }
         let report = SummaryStats.report(substances: [substance("X", .milligrams)], doses: few, start: day(0), end: day(41), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         #expect(report.escalation.isEmpty)
@@ -156,8 +156,8 @@ struct SummaryStatsTests {
         let ka = PKModel.defaultKa(ke: ke)
         let subs = [substance("A", .milligrams), substance("B", .milligrams)]
         let doses = [
-            SummaryDose(substanceIndex: 0, timestamp: day(1), exposure: 100, ke: ke, ka: ka),
-            SummaryDose(substanceIndex: 1, timestamp: day(1), exposure: 100, ke: ke, ka: ka),
+            SummaryDose(substanceIndex: 0, timestamp: day(1), exposure: 100, kinetics: .immediate(ke: ke, ka: ka)),
+            SummaryDose(substanceIndex: 1, timestamp: day(1), exposure: 100, kinetics: .immediate(ke: ke, ka: ka)),
         ]
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(3), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         let o = try #require(report.overlaps.first)
@@ -171,8 +171,8 @@ struct SummaryStatsTests {
         let ka = PKModel.defaultKa(ke: ke)
         let subs = [substance("A", .milligrams), substance("B", .milligrams)]
         let doses = [
-            SummaryDose(substanceIndex: 0, timestamp: day(0), exposure: 100, ke: ke, ka: ka),
-            SummaryDose(substanceIndex: 1, timestamp: day(2), exposure: 100, ke: ke, ka: ka),
+            SummaryDose(substanceIndex: 0, timestamp: day(0), exposure: 100, kinetics: .immediate(ke: ke, ka: ka)),
+            SummaryDose(substanceIndex: 1, timestamp: day(2), exposure: 100, kinetics: .immediate(ke: ke, ka: ka)),
         ]
         let report = SummaryStats.report(substances: subs, doses: doses, start: day(0), end: day(3), journalStart: nil, calendar: cal, dayBoundaryHour: 0)
         #expect(report.overlaps.isEmpty)
