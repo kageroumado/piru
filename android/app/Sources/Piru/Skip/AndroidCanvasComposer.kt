@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -72,7 +73,7 @@ class AndroidCanvasComposer(
             modifier = modifier.drawWithCache {
                 // The density as a value: the text measurer keeps layouts by it, and this scope
                 // is one object whose font scale changes under it.
-                val draws = Decoder(program, palette, paths, strings, Density(density, fontScale)).draws()
+                val draws = Decoder(program, palette, paths, strings, Density(density, fontScale), layoutDirection).draws()
                 onDrawBehind {
                     // A canvas shows nothing past its edges, which the strip's tiles rely on.
                     clipRect {
@@ -169,6 +170,7 @@ private class Decoder(
     private val paths: List<skip.ui.Path>,
     private val strings: List<String>,
     private val density: Density,
+    private val direction: LayoutDirection,
 ) {
     private val scale = density.density
     private var position = 0
@@ -225,7 +227,7 @@ private class Decoder(
                     val degrees = number()
                     val maxWidth = length()
                     val style = AndroidCanvasText.style(count(), number(), count(), count())
-                    val layout = AndroidCanvasText.layout(string, style, maxWidth, density)
+                    val layout = AndroidCanvasText.layout(string, style, maxWidth, density, direction)
                     draws.add(TextDraw(layout, color(), alpha, anchor, offset, degrees, blendMode, clip))
                 }
                 else -> return draws
