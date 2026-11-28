@@ -226,6 +226,7 @@ private let excludedSettingKeys: [String: String] = [
     "privacy.appLock.delayStart": "this device's App Lock state; the passcode itself never leaves its Keychain",
     "privacy.appLock.enabled": "this device's App Lock state; the passcode itself never leaves its Keychain",
     "privacy.appLock.failedAttempts": "this device's App Lock state; the passcode itself never leaves its Keychain",
+    "privacy.appLock.lastFailure": "this device's App Lock state; the passcode itself never leaves its Keychain",
     "privacy.appLock.lockDelay": "this device's App Lock state; the passcode itself never leaves its Keychain",
     "privacy.appLock.usesBiometrics": "this device's App Lock state; the passcode itself never leaves its Keychain",
     "privacy.appLock.suspended": "this device's App Lock state; the passcode itself never leaves its Keychain",

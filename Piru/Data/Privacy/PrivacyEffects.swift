@@ -43,15 +43,21 @@ enum PrivacyEffects {
     /// details shown there is nothing to catch, and the notification center
     /// is left alone.
     static func reconcileNotifications(afterChange: Bool = false) {
-        guard afterChange || PrivacySettings.hidesDetails() else { return }
+        guard afterChange || PrivacySettings.hidesDetails() || DecoyJournal.shared.isShowing else { return }
         let previous = notificationPass
         notificationPass = Task(name: "Apply Hide Details to notifications") {
             await previous?.value
             let hidden = PrivacySettings.hidesDetails()
-            let removed = await NotificationDisclosure.rewritePending(hidden: hidden)
+            // While the decoy journal shows, Hide Details is the decoy's own
+            // choice: the profiles behind it stay hidden whatever it says.
+            let behindDecoy = DecoyJournal.shared.hiddenProfileIDs
+            let removed = await NotificationDisclosure.rewritePending(hidden: hidden) { identifier in
+                !behindDecoy.contains(DecoyNotifications.classify(identifier).profile)
+            }
             if hidden {
                 await NotificationDisclosure.hideDelivered()
             }
+            await DecoyNotifications.hide(profiles: behindDecoy)
             // Reminders that could not be rewritten in place are scheduled
             // again, in the form the choice asks for.
             if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {

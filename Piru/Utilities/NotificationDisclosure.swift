@@ -12,6 +12,14 @@ nonisolated enum NotificationDisclosure {
     /// interval trigger no longer knows: read back, it counts from now.
     static let fireDateKey = "piru.fireDate"
 
+    /// Whether a notification built now, for the profile in scope
+    /// (``ProfileScope``), takes the hidden form: Hide Details is on, or the
+    /// decoy journal is showing and the profile is one it hides.
+    static func hidesNewContent() -> Bool {
+        if PrivacySettings.hidesDetails() { return true }
+        return PrivacySettings.lens() == .decoy && ProfileScope.current.lens == .real
+    }
+
     static var hiddenTitle: String {
         "Piru"
     }

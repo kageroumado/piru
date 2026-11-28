@@ -293,6 +293,49 @@ struct AppLockDecoyTests {
     }
 
     @Test
+    func `Guessing the real passcode through the decoy's Change Passcode runs into the delay`() async throws {
+        let fixture = try AppLockFixture()
+        let lock = try await locked(fixture, lens: .decoy)
+        #expect(await lock.submit("000000") == .accepted)
+
+        // Each change is a guess that could be tried at the lock screen, and
+        // opening with the decoy passcode does not wipe the count.
+        var current = "000000"
+        for guess in ["100000", "200000", "300000", "400000"] {
+            #expect(await lock.confirm(current) == .accepted)
+            try await lock.changePasscode(to: guess)
+            lock.lock(manual: true)
+            #expect(await lock.submit(guess) == .accepted)
+            current = guess
+        }
+        #expect(await lock.confirm(current) == .accepted)
+        try await lock.changePasscode(to: "500000")
+        // The fifth change in a row starts the delay; nothing is checked now.
+        lock.lock(manual: true)
+        #expect(await lock.submit("500000") == .delayed(until: fixture.clock.addingTimeInterval(60)))
+        #expect(await lock.confirm("500000") == .delayed(until: fixture.clock.addingTimeInterval(60)))
+
+        // The real passcode, typed after the delay, clears the count.
+        fixture.wait(61)
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(lock.retryAfter == nil)
+    }
+
+    @Test
+    func `A wrong code stops counting after a day of running`() async throws {
+        let fixture = try AppLockFixture()
+        try await fixture.launch().enable(passcode: "111111")
+        let lock = fixture.launch()
+        for _ in 0 ..< 4 {
+            #expect(await lock.submit("999999") == .wrong)
+        }
+        fixture.wait(AppLockStore.failureLifetime + 1)
+        // Four typos a day ago and one now: no delay.
+        #expect(await lock.submit("999999") == .wrong)
+        #expect(lock.retryAfter == nil)
+    }
+
+    @Test
     func `Turning App Lock off from the decoy keeps the real passcode and the way back`() async throws {
         let fixture = try AppLockFixture()
         let lock = try await locked(fixture, lens: .decoy)

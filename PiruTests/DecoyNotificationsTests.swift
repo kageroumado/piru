@@ -89,6 +89,19 @@ struct DecoyNotificationsTests {
     }
 
     @Test
+    func `Turning Hide Details off in the decoy leaves the hidden profiles' reminders hidden`() async throws {
+        // The pass that follows the decoy's own Hide Details skips every
+        // request of a profile behind the decoy.
+        let behind: Set<UUID> = [ProfileRegistry.ownerID(), other]
+        let skips: @Sendable (String) -> Bool = { !behind.contains(DecoyNotifications.classify($0).profile) }
+        #expect(!skips("piru.notif.routine.Concerta"))
+        #expect(!skips("piru.notif.\(other.uuidString.lowercased()).routine.Vitamin D"))
+        #expect(!skips("routineReminder_Concerta"))
+        let decoy = UUID()
+        #expect(skips("piru.notif.\(decoy.uuidString.lowercased()).routine.Vitamin D"))
+    }
+
+    @Test
     func `Nothing is held when nothing was withdrawn`() {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).archive")
         DecoyNotifications.saveHeld([], to: file)

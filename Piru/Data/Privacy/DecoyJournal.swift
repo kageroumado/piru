@@ -69,6 +69,12 @@ final class DecoyJournal {
         directory.lens == .decoy
     }
 
+    /// The profiles behind the decoy journal while it shows; none otherwise.
+    /// Their notifications stay hidden whatever Hide Details says there.
+    var hiddenProfileIDs: Set<UUID> {
+        isShowing ? Set(directory.hiddenProfiles.map(\.id)) : []
+    }
+
     // MARK: - Turning it on and off
 
     /// Make the decoy journal and write nine weeks of the routine into it.

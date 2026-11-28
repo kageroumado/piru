@@ -43,6 +43,9 @@ final class AppLockStore {
     private static let lockDelayKey = "privacy.appLock.lockDelay"
     private static let failedAttemptsKey = "privacy.appLock.failedAttempts"
     private static let delayStartKey = "privacy.appLock.delayStart"
+    private static let lastFailureKey = "privacy.appLock.lastFailure"
+    /// How long a wrong code counts toward the next delay, in running time.
+    static let failureLifetime: TimeInterval = 86_400
     /// App Lock reads as off while the decoy journal shows. Set from the
     /// decoy's own Privacy page; the real passcode is untouched by it.
     private static let suspendedKey = "privacy.appLock.suspended"
@@ -249,7 +252,12 @@ final class AppLockStore {
         guard accepted.contains(match) else {
             return registerFailure()
         }
-        clearFailures()
+        // Only the real passcode clears the count. If the decoy passcode did,
+        // whoever knows it could set it to a guess at the real one, try the
+        // guess at the lock screen, and clear the count with the next guess.
+        if match == .passcode {
+            clearFailures()
+        }
         await open(match)
         return .accepted
     }
@@ -281,9 +289,12 @@ final class AppLockStore {
 
     // MARK: - Wrong codes
 
+    @discardableResult
     private func registerFailure() -> Attempt {
+        forgetStaleFailures()
         let failures = defaults.integer(forKey: Self.failedAttemptsKey) + 1
         defaults.set(failures, forKey: Self.failedAttemptsKey)
+        defaults.set(uptime(), forKey: Self.lastFailureKey)
         guard failures > Self.freeAttempts else { return .wrong }
         defaults.set(uptime(), forKey: Self.delayStartKey)
         let until = currentDelayEnd() ?? now()
@@ -294,7 +305,20 @@ final class AppLockStore {
     private func clearFailures() {
         defaults.removeObject(forKey: Self.failedAttemptsKey)
         defaults.removeObject(forKey: Self.delayStartKey)
+        defaults.removeObject(forKey: Self.lastFailureKey)
         retryAfter = nil
+    }
+
+    /// Wrong codes from more than a day of running ago no longer count, so a
+    /// typo a week does not add up to a delay for someone who opens Piru with
+    /// Face ID or the decoy passcode and seldom types the real one. Measured
+    /// on the boot clock: a restart keeps the count.
+    private func forgetStaleFailures() {
+        guard defaults.object(forKey: Self.lastFailureKey) != nil, currentDelayEnd() == nil else { return }
+        let since = uptime() - defaults.double(forKey: Self.lastFailureKey)
+        if since >= Self.failureLifetime {
+            clearFailures()
+        }
     }
 
     /// When the running delay ends, or `nil` when codes are being checked.
@@ -330,15 +354,14 @@ final class AppLockStore {
     /// Turn App Lock on with a first passcode. Piru stays open.
     func enable(passcode: String) async throws {
         if lens == .decoy {
-            try await vault.setDecoyPasscode(passcode, allowingPasscode: true)
+            try await setDecoyPasscodeFromDecoy(passcode)
             defaults.removeObject(forKey: Self.suspendedKey)
-            decoyPasscodeChanged(true)
         } else {
             try await vault.setPasscode(passcode)
             PrivacySettings.setAppLockEnabled(true, defaults: defaults)
+            clearFailures()
         }
         isEnabled = true
-        clearFailures()
         refreshBiometry()
         setUsesBiometrics(biometry != nil)
         announce(.enabledChanged)
@@ -355,7 +378,6 @@ final class AppLockStore {
             decoyPasscodeChanged(false)
             biometricKey?.unenroll()
             isEnabled = false
-            clearFailures()
             announce(.enabledChanged)
             return
         }
@@ -365,12 +387,23 @@ final class AppLockStore {
 
     func changePasscode(to passcode: String) async throws {
         if lens == .decoy {
-            try await vault.setDecoyPasscode(passcode, allowingPasscode: true)
-            decoyPasscodeChanged(true)
+            try await setDecoyPasscodeFromDecoy(passcode)
         } else {
             try await vault.setPasscode(passcode)
+            clearFailures()
         }
-        clearFailures()
+    }
+
+    /// Set the decoy passcode from the decoy's own Privacy page.
+    ///
+    /// A code equal to the real passcode is stored without complaint, since
+    /// refusing would confirm the guess. That makes every change a guess
+    /// someone could then try at the lock screen, so each one counts as a
+    /// wrong code toward the delay.
+    private func setDecoyPasscodeFromDecoy(_ passcode: String) async throws {
+        try await vault.setDecoyPasscode(passcode, allowingPasscode: true)
+        decoyPasscodeChanged(true)
+        registerFailure()
     }
 
     func setUsesBiometrics(_ uses: Bool) {
