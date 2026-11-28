@@ -454,12 +454,12 @@ struct SessionServiceTests {
         let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000))
         context.insert(session)
         insert(context, hoursFromNow: 0).session = session
-        insert(context, hoursFromNow: 480).session = session // day 20
+        insert(context, hoursFromNow: 20).session = session // inside the 24 h horizon
         session.startDate = Date(timeIntervalSince1970: 1_700_000_000)
         session.lastDoseDate = nil // simulate a row written before the field existed
         try context.save()
 
-        let midSpan = insert(context, hoursFromNow: 240)
+        let midSpan = insert(context, hoursFromNow: 10)
         let assigned = SessionService.assignSession(for: midSpan, in: context)
         #expect(assigned === session) // nil arm keeps the row visible
 
