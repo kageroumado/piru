@@ -5597,6 +5597,59 @@ T = {
         "没有扣款。你可以再试一次。",
         "沒有扣款。你可以再試一次。",
     ),
+    # TestFlight → App Store handover (UpdateNotice.appStoreRelease / .testFlightSkins, SkinsView).
+    "Piru is on the App Store": (
+        "Piru 已上架 App Store",
+        "Piru 已在 App Store 上架",
+    ),
+    "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.": (
+        "同一个 App，同一本日记。从 App Store 安装后会替换掉这个版本，你记录的一切都会保留。",
+        "同一個 App，同一本日記。從 App Store 安裝後會取代這個版本，你記錄的一切都會保留。",
+    ),
+    "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.": (
+        "你在这里的皮肤是免费的测试副本，所以会留在 TestFlight。在 App Store 购买或兑换的皮肤永久归你。",
+        "你在這裡的皮膚是免費的測試副本，所以會留在 TestFlight。在 App Store 購買或兌換的皮膚永久歸你。",
+    ),
+    "TestFlight still gets new versions first, so stay if you like trying them.": (
+        "TestFlight 仍会最先收到新版本，喜欢抢先试用的话就留下吧。",
+        "TestFlight 仍會最先收到新版本，喜歡搶先試用的話就留下吧。",
+    ),
+    "Open App Store": (
+        "打开 App Store",
+        "打開 App Store",
+    ),
+    "Stay on TestFlight": (
+        "留在 TestFlight",
+        "留在 TestFlight",
+    ),
+    "Your TestFlight skins stayed behind": (
+        "你的 TestFlight 皮肤没有跟过来",
+        "你的 TestFlight 皮膚沒有跟過來",
+    ),
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get %@ here and it comes back on its own.": (
+        "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版，所以 Piru 暂时换回了原本的样子。在这里获取「%@」，它就会自动回来。",
+        "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版，所以 Piru 暫時換回了原本的樣子。在這裡取得「%@」，它就會自動回來。",
+    ),
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good.": (
+        "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版。在这里获取「%@」，它就永久归你。",
+        "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版。在這裡取得「%@」，它就永久歸你。",
+    ),
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.": (
+        "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版。在这里获取它们，就永久归你。",
+        "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版。在這裡取得它們，就永久歸你。",
+    ),
+    "See Skins": (
+        "查看皮肤",
+        "查看皮膚",
+    ),
+    "Redeem a Code": (
+        "兑换代码",
+        "兌換代碼",
+    ),
+    "Purchases in TestFlight are free tests and stay in TestFlight.": (
+        "TestFlight 里的购买是免费测试，只会留在 TestFlight。",
+        "TestFlight 裡的購買是免費測試，只會留在 TestFlight。",
+    ),
     # What CYP2D6 does to a substance (CYP2D6NoteSection).
     "Activated by CYP2D6": ("由 CYP2D6 活化", "由 CYP2D6 活化"),
     "Cleared by CYP2D6": ("由 CYP2D6 清除", "由 CYP2D6 清除"),
@@ -9242,6 +9295,19 @@ if __name__ == "__main__":
         "The skin unlocks as soon as the purchase is approved.",
         "This Apple Account has no Piru purchases.",
         "Nothing was charged. You can try again.",
+        "Piru is on the App Store",
+        "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.",
+        "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.",
+        "TestFlight still gets new versions first, so stay if you like trying them.",
+        "Open App Store",
+        "Stay on TestFlight",
+        "Your TestFlight skins stayed behind",
+        "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get %@ here and it comes back on its own.",
+        "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good.",
+        "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.",
+        "See Skins",
+        "Redeem a Code",
+        "Purchases in TestFlight are free tests and stay in TestFlight.",
         # What CYP2D6 does to a substance (CYP2D6NoteSection).
         "Activated by CYP2D6",
         "Cleared by CYP2D6",

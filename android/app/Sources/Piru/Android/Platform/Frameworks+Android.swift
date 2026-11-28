@@ -128,10 +128,15 @@ final class SkinShop {
 
     private(set) var activity: Activity = .idle
     var notice: Notice?
+    /// No store distributed this build, so no channel and nothing left behind.
+    let handover = SkinHandover.unknown
+    let owned: Set<String> = []
 
     func owns(_ skin: Skin) -> Bool {
         SkinDefaults.usable(skin, owned: [])
     }
+
+    func handoverResolved() async {}
 
     var ownsEverything: Bool { false }
 
@@ -145,6 +150,14 @@ final class SkinShop {
 
     func restore() async {
         notice = .nothingToRestore
+    }
+}
+
+extension View {
+    /// No store to redeem a code in; ``SkinHandover/Channel/redeemsCodes`` is
+    /// false here, so nothing asks.
+    func skinCodeRedemption(isPresented _: Binding<Bool>) -> some View {
+        self
     }
 }
 

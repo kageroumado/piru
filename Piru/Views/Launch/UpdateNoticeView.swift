@@ -6,6 +6,8 @@ import SwiftUI
 /// died under is still owed.
 struct UpdateNoticeView: View {
     let notice: UpdateNotice
+    /// Closes the notice and opens the Skins picker once it has gone.
+    let openSkins: () -> Void
 
     var body: some View {
         page.onDisappear { notice.markSeen() }
@@ -16,6 +18,8 @@ struct UpdateNoticeView: View {
         switch notice {
         case .journalArrived: JournalArrivedNoticeView()
         case .classColors: ClassColorsNoticeView()
+        case .appStoreRelease: AppStoreReleaseNoticeView()
+        case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
         }
     }
 }
@@ -105,11 +109,15 @@ private struct NoticePage<Title: View, Message: View, Detail: View, Actions: Vie
 extension NoticePage where Detail == EmptyView {
     init(
         systemImage: String,
+        estimatedHeight: CGFloat = 480,
         @ViewBuilder title: () -> Title,
         @ViewBuilder message: () -> Message,
         @ViewBuilder actions: () -> Actions,
     ) {
-        self.init(systemImage: systemImage, title: title, message: message, detail: { EmptyView() }, actions: actions)
+        self.init(
+            systemImage: systemImage, estimatedHeight: estimatedHeight,
+            title: title, message: message, detail: { EmptyView() }, actions: actions,
+        )
     }
 }
 
@@ -212,5 +220,75 @@ private struct ClassColorsSampleCard: View {
         }
         .padding(Spacing.xl)
         .background { CardBackground().clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)) }
+    }
+}
+
+// MARK: - TestFlight and the App Store
+
+/// Tells a TestFlight tester that Piru is on the App Store, what moving keeps,
+/// and that staying is fine.
+private struct AppStoreReleaseNoticeView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    /// Read once: a skin bought while the notice is up changes nothing in it.
+    @State private var ownsSkins = !SkinShop.shared.owned.isEmpty
+
+    var body: some View {
+        NoticePage(systemImage: "arrow.down.app.fill", estimatedHeight: 560) {
+            Text("Piru is on the App Store")
+        } message: {
+            VStack(spacing: Spacing.md) {
+                Text("It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.")
+                if ownsSkins {
+                    Text("Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.")
+                }
+                Text("TestFlight still gets new versions first, so stay if you like trying them.")
+            }
+        } actions: {
+            GlassPillButton(title: "Open App Store") {
+                openURL(AppIdentity.appStoreURL)
+                dismiss()
+            }
+            GlassPillButton(title: "Stay on TestFlight", prominence: .neutral) { dismiss() }
+        }
+    }
+}
+
+/// Tells someone who came from TestFlight that their journal arrived and their
+/// skins did not, and how to get them back. The skin they wore is still stored
+/// as their choice, so it comes back on its own once they own it.
+private struct TestFlightSkinsNoticeView: View {
+    let openSkins: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var shop = SkinShop.shared
+    @State private var isRedeeming = false
+
+    var body: some View {
+        NoticePage(systemImage: "paintbrush.fill", estimatedHeight: 520) {
+            Text("Your TestFlight skins stayed behind")
+        } message: {
+            message
+        } actions: {
+            GlassPillButton(title: "See Skins", action: openSkins)
+            GlassPillButton(title: "Redeem a Code", prominence: .neutral) { isRedeeming = true }
+        }
+        .skinCodeRedemption(isPresented: $isRedeeming)
+        // A redeemed code brings a skin back while the notice is up.
+        .onChange(of: shop.owned) {
+            if shop.handover.stranded.contains(where: shop.owns) { dismiss() }
+        }
+    }
+
+    @ViewBuilder
+    private var message: some View {
+        let handover = shop.handover
+        if let worn = handover.strandedWorn {
+            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get \(String(localized: worn.displayName)) here and it comes back on its own.")
+        } else if handover.stranded.count == 1, let skin = handover.stranded.first {
+            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get \(String(localized: skin.displayName)) here and it's yours for good.")
+        } else {
+            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.")
+        }
     }
 }

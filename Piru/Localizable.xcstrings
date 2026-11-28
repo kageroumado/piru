@@ -51086,6 +51086,34 @@
         }
       }
     },
+    "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es la misma app con el mismo diario. Instálala desde la App Store y sustituirá a esta, con todo lo que has registrado."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es la misma app con el mismo diario. Instálala desde la App Store y sustituirá a esta, con todo lo que has registrado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一个 App，同一本日记。从 App Store 安装后会替换掉这个版本，你记录的一切都会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一個 App，同一本日記。從 App Store 安裝後會取代這個版本，你記錄的一切都會保留。"
+          }
+        }
+      }
+    },
     "Its active metabolite %@ activates the 5-HT2B receptor, the mechanism behind drug-induced heart-valve damage (valvulopathy)." : {
       "comment" : "The argument is the metabolite's English name (Norfenfluramine).",
       "localizations" : {
@@ -67479,6 +67507,34 @@
         }
       }
     },
+    "Open App Store" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la App Store"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 App Store"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 App Store"
+          }
+        }
+      }
+    },
     "Open chemistry database." : {
       "localizations" : {
         "es" : {
@@ -72120,6 +72176,34 @@
         }
       }
     },
+    "Piru is on the App Store" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ya está en la App Store"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ya está en la App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 已上架 App Store"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 已在 App Store 上架"
+          }
+        }
+      }
+    },
     "Piru now lives in a new app. Install it on this device and the first time you open it, your journal, meds and settings come across on their own. Nothing here is deleted." : {
       "localizations" : {
         "es" : {
@@ -74571,6 +74655,34 @@
         }
       }
     },
+    "Purchases in TestFlight are free tests and stay in TestFlight." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las compras en TestFlight son pruebas gratuitas y se quedan en TestFlight."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las compras en TestFlight son pruebas gratuitas y se quedan en TestFlight."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 里的购买是免费测试，只会留在 TestFlight。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 裡的購買是免費測試，只會留在 TestFlight。"
+          }
+        }
+      }
+    },
     "Put %@'s doses in" : {
       "localizations" : {
         "es" : {
@@ -76907,6 +77019,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直腸給藥"
+          }
+        }
+      }
+    },
+    "Redeem a Code" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canjear un código"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canjear un código"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兑换代码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兌換代碼"
           }
         }
       }
@@ -82590,6 +82730,34 @@
         }
       }
     },
+    "See Skins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver temas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver temas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看皮肤"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看皮膚"
+          }
+        }
+      }
+    },
     "See the model's estimate of what is still active" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -86933,6 +87101,34 @@
         }
       }
     },
+    "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas que tienes aquí son copias de prueba gratuitas, así que se quedan en TestFlight. Los temas que compres o canjees en la App Store son tuyos para siempre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas que tienes aquí son copias de prueba gratuitas, así que se quedan en TestFlight. Los temas que compres o canjees en la App Store son tuyos para siempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在这里的皮肤是免费的测试副本，所以会留在 TestFlight。在 App Store 购买或兑换的皮肤永久归你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在這裡的皮膚是免費的測試副本，所以會留在 TestFlight。在 App Store 購買或兌換的皮膚永久歸你。"
+          }
+        }
+      }
+    },
     "Skip" : {
       "localizations" : {
         "es" : {
@@ -89738,6 +89934,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保持水分"
+          }
+        }
+      }
+    },
+    "Stay on TestFlight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarme en TestFlight"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarme en TestFlight"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留在 TestFlight"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留在 TestFlight"
           }
         }
       }
@@ -93668,6 +93892,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用條款"
+          }
+        }
+      }
+    },
+    "TestFlight still gets new versions first, so stay if you like trying them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight sigue recibiendo las versiones nuevas primero, así que quédate si te gusta probarlas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight sigue recibiendo las versiones nuevas primero, así que quédate si te gusta probarlas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 仍会最先收到新版本，喜欢抢先试用的话就留下吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 仍會最先收到新版本，喜歡搶先試用的話就留下吧。"
           }
         }
       }
@@ -105846,6 +106098,90 @@
         }
       }
     },
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get %@ here and it comes back on its own." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store, así que Piru vuelve por ahora a su aspecto de siempre. Consigue %@ aquí y volverá solo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store, así que Piru vuelve por ahora a su aspecto de siempre. Consigue %@ aquí y volverá solo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版，所以 Piru 暂时换回了原本的样子。在这里获取「%@」，它就会自动回来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版，所以 Piru 暫時換回了原本的樣子。在這裡取得「%@」，它就會自動回來。"
+          }
+        }
+      }
+    },
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consigue %@ aquí y será tuyo para siempre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consigue %@ aquí y será tuyo para siempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版。在这里获取「%@」，它就永久归你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版。在這裡取得「%@」，它就永久歸你。"
+          }
+        }
+      }
+    },
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consíguelos aquí y serán tuyos para siempre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consíguelos aquí y serán tuyos para siempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记跟着你过来了。TestFlight 里的皮肤是免费的测试副本，Apple 不会把它们带到 App Store 版。在这里获取它们，就永久归你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記跟著你過來了。TestFlight 裡的皮膚是免費的測試副本，Apple 不會把它們帶到 App Store 版。在這裡取得它們，就永久歸你。"
+          }
+        }
+      }
+    },
     "Your journal has moved" : {
       "localizations" : {
         "es" : {
@@ -106208,6 +106544,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的物質"
+          }
+        }
+      }
+    },
+    "Your TestFlight skins stayed behind" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus temas de TestFlight se quedaron atrás"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus temas de TestFlight se quedaron atrás"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 TestFlight 皮肤没有跟过来"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 TestFlight 皮膚沒有跟過來"
           }
         }
       }

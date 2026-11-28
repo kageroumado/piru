@@ -48,6 +48,9 @@ struct LaunchSheetModifier: ViewModifier {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @State private var sheet: LaunchSheet?
+    /// Set by a notice that hands over to the Skins picker, which can only
+    /// rise once this sheet is gone.
+    @State private var opensSkinsAfter = false
 
     /// What a launch may raise: a sheet of its own, or the Skins picker, which
     /// goes up through the navigator like any hand-opened one so it keeps its
@@ -67,9 +70,9 @@ struct LaunchSheetModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $sheet) { sheet in
+            .sheet(item: $sheet, onDismiss: openSkinsIfAsked) { sheet in
                 switch sheet {
-                case let .updateNotice(notice): UpdateNoticeView(notice: notice)
+                case let .updateNotice(notice): UpdateNoticeView(notice: notice, openSkins: handOverToSkins)
                 case .discordInvite: DiscordPromptView()
                 }
             }
@@ -77,6 +80,8 @@ struct LaunchSheetModifier: ViewModifier {
                 InstallRecord.recordIfNeeded(hasCompletedOnboarding: hasCompletedOnboarding)
                 guard hasCompletedOnboarding else { return }
                 try? await Task.sleep(for: Self.settleDelay)
+                // The TestFlight notices need to know which store this build came from.
+                await SkinShop.shared.handoverResolved()
                 guard !Task.isCancelled, sheet == nil, navigator.sheetStack.isEmpty else { return }
                 // The root is re-created by a skin, language or profile change, which runs this
                 // task again; the pick itself happens once per process.
@@ -87,6 +92,20 @@ struct LaunchSheetModifier: ViewModifier {
                 case nil: break
                 }
             }
+    }
+
+    private func handOverToSkins() {
+        opensSkinsAfter = true
+        sheet = nil
+    }
+
+    /// Opens the Skins picker wearing the skin the app took off, so the person
+    /// sees it on their own journal beside its price.
+    private func openSkinsIfAsked() {
+        guard opensSkinsAfter else { return }
+        opensSkinsAfter = false
+        if let worn = SkinShop.shared.handover.strandedWorn { SkinStore.shared.tryOn(worn) }
+        navigator.present(.skins)
     }
 
     private func nextCandidate() -> Candidate? {

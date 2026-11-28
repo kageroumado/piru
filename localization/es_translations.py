@@ -3835,6 +3835,19 @@ ES = {
     "Storage, exports, and recovery snapshots": "Almacenamiento, exportaciones e instantáneas de recuperación",
     "Log an injectable estradiol or testosterone ester to see estimated levels.": "Registra un éster inyectable de estradiol o testosterona para ver los niveles estimados.",
     "Log an Injection": "Registrar una inyección",
+    "Piru is on the App Store": "Piru ya está en la App Store",
+    "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.": "Es la misma app con el mismo diario. Instálala desde la App Store y sustituirá a esta, con todo lo que has registrado.",
+    "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.": "Los temas que tienes aquí son copias de prueba gratuitas, así que se quedan en TestFlight. Los temas que compres o canjees en la App Store son tuyos para siempre.",
+    "TestFlight still gets new versions first, so stay if you like trying them.": "TestFlight sigue recibiendo las versiones nuevas primero, así que quédate si te gusta probarlas.",
+    "Open App Store": "Abrir la App Store",
+    "Stay on TestFlight": "Quedarme en TestFlight",
+    "Your TestFlight skins stayed behind": "Tus temas de TestFlight se quedaron atrás",
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get %@ here and it comes back on its own.": "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store, así que Piru vuelve por ahora a su aspecto de siempre. Consigue %@ aquí y volverá solo.",
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good.": "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consigue %@ aquí y será tuyo para siempre.",
+    "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.": "Tu diario vino contigo. Los temas de TestFlight eran copias de prueba gratuitas y Apple no las pasa a la App Store. Consíguelos aquí y serán tuyos para siempre.",
+    "See Skins": "Ver temas",
+    "Redeem a Code": "Canjear un código",
+    "Purchases in TestFlight are free tests and stay in TestFlight.": "Las compras en TestFlight son pruebas gratuitas y se quedan en TestFlight.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

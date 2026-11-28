@@ -13,6 +13,12 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     case journalArrived
     /// Substance colors follow class; existing colors can move or stay.
     case classColors
+    /// A TestFlight build: Piru is on the App Store, and TestFlight skins stay
+    /// in TestFlight.
+    case appStoreRelease
+    /// An App Store install that replaced a TestFlight one, which left its
+    /// skins behind.
+    case testFlightSkins
 
     var id: String { rawValue }
 
@@ -21,7 +27,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// which every install is owed however new.
     var introducedInBuild: Int? {
         switch self {
-        case .journalArrived: nil
+        case .journalArrived, .appStoreRelease, .testFlightSkins: nil
         case .classColors: 53
         }
     }
@@ -31,6 +37,8 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         switch self {
         case .journalArrived: !AppIdentity.isLegacy && LegacyHandoff.importedJournalEntries > 0
         case .classColors: SubstanceColorStore.legacyRowCount(in: context) > 0
+        case .appStoreRelease: SkinShop.shared.handover.channel == .testFlight
+        case .testFlightSkins: !SkinShop.shared.handover.stranded.isEmpty
         }
     }
 

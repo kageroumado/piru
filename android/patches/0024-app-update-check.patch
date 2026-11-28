@@ -24,7 +24,7 @@ index 826b2dd3..62512129 100644
  }
 @@ -55,6 +61,9 @@ struct LaunchSheetModifier: ViewModifier {
                  switch sheet {
-                 case let .updateNotice(notice): UpdateNoticeView(notice: notice)
+                 case let .updateNotice(notice): UpdateNoticeView(notice: notice, openSkins: handOverToSkins)
                  case .discordInvite: DiscordPromptView()
 +                #if os(Android)
 +                    case let .appUpdate(release): AppUpdateSheet(release: release)

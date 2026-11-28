@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import os
 import StoreKit
+import SwiftUI
 import WidgetKit
 
 /// What this person owns from the App Store, and the way to buy more.
@@ -41,10 +42,14 @@ final class SkinShop {
     private(set) var owned: Set<String>
     private(set) var activity: Activity = .idle
     var notice: Notice?
+    /// Where this build came from and which TestFlight skins it left behind;
+    /// ``SkinHandover/unknown`` until ``handoverResolved()`` returns.
+    private(set) var handover = SkinHandover.unknown
 
     private let defaults: UserDefaults
     private let skins: SkinStore
     private var updates: Task<Void, Never>?
+    private var handoverCheck: Task<Void, Never>?
 
     init(defaults: UserDefaults, skins: SkinStore) {
         self.defaults = defaults
@@ -88,6 +93,14 @@ final class SkinShop {
     /// reads the current entitlements and the catalog.
     func start() {
         guard updates == nil else { return }
+        // Read before the first refresh rewrites the mirror: what the last run
+        // could wear, which after a TestFlight install is its test copies.
+        let lastOwned = owned
+        let ownership = Task(name: "Skin ownership") { await refreshOwned() }
+        handoverCheck = Task(name: "Skin handover") {
+            await resolveHandover(lastOwned: lastOwned)
+            await ownership.value
+        }
         updates = Task(name: "Skin transactions") { [weak self] in
             for await update in Transaction.updates {
                 if case let .verified(transaction) = update { await transaction.finish() }
@@ -95,7 +108,7 @@ final class SkinShop {
             }
         }
         Task(name: "Skin catalog") {
-            await refreshOwned()
+            await ownership.value
             await loadProducts()
         }
     }
@@ -123,6 +136,65 @@ final class SkinShop {
             }
         #endif
         setOwned(current)
+    }
+
+    // MARK: - Handover
+
+    /// Returns once ``handover`` and ``owned`` are both settled for this
+    /// launch, so a launch notice reads neither half-loaded.
+    func handoverResolved() async {
+        await handoverCheck?.value
+    }
+
+    private func resolveHandover(lastOwned: Set<String>) async {
+        let channel = await Self.channel()
+        var owned: Set<String> = []
+        var everHeld: Set<String> = []
+        if channel == .appStore {
+            for await entitlement in Transaction.currentEntitlements {
+                guard case let .verified(transaction) = entitlement, transaction.revocationDate == nil else { continue }
+                owned.insert(transaction.productID)
+            }
+            for await result in Transaction.all {
+                if case let .verified(transaction) = result { everHeld.insert(transaction.productID) }
+            }
+        }
+        handover = SkinHandover.resolve(
+            channel: channel,
+            lastOwned: lastOwned,
+            storedChoice: SkinDefaults.storedChoice(in: defaults),
+            owned: owned,
+            everHeld: everHeld,
+        )
+    }
+
+    private static func channel() async -> SkinHandover.Channel {
+        #if DEBUG
+            // `-piruStoreChannel appStore|testFlight` runs a debug build as
+            // that channel, to see its notices and shop lines.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-piruStoreChannel"), args.indices.contains(i + 1) {
+                switch args[i + 1] {
+                case "appStore": return .appStore
+                case "testFlight": return .testFlight
+                default: break
+                }
+            }
+        #endif
+        #if os(iOS)
+            // The environment is read from the payload whether or not it
+            // verifies: it decides which notice shows, never what is owned.
+            guard let transaction = try? await AppTransaction.shared else { return .unknown }
+            switch transaction.unsafePayloadValue.environment {
+            case .production: return .appStore
+            case .sandbox: return .testFlight
+            case .xcode: return .development
+            default: return .unknown
+            }
+        #else
+            // The Mac app ships as a Developer ID DMG, outside any store.
+            return .unknown
+        #endif
     }
 
     // MARK: - Buying
@@ -176,5 +248,15 @@ final class SkinShop {
             Logger.skinShop.error("Restore failed: \(error.localizedDescription, privacy: .public)")
             notice = .failed
         }
+    }
+}
+
+// MARK: - Offer codes
+
+extension View {
+    /// Apple's sheet for redeeming an App Store offer code. A redeemed skin
+    /// arrives through `Transaction.updates`, like any other purchase.
+    func skinCodeRedemption(isPresented: Binding<Bool>) -> some View {
+        offerCodeRedemption(isPresented: isPresented)
     }
 }

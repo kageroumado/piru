@@ -1369,11 +1369,15 @@ nonisolated enum SkinDefaults {
     /// or one this person does not own. The stored choice itself is left alone,
     /// so a skin comes back the moment its purchase is restored.
     static func storedSkin(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Skin {
-        guard let raw = defaults?.string(forKey: skinKey), let skin = Skin(rawValue: raw),
-              !Skin.shelved.contains(skin), usable(skin, in: defaults) else {
+        guard let skin = storedChoice(in: defaults), !Skin.shelved.contains(skin), usable(skin, in: defaults) else {
             return skinDefault
         }
         return skin
+    }
+
+    /// The skin stored as chosen, whether or not this person may wear it now.
+    static func storedChoice(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Skin? {
+        defaults?.string(forKey: skinKey).flatMap(Skin.init(rawValue:))
     }
 
     static func ownedProducts(in defaults: UserDefaults? = UserDefaults(suiteName: suite)) -> Set<String> {

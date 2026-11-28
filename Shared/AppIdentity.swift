@@ -31,6 +31,10 @@ nonisolated enum AppIdentity {
     /// "Piru has moved" notice.
     static let successorTestFlightURL = URL(string: "https://testflight.apple.com/join/JVB4589D")!
 
+    /// Piru's App Store page, opened from the TestFlight build's "Piru is on the
+    /// App Store" notice.
+    static let appStoreURL = URL(string: "https://apps.apple.com/app/id6816091306")!
+
     private static func infoString(_ key: String) -> String {
         guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String, !value.isEmpty else {
             fatalError("\(key) is missing from \(Bundle.main.bundleURL.lastPathComponent)'s Info.plist")

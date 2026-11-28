@@ -323,6 +323,21 @@ struct SkinRestoreButton: View {
     }
 }
 
+/// Opens Apple's sheet for an App Store offer code, such as a skin given away
+/// in the community.
+struct SkinRedeemButton: View {
+    @State private var isRedeeming = false
+
+    var body: some View {
+        Button {
+            isRedeeming = true
+        } label: {
+            Label("Redeem a Code", systemImage: "giftcard")
+        }
+        .skinCodeRedemption(isPresented: $isRedeeming)
+    }
+}
+
 // MARK: - Notices
 
 extension View {

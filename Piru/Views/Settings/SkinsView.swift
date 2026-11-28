@@ -168,7 +168,11 @@ struct SkinsView: View {
                             .frame(width: Self.layoutPickerWidth)
                         }
                     } footer: {
-                        Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
+                        if shop.handover.channel == .testFlight {
+                            Text("Purchases in TestFlight are free tests and stay in TestFlight.")
+                        } else {
+                            Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
+                        }
                     }
 
                     // Always in the list, switched off for a skin with nothing to
@@ -197,7 +201,10 @@ struct SkinsView: View {
                         Text("Every skin has a light and a dark side. Follow System switches with iOS.")
                     }
 
-                    Section { SkinRestoreButton() }
+                    Section {
+                        SkinRestoreButton()
+                        if shop.handover.channel.redeemsCodes { SkinRedeemButton() }
+                    }
 
                     // Last, so that it arriving with a partner's skin moves nothing
                     // above it.
