@@ -52,4 +52,25 @@ struct DecoyDeepLinkTests {
         #expect(routed.count == 2)
         #expect(directory.activeProfileID == decoy.id)
     }
+
+    @Test
+    func `A link that arrives while Piru is locked waits for the unlock`() async throws {
+        let fixture = try LensFixture()
+        let lockFixture = try AppLockFixture()
+        try await lockFixture.launch().enable(passcode: "111111")
+        let lock = lockFixture.launch()
+        #expect(lock.isLocked)
+
+        var routed: [URL] = []
+        let url = try #require(URL(string: "piru://day"))
+        ProfileSwitcher.open(url, directory: fixture.directory, lock: lock) { routed.append($0) }
+        #expect(routed.isEmpty)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(routed == [url])
+        // It is followed once: the next unlock opens nothing.
+        lock.lock(manual: true)
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(routed == [url])
+    }
 }

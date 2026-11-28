@@ -897,8 +897,10 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
                       let url = URL(string: link),
                       let outcome = DeepLink.decode(url)
                 else { return }
-                Task(name: "Open notification") {
-                    await ProfileSwitcher.switchTo(profile)
+                // Through the one gate links take: while Piru is locked the
+                // tap waits for the unlock, and a profile the journal on
+                // screen then does not hold is not opened.
+                ProfileSwitcher.open(DeepLink.tagging(url, profile: profile)) { _ in
                     AppNavigator.shared.apply(outcome)
                 }
             default:
