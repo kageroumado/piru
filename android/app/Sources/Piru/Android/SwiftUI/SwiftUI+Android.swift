@@ -678,10 +678,23 @@ enum SearchScopeActivation {
 }
 
 extension View {
-    /// Compose's search bar has no scope row; the Search tab's scope stays where it was seeded.
-    func searchScopes(
-        _: Binding<some Hashable>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes _: () -> some View,
-    ) -> some View { self }
+    /// Compose's search bar has no scope row, so the scopes are a segmented picker stacked
+    /// above the content, under the field the navigation bar draws. It shows at every
+    /// activation: the modifier sits outside `.searchable` and cannot see whether the field is
+    /// focused.
+    func searchScopes<V: Hashable>(
+        _ selection: Binding<V>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes: () -> some View,
+    ) -> some View {
+        VStack(spacing: 0) {
+            Picker("Search scope", selection: selection) {
+                scopes()
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            frame(maxHeight: .infinity)
+        }
+    }
 }
 
 extension View {
@@ -719,6 +732,12 @@ extension LocalizedStringKey.StringInterpolation {
     /// AttributedString is its runs with their attribute braces. Its characters are the text.
     mutating func appendInterpolation(_ value: AttributedString) {
         appendInterpolation(String(value.characters))
+    }
+
+    /// The same for a LocalizedStringResource, whose description is the struct's fields
+    /// (`AndroidLocalizedStringResource(_key: nil, …)`): it interpolates as its localized text.
+    mutating func appendInterpolation(_ value: LocalizedStringResource) {
+        appendInterpolation(String(localized: value))
     }
 }
 

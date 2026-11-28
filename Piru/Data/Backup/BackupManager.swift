@@ -106,7 +106,9 @@ final class BackupManager {
     /// disabled, when no iCloud account is present, when nothing changed since
     /// the last backup, or when called again within ``minInterval``.
     func runAutomaticBackup(context: ModelContext) async {
-        guard autoICloudEnabled, iCloudAvailable else { return }
+        // A backup of the launch's temporary store would replace the last
+        // backup of the real journal with an empty one.
+        guard autoICloudEnabled, iCloudAvailable, !context.container.isLaunchFallback else { return }
         if case .running = status { return }
         if let last = lastBackupDate, Date().timeIntervalSince(last) < Self.minInterval { return }
 

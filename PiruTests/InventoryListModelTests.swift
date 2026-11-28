@@ -292,59 +292,63 @@ struct InventoryListModelTests {
 
     // MARK: Summary-card ordering
 
+    private func dose(_ substance: String, hoursAfterNow hours: Double) -> DoseEntry {
+        DoseEntry(substance: substance, amount: 1, timestamp: now.addingTimeInterval(hours * 3_600))
+    }
+
     @Test
-    func `The card's order follows the manager's sort`() throws {
+    func `The card leads with Out stock, then the most recently dosed`() throws {
         let ctx = try makeContext()
+        makeItem(ctx, "Caffeine", quantity: 10)
         makeItem(ctx, "Melatonin", quantity: 10)
         makeItem(ctx, "Bromazepam", quantity: 0)
+        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
+
+        let latest = InventoryGlance.latestDoses(of: [
+            dose("Melatonin", hoursAfterNow: 2),
+            dose("Caffeine", hoursAfterNow: 1),
+        ])
+
+        let order = InventoryGlance.ordered(items, latestDoses: latest).map(\.substance)
+        #expect(order == ["Bromazepam", "Melatonin", "Caffeine"])
+    }
+
+    @Test
+    func `The card ignores the manager's sort and class grouping`() throws {
+        let ctx = try makeContext()
+        makeItem(ctx, "Bromazepam", quantity: 10)
         makeItem(ctx, "Caffeine", quantity: 10)
         let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
+        let latest = InventoryGlance.latestDoses(of: [dose("Caffeine", hoursAfterNow: 1)])
 
         let model = try makeModel()
-        model.isGrouped = false
-
-        model.sort = .status
-        #expect(model.ordered(items).first?.stockStatus == .out)
-
         model.sort = .name
-        let titles = model.ordered(items).map(\.displayTitle)
-        #expect(titles == titles.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
-    }
-
-    @Test
-    func `The card ignores search and filters, which are one screen's narrowing`() throws {
-        let ctx = try makeContext()
-        makeItem(ctx, "Caffeine", quantity: 500)
-        makeItem(ctx, "Bromazepam", quantity: 0)
-        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
-
-        let model = try makeModel()
-        model.filterStatuses = [.out]
-        model.searchText = "caff"
-
-        // The list narrows to one row...
-        #expect(model.sections(for: items).flatMap(\.items).isEmpty)
-        // ...while the card still speaks for the whole inventory.
-        #expect(model.ordered(items).count == 2)
-    }
-
-    @Test
-    func `The card honors a custom class arrangement`() throws {
-        let ctx = try makeContext()
-        let healthy = makeItem(ctx, "Caffeine", quantity: 500)
-        let empty = makeItem(ctx, "Bromazepam", quantity: 0)
-        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
-
-        let model = try makeModel()
-        model.sort = .status
         model.isGrouped = true
-        let healthyClass = model.category(for: healthy)
-        try #require(healthyClass != model.category(for: empty))
+        #expect(model.sections(for: items).flatMap(\.items).first?.substance == "Bromazepam")
+        #expect(InventoryGlance.ordered(items, latestDoses: latest).first?.substance == "Caffeine")
+    }
 
-        // Status alone would lead with the Out item; the arrangement outranks it.
-        #expect(model.ordered(items).first?.substance == "Bromazepam")
-        model.setCategoryOrder([healthyClass])
-        #expect(model.ordered(items).first?.substance == "Caffeine")
+    @Test
+    func `A restock newer than the last dose counts as use`() throws {
+        let ctx = try makeContext()
+        makeItem(ctx, "Caffeine", quantity: 10)
+        let melatonin = makeItem(ctx, "Melatonin", quantity: 10)
+        melatonin.manualEvents = [ManualEvent(kind: .restock, amount: 10, date: now.addingTimeInterval(3 * 3_600))]
+        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
+        let latest = InventoryGlance.latestDoses(of: [dose("Caffeine", hoursAfterNow: 1)])
+
+        #expect(InventoryGlance.ordered(items, latestDoses: latest).first?.substance == "Melatonin")
+    }
+
+    @Test
+    func `The latest dose per substance is its newest`() {
+        let latest = InventoryGlance.latestDoses(of: [
+            dose("Caffeine", hoursAfterNow: 5),
+            dose("Melatonin", hoursAfterNow: 4),
+            dose("Caffeine", hoursAfterNow: 1),
+        ])
+        #expect(latest[InventoryMath.matchKey(for: "Caffeine")] == now.addingTimeInterval(5 * 3_600))
+        #expect(latest.count == 2)
     }
 
     // MARK: Collapsing

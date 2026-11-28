@@ -8,8 +8,8 @@ struct ShareInboxView: View {
             switch ShareInbox.shared.item {
             case let .pairing(code):
                 PairPrompt(code: code)
-            case let .paired(person):
-                PairedNotice(person: person)
+            case let .paired(person, bothWays):
+                PairedNotice(person: person, bothWays: bothWays)
             case let .share(opened):
                 IncomingShare(opened: opened)
             case let .received(outcome):
@@ -79,22 +79,34 @@ private struct PairPrompt: View {
     }
 }
 
+/// After a scan. Pairing is offline, so the scanner learns whether the other
+/// side already holds its key only from the code itself: a code shown back
+/// after its owner scanned this side's says so, and the notice closes the
+/// loop. Otherwise showing this side's code and finishing are equal choices.
 private struct PairedNotice: View {
     let person: PiruPerson
+    let bothWays: Bool
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
+        let name = person.profile.name
         List {
             Section {
                 InboxHeader(
                     avatar: person.profile.avatar, color: person.profile.color,
-                    title: Text("Paired with \(person.profile.name)"),
-                    detail: Text("If \(person.profile.name) hasn't scanned your code yet, show it now so they can send you sessions too."),
+                    title: Text("Paired with \(name)"),
+                    detail: bothWays
+                        ? Text("Paired both ways. You can send each other sessions.")
+                        : Text("If \(name) hasn't scanned your code yet, show it now so they can send you sessions too."),
                 )
             }
             .listRowBackground(Color.clear)
             Section {
-                Button("Show Your Code") { navigator.present(.pairing, replacingTop: true) }
+                if !bothWays {
+                    Button("Show Your Code") { navigator.present(.pairing(shownTo: person.id), replacingTop: true) }
+                        .frame(maxWidth: .infinity)
+                }
+                Button("Done") { navigator.dismiss() }
                     .frame(maxWidth: .infinity)
             }
             .listRowBackground(CardBackground())

@@ -380,7 +380,7 @@ struct QuickLogCardList: View {
             allStaged: tray.isPillStaged(group.id),
             onTap: {
                 withAnimation(.snappy) {
-                    tray.togglePill(group.id, meds: group.items, colorLookup: content.cachedColorLookup)
+                    tray.togglePill(group.id, meds: group.toStage, colorLookup: content.cachedColorLookup)
                 }
             },
         )

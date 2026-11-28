@@ -33,13 +33,17 @@ enum SessionService {
     ///    session's `[first … last]` dose range, it belongs to that session
     ///    (even when logged out of order), so it joins rather than spawning an
     ///    overlapping session. Among any transitional overlaps the most recent
-    ///    start wins.
+    ///    start wins. A session already spanning a horizon or more takes no
+    ///    further doses, so a stretched session never grows.
     /// 2. **Extend** — otherwise the candidate is the most recent session whose
     ///    last dose is at or before this dose; the clustering heuristic decides
     ///    join-vs-new from the trailing gap.
-    /// 3. **New** — failing both, start a fresh session.
+    /// 3. **Prepend** — a back-dated dose just before a session joins it when
+    ///    the clustering would, and the joined span stays within a horizon.
+    /// 4. **New** — failing all three, start a fresh session.
     ///
-    /// The user still owns the result afterwards via merge / split / reassign.
+    /// No rule ever leaves a session spanning ``SessionClustering/Constants/horizon``
+    /// or more. The user still owns the result afterwards via merge / split / reassign.
     @discardableResult
     static func assignSession(for entry: DoseEntry, in context: ModelContext) -> Session {
         let target = entry.timestamp
@@ -85,7 +89,8 @@ enum SessionService {
 
         // 1. In-span join — a dose inside a session's active window is part of
         //    it, no gap to weigh. Keeps sessions from overlapping.
-        for span in spans where target >= span.firstDose.timestamp && target <= span.last {
+        for span in spans where target >= span.firstDose.timestamp && target <= span.last
+            && SessionClustering.fitsHorizon(first: span.firstDose.timestamp, last: span.last) {
             entry.session = span.session
             span.session.refreshDoseBounds()
             return span.session
@@ -116,21 +121,21 @@ enum SessionService {
         // 3. Prepend — a back-dated dose may immediately precede an existing
         //    session (logged late, e.g. "15 minutes ago" right after a dose
         //    that already opened one). Mirror the extend heuristic: would the
-        //    session's first dose join a session that ends with this one?
-        var nextSession: Session?
-        var nextFirstDose: DoseEntry?
+        //    session's first dose join a session that ends with this one? The
+        //    heuristic only weighs that first dose, so the joined span's own
+        //    horizon is checked against the session's last dose.
+        var next: (session: Session, doses: [DoseEntry], firstDose: DoseEntry, last: Date)?
         for span in spans where span.firstDose.timestamp >= target {
-            if nextFirstDose == nil || span.firstDose.timestamp < nextFirstDose!.timestamp {
-                nextSession = span.session
-                nextFirstDose = span.firstDose
+            if next == nil || span.firstDose.timestamp < next!.firstDose.timestamp {
+                next = span
             }
         }
-        if let nextSession, let nextFirstDose {
+        if let next, SessionClustering.fitsHorizon(first: target, last: next.last) {
             let endingWithEntry = SessionClustering.OpenSession(doses: [clusterDose(for: entry)])
-            if case .join = SessionClustering.placement(of: clusterDose(for: nextFirstDose), into: endingWithEntry) {
-                entry.session = nextSession
-                nextSession.refreshDoseBounds()
-                return nextSession
+            if case .join = SessionClustering.placement(of: clusterDose(for: next.firstDose), into: endingWithEntry) {
+                entry.session = next.session
+                next.session.refreshDoseBounds()
+                return next.session
             }
         }
 
@@ -175,9 +180,19 @@ enum SessionService {
 
     // MARK: - Manual overrides (the user owns the grouping)
 
+    /// Whether merging `a` and `b` keeps the result within
+    /// ``SessionClustering/Constants/horizon`` — the gate on offering a merge.
+    /// Reads the persisted dose bounds, so it costs no relationship fault.
+    static func canMerge(_ a: Session, _ b: Session) -> Bool {
+        let first = min(a.startDate, b.startDate)
+        let last = max(a.lastDoseDate ?? a.startDate, b.lastDoseDate ?? b.startDate)
+        return SessionClustering.fitsHorizon(first: first, last: last)
+    }
+
     /// Merge `source` entirely into `target`; every source dose is reassigned and
     /// the now-empty source session is deleted. The user's explicit say-so, so no
-    /// heuristic re-evaluation. No-op if they're the same session.
+    /// heuristic re-evaluation beyond ``canMerge(_:_:)``, which the caller checks
+    /// before offering it. No-op if they're the same session.
     static func merge(_ source: Session, into target: Session, in context: ModelContext) {
         guard source.persistentModelID != target.persistentModelID else { return }
         for dose in source.orderedDoses {
@@ -278,53 +293,69 @@ enum SessionService {
         try? context.save()
     }
 
-    // MARK: - One-time re-split of pre-cap overlong sessions
+    // MARK: - One-time repair of overlong sessions
 
-    /// `UserDefaults` flag so ``resplitOverlongSessions(in:)`` runs exactly once.
-    private static let didResplitOverlongKey = "didResplitOverlongSessionsV1"
+    /// Per-profile `UserDefaults` flag so ``repairOverlongSessions(in:defaults:)``
+    /// runs once per journal.
+    private static let didRepairOverlongKey = "didRepairOverlongSessionsV2"
 
-    /// One-time migration for stores built under the *old* flat-ceiling
-    /// heuristic, which let nonstop redosing or a long-acting tail chain days
-    /// into a single multi-day session. Re-clusters every session whose span
-    /// exceeds ``SessionClustering/Constants/horizon`` under the current
-    /// (decaying-ceiling, day-capped) rule, so they break at their real rest
-    /// gaps.
+    /// One-time repair for sessions that span ``SessionClustering/Constants/horizon``
+    /// or more, the bound every join, retime and merge keeps: each is re-clustered
+    /// under the current rule so it breaks at its real rest gaps.
     ///
-    /// Deliberately gated to run **once** (a `UserDefaults` flag), because the
-    /// user owns grouping afterwards: an explicit merge that intentionally spans
-    /// >24 h must survive relaunch, so we don't re-split on every boot. Only
-    /// overlong sessions are touched — normal sessions, merges, titles and notes
-    /// are left intact; a re-split session's title/note stays on its first
-    /// fragment (the one that keeps the original ``Session`` object).
-    static func resplitOverlongSessions(in context: ModelContext) {
-        guard !UserDefaults.standard.bool(forKey: didResplitOverlongKey) else { return }
-        defer { UserDefaults.standard.set(true, forKey: didResplitOverlongKey) }
+    /// Nothing is deleted. The original ``Session`` keeps the first piece with
+    /// its title, summary, check-in schedule and shared-experience link; each
+    /// later piece is a new session. Every other note moves to the piece it was
+    /// written in (the latest piece starting at or before it, the first piece for
+    /// a note older than every dose).
+    static func repairOverlongSessions(in context: ModelContext, defaults: UserDefaults = .standard) {
+        let key = ProfileScope.key(didRepairOverlongKey)
+        guard !defaults.bool(forKey: key) else { return }
+        defer { defaults.set(true, forKey: key) }
 
-        let sessions = (try? context.fetch(FetchDescriptor<Session>())) ?? []
-        for session in sessions {
-            let doses = session.orderedDoses
-            guard let first = doses.first?.timestamp, let last = doses.last?.timestamp,
-                  last.timeIntervalSince(first) > SessionClustering.Constants.horizon else { continue }
-
-            // Re-cluster this session's own doses under the current heuristic.
-            let groups = SessionClustering.cluster(doses.map(clusterDose))
-            guard groups.count > 1 else { continue }
-
-            // The first group stays in the original session (keeps title/note);
-            // each later group moves into a fresh session.
-            for group in groups.dropFirst() {
-                let moving = group.map { doses[$0] }
-                guard let start = moving.map(\.timestamp).min() else { continue }
-                let newSession = Session(startDate: start)
-                context.insert(newSession)
-                for dose in moving {
-                    dose.session = newSession
-                }
-                newSession.refreshDoseBounds()
-            }
-            session.refreshDoseBounds()
+        // The persisted bounds pick the candidates (``backfillDoseBounds`` ran
+        // first), so only an overlong session's doses are ever realized.
+        let candidates = ((try? context.fetch(FetchDescriptor<Session>())) ?? []).filter { session in
+            guard let last = session.lastDoseDate else { return true }
+            return !SessionClustering.fitsHorizon(first: session.startDate, last: last)
         }
+        var didSplit = false
+        for session in candidates where resplit(session, in: context) {
+            didSplit = true
+        }
+        guard didSplit else { return }
         try? context.save()
         DoseLogService.shared.changed()
+    }
+
+    /// Re-cluster one session's doses and move every piece after the first into
+    /// a new session, with the notes written during it. Returns whether the
+    /// session was split.
+    private static func resplit(_ session: Session, in context: ModelContext) -> Bool {
+        let doses = session.orderedDoses
+        guard let first = doses.first?.timestamp, let last = doses.last?.timestamp,
+              !SessionClustering.fitsHorizon(first: first, last: last) else { return false }
+        let groups = SessionClustering.cluster(doses.map(clusterDose))
+        guard groups.count > 1 else { return false }
+
+        var pieces: [Session] = [session]
+        for group in groups.dropFirst() {
+            let moving = group.map { doses[$0] }
+            guard let start = moving.map(\.timestamp).min() else { continue }
+            let piece = Session(startDate: start)
+            context.insert(piece)
+            for dose in moving {
+                dose.session = piece
+            }
+            piece.refreshDoseBounds()
+            pieces.append(piece)
+        }
+        session.refreshDoseBounds()
+
+        for note in session.notes ?? [] where note.kind != .summary {
+            guard let home = pieces.last(where: { $0.startDate <= note.timestamp }), home !== session else { continue }
+            note.session = home
+        }
+        return true
     }
 }

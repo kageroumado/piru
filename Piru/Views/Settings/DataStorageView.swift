@@ -274,7 +274,11 @@ private struct LocalStorageSection: View {
         } header: {
             Text("On This Device")
         } footer: {
-            Text("Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it.")
+            if StoreLaunchState.shared.storeUnavailable {
+                Text("Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.")
+            } else {
+                Text("Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it.")
+            }
         }
         .task(id: DoseLogService.shared.revision) {
             counts = countStored()

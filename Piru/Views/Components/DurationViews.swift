@@ -14,7 +14,7 @@ struct DurationPhaseRows: View {
                 row(phase.name, value: range.displayString, color: phase.color)
             }
         }
-        if let total = duration.total {
+        if let total = duration.displayTotal {
             HStack {
                 Text("Total")
                     .fontWeight(.semibold)

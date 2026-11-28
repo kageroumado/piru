@@ -253,7 +253,6 @@
  "thc-o.json | oral | mg | duration",
  "thc.json | inhalation | mg | doses",
  "thc.json | inhalation | mg | duration",
- "thc.json | oral | mg | duration",
  "thc.json | sublingual | mg | doses",
  "thc.json | sublingual | mg | duration",
  "thcp.json | inhalation | mg | doses",

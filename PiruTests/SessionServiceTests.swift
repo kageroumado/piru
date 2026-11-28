@@ -64,61 +64,82 @@ struct SessionServiceTests {
         #expect(try sessions(context).count == 3)
     }
 
-    @Test
-    func `resplitOverlongSessions breaks a multi-day session at its rest gaps and keeps the title on the first piece`() throws {
-        let context = try makeContext()
-        // Build ONE session that a flat-ceiling heuristic would chain:
-        // dense 2 h-spaced doses spanning ~30 h with sub-ceiling crash gaps.
-        let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000), title: "Bender")
-        context.insert(session)
-        let stamps = stride(from: 0.0, through: 30.0, by: 2.0)
-        for hours in stamps {
-            let dose = insert(context, hoursFromNow: hours)
-            dose.session = session
-        }
-        session.refreshDoseBounds()
-        try context.save()
-        #expect(try sessions(context).count == 1)
-
-        // Force the one-time gate open, then run the migration.
-        UserDefaults.standard.set(false, forKey: "didResplitOverlongSessionsV1")
-        SessionService.resplitOverlongSessions(in: context)
-
-        let result = try sessions(context)
-        #expect(result.count > 1) // the multi-day session was broken up
-        // No resulting session exceeds the 24 h day cap.
-        for piece in result {
-            let doses = piece.orderedDoses
-            if let first = doses.first?.timestamp, let last = doses.last?.timestamp {
-                #expect(last.timeIntervalSince(first) < SessionClustering.Constants.horizon)
-            }
-        }
-        // The title rides with the earliest piece (the retained original session).
-        let earliest = result.min { $0.startDate < $1.startDate }
-        #expect(earliest?.title == "Bender")
-        // Every dose still belongs to exactly one session — nothing orphaned.
-        let assigned = result.flatMap(\.orderedDoses)
-        #expect(assigned.count == Array(stamps).count)
+    /// A fresh defaults suite, so the repair's one-time flag starts unset.
+    private func freshDefaults() throws -> UserDefaults {
+        let name = "SessionServiceTests.\(UUID().uuidString)"
+        return try #require(UserDefaults(suiteName: name))
     }
 
-    @Test
-    func `resplitOverlongSessions runs once — a second call is a no-op even on a fresh overlong session`() throws {
-        let context = try makeContext()
-        UserDefaults.standard.set(false, forKey: "didResplitOverlongSessionsV1")
-        // First run trips the flag (no sessions to split here — just arm it).
-        SessionService.resplitOverlongSessions(in: context)
-
-        // A user later merges two days into a >24 h session on purpose.
-        let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000))
+    /// One session holding a dose every 2 h for 30 h — the stretched shape
+    /// the repair exists for.
+    private func stretchedSession(_ context: ModelContext, title: String? = nil) -> Session {
+        let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000), title: title)
         context.insert(session)
         for hours in stride(from: 0.0, through: 30.0, by: 2.0) {
             insert(context, hoursFromNow: hours).session = session
         }
         session.refreshDoseBounds()
+        return session
+    }
+
+    @Test
+    func `The overlong repair breaks a multi-day session at its rest gaps and keeps the title on the first piece`() throws {
+        let context = try makeContext()
+        _ = stretchedSession(context, title: "Bender")
+        try context.save()
+        #expect(try sessions(context).count == 1)
+
+        try SessionService.repairOverlongSessions(in: context, defaults: freshDefaults())
+
+        let result = try sessions(context)
+        #expect(result.count > 1)
+        for piece in result {
+            let doses = piece.orderedDoses
+            if let first = doses.first?.timestamp, let last = doses.last?.timestamp {
+                #expect(SessionClustering.fitsHorizon(first: first, last: last))
+            }
+        }
+        let earliest = result.min { $0.startDate < $1.startDate }
+        #expect(earliest?.title == "Bender")
+        #expect(result.flatMap(\.orderedDoses).count == 16)
+    }
+
+    @Test
+    func `The overlong repair keeps every note, the summary on the first piece and the rest where they were written`() throws {
+        let context = try makeContext()
+        let session = stretchedSession(context)
+        let base = Date(timeIntervalSince1970: 1_700_000_000)
+        let summary = SessionNote(timestamp: base.addingTimeInterval(29 * 3_600), text: "the whole run", kind: .summary)
+        let early = SessionNote(timestamp: base.addingTimeInterval(1 * 3_600), text: "early")
+        let late = SessionNote(timestamp: base.addingTimeInterval(29 * 3_600), text: "late", kind: .checkIn)
+        for note in [summary, early, late] {
+            context.insert(note)
+            note.session = session
+        }
+        session.note = summary.text
         try context.save()
 
-        // The gate is spent, so the deliberate overlong session survives.
-        SessionService.resplitOverlongSessions(in: context)
+        try SessionService.repairOverlongSessions(in: context, defaults: freshDefaults())
+
+        #expect(try context.fetchCount(FetchDescriptor<SessionNote>()) == 3)
+        #expect(summary.session === session)
+        #expect(session.note == "the whole run")
+        #expect(early.session === session)
+        let latePiece = try #require(late.session)
+        #expect(latePiece !== session)
+        #expect(latePiece.startDate <= late.timestamp)
+    }
+
+    @Test
+    func `The overlong repair runs once per journal`() throws {
+        let context = try makeContext()
+        let defaults = try freshDefaults()
+        SessionService.repairOverlongSessions(in: context, defaults: defaults)
+
+        _ = stretchedSession(context)
+        try context.save()
+
+        SessionService.repairOverlongSessions(in: context, defaults: defaults)
         #expect(try sessions(context).count == 1)
     }
 
@@ -327,10 +348,9 @@ struct SessionServiceTests {
     // MARK: - Candidate windowing (persisted dose bounds)
 
     @Test
-    func `A dose inside a user-merged weeks-spanning session joins it instead of spawning an overlap`() throws {
-        // The reason assignSession cannot use a naive recency window: a merged
-        // session legally spans weeks, and rule 1 (in-span join) must still see
-        // it for a mid-span dose.
+    func `A dose inside a session already spanning days never joins it`() throws {
+        // A stretched session (from before the horizon held everywhere) takes
+        // no more doses, so it can never grow while it waits for the repair.
         let context = try makeContext()
         let early = insert(context, hoursFromNow: 0)
         SessionService.assignSession(for: early, in: context)
@@ -345,9 +365,43 @@ struct SessionServiceTests {
         let midSpan = insert(context, hoursFromNow: 240) // day 10, in-span
         let assigned = SessionService.assignSession(for: midSpan, in: context)
 
-        #expect(assigned === target)
-        #expect(midSpan.session === target)
-        #expect(try sessions(context).count == 1) // no overlapping session spawned
+        #expect(assigned !== target)
+        #expect(try sessions(context).count == 2)
+    }
+
+    @Test
+    func `A back-dated dose never prepends a session past the horizon`() throws {
+        let context = try makeContext()
+        // One session running 0 h … 22 h, every 2 h.
+        let doses = stride(from: 0.0, through: 22.0, by: 2.0).map { insert(context, hoursFromNow: $0) }
+        SessionService.assignUnassignedDoses(in: context)
+        let session = try #require(doses[0].session)
+        #expect(try sessions(context).count == 1)
+
+        // 2.5 h before its first dose: close enough to prepend, but the joined
+        // span would be 24.5 h.
+        let backdated = insert(context, hoursFromNow: -2.5)
+        SessionService.assignSession(for: backdated, in: context)
+
+        #expect(backdated.session !== session)
+        #expect(try sessions(context).count == 2)
+    }
+
+    @Test
+    func `A merge is offered only when the result stays inside the horizon`() throws {
+        let context = try makeContext()
+        let a = insert(context, hoursFromNow: 0)
+        SessionService.assignSession(for: a, in: context)
+        let b = insert(context, hoursFromNow: 20)
+        SessionService.assignSession(for: b, in: context)
+        let c = insert(context, hoursFromNow: 30)
+        SessionService.assignSession(for: c, in: context)
+        let first = try #require(a.session)
+        let second = try #require(b.session)
+        let third = try #require(c.session)
+
+        #expect(SessionService.canMerge(first, second))
+        #expect(!SessionService.canMerge(first, third))
     }
 
     @Test
@@ -400,12 +454,12 @@ struct SessionServiceTests {
         let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000))
         context.insert(session)
         insert(context, hoursFromNow: 0).session = session
-        insert(context, hoursFromNow: 480).session = session // day 20
+        insert(context, hoursFromNow: 20).session = session // inside the 24 h horizon
         session.startDate = Date(timeIntervalSince1970: 1_700_000_000)
         session.lastDoseDate = nil // simulate a row written before the field existed
         try context.save()
 
-        let midSpan = insert(context, hoursFromNow: 240)
+        let midSpan = insert(context, hoursFromNow: 10)
         let assigned = SessionService.assignSession(for: midSpan, in: context)
         #expect(assigned === session) // nil arm keeps the row visible
 

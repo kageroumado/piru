@@ -276,25 +276,13 @@ struct EntryReadHero: View {
         return entry.doseLevel(on: sub)
     }
 
-    /// When this dose dropped below ~3% remaining — the same threshold the
-    /// session's body-load projection uses. `nil` when no half-life is known.
+    /// When this dose dropped below ~3% remaining — the same threshold and the same
+    /// release (``DoseEntry/modeledKinetics(substance:)``) as the session's body-load
+    /// projection. `nil` when the body-load model has nothing to say about the dose.
     private var clearedDate: Date? {
-        guard let halfLife = substance?.halfLifeMinutes, halfLife > 0 else { return nil }
-        let ke = PKModel.ke(fromHalfLifeMinutes: halfLife)
-        let ka = PKResolver.ka(forSubstance: entry.substance, ke: ke)
-        let step = max(1.0, halfLife / 200)
-        var minutes = 0.0
-        var absorbed = false
-        while minutes <= halfLife * 10 {
-            let fraction = PKModel.fractionRemainingInBody(at: minutes, ke: ke, ka: ka)
-            if fraction > 0.03 {
-                absorbed = true
-            } else if absorbed {
-                return entry.timestamp.addingTimeInterval(minutes * 60)
-            }
-            minutes += step
-        }
-        return nil
+        guard let modeled = entry.modeledKinetics(substance: substance),
+              let minutes = modeled.kinetics.minutesUntilRemaining(0.03) else { return nil }
+        return entry.timestamp.addingTimeInterval(minutes * 60)
     }
 }
 

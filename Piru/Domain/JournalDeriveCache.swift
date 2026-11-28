@@ -13,7 +13,8 @@ import Synchronization
 /// bump the generation), plus everything the resolution reads that lives
 /// outside the dose log — the color assignments, the body weight that scales
 /// dose intensity, the custom-substance overlay (relabels, durations, dose
-/// ladders), the substance database file, and the app build. Rows are keyed
+/// ladders), the substance database file and language, the region that
+/// spells the titles (Paracetamol, Acetaminophen), and the app build. Rows are keyed
 /// by the entry's `UUID` and carry the deterministic fingerprint the diff
 /// engine compares, so an entry edited since the cache was written simply
 /// misses and re-resolves.
@@ -21,7 +22,7 @@ nonisolated enum JournalDeriveCache {
     nonisolated struct Key: Codable, Equatable, Sendable {
         /// Bumped when the encoded rows change shape, so a file from an older
         /// build misses instead of half-decoding.
-        var format = 1
+        var format = 2
         let storeGeneration: Int
         let entryCount: Int
         let newestTimestamp: Date?
@@ -29,6 +30,7 @@ nonisolated enum JournalDeriveCache {
         let weightKg: Double
         let customSignature: Int
         let databaseSignature: String
+        let region: String
         let appBuild: String
         /// Whose store the rows were derived from; generations count per profile.
         var profileID = ProfileScope.currentID

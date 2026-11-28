@@ -22,9 +22,11 @@ final class PhoneSyncCoordinator: NSObject {
     private var pushPending = false
 
     /// Bind the coordinator to the store and activate the session. No-op on devices without
-    /// WatchConnectivity (iPad, Mac). Idempotent.
+    /// WatchConnectivity (iPad, Mac), and on the launch's temporary store: the watch keeps
+    /// its doses queued until a launch opens the journal, where a dose received now would be
+    /// gone at the next quit. Idempotent.
     func configure(container: ModelContainer) {
-        guard WCSession.isSupported() else { return }
+        guard WCSession.isSupported(), !container.isLaunchFallback else { return }
         self.container = container
         let session = WCSession.default
         session.delegate = self

@@ -55,6 +55,17 @@ final class SessionNoteDraft {
             || !descriptors.isEmpty
     }
 
+    /// Whether closing the sheet would lose something the user did: any field
+    /// moved off the note being edited, or anything entered in a new one. The
+    /// heart rate fills itself in, so it never counts.
+    var hasChanges: Bool {
+        guard let existing else { return hasContent }
+        return timestamp != existing.timestamp || text != existing.text
+            || shulgin != existing.shulgin || mood != existing.mood || energy != existing.energy
+            || social != existing.social || worked != existing.worked
+            || descriptors != existing.descriptors
+    }
+
     // MARK: - Descriptor chips
 
     /// Whether the concept behind `slug` is already on the note.
