@@ -100,7 +100,7 @@ struct ContentView: View {
             // id here lets the navigator reveal an already-open session screen
             // instead of presenting a duplicate sheet over it.
             let context = ProfileDirectory.shared.activeContainer.mainContext
-            let sessionID = outcome.sheet == .sessionDetail ? mostRecentSessionID(in: context) : nil
+            let sessionID = outcome.sheet == .sessionDetail ? ActiveSessionManager.shared.currentSession(in: context)?.id : nil
             AppNavigator.shared.apply(outcome, currentSessionID: sessionID)
         }
     }
@@ -117,16 +117,6 @@ struct ContentView: View {
             navigator.apply(outcome)
         }
     }
-}
-
-/// The session the `.sessionDetail` sheet would resolve — the most recent by
-/// start date (mirrors `CurrentSessionHost`). Used by the deep link handler,
-/// the session accessory and the macOS sidebar's session row to reveal an already-open session screen rather
-/// than presenting a duplicate sheet.
-func mostRecentSessionID(in context: ModelContext) -> UUID? {
-    var descriptor = FetchDescriptor<Session>(sortBy: [SortDescriptor(\.startDate, order: .reverse)])
-    descriptor.fetchLimit = 1
-    return try? context.fetch(descriptor).first?.id
 }
 
 // MARK: - Launch Chrome Modifiers
@@ -524,7 +514,7 @@ private extension View {
                 onShowSessionDetail: {
                     guard navigator.sheetStack.isEmpty else { return }
                     navigator.revealOrPresentSessionDetail(
-                        currentSessionID: mostRecentSessionID(in: modelContext),
+                        currentSessionID: ActiveSessionManager.shared.currentSession(in: modelContext)?.id,
                     )
                 },
                 onAdd: {

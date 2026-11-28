@@ -64,11 +64,27 @@ enum InstallRecord {
 
     /// Records the first build when none is on file. An install that has
     /// already finished onboarding predates the record and counts as build 0.
+    /// A fresh install also starts with ``freshInstallSettings``.
     static func recordIfNeeded(hasCompletedOnboarding: Bool) {
-        guard UserDefaults.standard.object(forKey: key) == nil else { return }
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: key) == nil else { return }
         let current = Int(LaunchCacheInputs.appBuild) ?? 0
-        UserDefaults.standard.set(hasCompletedOnboarding ? 0 : current, forKey: key)
+        defaults.set(hasCompletedOnboarding ? 0 : current, forKey: key)
+        guard !hasCompletedOnboarding else { return }
+        for (setting, value) in freshInstallSettings where defaults.object(forKey: setting) == nil {
+            defaults.set(value, forKey: setting)
+        }
     }
+
+    /// Settings whose starting value differs between a fresh install and an
+    /// existing one. The code's fallback for each key stays the value existing
+    /// installs have always had, so an install that never chose keeps its
+    /// behavior, and a choice the user made is never overwritten.
+    ///
+    /// - `liveActivityEnabled`: Automatic Live Activity starts on.
+    private static let freshInstallSettings: [String: Bool] = [
+        "liveActivityEnabled": true,
+    ]
 
     static var firstBuild: Int {
         UserDefaults.standard.integer(forKey: key)

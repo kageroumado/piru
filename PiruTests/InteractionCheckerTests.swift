@@ -386,18 +386,35 @@ struct InteractionCheckerTests {
     }
 
     @Test
-    func `A set that is entirely quiet folds whole`() {
-        // Three stimulants: every pairing is a caution, so the count is the
-        // honest summary and no single row deserves the space.
+    func `A set that is entirely quiet folds whole past three`() throws {
+        // Stimulant pairings are all cautions; one more than the threshold of
+        // them makes the count the honest summary, with no row worth the space.
+        let quiet = InteractionChecker.checkBatch(
+            ["Caffeine", "Amphetamine", "Methylphenidate", "Cocaine"],
+            against: [],
+        )
+        try #require(!quiet.isEmpty)
+        #expect(quiet.allSatisfy { $0.prominence < .notable })
+        let results = (0 ... InteractionProminence.wholeSetFoldThreshold).map { quiet[$0 % quiet.count] }
+        let split = results.partitionedForReview()
+        #expect(split.shown.isEmpty)
+        #expect(split.folded.count == results.count)
+    }
+
+    @Test
+    func `Three quiet findings with nothing above them all show`() throws {
+        // A disclosure reading "3 combinations" over an empty section hides
+        // everything to save three rows.
         let results = InteractionChecker.checkBatch(
             ["Caffeine", "Amphetamine", "Methylphenidate", "Cocaine"],
             against: [],
         )
-        #expect(results.count > 2)
-        #expect(results.allSatisfy { $0.prominence < .notable })
-        let split = results.partitionedForReview()
-        #expect(split.shown.isEmpty)
-        #expect(split.folded.count == results.count)
+        try #require(results.count >= 3)
+        let three = Array(results.prefix(3))
+        #expect(three.allSatisfy { $0.prominence < .notable })
+        let split = three.partitionedForReview()
+        #expect(split.shown.count == 3)
+        #expect(split.folded.isEmpty)
     }
 
     @Test
@@ -408,5 +425,19 @@ struct InteractionCheckerTests {
         #expect(!danger.leadClause.contains("—"))
         #expect(danger.leadClause.count < danger.description.count)
         #expect(!danger.leadClause.isEmpty)
+    }
+
+    /// A pair reads in the names the user sees: the catalog title (酒精 in a
+    /// Chinese UI, Paracetamol in the UK), and for a logged dose its own title.
+    @Test
+    func `A pair carries display titles beside the names it matched on`() throws {
+        let pair = try #require(InteractionChecker.checkBatch(["Alcohol", "Pregabalin"], against: []).first)
+        #expect(pair.titleA == SubstanceLibrary.lookup(pair.substanceA)?.displayTitle)
+        #expect(pair.titleB == SubstanceLibrary.lookup(pair.substanceB)?.displayTitle)
+
+        let dose = DoseEntry(substance: "Pregabalin", amount: 150, productName: "Lyrica")
+        let found = try #require(InteractionChecker.check("Alcohol", against: [dose], policy: .explore).first { $0.counterpart != nil })
+        #expect(found.substanceB == "Pregabalin")
+        #expect(found.titleB == "Lyrica")
     }
 }

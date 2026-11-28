@@ -17,6 +17,9 @@ import WidgetKit
 @MainActor
 enum ProfileSwitcher {
     static func switchTo(_ id: UUID, directory: ProfileDirectory = .shared) async {
+        // A notification tap can arrive before the journal could be read; the
+        // registry and the stores open with it.
+        await directory.protectedData.waitUntilAvailable()
         guard id != directory.activeProfileID, directory.profiles.contains(where: { $0.id == id }) else { return }
         LiveActivityManager.shared.endForProfileSwitch()
         ActiveSessionManager.shared.clearSession()

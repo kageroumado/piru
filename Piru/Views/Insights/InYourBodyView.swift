@@ -173,7 +173,7 @@ struct InYourBodyView: View {
                         .frame(width: 10, height: 10)
 
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(CustomSubstanceStore.shared.displayName(for: active.name))
+                        Text(active.displayName)
                             .sectionLabel()
                             .foregroundStyle(.primary)
                         Text(activeSubtitle(active))

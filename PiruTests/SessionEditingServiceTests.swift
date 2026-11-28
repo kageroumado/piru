@@ -113,6 +113,22 @@ struct SessionEditingServiceTests {
     }
 
     @Test
+    func `A retime days away from the session's other doses re-places the dose`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let store = try makeStore()
+        let (session, doses) = try session(in: store.context, dosesAt: [0, 1])
+
+        doses[1].timestamp = time(60)
+        SessionEditingService.shared.retimed(doses[1], from: time(1), in: store.context)
+
+        #expect(doses[1].session != nil)
+        #expect(doses[1].session !== session)
+        #expect(session.orderedDoses.map(\.id) == [doses[0].id])
+        #expect(session.lastDoseDate == time(0))
+        #expect(doses[1].session?.startDate == time(60))
+    }
+
+    @Test
     func `Retime to the same time changes nothing and stays silent`() throws {
         let store = try makeStore()
         let (session, doses) = try session(in: store.context, dosesAt: [0, 2])

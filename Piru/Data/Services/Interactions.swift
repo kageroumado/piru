@@ -177,8 +177,14 @@ nonisolated enum InteractionMechanism {
 
 struct InteractionResult: Equatable {
     let severity: InteractionSeverity
+    /// The names the pair was checked under; matching and deduplication key on these.
     let substanceA: String
     let substanceB: String
+    /// What the user calls each side, for display: the substance's
+    /// ``Substance/displayTitle`` (酒精, Paracetamol, a relabel), or for
+    /// ``counterpart`` the logged dose's ``DoseTitle``.
+    let titleA: String
+    let titleB: String
     let description: String
 
     /// The class pair whose rule produced this warning — the identity a
@@ -216,11 +222,17 @@ struct InteractionResult: Equatable {
         self.severity = severity
         self.substanceA = substanceA
         self.substanceB = substanceB
+        titleA = Self.title(for: substanceA)
+        titleB = counterpart?.title ?? Self.title(for: substanceB)
         self.description = description
         self.ruleKey = ruleKey
         self.overlapFactor = overlapFactor
         self.doseFactor = doseFactor
         self.counterpart = counterpart
+    }
+
+    private static func title(for name: String) -> String {
+        SubstanceLibrary.lookup(name)?.displayTitle ?? name
     }
 
     /// Relevance-weighted score used to order warnings and, on warn surfaces,
@@ -345,6 +357,10 @@ enum InteractionProminence: Int, Comparable, CaseIterable {
     /// Worth stopping for.
     case blocking = 2
 
+    /// The most findings an all-quiet review shows as rows before folding
+    /// them whole (`partitionedForReview()`).
+    static let wholeSetFoldThreshold = 3
+
     var demoted: InteractionProminence {
         InteractionProminence(rawValue: rawValue - 1) ?? .background
     }
@@ -370,12 +386,18 @@ extension [InteractionResult] {
     /// Folding buys nothing when there is almost nothing to fold: one or two
     /// findings fit, whatever they are, and hiding one behind a disclosure that
     /// says "1 more" costs a tap and reads as an error. Past that, the quiet
-    /// ones move out of the way so the loud ones are visible — and when *all* of
-    /// them are quiet the whole set folds, because then the count is the honest
-    /// summary and no single row deserves the space.
+    /// ones move out of the way so the loud ones are visible. When *all* of them
+    /// are quiet, up to ``InteractionProminence/wholeSetFoldThreshold`` still show as rows, since a
+    /// disclosure with nothing above it hides the whole section to save three
+    /// lines; past that the whole set folds and the count is the summary.
     func partitionedForReview() -> (shown: [InteractionResult], folded: [InteractionResult]) {
         guard count > 2 else { return (self, []) }
-        return (admitted(.notable), filter { $0.prominence < .notable })
+        let shown = admitted(.notable)
+        let quiet = filter { $0.prominence < .notable }
+        if shown.isEmpty, quiet.count <= InteractionProminence.wholeSetFoldThreshold {
+            return (self, [])
+        }
+        return (shown, quiet)
     }
 }
 

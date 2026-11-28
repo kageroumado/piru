@@ -103,18 +103,57 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
     /// The one slot of a med with no set time: any dose that day fills it.
     private static let anytimeSlotMinutes = 0
 
-    /// The members of `group` a reminder stages in quick log: every member
-    /// except a scheduled med whose slots in this group today's doses already
-    /// satisfy, by the rule My Meds ticks slots off with
+    /// The members of `group` a reminder stages in quick log: every member due
+    /// today except a scheduled med whose slots in this group today's doses
+    /// already satisfy, by the rule My Meds ticks slots off with
     /// (``ToleranceStore/takenSlots(_:doses:)``). An as-needed med always
     /// stays. `todayEntries` are the doses of today's journal day.
     static func membersToStage(
-        of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry], calendar: Calendar = .current,
+        of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
+        calendar: Calendar = .current, now: Date = .now,
     ) -> [DailyDoseItem] {
+        openMembers(of: group, items: items, todayEntries: todayEntries, calendar: calendar, now: now).map(\.item)
+    }
+
+    /// What one tap on `group`'s quick-log pill stages: the open members
+    /// (``membersToStage(of:items:todayEntries:calendar:now:)``) whose slot in
+    /// the group is due within ``DueNowSlot/dueSoonLeadMinutes``, so a 7:00 tap
+    /// on Morning leaves an 11:00 med to its own time. A group with nothing
+    /// due that soon stages every open member (evening meds taken early), and a
+    /// group with none open stages every member due today, as a re-log.
+    static func pillMembers(
+        of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
+        calendar: Calendar = .current, now: Date = .now,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> [DailyDoseItem] {
+        let open = openMembers(of: group, items: items, todayEntries: todayEntries, calendar: calendar, now: now)
+        guard !open.isEmpty else {
+            let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
+            return items.filter { belongs($0, to: group) && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today)) }
+        }
+        let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
+        let dueSoon = open.filter { member in
+            member.item.isAsNeeded || member.item.reminderTimesMinutes.isEmpty || member.openSlots.contains {
+                Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) <= nowMinutes + DueNowSlot.dueSoonLeadMinutes
+            }
+        }
+        return (dueSoon.isEmpty ? open : dueSoon).map(\.item)
+    }
+
+    /// Each member of `group` due today that still has a slot open in it,
+    /// with those open slots (minutes from midnight; an anytime med's one
+    /// slot is ``anytimeSlotMinutes``). An as-needed member always stays and
+    /// carries no slots.
+    private static func openMembers(
+        of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
+        calendar: Calendar, now: Date,
+    ) -> [(item: DailyDoseItem, openSlots: [Int])] {
         let products = CustomSubstanceStore.shared.productMeds
-        return items.filter { item in
-            guard belongs(item, to: group) else { return false }
-            guard !item.isAsNeeded else { return true }
+        let today = calendar.journalDay(for: now, boundaryHour: Calendar.sessionDayBoundaryHour)
+        return items.compactMap { item -> (item: DailyDoseItem, openSlots: [Int])? in
+            guard belongs(item, to: group) else { return nil }
+            guard !item.isAsNeeded else { return (item, []) }
+            guard AdherenceCalculator.isDue(item, on: today) else { return nil }
             let doses = todayEntries
                 .filter { AdherenceCalculator.entryMatches(entry: $0, item: item, products: products) }
                 .map { entry in
@@ -125,7 +164,8 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
             let slots = times.isEmpty ? [anytimeSlotMinutes] : times
             let slotsInGroup = times.isEmpty ? slots : times.filter { Self.group(forMinutes: $0) == group }
             let taken = ToleranceStore.takenSlots(slots, doses: doses)
-            return !slotsInGroup.allSatisfy(taken.contains)
+            let open = slotsInGroup.filter { !taken.contains($0) }
+            return open.isEmpty ? nil : (item, open)
         }
     }
 }
