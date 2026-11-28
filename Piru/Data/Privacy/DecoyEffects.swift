@@ -27,6 +27,8 @@ enum DecoyEffects {
         await DecoyNotifications.restore(hidesDetails: PrivacySettings.hidesDetails())
         clearDerivedCaches()
         WidgetCenter.shared.reloadAllTimelines()
+        // A share that arrived while the decoy showed opens now.
+        ShareInbox.shared.openHeld()
     }
 
     /// Delete the derived caches on disk: the timeline strip, the journal

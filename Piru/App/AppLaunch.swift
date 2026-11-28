@@ -301,6 +301,7 @@ enum AppLaunch {
             await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
             await syncOtherProfilesReminders()
             PrivacyEffects.reconcileNotifications()
+            ShareInbox.shared.openHeld()
             await SharedInventory.shared.refresh()
         }
     }
