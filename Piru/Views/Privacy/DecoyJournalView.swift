@@ -97,7 +97,7 @@ private struct WaysInSection: View {
             }
             .tint(Theme.accent)
 
-            #if !os(Android)
+            #if os(iOS)
                 Toggle(isOn: Binding(
                     get: { decoy.allowsShortcut },
                     set: { decoy.setAllowsShortcut($0) },
@@ -119,7 +119,7 @@ private struct WaysInSection: View {
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 Text("Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.")
-                #if !os(Android)
+                #if os(iOS)
                     if decoy.allowsShortcut {
                         Text("For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.")
                     }

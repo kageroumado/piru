@@ -38,23 +38,54 @@ struct PrivacyShield: View {
 
     private struct PrivacyShieldModifier: ViewModifier {
         @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.appNavigator) private var navigator
         @State private var lock = AppLockStore.shared
 
         func body(content: Content) -> some View {
             content
                 .accessibilityHidden(lock.isLocked)
+                // Nothing under the lock screen takes a click or a key.
+                .disabled(lock.isLocked)
                 .overlay { PrivacyShield(isActive: true) }
-                .onChange(of: scenePhase) { old, phase in
-                    if phase == .background {
-                        lock.movedToBackground()
-                    } else if old == .background {
-                        lock.returningToForeground()
-                    }
-                }
+                .modifier(LockAfterClock())
                 .onChange(of: lock.isLocked) { _, locked in
                     // A sheet sits above the overlay, so it closes with the lock.
-                    if locked { AppNavigator.shared.dismissAll() }
+                    if locked { navigator.dismissAll() }
                 }
+                .onChange(of: navigator.sheetStack.isEmpty) { _, isEmpty in
+                    // And none opens over it: a menu command or a link that
+                    // arrives while Piru is locked presents nothing.
+                    if lock.isLocked, !isEmpty { navigator.dismissAll() }
+                }
+        }
+    }
+
+    /// Runs Lock After off the moments Piru stops and starts being in use: on
+    /// a Mac, the app going to the back and coming forward again; elsewhere,
+    /// the scene's move to and from the background.
+    private struct LockAfterClock: ViewModifier {
+        @Environment(\.scenePhase) private var scenePhase
+        @State private var lock = AppLockStore.shared
+
+        func body(content: Content) -> some View {
+            #if os(macOS)
+                content
+                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                        lock.movedToBackground()
+                    }
+                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                        lock.returningToForeground()
+                    }
+            #else
+                content
+                    .onChange(of: scenePhase) { old, phase in
+                        if phase == .background {
+                            lock.movedToBackground()
+                        } else if old == .background {
+                            lock.returningToForeground()
+                        }
+                    }
+            #endif
         }
     }
 #endif
