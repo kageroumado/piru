@@ -340,10 +340,10 @@ enum AppLaunch {
         }
     }
 
-    /// A move to the background: the opt-in, end-to-end encrypted automatic
-    /// backup, which returns at once unless the user enabled it (debounced and
-    /// change-gated internally). A host that can be suspended keeps the process
-    /// alive until this returns.
+    /// A move to the background: the journal files take the protection Seal
+    /// When iPhone Locks asks for, then the automatic encrypted backup runs
+    /// (debounced and change-gated internally). A host that can be suspended
+    /// keeps the process alive until this returns.
     static func enteredBackground(container: ModelContainer) async {
         // Before the phone can lock: the sidecars SQLite made since the last
         // pass are sealed too.
