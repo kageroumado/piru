@@ -11,7 +11,7 @@
       { "name": "D-methamphetamine", "isomer": "D", "displayName": "Dextromethamphetamine" },
       { "name": "L-methamphetamine", "isomer": "L", "displayName": "Levomethamphetamine", "synonyms": ["Levmetamfetamine", "L-metamphetamine", "l-desoxyephedrine"] } ] },
     { "parent": "Amphetamine",    "variants": [
-      { "name": "Dextroamphetamine", "isomer": "D", "displayName": "Dextroamphetamine", "brands": ["Dexedrine", "Dexedrine Spansule", "Dextrostat", "ProCentra", "Xelstrym", "Zenzedi"], "synonyms": ["Dexamfetamine", "S-(+)-amphetamine"] } ] },
+      { "name": "Dextroamphetamine", "isomer": "D", "displayName": "Dextroamphetamine", "brands": ["Amfexa", "Attentin", "Dexedrine", "Dexedrine Spansule", "Dextrostat", "ProCentra", "Xelstrym", "Zenzedi"], "synonyms": ["Dexamfetamine", "S-(+)-amphetamine"] } ] },
     { "parent": "Methylphenidate", "variants": [
       { "name": "Dexmethylphenidate", "isomer": "D", "displayName": "Dexmethylphenidate", "brands": ["Focalin"], "synonyms": ["d-threo-methylphenidate"] } ] },
     { "parent": "Modafinil",      "variants": [
