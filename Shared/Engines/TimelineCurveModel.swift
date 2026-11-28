@@ -140,11 +140,11 @@ nonisolated enum TimelineCurveModel {
         } else {
             for s in substances {
                 let offset = s.doseTimestamp.timeIntervalSince(earliestDose) / 60
-                let scale = Self.heightScale(for: s, substances: substances, maxDose: maxDose)
+                let scale = Self.drawnAmplitude(for: s, substances: substances, maxDose: maxDose, yNorm: yNorm)
                 upper = max(upper, offset + Self.curveExtent(for: s))
                 curves.append { t in
                     let local = t - offset
-                    return local >= 0 ? Self.intensity(at: local, for: s) * scale * yNorm : 0
+                    return local >= 0 ? Self.intensity(at: local, for: s) * scale : 0
                 }
             }
         }
@@ -182,6 +182,20 @@ nonisolated enum TimelineCurveModel {
         maxDose _: [String: Double],
     ) -> Double {
         max(0.0001, hill(substance.doseMagnitude))
+    }
+
+    /// The amplitude an unstacked dose's curve is drawn to: its ``heightScale(for:substances:maxDose:)``
+    /// normalized by `yNorm` so the tallest curve fills the graph, then lifted by
+    /// ``compressedAmplitude(_:)``. The drawn curve, its now-dot, the scrub dots and
+    /// readout, the milestones and the tail scan all multiply ``intensity(at:for:)``
+    /// by this one value, so each lands on the line the canvas draws.
+    nonisolated static func drawnAmplitude(
+        for substance: ActiveSubstanceState,
+        substances: [ActiveSubstanceState],
+        maxDose: [String: Double],
+        yNorm: Double,
+    ) -> Double {
+        compressedAmplitude(heightScale(for: substance, substances: substances, maxDose: maxDose) * yNorm)
     }
 
     /// Highest curve peak across all substances/groups. Used to normalize the
