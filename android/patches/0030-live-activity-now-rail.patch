@@ -4,10 +4,11 @@ diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
 index 13864239..e359c976 100644
 --- a/Shared/TimelineGraphView.swift
 +++ b/Shared/TimelineGraphView.swift
-@@ -828,17 +828,24 @@ struct TimelineGraphView: View, Equatable {
+@@ -849,18 +849,25 @@ struct TimelineGraphView: View, Equatable {
      /// The ``timeDrivenNow`` rail: spans the compact axis exactly (inset as
      /// the canvas plots it), so its filled end sits under the present on the
-     /// curves above.
+     /// curves above. Dimmed white, so it reads as a scale under the curves
+     /// rather than a stroke as strong as theirs.
 +    @ViewBuilder
      private var nowRail: some View {
 -        let axisStart = earliestDose
@@ -21,7 +22,7 @@ index 13864239..e359c976 100644
              EmptyView()
 -        }
 -        .progressViewStyle(.linear)
--        .tint(.white)
+-        .tint(.white.opacity(0.55))
 -        .padding(.horizontal, GraphMetrics.compactInset)
 +        #else
 +            let axisStart = earliestDose
@@ -32,7 +33,7 @@ index 13864239..e359c976 100644
 +                EmptyView()
 +            }
 +            .progressViewStyle(.linear)
-+            .tint(.white)
++            .tint(.white.opacity(0.55))
 +            .padding(.horizontal, GraphMetrics.compactInset)
 +        #endif
      }
