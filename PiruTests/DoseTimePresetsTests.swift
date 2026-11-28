@@ -43,11 +43,13 @@ struct DoseTimePresetsTests {
     }
 
     @Test
-    func `offsetLabel keeps whole hours in hours and leftover minutes in minutes`() {
+    func `offsetLabel reads whole hours as hours, mixed values as hours and minutes, a full day as a day`() {
         #expect(TrayTime.offsetLabel(minutes: 30) == "30 min ago")
         #expect(TrayTime.offsetLabel(minutes: 60) == "1h ago")
         #expect(TrayTime.offsetLabel(minutes: 120) == "2h ago")
         // 90 min must not round down to a wrong "1h ago".
-        #expect(TrayTime.offsetLabel(minutes: 90) == "90 min ago")
+        #expect(TrayTime.offsetLabel(minutes: 90) == "1h 30m ago")
+        #expect(TrayTime.offsetLabel(minutes: 1_439) == "23h 59m ago")
+        #expect(TrayTime.offsetLabel(minutes: 1_440) == "1 day ago")
     }
 }

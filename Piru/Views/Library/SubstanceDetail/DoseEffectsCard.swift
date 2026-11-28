@@ -171,7 +171,7 @@ struct DoseEffectsCard: View {
                 trioDivider
                 trioCell("Peak", duration.peak ?? duration.comeup)
                 trioDivider
-                trioCell("Total", duration.total ?? duration.offset)
+                trioCell("Total", duration.displayTotal)
             }
 
             if foldedPhases(duration) {

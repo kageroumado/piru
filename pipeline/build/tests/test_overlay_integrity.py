@@ -63,6 +63,9 @@ _KNOWN_CROSS_CATEGORY_DURATION = {
     # A sole-source peak/offset identical in both files, so a suspected template.
     # Both are on the needs-sourcing baseline (curated-override-baseline.json).
     frozenset({"N-Acetylcysteine", "Prochlorperazine"}),
+    # One drug in two rows: Cannabis is dosed in mg THC, so both oral routes share
+    # the timeline cited to Grotenhermen 2003 (pmid:12648025) on purpose.
+    frozenset({"Cannabis", "THC"}),
 }
 # Exact-InChIKey collisions across distinct rows: merge failures / corruption.
 # This set must stay empty. Corrupt-key clusters get distinct PubChem-verified keys

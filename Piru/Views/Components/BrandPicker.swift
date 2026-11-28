@@ -13,7 +13,9 @@ import SwiftUI
 /// Ritalin LA), each listing its flagship/curve brands with the niche ones tucked
 /// under **More…**. Selecting a brand sets `productName` + `releaseForm` and clears
 /// the isomer (every brand here is the racemic parent — the enantiomer axis,
-/// Focalin, is its own picker and its own search).
+/// Focalin, is its own picker and its own search). With an extended-release brand
+/// chosen, **Crushed (taken as immediate release)** keeps the brand and records
+/// release `IR`, so the dose draws the immediate-release curve under its own name.
 ///
 /// It shows only when the substance has an extended-release brand — that is the
 /// multi-formulation case worth surfacing; an immediate-release-only substance
@@ -75,6 +77,18 @@ struct BrandPicker: View {
         isomer = nil
     }
 
+    /// Whether the chosen extended-release brand was taken crushed: the brand stays,
+    /// the release reads immediate.
+    private var isCrushed: Bool {
+        releaseForm?.uppercased() == Self.immediateRelease
+    }
+
+    private func toggleCrushed(_ brand: SubstanceStore.BrandProduct) {
+        releaseForm = isCrushed ? brand.releaseForm : Self.immediateRelease
+    }
+
+    private static let immediateRelease = "IR"
+
     private func selectRegular() {
         productName = nil
         releaseForm = nil
@@ -129,6 +143,23 @@ struct BrandPicker: View {
                 String(localized: "Extended-release", comment: "Brand picker: the extended-release brand group"),
                 extendedReleaseBrands,
             )
+        }
+
+        if let brand = currentBrand, brand.isExtendedRelease {
+            Divider()
+            Button {
+                toggleCrushed(brand)
+            } label: {
+                let title = String(
+                    localized: "Crushed (taken as immediate release)",
+                    comment: "Brand picker: the extended-release brand was crushed, so its whole dose released at once",
+                )
+                if isCrushed {
+                    Label(title, systemImage: "checkmark")
+                } else {
+                    Text(title)
+                }
+            }
         }
     }
 

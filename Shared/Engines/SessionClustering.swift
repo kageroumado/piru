@@ -49,8 +49,9 @@ import Foundation
 /// - **Hard cap** (``horizon``, 24 h): a dose more than 24 h after the session's
 ///   *first* dose always starts a new session, no matter how tightly spaced —
 ///   sessions are day-scoped (the timeline graph only renders 24 h), so nothing
-///   is allowed to exceed a day. The user re-attaches days with an explicit
-///   merge if they really were one run.
+///   is allowed to exceed a day. Every path that puts a dose into a session
+///   keeps this (``fitsHorizon(first:last:)``): log-time assignment, a retime,
+///   a move and a merge.
 /// - ``k`` (1.2): how far past the modeled wear-off still counts as the same
 ///   session — people redose into the comedown and still call it one session.
 /// - ``effectTailCap`` (9 h): the per-dose effect tail is clamped to this for
@@ -293,16 +294,37 @@ enum SessionClustering {
         return .newSession
     }
 
+    /// Whether a session whose doses run from `first` to `last` stays inside
+    /// ``Constants/horizon`` — the invariant every join, retime, move and merge
+    /// keeps. Strict, like ``placement(of:into:)``: a dose exactly one horizon
+    /// after the first starts a new session.
+    static func fitsHorizon(first: Date, last: Date) -> Bool {
+        last.timeIntervalSince(first) < Constants.horizon
+    }
+
+    /// The times a dose can take inside a session spanning
+    /// `[sessionFirst, sessionLast]` without that session reaching
+    /// ``Constants/horizon``, a minute inside each end so a minute-precision
+    /// time picker can't land on the boundary.
+    static func horizonWindow(sessionFirst: Date, sessionLast: Date) -> ClosedRange<Date> {
+        let lower = sessionLast.addingTimeInterval(-Constants.horizon + 60)
+        let upper = sessionFirst.addingTimeInterval(Constants.horizon - 60)
+        return lower ... max(lower, upper)
+    }
+
     /// Whether a dose at `doseTime` is close enough to an existing session
     /// spanning `[sessionFirst, sessionLast]` to be moved into it *keeping its
     /// timestamp*, without stretching that session across a long quiescent gap.
     ///
-    /// True when the dose already falls inside the span, or within a fresh
-    /// session's sleep ``Constants/ceilingMax`` of either edge — the widest reach
-    /// the clustering heuristic ever allows. A move to a farther session must
-    /// re-time the dose so the session stays a coherent single span; this is the
-    /// predicate the reassign UI uses to decide whether to ask for a new time.
+    /// True when the joined span stays within ``fitsHorizon(first:last:)`` and
+    /// the dose falls inside the span or within a fresh session's sleep
+    /// ``Constants/ceilingMax`` of either edge — the widest reach the clustering
+    /// heuristic ever allows. A move to a farther session must re-time the dose
+    /// so the session stays a coherent single span; this is the predicate the
+    /// reassign UI uses to decide whether to ask for a new time, and the one a
+    /// retime uses to decide whether the dose still belongs to its session.
     static func canJoinKeepingTime(doseTime: Date, sessionFirst: Date, sessionLast: Date) -> Bool {
+        guard fitsHorizon(first: min(doseTime, sessionFirst), last: max(doseTime, sessionLast)) else { return false }
         if doseTime >= sessionFirst, doseTime <= sessionLast { return true }
         let gap = doseTime < sessionFirst
             ? sessionFirst.timeIntervalSince(doseTime)

@@ -39,14 +39,20 @@ struct BodyLoadEntryTests {
             let isDepot = PKResolver.isDepot(entry: entry)
             #expect(snapshot.quantity(using: substance) == (substance?.quantity(of: entry) ?? entry.quantity), "\(entry.substance)")
             #expect(snapshot.namesUnmodeledForm == entry.namesUnmodeledForm, "\(entry.substance)")
-            #expect(snapshot.productDuration == entry.productDuration, "\(entry.substance)")
+            #expect(snapshot.hasModeledRelease == entry.hasModeledRelease, "\(entry.substance)")
             #expect(snapshot.isDepot == isDepot, "\(entry.substance)")
             #expect(
                 snapshot.halfLifeMinutes(substance: substance, isDepot: isDepot)
                     == PKResolver.halfLifeMinutes(for: entry, substance: substance),
                 "\(entry.substance)",
             )
-            #expect(snapshot.applyingMeal(to: base) == entry.applyingMeal(to: base), "\(entry.substance)")
+            if let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) {
+                #expect(
+                    PKResolver.kinetics(for: snapshot.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot)
+                        == PKResolver.kinetics(for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot),
+                    "\(entry.substance)",
+                )
+            }
         }
     }
 
@@ -55,9 +61,11 @@ struct BodyLoadEntryTests {
         await SubstanceStore.shared.ensureAllLoaded()
         let snapshots = entries.map(BodyLoadEntry.init)
         #expect(snapshots.contains { $0.isDepot })
-        #expect(snapshots.contains { $0.productDuration != nil })
-        #expect(snapshots.contains { $0.applyingMeal(to: base) != base })
+        #expect(snapshots.contains { DoseEntry.productDuration(named: $0.productName, releaseForm: $0.releaseForm) != nil })
+        #expect(snapshots.contains {
+            MealState.shifting(base, by: $0.meal, substance: $0.substance, product: $0.productName, route: $0.route) != base
+        })
         #expect(snapshots.contains { $0.quantity(using: nil) == nil })
-        #expect(snapshots.contains { $0.namesUnmodeledForm && $0.productDuration == nil })
+        #expect(snapshots.contains { $0.namesUnmodeledForm && !$0.hasModeledRelease })
     }
 }

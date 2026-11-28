@@ -228,7 +228,7 @@ private let excludedSettingKeys: [String: String] = [
     "reveal": "Core Animation key, not a default",
     "skipTarget": "notification userInfo key, not a default",
     "didOfferSessionVitals": "prompt flag",
-    "didResplitOverlongSessionsV1": "migration bookkeeping",
+    "didRepairOverlongSessionsV2": "migration bookkeeping",
     "discordPromptDismissedForever": "prompt flag",
     "discordPromptShown": "prompt flag",
     "dockLabelsMigrated_v1": "migration bookkeeping",

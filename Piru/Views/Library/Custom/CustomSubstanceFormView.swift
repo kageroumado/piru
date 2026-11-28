@@ -29,6 +29,10 @@ private final class CustomSubstanceDraft {
         var peakMax: Double?
         var offsetMin: Double?
         var offsetMax: Double?
+        var afterglowMin: Double?
+        var afterglowMax: Double?
+        var totalMin: Double?
+        var totalMax: Double?
     }
 
     var name: String
@@ -77,6 +81,10 @@ private final class CustomSubstanceDraft {
         duration.peakMax = Self.positive(seedDuration?.peak?.max)
         duration.offsetMin = Self.positive(seedDuration?.offset?.min)
         duration.offsetMax = Self.positive(seedDuration?.offset?.max)
+        duration.afterglowMin = Self.positive(seedDuration?.afterglow?.min)
+        duration.afterglowMax = Self.positive(seedDuration?.afterglow?.max)
+        duration.totalMin = Self.positive(seedDuration?.total?.min)
+        duration.totalMax = Self.positive(seedDuration?.total?.max)
     }
 
     /// Non-positive shipped values render as an empty field, matching the
@@ -139,8 +147,12 @@ private final class CustomSubstanceDraft {
         let comeup = range(duration.comeupMin, duration.comeupMax)
         let peak = range(duration.peakMin, duration.peakMax)
         let offset = range(duration.offsetMin, duration.offsetMax)
-        guard onset != nil || comeup != nil || peak != nil || offset != nil else { return nil }
-        return DurationProfile(onset: onset, comeup: comeup, peak: peak, offset: offset, afterglow: nil, total: nil)
+        let afterglow = range(duration.afterglowMin, duration.afterglowMax)
+        let total = range(duration.totalMin, duration.totalMax)
+        guard onset != nil || comeup != nil || peak != nil || offset != nil || total != nil else { return nil }
+        return DurationProfile(
+            onset: onset, comeup: comeup, peak: peak, offset: offset, afterglow: afterglow, total: total,
+        )
     }
 
     func buildHalfLife() -> Double? {
@@ -353,13 +365,15 @@ struct CustomSubstanceFormView: View {
                 rangeRow("Come-up", min: $draft.duration.comeupMin, max: $draft.duration.comeupMax, suffix: "minutes")
                 rangeRow("Peak", min: $draft.duration.peakMin, max: $draft.duration.peakMax, suffix: "minutes")
                 rangeRow("Offset", min: $draft.duration.offsetMin, max: $draft.duration.offsetMax, suffix: "minutes")
+                rangeRow("Afterglow", min: $draft.duration.afterglowMin, max: $draft.duration.afterglowMax, suffix: "minutes")
+                rangeRow("Total", min: $draft.duration.totalMin, max: $draft.duration.totalMax, suffix: "minutes")
             }
         } header: {
             Text("Duration")
         } footer: {
             Text(
                 draft.duration.hasDuration
-                    ? "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide."
+                    ? "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases."
                     : "Add per-phase timing so this substance gets a Live-Activity timeline like library substances.",
             )
         }

@@ -37,6 +37,13 @@ extension SubstanceStore {
     func productDuration(forProduct name: String) -> DurationProfile? {
         productDurationIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
     }
+
+    /// How a named product releases its dose ("Concerta" → a 22% overcoat plus a 78%
+    /// osmotic core), or `nil` when no release profile is authored for it. Keyed like
+    /// ``productDuration(forProduct:)`` — see `product_release`.
+    func productRelease(forProduct name: String) -> ProductRelease? {
+        productReleaseIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+    }
     /// The PSID FAMILY (`substance_uid`) for a substance named or aliased
     /// `nameOrAlias`, or `nil` when the name doesn't resolve or the row has no uid.
     ///

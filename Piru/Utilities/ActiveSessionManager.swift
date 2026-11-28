@@ -47,10 +47,12 @@ final class ActiveSessionManager {
 
     /// The session the newest still-running dose belongs to, read from
     /// `context` (the active profile's store), or `nil` with nothing running.
+    /// A dose planned for later today is tracked but not running yet, so it
+    /// never makes its session the live one.
     func liveSession(in context: ModelContext) -> Session? {
         let now = Date.now
         let running = activeEntries.filter { item in
-            guard let duration = item.duration else { return false }
+            guard let duration = item.duration, item.snapshot.timestamp <= now else { return false }
             return now <= item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
         }
         let ids = running.sorted { $0.snapshot.timestamp > $1.snapshot.timestamp }.compactMap(\.snapshot.id)
@@ -60,6 +62,22 @@ final class ActiveSessionManager {
             sortBy: [SortDescriptor(\.timestamp, order: .reverse)],
         )
         return (try? context.fetch(descriptor))?.lazy.compactMap(\.session).first
+    }
+
+    /// The session "open the current session" means — the accessory pill, the
+    /// `piru://day` link, the Mac sidebar's session row and the Add Note
+    /// shortcut all resolve through here: the live session, else the latest one
+    /// that has started. A session planned for later never qualifies, however
+    /// late its start.
+    func currentSession(in context: ModelContext) -> Session? {
+        if let live = liveSession(in: context) { return live }
+        let now = Date.now
+        var descriptor = FetchDescriptor<Session>(
+            predicate: #Predicate { $0.startDate <= now },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)],
+        )
+        descriptor.fetchLimit = 1
+        return try? context.fetch(descriptor).first
     }
 
     /// Active substance states for UI display (e.g. session accessory view).

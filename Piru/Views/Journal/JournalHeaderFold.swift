@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// How far the Journal's pinned header is folded, driven by the timeline's
-/// scrolling the way Safari folds its address bar: scrolling down folds it by
-/// the distance scrolled, scrolling up from anywhere unfolds it by the same
-/// amount, and a scroll that comes to rest between the two settles to the
-/// nearer one.
+/// scrolling the way Safari folds its address bar: scrolling down folds it over
+/// twice the distance between its two heights, scrolling up from anywhere
+/// unfolds it at the same rate, and a flick that coasts to rest between the
+/// two settles to the nearer one. A drag released without momentum holds the
+/// fold where the finger left it.
 ///
 /// Owned by ``EntryListView`` and read only by the header, so a scroll tick
 /// invalidates the header alone. It lives above the `safeAreaBar` content
@@ -17,13 +18,13 @@ final class JournalHeaderFold {
     private(set) var progress: CGFloat = 0
 
     /// The two forms' natural heights, reported by the header as it lays
-    /// out. Their difference is the scrolling that takes the header from full
-    /// to folded.
+    /// out. Twice their difference is the scrolling that takes the header
+    /// from full to folded, so the fold moves at half the finger's speed.
     @ObservationIgnored var fullHeight: CGFloat = 160
     @ObservationIgnored var foldedHeight: CGFloat = 44
 
     private var foldDistance: CGFloat {
-        max(40, fullHeight - foldedHeight)
+        max(80, 2 * (fullHeight - foldedHeight))
     }
 
     /// The scroll phase the last offset change arrived in. Only a finger or
@@ -39,9 +40,13 @@ final class JournalHeaderFold {
         }
     }
 
+    /// Settles only when momentum ends (`.decelerating` → `.idle`); a finger
+    /// lifted from a slow drag goes straight to `.idle` and leaves the fold
+    /// where it is.
     func phaseChanged(to newPhase: ScrollPhase) {
+        let coasted = phase == .decelerating
         phase = newPhase
-        if newPhase == .idle {
+        if newPhase == .idle, coasted {
             settle()
         }
     }

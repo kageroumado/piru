@@ -8,7 +8,7 @@ struct InteractionWarningRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                Text("\(warning.substanceA) + \(warning.substanceB)")
+                Text("\(warning.titleA) + \(warning.titleB)")
                     .sectionLabel()
                     .foregroundStyle(warning.severity.labelColor)
                 Spacer(minLength: 4)

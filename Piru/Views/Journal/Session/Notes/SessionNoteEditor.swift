@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The add / edit sheet for one timestamped session note: the text first, then
 /// the optional structure, then the moment it belongs to. Presented via
-/// `SheetRoute.sessionNoteEditor` (the ⋯ menu, a note row, the dock shortcut,
-/// a check-in notification).
+/// `SheetRoute.sessionNoteEditor` (the ⋯ menu, a note row, the dock shortcuts,
+/// the Add Session Note shortcut, a check-in notification).
 ///
 /// **The structure is shaped by what the session carries** (``CheckInForm``).
 /// A medication asks whether it worked; a psychedelic asks how strong it is;
@@ -45,6 +45,14 @@ struct SessionNoteEditor: View {
         }
     }
 
+    private var discardTitle: LocalizedStringKey {
+        switch (draft.isEditing, draft.kind) {
+        case (true, _): "Discard Changes"
+        case (false, .summary): "Discard Summary"
+        case (false, _): "Discard Note"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -75,10 +83,9 @@ struct SessionNoteEditor: View {
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { navigator.dismiss() } label: {
-                        Image(systemName: "xmark").font(.body.weight(.semibold))
+                    NoteCloseButton(discardTitle: draft.hasChanges ? discardTitle : nil) {
+                        navigator.dismiss()
                     }
-                    .accessibilityLabel(Text("Cancel"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -102,6 +109,8 @@ struct SessionNoteEditor: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        // A pull-down would close past the discard menu with the text in it.
+        .interactiveDismissDisabled(draft.hasChanges)
         // A sheet of its own over the note, so pulling it down returns to the
         // note being written. Never push it inside the note's stack: there the
         // same pull closes the note with everything in it.
@@ -317,6 +326,37 @@ struct SessionNoteEditor: View {
                 Text("The Apple Health sample nearest this time.")
             }
         }
+    }
+}
+
+// MARK: - Close button
+
+/// The sheet's ✕. With something to lose (`discardTitle` set) it is a Menu
+/// holding the destructive discard, the way quick log's is: a Menu morphs out
+/// of the glass button, where a confirmationDialog would anchor to the toolbar
+/// as a stray popover.
+private struct NoteCloseButton: View {
+    let discardTitle: LocalizedStringKey?
+    let onClose: () -> Void
+
+    var body: some View {
+        if let discardTitle {
+            Menu {
+                Button(role: .destructive, action: onClose) {
+                    Label(discardTitle, systemImage: "trash")
+                }
+            } label: {
+                glyph
+            }
+            .accessibilityLabel(Text("Cancel"))
+        } else {
+            Button(action: onClose) { glyph }
+                .accessibilityLabel(Text("Cancel"))
+        }
+    }
+
+    private var glyph: some View {
+        Image(systemName: "xmark").font(.body.weight(.semibold))
     }
 }
 

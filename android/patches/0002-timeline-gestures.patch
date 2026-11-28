@@ -1,4 +1,4 @@
-TimelineGraphView: on Android the graph pans with a plain drag; pinch-zoom and the hold-to-scrub rule need gesture composition SkipFuseUI does not provide. Double-tap still resets the zoom.
+TimelineGraphView: on Android the graph pans with a plain drag; pinch-zoom and the hold-to-scrub rule need gesture composition SkipFuseUI does not provide. Double-tap zooms in and back out.
 
 diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
 index 2025be81..1f1e31c8 100644
@@ -12,16 +12,16 @@ index 2025be81..1f1e31c8 100644
                          .highPriorityGesture(scrubGesture(geom: geom))
                          .simultaneousGesture(touchTrackingGesture())
 +                    #endif
-                         .onTapGesture(count: 2) {
+                         .onTapGesture(count: 2) { location in
                              withAnimation(.easeInOut(duration: 0.3)) {
-                                 zoom = 1.0
+                                 toggleZoom(atX: location.x, geom: geom)
 @@ -631,6 +633,19 @@ struct TimelineGraphView: View, Equatable {
      /// drag maps screen translation → minutes through the live `visibleSpan`,
      /// anchored on `gestureStartPan` so the mapping is absolute, not cumulative.
      private func panZoomGesture(graphWidth: CGFloat) -> some Gesture {
 +        #if os(Android)
 +            // Compose gestures do not compose simultaneously here: the drag pans, and
-+            // double-tap resets the zoom.
++            // double-tap zooms in and back out.
 +            DragGesture(minimumDistance: 8)
 +                .onChanged { value in
 +                    guard graphWidth > 0 else { return }

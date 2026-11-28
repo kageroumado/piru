@@ -39,7 +39,7 @@ struct ShareSessionView: View {
 
             Section {
                 Button {
-                    navigator.present(.pairing)
+                    navigator.present(.pairing())
                 } label: {
                     Label("Pair with Someone", systemImage: "qrcode")
                 }
@@ -146,7 +146,7 @@ struct PeopleSection: View {
                 }
             }
             Button {
-                navigator.present(.pairing)
+                navigator.present(.pairing())
             } label: {
                 Label("Pair with Someone", systemImage: "qrcode")
             }

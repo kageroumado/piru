@@ -55,7 +55,31 @@
         "heavy": 25
       },
       "notes": "Doses are mg of Δ9-THC (edibles/oils). Oral THC has low, variable bioavailability and converts to stronger 11-OH-THC; wait ≥2 h before any redose.",
-      "doseReason": "Ladder is mg of Δ9-THC; the upstream ladders carry the same numbers as bare mg, which reads as flower weight."
+      "doseReason": "Ladder is mg of Δ9-THC; the upstream ladders carry the same numbers as bare mg, which reads as flower weight.",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 90
+        },
+        "comeup": {
+          "min": 60,
+          "max": 120
+        },
+        "peak": {
+          "min": 60,
+          "max": 120
+        },
+        "offset": {
+          "min": 120,
+          "max": 360
+        },
+        "total": {
+          "min": 240,
+          "max": 720
+        }
+      },
+      "durationSource": "pmid:12648025",
+      "durationReason": "One oral timeline for THC under both names (THC, Cannabis). Grotenhermen 2003: oral effects set in after 30-90 min, are maximal at 2-3 h (between 2 and 4 h in the body text) and last about 4-12 h; the offset is the span left to that total."
     }
   ],
   "combinations": [

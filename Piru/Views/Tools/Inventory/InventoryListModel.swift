@@ -75,12 +75,6 @@ struct InventorySectionGroup: Identifiable {
 @Observable
 @MainActor
 final class InventoryListModel {
-    /// Shared because two surfaces render the same ordering — the manager and the
-    /// Tools summary card. A per-view instance would read the persisted options
-    /// once at init and then miss every later change, so the card would keep
-    /// showing the previous sort until the tab was rebuilt.
-    static let shared = InventoryListModel()
-
     // MARK: Options
 
     var sort: InventorySort {
@@ -234,20 +228,7 @@ final class InventoryListModel {
         arrange(filtered(items))
     }
 
-    /// Every item in the manager's order, flattened — what the Tools summary card
-    /// takes its top few from.
-    ///
-    /// Deliberately skips ``filtered``: sort and class arrangement are settings
-    /// the user chose for how inventory *reads*, while search and the filter
-    /// facets are a transient narrowing of one screen. A hub card that quietly
-    /// hid most of the inventory because a filter was left on elsewhere would be
-    /// a lie about what's in stock.
-    func ordered(_ items: [InventoryItem]) -> [InventoryItem] {
-        arrange(items).flatMap(\.items)
-    }
-
-    /// Sort, then group when grouping is on — the ordering half of the pipeline,
-    /// shared so the card and the list can't drift apart.
+    /// Sort, then group when grouping is on — the ordering half of the pipeline.
     private func arrange(_ items: [InventoryItem]) -> [InventorySectionGroup] {
         let rows = sorted(items)
         guard isGrouped else {
