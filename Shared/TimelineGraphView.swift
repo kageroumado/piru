@@ -850,10 +850,8 @@ struct TimelineGraphView: View, Equatable {
     /// the two tracks past now). What is left is a band at the moving edge.
     /// Only a ``NowLine/stripe`` through the middle of the track is kept and
     /// stretched to the plot's height, because there the fills' rounded ends
-    /// are straight. The tracks under the band dim it, so a second copy added
-    /// with `.plusLighter` brings it back to full white. A fixed mask cannot
-    /// round a bar that moves, so its ends are dots cut the same way
-    /// (``nowLineCap(_:)``).
+    /// are straight. A fixed mask cannot round a bar that moves, so its ends
+    /// are dots cut the same way (``nowLineCap(_:)``).
     private var nowLine: some View {
         let axisStart = earliestDose
         let axis = axisStart ... axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
@@ -874,6 +872,7 @@ struct TimelineGraphView: View, Equatable {
         return ZStack {
             // The bar stops half its width short of each end, where a cap rounds it off.
             brightened(band)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .mask { Color.white.padding(.vertical, NowLine.width / 2) }
             VStack(spacing: 0) {
                 nowLineCap(axis)
@@ -889,20 +888,34 @@ struct TimelineGraphView: View, Equatable {
         .allowsHitTesting(false)
     }
 
-    /// A dot as wide as the bar, on the bar: where the count-up fill's rounded
-    /// end overlaps the count-down fill's, shifted left by the bar's width so
-    /// the two half circles meet as one. Each fill's faint track survives the
-    /// first intersection, so they intersect twice over.
+    /// A dot as wide as the bar, on the bar: the overlap of the count-up fill's
+    /// rounded end and the count-down fill's rounded start, shifted left one
+    /// bar width so the two half circles meet as one. SwiftUI has no
+    /// `destinationIn`, so the overlap is the count-up fill minus its part
+    /// outside the shifted count-down. That leaves each fill's faint track on
+    /// either side, which the count-up fill shifted left and the plain
+    /// count-down fill then erase, all but a glint where the dot meets the bar.
+    /// Never filter the line to clean that glint (contrast, luminance to
+    /// alpha): the Live Activity renderer applies such filters to the whole
+    /// card, recoloring the curves and dropping labels.
     private func nowLineCap(_ axis: ClosedRange<Date>) -> some View {
         let countUp = nowLineFill(axis, countsDown: false)
         let countDown = nowLineFill(axis, countsDown: true)
             .scaleEffect(x: -1, y: 1)
-            .offset(x: -NowLine.width)
+        let upOutsideDown = ZStack {
+            countUp
+            countDown
+                .offset(x: -NowLine.width)
+                .blendMode(.destinationOut)
+        }
+        .compositingGroup()
         let dot = ZStack {
             countUp
-            countDown.blendMode(.destinationIn)
-            countUp.blendMode(.destinationIn)
-            countDown.blendMode(.destinationIn)
+            upOutsideDown.blendMode(.destinationOut)
+            countUp
+                .offset(x: -NowLine.width)
+                .blendMode(.destinationOut)
+            countDown.blendMode(.destinationOut)
         }
         .fixedSize(horizontal: false, vertical: true)
         .compositingGroup()

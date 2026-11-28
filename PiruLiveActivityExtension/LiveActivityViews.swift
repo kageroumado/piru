@@ -38,8 +38,9 @@ enum SessionTiming {
     /// Chosen when the view renders: a content update, the `staleDate`
     /// re-render, or a system redraw. ActivityKit has no time-driven way to
     /// swap a label, so while the app is suspended the choice holds until the
-    /// next render and its countdown rests at 0m once the boundary passes
-    /// (the graph rail, rings and Elapsed keep moving on their own).
+    /// next render; it shows the clock time the phase begins, which stays true
+    /// after the boundary passes (the now line, rings and Elapsed keep moving
+    /// on their own).
     static func nextTransition(
         _ state: PiruActivityAttributes.ContentState, asOf now: Date = .now,
     ) -> PhaseTransition? {
@@ -78,7 +79,7 @@ struct PhaseTransition {
     let date: Date
     let color: Color
 
-    /// The stretch the countdown to this change runs over.
+    /// The stretch the narrow island's gauge drains over to this change.
     var lead: ClosedRange<Date> {
         min(start, date) ... date
     }
@@ -103,15 +104,14 @@ enum SessionPhase {
         }
     }
 
-    /// VoiceOver label. `.ended`'s countdown is literally the time remaining,
-    /// so it reuses the existing "Remaining" key.
+    /// The label over the time the phase begins.
     var title: LocalizedStringKey {
         switch self {
         case .comeup: "Come-up"
         case .peak: "Peak"
         case .offset: "Offset"
         case .afterglow: "Afterglow"
-        case .ended: "Remaining"
+        case .ended: "End"
         }
     }
 }
@@ -263,14 +263,14 @@ struct ElapsedTimerView: View {
     }
 }
 
-/// Upcoming phase (name + glyph) with a countdown, e.g. "Peak ✦ / 46m".
+/// Upcoming phase (name + glyph) with the time it begins, e.g. "Peak ✦ / 11:16 PM".
 /// Icon tinted with the color of the substance whose boundary is next.
 struct NextPhaseView: View {
-    /// - `compact`: countdown + icon only (Dynamic Island compact trailing).
+    /// - `compact`: time + icon only (Dynamic Island compact trailing).
     /// - `gauge`: the icon inside a ring that drains to the change, for a
     ///   compact island the system narrows (a vertical island on iPhone Duo,
     ///   an iPhone in landscape). Round like the session rings on the other side.
-    /// - `stacked`: name + icon over the countdown, trailing-aligned — mirrors
+    /// - `stacked`: name + icon over the time, trailing-aligned — mirrors
     ///   `ElapsedTimerView`'s stacked style (expanded island + Lock Screen).
     enum Style {
         case compact
@@ -286,7 +286,7 @@ struct NextPhaseView: View {
             switch style {
             case .compact:
                 HStack(spacing: 4) {
-                    countdown
+                    startTime
                     icon(size: CompactMetrics.iconFontSize)
                         .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
                 }
@@ -308,7 +308,7 @@ struct NextPhaseView: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .trailing, spacing: 1) {
                         title
-                        countdown
+                        startTime
                     }
                     icon(size: 17)
                         .frame(width: 26, height: 26)
@@ -317,7 +317,7 @@ struct NextPhaseView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(transition.phase.title))
-        .accessibilityValue(Text(.dateRange(endingAt: transition.date), format: .hoursMinutes))
+        .accessibilityValue(Text(transition.date, style: .time))
     }
 
     private var title: some View {
@@ -326,19 +326,17 @@ struct NextPhaseView: View {
             .foregroundStyle(.secondary)
     }
 
-    /// Auto-updating text reserves width for its widest future string and the
-    /// ActivityKit renderer ignores `fixedSize()` — unbounded, it stretches the
-    /// compact island to full width, so it needs an explicit cap. The renderer
-    /// also ignores the *frame alignment* for the glyphs (they draw leading in
-    /// the reservation); `multilineTextAlignment(.trailing)` is what actually
-    /// right-aligns them, pushing the reservation's slack inward (invisible).
-    private var countdown: some View {
-        Text(.dateRange(endingAt: transition.date), format: .hoursMinutes)
+    /// The clock time the phase begins, never a countdown: the renderer draws a
+    /// counting-down `.dateRange(endingAt:)` as dashes ("--m") on iOS 27.2, and
+    /// a countdown freezes at 0m once its boundary passes while the app is
+    /// suspended. A time stays readable and true.
+    private var startTime: some View {
+        Text(transition.date, style: .time)
             .font(.caption.monospacedDigit().weight(.semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
             .multilineTextAlignment(.trailing)
-            .frame(maxWidth: 56, alignment: .trailing)
+            .frame(maxWidth: 64, alignment: .trailing)
     }
 
     private func icon(size: CGFloat) -> some View {
