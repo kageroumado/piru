@@ -263,6 +263,8 @@ private let excludedSettingKeys: [String: String] = [
     "install.firstBuild": "update-notice bookkeeping",
     "journalResetDate": "reset bookkeeping",
     "journalResetGeneration": "reset bookkeeping",
+    "watchSync.boundJournal": "which journal the watch logs into on this device",
+    "watchSync.generationOwners": "which journal the watch logs into on this device",
     "medsRoutineFoldDone": "migration bookkeeping",
     "myMedsMissedNoticeDismissedDays": "per-day notice dismissals",
     "notificationMasterEnabled": "mirror of NotificationPreferences, which is exported",

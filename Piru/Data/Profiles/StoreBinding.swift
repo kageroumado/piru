@@ -150,7 +150,7 @@ extension SearchHistoryStore: StoreBound {
             let owner = journal == directory.activeProfileID
                 ? container
                 : directory.container(for: journal, writable: true)
-            shared.configure(container: owner ?? container)
+            shared.configure(container: owner ?? container, journal: owner == nil ? directory.activeProfileID : journal)
         }
     }
 #endif

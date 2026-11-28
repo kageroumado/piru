@@ -17,20 +17,31 @@ final class PhoneSyncCoordinator: NSObject {
     static let shared = PhoneSyncCoordinator()
 
     private var container: ModelContainer?
+    /// Whose journal `container` is: the scope every watch dose is logged under.
+    private var journal: UUID?
     private var changeObserver: Task<Void, Never>?
 
-    /// Bind the coordinator to the store and activate the session. No-op on devices without
-    /// WatchConnectivity (iPad, Mac). Idempotent.
-    func configure(container: ModelContainer) {
+    /// Bind the coordinator to `journal`'s store and activate the session. No-op on devices
+    /// without WatchConnectivity (iPad, Mac). Idempotent.
+    func configure(container: ModelContainer, journal: UUID) {
         guard WCSession.isSupported() else { return }
-        let rebound = self.container != nil && self.container !== container
         self.container = container
+        self.journal = journal
+        // Another journal took the watch over (the decoy, or the way back):
+        // a new generation separates its doses from the last journal's.
+        let changed = WatchJournalBinding.note(journal)
         let session = WCSession.default
         session.delegate = self
         session.activate()
-        // Another journal took over (the decoy, or the way back): the watch
-        // keeps the last manifest it was sent, so it gets this journal's now.
-        if rebound {
+        if changed {
+            // Doses that arrived for this journal while the other one was
+            // bound are logged now, and the watch, which keeps the last
+            // manifest it was sent, gets this journal's.
+            for var payload in WatchJournalBinding.takeHeld(for: journal) {
+                // Logged from this journal's list, under an earlier generation.
+                payload.journalGeneration = JournalResetGeneration.current()
+                log(payload)
+            }
             pushManifest()
         }
 
@@ -116,13 +127,27 @@ final class PhoneSyncCoordinator: NSObject {
 
     // MARK: - Watch → Phone
 
-    /// A watch dose is the owner's, whoever's journal is open (the decoy's
-    /// while the decoy journal shows; ``watchJournalID(directory:)``): the
-    /// container is that store, and the scope keeps its reminders and store
-    /// generation that profile's too.
+    /// A watch dose belongs to the journal whose manifest it was logged from.
+    /// One made from another journal's list (it was queued on the watch, or in
+    /// flight, when the decoy took over or gave way) is held for that journal
+    /// and never logged into this one.
     private func receive(_ payload: WatchDosePayload) {
-        guard let context = container?.mainContext else { return }
-        let outcome = ProfileScope.$pinned.withValue(Self.watchJournalID()) {
+        guard let journal else { return }
+        let generation = payload.journalGeneration ?? 0
+        if generation != JournalResetGeneration.current(),
+           let owner = WatchJournalBinding.journal(ofGeneration: generation), owner != journal {
+            WatchJournalBinding.hold(payload, for: owner)
+            Logger.watchSync.notice("received watch dose → held for its own journal")
+            return
+        }
+        log(payload)
+    }
+
+    /// Log `payload` into the bound journal, under that journal's scope: its
+    /// reminders and store generation stay that profile's.
+    private func log(_ payload: WatchDosePayload) {
+        guard let context = container?.mainContext, let journal else { return }
+        let outcome = ProfileScope.$pinned.withValue(journal) {
             WatchDoseReceiver.ingest(payload, in: context, journalGeneration: JournalResetGeneration.current())
         }
         // Count/outcome only — never the substance or amount (this is a device log).
