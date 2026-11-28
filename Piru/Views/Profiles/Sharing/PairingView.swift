@@ -6,6 +6,9 @@ import SwiftUI
 /// people scan each other's codes once, in person; after that each can send
 /// the other a session.
 struct PairingView: View {
+    /// The person just paired from their code, whom this code is shown back to
+    /// (``PairingCode/shownTo``).
+    var shownTo: UUID?
     @Environment(\.profileDirectory) private var directory
     @State private var code: PairingCode?
     @State private var error: String?
@@ -83,7 +86,7 @@ struct PairingView: View {
     private func makeCode() {
         do {
             let identity = try ShareIdentityStore.shared.identity(for: directory.activeProfileID)
-            code = PairingCode(identity: identity, profile: directory.activeProfile)
+            code = PairingCode(identity: identity, profile: directory.activeProfile, shownTo: shownTo)
         } catch {
             self.error = String(localized: "Piru couldn't make a pairing code: the Keychain is locked or unavailable.")
         }

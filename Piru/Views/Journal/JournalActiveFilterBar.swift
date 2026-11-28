@@ -5,32 +5,29 @@ import SwiftUI
 /// funnel menu is where filters are *applied*; this strip is where the current
 /// selection stays visible and individually dismissible.
 struct JournalActiveFilterBar: View {
-    @Binding var tags: Set<String>
-    @Binding var categories: Set<SubstanceCategory>
-    @Binding var routes: Set<RouteOfAdministration>
-    let onClear: () -> Void
+    let filters: JournalFilters
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.md) {
-                ForEach(tags.sorted(), id: \.self) { tag in
+                ForEach(filters.tags.sorted(), id: \.self) { tag in
                     JournalFilterChip(title: Text(verbatim: "#\(tag)")) {
-                        tags.remove(tag)
+                        filters.tags.remove(tag)
                     }
                 }
-                ForEach(categories.sorted { $0.rawValue < $1.rawValue }, id: \.self) { category in
+                ForEach(filters.categories.sorted { $0.rawValue < $1.rawValue }, id: \.self) { category in
                     JournalFilterChip(title: Text(category.displayName)) {
-                        categories.remove(category)
+                        filters.categories.remove(category)
                     }
                 }
-                ForEach(routes.sorted { $0.rawValue < $1.rawValue }, id: \.self) { route in
+                ForEach(filters.routes.sorted { $0.rawValue < $1.rawValue }, id: \.self) { route in
                     JournalFilterChip(title: Text(route.localizedName)) {
-                        routes.remove(route)
+                        filters.routes.remove(route)
                     }
                 }
 
                 Button {
-                    withAnimation(.snappy) { onClear() }
+                    withAnimation(.snappy) { filters.clear() }
                 } label: {
                     Text("Clear")
                         .font(.subheadline.weight(.medium))

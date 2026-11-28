@@ -108,6 +108,9 @@ nonisolated enum InteractionOverlap {
 private final class InteractionTimelineModel {
     let substanceA: String
     let substanceB: String
+    /// What the user calls each substance (``Substance/displayTitle``), for every label on the screen.
+    let titleA: String
+    let titleB: String
     var ingestTimeA: Date
     var ingestTimeB: Date
 
@@ -124,6 +127,8 @@ private final class InteractionTimelineModel {
     init(substanceA: String, substanceB: String) {
         self.substanceA = substanceA
         self.substanceB = substanceB
+        titleA = SubstanceLibrary.lookup(substanceA)?.displayTitle ?? substanceA
+        titleB = SubstanceLibrary.lookup(substanceB)?.displayTitle ?? substanceB
         let now = Date.now
         ingestTimeA = now
         ingestTimeB = now
@@ -149,8 +154,8 @@ private final class InteractionTimelineModel {
 
     var missingData: [String] {
         var missing: [String] = []
-        if paramsA == nil { missing.append(substanceA) }
-        if paramsB == nil { missing.append(substanceB) }
+        if paramsA == nil { missing.append(titleA) }
+        if paramsB == nil { missing.append(titleB) }
         return missing
     }
 
@@ -314,12 +319,12 @@ private struct InteractionTimelineScreen: View {
 
                 if let data = model.chartData {
                     TimelineChartCard(
-                        data: data, substanceA: substanceA, substanceB: substanceB,
+                        data: data, substanceA: model.titleA, substanceB: model.titleB,
                         referenceTime: model.referenceTime,
                     )
                     TimelineDetailsCard(
                         data: data, severity: severity,
-                        substanceA: substanceA, substanceB: substanceB,
+                        substanceA: model.titleA, substanceB: model.titleB,
                         timeA: $model.ingestTimeA, timeB: $model.ingestTimeB,
                         hasRecentEntryA: hasRecentEntryA, hasRecentEntryB: hasRecentEntryB,
                         paramsA: model.paramsA, paramsB: model.paramsB,
@@ -327,7 +332,7 @@ private struct InteractionTimelineScreen: View {
                 }
 
                 TimelineAnalysisCard(
-                    substanceA: substanceA, substanceB: substanceB,
+                    substanceA: model.titleA, substanceB: model.titleB,
                     severity: severity, mechanism: mechanism,
                     depression: model.depression, attenuations: model.attenuations,
                     referenceTime: model.referenceTime,

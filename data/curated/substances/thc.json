@@ -54,24 +54,47 @@
     {
       "route": "oral",
       "unit": "mg",
+      "doses": {
+        "threshold": 1,
+        "light": {
+          "lower": 2.5,
+          "upper": 5
+        },
+        "common": {
+          "lower": 5,
+          "upper": 10
+        },
+        "strong": {
+          "lower": 10,
+          "upper": 25
+        },
+        "heavy": 25
+      },
       "duration": {
         "onset": {
           "min": 30,
+          "max": 90
+        },
+        "comeup": {
+          "min": 60,
           "max": 120
         },
         "peak": {
-          "min": 120,
-          "max": 300
+          "min": 60,
+          "max": 120
         },
         "offset": {
-          "min": 240,
-          "max": 480
+          "min": 120,
+          "max": 360
         },
         "total": {
-          "min": 360,
-          "max": 600
+          "min": 240,
+          "max": 720
         }
-      }
+      },
+      "doseReason": "One oral ladder for THC under both names: Cannabis's oral ladder in mg of Δ9-THC. TripSit's 10-20 mg 'light' made a 10 mg edible light here and strong under Cannabis.",
+      "durationSource": "pmid:12648025",
+      "durationReason": "One oral timeline for THC under both names (THC, Cannabis). Grotenhermen 2003: oral effects set in after 30-90 min, are maximal at 2-3 h (between 2 and 4 h in the body text) and last about 4-12 h; the offset is the span left to that total."
     },
     {
       "route": "sublingual",

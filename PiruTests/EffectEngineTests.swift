@@ -62,6 +62,20 @@ struct EffectEngineTests {
     }
 
     @Test
+    func `A releaser empties the dopamine store and synthesis refills it; a blocker leaves it full`() {
+        let amp = sim("amp", 50, tMax: 48)
+        #expect(amp.store.count == amp.t.count)
+        #expect(amp.adaptedD.count == amp.t.count)
+        let floor = trough(amp.store)
+        #expect(floor < 0.98)
+        #expect((amp.store.last ?? 0) > floor)
+        #expect(trough(amp.adaptedD) >= 1)
+
+        let mph = sim("mph", 60)
+        #expect(trough(mph.store) == 1)
+    }
+
+    @Test
     func `Kratom beside amphetamine leaves the comedown in place`() throws {
         let amp = try EffectAgent(params: #require(Self.drug["amp"]), doseMg: 30, at: [0, 3.5])
         let kratom = try EffectAgent(params: #require(Self.drug["kratom"]), doseMg: 3, at: [0, 4])

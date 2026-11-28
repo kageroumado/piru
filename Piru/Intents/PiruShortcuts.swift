@@ -1,7 +1,7 @@
 import AppIntents
 
-/// The App Shortcuts the Shortcuts app and Siri offer without setup. Both
-/// take their parameters when invoked by voice ("Log a dose in Piru" asks for
+/// The App Shortcuts the Shortcuts app and Siri offer without setup. Each
+/// takes its parameters when invoked by voice ("Log a dose in Piru" asks for
 /// the substance), and every parameter is available from the Shortcuts
 /// editor.
 nonisolated struct PiruShortcuts: AppShortcutsProvider {
@@ -23,6 +23,24 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Start Dose Log",
             systemImageName: "square.and.pencil",
+        )
+        AppShortcut(
+            intent: AddSessionNoteIntent(kind: .note),
+            phrases: [
+                "Add a note in \(.applicationName)",
+                "Add a session note in \(.applicationName)",
+            ],
+            shortTitle: "Add Note",
+            systemImageName: "note.text.badge.plus",
+        )
+        AppShortcut(
+            intent: AddSessionNoteIntent(kind: .summary),
+            phrases: [
+                "Add a summary in \(.applicationName)",
+                "Add a session summary in \(.applicationName)",
+            ],
+            shortTitle: "Add Summary",
+            systemImageName: "doc.text",
         )
     }
 }

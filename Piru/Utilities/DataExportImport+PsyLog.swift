@@ -110,7 +110,12 @@ nonisolated struct PsyLogFile: Codable {
     var experiences: [PsyLogExperience]
     var substanceCompanions: [PsyLogCompanion]
     var customUnits: [PsyLogCustomUnit]
-    var customSubstances: [PiruCustomSubstanceData]
+    /// PsychonautWiki's custom substances: the names its catalog lacks, which
+    /// it would otherwise read as catalog substances.
+    var customSubstances: [PsyLogCustomSubstance]
+    /// The richer custom substance objects older Piru PsyLog exports wrote in
+    /// the same key. Read only.
+    var piruCustomSubstances: [PiruCustomSubstanceData]
     var dailyDoseItems: [PsyLogDailyDoseItem]
 
     private enum CodingKeys: String, CodingKey {
@@ -132,12 +137,13 @@ nonisolated struct PsyLogFile: Codable {
         experiences: [PsyLogExperience],
         companions: [PsyLogCompanion],
         dailyDoseItems: [PsyLogDailyDoseItem] = [],
-        customSubstances: [PiruCustomSubstanceData] = [],
+        customSubstances: [PsyLogCustomSubstance] = [],
     ) {
         self.experiences = experiences
         self.substanceCompanions = companions
         self.customUnits = []
         self.customSubstances = customSubstances
+        self.piruCustomSubstances = []
         self.dailyDoseItems = dailyDoseItems
     }
 
@@ -147,29 +153,65 @@ nonisolated struct PsyLogFile: Codable {
         substanceCompanions = try c.decodeIfPresent([PsyLogCompanion].self, forKey: .substanceCompanions) ?? []
         customUnits = try c.decodeIfPresent([PsyLogCustomUnit].self, forKey: .customUnits) ?? []
         dailyDoseItems = try c.decodeIfPresent([PsyLogDailyDoseItem].self, forKey: .dailyDoseItems) ?? []
-        // PsyLog historically writes `customSubstances: []` (string array
-        // placeholder); older Piru exports wrote a proper array of custom
-        // substance objects. Decode whichever shape is present; treat anything
-        // unparseable as empty so a malformed `customSubstances` field never
-        // blocks an import that would otherwise succeed.
-        if let parsed = try? c.decodeIfPresent([PiruCustomSubstanceData].self, forKey: .customSubstances) {
-            customSubstances = parsed
-        } else {
+        // PsychonautWiki writes `{name, units, description}` objects; older
+        // Piru exports wrote full custom substance objects in the same key.
+        // Decode whichever shape is present (Piru's first: PW's objects lack
+        // its required fields); treat anything unparseable as empty so a
+        // malformed `customSubstances` field never blocks an import that would
+        // otherwise succeed.
+        if let piru = try? c.decodeIfPresent([PiruCustomSubstanceData].self, forKey: .customSubstances) {
+            piruCustomSubstances = piru
             customSubstances = []
+        } else {
+            piruCustomSubstances = []
+            customSubstances = (try? c.decodeIfPresent([PsyLogCustomSubstance].self, forKey: .customSubstances)) ?? []
         }
     }
 
     /// Encodes the **exact** PsychonautWiki modern shape — `exportSource`,
-    /// `experiences`, `substanceCompanions`, `customUnits` — and nothing else.
-    /// Piru-only data (custom substances, daily-dose items, per-dose location)
-    /// is deliberately omitted; full-fidelity round-trips use the Piru-native
-    /// format instead. This keeps the file importable by PsychonautWiki.
+    /// `experiences`, `substanceCompanions`, `customUnits`, and
+    /// `customSubstances` when there are any — and nothing else. Piru-only data
+    /// (a custom substance's category, durations and doses, daily-dose items,
+    /// per-dose location) is deliberately omitted; full-fidelity round-trips
+    /// use the Piru-native format instead. This keeps the file importable by
+    /// PsychonautWiki.
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(Self.exportSourceValue, forKey: .exportSource)
         try c.encode(experiences, forKey: .experiences)
         try c.encode(substanceCompanions, forKey: .substanceCompanions)
         try c.encode([PsyLogCustomUnit](), forKey: .customUnits)
+        if !customSubstances.isEmpty {
+            try c.encode(customSubstances, forKey: .customSubstances)
+        }
+    }
+}
+
+/// PsychonautWiki's custom substance (`CustomSubstance` in its journal): a
+/// name its catalog lacks, the unit it is dosed in, and a free-text
+/// description. Its importer reads every ingestion naming one as custom.
+nonisolated struct PsyLogCustomSubstance: Codable, Equatable {
+    var name: String
+    var units: String
+    var description: String
+
+    init(name: String, units: String, description: String) {
+        self.name = name
+        self.units = units
+        self.description = description
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case name
+        case units
+        case description
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        units = try c.decodeIfPresent(String.self, forKey: .units) ?? "mg"
+        description = try c.decodeIfPresent(String.self, forKey: .description) ?? ""
     }
 }
 
@@ -457,6 +499,9 @@ nonisolated struct PsyLogCustomUnit: Codable {
 struct PsyLogPerson {
     let name: String?
     let context: ModelContext
+    /// The journal's custom substances; those its doses name export as
+    /// PsychonautWiki custom substances.
+    var customSubstances: [CustomSubstanceEntry] = []
 }
 
 /// One PsyLog experience being assembled: a session, a day of session-less
@@ -481,8 +526,8 @@ private struct PsyLogExportGroup {
 extension DataExportImport {
     /// This profile's journal as a PsychonautWiki file, every dose unnamed.
     @MainActor
-    static func makePsyLogFile(context: ModelContext) throws -> PsyLogFile {
-        try makePsyLogFile(people: [PsyLogPerson(name: nil, context: context)])
+    static func makePsyLogFile(context: ModelContext, customStore: CustomSubstanceStore = .shared) throws -> PsyLogFile {
+        try makePsyLogFile(people: [PsyLogPerson(name: nil, context: context, customSubstances: customStore.all)])
     }
 
     /// Build the PsychonautWiki modern file. Doses are grouped by **session** so
@@ -492,14 +537,26 @@ extension DataExportImport {
     /// With more than one person, each dose names its taker (``PsyLogPerson``),
     /// and sessions that share a `sharedExperienceID` become one experience
     /// holding everyone's doses, titled by the first of them that has a title.
+    ///
+    /// Every custom substance a dose names, and the library lacks, goes into
+    /// `customSubstances`, so PsychonautWiki keeps it custom.
     @MainActor
     static func makePsyLogFile(people: [PsyLogPerson]) throws -> PsyLogFile {
         var groups: [PsyLogExportGroup] = []
         var sharedGroups: [UUID: Int] = [:]
         var companions: [PsyLogCompanion] = []
         var companionNames: Set<String> = []
+        var customSubstances: [PsyLogCustomSubstance] = []
+        var customNames: Set<String> = []
         for person in people {
-            for group in try psyLogGroups(for: person) {
+            let personGroups = try psyLogGroups(for: person)
+            let dosed = Set(personGroups.lazy.flatMap(\.group.doses).map { $0.entry.substance.lowercased() })
+            for custom in person.customSubstances where dosed.contains(custom.name.lowercased())
+                && SubstanceStore.shared.timelineRow(custom.name) == nil
+                && customNames.insert(custom.name.lowercased()).inserted {
+                customSubstances.append(PsyLogCustomSubstance(name: custom.name, units: custom.unit, description: custom.notes))
+            }
+            for group in personGroups {
                 if people.count > 1, let shared = group.shared {
                     if let index = sharedGroups[shared] {
                         groups[index].merge(group.group)
@@ -522,6 +579,7 @@ extension DataExportImport {
         return PsyLogFile(
             experiences: groups.map { psyLogExperience(for: $0, title: $0.title ?? titleFormatter.string(from: $0.start)) },
             companions: companions,
+            customSubstances: customSubstances,
         )
     }
 
@@ -677,7 +735,8 @@ extension DataExportImport {
     ) throws -> [PsyLogImportedStore] {
         let file = try JSONDecoder().decode(PsyLogFile.self, from: data)
         let routing = routing ?? .ownerOnly()
-        importCustomSubstances(file.customSubstances, into: customStore)
+        importCustomSubstances(file.piruCustomSubstances, into: customStore)
+        importPsyLogCustomSubstances(file.customSubstances, routeFrom: file.experiences, into: customStore)
 
         // Build custom unit lookup: id -> custom unit
         let customUnitMap = Dictionary(file.customUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -741,6 +800,36 @@ extension DataExportImport {
         }
         return storeOrder.dropFirst().compactMap { profile in
             stores[profile].map { PsyLogImportedStore(profile: profile, context: $0.context) }
+        }
+    }
+
+    /// Adds each PsychonautWiki custom substance the journal has no custom
+    /// substance of that name for, taking its unit and description, and the
+    /// route of the first dose of it in the file. A name the library knows is
+    /// left to the library: a custom entry under it would override the library
+    /// record with an uncategorized one.
+    @MainActor
+    private static func importPsyLogCustomSubstances(
+        _ list: [PsyLogCustomSubstance],
+        routeFrom experiences: [PsyLogExperience],
+        into customStore: CustomSubstanceStore,
+    ) {
+        guard !list.isEmpty else { return }
+        var routes: [String: RouteOfAdministration] = [:]
+        for ingestion in experiences.lazy.flatMap(\.ingestions) {
+            guard let name = ingestion.substanceName?.lowercased(), routes[name] == nil else { continue }
+            routes[name] = RouteOfAdministration.from(string: ingestion.administrationRoute)
+        }
+        for custom in list {
+            let name = custom.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, !customStore.contains(name: name),
+                  SubstanceStore.shared.timelineRow(name) == nil else { continue }
+            customStore.add(CustomSubstanceEntry(
+                name: name,
+                defaultRoute: routes[name.lowercased()] ?? .oral,
+                unit: custom.units.isEmpty ? "mg" : custom.units,
+                notes: custom.description,
+            ))
         }
     }
 

@@ -18,13 +18,12 @@ struct JournalOptionsButton: View {
     @State private var pendingAction: JournalMenuAction?
 
     var body: some View {
-        Button {
+        // A titled symbol button, so a vertical bar (iPhone Duo) keeps it as a
+        // bar item of its own rather than hosting a custom view.
+        Button("More", systemImage: "ellipsis") {
             showsOptions = true
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.sectionTitle)
         }
-        .accessibilityLabel(Text("More"))
+        .font(.sectionTitle)
         .popover(isPresented: $showsOptions) {
             JournalOptionsMenu(grouping: $grouping, groupKey: $groupKey) { action in
                 pendingAction = action
@@ -189,29 +188,27 @@ struct JournalOptionsMenu: View {
     }
 }
 
-/// The Journal's view menu: the Timeline grouping's display options, when
-/// given, then the filters — the single home for narrowing the list. Reads the
-/// model's available facet values (only what's actually present in the
-/// journal) and toggles the parent's filter sets through the bindings (the
-/// parent's `onChange(of:)` drives the regroup + Day-window reset). Each facet
-/// is a submenu of checkmark rows, so the top level stays short.
+/// The Journal's view menu: the Timeline's display options, when given, then
+/// the filters — the single home for narrowing the list. Reads the model's
+/// available facet values (only what's actually present in the journal) and
+/// toggles the selection in `filters` (the owner's `onChange(of:)` on its
+/// signature drives the regroup). Each facet is a submenu of checkmark rows,
+/// so the top level stays short.
 struct JournalFilterMenu<Display: View>: View {
     let model: JournalModel
-    @Binding var filterTags: Set<String>
-    @Binding var filterCategories: Set<SubstanceCategory>
-    @Binding var filterRoutes: Set<RouteOfAdministration>
+    @Bindable var filters: JournalFilters
     @ViewBuilder let display: () -> Display
 
     private var hasActiveFilters: Bool {
-        !filterTags.isEmpty || !filterCategories.isEmpty || !filterRoutes.isEmpty
+        filters.hasActiveFilters
     }
 
     /// Spoken filter state — the active/inactive cue is otherwise tint-only.
     private var filterValue: Text {
         guard hasActiveFilters else { return Text("Off") }
-        let parts = filterTags.sorted().map { "#\($0)" }
-            + filterCategories.map { String(localized: $0.displayName) }.sorted()
-            + filterRoutes.map { String(localized: $0.localizedName) }.sorted()
+        let parts = filters.tags.sorted().map { "#\($0)" }
+            + filters.categories.map { String(localized: $0.displayName) }.sorted()
+            + filters.routes.map { String(localized: $0.localizedName) }.sorted()
         return Text(verbatim: parts.joined(separator: ", "))
     }
 
@@ -242,10 +239,9 @@ struct JournalFilterMenu<Display: View>: View {
             Menu {
                 menuContent
             } label: {
-                Image(systemName: "line.3.horizontal.decrease")
+                Label("View Options", systemImage: "line.3.horizontal.decrease")
                     .font(.sectionTitle)
             }
-            .accessibilityLabel(Text("View Options"))
             .accessibilityValue(filterValue)
         }
     }
@@ -266,13 +262,13 @@ struct JournalFilterMenu<Display: View>: View {
                 Menu {
                     ForEach(model.categories, id: \.self) { category in
                         toggleRow(
-                            isOn: filterCategories.contains(category),
+                            isOn: filters.categories.contains(category),
                             title: Text(category.displayName),
                             icon: category.icon,
-                        ) { toggle(category, in: $filterCategories) }
+                        ) { toggle(category, in: $filters.categories) }
                     }
                 } label: {
-                    facetLabel("Category", systemImage: "square.grid.2x2", count: filterCategories.count)
+                    facetLabel("Category", systemImage: "square.grid.2x2", count: filters.categories.count)
                 }
             }
 
@@ -280,12 +276,12 @@ struct JournalFilterMenu<Display: View>: View {
                 Menu {
                     ForEach(model.tags, id: \.self) { tag in
                         toggleRow(
-                            isOn: filterTags.contains(tag),
+                            isOn: filters.tags.contains(tag),
                             title: Text(verbatim: "#\(tag)"),
-                        ) { toggle(tag, in: $filterTags) }
+                        ) { toggle(tag, in: $filters.tags) }
                     }
                 } label: {
-                    facetLabel("Tags", systemImage: "number", count: filterTags.count)
+                    facetLabel("Tags", systemImage: "number", count: filters.tags.count)
                 }
             }
 
@@ -293,12 +289,12 @@ struct JournalFilterMenu<Display: View>: View {
                 Menu {
                     ForEach(model.routes, id: \.self) { route in
                         toggleRow(
-                            isOn: filterRoutes.contains(route),
+                            isOn: filters.routes.contains(route),
                             title: Text(route.localizedName),
-                        ) { toggle(route, in: $filterRoutes) }
+                        ) { toggle(route, in: $filters.routes) }
                     }
                 } label: {
-                    facetLabel("Route", systemImage: "point.topleft.down.to.point.bottomright.curvepath", count: filterRoutes.count)
+                    facetLabel("Route", systemImage: "point.topleft.down.to.point.bottomright.curvepath", count: filters.routes.count)
                 }
             }
         }
@@ -306,9 +302,7 @@ struct JournalFilterMenu<Display: View>: View {
         if hasActiveFilters {
             Section {
                 Button("Clear Filters", role: .destructive) {
-                    filterTags = []
-                    filterCategories = []
-                    filterRoutes = []
+                    filters.clear()
                 }
             }
         }

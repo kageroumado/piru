@@ -83,6 +83,21 @@ struct DurationProfile: Codable, Hashable {
         return phaseEnd
     }
 
+    /// The total a reference table prints: the stated `total`, else the sum of the
+    /// acute phases (onset, come-up, peak, offset), shortest bounds to longest. The
+    /// sum is the span the curve draws, so a profile with no stated total — every
+    /// custom duration the user leaves blank — reads a total that matches its curve.
+    /// Nil without an offset: the phases before it stop short of where the effect ends.
+    var displayTotal: DurationRange? {
+        if let total { return total }
+        guard offset != nil else { return nil }
+        let phases = [onset, comeup, peak, offset].compactMap(\.self)
+        return DurationRange(
+            min: phases.reduce(0) { $0 + $1.min },
+            max: phases.reduce(0) { $0 + $1.max },
+        )
+    }
+
     var phaseBoundaries: PhaseBoundaries {
         let onsetEnd = onset?.midpoint ?? 0
         let comeupEnd = onsetEnd + (comeup?.midpoint ?? 0)

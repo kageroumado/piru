@@ -66,6 +66,41 @@ struct DurationProfileTests {
         #expect(profile.estimatedTotalMinutes == 0)
     }
 
+    // MARK: - Display total
+
+    @Test
+    func `Display total is the stated total when there is one`() {
+        let profile = DurationProfile(
+            onset: DurationRange(min: 30, max: 60), comeup: nil, peak: nil,
+            offset: DurationRange(min: 60, max: 120), afterglow: nil,
+            total: DurationRange(min: 180, max: 300),
+        )
+        #expect(profile.displayTotal == DurationRange(min: 180, max: 300))
+    }
+
+    @Test
+    func `Display total sums the acute phases, never the offset alone`() {
+        // The custom-substance case: four phases, no total. Afterglow stays out.
+        let profile = DurationProfile(
+            onset: DurationRange(min: 70, max: 110),
+            comeup: DurationRange(min: 60, max: 90),
+            peak: DurationRange(min: 300, max: 420),
+            offset: DurationRange(min: 210, max: 480),
+            afterglow: DurationRange(min: 60, max: 120),
+            total: nil,
+        )
+        #expect(profile.displayTotal == DurationRange(min: 640, max: 1100))
+    }
+
+    @Test
+    func `Display total is nil without an offset`() {
+        let profile = DurationProfile(
+            onset: DurationRange(min: 30, max: 60), comeup: nil,
+            peak: DurationRange(min: 60, max: 120), offset: nil, afterglow: nil, total: nil,
+        )
+        #expect(profile.displayTotal == nil)
+    }
+
     // MARK: - Phase boundaries
 
     @Test

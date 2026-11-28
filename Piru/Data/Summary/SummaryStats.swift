@@ -38,9 +38,8 @@ nonisolated struct SummaryDose: Sendable {
     /// The dose expressed in its substance's exposure currency (MME, diazepam-mg,
     /// common-dose multiples, or mg). `nil` when it can't be expressed that way.
     let exposure: Double?
-    /// PK rate constants for the body-load overlap pass; `nil` when unmodeled.
-    let ke: Double?
-    let ka: Double?
+    /// How the dose enters and leaves the body, for the overlap pass; `nil` when unmodeled.
+    let kinetics: DoseKinetics?
 }
 
 // MARK: - Report outputs
@@ -312,7 +311,7 @@ nonisolated enum SummaryStats {
     private static func overlaps(
         substances: [SummarySubstance], doses: [SummaryDose], start: Date, end: Date,
     ) -> [OverlapStat] {
-        let modeled = doses.filter { $0.ke != nil && $0.ka != nil && $0.timestamp <= end }
+        let modeled = doses.filter { $0.kinetics != nil && $0.timestamp <= end }
         guard !modeled.isEmpty, end > start else { return [] }
 
         let stepMinutes = overlapStepMinutes
@@ -325,9 +324,9 @@ nonisolated enum SummaryStats {
             // Which substances are active at t.
             var active = Set<Int>()
             for dose in modeled where dose.timestamp <= t {
-                guard let ke = dose.ke, let ka = dose.ka else { continue }
+                guard let kinetics = dose.kinetics else { continue }
                 let elapsed = t.timeIntervalSince(dose.timestamp) / 60
-                if PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka) > activeFractionFloor {
+                if kinetics.fractionRemaining(at: elapsed) > activeFractionFloor {
                     active.insert(dose.substanceIndex)
                 }
             }

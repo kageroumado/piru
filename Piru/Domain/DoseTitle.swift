@@ -75,8 +75,13 @@ enum DoseTitle {
         }
 
         // 2. The user's own word. Outranked only by a relabel, because "this dose
-        //    was Concerta" is a weaker claim than "always call this X".
+        //    was Concerta" is a weaker claim than "always call this X". An
+        //    extended-release product taken crushed says so, since it draws the
+        //    immediate-release curve rather than the product's own.
         if let product = productName?.trimmingCharacters(in: .whitespaces), !product.isEmpty {
+            if DoseEntry.isCrushedExtendedRelease(productName: product, releaseForm: releaseForm) {
+                return String(localized: "\(product) · crushed", comment: "Dose title: an extended-release product taken crushed, as immediate release")
+            }
             return product
         }
 

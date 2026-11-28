@@ -25,7 +25,14 @@ enum LaunchCacheInputs {
         return hasher.finalize()
     }
 
-    /// The substance database in use and its source order.
+    /// The device region, which picks a title's regional spelling
+    /// (``RegionalSubstanceName``).
+    static var region: String {
+        Locale.current.region?.identifier ?? ""
+    }
+
+    /// The substance database in use, its source order and the language
+    /// titles resolve in.
     static var databaseSignature: String {
         SubstanceStore.shared.dataSignature
     }

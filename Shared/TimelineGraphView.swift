@@ -333,9 +333,10 @@ struct TimelineGraphView: View, Equatable {
     }
 
     /// Full scrollable extent — the latest minute the tallest *rendered* curve
-    /// is still above ~4 % of full graph height. Found by sampling the actual
-    /// drawn envelope rather than each dose's own-peak %, so a flat near-zero
-    /// tail is cut regardless of stacking or height scaling. Capped at the
+    /// is still above ~1 % of full graph height, so the last curve lands on the
+    /// baseline. Found by sampling the actual drawn envelope rather than each
+    /// dose's own-peak %, so a flat near-zero tail is cut regardless of stacking
+    /// or height scaling. Capped at the
     /// display window so a multi-day half-life can't stretch the axis to weeks.
     private var dataSpan: Double {
         spanIncludingMarkers(derived.rawDataTail)
@@ -539,13 +540,19 @@ struct TimelineGraphView: View, Equatable {
 
     @ViewBuilder
     private var loadedGraph: some View {
-        if compact {
-            // Thumbnails ride inside card buttons that already speak the
-            // session — an unlabeled Canvas would only double-read there.
+        // Thumbnails ride inside card buttons that already speak the
+        // session — an unlabeled Canvas would only double-read there.
+        if compact, timeDrivenNow {
+            // The rail runs under the plot's baseline: a system linear
+            // ProgressView has a fixed track thickness, so laid over the plot it
+            // covers the curves' feet.
+            VStack(spacing: GraphMetrics.nowRailGap) {
+                graphCanvas
+                nowRail
+            }
+            .accessibilityHidden(true)
+        } else if compact {
             graphCanvas
-                .overlay(alignment: .bottom) {
-                    if timeDrivenNow { nowRail }
-                }
                 .accessibilityHidden(true)
         } else {
             GeometryReader { geo in
@@ -556,12 +563,9 @@ struct TimelineGraphView: View, Equatable {
                         .gesture(panZoomGesture(graphWidth: geom.width))
                         .highPriorityGesture(scrubGesture(geom: geom))
                         .simultaneousGesture(touchTrackingGesture())
-                        .onTapGesture(count: 2) {
+                        .onTapGesture(count: 2) { location in
                             withAnimation(.easeInOut(duration: 0.3)) {
-                                zoom = 1.0
-                                panOffset = 0
-                                gestureStartZoom = 1.0
-                                gestureStartPan = 0
+                                toggleZoom(atX: location.x, geom: geom)
                             }
                         }
                     noteGlyphs(geom: geom)
@@ -603,6 +607,27 @@ struct TimelineGraphView: View, Equatable {
         gestureStartZoom = zoom
         let nowMinutes = currentTime.timeIntervalSince(earliestDose) / 60
         panOffset = min(max(0, nowMinutes - focus * Self.nowFraction), totalSpan - focus)
+        gestureStartPan = panOffset
+    }
+
+    /// Double-tap: zoomed in, it returns to the rest frame; at rest (or zoomed
+    /// out to the whole tail), it zooms in to ``focusSpanMinutes``, or to half
+    /// the visible window when that is shorter, keeping the tapped minute under
+    /// the finger.
+    private func toggleZoom(atX x: CGFloat, geom: TimelineGraphRenderer.GraphGeometry) {
+        guard !compact, geom.width > 0, autoFitSpan > 0, totalSpan > 0 else { return }
+        if effectiveZoom > 1 {
+            zoom = 1
+            panOffset = 0
+        } else {
+            let fraction = Double(min(max((x - geom.inset) / geom.width, 0), 1))
+            let tappedMinute = visibleStart + fraction * visibleSpan
+            let target = min(Self.focusSpanMinutes, visibleSpan / 2)
+            zoom = min(max(minZoom, CGFloat(autoFitSpan / target)), 10)
+            let zoomedSpan = min(autoFitSpan / Double(zoom), totalSpan)
+            panOffset = min(max(0, tappedMinute - fraction * zoomedSpan), max(0, totalSpan - zoomedSpan))
+        }
+        gestureStartZoom = zoom
         gestureStartPan = panOffset
     }
 
@@ -823,7 +848,8 @@ struct TimelineGraphView: View, Equatable {
 
     /// The ``timeDrivenNow`` rail: spans the compact axis exactly (inset as
     /// the canvas plots it), so its filled end sits under the present on the
-    /// curves above.
+    /// curves above. Dimmed white, so it reads as a scale under the curves
+    /// rather than a stroke as strong as theirs.
     private var nowRail: some View {
         let axisStart = earliestDose
         let axisEnd = axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
@@ -833,7 +859,7 @@ struct TimelineGraphView: View, Equatable {
             EmptyView()
         }
         .progressViewStyle(.linear)
-        .tint(.white)
+        .tint(.white.opacity(0.55))
         .padding(.horizontal, GraphMetrics.compactInset)
     }
 

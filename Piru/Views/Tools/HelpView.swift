@@ -260,7 +260,7 @@ struct HelpView: View {
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(substance.name)
+                        Text(substance.displayName)
                             .font(.subheadline.weight(.medium))
                         let remaining = Int((1 - substance.eliminatedFraction) * 100)
                         Text("\(substance.totalDosed.doseFormatted) \(substance.unit) total \u{00B7} est. ~\(remaining)% remaining")
@@ -383,7 +383,7 @@ struct HelpView: View {
             lines.append("CURRENTLY ACTIVE:")
             for substance in activeSubstances {
                 let remaining = Int((1 - substance.eliminatedFraction) * 100)
-                lines.append("- \(substance.name): \(substance.totalDosed.doseFormatted) \(substance.unit) total (est. ~\(remaining)% remaining)")
+                lines.append("- \(substance.displayName): \(substance.totalDosed.doseFormatted) \(substance.unit) total (est. ~\(remaining)% remaining)")
                 for dose in substance.doses {
                     lines.append("  \(dose.amount.doseFormatted) \(substance.unit) at \(formatter.string(from: dose.timestamp))")
                 }

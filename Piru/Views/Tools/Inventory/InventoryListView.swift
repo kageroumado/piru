@@ -4,28 +4,19 @@ import VisionKit
 
 // MARK: - Tools summary card
 
-/// The Inventory entry on the Tools tab: a compact hub card showing the first
-/// three items in the manager's own order, tapping into the manager.
-///
-/// By default that's needs-attention-first (out → low → recent), but a sort or
-/// class arrangement chosen in the manager reorders this card too — the card is
-/// a window onto that screen, so the two agreeing on "first" is the point.
+/// The Inventory entry on the Tools tab: a compact hub card showing the three
+/// items in use (``InventoryGlance``), tapping into the manager.
 struct InventorySummaryCard: View {
     @Query private var items: [InventoryItem]
     @Query private var substanceColors: [SubstanceColor]
-
-    /// The manager's own model, so a sort or class arrangement chosen there is
-    /// reflected here without any syncing.
-    private var model: InventoryListModel {
-        .shared
-    }
+    @Environment(\.modelContext) private var modelContext
 
     private var colorMap: [String: Color] {
         Array(substanceColors).colorMap
     }
 
-    /// Rows render only once the substance batch cache is warm: the manager's
-    /// ordering resolves a category per item, and on a cold cache that falls
+    /// Rows render only once the substance batch cache is warm: matching an
+    /// item to its doses resolves its substance, and on a cold cache that falls
     /// through to a synchronous main-actor batch build — the Tools tab's
     /// cold-launch stall. Until then the card shows its subtitle, one frame in
     /// the warm case.
@@ -36,7 +27,9 @@ struct InventorySummaryCard: View {
         // reads (emptiness, rows, count) — each of those would re-sort the
         // inventory.
         let items = items + SharedInventory.shared.sharedIn.map(\.item)
-        let topItems = warmed ? Array(model.ordered(items).prefix(3)) : []
+        let topItems = warmed
+            ? Array(InventoryGlance.ordered(items, latestDoses: InventoryGlance.shared.latestDoses(in: modelContext)).prefix(3))
+            : []
         GlanceCard(icon: Tool.inventory.icon, title: Text(Tool.inventory.name), route: .tool(.inventory)) {
             if topItems.isEmpty {
                 Text("Track how much you have on hand")
@@ -94,7 +87,7 @@ struct InventoryListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.profileDirectory) private var directory
 
-    @Bindable private var model = InventoryListModel.shared
+    @State private var model = InventoryListModel()
     // Scoped to this `List` (not the whole navigation stack) so entering it from
     // the menu's "Edit" doesn't put unrelated screens into edit mode.
     #if canImport(UIKit)
