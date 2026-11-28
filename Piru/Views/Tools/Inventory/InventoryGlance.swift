@@ -57,15 +57,16 @@ final class InventoryGlance {
     /// `items` in the card's order: Out, then Low, then the rest, each by
     /// last use, newest first.
     static func ordered(_ items: [InventoryItem], latestDoses: [String: Date]) -> [InventoryItem] {
-        items
-            .map { item in
-                let dosed = latestDoses[InventoryMath.matchKey(for: item.substance)] ?? .distantPast
-                return (item: item, lastUse: max(dosed, item.lastActivity))
-            }
+        let ranked: [(item: InventoryItem, lastUse: Date)] = items.map { item in
+            let dosed: Date = latestDoses[InventoryMath.matchKey(for: item.substance)] ?? .distantPast
+            return (item: item, lastUse: max(dosed, item.lastActivity))
+        }
+        return ranked
             .sorted { lhs, rhs in
-                lhs.item.sortPriority != rhs.item.sortPriority
-                    ? lhs.item.sortPriority < rhs.item.sortPriority
-                    : lhs.lastUse > rhs.lastUse
+                if lhs.item.sortPriority != rhs.item.sortPriority {
+                    return lhs.item.sortPriority < rhs.item.sortPriority
+                }
+                return lhs.lastUse > rhs.lastUse
             }
             .map(\.item)
     }
