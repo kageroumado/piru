@@ -122,19 +122,30 @@ extension DoseEntry {
     /// How this dose enters and leaves the body, with the half-life it was resolved
     /// on — or `nil` when the body-load model has nothing honest to say: a supplement
     /// (``Substance/modelsBodyLoad``), a form whose release nobody authored
-    /// (``hasModeledRelease``), or a substance with no known half-life. A depot keeps
-    /// its slow depot half-life. `substance` is the catalog's resolve of ``substance``.
+    /// (``hasModeledRelease``), or a substance with neither a half-life nor
+    /// zero-order kinetics. A depot keeps its slow depot half-life. A substance
+    /// cleared at a fixed rate (alcohol) has no half-life to report, so
+    /// `halfLifeMinutes` is `nil` beside its ``DoseKinetics/zeroOrder`` kinetics.
+    /// `substance` is the catalog's resolve of ``substance``.
     @MainActor
-    func modeledKinetics(substance resolved: Substance?) -> (kinetics: DoseKinetics, halfLifeMinutes: Double)? {
+    func modeledKinetics(substance resolved: Substance?) -> (kinetics: DoseKinetics, halfLifeMinutes: Double?)? {
         if resolved?.modelsBodyLoad == false { return nil }
         let isDepot = PKResolver.isDepot(entry: self)
         if !isDepot, !hasModeledRelease { return nil }
-        guard let halfLife = PKResolver.depotHalfLifeMinutes(entry: self, isDepot: isDepot)
-            ?? PKResolver.halfLifeMinutes(substance: resolved) else { return nil }
-        let kinetics = PKResolver.kinetics(
-            for: releaseFields, substance: resolved, halfLifeMinutes: halfLife, isDepot: isDepot,
-        )
-        return (kinetics, halfLife)
+        if let halfLife = PKResolver.depotHalfLifeMinutes(entry: self, isDepot: isDepot)
+            ?? PKResolver.halfLifeMinutes(substance: resolved) {
+            let kinetics = PKResolver.kinetics(
+                for: releaseFields, substance: resolved, halfLifeMinutes: halfLife, isDepot: isDepot,
+            )
+            return (kinetics, halfLife)
+        }
+        guard let resolved,
+              let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
+                  forSubstanceName: resolved.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+              ),
+              let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: amount, unit: unit)
+        else { return nil }
+        return (.zeroOrder(zeroOrder, doseMg: doseMg), nil)
     }
 
     /// Whether this dose draws no acute curve at all: it names a form the base

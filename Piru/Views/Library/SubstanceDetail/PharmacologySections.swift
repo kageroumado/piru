@@ -167,7 +167,7 @@ struct PharmacologySections: View {
                     // around it.
                     VStack(alignment: .leading, spacing: Spacing.md) {
                         ForEach(model.pkInteractions) { hit in
-                            PKInteractionRow(hit: hit)
+                            PKInteractionRow(hit: hit, title: model.pkInteractionTitles[hit.id] ?? hit.withSubstance)
                             if hit.id != model.pkInteractions.last?.id { Divider() }
                         }
                     }

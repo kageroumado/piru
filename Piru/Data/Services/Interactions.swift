@@ -63,6 +63,9 @@ struct PKInteractionFinding: Identifiable, Hashable {
         hit.id
     }
     let hit: SubstanceStore.PKInteractionHit
+    /// The two logged substances the row connects, in the names the user sees
+    /// (``Substance/displayTitle``): "酒精 + 对乙酰氨基酚".
+    let title: String
 
     var source: InteractionSource {
         .pharmacokinetic
@@ -691,9 +694,9 @@ enum InteractionChecker {
             for hit in SubstanceStore.shared.pkInteractions(forSubstanceName: owner) {
                 guard !seen.contains(hit.id) else { continue }
                 for name in hit.counterpartNames {
-                    guard let resolved = canonicalName(for: name), candidates[resolved] != nil else { continue }
+                    guard let resolved = canonicalName(for: name), let loggedName = candidates[resolved] else { continue }
                     seen.insert(hit.id)
-                    findings.append(PKInteractionFinding(hit: hit))
+                    findings.append(PKInteractionFinding(hit: hit, title: "\(title(for: owner)) + \(title(for: loggedName))"))
                     break
                 }
             }
@@ -706,6 +709,10 @@ enum InteractionChecker {
             collect(rowsFor: entry.substance, matching: [subject: substanceName])
         }
         return findings
+    }
+
+    private static func title(for name: String) -> String {
+        SubstanceLibrary.lookup(name)?.displayTitle ?? name
     }
 
     /// A name resolved to the catalog's canonical spelling, lowercased for

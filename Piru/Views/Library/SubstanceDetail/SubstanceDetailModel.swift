@@ -41,6 +41,9 @@ final class SubstanceDetailModel {
     /// Measured PK interactions from the literature: what a named drug or drug
     /// class does to this substance's exposure. Sourced facts, not warnings.
     var pkInteractions: [SubstanceStore.PKInteractionHit] = []
+    /// Each row's counterpart as the user names it, by row id
+    /// (``PKInteractionHit/counterpartTitle``).
+    var pkInteractionTitles: [Int64: String] = [:]
 
     /// Things the compound acts on that are not why anyone takes it — the hERG
     /// / bladder / taste-receptor rows. One per target, most-consequential first.
@@ -194,10 +197,15 @@ final class SubstanceDetailModel {
             pkRoutes = SubstanceStore.displayRows(store.pharmacokinetics(forSubstanceName: substanceName))
             metabolismRows = store.metabolism(forSubstanceName: substanceName)
             pkInteractions = store.pkInteractions(forSubstanceName: substanceName)
+            pkInteractionTitles = Dictionary(
+                pkInteractions.map { ($0.id, $0.counterpartTitle) },
+                uniquingKeysWith: { first, _ in first },
+            )
         } else {
             pkRoutes = []
             metabolismRows = []
             pkInteractions = []
+            pkInteractionTitles = [:]
         }
 
         // One metabolism fetch feeds "Also Active", the CYP2D6 note and the

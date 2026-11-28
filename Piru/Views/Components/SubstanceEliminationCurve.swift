@@ -48,12 +48,21 @@ struct SubstanceEliminationCurve: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Elimination curve for \(displayName ?? active.displayName)"))
-        .accessibilityValue(Text("\(active.totalRemaining.doseFormatted) \(active.unit) remaining, \(Int(active.eliminatedFraction * 100))% eliminated, half-life \(Self.formatDuration(halfLife))"))
+        .accessibilityValue(accessibilityValue(halfLife: halfLife))
+    }
+
+    private func accessibilityValue(halfLife: Double?) -> Text {
+        let remaining = active.totalRemaining.doseFormatted
+        let eliminated = Int(active.eliminatedFraction * 100)
+        guard let halfLife else {
+            return Text("\(remaining) \(active.unit) remaining, \(eliminated)% eliminated")
+        }
+        return Text("\(remaining) \(active.unit) remaining, \(eliminated)% eliminated, half-life \(Self.formatDuration(halfLife))")
     }
 
     // MARK: - Canvas
 
-    private func curveCanvas(data: CurveData, color: Color, halfLife: Double) -> some View {
+    private func curveCanvas(data: CurveData, color: Color, halfLife: Double?) -> some View {
         Canvas { context, size in
             let inset: CGFloat = 4
             let graphWidth = size.width - inset * 2
@@ -161,10 +170,13 @@ struct SubstanceEliminationCurve: View {
         .padding(Spacing.xl)
         .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: Theme.CornerRadius.container, style: .continuous))
         .overlay(alignment: .topTrailing) {
-            Text("t½ = \(Self.formatDuration(halfLife))")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(color)
-                .padding(Spacing.lg)
+            // A substance cleared at a fixed rate has no half-life to state.
+            if let halfLife {
+                Text("t½ = \(Self.formatDuration(halfLife))")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+                    .padding(Spacing.lg)
+            }
         }
     }
 
@@ -237,7 +249,7 @@ private struct CurveKey: Equatable {
     }
 
     let name: String
-    let halfLifeMinutes: Double
+    let halfLifeMinutes: Double?
     let doses: [Dose]
     let projectionIntervalHours: Double?
     let projectionMedianDose: Double?
@@ -288,7 +300,7 @@ private struct CurveData {
         // tail is the longest of theirs, and a projected dose repeats the latest one.
         let releases = Set(sortedDoses.map(\.kinetics))
         let tailMinutes = releases.map {
-            $0.minutesUntilConcentration(0.03, maxMinutes: halfLife * 8 + $0.releaseEndMinutes)
+            $0.minutesUntilConcentration(0.03, maxMinutes: $0.tailMinutes(halfLives: 8))
         }.max() ?? 0
         let actualEndMinutes = max(1, latestOffset + tailMinutes)
 
@@ -309,7 +321,7 @@ private struct CurveData {
             while nextDose <= currentOff {
                 nextDose += intervalMin
             }
-            let projectionExtension = min(halfLife * 5, intervalMin * 8)
+            let projectionExtension = min(halfLife.map { $0 * 5 } ?? tailMinutes, intervalMin * 8)
             let projEnd = currentOff + projectionExtension
             while nextDose <= projEnd {
                 allDoses.append((proj.medianDose, nextDose, repeated))

@@ -10,15 +10,17 @@ import SwiftUI
 /// elsewhere and are a different kind of claim.
 struct PKInteractionRow: View {
     let hit: SubstanceStore.PKInteractionHit
+    /// What the row is about, in the user's names: the counterpart on the
+    /// substance's own page, the logged pair in a session.
+    let title: String
     var accent: Color = Theme.secondaryLabel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                // `verbatim`: a drug or class name copied from its source is not a
-                // catalog key, and several are free-text sets ("ketoconazole /
-                // itraconazole") that no translation should try to split.
-                Text(verbatim: hit.withSubstance)
+                // `verbatim`: already in the user's names, or a class name copied
+                // from its source, which is not a catalog key.
+                Text(verbatim: title)
                     .sectionLabel()
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
