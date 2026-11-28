@@ -49,13 +49,11 @@ private struct AppLockSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: Binding(
-                get: { lock.isEnabled },
-                set: { asking = $0 ? .turnOn : .turnOff },
-            )) {
+            AskingToggle(isOn: lock.isEnabled, isAsking: asking != nil) { on in
+                asking = on ? .turnOn : .turnOff
+            } label: {
                 Label("Lock Piru", systemImage: "lock")
             }
-            .tint(Theme.accent)
 
             if lock.isEnabled {
                 if let biometry = lock.biometry {

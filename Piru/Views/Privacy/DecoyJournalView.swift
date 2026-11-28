@@ -12,13 +12,15 @@ struct DecoyJournalView: View {
         List {
             Group {
                 Section {
-                    Toggle(isOn: Binding(
-                        get: { decoy.isEnabled },
-                        set: { $0 ? turnOn() : (confirmingOff = true) },
-                    )) {
+                    AskingToggle(isOn: decoy.isEnabled, isAsking: confirmingOff) { on in
+                        if on {
+                            turnOn()
+                        } else {
+                            confirmingOff = true
+                        }
+                    } label: {
                         Label("Decoy Journal", systemImage: "book.closed")
                     }
-                    .tint(Theme.accent)
                 } footer: {
                     if !decoy.isEnabled {
                         Text("A second journal of coffee and vitamins that opens in place of yours.")
@@ -89,13 +91,15 @@ private struct WaysInSection: View {
 
     var body: some View {
         Section {
-            Toggle(isOn: Binding(
-                get: { decoy.usesPasscode },
-                set: { $0 ? (settingPasscode = true) : removePasscode() },
-            )) {
+            AskingToggle(isOn: decoy.usesPasscode, isAsking: settingPasscode) { on in
+                if on {
+                    settingPasscode = true
+                } else {
+                    removePasscode()
+                }
+            } label: {
                 CaptionedRowLabel(title: "Decoy Passcode", caption: Text("At the lock screen"))
             }
-            .tint(Theme.accent)
 
             #if os(iOS)
                 Toggle(isOn: Binding(
