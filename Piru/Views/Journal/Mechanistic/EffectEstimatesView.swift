@@ -128,6 +128,18 @@ struct EffectEstimatesView: View {
             ForEach(result.activeLenses) { lens in
                 lensCard(lens)
             }
+            if let extent = result.dopamine {
+                ModeledDopamineSections(
+                    t: result.timeline.t,
+                    dopamine: result.timeline.D,
+                    adapted: result.timeline.adaptedD,
+                    store: result.timeline.store,
+                    extent: extent,
+                    startDate: startDate,
+                    nowHours: nowHours,
+                    doseMarks: doseMarks,
+                )
+            }
         }
         .insetGroupedListStyle()
         .scrollContentBackground(.hidden)
@@ -152,7 +164,7 @@ struct EffectEstimatesView: View {
                     Spacer(minLength: 0)
                     EstimationTag()
                 }
-                Text("Feeling and energy curves based on the entries this model supports.")
+                Text(introLine)
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -177,6 +189,12 @@ struct EffectEstimatesView: View {
                 Text(coverageText)
             }
         }
+    }
+
+    private var introLine: LocalizedStringKey {
+        result.dopamine == nil
+            ? "Feeling and energy curves based on the entries this model supports."
+            : "Feeling, energy and dopamine curves based on the entries this model supports."
     }
 
     // MARK: Busy-session honesty note
@@ -258,7 +276,15 @@ struct EffectEstimatesView: View {
     }
 }
 
-/// Describes the assumptions behind the two session estimates.
+/// The source behind the explainer's one cited statement.
+private enum ExplainerSources {
+    /// Sulzer, Sonders, Poulsen & Galli (2005), Prog Neurobiol 75:406–433: the
+    /// abstract names vesicle-to-cytosol redistribution and reverse transport
+    /// through the plasma-membrane carrier as the two primary mechanisms.
+    static let releaserMechanism = URL(string: "https://doi.org/10.1016/j.pneurobio.2005.04.003")!
+}
+
+/// Describes the assumptions behind the session estimates and the dopamine charts.
 struct EffectModelExplainerView: View {
     var body: some View {
         List {
@@ -268,6 +294,15 @@ struct EffectModelExplainerView: View {
             }
             Section("Energy") {
                 Text("The model combines estimated activating and sedating effects over time.")
+            }
+            Section("Dopamine") {
+                Text("Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.")
+                Link(destination: ExplainerSources.releaserMechanism) {
+                    Text(verbatim: "Sulzer et al. 2005, Progress in Neurobiology ↗")
+                        .font(.footnote)
+                }
+                Text("In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.")
+                Text("Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.")
             }
             Section("Calibration") {
                 Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")

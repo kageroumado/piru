@@ -166,7 +166,13 @@ nonisolated struct EffectTimeline {
     var fda: [Double] = []
     var fne: [Double] = []
     var f5: [Double] = []
-    var D: [Double] = []
+    var D: [Double] = [] // 1 + extracellular dopamine elevation (1 = resting)
+    /// 1 + the slow set point `Cs` that dopamine adapts toward: D above it is
+    /// read as reward, D below it adds to the crash once stores run low.
+    var adaptedD: [Double] = []
+    /// Vesicular dopamine store available to releasers, 1 full → 0 empty
+    /// (`storeAvail`, from the depletion state `Dep`).
+    var store: [Double] = []
     var Dne: [Double] = []
     var S5: [Double] = []
     var recH1: [Double] = []
@@ -454,7 +460,7 @@ nonisolated enum EffectEngine {
             let htSedV = P.sigmaSed * s
 
             if i % 2 == 0 {
-                out.t.append(tt); out.D.append(1 + elev); out.Dne.append(1 + elevNE); out.S5.append(s)
+                out.t.append(tt); out.D.append(1 + elev); out.adaptedD.append(1 + Cs); out.store.append(storeAvail); out.Dne.append(1 + elevNE); out.S5.append(s)
                 out.fda.append(1 + P.fScale * sumDAT); out.fne.append(1 + P.fScale * sumNET); out.f5.append(1 + P.fScale * sumSERT)
                 out.rush.append(P.gR * rushV); out.reward.append(P.gE * rewardPos); out.eu.append(P.gE * euV)
                 out.drive.append(driveV); out.content.append(P.gE * P.kEuCont * contentV); out.danger.append(dangerV); out.anx.append(P.gE * crashMag)
