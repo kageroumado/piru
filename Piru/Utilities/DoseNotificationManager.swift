@@ -870,6 +870,10 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
 
         DispatchQueue.main.async {
             defer { completionHandler() }
+            // A reminder of a profile the journal on screen does not hold
+            // (the decoy is showing): the tap opens Piru as it stands and
+            // goes no further.
+            guard ProfileSwitcher.canOpen(profile) else { return }
             switch actionIdentifier {
             // Skip Today runs headless: mark the occurrences in the reminder's
             // own profile, cancel the remaining re-asks, never launch the UI.

@@ -51,16 +51,31 @@ enum ProfileSwitcher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Whether a link or a notification that names `id` may be followed: the
+    /// journal that is showing holds that profile. A profile the lens hides
+    /// reads exactly like one that does not exist.
+    static func canOpen(_ id: UUID, directory: ProfileDirectory = .shared) -> Bool {
+        directory.profile(id: id) != nil
+    }
+
     /// Open `url` in the profile it names (`profile=<uuid>`), switching first.
-    static func open(_ url: URL, route: @escaping @MainActor (URL) -> Void) {
-        guard let profile = DeepLink.profileID(in: url).map(ProfileDirectory.shared.canonical),
-              profile != ProfileDirectory.shared.activeProfileID
-        else {
+    /// A link that names a profile the journal on screen does not hold goes
+    /// nowhere: following it into whatever is open would land a record's link
+    /// in the wrong journal.
+    static func open(_ url: URL, directory: ProfileDirectory = .shared, route: @escaping @MainActor (URL) -> Void) {
+        guard let named = DeepLink.profileID(in: url) else {
+            route(url)
+            return
+        }
+        guard canOpen(named, directory: directory) else { return }
+        let profile = directory.canonical(named)
+        // A paired person's link opens in the journal that is open.
+        guard profile != directory.activeProfileID, directory.profiles.contains(where: { $0.id == profile }) else {
             route(url)
             return
         }
         Task(name: "Open link in profile") {
-            await switchTo(profile)
+            await switchTo(profile, directory: directory)
             route(url)
         }
     }
