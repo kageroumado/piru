@@ -18,12 +18,24 @@ enum DecoyEffects {
         // Their reminders keep firing in the hidden form; their session
         // nudges, check-ins and stock alerts are held until the way back.
         await DecoyNotifications.hide(profiles: Set(hidden.map(\.id)))
+        clearDerivedCaches()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// The user's own journal is back.
     static func left() async {
         await DecoyNotifications.restore(hidesDetails: PrivacySettings.hidesDetails())
+        clearDerivedCaches()
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Delete the derived caches on disk: the timeline strip, the journal
+    /// rows and the body-levels trail. Each is keyed by profile, so the other
+    /// journal's copy would miss and be rebuilt anyway; deleting it means the
+    /// files hold nothing of the journal that just left the screen.
+    static func clearDerivedCaches() {
+        try? TimelineStripCache.clear()
+        try? JournalDeriveCache.clear()
+        try? BodyLevelsTrailCache.clear()
     }
 }
