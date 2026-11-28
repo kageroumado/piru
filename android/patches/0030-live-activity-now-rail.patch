@@ -1,12 +1,13 @@
 TimelineGraphView: Android draws no Live Activity now line; SkipUI has no ProgressView(timerInterval:), and only the Live Activity asks for the line
 
 diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
+index cc21eaa3..45b0759d 100644
 --- a/Shared/TimelineGraphView.swift
 +++ b/Shared/TimelineGraphView.swift
 @@ -840,6 +840,13 @@ struct TimelineGraphView: View, Equatable {
          }
      }
-
+ 
 +    #if os(Android)
 +    /// Only the Live Activity asks for the line, and Android has none; SkipUI has no
 +    /// timer-driven ProgressView.
@@ -17,11 +18,11 @@ diff --git a/Shared/TimelineGraphView.swift b/Shared/TimelineGraphView.swift
      /// The ``timeDrivenNow`` line: a white bar ``NowLine/width`` wide across the
      /// compact plot, centered on the present.
      ///
-@@ -918,6 +925,7 @@ struct TimelineGraphView: View, Equatable {
-         /// Length of the fade at each end of the bar.
-         static let endFade: CGFloat = 2
+@@ -945,6 +952,7 @@ struct TimelineGraphView: View, Equatable {
+         /// trims it to its own height.
+         static let stretch: CGFloat = 100
      }
 +    #endif
-
+ 
      private var graphCanvas: some View {
          Canvas { context, size in
