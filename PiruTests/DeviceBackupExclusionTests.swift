@@ -157,4 +157,34 @@ struct DeviceBackupExclusionTests {
         let passphraseSealed = try BackupCrypto.encrypt(Data("journal".utf8), with: stored)
         #expect(!BackupCrypto.deviceKey(stored.key, opens: passphraseSealed))
     }
+
+    @Test
+    func `A device-key backup with its header changed does not open`() throws {
+        let key = SymmetricKey(size: .bits256)
+        let keyData = key.withUnsafeBytes { Data($0) }
+        let sealed = try BackupCrypto.encrypt(Data("journal".utf8), deviceKey: key)
+        var json = try #require(JSONSerialization.jsonObject(with: sealed) as? [String: Any])
+        let keyID = try #require(json["keyID"] as? String)
+        #expect(keyID.count == 16)
+
+        // The key id is bound into what the seal authenticates.
+        json["keyID"] = String(keyID.reversed())
+        #expect(try !BackupCrypto.deviceKey(keyData, opens: JSONSerialization.data(withJSONObject: json)))
+        // So is the kind: a device-key seal relabeled is no passphrase backup.
+        json["keyID"] = keyID
+        json["kind"] = "passphrase"
+        #expect(try !BackupCrypto.deviceKey(keyData, opens: JSONSerialization.data(withJSONObject: json)))
+        json["kind"] = "deviceKey"
+        #expect(try BackupCrypto.deviceKey(keyData, opens: JSONSerialization.data(withJSONObject: json)))
+    }
+
+    @Test
+    func `A passphrase key is named by its salt, never by the key`() throws {
+        let stored = try BackupCrypto.makePassphraseKey("correct horse battery staple", rounds: 100_000)
+        let identity = BackupCrypto.identity(of: stored)
+        #expect(identity == "passphrase:" + stored.salt.base64EncodedString())
+        // The same passphrase set up again is another key, with another name.
+        let again = try BackupCrypto.makePassphraseKey("correct horse battery staple", rounds: 100_000)
+        #expect(BackupCrypto.identity(of: again) != identity)
+    }
 }

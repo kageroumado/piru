@@ -9,10 +9,12 @@ import os
 /// tampering is detected on open). Two key sources are supported, expressed in
 /// a single versioned envelope so a file is self-describing:
 ///
-/// - **Device key** (`.deviceKey`): a random 256-bit key kept in the iCloud
-///   Keychain. Because the key never leaves the Secure Enclave-backed keychain
-///   and syncs end-to-end across the user's own devices, automatic iCloud
-///   backups are E2E encrypted — neither Apple nor we can read them.
+/// - **Device key** (`.deviceKey`): a random 256-bit key kept as a
+///   synchronizable Keychain item. iCloud Keychain carries it end-to-end
+///   encrypted between the user's own devices, so a backup sealed with it is
+///   readable by them alone: neither Apple nor we hold the key. The app reads
+///   the key into memory to seal and open, and can show it to the user
+///   (``exportDeviceKey()``).
 /// - **Passphrase** (`.passphrase`): a key derived from a user passphrase with
 ///   PBKDF2-HMAC-SHA256 (600 000 iterations, fresh 16-byte salt per file). The
 ///   passphrase is never stored or transmitted; a forgotten passphrase means
@@ -234,15 +236,21 @@ nonisolated enum BackupCrypto {
     }
 
     /// A name for the key automatic backups are sealed with now, which tells
-    /// one key from another and gives nothing of the key away. `nil` while
-    /// this device holds no such key: it never makes one, since a key made
-    /// while iCloud Keychain is still bringing the real one would contend
-    /// with it.
+    /// one key from another and is safe to keep in preferences: for the
+    /// device key, the id every file it sealed carries; for a passphrase key,
+    /// its salt, which those files carry too. `nil` while this device holds
+    /// no such key: it never makes one, since a key made while iCloud
+    /// Keychain is still bringing the real one would contend with it.
     static func automaticKeyIdentity() -> String? {
         if let stored = loadPassphraseKey() {
-            return "passphrase:" + keyID(of: SymmetricKey(data: stored.key))
+            return identity(of: stored)
         }
-        return (try? loadDeviceKey()).map { "device:" + keyID(of: $0) }
+        return (try? readDeviceKey()).map { "device:" + keyID(of: $0) }
+    }
+
+    /// ``automaticKeyIdentity()`` for a passphrase key.
+    static func identity(of stored: StoredPassphraseKey) -> String {
+        "passphrase:" + stored.salt.base64EncodedString()
     }
 
     /// Seal automatic backups with a key derived from `passphrase` from now on.
@@ -345,22 +353,9 @@ nonisolated enum BackupCrypto {
     /// under the new one by the caller (``BackupManager/enterDeviceKey(_:context:)``).
     static func installDeviceKey(_ text: String) throws {
         guard let key = parseKeyText(text) else { throw BackupError.malformed }
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: keychainService,
-            kSecAttrAccount: keychainAccount,
-            kSecAttrSynchronizable: kSecAttrSynchronizableAny,
-        ]
-        var status = SecItemUpdate(query as CFDictionary, [kSecValueData: key] as CFDictionary)
+        var status = SecItemUpdate(deviceKeyQuery as CFDictionary, [kSecValueData: key] as CFDictionary)
         if status == errSecItemNotFound {
-            status = SecItemAdd([
-                kSecClass: kSecClassGenericPassword,
-                kSecAttrService: keychainService,
-                kSecAttrAccount: keychainAccount,
-                kSecAttrSynchronizable: kCFBooleanTrue!,
-                kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock,
-                kSecValueData: key,
-            ] as CFDictionary, nil)
+            status = addDeviceKey(key)
         }
         guard status == errSecSuccess else { throw BackupError.keychainFailure(status) }
     }
@@ -423,24 +418,37 @@ nonisolated enum BackupCrypto {
 
     // MARK: - Device key (iCloud Keychain)
 
+    /// Finds the device key whether the item is local or synchronized. On a
+    /// Mac it names the data protection keychain, the one iCloud Keychain
+    /// items live in, so a query never reaches the file-based keychain.
+    private static var deviceKeyQuery: [CFString: Any] {
+        [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: keychainService,
+            kSecAttrAccount: keychainAccount,
+            kSecAttrSynchronizable: kSecAttrSynchronizableAny,
+            kSecUseDataProtectionKeychain: true,
+        ]
+    }
+
+    /// Stores `keyData` as the device key when the Keychain holds none.
+    private static func addDeviceKey(_ keyData: Data) -> OSStatus {
+        var attributes = deviceKeyQuery
+        // Sync end-to-end across the user's devices via iCloud Keychain.
+        attributes[kSecAttrSynchronizable] = true
+        // Readable after first unlock so an auto-backup triggered while the
+        // app is backgrounding can reach the key, but never before the device
+        // has been unlocked once since boot.
+        attributes[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
+        attributes[kSecValueData] = keyData
+        return SecItemAdd(attributes as CFDictionary, nil)
+    }
+
     private static func loadOrCreateDeviceKey() throws -> SymmetricKey {
-        if let existing = try? loadDeviceKey() { return existing }
+        if let existing = try readDeviceKey() { return existing }
 
         let key = SymmetricKey(size: .bits256)
-        let keyData = key.withUnsafeBytes { Data($0) }
-        let attributes: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: keychainAccount,
-            // Sync end-to-end across the user's devices via iCloud Keychain.
-            kSecAttrSynchronizable as String: kCFBooleanTrue!,
-            // Readable after first unlock so an auto-backup triggered while the
-            // app is backgrounding (and a future background task) can reach the
-            // key, but never before the device has been unlocked once since boot.
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
-            kSecValueData as String: keyData,
-        ]
-        let status = SecItemAdd(attributes as CFDictionary, nil)
+        let status = addDeviceKey(key.withUnsafeBytes { Data($0) })
         if status == errSecDuplicateItem {
             // Lost a race with another thread or a just-synced item — read it.
             // Never overwrite: the existing key is the only thing that can open
@@ -455,21 +463,29 @@ nonisolated enum BackupCrypto {
     }
 
     private static func loadDeviceKey() throws -> SymmetricKey {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: keychainAccount,
-            // Match whether the item is local or synchronized.
-            kSecAttrSynchronizable as String: kSecAttrSynchronizableAny,
-            kSecReturnData as String: kCFBooleanTrue!,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
+        guard let key = try readDeviceKey() else { throw BackupError.keychainFailure(errSecItemNotFound) }
+        return key
+    }
+
+    /// The device key, or `nil` when the Keychain holds none. A Keychain
+    /// that could not answer (a locked device, a missing entitlement) throws:
+    /// only a plain "not found" may lead to a new key being made, since a
+    /// second key would shut every backup the first one sealed.
+    private static func readDeviceKey() throws -> SymmetricKey? {
+        var query = deviceKeyQuery
+        query[kSecReturnData] = true
+        query[kSecMatchLimit] = kSecMatchLimitOne
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess, let data = item as? Data, data.count == keyByteCount else {
+        switch status {
+        case errSecSuccess:
+            guard let data = item as? Data, data.count == keyByteCount else { throw BackupError.malformed }
+            return SymmetricKey(data: data)
+        case errSecItemNotFound:
+            return nil
+        default:
             throw BackupError.keychainFailure(status)
         }
-        return SymmetricKey(data: data)
     }
 
     // MARK: - Primitives
