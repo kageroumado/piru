@@ -33,10 +33,12 @@ nonisolated enum ProfileRegistry {
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
     }
 
-    /// The App Group defaults the app, the widgets and the Live Activity share.
-    static var groupDefaults: UserDefaults {
-        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
-    }
+    /// The App Group defaults the app, the widgets and the Live Activity
+    /// share. One instance for the process: the journal lens is read from it
+    /// on every profile lookup, and making a suite's defaults each time is a
+    /// round trip to the preferences daemon. `UserDefaults` is thread-safe;
+    /// the SDK does not mark it `Sendable`.
+    nonisolated(unsafe) static let groupDefaults = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
 
     /// The name the owner shows under until renamed.
     static var defaultOwnerName: String {
