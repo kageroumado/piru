@@ -121,10 +121,7 @@ final class InventoryAmountDraft {
     }
 
     private static func lastBuy(of item: InventoryItem) -> Double {
-        let lastBuy = item.manualEvents
-            .filter { $0.kind == .restock || $0.kind == .initial }
-            .max { $0.date < $1.date }?.amount
-        if let lastBuy, lastBuy > 0 { return lastBuy }
+        if let lastBuy = InventoryMath.lastRefill(of: item) { return lastBuy }
         if let strong = InventoryMath.representativeStrongDose(
             substance: item.substance, saltForm: item.saltForm, unit: item.unit,
         ) {

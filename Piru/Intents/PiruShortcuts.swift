@@ -42,5 +42,33 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             shortTitle: "Add Summary",
             systemImageName: "doc.text",
         )
+        AppShortcut(
+            intent: RestockDosesIntent(),
+            phrases: [
+                "Restock doses in \(.applicationName)",
+                "Restock in \(.applicationName)",
+            ],
+            shortTitle: "Restock Doses",
+            systemImageName: "shippingbox",
+        )
+        AppShortcut(
+            intent: RestockAllDosesIntent(),
+            phrases: [
+                "Restock everything in \(.applicationName)",
+                "Restock all doses in \(.applicationName)",
+            ],
+            shortTitle: "Restock All",
+            systemImageName: "shippingbox.fill",
+        )
+        AppShortcut(
+            intent: OpenScreenIntent(),
+            phrases: [
+                "Open \(\.$screen) in \(.applicationName)",
+                "Show \(\.$screen) in \(.applicationName)",
+                "Open a screen in \(.applicationName)",
+            ],
+            shortTitle: "Open Screen",
+            systemImageName: "rectangle.portrait.on.rectangle.portrait",
+        )
     }
 }
