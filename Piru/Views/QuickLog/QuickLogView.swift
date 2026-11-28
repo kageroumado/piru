@@ -299,27 +299,8 @@ struct QuickLogView: View {
                 .inlineNavigationTitle()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        // With staged doses, close is a Menu — it gets the glass
-                        // morph out of the button, unlike a confirmationDialog,
-                        // which anchors to the toolbar as a stray popover.
-                        if tray.isEmpty {
-                            Button {
-                                navigator.dismiss()
-                            } label: {
-                                Image(systemName: "xmark")
-                            }
-                            .accessibilityLabel(Text("Close"))
-                        } else {
-                            Menu {
-                                Button(role: .destructive) {
-                                    navigator.dismiss()
-                                } label: {
-                                    Label("Discard Entries", systemImage: "trash")
-                                }
-                            } label: {
-                                Image(systemName: "xmark")
-                            }
-                            .accessibilityLabel(Text("Close"))
+                        SheetCloseButton(discardTitle: tray.isEmpty ? nil : "Discard Entries") {
+                            navigator.dismiss()
                         }
                     }
                     // One standard Edit action, text-labeled per the HIG ("Edit"

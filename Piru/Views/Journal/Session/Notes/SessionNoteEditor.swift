@@ -83,9 +83,10 @@ struct SessionNoteEditor: View {
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    NoteCloseButton(discardTitle: draft.hasChanges ? discardTitle : nil) {
+                    SheetCloseButton(discardTitle: draft.hasChanges ? discardTitle : nil, accessibilityLabel: "Cancel") {
                         navigator.dismiss()
                     }
+                    .font(.body.weight(.semibold))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -109,7 +110,7 @@ struct SessionNoteEditor: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        // A pull-down would close past the discard menu with the text in it.
+        // A pull-down would close past the discard question with the text in it.
         .interactiveDismissDisabled(draft.hasChanges)
         // A sheet of its own over the note, so pulling it down returns to the
         // note being written. Never push it inside the note's stack: there the
@@ -326,37 +327,6 @@ struct SessionNoteEditor: View {
                 Text("The Apple Health sample nearest this time.")
             }
         }
-    }
-}
-
-// MARK: - Close button
-
-/// The sheet's ✕. With something to lose (`discardTitle` set) it is a Menu
-/// holding the destructive discard, the way quick log's is: a Menu morphs out
-/// of the glass button, where a confirmationDialog would anchor to the toolbar
-/// as a stray popover.
-private struct NoteCloseButton: View {
-    let discardTitle: LocalizedStringKey?
-    let onClose: () -> Void
-
-    var body: some View {
-        if let discardTitle {
-            Menu {
-                Button(role: .destructive, action: onClose) {
-                    Label(discardTitle, systemImage: "trash")
-                }
-            } label: {
-                glyph
-            }
-            .accessibilityLabel(Text("Cancel"))
-        } else {
-            Button(action: onClose) { glyph }
-                .accessibilityLabel(Text("Cancel"))
-        }
-    }
-
-    private var glyph: some View {
-        Image(systemName: "xmark").font(.body.weight(.semibold))
     }
 }
 
