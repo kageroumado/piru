@@ -720,6 +720,12 @@ extension LocalizedStringKey.StringInterpolation {
     mutating func appendInterpolation(_ value: AttributedString) {
         appendInterpolation(String(value.characters))
     }
+
+    /// The same for a LocalizedStringResource, whose description is the struct's fields
+    /// (`AndroidLocalizedStringResource(_key: nil, …)`): it interpolates as its localized text.
+    mutating func appendInterpolation(_ value: LocalizedStringResource) {
+        appendInterpolation(String(localized: value))
+    }
 }
 
 extension AttributedString {
