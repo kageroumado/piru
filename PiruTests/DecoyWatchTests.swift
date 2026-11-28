@@ -68,7 +68,7 @@
         }
 
         @Test
-        func `A dose made from another journal's list waits for that journal`() throws {
+        func `A dose made from another journal's list waits for that journal`() {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString).json")
             defer { try? FileManager.default.removeItem(at: file) }
             let real = UUID()

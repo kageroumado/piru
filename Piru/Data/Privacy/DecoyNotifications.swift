@@ -56,7 +56,9 @@ nonisolated enum DecoyNotifications {
                     withdrawn.append(request.identifier)
                 }
             } else {
-                held.append(request)
+                // One with no moment on record (it fires at once, or predates
+                // fire dates) has nothing to go back to.
+                if let record = Held(request) { held.append(record) }
                 withdrawn.append(request.identifier)
             }
         }
@@ -95,29 +97,11 @@ nonisolated enum DecoyNotifications {
         hidesDetails: Bool, center: UNUserNotificationCenter = .current(), holdFile: URL = holdFileURL, now: Date = .now,
     ) async {
         await NotificationDisclosure.rewritePending(hidden: hidesDetails, center: center)
-        for request in loadHeld(from: holdFile) {
-            guard let restored = rescheduled(request, hidden: hidesDetails, now: now) else { continue }
+        for record in loadHeld(from: holdFile) {
+            guard let restored = record.request(hidden: hidesDetails, now: now) else { continue }
             try? await center.add(restored)
         }
         try? FileManager.default.removeItem(at: holdFile)
-    }
-
-    /// A held request as it goes back: firing at its own moment, in the form
-    /// Hide Details asks for. `nil` once that moment has passed.
-    static func rescheduled(_ request: UNNotificationRequest, hidden: Bool, now: Date = .now) -> UNNotificationRequest? {
-        let content = hidden
-            ? NotificationDisclosure.hidden(request.content) : NotificationDisclosure.plain(request.content)
-        guard request.trigger is UNTimeIntervalNotificationTrigger else {
-            return request.trigger == nil
-                ? nil : UNNotificationRequest(identifier: request.identifier, content: content, trigger: request.trigger)
-        }
-        guard let fires = request.content.userInfo[NotificationDisclosure.fireDateKey] as? TimeInterval,
-              fires > now.timeIntervalSince1970 else { return nil }
-        return UNNotificationRequest(
-            identifier: request.identifier,
-            content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: fires - now.timeIntervalSince1970, repeats: false),
-        )
     }
 
     // MARK: - The hold
@@ -125,22 +109,78 @@ nonisolated enum DecoyNotifications {
     /// Where held requests wait, beside the stores and under the same
     /// protection: they name what the stores name. Kept out of device backups.
     static var holdFileURL: URL {
-        ProfileRegistry.containerURL.appendingPathComponent("held-notifications.archive")
+        ProfileRegistry.containerURL.appendingPathComponent("held-notifications.json")
     }
 
-    static func loadHeld(from file: URL) -> [UNNotificationRequest] {
+    /// A withdrawn one-shot, as plain values: what it said, when it fires and
+    /// what a tap needs. A `UNNotificationRequest` does not survive archiving.
+    struct Held: Codable, Equatable, Sendable {
+        var identifier: String
+        var title: String
+        var body: String
+        var category: String
+        var thread: String
+        /// The string entries of `userInfo`: the deep link and the skip target.
+        var links: [String: String]
+        /// Seconds since 1970.
+        var fires: TimeInterval
+        var isSilent: Bool
+        var interruption: UInt
+
+        /// `nil` for a request with no fire date on record.
+        init?(_ request: UNNotificationRequest) {
+            let plain = NotificationDisclosure.plain(request.content)
+            guard request.trigger is UNTimeIntervalNotificationTrigger,
+                  let fires = plain.userInfo[NotificationDisclosure.fireDateKey] as? TimeInterval else { return nil }
+            identifier = request.identifier
+            title = plain.title
+            body = plain.body
+            category = plain.categoryIdentifier
+            thread = plain.threadIdentifier
+            links = plain.userInfo.reduce(into: [:]) { links, entry in
+                if let key = entry.key as? String, let value = entry.value as? String { links[key] = value }
+            }
+            self.fires = fires
+            isSilent = plain.sound == nil
+            interruption = plain.interruptionLevel.rawValue
+        }
+
+        /// The request as it goes back: firing at its own moment, in the form
+        /// Hide Details asks for. `nil` once that moment has passed.
+        func request(hidden: Bool, now: Date = .now) -> UNNotificationRequest? {
+            let interval = fires - now.timeIntervalSince1970
+            guard interval > 0 else { return nil }
+            let plain = UNMutableNotificationContent()
+            plain.title = title
+            plain.body = body
+            plain.categoryIdentifier = category
+            plain.threadIdentifier = thread
+            plain.sound = isSilent ? nil : .default
+            plain.interruptionLevel = UNNotificationInterruptionLevel(rawValue: interruption) ?? .active
+            for (key, value) in links {
+                plain.userInfo[key] = value
+            }
+            plain.userInfo[NotificationDisclosure.fireDateKey] = fires
+            return UNNotificationRequest(
+                identifier: identifier,
+                content: hidden ? NotificationDisclosure.hidden(plain) : plain,
+                trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false),
+            )
+        }
+    }
+
+    static func loadHeld(from file: URL) -> [Held] {
         guard let data = try? Data(contentsOf: file) else { return [] }
-        return (try? NSKeyedUnarchiver.unarchivedArrayOfObjects(ofClass: UNNotificationRequest.self, from: data)) ?? []
+        return (try? JSONDecoder().decode([Held].self, from: data)) ?? []
     }
 
-    static func saveHeld(_ requests: [UNNotificationRequest], to file: URL) {
-        guard !requests.isEmpty else { return }
-        // One request per identifier: a second pass must not hold a copy.
+    static func saveHeld(_ records: [Held], to file: URL) {
+        guard !records.isEmpty else { return }
+        // One record per identifier: a second pass must not hold a copy.
         var seen = Set<String>()
-        let unique = requests.reversed().filter { seen.insert($0.identifier).inserted }.reversed()
+        let unique = records.reversed().filter { seen.insert($0.identifier).inserted }.reversed()
         do {
-            let data = try NSKeyedArchiver.archivedData(withRootObject: Array(unique), requiringSecureCoding: true)
-            try data.write(to: file, options: .atomic)
+            try JSONEncoder().encode(Array(unique)).write(to: file, options: .atomic)
             var url = file
             var values = URLResourceValues()
             values.isExcludedFromBackup = true

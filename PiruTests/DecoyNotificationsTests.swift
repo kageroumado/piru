@@ -59,37 +59,48 @@ struct DecoyNotificationsTests {
 
     @Test
     func `Held requests wait in a file and go back at their own moment`() throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).archive")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).json")
         defer { try? FileManager.default.removeItem(at: file) }
         let scheduled = Date(timeIntervalSince1970: 1_800_000_000)
-        let peak = NotificationDisclosure.oneShot(
+        let peak = try #require(DecoyNotifications.Held(NotificationDisclosure.oneShot(
             identifier: "piru.notif.phase.a.peak", content: content("2C-B", "Peak"), after: 3_600, now: scheduled,
-        )
-        let checkIn = NotificationDisclosure.oneShot(
-            identifier: "piru.notif.checkIn.b.1", content: content("How is it going?", "Add a note"), after: 600, now: scheduled,
-        )
+        )))
+        // Withdrawn while Hide Details was on: what is held is what it says.
+        let checkIn = try #require(DecoyNotifications.Held(NotificationDisclosure.oneShot(
+            identifier: "piru.notif.checkIn.b.1",
+            content: NotificationDisclosure.hidden(content("How is it going?", "Add a note")), after: 600, now: scheduled,
+        )))
+        #expect(checkIn.title == "How is it going?")
         DecoyNotifications.saveHeld([peak, checkIn, peak], to: file)
         #expect(DeviceBackupExclusion.isExcluded(file))
 
         let held = DecoyNotifications.loadHeld(from: file)
         #expect(held.map(\.identifier) == ["piru.notif.checkIn.b.1", "piru.notif.phase.a.peak"])
-        #expect(held.first { $0.identifier.contains("phase") }?.content.title == "2C-B")
+        #expect(held.last == peak)
 
         // Half an hour later: the check-in's moment has passed, the peak
-        // alert goes back for the half hour left.
+        // alert goes back for the half hour left, with its deep link.
         let later = scheduled.addingTimeInterval(1_800)
-        let restored = held.compactMap { DecoyNotifications.rescheduled($0, hidden: false, now: later) }
+        let restored = held.compactMap { $0.request(hidden: false, now: later) }
         #expect(restored.map(\.identifier) == ["piru.notif.phase.a.peak"])
         #expect((restored.first?.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval == 1_800)
         #expect(restored.first?.content.title == "2C-B")
+        #expect(restored.first?.content.userInfo[DoseNotificationManager.deepLinkUserInfoKey] as? String == "piru://meds")
 
         // With Hide Details on it goes back in the hidden form.
-        let hidden = try #require(DecoyNotifications.rescheduled(peak, hidden: true, now: later))
+        let hidden = try #require(peak.request(hidden: true, now: later))
         #expect(hidden.content.title == "Piru")
+        #expect(NotificationDisclosure.plain(hidden.content).title == "2C-B")
     }
 
     @Test
-    func `Turning Hide Details off in the decoy leaves the hidden profiles' reminders hidden`() async throws {
+    func `A request with no moment on record is not held`() {
+        let immediate = UNNotificationRequest(identifier: "piru.notif.inventory.x", content: content("Low", "3 left"), trigger: nil)
+        #expect(DecoyNotifications.Held(immediate) == nil)
+    }
+
+    @Test
+    func `Turning Hide Details off in the decoy leaves the hidden profiles' reminders hidden`() {
         // The pass that follows the decoy's own Hide Details skips every
         // request of a profile behind the decoy.
         let behind: Set<UUID> = [ProfileRegistry.ownerID(), other]
@@ -103,7 +114,7 @@ struct DecoyNotificationsTests {
 
     @Test
     func `Nothing is held when nothing was withdrawn`() {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).archive")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-\(UUID().uuidString).json")
         DecoyNotifications.saveHeld([], to: file)
         #expect(!FileManager.default.fileExists(atPath: file.path))
         #expect(DecoyNotifications.loadHeld(from: file).isEmpty)

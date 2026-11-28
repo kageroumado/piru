@@ -186,13 +186,17 @@ final class DataStorageModel {
 
     func loadRecoverable() async {
         loadingRecoverable = true
-        recoverable = await Task.detached { StoreRecovery.recoverableStores() }.value
+        // The copies recovery set aside are of the owner's store. The decoy
+        // journal lists none, so none can be restored over it from there.
+        let showsOwnJournal = ProfileDirectory.shared.lens == .real
+        recoverable = showsOwnJournal ? await Task.detached { StoreRecovery.recoverableStores() }.value : []
         loadingRecoverable = false
     }
 
     /// Swaps one recoverable copy into place. `true` means the caller should
     /// raise the "restart Piru" confirmation.
     func restoreRecoverable(_ store: RecoverableStore) -> Bool {
+        guard ProfileDirectory.shared.lens == .real else { return false }
         do {
             try StoreRecovery.restore(from: store.url)
             return true

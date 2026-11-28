@@ -302,7 +302,8 @@ private struct LocalStorageSection: View {
             favorites: count(FetchDescriptor<FavoriteSubstance>()),
             inventoryItems: count(FetchDescriptor<InventoryItem>()),
             customColors: count(customColors),
-            storeBytes: StoreRecovery.canonicalStoreBytes(),
+            // The open journal's own store, never the owner's by name.
+            storeBytes: StoreRecovery.byteSize(of: ProfileDirectory.shared.storeURL(for: ProfileDirectory.shared.activeProfile)),
         )
     }
 }
