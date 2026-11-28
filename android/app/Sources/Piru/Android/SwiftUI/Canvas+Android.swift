@@ -201,6 +201,8 @@ nonisolated struct GraphicsContext {
     }
     /// Whether the views around the canvas lay out from the right edge.
     var isRightToLeft: Bool { recording.display.isRightToLeft }
+    /// How far the user's text size scales a font, and with it a symbol sized by one.
+    var fontScale: CGFloat { recording.display.fontScale }
     var transform: CGAffineTransform = .identity
     var opacity: Double = 1
     var blendMode: BlendMode = .normal

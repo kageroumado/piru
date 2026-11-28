@@ -41,6 +41,7 @@ struct TimelineDrawnBubble {
         }
     }
 
+    /// The chevron symbol's size at the default text size; it grows with the text, as a symbol in a font does.
     private static let chevronSize: CGFloat = 11
     private static let chipHorizontalPadding = CapsuleChipSize.compact.horizontalPadding
     private static let chipVerticalPadding = CapsuleChipSize.compact.verticalPadding
@@ -66,12 +67,12 @@ struct TimelineDrawnBubble {
         let padding = snapped(Spacing.lg)
         let gap = snapped(Spacing.md)
         let frame = Frame(width: rect.width, isRightToLeft: context.isRightToLeft, snapped: snapped)
-        let chevron = snapped(Self.chevronSize)
+        let chevron = snapped(Self.chevronSize * context.fontScale)
         let chevronOffset = rect.width - padding - chevron
         let chevronRect = CGRect(
             x: frame.x(chevronOffset, width: chevron), y: snapped((rect.height - chevron) / 2), width: chevron, height: chevron,
         )
-        drawChevron(in: chevronRect, context: &context)
+        drawChevron(in: chevronRect, pointsLeft: frame.isRightToLeft, context: &context)
 
         // The content's span, measured from the leading edge.
         let content = CGRect(x: padding, y: 0, width: chevronOffset - gap - padding, height: rect.height)
@@ -193,13 +194,17 @@ struct TimelineDrawnBubble {
     /// The disclosure chevron, matched to the `chevron.right` symbol a laid-out bubble shows at
     /// caption size: its outline as a round-capped stroke, and its color. SkipUI tints a bundled
     /// symbol twice, the vector's fill and then the icon, so a symbol in the tertiary label
-    /// (60 % of the secondary) shows at 36 %.
-    private func drawChevron(in rect: CGRect, context: inout GraphicsContext) {
+    /// (60 % of the secondary) shows at 36 %. Compose turns the symbol in a right-to-left
+    /// layout, where it points left.
+    private func drawChevron(in rect: CGRect, pointsLeft: Bool, context: inout GraphicsContext) {
         let weight = rect.width * 0.138
+        func x(_ fraction: CGFloat) -> CGFloat {
+            rect.minX + rect.width * (pointsLeft ? 1 - fraction : fraction)
+        }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + rect.width * 0.241, y: rect.minY + weight / 2))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.69, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.241, y: rect.maxY - weight / 2))
+        path.move(to: CGPoint(x: x(0.241), y: rect.minY + weight / 2))
+        path.addLine(to: CGPoint(x: x(0.69), y: rect.midY))
+        path.addLine(to: CGPoint(x: x(0.241), y: rect.maxY - weight / 2))
         context.stroke(
             path,
             with: .color(Theme.secondaryLabel.opacity(0.36)),
