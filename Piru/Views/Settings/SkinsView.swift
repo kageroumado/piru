@@ -9,12 +9,19 @@ import SwiftUI
 /// carousel moves. Pulled up to full height, the same list goes on to every
 /// skin at once.
 struct SkinsSheet: View {
-    @State private var detent: PresentationDetent = Self.panel
+    @State private var detent: PresentationDetent = Self.opening
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
     /// Tall enough for the carousel, its caption, its dots and its button.
     private static let panel: PresentationDetent = .height(486)
+
+    private static var opening: PresentationDetent {
+        #if DEBUG
+            if SkinsStudioShot.wanted { return .large }
+        #endif
+        return panel
+    }
 
     var body: some View {
         NavigationStack {
@@ -32,6 +39,16 @@ struct SkinsSheet: View {
         .onDisappear { SkinStore.shared.tryOn(nil) }
     }
 }
+
+#if DEBUG
+    /// Set by the screenshot tour's `skins-studio` screen: the sheet opens at
+    /// full height, scrolled to the Kaleidoscope's controls, which sit below
+    /// what the panel shows.
+    @MainActor
+    enum SkinsStudioShot {
+        static var wanted = false
+    }
+#endif
 
 /// Whether this person has had the Skins picker in front of them. The app
 /// raises it once for whoever has not (``LaunchSheetModifier``).
@@ -110,6 +127,7 @@ struct SkinsView: View {
 
     private enum Anchor {
         static let offer = "offer"
+        static let studio = "studio"
         static let grid = "grid"
     }
 
@@ -136,6 +154,50 @@ struct SkinsView: View {
                             .listRowBackground(Color.clear)
                     } footer: {
                         Text("Substance colors, the timeline and charts stay the same.")
+                    }
+
+                    // Under the carousel and its button, so a change shows in
+                    // the card and on the app behind the sheet as it is made.
+                    if focused == .kaleidoscope {
+                        Section {
+                            KaleidoscopeColorRows().id(Anchor.studio)
+                        } header: {
+                            Text("Colors")
+                        }
+                        Section {
+                            KaleidoscopePatternRows()
+                        } header: {
+                            Text("Pattern")
+                        }
+                    }
+
+                    // What the skin in use is set to, over the shelf of all of them:
+                    // under it they are a long scroll away.
+                    //
+                    // Always in the list, switched off for a skin with nothing to
+                    // decorate. Rows that come and go with the skin in front resize
+                    // the list under the carousel while it is being swiped.
+                    Section {
+                        Toggle(isOn: decorationsBinding) {
+                            Label("Decorations", systemImage: "sparkles")
+                        }
+                        .tint(Theme.accent)
+                        .disabled(skins.current.decorations == nil)
+                    } footer: {
+                        Text("Stars, hearts, and stickers behind everything. Off automatically with Reduce Motion.")
+                    }
+
+                    Section {
+                        Picker(selection: colorSchemeBinding) {
+                            ForEach(SkinColorScheme.allCases) { scheme in
+                                Text(scheme.displayName).tag(scheme)
+                            }
+                        } label: {
+                            Label("Mode", systemImage: "circle.lefthalf.filled")
+                        }
+                        .pickerStyle(.menu)
+                    } footer: {
+                        Text("Every skin has a light and a dark side. Follow System switches with iOS.")
                     }
 
                     if showsOffer {
@@ -171,32 +233,6 @@ struct SkinsView: View {
                         Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
                     }
 
-                    // Always in the list, switched off for a skin with nothing to
-                    // decorate. Rows that come and go with the skin in front resize
-                    // the list under the carousel while it is being swiped.
-                    Section {
-                        Toggle(isOn: decorationsBinding) {
-                            Label("Decorations", systemImage: "sparkles")
-                        }
-                        .tint(Theme.accent)
-                        .disabled(skins.current.decorations == nil)
-                    } footer: {
-                        Text("Stars, hearts, and stickers behind everything. Off automatically with Reduce Motion.")
-                    }
-
-                    Section {
-                        Picker(selection: colorSchemeBinding) {
-                            ForEach(SkinColorScheme.allCases) { scheme in
-                                Text(scheme.displayName).tag(scheme)
-                            }
-                        } label: {
-                            Label("Mode", systemImage: "circle.lefthalf.filled")
-                        }
-                        .pickerStyle(.menu)
-                    } footer: {
-                        Text("Every skin has a light and a dark side. Follow System switches with iOS.")
-                    }
-
                     Section { SkinRestoreButton() }
 
                     // Last, so that it arriving with a partner's skin moves nothing
@@ -220,6 +256,16 @@ struct SkinsView: View {
                     SkinActionBar(skin: focused, use: wear)
                 }
             }
+            #if DEBUG
+            .task {
+                guard SkinsStudioShot.wanted else { return }
+                SkinsStudioShot.wanted = false
+                try? await Task.sleep(for: .milliseconds(700))
+                proxy.scrollTo(Anchor.studio, anchor: .top)
+                // As after a person's own scroll: see `opensGrid` below.
+                wardrobeVisible = false
+            }
+            #endif
             .onChange(of: isExpanded) { _, expanded in
                 guard expanded, opensGrid else { return }
                 opensGrid = false
@@ -447,10 +493,14 @@ private struct SkinListRow: View {
 }
 
 /// The skin in front and its button, at the foot of the full-height sheet
-/// while the carousel is scrolled away.
+/// while the carousel is scrolled away. A card of glass afloat over the list,
+/// like the Journal's dock: a bar from edge to edge is a slab across a wide
+/// screen, and runs under an iPhone Duo's vertical bar.
 private struct SkinActionBar: View {
     let skin: Skin
     let use: (Skin) -> Void
+
+    private static let cornerRadius: CGFloat = 28
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
@@ -458,8 +508,10 @@ private struct SkinActionBar: View {
             SkinPrimaryAction(skin: skin, use: use)
                 .padding(.horizontal, Spacing.xxxl)
         }
-        .padding(.top, Spacing.lg)
+        .padding(.top, Spacing.md)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
+        .padding(.horizontal, Spacing.lg)
+        .padding(.bottom, Spacing.sm)
     }
 }

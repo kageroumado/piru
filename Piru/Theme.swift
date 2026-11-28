@@ -118,10 +118,28 @@ struct ThemedBackground<S: Shape>: ViewModifier {
                 content.background(.ultraThinMaterial, in: shape)
             }
         case let .soft(stroke, glow, glowRadius):
-            content.background {
-                shape.fill(Theme.cardBackground)
-                    .shadow(color: glow.opacity(colorScheme == .dark ? 0.28 : 0.35), radius: glowRadius, y: 4)
-                shape.stroke(stroke.opacity(0.35), lineWidth: 1)
+            if let glaze = skin.cardGlaze {
+                let dark = colorScheme == .dark
+                content.background {
+                    shape.fill(.ultraThinMaterial)
+                        .shadow(color: glow.opacity(dark ? 0.40 : 0.35), radius: glowRadius, y: 4)
+                    shape.fill(Theme.cardBackground.opacity(glaze.tint(dark: dark)))
+                    // Light falling on the top of the plate.
+                    shape.fill(LinearGradient(
+                        colors: [.white.opacity(dark ? 0.10 : 0.40), .clear],
+                        startPoint: .top, endPoint: .center,
+                    ))
+                    shape.stroke(
+                        LinearGradient(colors: glaze.rim, startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: 1.5,
+                    )
+                }
+            } else {
+                content.background {
+                    shape.fill(Theme.cardBackground)
+                        .shadow(color: glow.opacity(colorScheme == .dark ? 0.28 : 0.35), radius: glowRadius, y: 4)
+                    shape.stroke(stroke.opacity(0.35), lineWidth: 1)
+                }
             }
         case let .paper(stroke, grain):
             content.background {
@@ -176,7 +194,16 @@ struct CardBackground: View {
             } else {
                 Rectangle().fill(.ultraThinMaterial)
             }
-        case .edged, .soft, .paper, .neon:
+        case .soft:
+            // A glazed skin's rows are the same tinted material as its cards;
+            // the rim belongs to the container, not to every row inside it.
+            if let glaze = SkinStore.shared.current.cardGlaze {
+                Rectangle().fill(.ultraThinMaterial)
+                    .overlay(Theme.cardBackground.opacity(glaze.tint(dark: colorScheme == .dark)))
+            } else {
+                Theme.cardBackground
+            }
+        case .edged, .paper, .neon:
             Theme.cardBackground
         case .frosted:
             Color.white.opacity(colorScheme == .dark ? 0.08 : 0.55)

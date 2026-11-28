@@ -190,6 +190,11 @@
                 stage.tab(.journal)
                 stage.present(.skins)
             },
+            Screen(name: "skins-studio") { stage in
+                SkinsStudioShot.wanted = true
+                stage.tab(.journal)
+                stage.present(.skins)
+            },
             Screen(name: "settings") { stage in
                 stage.tab(.journal)
                 stage.present(.settings)

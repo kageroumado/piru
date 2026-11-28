@@ -57,6 +57,9 @@ final class SkinPreviewTimeline {
         let skin: Skin
         let dark: Bool
         let wording: Wording
+        /// The hue the Kaleidoscope's colors were at, which changes its
+        /// picture; `nil` for every other skin.
+        let hue: Double?
     }
 
     /// The made-up day, as offsets into yesterday so no dose is still active and
@@ -156,8 +159,13 @@ final class SkinPreviewTimeline {
     /// under the finger. A caller cancelled while its render waits in the
     /// queue gets `nil`, and its render never runs.
     func snapshot(for skin: Skin, dark: Bool, scale: CGFloat, in wording: Wording = .current) async -> Image? {
-        let key = SnapshotKey(skin: skin, dark: dark, wording: wording)
+        let hue = skin == .kaleidoscope ? KaleidoscopeTint.shared.hue : nil
+        let key = SnapshotKey(skin: skin, dark: dark, wording: wording, hue: hue)
         if let cached = snapshots[key] { return cached }
+        // One picture a skin and scheme: the Kaleidoscope's older hues go.
+        if hue != nil {
+            snapshots = snapshots.filter { $0.key.skin != skin || $0.key.dark != dark }
+        }
         await prepare(in: wording)
         guard !Task.isCancelled else { return nil }
         let previous = lastRender
