@@ -7,7 +7,8 @@ import SwiftData
 ///
 /// `PiruApp` (iOS, macOS) and the Android host both call these, in this order:
 ///
-/// 1. ``openStore()`` once, before any view reads the store;
+/// 1. ``openStore()`` once, as soon as the journal's files can be read
+///    (``ProtectedData``) and before any view reads the store;
 /// 2. ``finishLaunching(container:hooks:)`` from the root view's `.task`;
 /// 3. ``becameActive(container:)`` on every return to the foreground;
 /// 4. ``enteredBackground(container:)`` on every move to the background.
@@ -31,7 +32,9 @@ enum AppLaunch {
     /// Recover and open the active profile's store, and bind every
     /// store-backed singleton to it. An open failure runs the app on an
     /// in-memory store and flags ``StoreLaunchState``; see
-    /// ``StoreRecovery/openContainer(at:)``.
+    /// ``StoreRecovery/openContainer(at:)``. A store that is merely still
+    /// encrypted, before the first unlock after a restart, is no open failure:
+    /// the host waits for ``ProtectedData`` before calling this.
     @discardableResult
     static func openStore() -> ModelContainer {
         // The owner's store is recovered BEFORE it opens: if it is empty or

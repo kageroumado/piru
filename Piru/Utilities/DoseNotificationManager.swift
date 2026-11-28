@@ -890,13 +890,17 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             switch actionIdentifier {
             // Skip Today runs headless: mark the occurrences in the reminder's
             // own profile, cancel the remaining re-asks, never launch the UI.
+            // Before the first unlock after a restart the journal can't be read
+            // yet, and the skip waits for it.
             case DoseNotificationManager.skipTodayActionID:
                 if let skipTarget {
-                    ProfileScope.$pinned.withValue(profile) {
-                        DoseNotificationManager.skipMedsToday(
-                            target: skipTarget,
-                            container: ProfileDirectory.shared.container(for: profile, writable: true),
-                        )
+                    ProtectedData.shared.onAvailable {
+                        ProfileScope.$pinned.withValue(profile) {
+                            DoseNotificationManager.skipMedsToday(
+                                target: skipTarget,
+                                container: ProfileDirectory.shared.container(for: profile, writable: true),
+                            )
+                        }
                     }
                 }
             // The body tap and every foreground action (Log, Restock, Add Note)

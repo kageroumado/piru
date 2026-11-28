@@ -54,22 +54,34 @@ nonisolated enum ProfileRegistry {
     /// Every profile, the owner first. The file is re-read only when its
     /// modification date moves, so the hot paths (notification identifiers, the
     /// store generation) cost a `stat`.
+    ///
+    /// A file on disk that can't be read yet (a device not unlocked since it
+    /// started) answers the owner alone and is never cached: its modification
+    /// date reads fine while its bytes don't, so a cached answer would outlive
+    /// the unlock.
     static func load(from directory: URL = containerURL) -> [PiruProfile] {
         let url = directory.appendingPathComponent(fileName)
         let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
         if let hit = cache.withLock({ $0 }), hit.path == url.path, hit.modified == modified {
             return hit.profiles
         }
-        let profiles = decode(at: url)
+        guard let profiles = decode(at: url) else { return [PiruProfile.defaultOwner(name: defaultOwnerName)] }
         cache.withLock { $0 = Cached(path: url.path, modified: modified, profiles: profiles) }
         return profiles
     }
 
-    private static func decode(at url: URL) -> [PiruProfile] {
+    /// The registry at `url`; the owner alone when there is no file or it
+    /// doesn't decode, and `nil` when the file is there but can't be read.
+    private static func decode(at url: URL) -> [PiruProfile]? {
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            return FileManager.default.fileExists(atPath: url.path) ? nil : [PiruProfile.defaultOwner(name: defaultOwnerName)]
+        }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: url),
-              let file = try? decoder.decode(File.self, from: data),
+        guard let file = try? decoder.decode(File.self, from: data),
               file.version <= formatVersion
         else { return [PiruProfile.defaultOwner(name: defaultOwnerName)] }
         return normalized(file.profiles)
