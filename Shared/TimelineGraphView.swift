@@ -851,8 +851,9 @@ struct TimelineGraphView: View, Equatable {
     /// Only a ``NowLine/stripe`` through the middle of the track is kept and
     /// stretched to the plot's height, because there the fills' rounded ends
     /// are straight. The tracks under the band dim it, so a second copy added
-    /// with `.plusLighter` brings it back to full white. The ends fade over
-    /// ``NowLine/endFade``: a fixed mask cannot round a bar that moves.
+    /// with `.plusLighter` brings it back to full white. A fixed mask cannot
+    /// round a bar that moves, so its ends are dots cut the same way
+    /// (``nowLineCap(_:)``).
     private var nowLine: some View {
         let axisStart = earliestDose
         let axis = axisStart ... axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
@@ -871,25 +872,52 @@ struct TimelineGraphView: View, Equatable {
         .scaleEffect(x: 1, y: NowLine.stretch)
         .compositingGroup()
         return ZStack {
-            band
-            band.blendMode(.plusLighter)
-        }
-        .compositingGroup()
-        .offset(x: NowLine.width / 2)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .mask {
+            // The bar stops half its width short of each end, where a cap rounds it off.
+            brightened(band)
+                .mask { Color.white.padding(.vertical, NowLine.width / 2) }
             VStack(spacing: 0) {
-                LinearGradient(colors: [.clear, .white], startPoint: .top, endPoint: .bottom)
-                    .frame(height: NowLine.endFade)
-                Color.white
-                LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: NowLine.endFade)
+                nowLineCap(axis)
+                Spacer(minLength: 0)
+                nowLineCap(axis)
             }
         }
+        .offset(x: NowLine.width / 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, GraphMetrics.compactInset)
         // The canvas plots time left to right in every language.
         .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
+    }
+
+    /// A dot as wide as the bar, on the bar: where the count-up fill's rounded
+    /// end overlaps the count-down fill's, shifted left by the bar's width so
+    /// the two half circles meet as one. Each fill's faint track survives the
+    /// first intersection, so they intersect twice over.
+    private func nowLineCap(_ axis: ClosedRange<Date>) -> some View {
+        let countUp = nowLineFill(axis, countsDown: false)
+        let countDown = nowLineFill(axis, countsDown: true)
+            .scaleEffect(x: -1, y: 1)
+            .offset(x: -NowLine.width)
+        let dot = ZStack {
+            countUp
+            countDown.blendMode(.destinationIn)
+            countUp.blendMode(.destinationIn)
+            countDown.blendMode(.destinationIn)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .compositingGroup()
+        return brightened(dot)
+            .frame(height: NowLine.width)
+    }
+
+    /// The system draws a fill over its own dim track, which dims it; a second
+    /// copy added on top brings it back to full white.
+    private func brightened(_ shape: some View) -> some View {
+        ZStack {
+            shape
+            shape.blendMode(.plusLighter)
+        }
+        .compositingGroup()
     }
 
     /// One system time-driven fill along the compact axis, inset as the canvas
@@ -907,7 +935,8 @@ struct TimelineGraphView: View, Equatable {
 
     /// Geometry of ``nowLine``.
     private enum NowLine {
-        /// The bar's width.
+        /// The bar's width, which is also the system track's thickness: the caps
+        /// are that track's rounded ends.
         static let width: CGFloat = 4
         /// Height of the band kept from the middle of the system track. Well
         /// inside its ~4 pt thickness, the fills' rounded ends bow under 0.1 pt.
@@ -915,8 +944,6 @@ struct TimelineGraphView: View, Equatable {
         /// Vertical stretch of the stripe: taller than any compact plot, which
         /// trims it to its own height.
         static let stretch: CGFloat = 100
-        /// Length of the fade at each end of the bar.
-        static let endFade: CGFloat = 2
     }
 
     private var graphCanvas: some View {

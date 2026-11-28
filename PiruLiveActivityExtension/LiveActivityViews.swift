@@ -337,9 +337,8 @@ struct NextPhaseView: View {
             .font(.caption.monospacedDigit().weight(.semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
             .multilineTextAlignment(.trailing)
-            .frame(maxWidth: 50, alignment: .trailing)
+            .frame(maxWidth: 56, alignment: .trailing)
     }
 
     private func icon(size: CGFloat) -> some View {
