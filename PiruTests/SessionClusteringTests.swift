@@ -276,4 +276,27 @@ struct SessionClusteringTests {
         let justPast = last.addingTimeInterval(6 * 3_600 + 60)
         #expect(!SessionClustering.canJoinKeepingTime(doseTime: justPast, sessionFirst: first, sessionLast: last))
     }
+
+    @Test
+    func `A dose near an edge still cannot join when the span would reach the horizon`() {
+        let first = base
+        let last = base.addingTimeInterval(20 * 3_600)
+        // 5 h past the last dose: inside the ceiling, but the span becomes 25 h.
+        let after = last.addingTimeInterval(5 * 3_600)
+        #expect(!SessionClustering.canJoinKeepingTime(doseTime: after, sessionFirst: first, sessionLast: last))
+        // In-span times of a session already spanning a day are refused too.
+        let stretchedLast = base.addingTimeInterval(30 * 3_600)
+        let inside = base.addingTimeInterval(10 * 3_600)
+        #expect(!SessionClustering.canJoinKeepingTime(doseTime: inside, sessionFirst: first, sessionLast: stretchedLast))
+    }
+
+    @Test
+    func `The horizon window keeps any picked time inside a day of the session`() {
+        let first = base
+        let last = base.addingTimeInterval(20 * 3_600)
+        let window = SessionClustering.horizonWindow(sessionFirst: first, sessionLast: last)
+        #expect(SessionClustering.fitsHorizon(first: window.lowerBound, last: last))
+        #expect(SessionClustering.fitsHorizon(first: first, last: window.upperBound))
+        #expect(window.contains(first) && window.contains(last))
+    }
 }

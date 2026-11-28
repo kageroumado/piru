@@ -215,9 +215,7 @@ struct SessionBodyLoadModel {
     /// when one of `meds` is due before then: the projection covers only the
     /// doses logged so far, so for a regimen it is not when the substance leaves.
     private static func clearText(for active: ActiveSubstance, meds: [DailyDoseItem]) -> String? {
-        let ke = PKModel.ke(fromHalfLifeMinutes: active.halfLifeMinutes)
-        let ka = PKResolver.ka(forSubstance: active.name, ke: ke)
-        guard let clear = projectedDate(remainingFraction: 0.03, active: active, ke: ke, ka: ka) else {
+        guard let clear = projectedDate(remainingFraction: 0.03, active: active) else {
             return String(localized: "soon")
         }
         let now = Date.now
@@ -269,8 +267,11 @@ struct SessionBodyLoadModel {
         return false
     }
 
-    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance, ke: Double, ka: Double) -> Date? {
-        let horizonMinutes = active.halfLifeMinutes * 10
+    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance) -> Date? {
+        // A release still running (Jornay PM's 10 h lag, Concerta's core) holds the
+        // dose in the body past ten half-lives of a tablet, so the horizon covers it.
+        let releaseEnd = active.doses.map(\.kinetics.releaseEndMinutes).max() ?? 0
+        let horizonMinutes = active.halfLifeMinutes * 10 + releaseEnd
         let stepMinutes = max(1.0, active.halfLifeMinutes / 200)
         let now = Date.now
         var minutesAhead = 0.0
@@ -280,7 +281,7 @@ struct SessionBodyLoadModel {
             for dose in active.doses {
                 let elapsed = when.timeIntervalSince(dose.timestamp) / 60
                 guard elapsed >= 0 else { continue }
-                remaining += dose.amount * PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka)
+                remaining += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
             }
             if remaining <= target * active.totalDosed { return when }
             minutesAhead += stepMinutes

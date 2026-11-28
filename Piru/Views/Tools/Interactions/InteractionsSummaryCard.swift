@@ -132,8 +132,8 @@ struct InteractionsSummaryCard: View {
         top = admitted.prefix(Self.maxShown).map {
             ActiveInteraction(
                 id: "\($0.substanceA)|\($0.substanceB)",
-                a: $0.substanceA,
-                b: $0.substanceB,
+                a: $0.titleA,
+                b: $0.titleB,
                 severity: $0.severity,
                 lead: $0.leadClause,
             )

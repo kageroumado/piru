@@ -82,9 +82,10 @@ final class SessionEditingService {
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
     }
 
-    /// `entry`'s timestamp moved from `previous`: bring its session's bounds, the
-    /// live session / Live Activity snapshot and its pending reminders to the
-    /// new time, then signal the change. Returns at once when the time stands.
+    /// `entry`'s timestamp moved from `previous`: settle its session (see
+    /// ``placeRetimed(_:in:)``), bring the live session / Live Activity snapshot
+    /// and its pending reminders to the new time, then signal the change.
+    /// Returns at once when the time stands.
     func retimed(_ entry: DoseEntry, from previous: Date, in context: ModelContext) {
         guard previous != entry.timestamp else { return }
         resync(entry, previousTimestamp: previous, substance: SubstanceLibrary.lookup(entry.substance), in: context)
@@ -173,7 +174,11 @@ final class SessionEditingService {
         substance: Substance?,
         in context: ModelContext,
     ) {
-        entry.session?.refreshDoseBounds()
+        if entry.timestamp != previousTimestamp {
+            placeRetimed(entry, in: context)
+        } else {
+            entry.session?.refreshDoseBounds()
+        }
 
         // The session accessory and Live Activity read ActiveSessionManager's
         // snapshot of the dose.
@@ -198,6 +203,23 @@ final class SessionEditingService {
         // and the widgets print the latest dose's time, so a moved dose owes
         // the same off-screen pass as an edited or deleted one.
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [entry.substance], in: context)
+    }
+
+    /// Keep a retimed dose's session one coherent span. While the new time is
+    /// one the dose could join the session's other doses at
+    /// (``SessionClustering/canJoinKeepingTime(doseTime:sessionFirst:sessionLast:)``)
+    /// the session only re-bounds; otherwise the dose is placed afresh, as a dose
+    /// logged at that time would be, so a retime never stretches a session across
+    /// days. A session's only dose takes its session with it.
+    private func placeRetimed(_ entry: DoseEntry, in context: ModelContext) {
+        guard let session = entry.session else { return }
+        let others = (session.doses ?? []).filter { $0 !== entry && !$0.isDeleted }.map(\.timestamp)
+        if let first = others.min(), let last = others.max(),
+           !SessionClustering.canJoinKeepingTime(doseTime: entry.timestamp, sessionFirst: first, sessionLast: last) {
+            SessionService.assignSession(for: entry, in: context)
+        }
+        session.refreshDoseBounds()
+        entry.session?.refreshDoseBounds()
     }
 
     /// Split the owning session so `entry` and every later dose become a new

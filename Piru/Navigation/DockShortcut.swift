@@ -9,6 +9,7 @@ import Observation
 nonisolated enum DockShortcut: Hashable, Codable, Identifiable {
     case inventory
     case addNote
+    case addSummary
     case interactions
     case timeline
     case myMeds
@@ -21,12 +22,13 @@ nonisolated enum DockShortcut: Hashable, Codable, Identifiable {
 
     /// The fixed kinds a user can add, in picker order. Favorites come from
     /// the user's own list, so they are offered separately.
-    static let fixedKinds: [DockShortcut] = [.inventory, .addNote, .interactions, .timeline, .myMeds]
+    static let fixedKinds: [DockShortcut] = [.inventory, .addNote, .addSummary, .interactions, .timeline, .myMeds]
 
     var id: String {
         switch self {
         case .inventory: "inventory"
         case .addNote: "addNote"
+        case .addSummary: "addSummary"
         case .interactions: "interactions"
         case .timeline: "timeline"
         case .myMeds: "myMeds"
@@ -38,6 +40,7 @@ nonisolated enum DockShortcut: Hashable, Codable, Identifiable {
         switch self {
         case .inventory: "shippingbox"
         case .addNote: "note.text.badge.plus"
+        case .addSummary: "doc.text"
         case .interactions: "exclamationmark.triangle"
         case .timeline: "calendar.day.timeline.left"
         case .myMeds: "pills"
@@ -52,6 +55,7 @@ nonisolated enum DockShortcut: Hashable, Codable, Identifiable {
         switch self {
         case .inventory: "Inventory"
         case .addNote: "Add Note"
+        case .addSummary: "Add Summary"
         case .interactions: "Interactions"
         case .timeline: "Timeline"
         case .myMeds: "My Meds"

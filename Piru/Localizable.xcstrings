@@ -959,6 +959,35 @@
         }
       }
     },
+    "%@ · crushed" : {
+      "comment" : "Dose title: an extended-release product taken crushed, as immediate release",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · triturado"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · triturado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 碾碎"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 磨碎"
+          }
+        }
+      }
+    },
     "%@ · modeled (%@)." : {
       "localizations" : {
         "en" : {
@@ -6032,6 +6061,34 @@
         }
       }
     },
+    "%lld more check-ins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seguimientos más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seguimientos más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 次状态确认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 次狀態確認"
+          }
+        }
+      }
+    },
     "%lld nM" : {
       "localizations" : {
         "es" : {
@@ -7730,6 +7787,34 @@
         }
       }
     },
+    "^[%lld combination](inflect: true)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld combinación](inflect: true)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld combinación](inflect: true)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 种组合"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 種組合"
+          }
+        }
+      }
+    },
     "^[%lld custom substance](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -9145,6 +9230,34 @@
         }
       }
     },
+    "1 day ago" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hace 1 día"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hace 1 día"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天前"
+          }
+        }
+      }
+    },
     "1 drink" : {
       "localizations" : {
         "es" : {
@@ -9226,6 +9339,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發現 1 個相互作用"
+          }
+        }
+      }
+    },
+    "1 more check-in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 seguimiento más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 seguimiento más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 1 次状态确认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 1 次狀態確認"
           }
         }
       }
@@ -12917,6 +13058,34 @@
         }
       }
     },
+    "Add ${kind} to the latest session" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir ${kind} a la sesión más reciente"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir ${kind} a la sesión más reciente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为最近的场次添加${kind}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為最近的場次新增${kind}"
+          }
+        }
+      }
+    },
     "Add a blood test to fit the curve to you. The band narrows." : {
       "localizations" : {
         "es" : {
@@ -13755,6 +13924,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增再次提醒"
+          }
+        }
+      }
+    },
+    "Add Session Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir nota de sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir nota de sesión"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加场次备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增場次備註"
           }
         }
       }
@@ -17205,6 +17402,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安帕金"
+          }
+        }
+      }
+    },
+    "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de sus vesículas de almacenamiento hacia el interior de la célula y la expulsan a través del transportador de dopamina, que funciona al revés."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de sus vesículas de almacenamiento hacia el interior de la célula y la expulsan a través del transportador de dopamina, que funciona al revés."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苯丙胺类释放剂会把多巴胺从储存囊泡移入细胞质，再经反向运转的多巴胺转运体将其排出细胞。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。"
           }
         }
       }
@@ -22886,6 +23111,34 @@
         }
       }
     },
+    "Calibration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校準"
+          }
+        }
+      }
+    },
     "Call 911 (US) or your local emergency number" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27364,6 +27617,7 @@
       }
     },
     "Compare the shape of a curve more than its exact height." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -29102,6 +29356,34 @@
         }
       }
     },
+    "Counted from your %@ dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado desde tu dosis (%@)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado desde tu dosis (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你 %@ 的剂量起算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你 %@ 的劑量起算"
+          }
+        }
+      }
+    },
     "Counted in %@. A dose logged in mg is taken off at this strength." : {
       "localizations" : {
         "es" : {
@@ -29524,6 +29806,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "交叉耐受"
+          }
+        }
+      }
+    },
+    "Crushed (taken as immediate release)" : {
+      "comment" : "Brand picker: the extended-release brand was crushed, so its whole dose released at once",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triturado (tomado como liberación inmediata)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triturado (tomado como liberación inmediata)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碾碎服用（按速释计）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磨碎服用（按速釋計）"
           }
         }
       }
@@ -32653,6 +32964,62 @@
         }
       }
     },
+    "Discard Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar nota"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar nota"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放棄備註"
+          }
+        }
+      }
+    },
+    "Discard Summary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar resumen"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar resumen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃总结"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放棄總結"
+          }
+        }
+      }
+    },
     "Discard your changes?" : {
       "localizations" : {
         "es" : {
@@ -33470,6 +33837,34 @@
         }
       }
     },
+    "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. Por encima de ese nivel el modelo lo lee como recompensa; por debajo, cuando las reservas se agotan, como bajón."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. Por encima de ese nivel el modelo lo lee como recompensa; por debajo, cuando las reservas se agotan, como bajón."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
+          }
+        }
+      }
+    },
     "Dopamine antagonists: quetiapine, risperidone." : {
       "localizations" : {
         "es" : {
@@ -33494,6 +33889,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多巴胺拮抗劑：喹硫平、利培酮。"
+          }
+        }
+      }
+    },
+    "Dopamine stores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservas de dopamina"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservas de dopamina"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺储存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺儲存"
           }
         }
       }
@@ -41990,6 +42413,34 @@
         }
       }
     },
+    "Feeling, energy and dopamine curves based on the entries this model supports." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas de sensación, energía y dopamina basadas en los registros que este modelo admite."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas de sensación, energía y dopamina basadas en los registros que este modelo admite."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据模型支持的记录估计感受、精力与多巴胺曲线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據模型支援的記錄估計感受、精力與多巴胺曲線。"
+          }
+        }
+      }
+    },
     "Fewer" : {
       "localizations" : {
         "es" : {
@@ -43394,6 +43845,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來自你的記錄"
+          }
+        }
+      }
+    },
+    "full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llenas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llenas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充满"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充滿"
           }
         }
       }
@@ -47122,6 +47601,34 @@
         }
       }
     },
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。"
+          }
+        }
+      }
+    },
     "How hard each mechanism has been driven over time" : {
       "localizations" : {
         "es" : {
@@ -49392,6 +49899,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在資料庫中"
+          }
+        }
+      }
+    },
+    "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modelo, los liberadores vacían las reservas y los bloqueadores de la recaptación las dejan llenas. La síntesis las rellena, más despacio mientras la dopamina está elevada y más rápido cuanto más tiempo llevan bajas. Un liberador eleva menos la dopamina a medida que las reservas se vacían, así que una dosis repetida mientras están bajas la eleva menos que la primera."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modelo, los liberadores vacían las reservas y los bloqueadores de la recaptación las dejan llenas. La síntesis las rellena, más despacio mientras la dopamina está elevada y más rápido cuanto más tiempo llevan bajas. Un liberador eleva menos la dopamina a medida que las reservas se vacían, así que una dosis repetida mientras están bajas la eleva menos que la primera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在模型中，释放剂会消耗储存，再摄取抑制剂则不会。合成会补充储存：多巴胺偏高时较慢，储存偏低越久则越快。储存越空，释放剂对多巴胺的提升越小，因此在储存偏低时追加的剂量提升得比第一剂少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在模型中，釋放劑會消耗儲存，再攝取抑制劑則不會。合成會補充儲存：多巴胺偏高時較慢，儲存偏低越久則越快。儲存越空，釋放劑對多巴胺的提升越小，因此在儲存偏低時追加的劑量提升得比第一劑少。"
           }
         }
       }
@@ -55902,6 +56437,34 @@
         }
       }
     },
+    "Lowest at %@ full, about %@ after the first dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mínimo al %1$@ de su capacidad, unos %2$@ después de la primera dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mínimo al %1$@ de su capacidad, unos %2$@ después de la primera dosis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低降至 %1$@，约在首剂后 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低降至 %1$@，約在首劑後 %2$@"
+          }
+        }
+      }
+    },
     "Lyophilized powder (vial)" : {
       "localizations" : {
         "es" : {
@@ -58166,6 +58729,7 @@
       }
     },
     "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58189,6 +58753,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。"
+          }
+        }
+      }
+    },
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de cada fase. Deja una fase en blanco para omitirla; la línea de tiempo interpolará a partir de lo que indiques. Si dejas el total en blanco, es la suma de las fases."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de cada fase. Deja una fase en blanco para omitirla; la línea de tiempo interpolará a partir de lo que indiques. Si dejas el total en blanco, es la suma de las fases."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。"
           }
         }
       }
@@ -58562,6 +59154,7 @@
       }
     },
     "Model estimates, not measurements of your response." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58894,6 +59487,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相對於你近期峰值的模型推算合併負荷，目前約為百分之 %lld。"
+          }
+        }
+      }
+    },
+    "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). Por encima de ese nivel el modelo lo lee como recompensa; por debajo, como bajón cuando las reservas se agotan."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). Por encima de ese nivel el modelo lo lee como recompensa; por debajo, como bajón cuando las reservas se agotan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
           }
         }
       }
@@ -65110,6 +65731,34 @@
         }
       }
     },
+    "Note Kind" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de nota"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de nota"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注类型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備註類型"
+          }
+        }
+      }
+    },
     "Note the time since your last injection when you draw. A peak and a trough tell different stories, and the curve reads both against your dose times." : {
       "localizations" : {
         "es" : {
@@ -67843,6 +68492,34 @@
         }
       }
     },
+    "Opens Piru on a new note, or the summary, of your most recent session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en una nota nueva, o en el resumen, de tu sesión más reciente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en una nota nueva, o en el resumen, de tu sesión más reciente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中为你最近的场次打开一条新备注或总结。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中為你最近的場次開啟一則新備註或總結。"
+          }
+        }
+      }
+    },
     "Opens Piru with a dose staged in the quick log, ready to review and save." : {
       "localizations" : {
         "es" : {
@@ -69302,6 +69979,34 @@
         }
       }
     },
+    "Paired both ways. You can send each other sessions." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparejados en ambos sentidos. Ya pueden enviarse sesiones."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparejados en ambos sentidos. Ya pueden enviarse sesiones."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已双向配对。你们可以互相发送场次了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已雙向配對。你們可以互相傳送場次了。"
+          }
+        }
+      }
+    },
     "Paired with %@" : {
       "localizations" : {
         "es" : {
@@ -70194,6 +70899,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鴉片類負荷峰值 %lld MME/天，達到或高於 CDC 50 MME 參考值。"
+          }
+        }
+      }
+    },
+    "Peaks about %@ after the first dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanza su pico unos %@ después de la primera dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanza su pico unos %@ después de la primera dosis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约在首剂后 %@ 达到峰值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約在首劑後 %@ 達到峰值"
           }
         }
       }
@@ -71773,6 +72506,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 無法產生配對碼：鑰匙圈已鎖定或無法使用。"
+          }
+        }
+      }
+    },
+    "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo abrir el archivo de tu diario esta vez, así que estas cifras son del almacenamiento temporal. El archivo se conserva en este dispositivo, y lo que registres ahora se pierde cuando Piru se cierre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo abrir el archivo de tu diario esta vez, así que estas cifras son del almacenamiento temporal. El archivo se conserva en este dispositivo, y lo que registres ahora se pierde cuando Piru se cierre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。"
           }
         }
       }
@@ -75648,6 +76409,7 @@
       }
     },
     "Reading the estimate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -79392,6 +80154,34 @@
         }
       }
     },
+    "resting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en reposo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en reposo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静息"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜息"
+          }
+        }
+      }
+    },
     "Restock" : {
       "localizations" : {
         "es" : {
@@ -82278,6 +83068,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋 PubChem"
+          }
+        }
+      }
+    },
+    "Search scope" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ámbito de búsqueda"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ámbito de búsqueda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋範圍"
           }
         }
       }
@@ -95824,6 +96643,34 @@
         }
       }
     },
+    "There is no session to add a note to yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna sesión a la que añadir una nota."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna sesión a la que añadir una nota."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有可以添加备注的场次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有可以新增備註的場次。"
+          }
+        }
+      }
+    },
     "These appear in the “When” menu when recording an entry, alongside Now and the full date picker. Swipe to remove, drag to reorder." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -97967,6 +98814,7 @@
       }
     },
     "Times since last dose" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -100563,6 +101411,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解鎖 %@ · %@"
+          }
+        }
+      }
+    },
+    "Unlock to Open Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea para abrir tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea para abrir tu diario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁后打开你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖後打開你的日記"
           }
         }
       }
@@ -103344,6 +104220,7 @@
       }
     },
     "What these curves cover" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

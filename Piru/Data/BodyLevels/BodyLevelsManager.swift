@@ -38,9 +38,9 @@ nonisolated struct BodyLoadEntry: Sendable {
     }
 }
 
-/// One dose reduced to its grouping identity + resolved PK params, so the per-day
+/// One dose reduced to its grouping identity + resolved kinetics, so the per-day
 /// body-load replay runs off the main actor. The `SubstanceLibrary`/duration
-/// lookups behind `ke`/`ka` are all `@MainActor`, so they happen once while
+/// lookups behind ``kinetics`` are all `@MainActor`, so they happen once while
 /// building these on the main actor; only the exponential math crosses off-main.
 nonisolated struct BodyLoadDose: Sendable {
     /// Index into the trail's series (one per substance + unit family).
@@ -48,8 +48,7 @@ nonisolated struct BodyLoadDose: Sendable {
     /// Amount in the series' established unit.
     let amount: Double
     let timestamp: Date
-    let ke: Double
-    let ka: Double
+    let kinetics: DoseKinetics
 }
 
 // MARK: - Trail output (built + consumed on the main actor)
@@ -312,7 +311,7 @@ final class BodyLevelsManager {
             guard start < dates.count else { continue }
             for i in start ..< dates.count {
                 let elapsed = dates[i].timeIntervalSince(dose.timestamp) / 60
-                out[dose.seriesIndex][i] += dose.amount * PKModel.fractionRemainingInBody(at: elapsed, ke: dose.ke, ka: dose.ka)
+                out[dose.seriesIndex][i] += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
             }
         }
         return out

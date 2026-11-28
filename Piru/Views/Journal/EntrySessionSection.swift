@@ -139,7 +139,7 @@ struct EntryInteractionEchoRow: View {
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(warning.severity.labelColor)
                     .accessibilityHidden(true)
-                Text(verbatim: "\(warning.substanceA) + \(warning.substanceB)")
+                Text(verbatim: "\(warning.titleA) + \(warning.titleB)")
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
                 Spacer(minLength: 8)
