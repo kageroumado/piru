@@ -88,7 +88,7 @@ nonisolated enum BackupCrypto {
             case .malformed:
                 String(localized: "This file isn't a valid Piru backup.")
             case .deviceKeyUnavailable:
-                String(localized: "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync.")
+                String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.")
             case .keychainFailure:
                 String(localized: "Couldn't access the secure keychain.")
             }
@@ -155,7 +155,11 @@ nonisolated enum BackupCrypto {
     /// Encrypt `plaintext` with the device's iCloud-Keychain backup key,
     /// creating the key on first use. Used for automatic iCloud backups.
     static func encryptWithDeviceKey(_ plaintext: Data, now: Date = Date()) throws -> Data {
-        let key = try loadOrCreateDeviceKey()
+        try encrypt(plaintext, deviceKey: loadOrCreateDeviceKey(), now: now)
+    }
+
+    /// ``encryptWithDeviceKey(_:now:)`` with the key passed in.
+    static func encrypt(_ plaintext: Data, deviceKey key: SymmetricKey, now: Date = Date()) throws -> Data {
         let id = keyID(of: key)
         let aad = headerAAD(format: format, kind: .deviceKey, kdf: nil, keyID: id)
         let sealed = try seal(plaintext, using: key, aad: aad)
@@ -229,13 +233,16 @@ nonisolated enum BackupCrypto {
         loadPassphraseKey() == nil ? .deviceKey : .passphrase
     }
 
-    /// Whether the key automatic backups are sealed with can be read now.
-    /// For the device key this creates it on first use.
-    static func automaticKeyReadable() -> Bool {
-        switch automaticKey {
-        case .passphrase: true
-        case .deviceKey: (try? loadOrCreateDeviceKey()) != nil
+    /// A name for the key automatic backups are sealed with now, which tells
+    /// one key from another and gives nothing of the key away. `nil` while
+    /// this device holds no such key: it never makes one, since a key made
+    /// while iCloud Keychain is still bringing the real one would contend
+    /// with it.
+    static func automaticKeyIdentity() -> String? {
+        if let stored = loadPassphraseKey() {
+            return "passphrase:" + keyID(of: SymmetricKey(data: stored.key))
         }
+        return (try? loadDeviceKey()).map { "device:" + keyID(of: $0) }
     }
 
     /// Seal automatic backups with a key derived from `passphrase` from now on.
@@ -294,6 +301,76 @@ nonisolated enum BackupCrypto {
             return nil
         }
         return try? decoder.decode(StoredPassphraseKey.self, from: data)
+    }
+
+    // MARK: - The backup key, by hand
+
+    /// A key as text someone can copy, keep and type back: 64 hex digits in
+    /// groups of four.
+    static func keyText(_ key: Data) -> String {
+        let hex = key.map { String(format: "%02X", $0) }.joined()
+        return stride(from: 0, to: hex.count, by: 4).map { offset in
+            let start = hex.index(hex.startIndex, offsetBy: offset)
+            return String(hex[start ..< hex.index(start, offsetBy: min(4, hex.count - offset))])
+        }.joined(separator: " ")
+    }
+
+    /// The key `text` spells, or `nil` when it is no 256-bit key. Spaces,
+    /// dashes, line breaks and letter case are ignored.
+    static func parseKeyText(_ text: String) -> Data? {
+        let hex = text.filter(\.isHexDigit)
+        guard hex.count == keyByteCount * 2, hex.count == text.filter({ !$0.isWhitespace && $0 != "-" }).count else {
+            return nil
+        }
+        var bytes = Data(capacity: keyByteCount)
+        var index = hex.startIndex
+        while index < hex.endIndex {
+            let next = hex.index(index, offsetBy: 2)
+            guard let byte = UInt8(hex[index ..< next], radix: 16) else { return nil }
+            bytes.append(byte)
+            index = next
+        }
+        return bytes
+    }
+
+    /// The device backup key as text, made on first use: for keeping
+    /// somewhere of the user's own, so a backup opens on a device iCloud
+    /// Keychain never reaches.
+    static func exportDeviceKey() throws -> String {
+        try keyText(loadOrCreateDeviceKey().withUnsafeBytes { Data($0) })
+    }
+
+    /// Make `text` this device's backup key: the key another device
+    /// exported. A sealed backup the previous key opened is sealed again
+    /// under the new one by the caller (``BackupManager/enterDeviceKey(_:context:)``).
+    static func installDeviceKey(_ text: String) throws {
+        guard let key = parseKeyText(text) else { throw BackupError.malformed }
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: keychainService,
+            kSecAttrAccount: keychainAccount,
+            kSecAttrSynchronizable: kSecAttrSynchronizableAny,
+        ]
+        var status = SecItemUpdate(query as CFDictionary, [kSecValueData: key] as CFDictionary)
+        if status == errSecItemNotFound {
+            status = SecItemAdd([
+                kSecClass: kSecClassGenericPassword,
+                kSecAttrService: keychainService,
+                kSecAttrAccount: keychainAccount,
+                kSecAttrSynchronizable: kCFBooleanTrue!,
+                kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock,
+                kSecValueData: key,
+            ] as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { throw BackupError.keychainFailure(status) }
+    }
+
+    /// Whether `key` is the device key that sealed `envelopeData`: the
+    /// backup is opened with it, so a yes is certain.
+    static func deviceKey(_ key: Data, opens envelopeData: Data) -> Bool {
+        guard key.count == keyByteCount, let env = try? inspect(envelopeData), env.kind == .deviceKey else { return false }
+        let aad = headerAAD(format: env.format, kind: .deviceKey, kdf: nil, keyID: env.keyID)
+        return (try? open(env.sealed, using: SymmetricKey(data: key), aad: aad)) != nil
     }
 
     // MARK: - Decrypt

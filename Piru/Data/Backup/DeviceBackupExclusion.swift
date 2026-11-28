@@ -5,11 +5,12 @@ import os
 /// device backup), where it would sit as plain SQLite for anyone who can
 /// read the backup.
 ///
-/// **Never exclude without a restorable copy.** The journal leaves device
-/// backups only while Piru's own encrypted backup can bring it back: the last
-/// automatic backup succeeded, its file is on the device, and its key will
-/// reach the next device (``mayExclude(_:)``). In every other state the
-/// journal stays in device backups, and Settings says so.
+/// **Opt-in, and never without a restorable copy.** The journal leaves
+/// device backups only when the user asked for that, and only while Piru's
+/// own encrypted backup can bring it back: the last automatic backup
+/// succeeded, its file is on the device, and its key will reach the next
+/// device (``mayExclude(_:)``). In every other state the journal stays in
+/// device backups, and Settings says so.
 ///
 /// The flag lives on each file, and SQLite makes the `-wal` and `-shm` files
 /// again as it runs, so it is set again at every store open, on every return
@@ -17,12 +18,14 @@ import os
 nonisolated enum DeviceBackupExclusion {
     /// What decides whether the journal may leave device backups.
     struct RestorableCopy: Equatable, Sendable {
+        /// The user turned Keep Journal Out of Device Backups on.
+        var optedIn: Bool
         /// The last automatic encrypted backup was written.
         var lastBackupSucceeded: Bool
         /// The sealed file is in the app's Documents, which device backups carry.
         var sealedFileExists: Bool
         var key: BackupCrypto.AutomaticKey
-        /// The key can be read now.
+        /// The key that sealed the file is the one this device holds now.
         var keyReadable: Bool
         /// An Apple Account is signed in to iCloud, which iCloud Keychain needs.
         var iCloudSignedIn: Bool
@@ -34,7 +37,7 @@ nonisolated enum DeviceBackupExclusion {
     /// iCloud Keychain, so without an Apple Account it reaches no other
     /// device and the journal stays in the device backup.
     static func mayExclude(_ copy: RestorableCopy) -> Bool {
-        guard copy.lastBackupSucceeded, copy.sealedFileExists, copy.keyReadable else { return false }
+        guard copy.optedIn, copy.lastBackupSucceeded, copy.sealedFileExists, copy.keyReadable else { return false }
         switch copy.key {
         case .passphrase: return true
         case .deviceKey: return copy.iCloudSignedIn

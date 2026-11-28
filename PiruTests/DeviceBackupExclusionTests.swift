@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import Piru
@@ -7,10 +8,19 @@ struct DeviceBackupExclusionTests {
     private typealias Copy = DeviceBackupExclusion.RestorableCopy
 
     private func copy(
-        succeeded: Bool = true, file: Bool = true, key: BackupCrypto.AutomaticKey = .deviceKey,
+        optedIn: Bool = true, succeeded: Bool = true, file: Bool = true, key: BackupCrypto.AutomaticKey = .deviceKey,
         readable: Bool = true, iCloud: Bool = true,
     ) -> Copy {
-        Copy(lastBackupSucceeded: succeeded, sealedFileExists: file, key: key, keyReadable: readable, iCloudSignedIn: iCloud)
+        Copy(
+            optedIn: optedIn, lastBackupSucceeded: succeeded, sealedFileExists: file, key: key, keyReadable: readable,
+            iCloudSignedIn: iCloud,
+        )
+    }
+
+    @Test
+    func `The journal stays in device backups until the user asks otherwise`() {
+        #expect(!DeviceBackupExclusion.mayExclude(copy(optedIn: false)))
+        #expect(!DeviceBackupExclusion.mayExclude(copy(optedIn: false, key: .passphrase)))
     }
 
     @Test
@@ -104,5 +114,47 @@ struct DeviceBackupExclusionTests {
         #expect(throws: BackupCrypto.BackupError.emptyPassphrase) {
             try BackupCrypto.decrypt(sealed, passphrase: nil, storedKey: another)
         }
+    }
+
+    @Test
+    func `A backup key reads back from the text it was shown as`() {
+        let key = Data((0 ..< 32).map { UInt8(($0 * 7 + 3) % 256) })
+        let text = BackupCrypto.keyText(key)
+        // 16 groups of four hex digits.
+        #expect(text.split(separator: " ").count == 16)
+        #expect(text.split(separator: " ").allSatisfy { $0.count == 4 && $0.allSatisfy(\.isHexDigit) })
+        #expect(BackupCrypto.parseKeyText(text) == key)
+        // As it comes back from a note or a message: lowercase, line breaks, dashes.
+        let retyped = text.lowercased().replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "-0", with: "\n0")
+        #expect(BackupCrypto.parseKeyText("  " + retyped + "\n") == key)
+
+        #expect(BackupCrypto.parseKeyText("") == nil)
+        #expect(BackupCrypto.parseKeyText(String(text.dropLast())) == nil)
+        #expect(BackupCrypto.parseKeyText(text + "0") == nil)
+        // A passphrase is no key, however long.
+        #expect(BackupCrypto.parseKeyText(String(repeating: "correct horse ", count: 6)) == nil)
+        #expect(BackupCrypto.parseKeyText(text.replacingOccurrences(of: "0", with: "O")) == nil)
+    }
+
+    @Test
+    func `Only the key that sealed a backup is taken for it`() throws {
+        let key = SymmetricKey(size: .bits256)
+        let keyData = key.withUnsafeBytes { Data($0) }
+        let sealed = try BackupCrypto.encrypt(Data("journal".utf8), deviceKey: key)
+        #expect(try BackupCrypto.inspect(sealed).kind == .deviceKey)
+
+        #expect(BackupCrypto.deviceKey(keyData, opens: sealed))
+        // What the user reads off one device and types into another.
+        let typed = try #require(BackupCrypto.parseKeyText(BackupCrypto.keyText(keyData)))
+        #expect(BackupCrypto.deviceKey(typed, opens: sealed))
+
+        let other = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        #expect(!BackupCrypto.deviceKey(other, opens: sealed))
+        #expect(!BackupCrypto.deviceKey(keyData.prefix(16), opens: sealed))
+        #expect(!BackupCrypto.deviceKey(keyData, opens: Data("not a backup".utf8)))
+        // A passphrase backup has no device key to match.
+        let stored = try BackupCrypto.makePassphraseKey("correct horse battery staple", rounds: 100_000)
+        let passphraseSealed = try BackupCrypto.encrypt(Data("journal".utf8), with: stored)
+        #expect(!BackupCrypto.deviceKey(stored.key, opens: passphraseSealed))
     }
 }

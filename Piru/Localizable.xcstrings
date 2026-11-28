@@ -10918,34 +10918,6 @@
         }
       }
     },
-    "A passphrase keeps the key nowhere but your head. Without it, the backup can't be opened." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con una frase de contraseña, la clave solo existe en tu memoria. Sin ella, la copia no se puede abrir."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con una frase de contraseña, la clave solo existe en tu memoria. Sin ella, la copia no se puede abrir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用口令时，密钥只存在你的记忆里。没有口令，备份无法打开。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用通行碼時，金鑰只存在你的記憶裡。沒有通行碼，備份無法打開。"
-          }
-        }
-      }
-    },
     "A Piru, PsychonautWiki, or DrugsPRO file, or an encrypted backup" : {
       "localizations" : {
         "es" : {
@@ -19624,6 +19596,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找到備份"
+          }
+        }
+      }
+    },
+    "Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份金鑰"
+          }
+        }
+      }
+    },
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Su clave viaja en el llavero de iCloud. Si el llavero de iCloud está desactivado, guarda una copia de la clave."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Su clave viaja en el llavero de iCloud. Si el llavero de iCloud está desactivado, guarda una copia de la clave."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。密钥通过 iCloud 钥匙串传递。如果 iCloud 钥匙串已关闭，请自行保存一份密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。金鑰透過 iCloud 鑰匙圈傳遞。如果 iCloud 鑰匙圈已關閉，請自行保存一份金鑰。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Tu frase de contraseña la abre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Tu frase de contraseña la abre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。用你的口令即可打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。用你的通行碼即可打開。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual. Con esto activado, incluyen en su lugar la copia cifrada de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual. Con esto activado, incluyen en su lugar la copia cifrada de Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份会原样包含你的日记。开启后，备份里改为存放 Piru 的加密备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份會原樣包含你的日記。開啟後，備份裡改為存放 Piru 的加密備份。"
           }
         }
       }
@@ -32960,90 +33044,6 @@
         }
       }
     },
-    "Device and iCloud backups include your journal, because Piru's own encrypted backup can't restore it on another device yet. Sign in to iCloud, or protect the backup with a passphrase." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud incluyen tu diario, porque la copia cifrada de Piru aún no puede restaurarlo en otro dispositivo. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud incluyen tu diario, porque la copia cifrada de Piru aún no puede restaurarlo en otro dispositivo. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备备份和 iCloud 备份包含你的日记，因为 Piru 自己的加密备份还无法在另一台设备上恢复它。请登录 iCloud，或用口令保护备份。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "裝置備份和 iCloud 備份包含你的日記，因為 Piru 自己的加密備份還無法在另一部裝置上還原它。請登入 iCloud，或用通行碼保護備份。"
-          }
-        }
-      }
-    },
-    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it with your passphrase." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura con tu frase de contraseña."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura con tu frase de contraseña."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备备份和 iCloud 备份不包含你的日记。Piru 自己的加密备份可以用你的口令恢复它。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "裝置備份和 iCloud 備份不包含你的日記。Piru 自己的加密備份可以用你的通行碼還原它。"
-          }
-        }
-      }
-    },
-    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it, and its key travels in iCloud Keychain." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura, y su clave viaja en el llavero de iCloud."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura, y su clave viaja en el llavero de iCloud."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备备份和 iCloud 备份不包含你的日记。Piru 自己的加密备份可以恢复它，密钥通过 iCloud 钥匙串传递。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "裝置備份和 iCloud 備份不包含你的日記。Piru 自己的加密備份可以還原它，金鑰透過 iCloud 鑰匙圈傳遞。"
-          }
-        }
-      }
-    },
     "Device Backups" : {
       "localizations" : {
         "es" : {
@@ -38937,6 +38937,34 @@
         }
       }
     },
+    "Enter a Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir una clave de copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir una clave de copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入備份金鑰"
+          }
+        }
+      }
+    },
     "Enter a New Passcode" : {
       "localizations" : {
         "es" : {
@@ -39101,6 +39129,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輸入 Piru 密碼"
+          }
+        }
+      }
+    },
+    "Enter the Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir la clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir la clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入这份备份的密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入這份備份的金鑰"
           }
         }
       }
@@ -41451,35 +41507,64 @@
         }
       }
     },
-    "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it." : {
+    "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias del dispositivo y de iCloud no incluyen tu diario; la copia cifrada de Piru lo restaura."
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias del dispositivo y de iCloud no incluyen tu diario; la copia cifrada de Piru lo restaura."
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru 在这台设备上存储的全部内容。设备备份和 iCloud 备份不包含你的日记；Piru 自己的加密备份可以恢复它。"
+            "value" : "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru 在這部裝置上儲存的全部內容。裝置備份和 iCloud 備份不包含你的日記；Piru 自己的加密備份可以還原它。"
+            "value" : "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。"
+          }
+        }
+      }
+    },
+    "Everything Piru stores in the app on this device. Backups of this device include it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo lo incluyen."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo lo incluyen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份包含这些内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份包含這些內容。"
           }
         }
       }
     },
     "Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -50746,34 +50831,6 @@
         }
       }
     },
-    "Included" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluido"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluido"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含"
-          }
-        }
-      }
-    },
     "Included in calibration" : {
       "localizations" : {
         "es" : {
@@ -52319,34 +52376,6 @@
         }
       }
     },
-    "Journal in Device Backups" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diario en las copias del dispositivo"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diario en las copias del dispositivo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备备份中的日记"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "裝置備份中的日記"
-          }
-        }
-      }
-    },
     "Journal Included" : {
       "localizations" : {
         "es" : {
@@ -52539,6 +52568,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續編輯"
+          }
+        }
+      }
+    },
+    "Keep it where you keep passwords. Anyone who has it can open your Piru backups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdala donde guardas tus contraseñas. Quien la tenga puede abrir tus copias de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdala donde guardas tus contraseñas. Quien la tenga puede abrir tus copias de Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请把它和你的密码存放在一起。任何拿到它的人都能打开你的 Piru 备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請把它和你的密碼存放在一起。任何拿到它的人都能打開你的 Piru 備份。"
+          }
+        }
+      }
+    },
+    "Keep Journal Out of Device Backups" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir el diario de las copias del dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir el diario de las copias del dispositivo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备备份不含日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝置備份不含日記"
           }
         }
       }
@@ -87280,6 +87365,34 @@
         }
       }
     },
+    "Show Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示備份金鑰"
+          }
+        }
+      }
+    },
     "Show fewer" : {
       "localizations" : {
         "es" : {
@@ -95632,6 +95745,62 @@
         }
       }
     },
+    "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es una clave de copia de Piru. Una clave tiene 64 caracteres: dígitos y las letras de la A a la F."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es una clave de copia de Piru. Una clave tiene 64 caracteres: dígitos y las letras de la A a la F."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。"
+          }
+        }
+      }
+    },
+    "That key doesn't open the backup on this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre la copia de este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre la copia de este dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥打不开这台设备上的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰打不開這部裝置上的備份。"
+          }
+        }
+      }
+    },
     "That passcode is taken. Pick another." : {
       "localizations" : {
         "es" : {
@@ -95825,6 +95994,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你自己的配對碼。請掃描對方的。"
+          }
+        }
+      }
+    },
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 64 caracteres que otro de tus dispositivos muestra en Mostrar la clave de la copia. A partir de entonces, las copias de Piru en este dispositivo se cifran con ella."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 64 caracteres que otro de tus dispositivos muestra en Mostrar la clave de la copia. A partir de entonces, las copias de Piru en este dispositivo se cifran con ella."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。"
           }
         }
       }
@@ -96646,6 +96843,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開啟日記。"
+          }
+        }
+      }
+    },
+    "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave abre las copias cifradas de Piru. Viaja en el llavero de iCloud, y una copia tuya las abre donde el llavero de iCloud no llega."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave abre las copias cifradas de Piru. Viaja en el llavero de iCloud, y una copia tuya las abre donde el llavero de iCloud no llega."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥可以打开 Piru 的加密备份。它通过 iCloud 钥匙串传递；在 iCloud 钥匙串到不了的地方，你自己保存的那份也能打开备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰可以打開 Piru 的加密備份。它透過 iCloud 鑰匙圈傳遞；在 iCloud 鑰匙圈到不了的地方，你自己保存的那份也能打開備份。"
           }
         }
       }
@@ -98121,7 +98346,36 @@
         }
       }
     },
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo aún no tiene la clave de esta copia. El llavero de iCloud la trae de tus otros dispositivos, o puedes introducirla en Privacidad ▸ Copias del dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo aún no tiene la clave de esta copia. El llavero de iCloud la trae de tus otros dispositivos, o puedes introducirla en Privacidad ▸ Copias del dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「隱私 ▸ 裝置備份」中輸入。"
+          }
+        }
+      }
+    },
     "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -103429,6 +103683,34 @@
         }
       }
     },
+    "Use Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar clave"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar clave"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用金鑰"
+          }
+        }
+      }
+    },
     "Use my lab results" : {
       "localizations" : {
         "es" : {
@@ -105778,6 +106060,34 @@
         }
       }
     },
+    "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está activado, Piru cifra tu diario con tu frase de contraseña y lo guarda en tu iCloud Drive privado cada vez que sales de la app. Está cifrado de extremo a extremo: **ni Apple ni Piru pueden leerlo**. Se restaura en tus otros dispositivos con la frase de contraseña."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está activado, Piru cifra tu diario con tu frase de contraseña y lo guarda en tu iCloud Drive privado cada vez que sales de la app. Está cifrado de extremo a extremo: **ni Apple ni Piru pueden leerlo**. Se restaura en tus otros dispositivos con la frase de contraseña."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，每次离开 App 时，Piru 都会用你的备份口令加密日记，并保存到你的私人 iCloud 云盘。备份采用端到端加密：**Apple 和 Piru 都无法读取**。在你的其他设备上，用口令即可恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，每次離開 App 時，Piru 都會用你的備份通行碼加密日記，並儲存到你的私人 iCloud 雲碟。備份採用端對端加密：**Apple 和 Piru 都無法讀取**。在你的其他裝置上，用通行碼即可還原。"
+          }
+        }
+      }
+    },
     "When several sources report the same fact, such as a dose or a duration, Piru shows the one nearest the top. Drag to set which you trust most." : {
       "localizations" : {
         "es" : {
@@ -108001,30 +108311,30 @@
         }
       }
     },
-    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key." : {
+    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave."
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave, o cuando la introduzcas tú."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave."
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave, o cuando la introduzcas tú."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后即可打开。"
+            "value" : "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后，或你自己输入密钥后，即可打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後即可打開。"
+            "value" : "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後，或你自己輸入金鑰後，即可打開。"
           }
         }
       }
@@ -108081,6 +108391,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的日記儲存在本裝置的 App 內。"
+          }
+        }
+      }
+    },
+    "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario sigue en las copias de este dispositivo hasta que la copia cifrada de Piru pueda restaurarlo en otro. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario sigue en las copias de este dispositivo hasta que la copia cifrada de Piru pueda restaurarlo en otro. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 的加密备份能够在另一台设备上恢复日记之前，日记会留在这台设备的备份里。请登录 iCloud，或用口令保护备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 的加密備份能夠在另一部裝置上還原日記之前，日記會留在這部裝置的備份裡。請登入 iCloud，或用通行碼保護備份。"
           }
         }
       }
@@ -108333,6 +108671,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在鎖定畫面輸入你的密碼即可回到你的日記。Face ID 打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
+    "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frase de contraseña abre las copias cifradas de Piru. Sin ella, no se pueden abrir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frase de contraseña abre las copias cifradas de Piru. Sin ella, no se pueden abrir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的口令可以打开 Piru 的加密备份。没有口令，备份无法打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的通行碼可以打開 Piru 的加密備份。沒有通行碼，備份無法打開。"
           }
         }
       }

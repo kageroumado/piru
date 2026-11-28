@@ -34,7 +34,7 @@ struct PrivacySettingsView: View {
                 case .turnOn: try await lock.enable(passcode: passcode)
                 case .change: try await lock.changePasscode(to: passcode)
                 case .turnOff: try await lock.disable()
-                case .decoy: break
+                case .decoy, .confirm: break
                 }
             }
         }

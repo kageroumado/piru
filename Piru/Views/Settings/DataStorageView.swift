@@ -275,9 +275,9 @@ private struct LocalStorageSection: View {
             Text("On This Device")
         } footer: {
             if BackupManager.shared.journalExcludedFromDeviceBackups {
-                Text("Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.")
+                Text("Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.")
             } else {
-                Text("Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it.")
+                Text("Everything Piru stores in the app on this device. Backups of this device include it.")
             }
         }
         .task(id: DoseLogService.shared.revision) {

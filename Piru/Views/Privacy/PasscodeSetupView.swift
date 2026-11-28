@@ -12,6 +12,8 @@ struct PasscodeSetupView: View {
         case turnOff
         /// A passcode for the decoy journal.
         case decoy
+        /// The current passcode, before something only its holder may see.
+        case confirm
 
         var id: String {
             rawValue
@@ -38,7 +40,7 @@ struct PasscodeSetupView: View {
     init(purpose: Purpose, finish: @escaping (_ passcode: String) async throws -> Void) {
         self.purpose = purpose
         self.finish = finish
-        _step = State(initialValue: purpose == .change || purpose == .turnOff ? .current : .new)
+        _step = State(initialValue: purpose == .turnOn || purpose == .decoy ? .new : .current)
     }
 
     var body: some View {
@@ -77,7 +79,7 @@ struct PasscodeSetupView: View {
         case .current:
             guard await lock.confirm(code) == .accepted else { return false }
             message = nil
-            if purpose == .turnOff {
+            if purpose == .turnOff || purpose == .confirm {
                 return await finished(code)
             }
             step = .new

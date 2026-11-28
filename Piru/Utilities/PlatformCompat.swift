@@ -51,6 +51,20 @@ enum PlatformPasteboard {
         #endif
     }
 
+    /// Copy a secret: it stays on this device and leaves the pasteboard
+    /// after two minutes.
+    static func copySecret(_ string: String) {
+        #if canImport(UIKit)
+            UIPasteboard.general.setItems(
+                [["public.utf8-plain-text": string]],
+                options: [.localOnly: true, .expirationDate: Date(timeIntervalSinceNow: 120)],
+            )
+        #elseif canImport(AppKit)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(string, forType: .string)
+        #endif
+    }
+
     #if canImport(UIKit)
         static func copy(image: UIImage) {
             UIPasteboard.general.image = image

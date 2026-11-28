@@ -216,6 +216,8 @@ private let excludedSettingKeys: [String: String] = [
     "AppleLanguages": "the app's language, which iOS owns and its per-app language page edits too",
     "AppNavigator.selectedTab": "navigation state",
     "backup.autoICloudEnabled": "this device's backup state",
+    "backup.keepsJournalOutOfDeviceBackups": "this device's backup state",
+    "backup.local.keyIdentity": "this device's backup state",
     "backup.local.lastPlaintextHash": "this device's backup state",
     "backup.local.lastRunSucceeded": "this device's backup state",
     "backup.local.lastSuccessDate": "this device's backup state",

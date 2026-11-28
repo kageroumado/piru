@@ -8,12 +8,12 @@ import Synchronization
 /// existing ``DataExportImport`` (PsyLog JSON) and ``StoreRecovery`` machinery:
 ///
 /// - **Automatic backup**: on each backgrounding every profile's journal is
-///   exported, sealed with the automatic key (the device's iCloud-Keychain
-///   key, or a passphrase-derived one), and written into the app's own
-///   Documents, where any device backup carries it. It is what lets the
-///   journal itself stay out of device backups (``DeviceBackupExclusion``).
-/// - **iCloud Drive copy** (opt-in, off by default): the same sealed file,
-///   also written to the app's iCloud Drive container.
+///   exported and sealed with the automatic key (the device's iCloud-Keychain
+///   key, or a passphrase-derived one). Both places it goes are opt-in:
+///   - **Keep Journal Out of Device Backups** writes it into the app's own
+///     Documents, where any device backup carries it, and takes the journal
+///     itself out of those backups (``DeviceBackupExclusion``).
+///   - **iCloud Backup** writes it to the app's iCloud Drive container.
 /// - **Manual encrypted export**: the user picks a passphrase; the export is
 ///   sealed with a passphrase-derived key and handed to the share sheet.
 ///
@@ -47,6 +47,8 @@ final class BackupManager {
         case iCloudUnavailable
         case noBackupFound
         case fileTooLarge
+        case notABackupKey
+        case keyDoesNotOpenBackup
 
         var errorDescription: String? {
             switch self {
@@ -56,6 +58,10 @@ final class BackupManager {
                 String(localized: "No iCloud backup was found for this account yet.")
             case .fileTooLarge:
                 String(localized: "This file is too large to be a Piru backup.")
+            case .notABackupKey:
+                String(localized: "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.")
+            case .keyDoesNotOpenBackup:
+                String(localized: "That key doesn't open the backup on this device.")
             }
         }
     }
@@ -69,10 +75,15 @@ final class BackupManager {
     private static let localDateKey = "backup.local.lastSuccessDate"
     private static let localHashKey = "backup.local.lastPlaintextHash"
     private static let localSucceededKey = "backup.local.lastRunSucceeded"
+    private static let localKeyIdentityKey = "backup.local.keyIdentity"
+    private static let keepsJournalOutKey = "backup.keepsJournalOutOfDeviceBackups"
     /// Coalesce rapid foreground/background transitions.
     private static let minInterval: TimeInterval = 30
 
     private(set) var status: Status = .idle
+    /// The user asked for the journal to stay out of device backups. Off by
+    /// default: a device backup then carries the journal as it is.
+    private(set) var keepsJournalOutOfDeviceBackups: Bool
     /// The journal is out of device backups, restorable from Piru's own
     /// sealed backup. `false` means device backups carry it.
     private(set) var journalExcludedFromDeviceBackups = false
@@ -88,7 +99,13 @@ final class BackupManager {
         case needsPassphrase
     }
 
-    private init() {}
+    /// Whether this launch has looked for a journal waiting in the sealed
+    /// backup (``restoreAfterDeviceRestoreIfNeeded(container:passphrase:)``).
+    @ObservationIgnored private var lookedForWaitingJournal = false
+
+    private init() {
+        keepsJournalOutOfDeviceBackups = defaults.bool(forKey: Self.keepsJournalOutKey)
+    }
 
     // MARK: - State
 
@@ -154,6 +171,13 @@ final class BackupManager {
         set { defaults.set(newValue, forKey: Self.localSucceededKey) }
     }
 
+    /// Names the key that sealed the file in Documents
+    /// (``BackupCrypto/automaticKeyIdentity()``).
+    private var lastLocalKeyIdentity: String? {
+        get { defaults.string(forKey: Self.localKeyIdentityKey) }
+        set { defaults.set(newValue, forKey: Self.localKeyIdentityKey) }
+    }
+
     /// The sealed automatic backup in the app's own Documents, which every
     /// device backup carries.
     nonisolated static var localBackupURL: URL? {
@@ -164,29 +188,48 @@ final class BackupManager {
     // MARK: - Automatic backup
 
     /// Export every profile → seal with the automatic key → write into
-    /// Documents, and into iCloud Drive too when that is on. Skips a write
-    /// whose copy is current, and a call within ``minInterval`` of the last.
-    /// Ends by bringing the device-backup exclusion in line with the outcome.
+    /// Documents when the journal is kept out of device backups, and into
+    /// iCloud Drive when iCloud Backup is on. Skips a write whose copy is
+    /// current, and a call within ``minInterval`` of the last. Ends by
+    /// bringing the device-backup exclusion in line with the outcome.
     func runAutomaticBackup(context: ModelContext) async {
+        await writeAutomaticBackup(context: context, resealing: false)
+    }
+
+    /// ``runAutomaticBackup(context:)``. `resealing` writes every copy again
+    /// whatever its state: the key just changed.
+    private func writeAutomaticBackup(context: ModelContext, resealing: Bool) async {
         // The sealed file from before the decoy journal showed stays as it
         // is: writing one now would replace it with the decoy.
         guard reachesSealedBackups else { return }
+        let wantsLocal = keepsJournalOutOfDeviceBackups
+        let wantsICloud = autoICloudEnabled && iCloudAvailable
+        guard wantsLocal || wantsICloud else { return }
+        // Never write over a journal that waits in the sealed backup: after
+        // a device restore the file is the only copy until its key arrives,
+        // and the journal here is empty.
+        if !lookedForWaitingJournal {
+            await restoreAfterDeviceRestoreIfNeeded(container: context.container)
+        }
+        guard pendingRestore == nil else { return }
         if case .running = status { return }
-        if let last = lastLocalBackupDate, lastLocalRunSucceeded, Date().timeIntervalSince(last) < Self.minInterval { return }
         guard let local = Self.localBackupURL else { return }
+        if !resealing {
+            let lastWrite = wantsLocal ? (lastLocalRunSucceeded ? lastLocalBackupDate : nil) : lastBackupDate
+            if let lastWrite, Date().timeIntervalSince(lastWrite) < Self.minInterval { return }
+        }
         defer { refreshDeviceBackupExclusion() }
         try? context.save()
-        if copiesAreCurrent(local: local) { return }
+        if !resealing, copiesAreCurrent(local: wantsLocal ? local : nil, iCloud: wantsICloud) { return }
 
         status = .running
         do {
             let plaintext = try DataExportImport.exportBackupJSON(context: context)
             let hash = Self.sha256Hex(plaintext)
-            let wantsICloud = autoICloudEnabled && iCloudAvailable
-            let localCurrent = hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path)
+            let localCurrent = !wantsLocal || (hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path))
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             if localCurrent, cloudCurrent {
-                lastLocalRunSucceeded = true
+                if wantsLocal { lastLocalRunSucceeded = true }
                 status = .idle // nothing changed, nothing to write
                 return
             }
@@ -198,20 +241,30 @@ final class BackupManager {
             #if os(iOS)
                 if PrivacySettings.sealsWhenLocked() { localOptions.insert(.completeFileProtection) }
             #endif
-            let byteCount = try await Task.detached {
+            let (byteCount, keyIdentity) = try await Task.detached {
+                // A device that holds no key yet never replaces a backup
+                // already in iCloud Drive: the key that opens that one may
+                // still be on its way, and sealing now would make another.
+                if !cloudCurrent, BackupCrypto.automaticKeyIdentity() == nil, await Self.iCloudBackupExists() {
+                    throw BackupCrypto.BackupError.deviceKeyUnavailable
+                }
                 let envelope = try BackupCrypto.encryptAutomatic(plaintext)
+                let keyIdentity = BackupCrypto.automaticKeyIdentity()
                 try Self.writeEpoch.withLock { current in
                     guard current == epoch else { throw CancellationError() }
                     if !localCurrent { try envelope.write(to: local, options: localOptions) }
-                    if wantsICloud, !cloudCurrent { try Self.writeICloud(envelope) }
+                    if !cloudCurrent { try Self.writeICloud(envelope) }
                 }
-                return envelope.count
+                return (envelope.count, keyIdentity)
             }.value
             guard Self.writeEpoch.withLock({ $0 }) == epoch else { return }
             let now = Date()
-            lastLocalHash = hash
-            lastLocalBackupDate = now
-            lastLocalRunSucceeded = true
+            if wantsLocal {
+                lastLocalHash = hash
+                lastLocalBackupDate = now
+                lastLocalKeyIdentity = keyIdentity
+                lastLocalRunSucceeded = true
+            }
             if wantsICloud {
                 lastBackupHash = hash
                 lastBackupDate = now
@@ -219,19 +272,27 @@ final class BackupManager {
             status = .success(now)
             Logger.backupManager.notice("Automatic backup written (\(byteCount, privacy: .public) bytes).")
         } catch {
-            lastLocalRunSucceeded = false
+            if wantsLocal { lastLocalRunSucceeded = false }
             Logger.backupManager.error("Automatic backup failed: \(error.localizedDescription, privacy: .public)")
             status = .failed(error.localizedDescription)
         }
     }
 
-    /// Whether every copy this run would write was written after the last
-    /// change to any journal file, so the export can be skipped altogether:
-    /// gathering a long journal costs far more than these few `stat` calls.
-    private func copiesAreCurrent(local: URL, directory: ProfileDirectory = .shared) -> Bool {
-        guard lastLocalRunSucceeded, let written = lastLocalBackupDate,
-              FileManager.default.fileExists(atPath: local.path) else { return false }
-        if autoICloudEnabled, iCloudAvailable, (lastBackupDate ?? .distantPast) < written { return false }
+    /// Whether every copy this run would write (`local`, and the one in
+    /// iCloud Drive when `iCloud`) was written after the last change to any
+    /// journal file, so the export can be skipped altogether: gathering a
+    /// long journal costs far more than these few `stat` calls.
+    private func copiesAreCurrent(local: URL?, iCloud: Bool, directory: ProfileDirectory = .shared) -> Bool {
+        var written = Date.distantFuture
+        if let local {
+            guard lastLocalRunSucceeded, let date = lastLocalBackupDate,
+                  FileManager.default.fileExists(atPath: local.path) else { return false }
+            written = date
+        }
+        if iCloud {
+            guard lastBackupHash != nil, let date = lastBackupDate else { return false }
+            written = min(written, date)
+        }
         let fm = FileManager.default
         for name in directory.backedUpStoreFileNames {
             for suffix in ["", "-wal"] {
@@ -254,18 +315,29 @@ final class BackupManager {
     /// at every store open and every return to the foreground; the Keychain
     /// read and the file flags run off the main actor.
     func refreshDeviceBackupExclusion(directory: ProfileDirectory = .shared) {
-        let succeeded = lastLocalRunSucceeded && lastLocalBackupDate != nil
-        let signedIn = iCloudAvailable
         let stores = directory.backedUpStoreFileNames
         let container = directory.containerURL
         let previous = exclusionPass
         exclusionPass = Task(name: "Device backup exclusion") {
             await previous?.value
-            let (key, excluded) = await Self.applyExclusion(
-                lastBackupSucceeded: succeeded, iCloudSignedIn: signedIn, stores: stores, container: container,
+            // Read after the pass before this one: it may have found the
+            // sealed file stale.
+            let asked = keepsJournalOutOfDeviceBackups
+            let succeeded = lastLocalRunSucceeded && lastLocalBackupDate != nil
+            let sealedWith = lastLocalKeyIdentity
+            let result = await Self.applyExclusion(
+                optedIn: asked, lastBackupSucceeded: succeeded, sealedWith: sealedWith,
+                iCloudSignedIn: iCloudAvailable, stores: stores, container: container,
             )
-            automaticKey = key
-            journalExcludedFromDeviceBackups = excluded
+            // The decoy's backup pages say nothing of how the real one is keyed.
+            automaticKey = reachesSealedBackups ? result.key : .deviceKey
+            journalExcludedFromDeviceBackups = result.excluded
+            if asked, succeeded, let current = result.keyIdentity, current != sealedWith {
+                // Another key took this one's place (entered by hand on
+                // another device, say): the next run seals the file again.
+                lastLocalHash = nil
+                lastLocalRunSucceeded = false
+            }
         }
     }
 
@@ -274,16 +346,25 @@ final class BackupManager {
         await exclusionPass?.value
     }
 
+    private struct ExclusionResult {
+        var key: BackupCrypto.AutomaticKey
+        var excluded: Bool
+        /// The key automatic backups are sealed with now, when the pass read it.
+        var keyIdentity: String?
+    }
+
     @concurrent
     private nonisolated static func applyExclusion(
-        lastBackupSucceeded: Bool, iCloudSignedIn: Bool, stores: [String], container: URL,
-    ) async -> (BackupCrypto.AutomaticKey, Bool) {
+        optedIn: Bool, lastBackupSucceeded: Bool, sealedWith: String?, iCloudSignedIn: Bool, stores: [String], container: URL,
+    ) async -> ExclusionResult {
         let key = BackupCrypto.automaticKey
+        let keyIdentity = optedIn && lastBackupSucceeded ? BackupCrypto.automaticKeyIdentity() : nil
         let copy = DeviceBackupExclusion.RestorableCopy(
+            optedIn: optedIn,
             lastBackupSucceeded: lastBackupSucceeded,
             sealedFileExists: localBackupURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
             key: key,
-            keyReadable: lastBackupSucceeded && BackupCrypto.automaticKeyReadable(),
+            keyReadable: keyIdentity != nil && keyIdentity == sealedWith,
             iCloudSignedIn: iCloudSignedIn,
         )
         let excluded = DeviceBackupExclusion.mayExclude(copy)
@@ -293,13 +374,41 @@ final class BackupManager {
             container: container,
             caches: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
         )
-        return (key, excluded)
+        return ExclusionResult(key: key, excluded: excluded, keyIdentity: keyIdentity)
+    }
+
+    /// Keep the journal out of device backups from now on, or put it back.
+    ///
+    /// On: the sealed backup is written now, and the journal leaves device
+    /// backups once that copy can restore it. Off: the journal goes back
+    /// into device backups first, and only then is the sealed file removed.
+    func setKeepsJournalOutOfDeviceBackups(_ keepsOut: Bool, context: ModelContext) async {
+        guard reachesSealedBackups, pendingRestore == nil, keepsOut != keepsJournalOutOfDeviceBackups else { return }
+        keepsJournalOutOfDeviceBackups = keepsOut
+        defaults.set(keepsOut, forKey: Self.keepsJournalOutKey)
+        if keepsOut {
+            await writeAutomaticBackup(context: context, resealing: true)
+        } else {
+            refreshDeviceBackupExclusion()
+        }
+        await deviceBackupExclusionSettled()
+        guard !keepsOut else { return }
+        lastLocalBackupDate = nil
+        lastLocalHash = nil
+        lastLocalKeyIdentity = nil
+        lastLocalRunSucceeded = false
+        await Task.detached {
+            Self.writeEpoch.withLock { epoch in
+                epoch += 1
+                if let local = Self.localBackupURL { try? FileManager.default.removeItem(at: local) }
+            }
+        }.value
     }
 
     /// Seal automatic backups with a passphrase-derived key from now on
     /// (`nil` goes back to the key in iCloud Keychain), and write one now.
     func setAutomaticPassphrase(_ passphrase: String?, context: ModelContext) async throws {
-        guard reachesSealedBackups else { return }
+        guard reachesSealedBackups, pendingRestore == nil else { return }
         try await Task.detached {
             if let passphrase {
                 try BackupCrypto.setAutomaticPassphrase(passphrase)
@@ -307,11 +416,50 @@ final class BackupManager {
                 try BackupCrypto.clearAutomaticPassphrase()
             }
         }.value
-        // The copies on disk were sealed with the other key.
+        await sealAgain(context: context)
+    }
+
+    /// The key changed: every copy this device keeps is sealed with the new one.
+    private func sealAgain(context: ModelContext) async {
         lastLocalHash = nil
         lastBackupHash = nil
         lastLocalRunSucceeded = false
-        await runAutomaticBackup(context: context)
+        await writeAutomaticBackup(context: context, resealing: true)
+    }
+
+    // MARK: - The backup key, by hand
+
+    /// The device backup key as text, for the user to keep somewhere of
+    /// their own. `nil` while the decoy journal shows, and while a journal
+    /// waits for a key this device lacks: making one then would give them
+    /// the wrong key to keep.
+    func deviceKeyText() async throws -> String? {
+        guard reachesSealedBackups, pendingRestore == nil else { return nil }
+        return try await Task.detached { try BackupCrypto.exportDeviceKey() }.value
+    }
+
+    /// Make the key `text` spells this device's backup key.
+    ///
+    /// While a journal waits in the sealed backup, only the key that opens
+    /// it is taken, and the journal comes back. Otherwise the backups this
+    /// device keeps are sealed again with the new key.
+    func enterDeviceKey(_ text: String, context: ModelContext) async throws {
+        guard reachesSealedBackups else { return }
+        guard let key = BackupCrypto.parseKeyText(text) else { throw ManagerError.notABackupKey }
+        let waiting = pendingRestore != nil
+        try await Task.detached {
+            if waiting {
+                guard let local = Self.localBackupURL, let envelope = try? Self.boundedContents(of: local),
+                      BackupCrypto.deviceKey(key, opens: envelope)
+                else { throw ManagerError.keyDoesNotOpenBackup }
+            }
+            try BackupCrypto.installDeviceKey(text)
+        }.value
+        if pendingRestore != nil {
+            await restoreAfterDeviceRestoreIfNeeded(container: context.container)
+        } else {
+            await sealAgain(context: context)
+        }
     }
 
     // MARK: - After a device restore
@@ -323,6 +471,7 @@ final class BackupManager {
     /// preferences say this install once wrote the sealed file. Delete
     /// Everything removes both, so a journal emptied on purpose stays empty.
     func restoreAfterDeviceRestoreIfNeeded(container: ModelContainer, passphrase: String? = nil) async {
+        lookedForWaitingJournal = true
         guard reachesSealedBackups, lastLocalBackupDate != nil, let local = Self.localBackupURL,
               FileManager.default.fileExists(atPath: local.path),
               StoreRecovery.launchUserDataCount(at: StoreRecovery.ownerStoreURL()) == 0
@@ -485,6 +634,7 @@ final class BackupManager {
         lastBackupHash = nil
         lastLocalBackupDate = nil
         lastLocalHash = nil
+        lastLocalKeyIdentity = nil
         lastLocalRunSucceeded = false
         pendingRestore = nil
         await Task.detached {

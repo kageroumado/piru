@@ -8292,40 +8292,14 @@ T = {
     "Device Backups": ("设备备份", "裝置備份"),
     "Journal Left Out": ("不含日记", "不含日記"),
     "Journal Included": ("包含日记", "包含日記"),
-    "Journal in Device Backups": ("设备备份中的日记", "裝置備份中的日記"),
-    "Included": ("包含", "包含"),
     "Protect with a Passphrase Instead": ("改用口令保护", "改用通行碼保護"),
     "Use iCloud Keychain Instead": ("改用 iCloud 钥匙串", "改用 iCloud 鑰匙圈"),
-    "A passphrase keeps the key nowhere but your head. Without it, the backup can't be opened.": (
-        "使用口令时，密钥只存在你的记忆里。没有口令，备份无法打开。",
-        "使用通行碼時，金鑰只存在你的記憶裡。沒有通行碼，備份無法打開。",
-    ),
     "Couldn't Change the Backup Key": ("无法更改备份密钥", "無法更改備份金鑰"),
-    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it, and its key travels in iCloud Keychain.": (
-        "设备备份和 iCloud 备份不包含你的日记。Piru 自己的加密备份可以恢复它，密钥通过 iCloud 钥匙串传递。",
-        "裝置備份和 iCloud 備份不包含你的日記。Piru 自己的加密備份可以還原它，金鑰透過 iCloud 鑰匙圈傳遞。",
-    ),
-    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it with your passphrase.": (
-        "设备备份和 iCloud 备份不包含你的日记。Piru 自己的加密备份可以用你的口令恢复它。",
-        "裝置備份和 iCloud 備份不包含你的日記。Piru 自己的加密備份可以用你的通行碼還原它。",
-    ),
-    "Device and iCloud backups include your journal, because Piru's own encrypted backup can't restore it on another device yet. Sign in to iCloud, or protect the backup with a passphrase.": (
-        "设备备份和 iCloud 备份包含你的日记，因为 Piru 自己的加密备份还无法在另一台设备上恢复它。请登录 iCloud，或用口令保护备份。",
-        "裝置備份和 iCloud 備份包含你的日記，因為 Piru 自己的加密備份還無法在另一部裝置上還原它。請登入 iCloud，或用通行碼保護備份。",
-    ),
     "Waiting for iCloud Keychain": ("正在等待 iCloud 钥匙串", "正在等待 iCloud 鑰匙圈"),
     "Restore Your Journal": ("恢复你的日记", "還原你的日記"),
-    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key.": (
-        "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后即可打开。",
-        "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後即可打開。",
-    ),
     "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.": (
         "你的日记在这台设备上 Piru 的加密备份里。用你的口令即可打开。",
         "你的日記在這部裝置上 Piru 的加密備份裡。用你的通行碼即可打開。",
-    ),
-    "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.": (
-        "Piru 在这台设备上存储的全部内容。设备备份和 iCloud 备份不包含你的日记；Piru 自己的加密备份可以恢复它。",
-        "Piru 在這部裝置上儲存的全部內容。裝置備份和 iCloud 備份不包含你的日記；Piru 自己的加密備份可以還原它。",
     ),
     # Decoy Journal
     "Decoy Journal": ("伪装日记", "偽裝日記"),
@@ -8374,6 +8348,74 @@ T = {
     "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": (
         "iPad 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。",
         "iPad 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。",
+    ),
+    # Device backups: opt-in, the backup key by hand
+    "Keep Journal Out of Device Backups": ("设备备份不含日记", "裝置備份不含日記"),
+    "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead.": (
+        "这台设备的备份会原样包含你的日记。开启后，备份里改为存放 Piru 的加密备份。",
+        "這部裝置的備份會原樣包含你的日記。開啟後，備份裡改為存放 Piru 的加密備份。",
+    ),
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key.": (
+        "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。密钥通过 iCloud 钥匙串传递。如果 iCloud 钥匙串已关闭，请自行保存一份密钥。",
+        "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。金鑰透過 iCloud 鑰匙圈傳遞。如果 iCloud 鑰匙圈已關閉，請自行保存一份金鑰。",
+    ),
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it.": (
+        "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。用你的口令即可打开。",
+        "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。用你的通行碼即可打開。",
+    ),
+    "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.": (
+        "在 Piru 的加密备份能够在另一台设备上恢复日记之前，日记会留在这台设备的备份里。请登录 iCloud，或用口令保护备份。",
+        "在 Piru 的加密備份能夠在另一部裝置上還原日記之前，日記會留在這部裝置的備份裡。請登入 iCloud，或用通行碼保護備份。",
+    ),
+    "Backup Key": ("备份密钥", "備份金鑰"),
+    "Show Backup Key": ("显示备份密钥", "顯示備份金鑰"),
+    "Enter a Backup Key": ("输入备份密钥", "輸入備份金鑰"),
+    "Enter the Backup Key": ("输入这份备份的密钥", "輸入這份備份的金鑰"),
+    "Use Key": ("使用密钥", "使用金鑰"),
+    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.": (
+        "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后，或你自己输入密钥后，即可打开。",
+        "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後，或你自己輸入金鑰後，即可打開。",
+    ),
+    "Keep it where you keep passwords. Anyone who has it can open your Piru backups.": (
+        "请把它和你的密码存放在一起。任何拿到它的人都能打开你的 Piru 备份。",
+        "請把它和你的密碼存放在一起。任何拿到它的人都能打開你的 Piru 備份。",
+    ),
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.": (
+        "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。",
+        "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。",
+    ),
+    "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.": (
+        "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。",
+        "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。",
+    ),
+    "That key doesn't open the backup on this device.": (
+        "这把密钥打不开这台设备上的备份。",
+        "這把金鑰打不開這部裝置上的備份。",
+    ),
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.": (
+        "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。",
+        "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「隱私 ▸ 裝置備份」中輸入。",
+    ),
+    "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.": (
+        "开启后，每次离开 App 时，Piru 都会用你的备份口令加密日记，并保存到你的私人 iCloud 云盘。备份采用端到端加密：**Apple 和 Piru 都无法读取**。在你的其他设备上，用口令即可恢复。",
+        "開啟後，每次離開 App 時，Piru 都會用你的備份通行碼加密日記，並儲存到你的私人 iCloud 雲碟。備份採用端對端加密：**Apple 和 Piru 都無法讀取**。在你的其他裝置上，用通行碼即可還原。",
+    ),
+    "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.": (
+        "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。",
+        "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。",
+    ),
+    "Everything Piru stores in the app on this device. Backups of this device include it.": (
+        "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份包含这些内容。",
+        "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份包含這些內容。",
+    ),
+    # Device backups: the key section's notes
+    "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.": (
+        "这把密钥可以打开 Piru 的加密备份。它通过 iCloud 钥匙串传递；在 iCloud 钥匙串到不了的地方，你自己保存的那份也能打开备份。",
+        "這把金鑰可以打開 Piru 的加密備份。它透過 iCloud 鑰匙圈傳遞；在 iCloud 鑰匙圈到不了的地方，你自己保存的那份也能打開備份。",
+    ),
+    "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.": (
+        "你的口令可以打开 Piru 的加密备份。没有口令，备份无法打开。",
+        "你的通行碼可以打開 Piru 的加密備份。沒有通行碼，備份無法打開。",
     ),
 }
 
@@ -10245,22 +10287,14 @@ if __name__ == "__main__":
             "Device Backups",
             "Journal Left Out",
             "Journal Included",
-            "Journal in Device Backups",
             "Left Out",
-            "Included",
             "Protect with a Passphrase Instead",
             "Use iCloud Keychain Instead",
-            "A passphrase keeps the key nowhere but your head. Without it, the backup can't be opened.",
             "Enter Passphrase",
             "Couldn't Change the Backup Key",
-            "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it, and its key travels in iCloud Keychain.",
-            "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it with your passphrase.",
-            "Device and iCloud backups include your journal, because Piru's own encrypted backup can't restore it on another device yet. Sign in to iCloud, or protect the backup with a passphrase.",
             "Waiting for iCloud Keychain",
             "Restore Your Journal",
-            "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key.",
             "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.",
-            "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.",
             "Restore",
             "Passphrase",
         }
@@ -10300,6 +10334,37 @@ if __name__ == "__main__":
             "Seal When iPad Locks",
             "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
             "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
+        }
+    )
+    # Device backups: opt-in, the backup key by hand
+    NEW_KEYS.update(
+        {
+            "Keep Journal Out of Device Backups",
+            "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead.",
+            "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key.",
+            "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it.",
+            "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.",
+            "Backup Key",
+            "Show Backup Key",
+            "Enter a Backup Key",
+            "Enter the Backup Key",
+            "Use Key",
+            "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.",
+            "Keep it where you keep passwords. Anyone who has it can open your Piru backups.",
+            "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.",
+            "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.",
+            "That key doesn't open the backup on this device.",
+            "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.",
+            "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.",
+            "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.",
+            "Everything Piru stores in the app on this device. Backups of this device include it.",
+        }
+    )
+    # Device backups: the key section's notes
+    NEW_KEYS.update(
+        {
+            "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.",
+            "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.",
         }
     )
     print("--- Piru main app catalog ---")
