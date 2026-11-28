@@ -33,6 +33,7 @@ _BRANDS = _REGISTRY.parent / "brands.json"
 _PRODUCT_STRENGTHS = _REGISTRY.parent / "product-strengths.json"
 _PRODUCT_DURATIONS = _REGISTRY.parent / "product-durations.json"
 _PRODUCT_RELEASE = _REGISTRY.parent / "product-release.json"
+_PRODUCT_EFFECT_COURSE = _REGISTRY.parent / "product-effect-course.json"
 _ESTER_PK = _REGISTRY.parent / "ester_pk"
 
 
@@ -110,6 +111,20 @@ def product_release_registry() -> list[dict]:
     if not _PRODUCT_RELEASE.exists():
         return []
     return json.loads(_PRODUCT_RELEASE.read_text()).get("products", [])
+
+
+def product_effect_course_registry() -> list[dict]:
+    """Curated per-product measured effect time courses (from
+    product-effect-course.json): ``[{parent, product, measure, source,
+    points:[{hours, effect}]}, ...]``, effect relative to the course's peak.
+
+    The effect side of an extended-release product, as a laboratory-classroom study
+    measured it hour by hour (Concerta's ascending course, Metadate CD's morning
+    peak), kept apart from its release inputs and its duration envelope. Consumed by
+    sqlite.py build_product_effect_course(). Empty list if the file is absent."""
+    if not _PRODUCT_EFFECT_COURSE.exists():
+        return []
+    return json.loads(_PRODUCT_EFFECT_COURSE.read_text()).get("products", [])
 
 
 def ester_pk_registry() -> list[dict]:

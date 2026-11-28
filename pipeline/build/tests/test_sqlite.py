@@ -1216,6 +1216,31 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
         for product, total in totals.items():
             self.assertAlmostEqual(total, 1, delta=0.01, msg=product)
 
+    def test_product_effect_course_seeded(self):
+        """Extended-release products a classroom study measured carry their effect
+        course (product-effect-course.json): Concerta ascends to its 6 h peak, every
+        course starts at no effect at the dose and peaks at 1, every row tied to its
+        parent and to a product with a duration envelope."""
+        rows = list(
+            self.db.execute(
+                "select product_normalized, substance_id, minutes, effect "
+                "from product_effect_course order by product_normalized, point_index"
+            )
+        )
+        concerta = [r for r in rows if r["product_normalized"] == "concerta"]
+        self.assertEqual(max(concerta, key=lambda r: r["effect"])["minutes"], 360)
+        enveloped = {
+            r[0] for r in self.db.execute("select product_normalized from product_durations")
+        }
+        courses: dict[str, list] = {}
+        for r in rows:
+            self.assertIsNotNone(r["substance_id"])
+            courses.setdefault(r["product_normalized"], []).append(r)
+        for product, points in courses.items():
+            self.assertIn(product, enveloped)
+            self.assertEqual((points[0]["minutes"], points[0]["effect"]), (0, 0), msg=product)
+            self.assertEqual(max(p["effect"] for p in points), 1, msg=product)
+
     def test_physicochemical_columns_present(self):
         """Stage 0 adds the forensic chem columns (NULL until Stage 1 fills them)."""
         cols = {c["name"] for c in self.db.execute("PRAGMA table_info(substances)")}
