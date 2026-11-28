@@ -209,7 +209,7 @@ struct RouteDosingCard: View {
                         levelRow(phase.name, value: range.displayString)
                     }
                 }
-                if let total = duration.total {
+                if let total = duration.displayTotal {
                     // Accent wash alone marks Total — a divider on top of it was
                     // redundant clutter.
                     levelRow("Total", value: total.displayString, emphasized: true)

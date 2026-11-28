@@ -342,7 +342,7 @@ struct SubstanceShareCard: View {
             trioDivider
             trioCell(DosePhaseGlyph.peak, "Peak", duration.peak)
             trioDivider
-            trioCell("clock", "Total", duration.total)
+            trioCell("clock", "Total", duration.displayTotal)
         }
         .background(.white.opacity(Theme.Opacity.hairline), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.12), lineWidth: 1))
