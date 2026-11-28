@@ -155,6 +155,10 @@ struct SessionRingsView: View {
     let state: PiruActivityAttributes.ContentState
     /// How far each inner ring is inset from the one around it.
     var ringSpacing: CGFloat = 4.5
+    /// Draws each ring's whole circle as a dim track under its arc, so the
+    /// rings read as a stack of round gauges beside the narrow island's
+    /// phase gauge, like the system's battery and signal circles.
+    var showsTracks = false
 
     private struct Ring: Identifiable {
         let id: Int
@@ -192,15 +196,25 @@ struct SessionRingsView: View {
     var body: some View {
         ZStack {
             ForEach(rings) { ring in
-                ProgressView(timerInterval: ring.turn, countsDown: false) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
+                ZStack {
+                    // A full gauge at low opacity: the system draws it with
+                    // the arc's own stroke, so the track matches it exactly.
+                    if showsTracks {
+                        ProgressView(value: 1)
+                            .progressViewStyle(.circular)
+                            .tint(ring.color)
+                            .opacity(0.3)
+                    }
+                    ProgressView(timerInterval: ring.turn, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .progressViewStyle(.circular)
+                    .tint(ring.color)
+                    .mask { SessionWedge(fraction: ring.endFraction - ring.startFraction) }
+                    .rotationEffect(.degrees(ring.startFraction * 360))
                 }
-                .progressViewStyle(.circular)
-                .tint(ring.color)
-                .mask { SessionWedge(fraction: ring.endFraction - ring.startFraction) }
-                .rotationEffect(.degrees(ring.startFraction * 360))
                 .padding(CGFloat(ring.id) * ringSpacing)
             }
         }
@@ -508,16 +522,17 @@ struct ExpandedBottomView: View {
 
 /// Mirror of the compact trailing side: icon on the outside, time on the
 /// inside — rings + elapsed. `CompactMetrics` keeps the two sides symmetric.
-/// A narrowed island shows the rings alone, facing the trailing side's gauge.
+/// A narrowed island shows the rings alone, each on its track, facing the
+/// trailing side's gauge.
 struct CompactLeadingView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
 
     var body: some View {
         CompactIslandSlot {
-            rings
+            rings(tracked: true)
         } wide: {
             HStack(spacing: 4) {
-                rings
+                rings(tracked: false)
                 elapsed
                     .font(.caption.monospacedDigit().weight(.semibold))
                     .foregroundStyle(.white)
@@ -528,8 +543,8 @@ struct CompactLeadingView: View {
         }
     }
 
-    private var rings: some View {
-        SessionRingsView(state: context.state, ringSpacing: 4)
+    private func rings(tracked: Bool) -> some View {
+        SessionRingsView(state: context.state, ringSpacing: 4, showsTracks: tracked)
             .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
     }
 
