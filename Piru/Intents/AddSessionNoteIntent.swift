@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import SwiftData
 
 /// "Add Session Note": opens Piru on the note sheet of the most recent
 /// session, the way the dock's Add Note and Add Summary slots do. A summary
