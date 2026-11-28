@@ -135,6 +135,7 @@ struct EffectEstimatesView: View {
                     adapted: result.timeline.adaptedD,
                     store: result.timeline.store,
                     extent: extent,
+                    span: result.contentSpan,
                     startDate: startDate,
                     nowHours: nowHours,
                     doseMarks: doseMarks,

@@ -60,6 +60,12 @@ struct TimelineStripDayContent: View {
                 .padding(.leading, TimelineGutter.edgeInset)
                 .padding(.top, Self.dayTagTop(breakAbove: day.breakAbove))
         }
+        #if os(Android)
+        // The strip is a chart: time runs down one axis at its left edge, in every language.
+        // Android mirrors a layout by the system language even where the app has no strings
+        // for it, which put the bubbles over the curve.
+        .environment(\.layoutDirection, .leftToRight)
+        #endif
     }
 
     /// Slice-local y below which no gutter mark may start: the day tag and

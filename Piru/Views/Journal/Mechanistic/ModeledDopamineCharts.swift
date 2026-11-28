@@ -5,24 +5,23 @@ import SwiftUI
 /// The two dopamine cards on Effect Estimates: modeled dopamine against the
 /// level it adapts to, and the vesicle store releasers draw from. Both read
 /// channels ``EffectEngine`` computes (``EffectTimeline/D``,
-/// ``EffectTimeline/adaptedD``, ``EffectTimeline/store``) and frame the same
-/// hours, so a dip in one lines up with the other.
+/// ``EffectTimeline/adaptedD``, ``EffectTimeline/store``) and frame the
+/// session's hours on the lens charts' ``SessionHourAxis``, so a time lines
+/// up with the Feeling and Energy charts above them.
 struct ModeledDopamineSections: View {
     let t: [Double]
     let dopamine: [Double]
     let adapted: [Double]
     let store: [Double]
     let extent: MechanisticSessionModel.DopamineExtent
+    /// The session's content span, ``MechanisticSessionModel/Result/contentSpan``.
+    let span: Double
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
 
     private var firstDose: Double {
-        min(max(0, doseMarks.map(\.hours).min() ?? 0), extent.span)
-    }
-
-    private var window: ClosedRange<Double> {
-        max(0, firstDose - 0.25) ... max(firstDose + 0.75, extent.span)
+        SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours)).start
     }
 
     var body: some View {
@@ -39,7 +38,7 @@ struct ModeledDopamineSections: View {
                 axis: 1 ... max(1.1, extent.peak + (extent.peak - 1) * 0.06),
                 baseline: 1,
                 baselineLabel: "resting",
-                window: window,
+                span: span,
                 startDate: startDate,
                 nowHours: nowHours,
                 doseMarks: doseMarks,
@@ -63,7 +62,7 @@ struct ModeledDopamineSections: View {
                     axis: 0 ... 1.04,
                     baseline: 1,
                     baselineLabel: "full",
-                    window: window,
+                    span: span,
                     startDate: startDate,
                     nowHours: nowHours,
                     doseMarks: doseMarks,
@@ -141,10 +140,11 @@ private struct ModeledChartSection<Chart: View>: View {
 
 // MARK: - Chart
 
-/// A modeled level over the session on a fixed axis, framed whole: one solid
-/// line, an optional dashed level it is compared against with the gap between
-/// them shaded (the tint where the level runs above, the crash red where it
-/// falls below), a labeled baseline, clock hours and the doses.
+/// A modeled level over the session on a fixed axis, framed whole on the
+/// lens charts' ``SessionHourAxis``: one solid line, an optional dashed level
+/// it is compared against with the gap between them shaded (the tint where the
+/// level runs above, the crash red where it falls below), a labeled baseline,
+/// clock hours and the doses.
 struct ModeledLevelChart: View {
     let t: [Double]
     let level: [Double]
@@ -152,33 +152,37 @@ struct ModeledLevelChart: View {
     let axis: ClosedRange<Double>
     let baseline: Double
     let baselineLabel: LocalizedStringKey
-    let window: ClosedRange<Double>
+    /// The session's content span; the chart frames from the first dose to it.
+    let span: Double
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
     let tint: Color
 
     private enum Metric {
-        /// Keeps strokes and labels clear of the card's rounded corners.
-        static let edge: CGFloat = 14
         static let top: CGFloat = 12
-        static let labelBand: CGFloat = 18
         static let doseDot: CGFloat = 7
     }
 
     var body: some View {
         Canvas { context, size in
+            let content = SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours))
+            let window = SessionHourAxis.framedWindow(contentStart: content.start, contentLength: content.length, chartWidth: size.width)
             let frame = Frame(
-                rect: CGRect(
-                    x: Metric.edge, y: Metric.top,
-                    width: max(1, size.width - Metric.edge * 2),
-                    height: max(1, size.height - Metric.top - Metric.labelBand),
+                hours: SessionHourAxis(
+                    rect: CGRect(
+                        x: SessionHourAxis.edge, y: Metric.top,
+                        width: max(1, size.width - SessionHourAxis.edge * 2),
+                        height: max(1, size.height - Metric.top - SessionHourAxis.labelBand),
+                    ),
+                    start: window.start,
+                    width: window.width,
+                    startDate: startDate,
                 ),
-                window: window,
                 axis: axis,
             )
             guard t.count > 1, level.count == t.count else { return }
-            let (first, last) = indexRange()
+            let (first, last) = indexRange(frame.hours)
             guard last > first else { return }
             drawGrid(&context, frame)
             if let adapted, adapted.count == t.count {
@@ -198,12 +202,17 @@ struct ModeledLevelChart: View {
     }
 
     private struct Frame {
-        let rect: CGRect
-        let window: ClosedRange<Double>
+        /// The time axis, shared with the lens charts.
+        let hours: SessionHourAxis
+        /// The value axis.
         let axis: ClosedRange<Double>
 
+        var rect: CGRect {
+            hours.rect
+        }
+
         func x(_ hour: Double) -> CGFloat {
-            rect.minX + CGFloat((hour - window.lowerBound) / max(window.upperBound - window.lowerBound, 0.0001)) * rect.width
+            hours.x(hour)
         }
 
         func y(_ value: Double) -> CGFloat {
@@ -213,11 +222,11 @@ struct ModeledLevelChart: View {
     }
 
     /// The samples covering the window, one either side so the line meets the edges.
-    private func indexRange() -> (Int, Int) {
+    private func indexRange(_ hours: SessionHourAxis) -> (Int, Int) {
         var first = 0, last = t.count - 1
         for (i, hour) in t.enumerated() {
-            if hour <= window.lowerBound { first = i }
-            if hour <= window.upperBound { last = i }
+            if hour <= hours.start { first = i }
+            if hour <= hours.start + hours.width { last = i }
         }
         return (first, min(last + 1, t.count - 1))
     }
@@ -264,22 +273,7 @@ struct ModeledLevelChart: View {
     }
 
     private func drawGrid(_ context: inout GraphicsContext, _ frame: Frame) {
-        let width = window.upperBound - window.lowerBound
-        let step: Double = width > 16 ? 6 : width > 8 ? 4 : width > 4 ? 2 : 1
-        var hour = (window.lowerBound / step).rounded(.up) * step
-        while hour <= window.upperBound {
-            let x = frame.x(hour)
-            var grid = Path()
-            grid.move(to: CGPoint(x: x, y: frame.rect.minY))
-            grid.addLine(to: CGPoint(x: x, y: frame.rect.maxY))
-            context.stroke(grid, with: .color(.primary.opacity(0.18)), style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
-            if x >= frame.rect.minX + 8, x <= frame.rect.maxX - 8 {
-                var label = context.resolve(Text(Self.hourFormatter.string(from: startDate.addingTimeInterval(hour * 3_600))).font(.system(size: 10)))
-                label.shading = .color(.secondary)
-                context.draw(label, at: CGPoint(x: x, y: frame.rect.maxY + 10))
-            }
-            hour += step
-        }
+        frame.hours.draw(in: &context)
         let y = frame.y(baseline)
         var base = Path()
         base.move(to: CGPoint(x: frame.rect.minX, y: y))
@@ -293,7 +287,7 @@ struct ModeledLevelChart: View {
     }
 
     private func drawDoses(_ context: inout GraphicsContext, _ frame: Frame) {
-        for mark in doseMarks where window.contains(mark.hours) {
+        for mark in doseMarks where frame.hours.contains(mark.hours) {
             let x = frame.x(mark.hours)
             let color = mark.tint.color
             var guide = Path()
@@ -306,17 +300,11 @@ struct ModeledLevelChart: View {
     }
 
     private func drawNow(_ context: inout GraphicsContext, _ frame: Frame) {
-        guard nowHours > window.lowerBound, nowHours < window.upperBound - 0.05 else { return }
+        guard nowHours > frame.hours.start, nowHours < frame.hours.start + frame.hours.width - 0.05 else { return }
         let x = frame.x(nowHours)
         var now = Path()
         now.move(to: CGPoint(x: x, y: frame.rect.minY - 2))
         now.addLine(to: CGPoint(x: x, y: frame.rect.maxY))
         context.stroke(now, with: .color(.primary.opacity(0.5)), lineWidth: 1.5)
     }
-
-    private static let hourFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.setLocalizedDateFormatFromTemplate("j")
-        return formatter
-    }()
 }

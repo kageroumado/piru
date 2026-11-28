@@ -41,22 +41,11 @@ struct MechanisticChartView: View {
     @State private var seeded = false
 
     private enum Metric {
-        /// Horizontal content inset. Strokes and labels must stay clear of the
-        /// hosting card's rounded corners — content drawn into the corner-arc
-        /// zone gets sliced — so the chart keeps a concentric margin instead of
-        /// bleeding edge to edge.
-        static let edge: CGFloat = 14
         /// Top band: elapsed-hours labels ride at the very top, the dose dots
         /// below them at the curve region's upper edge.
         static let top: CGFloat = 24
-        static let labelBand: CGFloat = 18
         static let doseDot: CGFloat = 8
         static let minWindow: Double = 0.75
-        /// The bpm mapped to the bottom / span of the chart band by the Safety
-        /// lens's heart-rate trace (55–125 bpm covers rest → hard exertion).
-        /// Points of breathing room before the first / after the last dose, kept
-        /// constant on screen regardless of zoom (converted to hours per frame).
-        static let endPad: CGFloat = 16
     }
 
     private var range: MechanisticSessionModel.AxisRange {
@@ -75,12 +64,12 @@ struct MechanisticChartView: View {
     /// (e.g. after a dose edit/delete) would otherwise open on hours of
     /// flat nothing before the first curve rises.
     private var contentStart: Double {
-        min(max(0, doseMarks.map(\.hours).min() ?? 0), span)
+        SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours)).start
     }
 
     /// The visible-content length the window/zoom/scroller frame.
     private var contentLength: Double {
-        max(Metric.minWindow, span - contentStart)
+        SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours)).length
     }
 
     /// A non-interactive chart has no gestures, so it has no window to remember:
@@ -89,7 +78,9 @@ struct MechanisticChartView: View {
     /// wrong here — a grid cell's window kept the default 5.5 h and silently
     /// cropped curves that ran longer.
     private var visibleWindow: (start: Double, width: Double) {
-        guard interactive else { return (clampStart(contentStart - edgePad), contentLength) }
+        guard interactive else {
+            return SessionHourAxis.framedWindow(contentStart: contentStart, contentLength: contentLength, chartWidth: chartWidth)
+        }
         return (winStart, winW)
     }
 
@@ -159,7 +150,7 @@ struct MechanisticChartView: View {
 
     private var chartCanvas: some View {
         Canvas { context, size in
-            let geo = geometry(for: size, top: Metric.top, bottom: Metric.labelBand)
+            let geo = geometry(for: size, top: Metric.top, bottom: SessionHourAxis.labelBand)
             drawGrid(&context, geo)
             drawElapsedLabels(&context, geo)
             drawCurve(&context, geo)
@@ -177,8 +168,8 @@ struct MechanisticChartView: View {
         let window = visibleWindow
         guard window.width < contentLength - 0.01 else { return }
         let y = size.height - 1.5
-        let trackX = Metric.edge
-        let trackW = max(1, size.width - Metric.edge * 2)
+        let trackX = SessionHourAxis.edge
+        let trackW = max(1, size.width - SessionHourAxis.edge * 2)
         var track = Path()
         track.move(to: CGPoint(x: trackX, y: y))
         track.addLine(to: CGPoint(x: trackX + trackW, y: y))
@@ -194,14 +185,24 @@ struct MechanisticChartView: View {
     // MARK: - Drawing geometry
 
     private struct Geometry {
-        let rect: CGRect
-        let winStart: Double
-        let winW: Double
+        let axis: SessionHourAxis
         let range: MechanisticSessionModel.AxisRange
         let signed: Bool
 
+        var rect: CGRect {
+            axis.rect
+        }
+
+        var winStart: Double {
+            axis.start
+        }
+
+        var winW: Double {
+            axis.width
+        }
+
         func x(_ hour: Double) -> CGFloat {
-            rect.minX + CGFloat((hour - winStart) / winW) * rect.width
+            axis.x(hour)
         }
         func y(_ value: Double) -> CGFloat {
             rect.minY + CGFloat((range.hi - value) / range.span) * rect.height
@@ -214,12 +215,13 @@ struct MechanisticChartView: View {
     private func geometry(for size: CGSize, top: CGFloat, bottom: CGFloat) -> Geometry {
         // Only the left/right edges are inset; curves fill the card vertically.
         let rect = CGRect(
-            x: Metric.edge, y: top,
-            width: max(1, size.width - Metric.edge * 2),
+            x: SessionHourAxis.edge, y: top,
+            width: max(1, size.width - SessionHourAxis.edge * 2),
             height: max(1, size.height - top - bottom),
         )
         let window = visibleWindow
-        return Geometry(rect: rect, winStart: window.start, winW: window.width, range: range, signed: lens.isSigned)
+        let axis = SessionHourAxis(rect: rect, start: window.start, width: window.width, startDate: startDate)
+        return Geometry(axis: axis, range: range, signed: lens.isSigned)
     }
 
     private func indexRange(_ geo: Geometry) -> (Int, Int) {
@@ -237,34 +239,8 @@ struct MechanisticChartView: View {
     // MARK: - Drawing
 
     private func drawGrid(_ context: inout GraphicsContext, _ geo: Geometry) {
-        let a = geo.winStart, b = geo.winStart + geo.winW
-        let step: Double = geo.winW > 8 ? 4 : geo.winW > 4 ? 2 : 1
-        var hour = (a / step).rounded(.up) * step
-        while hour <= b {
-            let x = geo.x(hour)
-            // Hour lines are dotted; substance lines (drawn later) are solid.
-            var line = Path()
-            line.move(to: CGPoint(x: x, y: geo.rect.minY))
-            line.addLine(to: CGPoint(x: x, y: geo.rect.maxY))
-            context.stroke(line, with: .color(.primary.opacity(0.22)), style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
-            // Skip labels whose text would spill past the content margin into
-            // the card's corner zone and get sliced. Grid line and ticks still draw.
-            if x >= geo.rect.minX + 8, x <= geo.rect.maxX - 8 {
-                var label = context.resolve(Text(clockShort(hour)).font(.system(size: 10)))
-                label.shading = .color(.secondary)
-                context.draw(label, at: CGPoint(x: x, y: geo.rect.maxY + 10))
-            }
-            // Two small ticks between this hour and the next labeled one.
-            for frac in [1.0 / 3.0, 2.0 / 3.0] {
-                let tx = geo.x(hour + step * frac)
-                guard tx >= geo.rect.minX, tx <= geo.rect.maxX else { continue }
-                var tick = Path()
-                tick.move(to: CGPoint(x: tx, y: geo.rect.maxY))
-                tick.addLine(to: CGPoint(x: tx, y: geo.rect.maxY - 4))
-                context.stroke(tick, with: .color(.secondary.opacity(Theme.Opacity.muted)), lineWidth: 1)
-            }
-            hour += step
-        }
+        // Hour lines are dotted; substance lines (drawn later) are solid.
+        geo.axis.draw(in: &context)
         if geo.signed {
             var zero = Path()
             zero.move(to: CGPoint(x: geo.rect.minX, y: geo.zeroY))
@@ -285,7 +261,7 @@ struct MechanisticChartView: View {
     /// top, mirroring the classic timeline's top scale. Drawn at the top band, well
     /// clear of the mid-baseline dose dots, so a busy session still keeps its scale.
     private func drawElapsedLabels(_ context: inout GraphicsContext, _ geo: Geometry) {
-        let step: Double = geo.winW > 8 ? 4 : geo.winW > 4 ? 2 : 1
+        let step = geo.axis.step
         var elapsed = 0.0
         while contentStart + elapsed <= span {
             let x = geo.x(contentStart + elapsed)
@@ -444,7 +420,7 @@ struct MechanisticChartView: View {
     /// edge — the graph's "safe area". A fixed ~16pt on screen, expressed in
     /// hours for the current zoom so it stays visually constant.
     private var edgePad: Double {
-        Double(Metric.endPad / max(1, chartWidth)) * winW
+        Double(SessionHourAxis.endPad / max(1, chartWidth)) * winW
     }
 
     private func clampStart(_ value: Double) -> Double {
@@ -458,8 +434,9 @@ struct MechanisticChartView: View {
         // visible. When interactive, pinch-zoom can still tighten the window from
         // here; when not, it stays a static full-span overview.
         if !interactive || startFramed {
-            winW = contentLength
-            winStart = clampStart(contentStart - edgePad)
+            let framed = SessionHourAxis.framedWindow(contentStart: contentStart, contentLength: contentLength, chartWidth: chartWidth)
+            winW = framed.width
+            winStart = framed.start
             return
         }
         // A little wider than before — the earlier default sat too zoomed in.
@@ -474,16 +451,4 @@ struct MechanisticChartView: View {
             winStart = clampStart(contentStart - edgePad)
         }
     }
-
-    // MARK: - Time formatting
-
-    private func clockShort(_ hour: Double) -> String {
-        Self.hourFormatter.string(from: startDate.addingTimeInterval(hour * 3_600))
-    }
-
-    private static let hourFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("j")
-        return f
-    }()
 }
