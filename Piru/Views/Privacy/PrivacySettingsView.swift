@@ -11,6 +11,7 @@ struct PrivacySettingsView: View {
             Group {
                 AppLockSection(asking: $asking)
                 OutsidePiruSection()
+                FilesSection()
             }
             .listRowBackground(CardBackground())
         }
@@ -155,6 +156,29 @@ private struct OutsidePiruSection: View {
             Text("Outside Piru")
         } footer: {
             Text("Notifications, widgets and the Live Activity show the time, never what or how much.")
+        }
+    }
+}
+
+// MARK: - Files
+
+private struct FilesSection: View {
+    @State private var backups = BackupManager.shared
+
+    var body: some View {
+        Section {
+            NavigationLink {
+                DeviceBackupsView()
+            } label: {
+                HStack {
+                    Label("Device Backups", systemImage: "externaldrive")
+                    Spacer()
+                    Text(backups.journalExcludedFromDeviceBackups ? "Journal Left Out" : "Journal Included")
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            }
+        } header: {
+            Text("Files")
         }
     }
 }

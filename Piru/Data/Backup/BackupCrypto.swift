@@ -194,12 +194,121 @@ nonisolated enum BackupCrypto {
         return try encoder.encode(env)
     }
 
+    // MARK: - Automatic backups
+
+    /// Which key seals the automatic backup.
+    enum AutomaticKey: Equatable, Sendable {
+        /// The random key that travels in iCloud Keychain.
+        case deviceKey
+        /// A key derived from a passphrase only the user knows. The derived
+        /// key stays in this device's Keychain so backups can be sealed
+        /// without asking; another device needs the passphrase typed.
+        case passphrase
+    }
+
+    private static let passphraseKeyAccount = "backupPassphraseKey.v1"
+
+    /// A passphrase-derived key with what derived it, as kept in this
+    /// device's Keychain.
+    struct StoredPassphraseKey: Codable, Equatable {
+        var salt: Data
+        var rounds: Int
+        var key: Data
+    }
+
+    /// Derive the key `passphrase` gives under a fresh salt.
+    static func makePassphraseKey(_ passphrase: String, rounds: Int = pbkdf2Rounds) throws -> StoredPassphraseKey {
+        let normalized = normalize(passphrase)
+        guard !normalized.isEmpty else { throw BackupError.emptyPassphrase }
+        let salt = try randomBytes(saltByteCount)
+        let key = try deriveKey(passphrase: normalized, salt: salt, rounds: rounds)
+        return StoredPassphraseKey(salt: salt, rounds: rounds, key: key.withUnsafeBytes { Data($0) })
+    }
+
+    static var automaticKey: AutomaticKey {
+        loadPassphraseKey() == nil ? .deviceKey : .passphrase
+    }
+
+    /// Whether the key automatic backups are sealed with can be read now.
+    /// For the device key this creates it on first use.
+    static func automaticKeyReadable() -> Bool {
+        switch automaticKey {
+        case .passphrase: true
+        case .deviceKey: (try? loadOrCreateDeviceKey()) != nil
+        }
+    }
+
+    /// Seal automatic backups with a key derived from `passphrase` from now on.
+    static func setAutomaticPassphrase(_ passphrase: String) throws {
+        let data = try encoder.encode(makePassphraseKey(passphrase))
+        var status = SecItemAdd(passphraseKeyQuery.merging([
+            kSecValueData: data,
+            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]) { _, new in new } as CFDictionary, nil)
+        if status == errSecDuplicateItem {
+            status = SecItemUpdate(passphraseKeyQuery as CFDictionary, [kSecValueData: data] as CFDictionary)
+        }
+        guard status == errSecSuccess else { throw BackupError.keychainFailure(status) }
+    }
+
+    /// Go back to sealing automatic backups with the device key.
+    static func clearAutomaticPassphrase() throws {
+        let status = SecItemDelete(passphraseKeyQuery as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw BackupError.keychainFailure(status) }
+    }
+
+    /// Encrypt `plaintext` with the automatic key (``automaticKey``).
+    static func encryptAutomatic(_ plaintext: Data, now: Date = Date()) throws -> Data {
+        guard let stored = loadPassphraseKey() else { return try encryptWithDeviceKey(plaintext, now: now) }
+        return try encrypt(plaintext, with: stored, now: now)
+    }
+
+    /// Encrypt `plaintext` as a passphrase backup under an already derived
+    /// key. Any device opens it with the passphrase; this one with the key.
+    static func encrypt(_ plaintext: Data, with stored: StoredPassphraseKey, now: Date = Date()) throws -> Data {
+        let kdf = Envelope.KDF(algorithm: "pbkdf2-hmac-sha256", salt: stored.salt, rounds: stored.rounds)
+        let aad = headerAAD(format: format, kind: .passphrase, kdf: kdf, keyID: nil)
+        let sealed = try seal(plaintext, using: SymmetricKey(data: stored.key), aad: aad)
+        let env = Envelope(
+            format: format, kind: .passphrase, kdf: kdf, keyID: nil, sealed: sealed, createdAt: now, appVersion: appVersion,
+        )
+        return try encoder.encode(env)
+    }
+
+    private static var passphraseKeyQuery: [CFString: Any] {
+        [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: keychainService,
+            kSecAttrAccount: passphraseKeyAccount,
+            kSecAttrSynchronizable: false,
+            kSecUseDataProtectionKeychain: true,
+        ]
+    }
+
+    private static func loadPassphraseKey() -> StoredPassphraseKey? {
+        var query = passphraseKeyQuery
+        query[kSecReturnData] = true
+        query[kSecMatchLimit] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data else {
+            return nil
+        }
+        return try? decoder.decode(StoredPassphraseKey.self, from: data)
+    }
+
     // MARK: - Decrypt
 
     /// Decrypt a backup envelope. For ``Envelope/Kind/passphrase`` files a
     /// non-empty `passphrase` is required; for ``Envelope/Kind/deviceKey`` files
     /// the device's keychain key is used and `passphrase` is ignored.
     static func decrypt(_ envelopeData: Data, passphrase: String?) throws -> Data {
+        try decrypt(envelopeData, passphrase: passphrase, storedKey: loadPassphraseKey())
+    }
+
+    /// ``decrypt(_:passphrase:)`` with the device's stored passphrase key
+    /// passed in: a passphrase backup that key sealed opens with no
+    /// passphrase typed.
+    static func decrypt(_ envelopeData: Data, passphrase: String?, storedKey: StoredPassphraseKey?) throws -> Data {
         let env = try inspect(envelopeData)
         let key: SymmetricKey
         let aad: Data
@@ -222,8 +331,14 @@ nonisolated enum BackupCrypto {
         case .passphrase:
             guard let kdf = env.kdf else { throw BackupError.malformed }
             let normalized = normalize(passphrase ?? "")
-            guard !normalized.isEmpty else { throw BackupError.emptyPassphrase }
-            key = try deriveKey(passphrase: normalized, salt: kdf.salt, rounds: kdf.rounds)
+            if normalized.isEmpty, let stored = storedKey, stored.salt == kdf.salt, stored.rounds == kdf.rounds {
+                // An automatic backup this device sealed: its derived key is
+                // still in the Keychain, so nothing has to be typed.
+                key = SymmetricKey(data: stored.key)
+            } else {
+                guard !normalized.isEmpty else { throw BackupError.emptyPassphrase }
+                key = try deriveKey(passphrase: normalized, salt: kdf.salt, rounds: kdf.rounds)
+            }
             aad = headerAAD(format: env.format, kind: .passphrase, kdf: kdf, keyID: nil)
         }
         return try open(env.sealed, using: key, aad: aad)

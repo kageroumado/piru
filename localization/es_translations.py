@@ -3882,6 +3882,25 @@ ES = {
     "Next reminder": "Próximo recordatorio",
     "%lld of %lld today": "%1$lld de %2$lld hoy",
     "%lld items": "%lld artículos",
+    # Device backups
+    "Files": "Archivos",
+    "Device Backups": "Copias del dispositivo",
+    "Journal Left Out": "Diario excluido",
+    "Journal Included": "Diario incluido",
+    "Journal in Device Backups": "Diario en las copias del dispositivo",
+    "Included": "Incluido",
+    "Protect with a Passphrase Instead": "Proteger con una frase de contraseña",
+    "Use iCloud Keychain Instead": "Usar el llavero de iCloud",
+    "A passphrase keeps the key nowhere but your head. Without it, the backup can't be opened.": "Con una frase de contraseña, la clave solo existe en tu memoria. Sin ella, la copia no se puede abrir.",
+    "Couldn't Change the Backup Key": "No se pudo cambiar la clave de la copia",
+    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it, and its key travels in iCloud Keychain.": "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura, y su clave viaja en el llavero de iCloud.",
+    "Device and iCloud backups leave your journal out. Piru's own encrypted backup restores it with your passphrase.": "Las copias del dispositivo y de iCloud no incluyen tu diario. La copia cifrada de Piru lo restaura con tu frase de contraseña.",
+    "Device and iCloud backups include your journal, because Piru's own encrypted backup can't restore it on another device yet. Sign in to iCloud, or protect the backup with a passphrase.": "Las copias del dispositivo y de iCloud incluyen tu diario, porque la copia cifrada de Piru aún no puede restaurarlo en otro dispositivo. Inicia sesión en iCloud o protege la copia con una frase de contraseña.",
+    "Waiting for iCloud Keychain": "Esperando el llavero de iCloud",
+    "Restore Your Journal": "Restaurar tu diario",
+    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key.": "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave.",
+    "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.": "Tu diario está en la copia cifrada de Piru en este dispositivo. Tu frase de contraseña la abre.",
+    "Everything Piru stores in the app on this device. Device and iCloud backups leave your journal out; Piru's own encrypted backup restores it.": "Todo lo que Piru guarda en la app en este dispositivo. Las copias del dispositivo y de iCloud no incluyen tu diario; la copia cifrada de Piru lo restaura.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

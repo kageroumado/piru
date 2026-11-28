@@ -100,7 +100,9 @@ nonisolated enum NotificationDisclosure {
                 removed.append(request.identifier)
             }
         }
-        center.removePendingNotificationRequests(withIdentifiers: removed)
+        if !removed.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: removed)
+        }
         return removed
     }
 

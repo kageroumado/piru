@@ -22,14 +22,17 @@ enum PrivacyEffects {
     static func applyDetailsVisibility() {
         WidgetCenter.shared.reloadAllTimelines()
         LiveActivityManager.shared.resumeIfRunning()
-        reconcileNotifications()
+        reconcileNotifications(afterChange: true)
     }
 
     /// Put every pending and delivered notification in the form Hide Details
-    /// asks for. Runs when the choice changes, at launch and on every return
-    /// to the foreground, which also catches a request a scheduler built
-    /// just before the choice changed.
-    static func reconcileNotifications() {
+    /// asks for. Runs when the choice changes; and, while details are hidden,
+    /// at launch and on every return to the foreground, which catches a
+    /// request a scheduler built just before the choice changed. With
+    /// details shown there is nothing to catch, and the notification center
+    /// is left alone.
+    static func reconcileNotifications(afterChange: Bool = false) {
+        guard afterChange || PrivacySettings.hidesDetails() else { return }
         let previous = notificationPass
         notificationPass = Task(name: "Apply Hide Details to notifications") {
             await previous?.value

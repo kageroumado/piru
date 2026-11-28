@@ -165,6 +165,12 @@ final class ProfileDirectory {
             : directory.appendingPathComponent(profile.storeFileName)
     }
 
+    /// The store files of every journal that leaves device backups when
+    /// Piru's own backup can restore it (``DeviceBackupExclusion``).
+    var backedUpStoreFileNames: [String] {
+        profiles.map { storeURL(for: $0).lastPathComponent }
+    }
+
     // MARK: - Opening stores
 
     /// Open the active profile's store. Called once at launch.

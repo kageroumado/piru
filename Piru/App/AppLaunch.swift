@@ -58,6 +58,8 @@ enum AppLaunch {
         }
 
         PrivacyEffects.install()
+        // The journal files carry their device-backup flag from the first open.
+        BackupManager.shared.refreshDeviceBackupExclusion()
 
         // Register every notification category once, here — not as a side
         // effect of whichever type happens to schedule first.
@@ -70,6 +72,7 @@ enum AppLaunch {
     /// store, for this one, since it may never have been opened in this
     /// process (or ever). Every pass is idempotent or gated per profile.
     static func profileOpened(container: ModelContainer) async {
+        BackupManager.shared.refreshDeviceBackupExclusion()
         LaunchPassGate.run("duplicateEntryIDs", container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
@@ -90,6 +93,9 @@ enum AppLaunch {
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
         await AppLockStore.shared.reconcile()
+        // After a device restore the journal comes back from the sealed
+        // backup, before any pass reads it.
+        await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
         // Touch the store so its singleton init runs (opens the SQLite, seeds
         // preferences) before the first view query — then await the batch
         // prefill it kicked off. Everything below (session backfill's per-dose
@@ -132,6 +138,8 @@ enum AppLaunch {
         // already logged.
         await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
         await syncOtherProfilesReminders()
+        // Whatever is pending or delivered matches Hide Details as it stands.
+        PrivacyEffects.reconcileNotifications()
         // Shared items' stock follows every profile's dose log from here on.
         SharedInventory.shared.start()
         hooks.passesFinished()
@@ -273,6 +281,13 @@ enum AppLaunch {
         LaunchPassGate.run("inventoryRecompute", container: container) {
             InventoryService.recomputeAll(in: container.mainContext)
         }
+        // SQLite made its sidecar files again while away; they get the flag.
+        BackupManager.shared.refreshDeviceBackupExclusion()
+        if BackupManager.shared.pendingRestore == .waitingForKey {
+            Task(name: "Retry restore after device restore") {
+                await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
+            }
+        }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
@@ -282,6 +297,7 @@ enum AppLaunch {
             await SubstanceStore.shared.ensureAllLoaded()
             await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
             await syncOtherProfilesReminders()
+            PrivacyEffects.reconcileNotifications()
             await SharedInventory.shared.refresh()
         }
     }
