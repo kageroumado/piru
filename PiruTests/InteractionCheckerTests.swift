@@ -386,18 +386,34 @@ struct InteractionCheckerTests {
     }
 
     @Test
-    func `A set that is entirely quiet folds whole`() {
-        // Three stimulants: every pairing is a caution, so the count is the
+    func `A set that is entirely quiet folds whole past three`() {
+        // Four stimulants: every pairing is a caution, so the count is the
         // honest summary and no single row deserves the space.
         let results = InteractionChecker.checkBatch(
             ["Caffeine", "Amphetamine", "Methylphenidate", "Cocaine"],
             against: [],
         )
-        #expect(results.count > 2)
+        #expect(results.count > InteractionProminence.wholeSetFoldThreshold)
         #expect(results.allSatisfy { $0.prominence < .notable })
         let split = results.partitionedForReview()
         #expect(split.shown.isEmpty)
         #expect(split.folded.count == results.count)
+    }
+
+    @Test
+    func `Three quiet findings with nothing above them all show`() throws {
+        // A disclosure reading "3 combinations" over an empty section hides
+        // everything to save three rows.
+        let results = InteractionChecker.checkBatch(
+            ["Caffeine", "Amphetamine", "Methylphenidate", "Cocaine"],
+            against: [],
+        )
+        try #require(results.count >= 3)
+        let three = Array(results.prefix(3))
+        #expect(three.allSatisfy { $0.prominence < .notable })
+        let split = three.partitionedForReview()
+        #expect(split.shown.count == 3)
+        #expect(split.folded.isEmpty)
     }
 
     @Test

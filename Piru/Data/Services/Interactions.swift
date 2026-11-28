@@ -345,6 +345,10 @@ enum InteractionProminence: Int, Comparable, CaseIterable {
     /// Worth stopping for.
     case blocking = 2
 
+    /// The most findings an all-quiet review shows as rows before folding
+    /// them whole (`partitionedForReview()`).
+    static let wholeSetFoldThreshold = 3
+
     var demoted: InteractionProminence {
         InteractionProminence(rawValue: rawValue - 1) ?? .background
     }
@@ -370,12 +374,18 @@ extension [InteractionResult] {
     /// Folding buys nothing when there is almost nothing to fold: one or two
     /// findings fit, whatever they are, and hiding one behind a disclosure that
     /// says "1 more" costs a tap and reads as an error. Past that, the quiet
-    /// ones move out of the way so the loud ones are visible — and when *all* of
-    /// them are quiet the whole set folds, because then the count is the honest
-    /// summary and no single row deserves the space.
+    /// ones move out of the way so the loud ones are visible. When *all* of them
+    /// are quiet, up to ``InteractionProminence/wholeSetFoldThreshold`` still show as rows, since a
+    /// disclosure with nothing above it hides the whole section to save three
+    /// lines; past that the whole set folds and the count is the summary.
     func partitionedForReview() -> (shown: [InteractionResult], folded: [InteractionResult]) {
         guard count > 2 else { return (self, []) }
-        return (admitted(.notable), filter { $0.prominence < .notable })
+        let shown = admitted(.notable)
+        let quiet = filter { $0.prominence < .notable }
+        if shown.isEmpty, quiet.count <= InteractionProminence.wholeSetFoldThreshold {
+            return (self, [])
+        }
+        return (shown, quiet)
     }
 }
 
