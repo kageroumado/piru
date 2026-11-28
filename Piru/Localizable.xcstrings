@@ -6061,6 +6061,34 @@
         }
       }
     },
+    "%lld more check-ins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seguimientos más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seguimientos más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 次状态确认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 次狀態確認"
+          }
+        }
+      }
+    },
     "%lld nM" : {
       "localizations" : {
         "es" : {
@@ -8096,34 +8124,6 @@
         }
       }
     },
-    "^[%lld more check-in](inflect: true)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld seguimiento más](inflect: true)"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld seguimiento más](inflect: true)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另有 %lld 次状态确认"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "另有 %lld 次狀態確認"
-          }
-        }
-      }
-    },
     "^[%lld more combination](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -9339,6 +9339,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發現 1 個相互作用"
+          }
+        }
+      }
+    },
+    "1 more check-in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 seguimiento más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 seguimiento más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 1 次状态确认"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 1 次狀態確認"
           }
         }
       }

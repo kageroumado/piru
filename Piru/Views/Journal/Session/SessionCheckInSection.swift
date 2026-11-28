@@ -54,9 +54,17 @@ struct SessionCheckInSection: View {
                 DisclosureGroup(isExpanded: $showsLater) {
                     ForEach(later) { PlannedCheckInRow(planned: $0) }
                 } label: {
-                    Text("^[\(later.count) more check-in](inflect: true)")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
+                    // Two keys rather than `inflect`: automatic agreement pluralizes
+                    // the hyphenated compound as "checks-in".
+                    Group {
+                        if later.count == 1 {
+                            Text("1 more check-in")
+                        } else {
+                            Text("\(later.count) more check-ins")
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryLabel)
                 }
             }
             if cadence == .custom {
