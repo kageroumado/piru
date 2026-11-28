@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-11-28.1 → `Piru/Data/piru-substances.sqlite` (21,684,224 bytes, sha256 `a1c31cb49b23a09a18da0fde8e6179ab8d686f8096602a01bbc679aa8bcecbf8`)
+Built 2026-11-28.2 → `Piru/Data/piru-substances.sqlite` (21,692,416 bytes, sha256 `125e86baba18880aca52cb9d1ffe49e69210dbf6b0431194f1f318776315dc97`)
 
 ## Row counts
 
