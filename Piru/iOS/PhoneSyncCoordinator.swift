@@ -23,10 +23,16 @@ final class PhoneSyncCoordinator: NSObject {
     /// WatchConnectivity (iPad, Mac). Idempotent.
     func configure(container: ModelContainer) {
         guard WCSession.isSupported() else { return }
+        let rebound = self.container != nil && self.container !== container
         self.container = container
         let session = WCSession.default
         session.delegate = self
         session.activate()
+        // Another journal took over (the decoy, or the way back): the watch
+        // keeps the last manifest it was sent, so it gets this journal's now.
+        if rebound {
+            pushManifest()
+        }
 
         // Re-push the manifest whenever the dose log changes, so a dose logged on the phone
         // (or just received from the watch) keeps the wrist's recents current.
@@ -110,12 +116,13 @@ final class PhoneSyncCoordinator: NSObject {
 
     // MARK: - Watch → Phone
 
-    /// A watch dose is the owner's, whoever's journal is open: the container is
-    /// the owner's store, and the scope keeps its reminders and store
-    /// generation the owner's too.
+    /// A watch dose is the owner's, whoever's journal is open (the decoy's
+    /// while the decoy journal shows; ``watchJournalID(directory:)``): the
+    /// container is that store, and the scope keeps its reminders and store
+    /// generation that profile's too.
     private func receive(_ payload: WatchDosePayload) {
         guard let context = container?.mainContext else { return }
-        let outcome = ProfileScope.$pinned.withValue(ProfileDirectory.shared.owner.id) {
+        let outcome = ProfileScope.$pinned.withValue(Self.watchJournalID()) {
             WatchDoseReceiver.ingest(payload, in: context, journalGeneration: JournalResetGeneration.current())
         }
         // Count/outcome only — never the substance or amount (this is a device log).

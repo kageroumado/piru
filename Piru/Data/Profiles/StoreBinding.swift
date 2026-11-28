@@ -136,11 +136,20 @@ extension SearchHistoryStore: StoreBound {
 
 #if os(iOS)
     extension PhoneSyncCoordinator: StoreBound {
-        /// The watch always logs into the owner's journal, whoever is active.
+        /// Whose journal the watch reads its quick log from and logs into:
+        /// the owner of the journal that is showing, whoever is active. While
+        /// the decoy journal shows that is the decoy, so the wrist shows the
+        /// decoy's recents and a dose logged there lands in the decoy.
+        static func watchJournalID(directory: ProfileDirectory = .shared) -> UUID {
+            directory.owner.id
+        }
+
         static func bindStore(_ container: ModelContainer) {
-            let owner = ProfileScope.isOwner
+            let directory = ProfileDirectory.shared
+            let journal = watchJournalID(directory: directory)
+            let owner = journal == directory.activeProfileID
                 ? container
-                : ProfileDirectory.shared.container(for: ProfileDirectory.shared.owner.id, writable: true)
+                : directory.container(for: journal, writable: true)
             shared.configure(container: owner ?? container)
         }
     }
