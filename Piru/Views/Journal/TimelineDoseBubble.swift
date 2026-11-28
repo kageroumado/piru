@@ -116,7 +116,6 @@ struct TimelineDoseBubble: View {
         #if os(Android)
             if let drawn {
                 drawn.view
-                    .shadow(color: .black.opacity(TimelineGlass.shadowOpacity(colorScheme: colorScheme)), radius: 10, y: 4)
                     .accessibilityLabel(Text(verbatim: drawn.accessibilityText))
             } else {
                 laidOutLabel
@@ -180,7 +179,12 @@ struct TimelineDoseBubble: View {
             RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                 .strokeBorder(TimelineGlass.edgeHighlight(colorScheme: colorScheme), lineWidth: 0.5)
         }
+        // No drop shadow on Android, drawn or laid out: Compose blurs one per bubble on the
+        // render thread, 10–15 % of a scroll's work there, and at light mode's 6 % it changes
+        // the pixels under a bubble by one level in 255.
+        #if !os(Android)
         .shadow(color: .black.opacity(TimelineGlass.shadowOpacity(colorScheme: colorScheme)), radius: 10, y: 4)
+        #endif
     }
 
     /// Name and elapsed time on the first row; dose, route chip and the
