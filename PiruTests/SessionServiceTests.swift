@@ -89,7 +89,7 @@ struct SessionServiceTests {
         try context.save()
         #expect(try sessions(context).count == 1)
 
-        SessionService.repairOverlongSessions(in: context, defaults: try freshDefaults())
+        try SessionService.repairOverlongSessions(in: context, defaults: freshDefaults())
 
         let result = try sessions(context)
         #expect(result.count > 1)
@@ -119,7 +119,7 @@ struct SessionServiceTests {
         session.note = summary.text
         try context.save()
 
-        SessionService.repairOverlongSessions(in: context, defaults: try freshDefaults())
+        try SessionService.repairOverlongSessions(in: context, defaults: freshDefaults())
 
         #expect(try context.fetchCount(FetchDescriptor<SessionNote>()) == 3)
         #expect(summary.session === session)

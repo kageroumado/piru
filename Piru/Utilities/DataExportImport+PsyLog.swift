@@ -550,7 +550,7 @@ extension DataExportImport {
         var customNames: Set<String> = []
         for person in people {
             let personGroups = try psyLogGroups(for: person)
-            let dosed = Set(personGroups.lazy.flatMap { $0.group.doses }.map { $0.entry.substance.lowercased() })
+            let dosed = Set(personGroups.lazy.flatMap(\.group.doses).map { $0.entry.substance.lowercased() })
             for custom in person.customSubstances where dosed.contains(custom.name.lowercased())
                 && SubstanceStore.shared.timelineRow(custom.name) == nil
                 && customNames.insert(custom.name.lowercased()).inserted {
