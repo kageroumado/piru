@@ -202,7 +202,7 @@ struct MyMedsCard: View {
                     fullCard(slots: slots, loudSlots: loudSlots, quietSlots: quietSlots)
                 }
             }
-            .themeCard()
+            .modifier(MyMedsSurface(floats: fold != nil))
             // Keyed on the commit counter: an id-less `.task` re-fires on every
             // appearance, and a List recycles this row while scrolling, which
             // would rerun the supply fetches mid-scroll.
@@ -439,6 +439,31 @@ struct MyMedsCard: View {
 /// slot is still pending. No due hint here: a pending row and its "due" chip
 /// already say it. Value inputs only, so a row logging elsewhere in the card
 /// doesn't re-evaluate the header.
+/// The card's surface. Pinned over the timeline it floats on what scrolls
+/// under it, so it is Liquid Glass like the dose bubbles and the dock, tinted
+/// with the card's color so the copy on it keeps its contrast; a glazed skin
+/// keeps its rim. As a row of the day list it is the app's card.
+private struct MyMedsSurface: ViewModifier {
+    let floats: Bool
+
+    func body(content: Content) -> some View {
+        if floats {
+            let shape = ConcentricRectangle(corners: .concentric(minimum: .fixed(Theme.cardCornerRadius)), isUniform: true)
+            content
+                .glassEffect(.regular.tint(Theme.cardBackground.opacity(Self.tint)), in: shape)
+                .overlay {
+                    if let glaze = SkinStore.shared.current.cardGlaze {
+                        shape.stroke(LinearGradient(colors: glaze.rim, startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)
+                    }
+                }
+        } else {
+            content.themeCard()
+        }
+    }
+
+    private static let tint = 0.5
+}
+
 private struct MyMedsHeader: View {
     let takenCount: Int
     let total: Int
