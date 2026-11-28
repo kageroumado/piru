@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The add / edit sheet for one timestamped session note: the text first, then
 /// the optional structure, then the moment it belongs to. Presented via
-/// `SheetRoute.sessionNoteEditor` (the ⋯ menu, a note row, the dock shortcut,
-/// a check-in notification).
+/// `SheetRoute.sessionNoteEditor` (the ⋯ menu, a note row, the dock shortcuts,
+/// the Add Session Note shortcut, a check-in notification).
 ///
 /// **The structure is shaped by what the session carries** (``CheckInForm``).
 /// A medication asks whether it worked; a psychedelic asks how strong it is;
