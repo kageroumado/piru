@@ -300,7 +300,7 @@ struct SubstanceCardView: View, Equatable {
                 )
             #endif
         } label: {
-            chipLabel(chip, isStaged: stagedCount > 0)
+            chipLabel(chip)
                 .font(OneRowChipMetrics.font)
                 .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
                 .padding(.vertical, chip.hasDrinkDetail ? 8 : OneRowChipMetrics.verticalPadding)
@@ -335,15 +335,13 @@ struct SubstanceCardView: View, Equatable {
     }
 
     /// Drink chips (alcohol recents) show emoji · name over a "volume · % · grams"
-    /// subtitle; ordinary chips show the bare gram/mg amount. Both lead with the
-    /// substance's dot, white once the chip is staged and filled with that color.
+    /// subtitle; ordinary chips show the bare gram/mg amount. No substance dot:
+    /// the card's header dot and the chip's tint already name the substance.
     @ViewBuilder
-    private func chipLabel(_ chip: DoseChip, isStaged: Bool) -> some View {
-        let dot = SubstanceChipDot(color: isStaged ? .white : color)
+    private func chipLabel(_ chip: DoseChip) -> some View {
         if chip.hasDrinkDetail {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    dot
                     if let emoji = chip.emoji { Text(emoji) }
                     if let name = chip.drinkName, !name.isEmpty {
                         Text(name).fontWeight(.semibold)
@@ -355,10 +353,7 @@ struct SubstanceCardView: View, Equatable {
                     .font(.caption.weight(.semibold))
             }
         } else {
-            HStack(spacing: Spacing.sm) {
-                dot
-                Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
-            }
+            Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
         }
     }
 
