@@ -58,8 +58,6 @@ struct SubstanceCardView: View, Equatable {
     /// single folded row.
     @State private var expandedGroups: Set<String> = []
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     private var color: Color {
         card.tint?.color ?? .gray
     }
@@ -85,61 +83,73 @@ struct SubstanceCardView: View, Equatable {
         }
     }
 
+    /// The title row: color dot, title, the PK badge when `badgeInline`, then
+    /// the favorite star and the card's menu. Inline, the title keeps its
+    /// one-line width, so ``body``'s `ViewThatFits` falls back to the stacked
+    /// layout rather than wrapping it.
+    private func header(badgeInline: Bool, showsBadge: Bool) -> some View {
+        HStack(spacing: Spacing.md) {
+            Circle()
+                .fill(color)
+                .frame(width: 10, height: 10)
+            // A product/form card titles by what the user named ("Concerta",
+            // "Methylphenidate XR"); a plain card keeps the regionalized,
+            // relabel-aware display name.
+            Text(card.title ?? customSubstanceStore.displayName(for: card.substanceName))
+                .cardTitle()
+                .fixedSize(horizontal: badgeInline, vertical: false)
+                .accessibilityAddTraits(.isHeader)
+            // PK status as a glanceable badge instead of a two-line card —
+            // tap to expand the full advice when it actually matters. The
+            // badge hides while the card is open so the same fact never
+            // shows twice; tapping the card collapses it back.
+            if badgeInline {
+                collapsedBadge(showsBadge: showsBadge)
+            }
+            Spacer()
+            Button(action: onToggleFavorite) {
+                Image(systemName: isFavorite ? "star.fill" : "star")
+                    .font(.body)
+                    .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
+                    .contentTransition(.symbolEffect(.replace))
+                    .padding(.horizontal, Spacing.xs)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+            .accessibilityInputLabels([Text("Favorite")])
+            // The card's own menu: a visible control that admits the card
+            // is editable, so removing a substance never means
+            // long-pressing each of its chips, and the per-chip actions
+            // become discoverable.
+            Menu {
+                Button(role: .destructive, action: onRemoveCard) {
+                    Label("Remove from Quick Log", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.body)
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .padding(.horizontal, Spacing.xs)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel("More actions")
+            .accessibilityInputLabels([Text("More actions"), Text("More")])
+        }
+    }
+
     var body: some View {
         let showsBadge = badge?.showsBadge ?? false
 
         return VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(spacing: Spacing.md) {
-                Circle()
-                    .fill(color)
-                    .frame(width: 10, height: 10)
-                // A product/form card titles by what the user named ("Concerta",
-                // "Methylphenidate XR"); a plain card keeps the regionalized,
-                // relabel-aware display name.
-                Text(card.title ?? customSubstanceStore.displayName(for: card.substanceName))
-                    .cardTitle()
-                    .accessibilityAddTraits(.isHeader)
-                // PK status as a glanceable badge instead of a two-line card —
-                // tap to expand the full advice when it actually matters. The
-                // badge hides while the card is open so the same fact never
-                // shows twice; tapping the card collapses it back.
-                if !dynamicTypeSize.isAccessibilitySize {
+            // The badge sits beside the title only while the title fits its
+            // line unbroken; otherwise it takes a row of its own, so a long
+            // name never splits mid-word ("Lisdexamfeta / mine") to make room.
+            ViewThatFits(in: .horizontal) {
+                header(badgeInline: true, showsBadge: showsBadge)
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    header(badgeInline: false, showsBadge: showsBadge)
                     collapsedBadge(showsBadge: showsBadge)
                 }
-                Spacer()
-                Button(action: onToggleFavorite) {
-                    Image(systemName: isFavorite ? "star.fill" : "star")
-                        .font(.body)
-                        .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
-                        .contentTransition(.symbolEffect(.replace))
-                        .padding(.horizontal, Spacing.xs)
-                        .minimumHitTarget()
-                }
-                .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-                .accessibilityInputLabels([Text("Favorite")])
-                // The card's own menu: a visible control that admits the card
-                // is editable, so removing a substance never means
-                // long-pressing each of its chips, and the per-chip actions
-                // become discoverable.
-                Menu {
-                    Button(role: .destructive, action: onRemoveCard) {
-                        Label("Remove from Quick Log", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.body)
-                        .foregroundStyle(Theme.secondaryLabel)
-                        .padding(.horizontal, Spacing.xs)
-                        .minimumHitTarget()
-                }
-                .accessibilityLabel("More actions")
-                .accessibilityInputLabels([Text("More actions"), Text("More")])
-            }
-
-            // At accessibility sizes the badge takes its own row; beside the
-            // title it split the name into "Caf- / feine".
-            if dynamicTypeSize.isAccessibilitySize {
-                collapsedBadge(showsBadge: showsBadge)
             }
 
             if showsBadge, expandedPK, let badge {
