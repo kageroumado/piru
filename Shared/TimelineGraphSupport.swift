@@ -15,8 +15,6 @@ enum GraphMetrics {
     static let canvasInset: CGFloat = 14
     /// Inset on compact thumbnails — kept tight so small cards aren't eaten by padding.
     static let compactInset: CGFloat = 2
-    /// Gap between a compact graph's baseline and the Live Activity's now rail under it.
-    static let nowRailGap: CGFloat = 3
     /// Vertical breathing for the bordered chart host — the curves run flush to the
     /// side frame horizontally, but keep a small gap above/below so the peak and
     /// baseline don't jam the top label band and the origin line.
