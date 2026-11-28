@@ -28,6 +28,7 @@ enum StoreBinding {
             DoseNotificationManager.self,
             ActiveSessionManager.self,
             DayResolveCache.self,
+            SearchHistoryStore.self,
         ]
         // The App Intents, which Android does not build.
         #if !os(Android)
@@ -123,6 +124,13 @@ extension ActiveSessionManager: StoreBound {
 extension DayResolveCache: StoreBound {
     static func bindStore(_: ModelContainer) {
         shared.clear()
+    }
+}
+
+extension SearchHistoryStore: StoreBound {
+    /// The list is kept per profile: the one on screen is read again.
+    static func bindStore(_: ModelContainer) {
+        shared.reloadFromDefaults()
     }
 }
 
