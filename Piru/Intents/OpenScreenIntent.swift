@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import SwiftData
 
 /// "Open Screen": opens Piru on one of the screens the dock's shortcut slots
 /// open, through the same call the slot makes, so it lands on the tab the

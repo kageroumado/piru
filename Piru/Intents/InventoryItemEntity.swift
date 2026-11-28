@@ -5,9 +5,9 @@ import SwiftData
 /// A tracked inventory item as a Shortcuts value: the parameter Restock Doses
 /// takes, and what both restock actions return, so a later step can read the
 /// stock on hand or branch on Low on Stock.
-nonisolated struct InventoryItemEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Inventory Item"
-    static let defaultQuery = InventoryItemEntityQuery()
+struct InventoryItemEntity: AppEntity {
+    nonisolated static let typeDisplayRepresentation: TypeDisplayRepresentation = "Inventory Item"
+    nonisolated static let defaultQuery = InventoryItemEntityQuery()
 
     /// The item's ``InventoryItem/id``, which Shortcuts stores and resolves on
     /// every run.
@@ -27,7 +27,7 @@ nonisolated struct InventoryItemEntity: AppEntity {
     @Property(title: "Low on Stock")
     var isLow: Bool
 
-    var displayRepresentation: DisplayRepresentation {
+    nonisolated var displayRepresentation: DisplayRepresentation {
         let stock = "\(quantity.inventoryFormatted) \(unit)"
         let subtitle: LocalizedStringResource = isLow ? "\(stock) on hand, low" : "\(stock) on hand"
         return DisplayRepresentation(title: "\(name)", subtitle: subtitle)
