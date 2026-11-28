@@ -539,13 +539,19 @@ struct TimelineGraphView: View, Equatable {
 
     @ViewBuilder
     private var loadedGraph: some View {
-        if compact {
-            // Thumbnails ride inside card buttons that already speak the
-            // session — an unlabeled Canvas would only double-read there.
+        // Thumbnails ride inside card buttons that already speak the
+        // session — an unlabeled Canvas would only double-read there.
+        if compact, timeDrivenNow {
+            // The rail runs under the plot's baseline: a system linear
+            // ProgressView has a fixed track thickness, so laid over the plot it
+            // covers the curves' feet.
+            VStack(spacing: GraphMetrics.nowRailGap) {
+                graphCanvas
+                nowRail
+            }
+            .accessibilityHidden(true)
+        } else if compact {
             graphCanvas
-                .overlay(alignment: .bottom) {
-                    if timeDrivenNow { nowRail }
-                }
                 .accessibilityHidden(true)
         } else {
             GeometryReader { geo in
@@ -823,7 +829,8 @@ struct TimelineGraphView: View, Equatable {
 
     /// The ``timeDrivenNow`` rail: spans the compact axis exactly (inset as
     /// the canvas plots it), so its filled end sits under the present on the
-    /// curves above.
+    /// curves above. Dimmed white, so it reads as a scale under the curves
+    /// rather than a stroke as strong as theirs.
     private var nowRail: some View {
         let axisStart = earliestDose
         let axisEnd = axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
@@ -833,7 +840,7 @@ struct TimelineGraphView: View, Equatable {
             EmptyView()
         }
         .progressViewStyle(.linear)
-        .tint(.white)
+        .tint(.white.opacity(0.55))
         .padding(.horizontal, GraphMetrics.compactInset)
     }
 
