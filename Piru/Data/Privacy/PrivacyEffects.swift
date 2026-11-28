@@ -32,7 +32,7 @@ enum PrivacyEffects {
         let sealed = PrivacySettings.sealsWhenLocked()
         let container = ProfileDirectory.shared.containerURL
         Task.detached(name: "Apply journal file protection", priority: .utility) {
-            StoreSeal.apply(sealed: sealed, container: container)
+            StoreSeal.apply(sealed: sealed, container: container, backup: BackupManager.localBackupURL)
         }
     }
 
@@ -52,6 +52,9 @@ enum PrivacyEffects {
         WidgetCenter.shared.reloadAllTimelines()
         await SubstanceStore.shared.ensureAllLoaded()
         await AppLaunch.profileOpened(container: container)
+        // The steps a sealed launch could not take: a decoy journal that the
+        // launch opened is brought up to now.
+        await DecoyJournal.shared.finishLaunch()
     }
 
     /// The notification pass in flight. Passes run one after another, and

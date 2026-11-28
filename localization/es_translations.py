@@ -3923,6 +3923,11 @@ ES = {
     "Couldn't Change Decoy Journal": "No se pudo cambiar el diario señuelo",
     "Switch Journal": "Cambiar diario",
     "Switches the journal Piru shows.": "Cambia el diario que muestra Piru.",
+    # Seal When iPhone Locks
+    "Seal When iPhone Locks": "Sellar al bloquear el iPhone",
+    "Seal When iPad Locks": "Sellar al bloquear el iPad",
+    "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": "Nada lee tu diario mientras el iPhone está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas.",
+    "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": "Nada lee tu diario mientras el iPad está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

@@ -192,11 +192,17 @@ final class BackupManager {
             }
             // Keychain IO, sealing and the writes all run off the main actor.
             let epoch = Self.writeEpoch.withLock { $0 }
+            // Seal When iPhone Locks covers this file too: its key can be
+            // read on a locked phone, so the file itself must not be.
+            var localOptions: Data.WritingOptions = [.atomic]
+            #if os(iOS)
+                if PrivacySettings.sealsWhenLocked() { localOptions.insert(.completeFileProtection) }
+            #endif
             let byteCount = try await Task.detached {
                 let envelope = try BackupCrypto.encryptAutomatic(plaintext)
                 try Self.writeEpoch.withLock { current in
                     guard current == epoch else { throw CancellationError() }
-                    if !localCurrent { try envelope.write(to: local, options: .atomic) }
+                    if !localCurrent { try envelope.write(to: local, options: localOptions) }
                     if wantsICloud, !cloudCurrent { try Self.writeICloud(envelope) }
                 }
                 return envelope.count

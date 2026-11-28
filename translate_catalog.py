@@ -8364,6 +8364,17 @@ T = {
     "Couldn't Change Decoy Journal": ("无法更改伪装日记", "無法更改偽裝日記"),
     "Switch Journal": ("切换日记", "切換日記"),
     "Switches the journal Piru shows.": ("切换 Piru 显示的日记。", "切換 Piru 顯示的日記。"),
+    # Seal When iPhone Locks
+    "Seal When iPhone Locks": ("iPhone 锁定时封存", "iPhone 鎖定時封存"),
+    "Seal When iPad Locks": ("iPad 锁定时封存", "iPad 鎖定時封存"),
+    "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": (
+        "iPhone 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。",
+        "iPhone 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。",
+    ),
+    "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": (
+        "iPad 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。",
+        "iPad 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。",
+    ),
 }
 
 # Widget translations
@@ -10280,6 +10291,15 @@ if __name__ == "__main__":
             "Couldn't Change Decoy Journal",
             "Switch Journal",
             "Switches the journal Piru shows.",
+        }
+    )
+    # Seal When iPhone Locks
+    NEW_KEYS.update(
+        {
+            "Seal When iPhone Locks",
+            "Seal When iPad Locks",
+            "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
+            "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
         }
     )
     print("--- Piru main app catalog ---")

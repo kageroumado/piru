@@ -67044,6 +67044,62 @@
         }
       }
     },
+    "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPad está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPad está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。"
+          }
+        }
+      }
+    },
+    "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPhone está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPhone está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。"
+          }
+        }
+      }
+    },
     "Nothing Staged" : {
       "localizations" : {
         "es" : {
@@ -83424,6 +83480,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "頁面"
+          }
+        }
+      }
+    },
+    "Seal When iPad Locks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPad"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 锁定时封存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 鎖定時封存"
+          }
+        }
+      }
+    },
+    "Seal When iPhone Locks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPhone"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 锁定时封存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 鎖定時封存"
           }
         }
       }

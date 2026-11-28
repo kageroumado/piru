@@ -68,23 +68,30 @@
         }
 
         @Test
-        func `A dose made from another journal's list waits for that journal`() {
-            let file = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString).json")
-            defer { try? FileManager.default.removeItem(at: file) }
+        func `A dose made from another journal's list waits for that journal`() throws {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
             let real = UUID()
             let decoy = UUID()
             let late = payload("2C-B", generation: 3)
+            let later = payload("Ketamine", generation: 3)
 
-            // It arrived while the decoy was bound: held, never logged there.
-            WatchJournalBinding.hold(late, for: real, in: file)
-            WatchJournalBinding.hold(late, for: real, in: file)
-            #expect(DeviceBackupExclusion.isExcluded(file))
-            #expect(WatchJournalBinding.takeHeld(for: decoy, from: file).isEmpty)
+            // They arrived while the decoy was bound: held, never logged there.
+            // Each is its own file, so holding one never reads another.
+            WatchJournalBinding.hold(late, for: real, in: folder, sealed: false)
+            WatchJournalBinding.hold(late, for: real, in: folder, sealed: false)
+            WatchJournalBinding.hold(later, for: real, in: folder, sealed: true)
+            let files = WatchJournalBinding.heldFiles(for: real, in: folder)
+            #expect(files.count == 2)
+            #expect(files.allSatisfy { DeviceBackupExclusion.isExcluded($0) })
+            #expect(files.allSatisfy { StoreSeal.isJournalFile($0.lastPathComponent) })
+            #expect(WatchJournalBinding.takeHeld(for: decoy, from: folder).isEmpty)
 
-            // Its own journal is bound again: it comes out once.
-            #expect(WatchJournalBinding.takeHeld(for: real, from: file).map(\.id) == [late.id])
-            #expect(WatchJournalBinding.takeHeld(for: real, from: file).isEmpty)
-            #expect(!FileManager.default.fileExists(atPath: file.path))
+            // Their own journal is bound again: each comes out once.
+            #expect(Set(WatchJournalBinding.takeHeld(for: real, from: folder).map(\.id)) == [late.id, later.id])
+            #expect(WatchJournalBinding.takeHeld(for: real, from: folder).isEmpty)
+            #expect(WatchJournalBinding.heldFiles(for: real, in: folder).isEmpty)
         }
     }
 #endif

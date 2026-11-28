@@ -24,16 +24,21 @@ nonisolated enum StoreSeal {
         sealed ? .complete : .completeUntilFirstUserAuthentication
     }
 
-    /// Give every journal file in `container` the protection the choice asks
-    /// for. SQLite makes its sidecars again as it runs, with the default
+    /// Give every journal file in `container`, and the journal's sealed
+    /// backup at `backup`, the protection the choice asks for. The backup is
+    /// encrypted, but its key is readable after the first unlock, so on a
+    /// locked phone the file is only as closed as its protection class.
+    ///
+    /// SQLite makes its sidecars again as it runs, with the default
     /// protection, so this runs at every store open and every move to the
     /// background as well as when the choice changes.
-    static func apply(sealed: Bool, container: URL) {
+    static func apply(sealed: Bool, container: URL, backup: URL? = nil) {
         #if os(iOS)
             let fm = FileManager.default
             let wanted = protection(sealed: sealed)
-            for name in (try? fm.contentsOfDirectory(atPath: container.path)) ?? [] where isJournalFile(name) {
-                let path = container.appendingPathComponent(name).path
+            let journal = ((try? fm.contentsOfDirectory(atPath: container.path)) ?? [])
+                .filter(isJournalFile).map { container.appendingPathComponent($0).path }
+            for path in journal + [backup?.path].compactMap(\.self) where fm.fileExists(atPath: path) {
                 let current = (try? fm.attributesOfItem(atPath: path))?[.protectionKey] as? FileProtectionType
                 guard current != wanted else { continue }
                 do {

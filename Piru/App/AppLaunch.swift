@@ -103,6 +103,9 @@ enum AppLaunch {
         guard !StoreLaunchState.shared.sealedUntilUnlock else {
             _ = SubstanceStore.shared.count
             await SubstanceStore.shared.ensureAllLoaded()
+            // The notification center needs no store: what the decoy journal
+            // hides, and what Hide Details hides, is hidden on this launch too.
+            PrivacyEffects.reconcileNotifications()
             return
         }
         // After a device restore the journal comes back from the sealed

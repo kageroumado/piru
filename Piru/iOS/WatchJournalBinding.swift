@@ -2,13 +2,14 @@ import Foundation
 import os
 
 /// Which journal each generation of the watch's quick log belonged to, and
-/// the watch doses waiting for a journal that is not the one bound.
+/// the watch doses waiting for a journal that cannot take them now.
 ///
 /// The watch logs from the last manifest it was sent. When another journal
 /// takes the watch over (the decoy journal, or the way back), the generation
 /// advances, so a dose made from the previous list can be told apart: it is
 /// held here for its own journal and logged when that journal is bound again.
-/// It never lands in the journal on screen.
+/// It never lands in the journal on screen. A dose that arrives while the
+/// journal is sealed on a locked phone waits here the same way.
 nonisolated enum WatchJournalBinding {
     static let boundJournalKey = "watchSync.boundJournal"
     static let generationOwnersKey = "watchSync.generationOwners"
@@ -38,51 +39,56 @@ nonisolated enum WatchJournalBinding {
 
     // MARK: - Held doses
 
-    private struct Held: Codable {
-        var journal: UUID
-        var payload: WatchDosePayload
+    /// The App Group container: held doses sit beside the stores, one file
+    /// each, named `held-watch-<journal>-<dose>.json`, out of device backups.
+    static var holdFolderURL: URL {
+        ProfileRegistry.containerURL
     }
 
-    /// Beside the stores, under the same protection, and out of device
-    /// backups: a held dose names what the stores name.
-    static var holdFileURL: URL {
-        ProfileRegistry.containerURL.appendingPathComponent("held-watch-doses.json")
+    private static func prefix(for journal: UUID) -> String {
+        "held-watch-\(journal.uuidString.lowercased())-"
     }
 
-    static func hold(_ payload: WatchDosePayload, for journal: UUID, in file: URL = holdFileURL) {
-        var held = load(file)
-        guard !held.contains(where: { $0.payload.id == payload.id }) else { return }
-        held.append(Held(journal: journal, payload: payload))
-        save(held, to: file)
-    }
-
-    /// The doses held for `journal`, removed from the hold.
-    static func takeHeld(for journal: UUID, from file: URL = holdFileURL) -> [WatchDosePayload] {
-        let held = load(file)
-        let mine = held.filter { $0.journal == journal }
-        guard !mine.isEmpty else { return [] }
-        save(held.filter { $0.journal != journal }, to: file)
-        return mine.map(\.payload)
-    }
-
-    private static func load(_ file: URL) -> [Held] {
-        guard let data = try? Data(contentsOf: file) else { return [] }
-        return (try? JSONDecoder().decode([Held].self, from: data)) ?? []
-    }
-
-    private static func save(_ held: [Held], to file: URL) {
-        guard !held.isEmpty else {
-            try? FileManager.default.removeItem(at: file)
-            return
-        }
+    /// Hold `payload` for `journal`. One file per dose, so holding never
+    /// reads what is already held: on a locked phone that could not be read.
+    ///
+    /// With the journal sealed (`sealed`) the file is written
+    /// `completeUnlessOpen`: it can be made while the phone is locked, and
+    /// once closed it is ciphertext until the unlock.
+    static func hold(
+        _ payload: WatchDosePayload, for journal: UUID, in folder: URL = holdFolderURL,
+        sealed: Bool = PrivacySettings.sealsWhenLocked(),
+    ) {
+        let file = folder.appendingPathComponent("\(prefix(for: journal))\(payload.id.uuidString.lowercased()).json")
         do {
-            try JSONEncoder().encode(held).write(to: file, options: .atomic)
+            var options: Data.WritingOptions = [.atomic]
+            #if os(iOS)
+                if sealed { options.insert(.completeFileProtectionUnlessOpen) }
+            #endif
+            try JSONEncoder().encode(payload).write(to: file, options: options)
             var url = file
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try url.setResourceValues(values)
         } catch {
-            Logger.watchSync.error("Held watch doses not saved: \(error.localizedDescription, privacy: .public)")
+            Logger.watchSync.error("Held watch dose not saved: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// The files holding doses for `journal`.
+    static func heldFiles(for journal: UUID, in folder: URL = holdFolderURL) -> [URL] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { $0.hasPrefix(prefix(for: journal)) }.sorted().map(folder.appendingPathComponent)
+    }
+
+    /// The doses held for `journal`, removed from the hold. A file that
+    /// cannot be read yet (the phone is locked) stays where it is.
+    static func takeHeld(for journal: UUID, from folder: URL = holdFolderURL) -> [WatchDosePayload] {
+        heldFiles(for: journal, in: folder).compactMap { file in
+            guard let data = try? Data(contentsOf: file),
+                  let payload = try? JSONDecoder().decode(WatchDosePayload.self, from: data) else { return nil }
+            try? FileManager.default.removeItem(at: file)
+            return payload
         }
     }
 }
