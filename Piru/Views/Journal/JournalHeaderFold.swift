@@ -93,8 +93,7 @@ private struct HeaderFoldScrollTracker: ViewModifier {
 
     /// The scroll offset clamped to the scrollable range, so rubber-banding
     /// past either end moves nothing, and the top inset it was clamped
-    /// against. Mid-list the offset holds still as the header's height moves
-    /// the inset, so only the finger's travel changes it.
+    /// against.
     private struct Sample: Equatable {
         let offset: CGFloat
         let topInset: CGFloat
@@ -108,11 +107,14 @@ private struct HeaderFoldScrollTracker: ViewModifier {
                     let bottom = max(top, geometry.contentSize.height - geometry.containerSize.height + geometry.contentInsets.bottom)
                     return Sample(offset: min(max(geometry.contentOffset.y, top), bottom), topInset: geometry.contentInsets.top)
                 } action: { old, new in
-                    // At the top the offset follows the inset as the header
-                    // resizes; only travel past the inset's own shift counts.
-                    let insetShift = new.topInset - old.topInset
-                    let atTop = old.offset <= -old.topInset + 0.5
-                    fold.scrolled(by: new.offset - old.offset + (atTop ? insetShift : 0))
+                    // A sample whose top inset moved is the header's own
+                    // resize coming back, not the finger: UIKit re-anchors the
+                    // offset to the new inset, mid-list as well as at the top.
+                    // Never read it as travel — each fold step would fold the
+                    // header again, and under a tall card that loop does not
+                    // settle inside one layout pass.
+                    guard new.topInset == old.topInset else { return }
+                    fold.scrolled(by: new.offset - old.offset)
                 }
                 .onScrollPhaseChange { _, newPhase in
                     fold.phaseChanged(to: newPhase)
