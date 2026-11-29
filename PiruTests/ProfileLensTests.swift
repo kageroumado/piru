@@ -180,9 +180,18 @@ struct ProfileLensTests {
         let store = directory.storeURL(for: decoy)
         #expect(FileManager.default.fileExists(atPath: store.path))
 
-        // The decoy's store stays in device backups; the real ones may leave.
+        // The real stores leave device backups only when Piru's own backup
+        // can restore them; the decoy's never are in one.
         #expect(!directory.backedUpStoreFileNames.contains(decoy.storeFileName))
         #expect(directory.backedUpStoreFileNames.contains(alice.storeFileName))
+        #expect(directory.decoyStoreFileNames == [decoy.storeFileName])
+        let decoyFiles = try FileManager.default.contentsOfDirectory(atPath: fixture.folder.path)
+            .filter { $0.hasPrefix(decoy.storeFileName) }
+        #expect(decoyFiles.contains(decoy.storeFileName))
+        for name in decoyFiles {
+            #expect(DeviceBackupExclusion.isExcluded(fixture.folder.appendingPathComponent(name)), "\(name)")
+        }
+        #expect(!DeviceBackupExclusion.isExcluded(directory.storeURL(for: alice)))
 
         try directory.removeDecoyJournal()
         #expect(directory.decoyProfile == nil)

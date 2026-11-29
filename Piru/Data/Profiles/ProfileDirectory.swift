@@ -270,11 +270,26 @@ final class ProfileDirectory {
     /// (``DeviceBackupExclusion``).
     ///
     /// What paired people share stays in device backups: Piru's own backup
-    /// carries no paired person, so a device backup is its only copy. The
-    /// decoy's store stays in too, so a backup holds an ordinary journal, and
-    /// nothing in the backup names it (``ProfileRegistry``).
+    /// carries no paired person, so a device backup is its only copy.
     var backedUpStoreFileNames: [String] {
         registry.filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
+    }
+
+    /// The store files of the decoy journal and of the people paired there,
+    /// whatever shows. They are always out of device backups, as the decoy's
+    /// profiles and choices are (``ProfileRegistry``, ``DeviceOnlyDefaults``):
+    /// a store no backed-up registry lists would point at a decoy. After a
+    /// restore Decoy Journal is off, and turning it on makes it again from
+    /// its template.
+    var decoyStoreFileNames: [String] {
+        (registry + pairedPeople.map(\.profile)).filter(\.isDecoy).map { storeURL(for: $0).lastPathComponent }
+    }
+
+    /// Flag every file of the decoy's stores out of device backups. SQLite
+    /// makes the `-wal` and `-shm` again as it runs, so this runs at every
+    /// open of one of them and at every exclusion pass.
+    func excludeDecoyStores() {
+        DeviceBackupExclusion.apply(excluded: true, storeFileNames: decoyStoreFileNames, container: directory, caches: nil)
     }
 
     /// Make the decoy journal's profile. It wears the owner's name, avatar
@@ -383,6 +398,7 @@ final class ProfileDirectory {
             opener(profile, storeURL(for: profile))
         }
         openContainers[key] = container
+        if profile.isDecoy { excludeDecoyStores() }
         return container
     }
 

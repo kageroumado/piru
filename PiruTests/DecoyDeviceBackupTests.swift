@@ -27,6 +27,22 @@ struct DecoyDeviceBackupTests {
         return files
     }
 
+    /// What a device restore leaves of `folder`: everything a backup
+    /// carries, and nothing else.
+    private func restore(_ folder: URL) throws {
+        let fm = FileManager.default
+        for name in try fm.contentsOfDirectory(atPath: folder.path) {
+            let url = folder.appendingPathComponent(name)
+            var isFolder: ObjCBool = false
+            fm.fileExists(atPath: url.path, isDirectory: &isFolder)
+            if DeviceBackupExclusion.isExcluded(url) {
+                try fm.removeItem(at: url)
+            } else if isFolder.boolValue {
+                try restore(url)
+            }
+        }
+    }
+
     /// Every key and value the defaults hold, as text.
     private func defaultsText(_ defaults: UserDefaults) -> String {
         defaults.dictionaryRepresentation().map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
@@ -51,7 +67,11 @@ struct DecoyDeviceBackupTests {
         _ = directory.activate(decoyFriend.id)
 
         let decoyID = decoy.id.uuidString.lowercased()
-        for (path, data) in try backedUp(fixture.lens.folder) where path.hasSuffix(".json") {
+        let carried = try backedUp(fixture.lens.folder)
+        // The decoy's store, its sidecars and its people's stores are in no backup.
+        #expect(!carried.keys.contains { $0.contains(decoyID) || $0.contains(decoyFriend.id.uuidString.lowercased()) })
+        #expect(carried.keys.contains("/" + PiruProfile.ownerStoreFileName))
+        for (path, data) in carried where path.hasSuffix(".json") {
             let text = (String(bytes: data, encoding: .utf8) ?? "").lowercased()
             #expect(!text.contains("decoy"), "\(path)")
             #expect(!text.contains(decoyID), "\(path)")
@@ -102,6 +122,8 @@ struct DecoyDeviceBackupTests {
         defaults.set("decoy", forKey: "privacy.lens")
         defaults.set(true, forKey: "privacy.decoy.everyLaunch")
         defaults.set(false, forKey: "privacy.hidesDetails.decoy")
+        defaults.set(true, forKey: "backup.autoICloudEnabled.decoy")
+        defaults.set(1_795_000_000.0, forKey: "backup.lastSuccessDate.decoy")
         defaults.set(decoy.id.uuidString, forKey: ProfileRegistry.activeProfileKey)
 
         let directory = ProfileDirectory(
@@ -114,6 +136,9 @@ struct DecoyDeviceBackupTests {
         #expect(directory.decoyProfile?.id == decoy.id)
         #expect(directory.activeProfileID == decoy.id)
         #expect(!PrivacySettings.hidesDetails(defaults: defaults))
+        let decoyChoices = PrivacySettings.journalChoices(defaults: defaults)
+        #expect(decoyChoices.bool(forKey: "backup.autoICloudEnabled"))
+        #expect(decoyChoices.double(forKey: "backup.lastSuccessDate") == 1_795_000_000)
         let shared = try String(contentsOf: folder.appendingPathComponent(ProfileRegistry.fileName), encoding: .utf8)
         #expect(!shared.contains(decoy.id.uuidString))
         #expect(!defaultsText(defaults).lowercased().contains("decoy"))
@@ -121,17 +146,19 @@ struct DecoyDeviceBackupTests {
     }
 
     @Test
-    func `After a restore that brought no decoy journal back, the decoy passcode opens nothing`() async throws {
+    func `After a restore the decoy passcode opens nothing, and Decoy Journal is made again from its template`() async throws {
         let fixture = try DecoyFixture()
         try await fixture.vault.setPasscode("111111")
         let journal = fixture.journal()
         try await journal.turnOn()
         try await journal.setPasscode("222222")
         #expect(await fixture.vault.match("222222") == .decoy)
+        let before = try #require(fixture.lens.directory.decoyProfile)
 
         // The restore: the files and defaults a backup carries come back,
-        // and the passcode item with them; this device's own choices do not.
-        try FileManager.default.removeItem(at: ProfileRegistry.deviceOnlyFolder(in: fixture.lens.folder))
+        // and the passcode item with them; the decoy does not.
+        try restore(fixture.lens.folder)
+        #expect(!FileManager.default.fileExists(atPath: fixture.lens.directory.storeURL(for: before).path))
         let restoredDefaults = try #require(UserDefaults(suiteName: fixture.lens.suiteName))
         let restored = ProfileDirectory(
             directory: fixture.lens.folder, defaults: restoredDefaults,
@@ -148,6 +175,37 @@ struct DecoyDeviceBackupTests {
         await after.reconcile()
         #expect(await fixture.vault.match("222222") == .none)
         #expect(await fixture.vault.match("111111") == .passcode)
+
+        try await after.turnOn()
+        let made = try #require(restored.decoyProfile)
+        #expect(made.id != before.id)
+        #expect(try fixture.entries(in: #require(restored.decoyContainer())).count > 150)
+        #expect(!after.usesPasscode)
+    }
+
+    @Test
+    func `The backup page in the decoy keeps its own choices on this device, and the real ones stay as they were`() async throws {
+        let fixture = try DecoyFixture()
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        let sealed = FileManager.default.temporaryDirectory.appendingPathComponent("sealed-\(UUID().uuidString)")
+        let manager = BackupManager(
+            defaults: fixture.lens.defaults, directory: fixture.lens.directory, localBackup: sealed,
+            sealer: BackupManager.AutomaticSealer(seal: { $0 }, identity: { nil }, kind: { .deviceKey }), minInterval: 0,
+        )
+        await journal.opening(.decoy)
+        manager.autoICloudEnabled = true
+        manager.lastBackupDate = Date(timeIntervalSince1970: 1_795_000_000)
+        let stored = defaultsText(fixture.lens.defaults)
+        #expect(!stored.contains("backup.autoICloudEnabled"))
+        #expect(!stored.contains("backup.lastSuccessDate"))
+
+        await journal.opening(.real)
+        #expect(!manager.autoICloudEnabled)
+        #expect(manager.lastBackupDate == nil)
+        await journal.opening(.decoy)
+        #expect(manager.autoICloudEnabled)
+        #expect(manager.lastBackupDate == Date(timeIntervalSince1970: 1_795_000_000))
     }
 
     @Test

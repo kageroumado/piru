@@ -264,5 +264,7 @@ final class DecoyJournal {
             DecoyRoutine.log(doses, into: container.mainContext)
         }
         choices.set(moment, forKey: Self.filledThroughKey)
+        // The write may have made the store's sidecars again.
+        directory.excludeDecoyStores()
     }
 }

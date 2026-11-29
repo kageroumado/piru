@@ -177,7 +177,7 @@ final class BackupManager {
 
     // The sealed backups hold the user's own journals. While the decoy
     // journal shows, the backup page there reads and writes choices of its
-    // own (``PrivacySettings/key(_:defaults:)``) and no file: nothing done
+    // own (``PrivacySettings/journalChoices(defaults:)``) and no file: nothing done
     // from the decoy can restore, replace, re-key or delete the real backup.
 
     /// The user's own journal is showing, so the sealed backups are in reach.
@@ -187,23 +187,20 @@ final class BackupManager {
 
     /// Whether automatic iCloud backups are enabled. Off by default.
     var autoICloudEnabled: Bool {
-        get { defaults.bool(forKey: PrivacySettings.key(Self.autoEnabledKey, defaults: defaults)) }
-        set {
-            defaults.set(newValue, forKey: PrivacySettings.key(Self.autoEnabledKey, defaults: defaults))
-        }
+        get { PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.autoEnabledKey) }
+        set { PrivacySettings.journalChoices(defaults: defaults).set(newValue, forKey: Self.autoEnabledKey) }
     }
 
     /// When the journal the iCloud Drive copy holds was read (`nil` if
     /// never): it holds every change saved before then.
     var lastBackupDate: Date? {
         get {
-            let t = defaults.double(forKey: PrivacySettings.key(Self.lastDateKey, defaults: defaults))
+            let t = PrivacySettings.journalChoices(defaults: defaults).double(forKey: Self.lastDateKey)
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
-            defaults.set(
-                newValue?.timeIntervalSince1970 ?? 0, forKey: PrivacySettings.key(Self.lastDateKey, defaults: defaults),
-            )
+            PrivacySettings.journalChoices(defaults: defaults)
+                .set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lastDateKey)
         }
     }
 
@@ -403,6 +400,7 @@ final class BackupManager {
     /// read and the file flags run off the main actor.
     func refreshDeviceBackupExclusion() {
         let stores = directory.backedUpStoreFileNames
+        let decoyStores = directory.decoyStoreFileNames
         let container = directory.containerURL
         let sealedFile = localURL
         let sealer = sealer
@@ -420,6 +418,7 @@ final class BackupManager {
                 iCloudSignedIn: iCloudAvailable, stores: stores, container: container, sealedFile: sealedFile,
                 sealer: sealer,
             )
+            await Self.excludeDecoyStores(decoyStores, in: container)
             // The decoy's backup pages say nothing of how the real one is keyed.
             automaticKey = reachesSealedBackups ? result.key : .deviceKey
             journalExcludedFromDeviceBackups = result.excluded
@@ -472,6 +471,13 @@ final class BackupManager {
             caches: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
         )
         return ExclusionResult(key: key, excluded: excluded, keyIdentity: keyIdentity)
+    }
+
+    /// Whatever Keep Journal Out of Device Backups says: the decoy's stores
+    /// are never in a device backup (``ProfileDirectory/decoyStoreFileNames``).
+    @concurrent
+    private nonisolated static func excludeDecoyStores(_ names: [String], in container: URL) async {
+        DeviceBackupExclusion.apply(excluded: true, storeFileNames: names, container: container, caches: nil)
     }
 
     /// Keep the journal out of device backups from now on, or put it back.
