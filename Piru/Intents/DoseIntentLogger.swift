@@ -1,5 +1,8 @@
 import Foundation
 import SwiftData
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 /// The headless save behind the Log Dose action: the quick-log tray's commit
 /// with no tray on screen. The dose is staged through ``DoseTrayModel`` so its
@@ -13,6 +16,18 @@ enum DoseIntentLogger {
     /// a context from; App Intents launch the app in the background first, so
     /// the store is open before `perform()` runs.
     static var modelContainer: ModelContainer?
+
+    /// Whoever runs a shortcut may read and write the journal: the device is
+    /// unlocked, and so is Piru. Siri answers queries and suggestions on the
+    /// Lock Screen, and an unlocked phone with Piru locked is in the hands of
+    /// someone who has not typed Piru's passcode. Every entity query and
+    /// every action that saves or reports without opening Piru checks this.
+    static func journalIsOpen(lock: AppLockStore = .shared) -> Bool {
+        #if canImport(UIKit)
+            guard UIApplication.shared.isProtectedDataAvailable else { return false }
+        #endif
+        return !lock.isLocked
+    }
 
     /// One dose as an automation describes it. Everything but the name is
     /// optional and defaults the way the tray would: the substance's default
@@ -56,8 +71,10 @@ enum DoseIntentLogger {
 
     /// Save one dose into `context` and return it; for a combination product,
     /// its first component. The catalog must be loaded.
-    static func log(_ request: Request, in context: ModelContext, customs: [CustomSubstanceEntry]? = nil) async throws -> DoseEntry {
-        guard let first = try await logAll(request, in: context, customs: customs).first else {
+    static func log(
+        _ request: Request, in context: ModelContext, customs: [CustomSubstanceEntry]? = nil, lock: AppLockStore = .shared,
+    ) async throws -> DoseEntry {
+        guard let first = try await logAll(request, in: context, customs: customs, lock: lock).first else {
             throw Failure.unknownSubstance(request.name)
         }
         return first
@@ -65,7 +82,14 @@ enum DoseIntentLogger {
 
     /// Save every entry the request produces into `context`. `customs` stands
     /// in for the custom-substance store (tests); the catalog must be loaded.
-    static func logAll(_ request: Request, in context: ModelContext, customs: [CustomSubstanceEntry]? = nil) async throws -> [DoseEntry] {
+    /// Nothing is saved while Piru is locked.
+    static func logAll(
+        _ request: Request,
+        in context: ModelContext,
+        customs: [CustomSubstanceEntry]? = nil,
+        lock: AppLockStore = .shared,
+    ) async throws -> [DoseEntry] {
+        guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
         let staged: [StagedDose]
         if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
             staged = stage(request, as: combination)

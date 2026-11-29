@@ -153,6 +153,34 @@ struct RestockInventoryIntentTests {
     }
 
     @Test
+    func `While Piru is locked nothing is listed and nothing is restocked`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = container.mainContext
+        let item = track(first, unit: "tabs", initial: 30)
+        try context.save()
+        let fixture = try AppLockFixture()
+        try await fixture.launch().enable(passcode: "111111")
+        let lock = fixture.launch()
+        #expect(lock.isLocked)
+
+        // The entity picker reads this list: no names, no amounts.
+        #expect(InventoryRestocker.trackedItems(in: context, lock: lock).isEmpty)
+        #expect(throws: DoseIntentLogger.Failure.self) {
+            try InventoryRestocker.restock(ids: [item.id], amount: 60, marksFull: false, in: context, lock: lock)
+        }
+        #expect(throws: DoseIntentLogger.Failure.self) {
+            try InventoryRestocker.restockAll(marksFull: false, in: context, lock: lock)
+        }
+        #expect(item.currentQuantity == 30)
+        #expect(item.manualEvents.count == 1)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(InventoryRestocker.trackedItems(in: context, lock: lock).map(\.id) == [item.id])
+        _ = try InventoryRestocker.restock(ids: [item.id], amount: 60, marksFull: false, in: context, lock: lock)
+        #expect(item.currentQuantity == 90)
+    }
+
+    @Test
     func `The last refill is the most recent restock or initial amount`() {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let item = InventoryItem(
