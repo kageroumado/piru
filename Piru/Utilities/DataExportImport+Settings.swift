@@ -70,6 +70,7 @@ enum ExportedSettings {
         .init(key: SkinDefaults.skinKey, domain: .appGroup, kind: .string),
         .init(key: SkinDefaults.colorSchemeKey, domain: .appGroup, kind: .string),
         .init(key: SkinDefaults.decorationsKey, domain: .appGroup, kind: .bool),
+        .init(key: SkinDefaults.kaleidoscopeKey, domain: .appGroup, kind: .data),
         .init(key: "dockShortcuts", domain: .appGroup, kind: .data),
         .init(key: "dockLabels", domain: .appGroup, kind: .data),
         .init(key: "stackRedoses", domain: .appGroup, kind: .bool),

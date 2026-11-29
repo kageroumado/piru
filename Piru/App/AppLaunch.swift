@@ -53,6 +53,7 @@ enum AppLaunch {
         // Point `Skin.current` at the observable store so the semantic-color
         // shorthands in Shared/ follow a skin change, not a UserDefaults snapshot.
         SkinStore.activate()
+        KaleidoscopeTint.activate()
 
         // Automatic lightweight migration fills the SAME UUID into every
         // pre-existing DoseEntry when it adds `id` (the default expression is

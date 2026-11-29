@@ -560,6 +560,43 @@ SKINS = {
         "leaf/shade": ((0.900, 0.045, 135.0), (0.215, 0.055, 158.0)),
         "leaf/light": ((0.860, 0.065, 140.0), (0.290, 0.075, 152.0)),
     },
+    # Kaleidoscope: a grape night and a pink pearl day. The scene's light is
+    # not here: it goes round the whole hue wheel and is computed from Oklch
+    # in `KaleidoscopeLight`. The semantic set is fruit, spread round the
+    # wheel clear of the pink accent: blood orange danger, lemon caution, kiwi
+    # success, blueberry info. The accent and the danger are the closest pair
+    # (0.12 to 0.13 Oklab dE on text, as Hanabi's accent and blue suit are).
+    "kaleidoscope": {
+        "surface/background": ((0.960, 0.025, 345.0), (0.165, 0.050, 305.0)),
+        "surface/card": ((0.990, 0.010, 345.0), (0.225, 0.060, 305.0)),
+        "surface/input": ((0.935, 0.030, 340.0), (0.275, 0.065, 305.0)),
+        "stroke": ((0.700, 0.110, 330.0), (0.580, 0.160, 320.0)),  # an orchid hairline
+        "shadow": ((0.780, 0.160, 345.0), (0.700, 0.250, 340.0)),  # the soft surface's glow
+        "eyebrow": ((0.450, 0.140, 305.0), (0.830, 0.100, 310.0)),  # grape
+        "text/secondary": ((0.480, 0.035, 320.0), (0.780, 0.040, 320.0)),
+        "accent/text": ((0.500, 0.200, 352.0), (0.830, 0.150, 350.0)),  # dragonfruit
+        "accent/mark": ((0.610, 0.240, 352.0), (0.730, 0.220, 352.0)),
+        "accent/on": ((0.990, 0.010, 345.0), (0.165, 0.050, 305.0)),
+        "semantic/success/text": ((0.520, 0.140, 142.0), (0.830, 0.170, 140.0)),  # kiwi
+        "semantic/success/accent": ((0.600, 0.160, 142.0), (0.790, 0.180, 140.0)),
+        "semantic/caution/text": ((0.530, 0.115, 95.0), (0.870, 0.150, 98.0)),  # lemon
+        "semantic/caution/accent": ((0.700, 0.140, 95.0), (0.840, 0.160, 98.0)),
+        "semantic/info/text": ((0.490, 0.150, 250.0), (0.770, 0.120, 245.0)),  # blueberry
+        "semantic/info/accent": ((0.570, 0.170, 250.0), (0.700, 0.150, 248.0)),
+        "semantic/danger/text": ((0.530, 0.190, 30.0), (0.750, 0.170, 32.0)),  # blood orange
+        "semantic/danger/accent": ((0.610, 0.220, 30.0), (0.680, 0.210, 30.0)),
+        "title/fill": ((0.320, 0.130, 320.0), (0.940, 0.070, 345.0)),
+        "title/stroke": ((0.200, 0.050, 310.0), (0.120, 0.030, 305.0)),
+        # The title sits straight on the glass in a thin storybook face: its
+        # halo is the ground's own tone, to clear the glass from around it.
+        "title/shadow": ((0.985, 0.015, 345.0), (0.150, 0.070, 305.0)),
+        # The glazed cards' rim, at full saturation and never gated. Paler by
+        # day.
+        "glass/grape": ((0.740, 0.130, 300.0), (0.600, 0.250, 300.0)),
+        "glass/dragonfruit": ((0.780, 0.150, 350.0), (0.720, 0.250, 350.0)),
+        "glass/mango": ((0.870, 0.110, 65.0), (0.860, 0.165, 60.0)),
+        "glass/orchid": ((0.760, 0.150, 328.0), (0.690, 0.260, 328.0)),
+    },
 }
 
 TEXT_ROLES = {
