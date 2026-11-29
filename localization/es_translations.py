@@ -3928,7 +3928,6 @@ ES = {
     "Every Launch": "En cada inicio",
     "Until you enter your passcode": "Hasta que ingreses tu código",
     "Open It With": "Se abre con",
-    "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.": "Tu código en la pantalla de bloqueo trae de vuelta tu diario. Face ID abre el diario que se esté mostrando.",
     "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.": "Para Tocar atrás, crea un atajo con la acción Cambiar diario de Piru y elígelo en Configuración ▸ Accesibilidad ▸ Tocar ▸ Tocar atrás.",
     "Turn Off Decoy Journal?": "¿Desactivar el diario señuelo?",
     "Delete Decoy Journal": "Eliminar el diario señuelo",
@@ -4025,6 +4024,14 @@ ES = {
     "Paired both ways. You can send each other sessions.": "Emparejados en ambos sentidos. Ya pueden enviarse sesiones.",
     "Unlock to Open Your Journal": "Desbloquea para abrir tu diario",
     "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.": "Piru no pudo abrir el archivo de tu diario esta vez, así que estas cifras son del almacenamiento temporal. El archivo se conserva en este dispositivo, y lo que registres ahora se pierde cuando Piru se cierre.",
+    # Decoy Journal: the sensor the device has
+    "Your passcode at the lock screen brings your journal back.": "Tu código en la pantalla de bloqueo trae de vuelta tu diario.",
+    "Face ID opens whichever journal is showing.": "Face ID abre el diario que se esté mostrando.",
+    "Touch ID opens whichever journal is showing.": "Touch ID abre el diario que se esté mostrando.",
+    "Optic ID opens whichever journal is showing.": "Optic ID abre el diario que se esté mostrando.",
+    "Your fingerprint or face opens whichever journal is showing.": "Tu huella o tu cara abren el diario que se esté mostrando.",
+    # App Lock: the pad's short biometric label
+    "Biometrics": "Biometría",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

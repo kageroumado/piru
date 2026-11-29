@@ -88,6 +88,7 @@ struct DecoyJournalView: View {
 private struct WaysInSection: View {
     @Binding var settingPasscode: Bool
     @State private var decoy = DecoyJournal.shared
+    @State private var lock = AppLockStore.shared
 
     var body: some View {
         Section {
@@ -122,7 +123,10 @@ private struct WaysInSection: View {
             Text("Open It With")
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text("Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.")
+                Text("Your passcode at the lock screen brings your journal back.")
+                if let biometry = lock.biometry {
+                    biometry.opensShowingJournal
+                }
                 #if os(iOS)
                     if decoy.allowsShortcut {
                         Text("For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.")

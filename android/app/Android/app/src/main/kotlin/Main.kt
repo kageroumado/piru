@@ -89,6 +89,7 @@ open class MainActivity: AppCompatActivity {
         AndroidDocuments.register(this)
         AndroidBackupFolder.register(this)
         AndroidCamera.register(this)
+        AndroidPrivacy.register(this)
         enableEdgeToEdge()
 
         setContent {

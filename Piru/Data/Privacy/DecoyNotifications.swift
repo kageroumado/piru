@@ -38,10 +38,9 @@ nonisolated enum DecoyNotifications {
 
     /// The decoy journal is showing: put the notifications of `hidden` away.
     /// Safe to run again; a second pass finds nothing left to do.
-    static func hide(
-        profiles hidden: Set<UUID>, center: UNUserNotificationCenter = .current(), holdFile: URL = holdFileURL,
-    ) async {
+    static func hide(profiles hidden: Set<UUID>, holdFile: URL = holdFileURL) async {
         guard !hidden.isEmpty else { return }
+        let center = UNUserNotificationCenter.current()
         var held = loadHeld(from: holdFile)
         var withdrawn: [String] = []
         for request in await center.pendingNotificationRequests() {
@@ -93,10 +92,9 @@ nonisolated enum DecoyNotifications {
     /// The user's own journal is back: its reminders say what Hide Details
     /// lets them say, and what was held is scheduled again for the moments
     /// still ahead.
-    static func restore(
-        hidesDetails: Bool, center: UNUserNotificationCenter = .current(), holdFile: URL = holdFileURL, now: Date = .now,
-    ) async {
-        await NotificationDisclosure.rewritePending(hidden: hidesDetails, center: center)
+    static func restore(hidesDetails: Bool, holdFile: URL = holdFileURL, now: Date = .now) async {
+        await NotificationDisclosure.rewritePending(hidden: hidesDetails)
+        let center = UNUserNotificationCenter.current()
         for record in loadHeld(from: holdFile) {
             guard let restored = record.request(hidden: hidesDetails, now: now) else { continue }
             try? await center.add(restored)

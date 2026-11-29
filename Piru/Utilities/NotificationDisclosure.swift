@@ -95,11 +95,8 @@ nonisolated enum NotificationDisclosure {
     /// instead of being left to say what it says; the identifiers come back
     /// so the caller can have its scheduler make them again.
     @discardableResult
-    static func rewritePending(
-        hidden: Bool,
-        center: UNUserNotificationCenter = .current(),
-        matching: @Sendable (String) -> Bool = { _ in true },
-    ) async -> [String] {
+    static func rewritePending(hidden: Bool, matching: @Sendable (String) -> Bool = { _ in true }) async -> [String] {
+        let center = UNUserNotificationCenter.current()
         var removed: [String] = []
         for request in await center.pendingNotificationRequests() where matching(request.identifier) {
             if let rewritten = rewritten(request, hidden: hidden) {
@@ -125,7 +122,8 @@ nonisolated enum NotificationDisclosure {
     /// Put every notification already on the Lock Screen in the hidden form.
     /// A delivered notification cannot be edited, so each is posted again
     /// under its own identifier, which replaces it, silently.
-    static func hideDelivered(center: UNUserNotificationCenter = .current()) async {
+    static func hideDelivered() async {
+        let center = UNUserNotificationCenter.current()
         for notification in await center.deliveredNotifications() where !isHidden(notification.request.content) {
             let content = hidden(notification.request.content)
             content.sound = nil

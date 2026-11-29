@@ -749,3 +749,50 @@ extension AttributedString {
         set {}
     }
 }
+
+/// A key pressed on a hardware keyboard. SkipFuseUI delivers none to a view, so the passcode
+/// pad, the one view that listens, takes its digits from its keys on Android.
+nonisolated struct KeyPress {
+    enum Result {
+        case handled
+        case ignored
+    }
+
+    let characters: String
+}
+
+/// A named key, for `onKeyPress(_:action:)`.
+nonisolated struct KeyEquivalent {
+    static let delete = KeyEquivalent()
+}
+
+extension View {
+    /// SkipFuseUI has no keyboard focus for a view, so there is nothing to make focusable.
+    func androidFocusable() -> some View { self }
+    func androidFocusEffectDisabled() -> some View { self }
+
+    func onKeyPress(characters _: CharacterSet, action _: @escaping (KeyPress) -> KeyPress.Result) -> some View {
+        self
+    }
+
+    func onKeyPress(_: KeyEquivalent, action _: @escaping () -> KeyPress.Result) -> some View {
+        self
+    }
+}
+
+/// SkipFuseUI has no per-frame geometry, so a geometry effect leaves its view where it is.
+/// Piru's one use is the shake of the passcode dots after a wrong code: the dots still
+/// clear and the message still shows.
+nonisolated struct ProjectionTransform {
+    init(_: CGAffineTransform) {}
+}
+
+protocol GeometryEffect: ViewModifier {
+    func effectValue(size: CGSize) -> ProjectionTransform
+}
+
+extension GeometryEffect {
+    func body(content: Content) -> some View {
+        content
+    }
+}
