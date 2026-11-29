@@ -157,7 +157,7 @@ private final class CustomSubstanceDraft {
 
     func buildHalfLife() -> Double? {
         guard let v = halfLifeMinutes, v > 0 else { return nil }
-        return min(v, CustomSubstanceEntry.maximumHalfLifeMinutes)
+        return v
     }
 
     /// Write every draft field onto an entry — the one assignment block all

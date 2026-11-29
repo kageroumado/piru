@@ -15,9 +15,6 @@ private func makeTestContainer() throws -> ModelContainer {
 @Suite("DataExportImport — timestamp bounds")
 @MainActor
 struct DataExportImportTimestampBoundsTests {
-    private static let upper = Date.distantFuture
-    private static let lower = Date.distantPast
-
     @Test
     func `A time in range converts to milliseconds and back unchanged`() {
         #expect(Date(timeIntervalSince1970: 1_700_000_000.5).msSince1970 == 1_700_000_000_500)
@@ -37,10 +34,10 @@ struct DataExportImportTimestampBoundsTests {
 
     @Test
     func `A file's timestamp past distantPast or distantFuture lands on it`() {
-        #expect(Date(ms: .max) == Self.upper)
-        #expect(Date(ms: .min) == Self.lower)
-        #expect(Date(ms: Self.upper.msSince1970 + 1) == Self.upper)
-        #expect(Date(ms: Self.lower.msSince1970) == Self.lower)
+        #expect(Date(ms: .max) == .distantFuture)
+        #expect(Date(ms: .min) == .distantPast)
+        #expect(Date(ms: Date.distantFuture.msSince1970 + 1) == .distantFuture)
+        #expect(Date(ms: Date.distantPast.msSince1970) == .distantPast)
     }
 
     /// `.distantPast` is how a med says it has no start date, which the
@@ -67,7 +64,7 @@ struct DataExportImportTimestampBoundsTests {
         try DataExportImport.importJSON(data: file, context: context, customStore: customStore)
 
         let favorite = try #require(try context.fetch(FetchDescriptor<FavoriteSubstance>()).first)
-        #expect(favorite.createdAt == Self.upper)
+        #expect(favorite.createdAt == .distantFuture)
         let exported = try DataExportImport.exportJSON(context: context, customStore: customStore)
         try DataExportImport.validate(exported)
     }
@@ -91,7 +88,7 @@ struct DataExportImportTimestampBoundsTests {
 
         let fresh = try ModelContext(makeTestContainer())
         try DataExportImport.importJSON(data: exported, context: fresh, customStore: customStore)
-        #expect(try fresh.fetch(FetchDescriptor<FavoriteSubstance>()).first?.createdAt == Self.upper)
+        #expect(try fresh.fetch(FetchDescriptor<FavoriteSubstance>()).first?.createdAt == .distantFuture)
     }
 
     @Test
@@ -108,7 +105,7 @@ struct DataExportImportTimestampBoundsTests {
         try DataExportImport.importJSON(data: file, context: context)
 
         let dose = try #require(try context.fetch(FetchDescriptor<DoseEntry>()).first)
-        #expect(dose.timestamp == Self.upper)
+        #expect(dose.timestamp == .distantFuture)
         // The same file again is the same dose, not a second one.
         try DataExportImport.importJSON(data: file, context: context)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
@@ -132,9 +129,9 @@ struct DataExportImportTimestampBoundsTests {
         try DataExportImport.importJSON(data: file, context: context)
 
         let dose = try #require(try context.fetch(FetchDescriptor<DoseEntry>()).first)
-        #expect(dose.timestamp == Self.lower)
+        #expect(dose.timestamp == .distantPast)
         let notes = try context.fetch(FetchDescriptor<SessionNote>())
-        #expect(notes.contains { $0.timestamp == Self.upper })
+        #expect(notes.contains { $0.timestamp == .distantFuture })
         _ = try DataExportImport.exportJSON(format: .psyLog, context: context)
 
         // The same file again repeats neither the dose nor the note.
@@ -306,12 +303,17 @@ struct DataExportImportNumberBoundsTests {
     }
 
     @Test
-    func `A half-life is held to a century, in a file and in the form`() throws {
+    func `A half-life is held to a century wherever an entry is built`() throws {
         let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
         _ = try imported(customStore: customStore)
         let entry = try #require(customStore.all.first { $0.name == "Depot X" })
         #expect(entry.halfLifeMinutes == CustomSubstanceEntry.maximumHalfLifeMinutes)
         #expect(CustomSubstanceEntry(name: "Y", halfLifeMinutes: 90).halfLifeMinutes == 90)
+        // A value typed past the bound is stored as typed and read back held.
+        var typed = entry
+        typed.halfLifeMinutes = 1e30
+        customStore.update(typed)
+        #expect(customStore.all.first { $0.name == "Depot X" }?.halfLifeMinutes == CustomSubstanceEntry.maximumHalfLifeMinutes)
         let halfLife = try #require(HalfLife(minutes: entry.halfLifeMinutes, lower: nil, upper: nil))
         #expect(!halfLife.displayText.isEmpty)
     }

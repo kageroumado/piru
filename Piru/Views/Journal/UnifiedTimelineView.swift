@@ -222,7 +222,7 @@ struct UnifiedTimelineView: View {
                 state = min(max(value.magnification, 0.7), 1.6)
             }
             .onEnded { value in
-                zoom = min(max(zoom * value.magnification, TimelineZoom.range.lowerBound), TimelineZoom.range.upperBound)
+                zoom = TimelineZoom.clamped(zoom * value.magnification)
             }
     }
 
