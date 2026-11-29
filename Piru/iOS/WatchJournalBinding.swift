@@ -61,6 +61,10 @@ nonisolated enum WatchMessage: Codable, Hashable, Sendable {
 /// held here for its own journal and logged when that journal is bound again.
 /// It never lands in the journal on screen. A dose that arrives while the
 /// journal is sealed on a locked phone waits here the same way.
+///
+/// The binding names the decoy's profile while the decoy is bound, so it is
+/// kept on this device alone (``DeviceOnlyDefaults``), beside `defaults`;
+/// the generation itself stays in `defaults`.
 nonisolated enum WatchJournalBinding {
     static let boundJournalKey = "watchSync.boundJournal"
     static let generationOwnersKey = "watchSync.generationOwners"
@@ -71,21 +75,22 @@ nonisolated enum WatchJournalBinding {
     /// advanced.
     @discardableResult
     static func note(_ journal: UUID, defaults: UserDefaults = .standard) -> Bool {
-        let previous = defaults.string(forKey: boundJournalKey).flatMap(UUID.init(uuidString:))
-        defaults.set(journal.uuidString, forKey: boundJournalKey)
+        let store = DeviceOnlyDefaults.beside(defaults)
+        let previous = store.string(forKey: boundJournalKey).flatMap(UUID.init(uuidString:))
+        store.set(journal.uuidString, forKey: boundJournalKey)
         guard let previous, previous != journal else { return false }
-        var owners = defaults.dictionary(forKey: generationOwnersKey) as? [String: String] ?? [:]
+        var owners = store.stringMap(forKey: generationOwnersKey)
         owners[String(JournalResetGeneration.current(in: defaults))] = previous.uuidString
         let next = JournalResetGeneration.advanceForJournalChange(in: defaults)
         owners[String(next)] = journal.uuidString
-        defaults.set(owners, forKey: generationOwnersKey)
+        store.set(owners, forKey: generationOwnersKey)
         return true
     }
 
     /// The journal the watch logged into under `generation`, when a journal
     /// change recorded it.
     static func journal(ofGeneration generation: Int, defaults: UserDefaults = .standard) -> UUID? {
-        (defaults.dictionary(forKey: generationOwnersKey) as? [String: String])?[String(generation)]
+        DeviceOnlyDefaults.beside(defaults).stringMap(forKey: generationOwnersKey)[String(generation)]
             .flatMap(UUID.init(uuidString:))
     }
 
@@ -100,24 +105,24 @@ nonisolated enum WatchJournalBinding {
     /// dose made from that list is still logged there.
     @discardableResult
     static func noteReset(of deleted: UUID, defaults: UserDefaults = .standard) -> Bool {
-        guard let bound = defaults.string(forKey: boundJournalKey) else { return true }
+        let store = DeviceOnlyDefaults.beside(defaults)
+        guard let bound = store.string(forKey: boundJournalKey) else { return true }
         let current = JournalResetGeneration.current(in: defaults)
         guard bound == deleted.uuidString else {
-            var owners = defaults.dictionary(forKey: generationOwnersKey) as? [String: String] ?? [:]
+            var owners = store.stringMap(forKey: generationOwnersKey)
             owners[String(current - 1)] = bound
-            defaults.set(owners, forKey: generationOwnersKey)
+            store.set(owners, forKey: generationOwnersKey)
             return false
         }
-        var resets = defaults.dictionary(forKey: resetGenerationsKey) as? [String: String] ?? [:]
+        var resets = store.stringMap(forKey: resetGenerationsKey)
         resets[String(current)] = bound
-        defaults.set(resets, forKey: resetGenerationsKey)
+        store.set(resets, forKey: resetGenerationsKey)
         return true
     }
 
     /// Whether Delete Everything emptied `journal` after `generation`.
     static func wasEmptied(_ journal: UUID, after generation: Int, defaults: UserDefaults = .standard) -> Bool {
-        let resets = defaults.dictionary(forKey: resetGenerationsKey) as? [String: String] ?? [:]
-        return resets.contains { key, value in
+        DeviceOnlyDefaults.beside(defaults).stringMap(forKey: resetGenerationsKey).contains { key, value in
             (Int(key) ?? .min) > generation && value == journal.uuidString
         }
     }
