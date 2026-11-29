@@ -28,10 +28,10 @@ import SwiftUI
 /// the active profile's store and rebuilds it when that changes, which is how the decoy
 /// journal takes the place of the user's own and gives it back.
 ///
-/// The lock screen is a layer of this stack, observed here: an `.overlay` drawn from a view
-/// modifier, as the Mac does it (`privacyShield()`), never appears under SkipUI. A sheet is
-/// shown above the whole stack, so the sheets close as Piru locks, and none opens while it
-/// is locked.
+/// While Piru is locked the journal's views are not built at all, only the lock screen: a
+/// sheet is drawn above everything in the window, so one a view opened itself would stay up
+/// over a lock screen layered on top. Unbuilt, every view takes what it presented with it.
+/// The navigator's sheets are dismissed too, or they would open again with the journal.
 private struct JournalRoot: View {
     @State private var lock = AppLockStore.shared
     @State private var navigator = AppNavigator.shared
@@ -39,16 +39,15 @@ private struct JournalRoot: View {
     var body: some View {
         // The journal opens on the first read of the launch's container.
         let _ = PiruAndroidLaunch.container
-        ZStack {
-            ProfileRoot {
-                ContentView()
-            }
-            .disabled(lock.isLocked)
-            .accessibilityHidden(lock.isLocked)
+        Group {
             if lock.isLocked {
                 AppLockScreen(isActive: true)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Theme.background)
+            } else {
+                ProfileRoot {
+                    ContentView()
+                }
             }
         }
         .onChange(of: lock.isLocked) { _, locked in
