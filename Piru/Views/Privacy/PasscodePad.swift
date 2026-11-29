@@ -1,69 +1,54 @@
 import SwiftUI
 
-/// Six dots over a number pad. Collects a passcode and hands it to `submit`
-/// when the sixth digit lands; a `false` answer shakes the dots and clears them.
+/// Six dots over a number pad, laid out as the iPhone Lock Screen lays out its
+/// own: round glass keys with their letters, low on the screen, and two text
+/// actions under the outer columns. Collects a passcode and hands it to
+/// `submit` when the sixth digit lands; a `false` answer shakes the dots and
+/// clears them.
 struct PasscodePad: View {
+    /// A text action under the pad's left column, where the Lock Screen keeps
+    /// Emergency.
+    struct Action {
+        let label: Text
+        let accessibilityLabel: Text
+        var isEnabled = true
+        let perform: () -> Void
+    }
+
     let title: Text
     /// Shown under the dots: why the last code was refused.
     var message: Text?
     /// The pad takes no digits while set.
     var isDisabled = false
+    var leadingAction: Action?
     let submit: (String) async -> Bool
 
     @State private var digits = ""
     @State private var shake = 0
     @State private var isChecking = false
 
-    private enum Metrics {
+    /// The Lock Screen's keypad keeps one size at every text size, and so does
+    /// this one: the keys are sized to fit three across the narrowest iPhone.
+    fileprivate enum Metrics {
+        static let key: CGFloat = 78
+        static let columnGap: CGFloat = 26
+        static let rowGap: CGFloat = 16
         static let dot: CGFloat = 13
-        static let dotGap: CGFloat = 14
-        static let key: CGFloat = 72
-        static let keyGap: CGFloat = 18
-        static let rowGap: CGFloat = 14
+        static let dotGap: CGFloat = 22
+        /// The height of the text actions' row: the minimum tap target.
+        static let actionHeight: CGFloat = 44
     }
 
     private static let rows: [[Int]] = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 
     var body: some View {
-        VStack(spacing: Spacing.xxxl) {
-            VStack(spacing: Spacing.xxl) {
-                title
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                PasscodeDots(filled: digits.count)
-                    .modifier(ShakeEffect(shakes: shake))
-                    .animation(.linear(duration: 0.32), value: shake)
-                (message ?? Text(verbatim: " "))
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                    .accessibilityHidden(message == nil)
-            }
-            Grid(horizontalSpacing: Metrics.keyGap, verticalSpacing: Metrics.rowGap) {
-                ForEach(Self.rows, id: \.self) { row in
-                    GridRow {
-                        ForEach(row, id: \.self) { digit in
-                            PasscodeKey(digit: digit, size: Metrics.key) { append(digit) }
-                        }
-                    }
-                }
-                GridRow {
-                    Color.clear.frame(width: Metrics.key, height: Metrics.key)
-                    PasscodeKey(digit: 0, size: Metrics.key) { append(0) }
-                    Button(action: deleteLast) {
-                        Image(systemName: "delete.left")
-                            .font(.title3)
-                            .frame(width: Metrics.key, height: Metrics.key)
-                            .contentShape(.circle)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .accessibilityLabel(Text("Delete"))
-                    .disabled(digits.isEmpty)
-                }
-            }
-            .disabled(isDisabled || isChecking)
-            .opacity(isDisabled ? Theme.Opacity.muted : 1)
+        VStack(spacing: 0) {
+            Spacer(minLength: Spacing.xxxl)
+            header
+            Spacer(minLength: Spacing.xxxl)
+            keys
+            Spacer(minLength: Spacing.xxxl)
+            actions
         }
         .focusable()
         .focusEffectDisabled()
@@ -76,6 +61,71 @@ struct PasscodePad: View {
             deleteLast()
             return .handled
         }
+    }
+
+    private var header: some View {
+        VStack(spacing: Spacing.xxl) {
+            title
+                .font(.title3)
+                .multilineTextAlignment(.center)
+            PasscodeDots(filled: digits.count)
+                .modifier(ShakeEffect(shakes: shake))
+                .animation(.linear(duration: 0.32), value: shake)
+            (message ?? Text(verbatim: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityHidden(message == nil)
+        }
+    }
+
+    private var keys: some View {
+        // Spacing 0: the keys never melt into one another.
+        GlassEffectContainer(spacing: 0) {
+            Grid(horizontalSpacing: Metrics.columnGap, verticalSpacing: Metrics.rowGap) {
+                ForEach(Self.rows, id: \.self) { row in
+                    GridRow {
+                        ForEach(row, id: \.self) { digit in
+                            PasscodeKey(digit: digit) { append(digit) }
+                        }
+                    }
+                }
+                GridRow {
+                    Color.clear.frame(width: Metrics.key, height: Metrics.key)
+                    PasscodeKey(digit: 0) { append(0) }
+                    Color.clear.frame(width: Metrics.key, height: Metrics.key)
+                }
+            }
+        }
+        .disabled(isDisabled || isChecking)
+        .opacity(isDisabled ? Theme.Opacity.muted : 1)
+    }
+
+    private var actions: some View {
+        HStack(spacing: Metrics.columnGap) {
+            Group {
+                if let leadingAction {
+                    Button(action: leadingAction.perform) {
+                        leadingAction.label
+                    }
+                    .disabled(!leadingAction.isEnabled)
+                    .accessibilityLabel(leadingAction.accessibilityLabel)
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: Metrics.key, height: Metrics.actionHeight)
+            Color.clear.frame(width: Metrics.key, height: Metrics.actionHeight)
+            Button("Delete", action: deleteLast)
+                .frame(width: Metrics.key, height: Metrics.actionHeight)
+                .opacity(digits.isEmpty ? 0 : 1)
+                .disabled(digits.isEmpty || isChecking)
+                .accessibilityHidden(digits.isEmpty)
+        }
+        .buttonStyle(.plain)
+        .font(.body)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     private func append(_ digit: Int) {
@@ -106,12 +156,12 @@ private struct PasscodeDots: View {
     let filled: Int
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: PasscodePad.Metrics.dotGap) {
             ForEach(0 ..< PasscodeVault.codeLength, id: \.self) { index in
                 Circle()
                     .strokeBorder(.primary, lineWidth: 1.5)
                     .background(Circle().fill(index < filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.clear)))
-                    .frame(width: 13, height: 13)
+                    .frame(width: PasscodePad.Metrics.dot, height: PasscodePad.Metrics.dot)
             }
         }
         .accessibilityElement()
@@ -120,21 +170,34 @@ private struct PasscodeDots: View {
     }
 }
 
+/// One round glass key: the digit, and under it the letters a phone keypad
+/// prints there. The letter line is kept on 1 and 0 too, so every digit sits
+/// at the same height.
 private struct PasscodeKey: View {
     let digit: Int
-    let size: CGFloat
     let action: () -> Void
+
+    private static let letters: [Int: String] = [
+        2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ",
+    ]
 
     var body: some View {
         Button(action: action) {
-            Text(digit, format: .number)
-                .font(.title.weight(.regular))
-                .monospacedDigit()
-                .frame(width: size, height: size)
-                .background(Color.platformTertiarySystemFill, in: .circle)
-                .contentShape(.circle)
+            VStack(spacing: -1) {
+                Text(digit, format: .number)
+                    .font(.system(size: 36, weight: .regular))
+                    .monospacedDigit()
+                Text(verbatim: Self.letters[digit] ?? " ")
+                    .font(.system(size: 10, weight: .bold))
+                    .tracking(2)
+                    .accessibilityHidden(true)
+            }
+            .frame(width: PasscodePad.Metrics.key, height: PasscodePad.Metrics.key)
+            .contentShape(.circle)
         }
         .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel(Text(digit, format: .number))
     }
 }
 
