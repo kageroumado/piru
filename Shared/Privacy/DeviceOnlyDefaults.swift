@@ -46,7 +46,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     static let shared = DeviceOnlyDefaults(
         file: file(in: ProfileRegistry.containerURL),
         legacy: ProfileRegistry.groupDefaults,
-        movesLegacy: Bundle.main.bundleURL.pathExtension == "app",
+        writes: Bundle.main.bundleURL.pathExtension == "app",
     )
 
     static func file(in container: URL) -> URL {
@@ -99,7 +99,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let store = pairings.withLock { pairings in
             if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
             let store = pairings.byPath[path]
-                ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path), legacy: held.defaults, movesLegacy: true)
+                ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path), legacy: held.defaults, writes: true)
             pairings.byPath[path] = store
             pairings.bySuite[id] = Pairing(held: held, store: store)
             return store
@@ -206,7 +206,14 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         /// `false` for a file that exists and can't be read yet.
         var readable = false
         var loaded = false
+        /// The file reads but does not decode, and is still in place: a
+        /// store that only reads leaves it there, and nothing writes over it.
+        var damaged = false
     }
+
+    /// Set in a fresh file in place of one that did not decode, until a
+    /// passcode says which journal shows (``forgetLostChoices()``).
+    static let choicesLostKey = "deviceOnly.choicesLost"
 
     private let file: URL
     private let state = Mutex(State())
@@ -219,12 +226,23 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         file.standardizedFileURL.path
     }
 
-    /// A store over `file`, reading a choice it lacks from `legacy`, and with
-    /// `movesLegacy` moving those choices here at its first read or write.
-    init(file: URL, legacy: UserDefaults? = nil, movesLegacy: Bool = false) {
+    /// The app's own store: it moves the legacy choices here, and sets a
+    /// file that does not decode aside. An extension's only reads.
+    private let writes: Bool
+
+    /// A store over `file`, reading a choice it lacks from `legacy`. With
+    /// `writes` it moves those choices here at its first read or write, and
+    /// sets aside a file that does not decode.
+    init(file: URL, legacy: UserDefaults? = nil, writes: Bool = false) {
         self.file = file
         self.legacy = legacy.map(Held.init)
-        movePending = Mutex(movesLegacy && legacy != nil)
+        self.writes = writes
+        movePending = Mutex(writes && legacy != nil)
+    }
+
+    /// The container whose device-only folder holds the file.
+    var container: URL {
+        file.deletingLastPathComponent().deletingLastPathComponent()
     }
 
     private func refresh(_ state: inout State) {
@@ -233,13 +251,38 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         if state.loaded, state.readable, state.modified == modified { return }
         state.modified = modified
         state.loaded = true
+        state.damaged = false
         guard let data = try? Data(contentsOf: file) else {
             state.values = [:]
             state.readable = !fm.fileExists(atPath: file.path)
             return
         }
-        state.values = (try? JSONDecoder().decode([String: Value].self, from: data)) ?? [:]
         state.readable = true
+        if let values = try? JSONDecoder().decode([String: Value].self, from: data) {
+            state.values = values
+            return
+        }
+        // Damaged: every choice is lost, and the store says so.
+        state.values = [Self.choicesLostKey: .bool(true)]
+        state.damaged = true
+        guard writes else { return }
+        // Set aside, never deleted, and a fresh file begins.
+        let aside = file.deletingLastPathComponent()
+            .appendingPathComponent("\(Self.fileName).damaged-\(Int(Date().timeIntervalSince1970))")
+        do {
+            try fm.moveItem(at: file, to: aside)
+            try write(state.values)
+            state.damaged = false
+            state.modified = (try? fm.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+            Logger.privacy.notice("Device-only choices did not decode; the file was set aside")
+        } catch {
+            Logger.privacy.error("Damaged device-only choices not set aside: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    private func write(_ values: [String: Value]) throws {
+        try ProfileRegistry.prepareDeviceOnlyFolder(for: file)
+        try JSONEncoder().encode(values).write(to: file, options: .atomic)
     }
 
     /// Change the values and write the file. `false`, changing nothing, when
@@ -248,15 +291,14 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     private func update(_ change: (inout [String: Value]) -> Void) -> Bool {
         state.withLock { state in
             refresh(&state)
-            guard state.readable else {
-                Logger.privacy.error("Device-only choices not saved: the file can't be read yet")
+            guard state.readable, !state.damaged else {
+                Logger.privacy.error("Device-only choices not saved: the file can't be read yet, or did not decode")
                 return false
             }
             var values = state.values
             change(&values)
             do {
-                try ProfileRegistry.prepareDeviceOnlyFolder(for: file)
-                try JSONEncoder().encode(values).write(to: file, options: .atomic)
+                try write(values)
             } catch {
                 Logger.privacy.error("Device-only choices not saved: \(error.localizedDescription, privacy: .public)")
                 return false
@@ -285,6 +327,17 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     }
 
     // MARK: - Reading
+
+    /// The choices were lost to a file that did not decode, and no passcode
+    /// has said since which journal shows.
+    var choicesLost: Bool {
+        if case .bool(true) = value(forKey: Self.choicesLostKey) { true } else { false }
+    }
+
+    /// A passcode said which journal shows: whatever was lost is settled.
+    func forgetLostChoices() {
+        removeObject(forKey: Self.choicesLostKey)
+    }
 
     /// `false` while the file exists and can't be read yet: every choice
     /// then answers as if it were not set.

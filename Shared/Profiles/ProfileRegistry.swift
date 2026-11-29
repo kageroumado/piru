@@ -171,6 +171,12 @@ nonisolated enum ProfileRegistry {
         id == PiruProfile.legacyOwnerID ? ownerID(in: directory) : id
     }
 
+    /// Whether the registry in `directory` holds a decoy journal, shown or
+    /// not: for telling which journal shows when that was lost.
+    static func holdsDecoy(in directory: URL = containerURL) -> Bool {
+        loadAll(from: directory).contains(where: \.isDecoy)
+    }
+
     static func isOwner(_ id: UUID, in directory: URL = containerURL) -> Bool {
         id == PiruProfile.legacyOwnerID || id == ownerID(in: directory)
     }

@@ -322,6 +322,46 @@ struct DecoyDeviceBackupTests {
         #expect(DeviceOnlyDefaults(file: file).bool(forKey: "privacy.decoy.everyLaunch"))
     }
 
+    /// The device-only file's copies set aside in `folder`, and what each holds.
+    private func setAside(in folder: URL) throws -> [String] {
+        let deviceOnly = ProfileRegistry.deviceOnlyFolder(in: folder)
+        return try FileManager.default.contentsOfDirectory(atPath: deviceOnly.path)
+            .filter { $0.hasPrefix(DeviceOnlyDefaults.fileName + ".damaged-") }
+            .map { try String(contentsOf: deviceOnly.appendingPathComponent($0), encoding: .utf8) }
+    }
+
+    @Test
+    func `A damaged device-only file opens the decoy until the real passcode, and is kept aside`() async throws {
+        let fixture = try DecoyFixture()
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        await journal.opening(.decoy)
+        #expect(journal.isShowing)
+        try Data("{ \"privacy.lens\": ".utf8).write(to: DeviceOnlyDefaults.file(in: fixture.lens.folder))
+
+        let relaunched = fixture.lens.relaunched()
+        #expect(relaunched.lens == .decoy)
+        #expect(try setAside(in: fixture.lens.folder) == ["{ \"privacy.lens\": "])
+
+        // The real passcode: the user's own journal, and it stays.
+        await fixture.journal(over: relaunched).opening(.real)
+        #expect(relaunched.lens == .real)
+        #expect(fixture.lens.relaunched().lens == .real)
+        #expect(try setAside(in: fixture.lens.folder).count == 1)
+    }
+
+    @Test
+    func `A damaged device-only file with no decoy journal opens the user's own`() throws {
+        let fixture = try LensFixture()
+        try fixture.directory.addProfile(name: "Alice")
+        let file = DeviceOnlyDefaults.file(in: fixture.folder)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: file)
+
+        #expect(fixture.relaunched().lens == .real)
+        #expect(try setAside(in: fixture.folder) == ["not json"])
+    }
+
     @Test
     func `A lens that can't be told is the decoy`() throws {
         let fm = FileManager.default
