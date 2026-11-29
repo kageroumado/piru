@@ -44,7 +44,9 @@ enum PrivacyEffects {
         let sealed = PrivacySettings.sealsWhenLocked()
         let container = ProfileDirectory.shared.containerURL
         Task.detached(name: "Apply journal file protection", priority: .utility) {
-            StoreSeal.apply(sealed: sealed, container: container, backup: BackupManager.localBackupURL)
+            StoreSeal.apply(
+                sealed: sealed, container: container, caches: JournalCacheFile.folder, backup: BackupManager.localBackupURL,
+            )
         }
     }
 

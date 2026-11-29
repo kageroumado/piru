@@ -25,6 +25,26 @@ struct ProfileBackupTests {
     }
 
     @Test
+    func `Only journals Piru's own backup carries leave device backups, so what paired people share stays in`() throws {
+        let (directory, _) = try makeScratchProfileDirectory()
+        let alice = try directory.addProfile(name: "Alice")
+        let friend = try directory.savePerson(
+            personID: UUID(), name: "Friend", avatar: .monogram(for: "Friend"), publicKey: Data(repeating: 1, count: 32),
+        )
+        let shared = try #require(directory.container(for: friend.id, writable: true)).mainContext
+        shared.insert(DoseEntry(substance: "Caffeine", amount: 80))
+        try shared.save()
+
+        let data = try DataExportImport.exportBackupJSON(context: directory.activeContainer.mainContext, directory: directory)
+        let section = try #require(DataExportImport.profilesSection(in: data))
+        let carried = Set(section.registry.map { directory.storeURL(for: $0).lastPathComponent })
+        let leaving = Set(directory.backedUpStoreFileNames)
+        #expect(leaving == [directory.storeURL(for: directory.owner).lastPathComponent, alice.storeFileName])
+        #expect(leaving.isSubset(of: carried))
+        #expect(!leaving.contains(friend.profile.storeFileName))
+    }
+
+    @Test
     func `Every profile and its journal survive a backup and a restore`() throws {
         let (source, _) = try makeScratchProfileDirectory()
         let alice = try source.addProfile(name: "Alice", avatar: .emoji("🦊"), color: .forest)

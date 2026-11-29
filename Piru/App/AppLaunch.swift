@@ -101,6 +101,7 @@ enum AppLaunch {
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
         await AppLockStore.shared.reconcile()
+        await DecoyJournal.shared.reconcile()
         // Sealed, on a locked phone: there is no journal to run a pass over.
         // They run from ``becameActive(container:)`` once it opens.
         guard !StoreLaunchState.shared.sealedUntilUnlock else {

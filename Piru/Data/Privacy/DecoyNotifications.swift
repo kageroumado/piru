@@ -180,7 +180,8 @@ nonisolated enum DecoyNotifications {
         var seen = Set<String>()
         let unique = records.reversed().filter { seen.insert($0.identifier).inserted }.reversed()
         do {
-            try JSONEncoder().encode(Array(unique)).write(to: file, options: .atomic)
+            try JSONEncoder().encode(Array(unique))
+                .write(to: file, options: StoreSeal.writingOptions(sealed: PrivacySettings.sealsWhenLocked()))
             var url = file
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
