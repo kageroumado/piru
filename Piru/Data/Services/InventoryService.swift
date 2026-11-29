@@ -271,11 +271,12 @@ enum InventoryMath {
     /// Whole doses remaining. Uses the user's explicit `doseSize` when set, else
     /// falls back to the library's reference dose for the substance — so a tracked
     /// item shows "~N doses left" out of the box, before any "One dose" is
-    /// entered. `nil` only for an off-library custom substance with no dose size.
+    /// entered. `nil` for an off-library custom substance with no dose size, and
+    /// for a count `Int` cannot hold, which a dose size near zero produces.
     @MainActor
     static func dosesLeft(for item: InventoryItem) -> Int? {
         guard let size = effectiveDoseSize(for: item), size > 0 else { return nil }
-        return Int((item.currentQuantity / size).rounded(.down))
+        return Int(exactly: (item.currentQuantity / size).rounded(.down))
     }
 
     /// The single-dose size used for "doses left": the user's `doseSize` if set,

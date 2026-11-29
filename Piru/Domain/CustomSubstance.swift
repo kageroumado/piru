@@ -31,6 +31,11 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
     var duration: DurationProfile?
     /// Optional personal half-life (minutes). Overrides the library value when set. Added v1.4.
     var halfLifeMinutes: Double?
+    /// The longest half-life an entry may state, in minutes: a century, the
+    /// bound ``DurationRange/maximumMinutes`` puts on a phase. The half-life
+    /// formatters convert it to `Int`, and the elimination chart and the
+    /// projected clear date step out to a multiple of it.
+    static let maximumHalfLifeMinutes = DurationRange.maximumMinutes
     /// The compounds of a combination product, each with its amount per unit —
     /// co-codamol is 500 mg paracetamol + 30 mg codeine per tablet. Non-empty
     /// makes this entry a combination (``isCombination``): `unit` is then the
@@ -62,7 +67,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         self.notes = notes
         self.doses = doses
         self.duration = duration
-        self.halfLifeMinutes = halfLifeMinutes
+        self.halfLifeMinutes = halfLifeMinutes.map { min($0, Self.maximumHalfLifeMinutes) }
         self.components = components
         self.createdAt = createdAt
     }
@@ -93,7 +98,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         notes = try c.decode(String.self, forKey: .notes)
         doses = try c.decodeIfPresent(DoseRange.self, forKey: .doses)
         duration = try c.decodeIfPresent(DurationProfile.self, forKey: .duration)
-        halfLifeMinutes = try c.decodeIfPresent(Double.self, forKey: .halfLifeMinutes)
+        halfLifeMinutes = try c.decodeIfPresent(Double.self, forKey: .halfLifeMinutes).map { min($0, Self.maximumHalfLifeMinutes) }
         components = try c.decodeIfPresent([CombinationComponent].self, forKey: .components)
         createdAt = try c.decode(Date.self, forKey: .createdAt)
     }

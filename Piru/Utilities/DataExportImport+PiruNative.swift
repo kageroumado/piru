@@ -358,6 +358,37 @@ nonisolated struct PiruManualEventData: Codable {
     var setsBaseline: Bool
 }
 
+// MARK: - Imported Number Rules
+
+/// What a number in a file must be before it is stored, for the fields whose
+/// readers add to it or convert it with no check of their own.
+extension DataExportImport {
+    /// A reminder slot in minutes from midnight; `nil` for a minute no day
+    /// has. The schedule, the slot matching and the notification requests all
+    /// add to a slot.
+    nonisolated static func importedSlot(_ minutes: Int) -> Int? {
+        (0 ..< 1_440).contains(minutes) ? minutes : nil
+    }
+
+    /// An Ask Again cadence, keeping the re-asks within a day of their
+    /// reminder: each is added to the reminder's slot.
+    nonisolated static func importedCadence(_ minutes: [Int]) -> [Int] {
+        minutes.filter { (0 ... 1_440).contains($0) }
+    }
+
+    /// A list position, at most a million so the next row's `max + 1` cannot
+    /// overflow.
+    nonisolated static func importedPosition(_ sortOrder: Int?) -> Int {
+        min(sortOrder ?? 0, 1_000_000)
+    }
+
+    /// A heart rate in bpm; `nil` for a number that is not one. Every surface
+    /// that prints it rounds it to an `Int`.
+    nonisolated static func importedHeartRate(_ bpm: Double?) -> Double? {
+        bpm.flatMap { $0 > 0 && $0 < 1_000 ? $0 : nil }
+    }
+}
+
 // MARK: - Piru Native Export / Import
 
 extension DataExportImport {
@@ -514,7 +545,7 @@ extension DataExportImport {
                 text: data.text,
                 shulgin: data.shulgin, mood: data.mood, energy: data.energy,
                 social: data.social, worked: data.worked,
-                descriptors: data.descriptors, heartRate: data.heartRate,
+                descriptors: data.descriptors, heartRate: importedHeartRate(data.heartRate),
                 kind: SessionNote.Kind(rawValue: data.kind) ?? .observation,
                 session: session,
             ))
@@ -645,7 +676,7 @@ extension DataExportImport {
         let existingFavs = Set(((try? context.fetch(FetchDescriptor<FavoriteSubstance>())) ?? []).map { $0.substance.lowercased() })
         for fav in file.favorites where !existingFavs.contains(fav.substance.lowercased()) {
             let favorite = FavoriteSubstance(
-                substance: fav.substance, sortOrder: fav.sortOrder ?? 0,
+                substance: fav.substance, sortOrder: importedPosition(fav.sortOrder),
                 substanceUID: fav.substanceUID, isomer: fav.isomer, releaseForm: fav.releaseForm,
                 saltForm: fav.saltForm, productName: fav.productName,
             )
@@ -667,10 +698,10 @@ extension DataExportImport {
                 isBackgroundMed: item.isBackgroundMed,
                 substanceUID: item.substanceUID, isomer: item.isomer, releaseForm: item.releaseForm,
                 saltForm: item.saltForm, productName: item.productName,
-                reminderTimesMinutes: item.reminderTimesMinutes ?? [], remind: item.remind ?? true,
+                reminderTimesMinutes: (item.reminderTimesMinutes ?? []).compactMap(importedSlot), remind: item.remind ?? true,
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
             )
-            med.askAgainOverrideMinutes = item.askAgainOverrideMinutes
+            med.askAgainOverrideMinutes = item.askAgainOverrideMinutes.map(importedCadence)
             context.insert(med)
         }
 
@@ -730,7 +761,7 @@ extension DataExportImport {
                         unitStrengthMG: inv.unitStrengthMG,
                         manualEvents: importedEvents,
                         createdAt: Date(ms: inv.createdAt),
-                        sortOrder: inv.sortOrder ?? 0,
+                        sortOrder: importedPosition(inv.sortOrder),
                     )
                     item.sharedWith = inv.sharedWith ?? []
                     context.insert(item)

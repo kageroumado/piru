@@ -136,7 +136,7 @@ extension SummaryStats {
         for stat in report.escalation where stat.direction == .rising && abs(stat.change) > 0.15 {
             guard stat.substanceIndex < report.substances.count else { continue }
             let substance = report.substances[stat.substanceIndex]
-            let pct = Int((stat.change * 100).rounded())
+            let pct = (stat.change * 100).roundedForDisplay
             let early = formatDose(stat.earlyMedian)
             let late = formatDose(stat.lateMedian)
             results.append(Finding(
@@ -155,7 +155,7 @@ extension SummaryStats {
         to results: inout [Finding],
     ) {
         guard let peakMME = report.opioidPeakDayMME, peakMME >= 50 else { return }
-        let n = Int(peakMME.rounded())
+        let n = peakMME.roundedForDisplay
         let summary = if peakMME >= 90 {
             String(
                 localized: "Peak opioid load \(n) MME/day, above the CDC 90 MME reference.",

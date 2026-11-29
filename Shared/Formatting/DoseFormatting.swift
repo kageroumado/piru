@@ -1,6 +1,13 @@
 import Foundation
 
 nonisolated extension Double {
+    /// Rounded to an `Int`, for printing a figure computed from logged amounts.
+    /// A ratio or a sum of those can pass `Int`'s range or be no number at all,
+    /// and `Int(_:)` traps on both: they read as the nearest end and as 0.
+    var roundedForDisplay: Int {
+        Int(exactly: rounded()) ?? (isNaN ? 0 : (self < 0 ? .min : .max))
+    }
+
     /// Format a dose value with sensible rounding — no false precision
     var doseFormatted: String {
         let abs = Swift.abs(self)

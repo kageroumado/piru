@@ -173,7 +173,7 @@ extension PiruNotificationPreferencesData {
         record.routineFollowUpTimeSensitive = routineFollowUpTimeSensitive
         record.cumulativeTimeSensitive = cumulativeTimeSensitive
         if let askAgainDefaultMinutes {
-            record.askAgainDefaultMinutes = askAgainDefaultMinutes
+            record.askAgainDefaultMinutes = DataExportImport.importedCadence(askAgainDefaultMinutes)
         } else {
             record.askAgainDefaultData = Data()
         }
@@ -348,14 +348,15 @@ extension DataExportImport {
         })
         for data in list {
             let day = Date(ms: data.dueDay)
+            let slot = data.slotMinutes.flatMap(importedSlot)
             let occurrenceKey = key(
                 routine: data.routineName, substance: data.substance, uid: data.substanceUID,
-                route: data.route, day: day, slot: data.slotMinutes,
+                route: data.route, day: day, slot: slot,
             )
             guard seen.insert(occurrenceKey).inserted else { continue }
             let occurrence = RoutineOccurrence(
                 routineName: data.routineName, substance: data.substance, substanceUID: data.substanceUID,
-                route: .oral, dueDay: day, slotMinutes: data.slotMinutes,
+                route: .oral, dueDay: day, slotMinutes: slot,
             )
             occurrence.routeRaw = data.route
             occurrence.stateRaw = data.state

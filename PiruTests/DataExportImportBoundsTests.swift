@@ -252,3 +252,160 @@ struct DataExportImportDrugsProBoundsTests {
         }
     }
 }
+
+// MARK: - Numbers a reader adds to or converts
+
+@Suite("DataExportImport — number bounds")
+@MainActor
+struct DataExportImportNumberBoundsTests {
+    /// One session with a dose and a note, a daily item, a favorite, an
+    /// inventory item and a routine occurrence, each carrying a number its
+    /// readers add to or convert to `Int`.
+    private static let file = Data("""
+    {
+      "piruExportVersion": 2,
+      "sessions": [{
+        "id": "0A0A0A0A-0000-4000-8000-000000000001", "startDate": 1764000000000,
+        "doses": [
+          { "substance": "Ethanol", "amount": 14, "unit": "g", "route": "oral", "timestamp": 1764000000000,
+            "tags": [], "isBackgroundMed": false, "volumeML": 1e19, "abv": 1e19 },
+          { "substance": "Caffeine", "amount": 100, "unit": "mg", "route": "oral", "timestamp": 1764000060000,
+            "tags": [], "isBackgroundMed": false }
+        ],
+        "notes": [{ "id": "0A0A0A0A-0000-4000-8000-000000000002", "timestamp": 1764000000000, "text": "racing",
+                    "descriptors": [], "kind": "observation", "heartRate": 1e19 }]
+      }],
+      "dailyDoseItems": [{
+        "substance": "Magnesium", "amount": 200, "unit": "mg", "route": "oral", "sortOrder": 0, "category": "",
+        "isBackgroundMed": false, "frequencyRaw": "daily", "frequencyDays": [], "startDate": 1764000000000,
+        "reminderTimesMinutes": [\(Int.min), 480, 1440, \(Int.max)], "askAgainOverrideMinutes": [\(Int.max), 10, -5]
+      }],
+      "favorites": [{ "substance": "Caffeine", "createdAt": 1764000000000, "sortOrder": \(Int.max) }],
+      "inventory": [{
+        "substance": "Caffeine", "unit": "mg", "trackingStart": 1764000000000, "createdAt": 1764000000000,
+        "sortOrder": \(Int.max), "doseSize": 1e-300,
+        "manualEvents": [{ "id": "0A0A0A0A-0000-4000-8000-000000000003", "kind": "restock", "amount": 1000,
+                           "date": 1764000000000, "setsBaseline": false }]
+      }],
+      "customSubstances": [{
+        "id": "0A0A0A0A-0000-4000-8000-000000000004", "name": "Depot X", "category": "Other", "defaultRoute": "oral",
+        "unit": "mg", "notes": "", "createdAt": 1764000000000, "halfLifeMinutes": 1e30
+      }],
+      "routineOccurrences": [{
+        "routineName": "Morning", "substance": "Magnesium", "route": "oral", "dueDay": 1764000000000,
+        "state": "pending", "slotMinutes": \(Int.min)
+      }]
+    }
+    """.utf8)
+
+    private func imported(customStore: CustomSubstanceStore? = nil) throws -> ModelContext {
+        let context = try ModelContext(makeTestContainer())
+        let customStore = try customStore ?? CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        try DataExportImport.importJSON(data: Self.file, context: context, customStore: customStore)
+        return context
+    }
+
+    @Test
+    func `A half-life is held to a century, in a file and in the form`() throws {
+        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        _ = try imported(customStore: customStore)
+        let entry = try #require(customStore.all.first { $0.name == "Depot X" })
+        #expect(entry.halfLifeMinutes == CustomSubstanceEntry.maximumHalfLifeMinutes)
+        #expect(CustomSubstanceEntry(name: "Y", halfLifeMinutes: 90).halfLifeMinutes == 90)
+        let halfLife = try #require(HalfLife(minutes: entry.halfLifeMinutes, lower: nil, upper: nil))
+        #expect(!halfLife.displayText.isEmpty)
+    }
+
+    @Test
+    func `A spreadsheet amount too long to be a number reads as no amount`() {
+        #expect(SpreadsheetDoseParser.parse("250 mg", style: .point)?.amount == 250)
+        #expect(SpreadsheetDoseParser.parse(String(repeating: "9", count: 400) + " mg", style: .point)?.amount == nil)
+    }
+
+    @Test
+    func `A figure past Int prints without converting to one`() {
+        #expect(41.6.roundedForDisplay == 42)
+        #expect((-0.4).roundedForDisplay == 0)
+        #expect(1e300.roundedForDisplay == .max)
+        #expect((-1e300).roundedForDisplay == .min)
+        #expect(Double.infinity.roundedForDisplay == .max)
+        #expect(Double.nan.roundedForDisplay == 0)
+        #expect(!inventoryHumanizeDays(1e300).isEmpty)
+        #expect(!inventoryHumanizeDays(.nan).isEmpty)
+    }
+
+    /// One opioid day at an exposure past `Int`, which the load finding
+    /// rounds to print.
+    @Test
+    func `An exposure past Int still yields its finding`() {
+        let substances = [SummarySubstance(name: "Oxy", displayName: "Oxy", tint: .neutral, unit: "MME", currency: .mme)]
+        let start = Date(timeIntervalSince1970: 1_699_920_000)
+        let doses = [SummaryDose(substanceIndex: 0, timestamp: start.addingTimeInterval(3_600), exposure: 1e300, ke: nil, ka: nil)]
+        let report = SummaryStats.report(
+            substances: substances, doses: doses, start: start, end: start.addingTimeInterval(9 * 86_400),
+            journalStart: nil, calendar: .current, dayBoundaryHour: 0,
+        )
+        #expect(report.opioidPeakDayMME == 1e300)
+        #expect(!SummaryStats.findings(report: report, interactions: []).isEmpty)
+    }
+
+    @Test
+    func `A stored zoom outside the pinch range lays out inside it`() {
+        #expect(TimelineZoom.clamped(1.6) == 1.6)
+        #expect(TimelineZoom.clamped(1e300) == TimelineZoom.range.upperBound)
+        #expect(TimelineZoom.clamped(-3) == TimelineZoom.range.lowerBound)
+        #expect(TimelineZoom.clamped(.nan) == 1)
+    }
+
+    @Test
+    func `A slot no day has and a re-ask past a day are left out`() throws {
+        let context = try imported()
+        let med = try #require(try context.fetch(FetchDescriptor<DailyDoseItem>()).first)
+        #expect(med.reminderTimesMinutes == [480])
+        #expect(med.askAgainOverrideMinutes == [10])
+        #expect(try context.fetch(FetchDescriptor<RoutineOccurrence>()).first?.slotMinutes == nil)
+
+        var preferences = PiruNotificationPreferencesData(NotificationPreferences())
+        preferences.askAgainDefaultMinutes = [.max, 30, .min]
+        let record = NotificationPreferences()
+        preferences.apply(to: record)
+        #expect(record.askAgainDefaultMinutes == [30])
+    }
+
+    @Test
+    func `A position at Int.max leaves room for the next row`() throws {
+        let context = try imported()
+        let favorites = try context.fetch(FetchDescriptor<FavoriteSubstance>())
+        let inventory = try context.fetch(FetchDescriptor<InventoryItem>())
+        #expect(favorites.first?.sortOrder == 1_000_000)
+        #expect(inventory.first?.sortOrder == 1_000_000)
+    }
+
+    @Test
+    func `A heart rate that is not one is dropped, and the note still exports`() throws {
+        let context = try imported()
+        let note = try #require(try context.fetch(FetchDescriptor<SessionNote>()).first { $0.text == "racing" })
+        #expect(note.heartRate == nil)
+        #expect(DataExportImport.importedHeartRate(72) == 72)
+        _ = try DataExportImport.exportJSON(format: .psyLog, context: context)
+    }
+
+    @Test
+    func `A whole number past Int formats without converting to one`() throws {
+        #expect(ByVolumeDosing.formatTrimmed(330) == "330")
+        #expect(ByVolumeDosing.formatTrimmed(4.5) == "4.5")
+        #expect(ByVolumeDosing.formatTrimmed(1e19) == "10000000000000000000.0")
+
+        let context = try imported()
+        let dose = try #require(try context.fetch(FetchDescriptor<DoseEntry>()).first { $0.substance == "Ethanol" })
+        #expect(!ByVolumeBreadcrumb.make(volumeML: dose.volumeML ?? 0, abv: dose.abv ?? 0).isEmpty)
+    }
+
+    @Test
+    func `Doses left is unknown when the count is past Int`() throws {
+        let context = try imported()
+        let item = try #require(try context.fetch(FetchDescriptor<InventoryItem>()).first)
+        #expect(item.currentQuantity > 0)
+        #expect(InventoryMath.dosesLeft(for: item) == nil)
+    }
+}
