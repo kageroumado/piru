@@ -192,8 +192,11 @@ extension DataExportImport {
                 // `timeHHMM` by a minute.
                 let dayOffset = Int((Double(elapsed - clock) / 1440).rounded())
                 guard let doseDay = calendar.date(byAdding: .day, value: dayOffset, to: day),
-                      let timestamp = calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: doseDay)
+                      let wallClock = calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: doseDay)
                 else { continue }
+                // Held where a file's millisecond timestamps are: `Calendar`
+                // takes a year tens of thousands past that range.
+                let timestamp = Date(ms: wallClock.msSince1970)
 
                 let row = ledger.take(day: doseDay, name: substance.name, amount: substance.doseMult)
                 let routeName = row?.roa ?? substance.roaName

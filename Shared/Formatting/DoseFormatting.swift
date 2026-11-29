@@ -1,11 +1,19 @@
 import Foundation
 
+nonisolated extension FixedWidthInteger {
+    /// `value` toward zero as an integer. The plain conversion traps on a value
+    /// past the type's range and on one that is not a number; here those are
+    /// the nearest end of the range and 0.
+    init(saturating value: Double) {
+        self = Self(exactly: value.rounded(.towardZero)) ?? (value.isNaN ? 0 : (value < 0 ? .min : .max))
+    }
+}
+
 nonisolated extension Double {
-    /// Rounded to an `Int`, for printing a figure that was computed or read
-    /// from a file or HealthKit. It can pass `Int`'s range or be no number at
-    /// all, and `Int(_:)` traps on both: those read as the nearest end and as 0.
+    /// Rounded to an `Int`, for printing a figure that was computed or stored
+    /// and may be past `Int`'s range or no number at all.
     var roundedForDisplay: Int {
-        Int(exactly: rounded()) ?? (isNaN ? 0 : (self < 0 ? .min : .max))
+        Int(saturating: rounded())
     }
 
     /// Format a dose value with sensible rounding — no false precision

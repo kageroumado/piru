@@ -35,7 +35,7 @@ struct DataExportImportTimestampBoundsTests {
         #expect(Date(timeIntervalSince1970: 1e300).msSince1970 == .max)
         #expect(Date(timeIntervalSince1970: -1e300).msSince1970 == .min)
         #expect(Date(timeIntervalSince1970: .infinity).msSince1970 == .max)
-        #expect(Date(timeIntervalSince1970: .nan).msSince1970 == .max)
+        #expect(Date(timeIntervalSince1970: .nan).msSince1970 == 0)
     }
 
     @Test
@@ -246,13 +246,16 @@ struct DataExportImportDrugsProBoundsTests {
         _ = try DataExportImport.exportJSON(context: context, customStore: customStore)
     }
 
-    /// `Calendar` answers `nil` or a wrapped date for these and does not
-    /// trap, so the date needs no check of the importer's own.
+    /// `Calendar` answers `nil` or a wrapped date for a field of `Int.max`
+    /// and does not trap, and takes a year like 100000 as written.
     @Test
-    func `An experience dated past any calendar imports without stopping`() throws {
-        for date in ["\(Int.max)-01-01", "2026-\(Int.max)-01", "2026-01-\(Int.max)", "\(Int.min)-01-01"] {
+    func `An experience dated past any calendar imports inside the range a file may name`() throws {
+        for date in ["\(Int.max)-01-01", "2026-\(Int.max)-01", "2026-01-\(Int.max)", "\(Int.min)-01-01", "100000-01-01", "0000-01-01"] {
             let context = try ModelContext(makeTestContainer())
             try DataExportImport.importJSON(data: file(date: date, minutesAhead: [0]), context: context)
+            for dose in try context.fetch(FetchDescriptor<DoseEntry>()) {
+                #expect((Date.distantPast ... Date.distantFuture).contains(dose.timestamp))
+            }
             _ = try DataExportImport.exportJSON(format: .psyLog, context: context)
         }
     }
@@ -344,18 +347,18 @@ struct DataExportImportNumberBoundsTests {
         #expect(!inventoryHumanizeDays(.nan).isEmpty)
     }
 
-    /// One opioid day at an exposure past `Int`, which the load finding
-    /// rounds to print.
+    /// One opioid dose whose amount puts the day's exposure past `Int`, which
+    /// the load finding rounds to print.
     @Test
-    func `An exposure past Int still yields its finding`() {
-        let substances = [SummarySubstance(name: "Oxy", displayName: "Oxy", tint: .neutral, unit: "MME", currency: .mme)]
+    func `An opioid amount past Int still yields its load finding`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
         let start = Date(timeIntervalSince1970: 1_699_920_000)
-        let doses = [SummaryDose(substanceIndex: 0, timestamp: start.addingTimeInterval(3_600), exposure: 1e300, ke: nil, ka: nil)]
-        let report = SummaryStats.report(
-            substances: substances, doses: doses, start: start, end: start.addingTimeInterval(9 * 86_400),
-            journalStart: nil, calendar: .current, dayBoundaryHour: 0,
+        let dose = DoseEntry(substance: "Oxycodone", amount: 1e300, unit: "mg", route: .oral, timestamp: start.addingTimeInterval(3_600))
+        let report = SummaryStatsResolver.report(
+            entries: [dose], tintMap: [:], start: start, end: start.addingTimeInterval(9 * 86_400), journalStart: nil,
         )
-        #expect(report.opioidPeakDayMME == 1e300)
+        let peak = try #require(report.opioidPeakDayMME)
+        #expect(peak > Double(Int.max))
         #expect(!SummaryStats.findings(report: report, interactions: []).isEmpty)
     }
 

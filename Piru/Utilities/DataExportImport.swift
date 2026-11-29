@@ -10,8 +10,7 @@ extension Date {
     /// Whole milliseconds since 1970, at the nearest end of `Int64` for a time
     /// past it: `Int64(_:)` traps there, and a stored date can be that far out.
     nonisolated var msSince1970: Int64 {
-        let ms = (timeIntervalSince1970 * 1_000).rounded(.towardZero)
-        return Int64(exactly: ms) ?? (ms < 0 ? .min : .max)
+        Int64(saturating: timeIntervalSince1970 * 1_000)
     }
 
     /// A file's millisecond timestamp, held to `distantPast ... distantFuture`.
