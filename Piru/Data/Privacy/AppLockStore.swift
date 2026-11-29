@@ -91,6 +91,9 @@ final class AppLockStore {
     }
 
     @ObservationIgnored private var listeners: [@MainActor (Event) -> Void] = []
+    /// The last link or shortcut that asked to open something while Piru was
+    /// locked, run as the lock screen lifts.
+    @ObservationIgnored private var heldOpening: (@MainActor () -> Void)?
 
     /// Hear about every lock, unlock and on/off change from now on.
     func listen(_ listener: @escaping @MainActor (Event) -> Void) {
@@ -185,12 +188,17 @@ final class AppLockStore {
     /// - The item is there though App Lock reads as off (Piru was deleted and
     ///   installed again; Keychain items outlive the app): the item goes.
     /// - The device is locked, so the item cannot be read: nothing changes.
+    ///
+    /// Both cases read the stored choice, never ``isEnabled``: App Lock turned
+    /// off from the decoy journal reads as off while the decoy shows, and the
+    /// real passcode it keeps is the way back.
     func reconcile() async {
+        let configured = PrivacySettings.appLockEnabled(defaults: defaults)
         switch await vault.presence() {
-        case .present where !isEnabled:
+        case .present where !configured:
             try? await vault.remove()
             forgetBiometricKeys()
-        case .absent where isEnabled:
+        case .absent where configured:
             Logger.privacy.notice("App Lock passcode is gone from the Keychain; App Lock is off")
             turnedOff()
         default:
@@ -219,13 +227,39 @@ final class AppLockStore {
 
     /// The app is coming back: lock if it was away for Lock After or longer.
     func returningToForeground() {
-        guard let backgroundedAt else { return }
-        self.backgroundedAt = nil
-        let away = uptime() - backgroundedAt
-        if away < 0 || away >= TimeInterval(lockDelay.rawValue) {
-            lock(manual: false)
-        }
+        guard backgroundedAt != nil else { return }
+        lockIfDue()
+        backgroundedAt = nil
         refreshBiometry()
+    }
+
+    /// Whether Piru is locked now, locking it first when the Lock After time
+    /// has run out in the background. ``isLocked`` alone lags behind: with
+    /// Lock After at a minute or more, it turns true only as the app comes
+    /// back, and a shortcut runs in the background before that. Every reader
+    /// that runs without the app on screen asks here.
+    @discardableResult
+    func lockIfDue() -> Bool {
+        if !isLocked, let backgroundedAt {
+            let away = uptime() - backgroundedAt
+            if away < 0 || away >= TimeInterval(lockDelay.rawValue) {
+                lock(manual: false)
+            }
+        }
+        return isLocked
+    }
+
+    /// Run `open` now while Piru is unlocked. While it is locked
+    /// (``lockIfDue()``), hold it and run it once the lock screen lifts, in
+    /// whichever journal the code that was typed opened; only the last one
+    /// held runs. So nothing moves the journal, or raises a sheet, under the
+    /// lock screen.
+    func openWhenUnlocked(_ open: @escaping @MainActor () -> Void) {
+        guard lockIfDue() else {
+            open()
+            return
+        }
+        heldOpening = open
     }
 
     // MARK: - Opening
@@ -299,6 +333,10 @@ final class AppLockStore {
         isLocked = false
         startsBiometrics = true
         announce(.unlocked)
+        if let held = heldOpening {
+            heldOpening = nil
+            held()
+        }
     }
 
     // MARK: - Wrong codes

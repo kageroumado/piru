@@ -64,16 +64,29 @@ struct StartDoseLogIntent: AppIntent {
             note: notes,
             tags: tags.flatMap { $0.isEmpty ? nil : $0 },
         )
-        let navigator = AppNavigator.shared
-        // A quick log already on top would swallow the new one and keep whatever
-        // it had staged; the automation asked for this dose, so start clean.
-        navigator.dismissAll()
-        navigator.apply(DeepLinkOutcome(sheet: .quickLog(
-            routine: nil,
-            prefillSubstance: substance?.typedName,
-            prefillDose: prefill == DosePrefill() ? nil : prefill,
-            prefillRoute: route,
-        )))
+        try Self.open(
+            .quickLog(
+                routine: nil,
+                prefillSubstance: substance?.typedName,
+                prefillDose: prefill == DosePrefill() ? nil : prefill,
+                prefillRoute: route,
+            ),
+            navigator: .shared,
+            lock: .shared,
+        )
         return .result()
+    }
+
+    /// Raise the staged quick log `sheet` once Piru is unlocked
+    /// (``DoseIntentLogger/navigate(lock:_:)``).
+    @MainActor
+    static func open(_ sheet: SheetRoute, navigator: AppNavigator, lock: AppLockStore) throws {
+        try DoseIntentLogger.navigate(lock: lock) {
+            // A quick log already on top would swallow the new one and keep
+            // whatever it had staged; the automation asked for this dose, so
+            // start clean.
+            navigator.dismissAll()
+            navigator.apply(DeepLinkOutcome(sheet: sheet))
+        }
     }
 }

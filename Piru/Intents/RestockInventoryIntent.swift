@@ -1,9 +1,6 @@
 import AppIntents
 import Foundation
 import SwiftData
-#if canImport(UIKit)
-    import UIKit
-#endif
 import WidgetKit
 
 /// "Restock Inventory": adds stock to the tracked items a shortcut names, with no
@@ -136,14 +133,11 @@ enum InventoryRestocker {
 
     /// The items the inventory list shows: the active profile's own, then
     /// those other profiles share with it, in the list's manual order and
-    /// then by name.
-    static func trackedItems(in context: ModelContext) -> [InventoryItem] {
-        // Nothing while the device is locked: what someone keeps in stock is
-        // health data, and Siri answers queries and suggestions on the lock
-        // screen. Every entity query and both restock actions read through here.
-        #if canImport(UIKit)
-            guard UIApplication.shared.isProtectedDataAvailable else { return [] }
-        #endif
+    /// then by name. None while the device or Piru is locked
+    /// (``DoseIntentLogger/journalIsOpen(lock:)``): what someone keeps in
+    /// stock is health data. Every entity query reads through here.
+    static func trackedItems(in context: ModelContext, lock: AppLockStore = .shared) -> [InventoryItem] {
+        guard DoseIntentLogger.journalIsOpen(lock: lock) else { return [] }
         let own = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
         let titled = (own + SharedInventory.shared.sharedIn.map(\.item)).map { (item: $0, title: $0.displayTitle) }
         return titled.sorted { lhs, rhs in
@@ -155,11 +149,15 @@ enum InventoryRestocker {
 
     /// Restock the tracked items `ids` names: `amount` each, in each item's
     /// unit, or each item's last refill when `amount` is `nil`. Nothing is
-    /// written unless every item has an amount.
-    static func restock(ids: [UUID], amount: Double?, marksFull: Bool, in context: ModelContext) throws -> Report {
+    /// written unless every item has an amount, and nothing while the device
+    /// or Piru is locked.
+    static func restock(
+        ids: [UUID], amount: Double?, marksFull: Bool, in context: ModelContext, lock: AppLockStore = .shared,
+    ) throws -> Report {
+        guard DoseIntentLogger.journalIsOpen(lock: lock) else { throw DoseIntentLogger.Failure.storeUnavailable }
         if let amount, amount <= 0 { throw Failure.amountNotPositive }
         let wanted = Set(ids)
-        let items = trackedItems(in: context).filter { wanted.contains($0.id) }
+        let items = trackedItems(in: context, lock: lock).filter { wanted.contains($0.id) }
         guard !items.isEmpty else { throw Failure.itemsGone }
         var plan: [(item: InventoryItem, amount: Double)] = []
         for item in items {
@@ -172,8 +170,10 @@ enum InventoryRestocker {
     }
 
     /// Repeat every tracked item's last refill; an item with none is skipped.
-    static func restockAll(marksFull: Bool, in context: ModelContext) throws -> Report {
-        let items = trackedItems(in: context)
+    /// Nothing is written while the device or Piru is locked.
+    static func restockAll(marksFull: Bool, in context: ModelContext, lock: AppLockStore = .shared) throws -> Report {
+        guard DoseIntentLogger.journalIsOpen(lock: lock) else { throw DoseIntentLogger.Failure.storeUnavailable }
+        let items = trackedItems(in: context, lock: lock)
         guard !items.isEmpty else { throw Failure.nothingTracked }
         var plan: [(item: InventoryItem, amount: Double)] = []
         var skipped: [InventoryItem] = []

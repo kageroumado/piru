@@ -314,6 +314,27 @@ struct AppLockStoreTests {
     }
 
     @Test
+    func `Past Lock After in the background, Piru is locked before it comes back`() async throws {
+        let fixture = try AppLockFixture()
+        let lock = fixture.launch()
+        try await lock.enable(passcode: "111111")
+        lock.setLockDelay(.oneMinute)
+        lock.movedToBackground()
+
+        fixture.wait(30)
+        #expect(!lock.lockIfDue())
+        #expect(!lock.isLocked)
+
+        // A shortcut runs in the background with the time up: the lock is
+        // due, and asking takes it.
+        fixture.wait(31)
+        #expect(lock.lockIfDue())
+        #expect(lock.isLocked)
+        lock.returningToForeground()
+        #expect(lock.isLocked)
+    }
+
+    @Test
     func `Hide Details follows App Lock until chosen`() throws {
         let fixture = try AppLockFixture()
         #expect(!PrivacySettings.hidesDetails(defaults: fixture.defaults))

@@ -58,10 +58,6 @@ enum ProfileSwitcher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    /// The last link that arrived while Piru was locked.
-    private static var waiting: (@MainActor () -> Void)?
-    private static var listening: Set<ObjectIdentifier> = []
-
     /// Whether a link or a notification that names `id` may be followed: the
     /// journal that is showing holds that profile. A profile the lens hides
     /// reads exactly like one that does not exist.
@@ -74,25 +70,17 @@ enum ProfileSwitcher {
     /// nowhere: following it into whatever is open would land a record's link
     /// in the wrong journal.
     ///
-    /// While Piru is locked nothing is opened: the link waits, and is followed
-    /// once the lock lifts, in whichever journal the code that was typed
-    /// opened. So a link cannot move the journal, or raise a sheet, under the
-    /// lock screen.
+    /// While Piru is locked nothing is opened: the link waits for the unlock
+    /// (``AppLockStore/openWhenUnlocked(_:)``), and is then followed in
+    /// whichever journal the code that was typed opened.
     static func open(
         _ url: URL, directory: ProfileDirectory = .shared, lock: AppLockStore = .shared,
         route: @escaping @MainActor (URL) -> Void,
     ) {
-        guard !lock.isLocked else {
-            waiting = { open(url, directory: directory, lock: lock, route: route) }
-            if listening.insert(ObjectIdentifier(lock)).inserted {
-                lock.listen { event in
-                    guard event == .unlocked, let follow = waiting else { return }
-                    waiting = nil
-                    follow()
-                }
-            }
-            return
-        }
+        lock.openWhenUnlocked { follow(url, directory: directory, route: route) }
+    }
+
+    private static func follow(_ url: URL, directory: ProfileDirectory, route: @escaping @MainActor (URL) -> Void) {
         guard let named = DeepLink.profileID(in: url) else {
             route(url)
             return
