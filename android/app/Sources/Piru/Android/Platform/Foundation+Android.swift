@@ -145,6 +145,12 @@ extension UserDefaults {
         object(forKey: key) as? [String]
     }
 
+    /// AndroidUserDefaults marks `dictionary(forKey:)` unavailable; the stored value is the
+    /// dictionary.
+    nonisolated func androidDictionary(forKey key: String) -> [String: Any]? {
+        object(forKey: key) as? [String: Any]
+    }
+
     /// The app-group suite on Android: the standard store, where the Settings UI writes
     /// (substitutions.txt, the `UserDefaults(suiteName:)` rule). Optional, as the suite
     /// initializer it replaces is.

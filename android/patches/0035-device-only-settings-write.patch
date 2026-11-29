@@ -1,10 +1,10 @@
 The device-only settings are written only by a process whose bundle ends in .app, which keeps the iOS extensions from writing; an Android app's bundle never does, so it would save no device-only choice: Android has no extensions, and the app writes
 
 diff --git a/Shared/Privacy/DeviceOnlyDefaults.swift b/Shared/Privacy/DeviceOnlyDefaults.swift
-index ae3ff43d..830c2863 100644
+index 1fbcc311..0e015cf0 100644
 --- a/Shared/Privacy/DeviceOnlyDefaults.swift
 +++ b/Shared/Privacy/DeviceOnlyDefaults.swift
-@@ -43,11 +43,21 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
+@@ -43,12 +43,23 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
      /// App Group defaults still hold from before they moved here
      /// (``movedKeys``); an extension only reads, so it never writes the file
      /// over while the app moves them.
@@ -14,12 +14,14 @@ index ae3ff43d..830c2863 100644
 +        static let shared = DeviceOnlyDefaults(
 +            file: file(in: ProfileRegistry.containerURL),
 +            legacy: ProfileRegistry.groupDefaults,
++            standardLegacy: .standard,
 +            writes: true,
 +        )
 +    #else
      static let shared = DeviceOnlyDefaults(
          file: file(in: ProfileRegistry.containerURL),
          legacy: ProfileRegistry.groupDefaults,
+         standardLegacy: .standard,
          writes: Bundle.main.bundleURL.pathExtension == "app",
      )
 +    #endif

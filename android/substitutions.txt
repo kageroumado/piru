@@ -70,6 +70,7 @@
 \bimageScale\(	androidImageScale(
 \bscrollEdgeEffectStyle\(	androidScrollEdgeEffectStyle(
 \.stringArray\(forKey:	.androidStringArray(forKey:
+\.dictionary\(forKey:	.androidDictionary(forKey:
 \bcontrolSize\(	androidControlSize(
 \.focusable\(\)	.androidFocusable()
 \.focusEffectDisabled\(\)	.androidFocusEffectDisabled()
