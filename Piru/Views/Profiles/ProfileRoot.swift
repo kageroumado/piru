@@ -19,7 +19,7 @@ struct ProfileRoot<Content: View>: View {
     var body: some View {
         if let container = directory.openedActiveContainer {
             content()
-                .id(RootIdentity(profile: directory.activeProfileID, storeEpoch: directory.storeEpoch))
+                .id(ProfileRootIdentity(profile: directory.activeProfileID, storeEpoch: directory.storeEpoch))
                 .modelContainer(container)
         } else {
             JournalLockedView()
@@ -36,7 +36,7 @@ private struct JournalLockedView: View {
 
 /// What the root is rebuilt on: another profile, or the same profile's store
 /// opened again (after an unlock, when the journal is sealed).
-private struct RootIdentity: Hashable {
+private struct ProfileRootIdentity: Hashable {
     let profile: UUID
     let storeEpoch: Int
 }
