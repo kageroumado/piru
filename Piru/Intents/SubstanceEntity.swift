@@ -160,8 +160,10 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     @MainActor
     func suggestedEntities() async throws -> [SubstanceEntity] {
         guard DoseIntentLogger.journalIsOpen() else { return [] }
-        guard let container = DoseIntentLogger.modelContainer else { return [] }
         await SubstanceStore.shared.ensureAllLoaded()
+        // Checked again after the wait, and the container read only now:
+        // Piru can lock, or switch to another journal, while the catalog loads.
+        guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.modelContainer else { return [] }
         let context = container.mainContext
         let customs = CustomSubstanceStore.shared.all
         var seen: Set<String> = []

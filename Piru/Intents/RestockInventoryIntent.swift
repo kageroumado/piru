@@ -36,8 +36,8 @@ struct RestockInventoryIntent: AppIntent {
     // main-actor state; the framework hops here for an async witness.
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[InventoryItemEntity]> & ProvidesDialog {
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
         await SubstanceStore.shared.ensureAllLoaded()
+        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
         let report = try InventoryRestocker.restock(
             ids: items.map(\.id), amount: amount, marksFull: marksFull, in: container.mainContext,
         )
@@ -72,8 +72,8 @@ struct RestockAllInventoryIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[InventoryItemEntity]> & ProvidesDialog {
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
         await SubstanceStore.shared.ensureAllLoaded()
+        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
         let report = try InventoryRestocker.restockAll(marksFull: marksFull, in: container.mainContext)
         return .result(
             value: report.restocked.map { InventoryItemEntity($0) },

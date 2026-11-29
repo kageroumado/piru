@@ -79,8 +79,8 @@ enum DoseIntentLogger {
     /// Save what the request names to the app's journal: one entry for a
     /// compound, one per component for a combination product.
     static func log(_ request: Request) async throws -> [DoseEntry] {
-        guard let container = modelContainer else { throw Failure.storeUnavailable }
         await SubstanceStore.shared.ensureAllLoaded()
+        guard let container = modelContainer else { throw Failure.storeUnavailable }
         return try await logAll(request, in: container.mainContext)
     }
 
