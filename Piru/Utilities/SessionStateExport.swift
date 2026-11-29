@@ -225,7 +225,7 @@ extension SessionStateExport {
                     structure: TripReport.structureLine(
                         shulgin: note.shulgin, mood: note.mood, energy: note.energy,
                         social: note.social, worked: note.worked,
-                        heartRate: note.heartRate.map { Int($0.rounded()) },
+                        heartRate: note.heartRate.map(\.roundedForDisplay),
                     ),
                     descriptors: note.descriptors.compactMap(ontology.name(for:)),
                 )

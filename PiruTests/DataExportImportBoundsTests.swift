@@ -10,6 +10,12 @@ private func makeTestContainer() throws -> ModelContainer {
     return try ModelContainer(for: Schema(PiruSchema.models), configurations: config)
 }
 
+/// A custom-substance store of its own, so no test writes to the shared one.
+@MainActor
+private func makeCustomStore() throws -> CustomSubstanceStore {
+    try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+}
+
 // MARK: - Timestamps
 
 @Suite("DataExportImport — timestamp bounds")
@@ -45,7 +51,7 @@ struct DataExportImportTimestampBoundsTests {
     @Test
     func `A med with no start date keeps none through export and import`() throws {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         context.insert(DailyDoseItem(substance: "Magnesium", amount: 200, unit: "mg", route: .oral, sortOrder: 0))
         let exported = try DataExportImport.exportJSON(context: context, customStore: customStore)
 
@@ -57,7 +63,7 @@ struct DataExportImportTimestampBoundsTests {
     @Test
     func `A favorite dated Int64.max imports, and the journal still exports`() throws {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         let file = Data("""
         { "piruExportVersion": 1, "favorites": [{ "substance": "Caffeine", "createdAt": \(Int64.max) }] }
         """.utf8)
@@ -74,7 +80,7 @@ struct DataExportImportTimestampBoundsTests {
     @Test
     func `A stored date past Int64 milliseconds exports and imports back in range`() throws {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         let favorite = FavoriteSubstance(substance: "Caffeine")
         favorite.createdAt = Date(timeIntervalSince1970: Double(Int64.max) / 1_000)
         context.insert(favorite)
@@ -168,7 +174,7 @@ struct DataExportImportDurationBoundsTests {
     @Test
     func `A custom substance with an extreme duration imports and renders`() throws {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         let file = Data("""
         {
           "piruExportVersion": 1,
@@ -231,7 +237,7 @@ struct DataExportImportDrugsProBoundsTests {
     @Test
     func `An amount spelled inf imports as an unknown dose, and the journal still exports`() throws {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         try DataExportImport.importJSON(data: file(doseMult: #""inf""#, minutesAhead: [0]), context: context)
 
         let dose = try #require(try context.fetch(FetchDescriptor<DoseEntry>()).first)
@@ -240,12 +246,14 @@ struct DataExportImportDrugsProBoundsTests {
         _ = try DataExportImport.exportJSON(context: context, customStore: customStore)
     }
 
+    /// `Calendar` answers `nil` or a wrapped date for these and does not
+    /// trap, so the date needs no check of the importer's own.
     @Test
-    func `An experience whose date is not a calendar day is left out`() throws {
-        for date in ["\(Int.max)-01-01", "2026-\(Int.max)-01", "2026-01-\(Int.max)", "0000-01-20", "10000-01-01", "2026-13-01"] {
+    func `An experience dated past any calendar imports without stopping`() throws {
+        for date in ["\(Int.max)-01-01", "2026-\(Int.max)-01", "2026-01-\(Int.max)", "\(Int.min)-01-01"] {
             let context = try ModelContext(makeTestContainer())
             try DataExportImport.importJSON(data: file(date: date, minutesAhead: [0]), context: context)
-            #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
+            _ = try DataExportImport.exportJSON(format: .psyLog, context: context)
         }
     }
 }
@@ -297,14 +305,14 @@ struct DataExportImportNumberBoundsTests {
 
     private func imported(customStore: CustomSubstanceStore? = nil) throws -> ModelContext {
         let context = try ModelContext(makeTestContainer())
-        let customStore = try customStore ?? CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try customStore ?? makeCustomStore()
         try DataExportImport.importJSON(data: Self.file, context: context, customStore: customStore)
         return context
     }
 
     @Test
     func `A half-life is held to a century wherever an entry is built`() throws {
-        let customStore = try CustomSubstanceStore.forTesting(context: ModelContext(makeTestContainer()))
+        let customStore = try makeCustomStore()
         _ = try imported(customStore: customStore)
         let entry = try #require(customStore.all.first { $0.name == "Depot X" })
         #expect(entry.halfLifeMinutes == CustomSubstanceEntry.maximumHalfLifeMinutes)
@@ -384,11 +392,11 @@ struct DataExportImportNumberBoundsTests {
     }
 
     @Test
-    func `A heart rate that is not one is dropped, and the note still exports`() throws {
+    func `A heart rate past Int prints, and its note still exports`() throws {
         let context = try imported()
         let note = try #require(try context.fetch(FetchDescriptor<SessionNote>()).first { $0.text == "racing" })
-        #expect(note.heartRate == nil)
-        #expect(DataExportImport.importedHeartRate(72) == 72)
+        #expect(note.heartRate == 1e19)
+        #expect(TripReport.flattenedLine(for: note).contains("racing"))
         _ = try DataExportImport.exportJSON(format: .psyLog, context: context)
     }
 

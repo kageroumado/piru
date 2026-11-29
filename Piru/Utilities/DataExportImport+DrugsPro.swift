@@ -280,12 +280,9 @@ private struct DrugsProLedger {
         "\(day)|\(name.lowercased())|\(amount.map { "\($0)" } ?? "?")"
     }
 
-    /// The day `yyyy-MM-dd` names; `nil` when a field is outside what that
-    /// spelling holds, so `Calendar` is never handed a year of `Int.max`.
     static func day(_ iso: String, calendar: Calendar) -> Date? {
         let parts = iso.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3, (1 ... 9999).contains(parts[0]), (1 ... 12).contains(parts[1]), (1 ... 31).contains(parts[2])
-        else { return nil }
+        guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 

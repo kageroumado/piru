@@ -361,7 +361,7 @@ nonisolated struct PiruManualEventData: Codable {
 // MARK: - Imported Number Rules
 
 /// What a number in a file must be before it is stored, for the fields whose
-/// readers add to it or convert it with no check of their own.
+/// readers add to it with no check of their own.
 extension DataExportImport {
     /// A reminder slot in minutes from midnight; `nil` for a minute no day
     /// has. The schedule, the slot matching and the notification requests all
@@ -380,12 +380,6 @@ extension DataExportImport {
     /// overflow.
     nonisolated static func importedPosition(_ sortOrder: Int?) -> Int {
         min(sortOrder ?? 0, 1_000_000)
-    }
-
-    /// A heart rate in bpm; `nil` for a number that is not one. Every surface
-    /// that prints it rounds it to an `Int`.
-    nonisolated static func importedHeartRate(_ bpm: Double?) -> Double? {
-        bpm.flatMap { $0 > 0 && $0 < 1_000 ? $0 : nil }
     }
 }
 
@@ -545,7 +539,7 @@ extension DataExportImport {
                 text: data.text,
                 shulgin: data.shulgin, mood: data.mood, energy: data.energy,
                 social: data.social, worked: data.worked,
-                descriptors: data.descriptors, heartRate: importedHeartRate(data.heartRate),
+                descriptors: data.descriptors, heartRate: data.heartRate,
                 kind: SessionNote.Kind(rawValue: data.kind) ?? .observation,
                 session: session,
             ))

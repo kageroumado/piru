@@ -1,9 +1,9 @@
 import Foundation
 
 nonisolated extension Double {
-    /// Rounded to an `Int`, for printing a figure computed from logged amounts.
-    /// A ratio or a sum of those can pass `Int`'s range or be no number at all,
-    /// and `Int(_:)` traps on both: they read as the nearest end and as 0.
+    /// Rounded to an `Int`, for printing a figure that was computed or read
+    /// from a file or HealthKit. It can pass `Int`'s range or be no number at
+    /// all, and `Int(_:)` traps on both: those read as the nearest end and as 0.
     var roundedForDisplay: Int {
         Int(exactly: rounded()) ?? (isNaN ? 0 : (self < 0 ? .min : .max))
     }

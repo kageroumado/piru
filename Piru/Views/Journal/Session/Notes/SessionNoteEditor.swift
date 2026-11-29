@@ -317,7 +317,7 @@ struct SessionNoteEditor: View {
             DatePicker("Time", selection: $draft.timestamp, displayedComponents: [.date, .hourAndMinute])
             if let bpm = draft.heartRate {
                 LabeledContent("Heart rate") {
-                    Text("\(Int(bpm.rounded())) bpm")
+                    Text("\(bpm.roundedForDisplay) bpm")
                         .foregroundStyle(VitalsPalette.heart)
                         .monospacedDigit()
                 }
