@@ -262,13 +262,17 @@ final class ProfileDirectory {
         return registry.filter { !shown.contains($0.id) }
     }
 
-    /// The store files of the user's own journals and of what the people
-    /// paired there share, whatever shows. They leave device backups when
-    /// Piru's own backup can restore them (``DeviceBackupExclusion``); the
-    /// decoy's store stays in, so a backup holds an ordinary journal, and
+    /// The store files of the user's own journals, whatever shows: the
+    /// journals Piru's own backup carries (``DataExportImport/makeBackupFile(context:directory:)``),
+    /// so they leave device backups when that backup can restore them
+    /// (``DeviceBackupExclusion``).
+    ///
+    /// What paired people share stays in device backups: Piru's own backup
+    /// carries no paired person, so a device backup is its only copy. The
+    /// decoy's store stays in too, so a backup holds an ordinary journal, and
     /// nothing in the backup names it (``ProfileRegistry``).
     var backedUpStoreFileNames: [String] {
-        (registry + pairedPeople.map(\.profile)).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
+        registry.filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }
 
     /// Make the decoy journal's profile. It wears the owner's name, avatar
