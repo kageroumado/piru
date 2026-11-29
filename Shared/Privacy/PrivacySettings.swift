@@ -50,11 +50,6 @@ nonisolated enum PrivacySettings {
         }
     }
 
-    /// `base` under the real lens, `base.decoy` under the decoy.
-    static func key(_ base: String, defaults: UserDefaults = defaults) -> String {
-        lens(defaults: defaults) == .real ? base : "\(base).\(JournalLens.decoy.rawValue)"
-    }
-
     /// Where the journal that is showing keeps the choices kept per journal:
     /// `defaults` for the user's own, this device's own file for the decoy's.
     /// Both keep a choice under the same key.

@@ -8,8 +8,10 @@ nonisolated protocol ChoiceStore {
     func object(forKey key: String) -> Any?
     func bool(forKey key: String) -> Bool
     func integer(forKey key: String) -> Int
+    func double(forKey key: String) -> Double
     func set(_ value: Bool, forKey key: String)
     func set(_ value: Int, forKey key: String)
+    func set(_ value: Double, forKey key: String)
 }
 
 nonisolated extension UserDefaults: ChoiceStore {}
@@ -112,6 +114,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         enum Kind {
             case bool
             case integer
+            case double
             case string
             case date
         }
@@ -142,6 +145,8 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         Moved("privacy.decoy.seed", .string),
         Moved("privacy.decoy.filledThrough", .date),
         Moved("privacy.decoy.returnProfile", .string),
+        Moved("backup.autoICloudEnabled", from: "backup.autoICloudEnabled.decoy", .bool),
+        Moved("backup.lastSuccessDate", from: "backup.lastSuccessDate.decoy", .double),
     ]
 
     /// Take in every choice the legacy defaults still hold, until one pass
@@ -168,6 +173,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         return switch moved.kind {
         case .bool: .bool(defaults.bool(forKey: moved.old))
         case .integer: .integer(defaults.integer(forKey: moved.old))
+        case .double: .double(defaults.double(forKey: moved.old))
         case .string: defaults.string(forKey: moved.old).map(Value.string)
         case .date: (defaults.object(forKey: moved.old) as? Date).map(Value.date)
         }
