@@ -30,12 +30,16 @@ nonisolated enum PrivacySettings {
     // MARK: - Lens
 
     /// The journal that shows. A lens that can't be told, from a file not
-    /// readable yet or a value no build wrote, is the decoy: a surface that
-    /// can't tell must never show the user's own journal.
+    /// readable yet, a value no build wrote, or a file that did not decode
+    /// while a decoy journal exists, is the decoy: a surface that can't tell
+    /// must never show the user's own journal. The real passcode then says
+    /// which (``setLens(_:defaults:)``).
     static func lens(defaults: UserDefaults = defaults) -> JournalLens {
         let device = DeviceOnlyDefaults.beside(defaults)
         guard device.isReadable else { return .decoy }
-        guard let stored = device.object(forKey: lensKey) else { return .real }
+        guard let stored = device.object(forKey: lensKey) else {
+            return device.choicesLost && ProfileRegistry.holdsDecoy(in: device.container) ? .decoy : .real
+        }
         return (stored as? String).flatMap(JournalLens.init(rawValue:)) ?? .decoy
     }
 
@@ -48,6 +52,7 @@ nonisolated enum PrivacySettings {
         } else {
             device.set(lens.rawValue, forKey: lensKey)
         }
+        device.forgetLostChoices()
     }
 
     /// Where the journal that is showing keeps the choices kept per journal:

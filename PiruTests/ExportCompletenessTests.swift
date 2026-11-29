@@ -239,6 +239,7 @@ private let excludedSettingKeys: [String: String] = [
     "privacy.decoy.returnProfile": "which journal this device shows and how; never leaves it",
     "privacy.decoy.seed": "which journal this device shows and how; never leaves it",
     "privacy.decoy.slotCleared": "which journal this device shows and how; never leaves it",
+    "deviceOnly.choicesLost": "which journal this device shows and how; never leaves it",
     "privacy.decoy.usesPasscode": "which journal this device shows and how; never leaves it",
     "privacy.blursAppSwitcher": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "privacy.hidesDetails": "a privacy choice for this device; an exported file must not say how a device is guarded",
