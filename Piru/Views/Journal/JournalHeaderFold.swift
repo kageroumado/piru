@@ -29,11 +29,16 @@ final class JournalHeaderFold {
 
     /// The scroll phase the last offset change arrived in. Only a finger or
     /// its momentum moves the fold, so a programmatic scroll (the opening
-    /// scroll to Now) and the content shifting under a changed inset leave it.
+    /// scroll to Now) leaves it.
     @ObservationIgnored var phase: ScrollPhase = .idle
 
-    func scrolled(by delta: CGFloat) {
-        guard delta != 0, movesFold(delta: delta) else { return }
+    /// Folds by `delta` of scrolling. A change in which the top inset moved is
+    /// the header's own resize coming back, not the finger: the scroll view
+    /// re-anchors the offset to the new inset, mid-list as well as at the top.
+    /// Never read it as travel — each fold step would fold the header again,
+    /// and under a tall card that loop does not settle inside one layout pass.
+    func scrolled(by delta: CGFloat, insetMoved: Bool) {
+        guard delta != 0, !insetMoved, movesFold(delta: delta) else { return }
         let next = min(1, max(0, progress + delta / foldDistance))
         if next != progress {
             progress = next
@@ -98,8 +103,7 @@ private struct HeaderFoldScrollTracker: ViewModifier {
 
     /// The scroll offset clamped to the scrollable range, so rubber-banding
     /// past either end moves nothing, and the top inset it was clamped
-    /// against. Mid-list the offset holds still as the header's height moves
-    /// the inset, so only the finger's travel changes it.
+    /// against.
     private struct Sample: Equatable {
         let offset: CGFloat
         let topInset: CGFloat
@@ -113,11 +117,7 @@ private struct HeaderFoldScrollTracker: ViewModifier {
                     let bottom = max(top, geometry.contentSize.height - geometry.containerSize.height + geometry.contentInsets.bottom)
                     return Sample(offset: min(max(geometry.contentOffset.y, top), bottom), topInset: geometry.contentInsets.top)
                 } action: { old, new in
-                    // At the top the offset follows the inset as the header
-                    // resizes; only travel past the inset's own shift counts.
-                    let insetShift = new.topInset - old.topInset
-                    let atTop = old.offset <= -old.topInset + 0.5
-                    fold.scrolled(by: new.offset - old.offset + (atTop ? insetShift : 0))
+                    fold.scrolled(by: new.offset - old.offset, insetMoved: new.topInset != old.topInset)
                 }
                 .onScrollPhaseChange { _, newPhase in
                     fold.phaseChanged(to: newPhase)
