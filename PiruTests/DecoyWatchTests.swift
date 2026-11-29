@@ -145,7 +145,7 @@
 
             // Delete Everything in the real journal, then the decoy shows.
             JournalResetGeneration.advance(in: defaults)
-            WatchJournalBinding.noteReset(defaults: defaults)
+            #expect(WatchJournalBinding.noteReset(of: real, defaults: defaults))
             WatchJournalBinding.note(decoy, defaults: defaults)
             for sealed in [false, true] {
                 #expect(WatchJournalBinding.route(beforeDeletion, bound: decoy, sealed: sealed, defaults: defaults) == .refuse)
@@ -158,11 +158,37 @@
             let spared = WatchMessage.dose(payload("Ketamine", generation: JournalResetGeneration.current(in: defaults)))
             WatchJournalBinding.note(decoy, defaults: defaults)
             JournalResetGeneration.advance(in: defaults)
-            WatchJournalBinding.noteReset(defaults: defaults)
+            #expect(WatchJournalBinding.noteReset(of: decoy, defaults: defaults))
             #expect(WatchJournalBinding.route(spared, bound: decoy, sealed: false, defaults: defaults) == .hold(real))
             WatchJournalBinding.note(real, defaults: defaults)
             let current = JournalResetGeneration.current(in: defaults)
             #expect(WatchJournalBinding.route(spared, bound: real, sealed: false, defaults: defaults) == .apply(stamped(spared, current)))
+        }
+
+        @Test
+        func `Delete Everything in another profile's journal leaves the watch's journal and its doses alone`() throws {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-other-reset.\(UUID().uuidString)"))
+            let owner = UUID()
+            let alice = UUID()
+            WatchJournalBinding.note(owner, defaults: defaults)
+            let inFlight = WatchMessage.dose(payload("Caffeine", generation: JournalResetGeneration.current(in: defaults)))
+
+            // Alice's journal is deleted: the generation advances for every journal,
+            // but the owner's watch is told nothing and its dose still lands.
+            JournalResetGeneration.advance(in: defaults)
+            #expect(!WatchJournalBinding.noteReset(of: alice, defaults: defaults))
+            let current = JournalResetGeneration.current(in: defaults)
+            #expect(!WatchJournalBinding.wasEmptied(owner, after: current - 1, defaults: defaults))
+            #expect(WatchJournalBinding.route(inFlight, bound: owner, sealed: false, defaults: defaults) == .apply(stamped(inFlight, current)))
+
+            // A second deletion of Alice's journal, then the owner's own: only the
+            // owner's deletion refuses what was made before it.
+            JournalResetGeneration.advance(in: defaults)
+            #expect(!WatchJournalBinding.noteReset(of: alice, defaults: defaults))
+            #expect(WatchJournalBinding.route(inFlight, bound: owner, sealed: false, defaults: defaults) == .apply(stamped(inFlight, current + 1)))
+            JournalResetGeneration.advance(in: defaults)
+            #expect(WatchJournalBinding.noteReset(of: owner, defaults: defaults))
+            #expect(WatchJournalBinding.route(inFlight, bound: owner, sealed: false, defaults: defaults) == .refuse)
         }
 
         private func stamped(_ message: WatchMessage, _ generation: Int) -> WatchMessage {

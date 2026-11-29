@@ -119,10 +119,11 @@ final class PhoneSyncCoordinator: NSObject {
     }
 
     /// Publish an empty snapshot immediately; activation retries from the empty store if offline.
-    /// Called after Delete Everything advanced the generation, which is marked as a reset:
-    /// a dose the watch made from the deleted journal's list is never logged.
-    func journalWasDeleted() {
-        WatchJournalBinding.noteReset()
+    /// Called after Delete Everything emptied `deleted`'s journal and advanced the generation,
+    /// which is marked as a reset: a dose the watch made from that journal's list is never logged.
+    /// Another profile's journal is no concern of the watch's, which is told nothing.
+    func journalWasDeleted(_ deleted: UUID) {
+        guard WatchJournalBinding.noteReset(of: deleted) else { return }
         send(QuickLogManifest(generatedAt: Date(), items: [], journalGeneration: JournalResetGeneration.current()))
     }
 

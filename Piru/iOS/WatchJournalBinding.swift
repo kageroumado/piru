@@ -89,15 +89,29 @@ nonisolated enum WatchJournalBinding {
             .flatMap(UUID.init(uuidString:))
     }
 
-    /// Record that Delete Everything emptied the bound journal and started
-    /// the current generation. A journal change advances the generation too,
-    /// so this marker is what tells the two apart: a message made from the
-    /// emptied journal's list before it is never logged.
-    static func noteReset(defaults: UserDefaults = .standard) {
-        guard let bound = defaults.string(forKey: boundJournalKey) else { return }
+    /// Record that Delete Everything emptied `deleted`'s journal and started
+    /// the current generation; called right after that advance. A journal
+    /// change advances the generation too, so this marker is what tells the
+    /// two apart: a message made from the emptied journal's list before it is
+    /// never logged. `true` when the watch's journal is the one emptied.
+    ///
+    /// Another profile's journal emptied leaves the watch's alone: the
+    /// generation it just left is recorded as the watch's journal's, so a
+    /// dose made from that list is still logged there.
+    @discardableResult
+    static func noteReset(of deleted: UUID, defaults: UserDefaults = .standard) -> Bool {
+        guard let bound = defaults.string(forKey: boundJournalKey) else { return true }
+        let current = JournalResetGeneration.current(in: defaults)
+        guard bound == deleted.uuidString else {
+            var owners = defaults.dictionary(forKey: generationOwnersKey) as? [String: String] ?? [:]
+            owners[String(current - 1)] = bound
+            defaults.set(owners, forKey: generationOwnersKey)
+            return false
+        }
         var resets = defaults.dictionary(forKey: resetGenerationsKey) as? [String: String] ?? [:]
-        resets[String(JournalResetGeneration.current(in: defaults))] = bound
+        resets[String(current)] = bound
         defaults.set(resets, forKey: resetGenerationsKey)
+        return true
     }
 
     /// Whether Delete Everything emptied `journal` after `generation`.
