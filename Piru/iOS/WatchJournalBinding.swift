@@ -88,6 +88,35 @@ nonisolated enum WatchJournalBinding {
             .flatMap(UUID.init(uuidString:))
     }
 
+    // MARK: - Routing
+
+    /// What becomes of a message from the watch.
+    enum Route: Equatable {
+        /// Logged into the bound journal now.
+        case apply
+        /// Held for that journal, and logged when it is bound and open.
+        case hold(UUID)
+        /// Made from a list no journal takes any more: refused.
+        case refuse
+    }
+
+    /// Where `message` goes, decided by the journal whose list it was made
+    /// from before anything else: a message is only ever logged into that
+    /// journal. Made from `bound`'s current list, it is logged now, or held
+    /// for `bound` while the journal is `sealed` on a locked phone. Made from
+    /// another journal's list, it is held for that journal, sealed or not.
+    /// Made from an older list of `bound`'s own, or one no journal change
+    /// recorded, it is refused, since the unlock logs what it holds under the
+    /// current generation.
+    static func route(_ message: WatchMessage, bound: UUID, sealed: Bool, defaults: UserDefaults = .standard) -> Route {
+        let generation = message.journalGeneration ?? 0
+        if generation == JournalResetGeneration.current(in: defaults) {
+            return sealed ? .hold(bound) : .apply
+        }
+        guard let owner = journal(ofGeneration: generation, defaults: defaults), owner != bound else { return .refuse }
+        return .hold(owner)
+    }
+
     // MARK: - Held messages
 
     /// The App Group container: held messages sit beside the stores, one

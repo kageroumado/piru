@@ -68,6 +68,46 @@
         }
 
         @Test
+        func `A real dose that reaches a locked phone while the decoy shows waits for the real journal`() throws {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-route.\(UUID().uuidString)"))
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let real = UUID()
+            let decoy = UUID()
+            WatchJournalBinding.note(real, defaults: defaults)
+            let realGeneration = JournalResetGeneration.current(in: defaults)
+            let queued = WatchMessage.dose(payload("2C-B", generation: realGeneration))
+
+            // The decoy takes the watch over, the phone locks, the real dose arrives.
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            let decoyGeneration = JournalResetGeneration.current(in: defaults)
+            for sealed in [true, false] {
+                #expect(WatchJournalBinding.route(queued, bound: decoy, sealed: sealed, defaults: defaults) == .hold(real))
+            }
+            guard case let .hold(journal) = WatchJournalBinding.route(queued, bound: decoy, sealed: true, defaults: defaults) else { return }
+            WatchJournalBinding.hold(queued, for: journal, in: folder, sealed: true)
+            // The unlock logs what was held for the decoy: the real dose is not there.
+            #expect(WatchJournalBinding.takeHeld(for: decoy, from: folder).isEmpty)
+
+            // The decoy's own dose waits for the unlock in the decoy, or logs at once.
+            let own = WatchMessage.dose(payload("Caffeine", generation: decoyGeneration))
+            #expect(WatchJournalBinding.route(own, bound: decoy, sealed: true, defaults: defaults) == .hold(decoy))
+            #expect(WatchJournalBinding.route(own, bound: decoy, sealed: false, defaults: defaults) == .apply)
+
+            // A list no journal owns any more is refused, sealed or not, so the
+            // unlock cannot log it under a generation it was never made for.
+            let unknown = WatchMessage.dose(payload("Ketamine", generation: decoyGeneration + 7))
+            for sealed in [true, false] {
+                #expect(WatchJournalBinding.route(unknown, bound: decoy, sealed: sealed, defaults: defaults) == .refuse)
+            }
+
+            // Back in the real journal, the held dose comes out for it.
+            WatchJournalBinding.note(real, defaults: defaults)
+            #expect(WatchJournalBinding.takeHeld(for: real, from: folder) == [queued])
+        }
+
+        @Test
         func `A dose made from another journal's list waits for that journal`() throws {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

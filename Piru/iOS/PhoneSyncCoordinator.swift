@@ -159,20 +159,21 @@ final class PhoneSyncCoordinator: NSObject {
         guard let journal else { return }
         // Seal When iPhone Locks: nothing writes the journal while the phone
         // is locked. The message waits, and arrives after the unlock.
-        if PrivacySettings.sealsWhenLocked(),
-           StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable {
-            WatchJournalBinding.hold(message, for: journal)
-            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held until the phone unlocks")
-            return
-        }
-        let generation = message.journalGeneration ?? 0
-        if generation != JournalResetGeneration.current(),
-           let owner = WatchJournalBinding.journal(ofGeneration: generation), owner != journal {
+        let sealed = PrivacySettings.sealsWhenLocked()
+            && (StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable)
+        switch WatchJournalBinding.route(message, bound: journal, sealed: sealed) {
+        case .apply:
+            apply(message)
+        case let .hold(owner):
             WatchJournalBinding.hold(message, for: owner)
-            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held for its own journal")
-            return
+            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held for \(owner == journal ? "the unlock" : "its own journal", privacy: .public)")
+        case .refuse:
+            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → staleJournal")
+            // Answered like a refusal in `apply`. A sealed journal cannot be
+            // read for the manifest; the next push after the unlock answers it.
+            if let change = message.medChange { WatchMedChange.record(change) }
+            if !sealed { pushManifest() }
         }
-        apply(message)
     }
 
     /// Apply every message held for the bound journal, in the order they came. Called
