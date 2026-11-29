@@ -180,3 +180,47 @@ nonisolated extension Measurement where UnitType: Dimension {
         "\(value.formatted(format.numberStyle)) \(unit.symbol)"
     }
 }
+
+// The `simd` module's functions the Kaleidoscope's flight planner calls, which Android lacks:
+// the SIMD types themselves are the standard library's. The planner never runs on Android
+// (patch 0036), but it compiles there.
+
+nonisolated func simd_normalize(_ vector: SIMD3<Float>) -> SIMD3<Float> {
+    let length = simd_length(vector)
+    return length > 0 ? vector / length : vector
+}
+
+nonisolated func simd_abs(_ vector: SIMD3<Float>) -> SIMD3<Float> {
+    SIMD3(abs(vector.x), abs(vector.y), abs(vector.z))
+}
+
+nonisolated func simd_dot(_ a: SIMD3<Float>, _ b: SIMD3<Float>) -> Float {
+    (a * b).sum()
+}
+
+nonisolated func simd_length(_ vector: SIMD3<Float>) -> Float {
+    simd_dot(vector, vector).squareRoot()
+}
+
+nonisolated func simd_smoothstep(_ edge0: Float, _ edge1: Float, _ x: Float) -> Float {
+    let t = min(max((x - edge0) / (edge1 - edge0), 0), 1)
+    return t * t * (3 - 2 * t)
+}
+
+// Darwin's Float overloads of the C math functions, which Android's Foundation lacks.
+
+nonisolated func sin(_ x: Float) -> Float {
+    Float(sin(Double(x)))
+}
+
+nonisolated func cos(_ x: Float) -> Float {
+    Float(cos(Double(x)))
+}
+
+nonisolated func exp(_ x: Float) -> Float {
+    Float(exp(Double(x)))
+}
+
+nonisolated func pow(_ x: Float, _ y: Float) -> Float {
+    Float(pow(Double(x), Double(y)))
+}

@@ -1,0 +1,24 @@
+The Kaleidoscope's adaptive colors have a UIKit and an AppKit branch; Android wears no skin, so they are never drawn there and its branch takes the light variant
+
+diff --git a/Piru/Utilities/KaleidoscopePalette.swift b/Piru/Utilities/KaleidoscopePalette.swift
+index 1d737437..96c2aead 100644
+--- a/Piru/Utilities/KaleidoscopePalette.swift
++++ b/Piru/Utilities/KaleidoscopePalette.swift
+@@ -203,6 +203,10 @@ extension KaleidoscopePalette {
+         let pick: @Sendable (_ dark: Bool, _ highContrast: Bool) -> P3Color = { dark, highContrast in
+             components[Variant(dark: dark, highContrast: highContrast)] ?? .neutral
+         }
++        #if os(Android)
++            // Android wears no skin, so the Kaleidoscope's colors are never drawn there.
++            return pick(false, false).color
++        #else
+         #if canImport(UIKit)
+             return Color(uiColor: UIColor { traits in
+                 let p3 = pick(traits.userInterfaceStyle == .dark, traits.accessibilityContrast == .high)
+@@ -217,5 +221,6 @@ extension KaleidoscopePalette {
+                 return NSColor(displayP3Red: p3.red, green: p3.green, blue: p3.blue, alpha: 1)
+             })
+         #endif
++        #endif
+     }
+ }

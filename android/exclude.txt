@@ -54,3 +54,7 @@ Piru/Data/Profiles/ProfilePhotoImporter.swift
 # The perf pipeline's in-app half (pipeline/perf/): Mach task and thread readings, run-loop
 # observers and UIKit scroll views. Android is measured from outside the process instead.
 Piru/Utilities/Perf/*
+
+# The Kaleidoscope skin's controls on the Skins page. Android wears no skin, so they never show;
+# Android/Views/Kaleidoscope+Android.swift stands in the two rows the page names.
+Piru/Views/Settings/KaleidoscopeControls.swift

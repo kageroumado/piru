@@ -1,0 +1,33 @@
+Android has no Metal shaders (Shader, ShaderLibrary, colorEffect), and wears no skin, so the Kaleidoscope's field is drawn as the skin's ground there; the scene's models in the same file stay shared
+
+diff --git a/Piru/Views/Components/KaleidoscopeField.swift b/Piru/Views/Components/KaleidoscopeField.swift
+index ddf99286..ec0bb04b 100644
+--- a/Piru/Views/Components/KaleidoscopeField.swift
++++ b/Piru/Views/Components/KaleidoscopeField.swift
+@@ -300,6 +300,21 @@ nonisolated struct KaleidoscopeWedge: Equatable {
+ /// thirty folds for every pixel it colors. So it colors few. The rectangle is laid
+ /// out ``coarseness`` times smaller than the screen, flattened to an image at
+ /// that size, and scaled back up.
++#if os(Android)
++    // Android has no Metal, and wears no skin, so the Kaleidoscope never shows there: the
++    // field is the skin's ground.
++    struct KaleidoscopeField: View {
++        let scene: KaleidoscopeScene
++        let motion: KaleidoscopeMotion
++        let dark: Bool
++        let ground: Color
++        var presented = false
++
++        var body: some View {
++            ground
++        }
++    }
++#else
+ struct KaleidoscopeField: View {
+     let scene: KaleidoscopeScene
+     let motion: KaleidoscopeMotion
+@@ -459,3 +474,4 @@ struct KaleidoscopeField: View {
+     /// sheet.
+     nonisolated static let presentedShare: Float = 0.3
+ }
++#endif
