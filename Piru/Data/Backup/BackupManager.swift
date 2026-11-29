@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import os
 import SwiftData
@@ -309,8 +308,11 @@ final class BackupManager {
 
         status = .running
         do {
-            let plaintext = try DataExportImport.exportBackupJSON(context: context, directory: directory)
-            let hash = Self.sha256Hex(plaintext)
+            // The revision leaves out the export's own time, so a journal
+            // that has not changed matches the copy and is not sealed again.
+            let snapshot = try BackupSnapshot(file: DataExportImport.makeBackupFile(context: context, directory: directory))
+            let plaintext = try snapshot.plaintext()
+            let hash = snapshot.revision
             let localCurrent = !wantsLocal || (hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path))
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             if localCurrent, cloudCurrent {
@@ -814,9 +816,5 @@ final class BackupManager {
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         guard size <= BackupCrypto.maxEnvelopeBytes else { throw ManagerError.fileTooLarge }
         return try Data(contentsOf: url)
-    }
-
-    private nonisolated static func sha256Hex(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 }

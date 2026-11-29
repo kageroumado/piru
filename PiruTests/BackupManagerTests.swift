@@ -360,6 +360,30 @@ struct BackupManagerSealedCopyTests {
         #expect(DeviceBackupExclusion.isExcluded(store))
     }
 
+    @Test(arguments: [false, true])
+    func `A journal that has not changed is not sealed again`(withSecondProfile: Bool) async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        if withSecondProfile {
+            let alice = try fixture.directory.addProfile(name: "Alice")
+            let container = try #require(fixture.directory.container(for: alice.id, writable: true))
+            container.mainContext.insert(DoseEntry(substance: "Caffeine", amount: 95))
+            try container.mainContext.save()
+        }
+        let store = fixture.directory.storeURL(for: fixture.directory.owner)
+        let log = SealLog()
+        let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
+        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+
+        // A checkpoint writes the store with the rows it already held, so
+        // the journal is read again and found as the copy holds it.
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(1)], ofItemAtPath: store.path)
+        try await Task.sleep(for: .seconds(1.1))
+        try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
+        #expect(log.sealed.withLock { $0.count } == 1)
+        #expect(DeviceBackupExclusion.isExcluded(store))
+    }
+
     @Test
     func `A backup that opens but cannot import is never replaced`() async throws {
         let fixture = try LensFixture()
