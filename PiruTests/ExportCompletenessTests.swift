@@ -221,6 +221,7 @@ private let excludedSettingKeys: [String: String] = [
     "backup.local.lastPlaintextHash": "this device's backup state",
     "backup.local.lastRunSucceeded": "this device's backup state",
     "backup.local.lastSuccessDate": "this device's backup state",
+    "backup.local.pendingRestore": "this device's backup state",
     "backupPassphraseKey.v1": "a Keychain account name, never a defaults key",
     "piru.fireDate": "a notification userInfo key, never a defaults key",
     "piru.plain.body": "a notification userInfo key, never a defaults key",

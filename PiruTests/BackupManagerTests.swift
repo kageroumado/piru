@@ -1,5 +1,7 @@
+import CryptoKit
 import Foundation
 import SwiftData
+import Synchronization
 import Testing
 @testable import Piru
 
@@ -119,5 +121,157 @@ struct BackupManagerRoundTripTests {
             )
         }
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).count == 1)
+    }
+}
+
+/// The sealed automatic backup against the journal it copies: a device
+/// restore waiting for its key, a journal changed after its copy, and a
+/// change saved while the copy was being sealed.
+@Suite("BackupManager — the sealed copy", .serialized)
+@MainActor
+struct BackupManagerSealedCopyTests {
+    /// Every plaintext sealed, and a hook that runs inside the first seal.
+    final class SealLog: Sendable {
+        let sealed = Mutex<[Data]>([])
+        let duringFirstSeal = Mutex<(@Sendable () -> Void)?>(nil)
+    }
+
+    typealias Seal = @Sendable (Data) throws -> Data
+
+    /// Seals with a key no Keychain holds.
+    static let unknownKey: Seal = { try BackupCrypto.encrypt($0, deviceKey: SymmetricKey(size: .bits256)) }
+
+    /// A key outside the Keychain, of the passphrase kind, so the journal may
+    /// leave device backups without an Apple Account on the simulator.
+    private static func manager(
+        defaults: UserDefaults, directory: ProfileDirectory, sealedFile: URL, log: SealLog = SealLog(), seal: @escaping Seal = unknownKey,
+    ) -> BackupManager {
+        let sealer = BackupManager.AutomaticSealer(
+            seal: { plaintext in
+                let isFirst = log.sealed.withLock { sealed in
+                    sealed.append(plaintext)
+                    return sealed.count == 1
+                }
+                if isFirst, let hook = log.duringFirstSeal.withLock({ $0 }) { hook() }
+                return try seal(plaintext)
+            },
+            identity: { "test-key" },
+            kind: { .passphrase },
+        )
+        return BackupManager(defaults: defaults, directory: directory, localBackup: sealedFile, sealer: sealer, minInterval: 0)
+    }
+
+    private static func manager(
+        _ fixture: LensFixture, sealedFile: URL, log: SealLog = SealLog(), seal: @escaping Seal = unknownKey,
+    ) -> BackupManager {
+        manager(defaults: fixture.defaults, directory: fixture.directory, sealedFile: sealedFile, log: log, seal: seal)
+    }
+
+    private static func sealedFileURL() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sealed-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent(BackupManager.backupFilename)
+    }
+
+    /// The device a device restore lands on: the preferences, the profile list
+    /// and the sealed file came back, and the journal stayed out.
+    private static func restoredDevice(from fixture: LensFixture) throws -> ProfileDirectory {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appendingPathComponent("restored-\(UUID().uuidString)")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        let registry = fixture.folder.appendingPathComponent("profiles.json")
+        if fm.fileExists(atPath: registry.path) {
+            try fm.copyItem(at: registry, to: folder.appendingPathComponent("profiles.json"))
+        }
+        let directory = ProfileDirectory(
+            directory: folder, defaults: fixture.defaults,
+            identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+        ) { _, url in
+            StoreRecovery.openContainer(at: url).container
+        }
+        directory.openActiveStore()
+        return directory
+    }
+
+    private static func context(_ directory: ProfileDirectory) throws -> ModelContext {
+        try #require(directory.openedActiveContainer).mainContext
+    }
+
+    private static func doses(in directory: ProfileDirectory) throws -> [String] {
+        try context(directory).fetch(FetchDescriptor<DoseEntry>()).map(\.substance).sorted()
+    }
+
+    private static func log(_ substance: String, in directory: ProfileDirectory) throws {
+        let context = try context(directory)
+        context.insert(DoseEntry(substance: substance, amount: 10))
+        try context.save()
+    }
+
+    @Test
+    func `A journal waiting for its key keeps waiting while new doses are logged`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let sealedFile = try Self.sealedFileURL()
+        let device = Self.manager(fixture, sealedFile: sealedFile)
+        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        let sealed = try Data(contentsOf: sealedFile)
+
+        // The restored device lacks the key that sealed the file.
+        let restored = try Self.restoredDevice(from: fixture)
+        let container = try #require(restored.openedActiveContainer)
+        let launch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container)
+        #expect(launch.pendingRestore == .waitingForKey)
+
+        // One dose logged, then Piru comes back to the foreground.
+        try Self.log("Caffeine", in: restored)
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container)
+        #expect(launch.pendingRestore == .waitingForKey)
+
+        // And after a relaunch.
+        let relaunch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        #expect(relaunch.pendingRestore == .waitingForKey)
+        await relaunch.restoreAfterDeviceRestoreIfNeeded(container: container)
+        #expect(relaunch.pendingRestore == .waitingForKey)
+
+        // The decoy journal neither sees the waiting journal nor changes it.
+        _ = try restored.addDecoyProfile()
+        restored.setLens(.decoy)
+        let decoy = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        #expect(decoy.pendingRestore == nil)
+        await decoy.restoreAfterDeviceRestoreIfNeeded(container: container)
+        await decoy.disableAndRemoveBackup()
+        restored.setLens(.real)
+        #expect(decoy.pendingRestore == .waitingForKey)
+
+        // No automatic backup replaces the only copy of the old journal.
+        await relaunch.runAutomaticBackup(context: container.mainContext)
+        #expect(try Data(contentsOf: sealedFile) == sealed)
+    }
+
+    @Test
+    func `A waiting journal opens into the doses logged meanwhile`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let sealedFile = try Self.sealedFileURL()
+        let stored = try BackupCrypto.makePassphraseKey("correct horse battery staple", rounds: 100_000)
+        let device = Self.manager(fixture, sealedFile: sealedFile) { try BackupCrypto.encrypt($0, with: stored) }
+        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+
+        let restored = try Self.restoredDevice(from: fixture)
+        let container = try #require(restored.openedActiveContainer)
+        let launch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container)
+        #expect(launch.pendingRestore == .needsPassphrase)
+
+        try Self.log("Caffeine", in: restored)
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container)
+        #expect(launch.pendingRestore == .needsPassphrase)
+
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container, passphrase: "correct horse battery staple")
+        #expect(launch.pendingRestore == nil)
+        #expect(try Self.doses(in: restored) == ["Caffeine", "Ketamine"])
+        let relaunch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        #expect(relaunch.pendingRestore == nil)
     }
 }
