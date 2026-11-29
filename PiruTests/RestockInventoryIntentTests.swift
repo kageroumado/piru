@@ -181,6 +181,30 @@ struct RestockInventoryIntentTests {
     }
 
     @Test
+    func `A restock run in the background past Lock After finds Piru locked`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = container.mainContext
+        let item = track(first, unit: "tabs", initial: 30)
+        try context.save()
+        let fixture = try AppLockFixture()
+        let lock = fixture.launch()
+        try await lock.enable(passcode: "111111")
+        lock.setLockDelay(.fifteenMinutes)
+        lock.movedToBackground()
+
+        // Piru has not come back to the foreground, so nothing has set the
+        // lock yet; the Lock After time has run out all the same.
+        fixture.wait(TimeInterval(AppLockStore.LockDelay.fifteenMinutes.rawValue) + 1)
+        #expect(!lock.isLocked)
+        #expect(InventoryRestocker.trackedItems(in: context, lock: lock).isEmpty)
+        #expect(throws: DoseIntentLogger.Failure.self) {
+            try InventoryRestocker.restockAll(marksFull: false, in: context, lock: lock)
+        }
+        #expect(item.currentQuantity == 30)
+        #expect(lock.isLocked)
+    }
+
+    @Test
     func `The last refill is the most recent restock or initial amount`() {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let item = InventoryItem(

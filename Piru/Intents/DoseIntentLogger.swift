@@ -22,11 +22,13 @@ enum DoseIntentLogger {
     /// Lock Screen, and an unlocked phone with Piru locked is in the hands of
     /// someone who has not typed Piru's passcode. Every entity query and
     /// every action that saves or reports without opening Piru checks this.
+    /// A shortcut runs with Piru in the background, so the lock is read
+    /// through ``AppLockStore/lockIfDue()``, which counts Lock After.
     static func journalIsOpen(lock: AppLockStore = .shared) -> Bool {
         #if canImport(UIKit)
             guard UIApplication.shared.isProtectedDataAvailable else { return false }
         #endif
-        return !lock.isLocked
+        return !lock.lockIfDue()
     }
 
     /// One dose as an automation describes it. Everything but the name is

@@ -224,13 +224,26 @@ final class AppLockStore {
 
     /// The app is coming back: lock if it was away for Lock After or longer.
     func returningToForeground() {
-        guard let backgroundedAt else { return }
-        self.backgroundedAt = nil
-        let away = uptime() - backgroundedAt
-        if away < 0 || away >= TimeInterval(lockDelay.rawValue) {
-            lock(manual: false)
-        }
+        guard backgroundedAt != nil else { return }
+        lockIfDue()
+        backgroundedAt = nil
         refreshBiometry()
+    }
+
+    /// Whether Piru is locked now, locking it first when the Lock After time
+    /// has run out in the background. ``isLocked`` alone lags behind: with
+    /// Lock After at a minute or more, it turns true only as the app comes
+    /// back, and a shortcut runs in the background before that. Every reader
+    /// that runs without the app on screen asks here.
+    @discardableResult
+    func lockIfDue() -> Bool {
+        if !isLocked, let backgroundedAt {
+            let away = uptime() - backgroundedAt
+            if away < 0 || away >= TimeInterval(lockDelay.rawValue) {
+                lock(manual: false)
+            }
+        }
+        return isLocked
     }
 
     // MARK: - Opening
