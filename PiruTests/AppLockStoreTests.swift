@@ -113,6 +113,30 @@ struct AppLockStoreTests {
     }
 
     @Test
+    func `A code that is still being checked when Piru leaves opens nothing`() async throws {
+        let fixture = try AppLockFixture()
+        try await fixture.launch().enable(passcode: "111111")
+        let biometrics = fixture.biometrics
+        let lock = AppLockStore(
+            vault: fixture.vault, biometrics: { biometrics[$0] }, defaults: fixture.defaults,
+            now: { fixture.clock }, uptime: { fixture.uptime }, answerDuration: .milliseconds(400),
+        )
+        #expect(lock.isLocked)
+
+        // The right code, and Piru leaves the screen before the answer.
+        let answer = Task { await lock.submit("111111") }
+        try await Task.sleep(for: .milliseconds(100))
+        lock.movedToBackground()
+        #expect(await answer.value == .accepted)
+        #expect(lock.isLocked, "whoever comes back finds Piru locked")
+
+        // Typed again with Piru on screen, it opens.
+        lock.returningToForeground()
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(!lock.isLocked)
+    }
+
+    @Test
     func `The passcode opens Piru and a wrong one does not`() async throws {
         let fixture = try AppLockFixture()
         try await fixture.launch().enable(passcode: "111111")

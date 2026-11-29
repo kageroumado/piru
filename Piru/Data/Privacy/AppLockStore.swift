@@ -112,6 +112,10 @@ final class AppLockStore {
     /// showing and switching to the other one look alike.
     @ObservationIgnored private let answerDuration: Duration
     @ObservationIgnored private var backgroundedAt: TimeInterval?
+    /// Moves each time Piru leaves the screen. A code or a face checked while
+    /// Piru left opens nothing: switching journals can take a moment, and the
+    /// person who typed the code and left is not the one who comes back.
+    @ObservationIgnored private var departures = 0
 
     init(
         vault: PasscodeVault = .shared,
@@ -211,6 +215,7 @@ final class AppLockStore {
     /// The app moved to the background: the Lock After clock starts.
     func movedToBackground() {
         guard isEnabled else { return }
+        departures += 1
         backgroundedAt = uptime()
         if lockDelay == .immediately {
             lock(manual: false)
@@ -234,12 +239,13 @@ final class AppLockStore {
     @discardableResult
     func submit(_ code: String) async -> Attempt {
         let started = ContinuousClock.now
+        let departed = departures
         let attempt = await check(code) { match in
             await self.opening(match == .decoy ? .decoy : .real)
             if match == .passcode { self.renewBiometricKey() }
         }
         try? await Task.sleep(until: started + answerDuration)
-        if attempt == .accepted {
+        if attempt == .accepted, departures == departed {
             lift()
         }
         return attempt
@@ -282,10 +288,11 @@ final class AppLockStore {
         isAuthenticating = true
         startsBiometrics = false
         defer { isAuthenticating = false }
+        let departed = departures
         switch await key.authenticate(reason: String(localized: "Open Piru")) {
         case .unlocked:
             await opening(nil)
-            lift()
+            if departures == departed { lift() }
         case .invalidated:
             // The enrolled faces or fingers changed: the passcode is needed,
             // and the key is made again after it.
