@@ -20,9 +20,9 @@ struct DecoyCachesTests {
         for name in names {
             #expect(!FileManager.default.fileExists(atPath: support.appendingPathComponent(name).path), "\(name)")
         }
-        // The same names the device-backup flag covers: one list of caches.
+        // The same names the device-backup flag and the seal cover: one list of caches.
         for name in names {
-            #expect(DeviceBackupExclusion.cacheFilePrefixes.contains(where: name.hasPrefix), "\(name)")
+            #expect(JournalCacheFile.isCacheFile(name), "\(name)")
         }
     }
 }

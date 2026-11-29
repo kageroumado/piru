@@ -90,10 +90,13 @@ final class ShareInbox {
     // MARK: - Held while the decoy shows
 
     /// Where shares wait unopened while the decoy journal shows. They are
-    /// sealed for their recipient, and kept out of device backups.
+    /// sealed for their recipient, kept out of device backups, and sealed
+    /// with the journal while Seal When iPhone Locks is on.
     static var heldFolderURL: URL {
-        ProfileRegistry.containerURL.appendingPathComponent("HeldShares", isDirectory: true)
+        ProfileRegistry.containerURL.appendingPathComponent(heldFolderName, isDirectory: true)
     }
+
+    nonisolated static let heldFolderName = "HeldShares"
 
     static func hold(_ data: Data, in folder: URL) {
         let fm = FileManager.default
@@ -103,7 +106,9 @@ final class ShareInbox {
         values.isExcludedFromBackup = true
         try? folderURL.setResourceValues(values)
         let name = "\(UUID().uuidString).\(UTType.piruShare.preferredFilenameExtension ?? "pirushare")"
-        try? data.write(to: folder.appendingPathComponent(name), options: .atomic)
+        try? data.write(
+            to: folder.appendingPathComponent(name), options: StoreSeal.writingOptions(sealed: PrivacySettings.sealsWhenLocked()),
+        )
     }
 
     static func heldShares(in folder: URL) -> [URL] {

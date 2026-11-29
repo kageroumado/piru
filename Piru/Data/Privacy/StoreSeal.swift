@@ -24,21 +24,49 @@ nonisolated enum StoreSeal {
         sealed ? .complete : .completeUntilFirstUserAuthentication
     }
 
-    /// Give every journal file in `container`, and the journal's sealed
-    /// backup at `backup`, the protection the choice asks for. The backup is
-    /// encrypted, but its key is readable after the first unlock, so on a
-    /// locked phone the file is only as closed as its protection class.
+    /// The options a journal file is written with: whole, and sealed with
+    /// the journal while the choice is on, so a file made between two passes
+    /// of ``apply(sealed:container:caches:backup:)`` is never left open.
+    static func writingOptions(sealed: Bool) -> Data.WritingOptions {
+        var options: Data.WritingOptions = [.atomic]
+        #if os(iOS)
+            if sealed { options.insert(.completeFileProtection) }
+        #endif
+        return options
+    }
+
+    /// Every file that holds journal content: in `container`, each journal
+    /// file and each share held while the decoy shows; in `caches` (the app's
+    /// Application Support), the launch caches and any store from before the
+    /// App Group.
+    static func journalFiles(container: URL, caches: URL?) -> [URL] {
+        func files(in folder: URL, where include: (String) -> Bool) -> [URL] {
+            ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+                .filter(include).map { folder.appendingPathComponent($0) }
+        }
+        let held = container.appendingPathComponent(ShareInbox.heldFolderName, isDirectory: true)
+        var journal = files(in: container, where: isJournalFile) + files(in: held) { _ in true }
+        if let caches {
+            journal += files(in: caches) { isJournalFile($0) || JournalCacheFile.isCacheFile($0) }
+        }
+        return journal
+    }
+
+    /// Give every journal file (``journalFiles(container:caches:)``), and the
+    /// journal's sealed backup at `backup`, the protection the choice asks
+    /// for. The backup is encrypted, but its key is readable after the first
+    /// unlock, so on a locked phone the file is only as closed as its
+    /// protection class.
     ///
     /// SQLite makes its sidecars again as it runs, with the default
     /// protection, so this runs at every store open and every move to the
     /// background as well as when the choice changes.
-    static func apply(sealed: Bool, container: URL, backup: URL? = nil) {
+    static func apply(sealed: Bool, container: URL, caches: URL? = nil, backup: URL? = nil) {
         #if os(iOS)
             let fm = FileManager.default
             let wanted = protection(sealed: sealed)
-            let journal = ((try? fm.contentsOfDirectory(atPath: container.path)) ?? [])
-                .filter(isJournalFile).map { container.appendingPathComponent($0).path }
-            for path in journal + [backup?.path].compactMap(\.self) where fm.fileExists(atPath: path) {
+            let paths = journalFiles(container: container, caches: caches).map(\.path) + [backup?.path].compactMap(\.self)
+            for path in paths where fm.fileExists(atPath: path) {
                 let current = (try? fm.attributesOfItem(atPath: path))?[.protectionKey] as? FileProtectionType
                 guard current != wanted else { continue }
                 do {

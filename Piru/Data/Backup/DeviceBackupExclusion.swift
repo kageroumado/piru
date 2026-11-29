@@ -44,10 +44,6 @@ nonisolated enum DeviceBackupExclusion {
         }
     }
 
-    /// The derived caches in the app's Application Support: each holds
-    /// substance names and amounts drawn from the journal.
-    static let cacheFilePrefixes = ["timeline-strip.", "journal-derive.", "body-levels."]
-
     /// Set or clear the flag on every file of `storeFileNames` in `container`
     /// (each store, its `-wal` and `-shm`, and the copies recovery set aside
     /// beside it) and on the derived caches in `caches`.
@@ -62,7 +58,7 @@ nonisolated enum DeviceBackupExclusion {
         }
         guard let caches else { return }
         for name in (try? fm.contentsOfDirectory(atPath: caches.path)) ?? []
-            where cacheFilePrefixes.contains(where: name.hasPrefix) {
+            where JournalCacheFile.isCacheFile(name) {
             set(excluded, on: caches.appendingPathComponent(name))
         }
     }

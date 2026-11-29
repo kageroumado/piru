@@ -70,8 +70,7 @@ nonisolated enum JournalDeriveCache {
     }
 
     private static var url: URL? {
-        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return base.appendingPathComponent("journal-derive.cache")
+        JournalCacheFile.url(named: "journal-derive.cache")
     }
 
     private static var headerURL: URL? {
@@ -118,8 +117,8 @@ nonisolated enum JournalDeriveCache {
                 guard current == epoch,
                       key.profileID == ProfileScope.currentID,
                       key.storeGeneration == DoseLogService.storeGeneration else { return }
-                try? data.write(to: url, options: .atomic)
-                try? headerData.write(to: headerURL, options: .atomic)
+                try? JournalCacheFile.write(data, to: url)
+                try? JournalCacheFile.write(headerData, to: headerURL)
             }
         }
     }
