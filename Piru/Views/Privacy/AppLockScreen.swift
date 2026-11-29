@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The screen App Lock puts over Piru, laid out as the iPhone Lock Screen's
-/// passcode entry: light text and glass keys over Piru dimmed and blurred, the
-/// way the Lock Screen dims the wallpaper. Face ID sits under the pad's left
-/// column, where the Lock Screen keeps Emergency.
+/// passcode entry: light text and glass keys on a dark, opaque backdrop. Face ID
+/// sits under the pad's left column, where the Lock Screen keeps Emergency.
 ///
 /// It looks and answers the same whichever journal is showing and whichever
 /// code is typed.
@@ -26,7 +25,10 @@ struct AppLockScreen: View {
         .padding(.top, Spacing.xxxl)
         .padding(.bottom, Spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { LockBackdrop() }
+        // Opaque, and never a blur of Piru: a blur still carries the colors of
+        // whichever journal is underneath, and the lock screen must look the
+        // same over the real journal and the decoy.
+        .background(Theme.background.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .task(id: startsBiometrics) {
             if startsBiometrics {
@@ -57,26 +59,6 @@ struct AppLockScreen: View {
 
     private static func delayMessage(_ until: Date) -> Text {
         Text("Try again at \(until, format: .dateTime.hour().minute())")
-    }
-}
-
-/// What the lock screen sits on: Piru underneath, blurred past reading and
-/// dimmed, as the Lock Screen treats its wallpaper.
-private struct LockBackdrop: View {
-    /// The dimming Apple gives bright content under glass.
-    private static let dimming = 0.35
-
-    var body: some View {
-        #if os(Android)
-            // Compose draws a material as a translucent fill with no blur, so
-            // the journal would show through it: the backdrop stays opaque.
-            Theme.background.ignoresSafeArea()
-        #else
-            Rectangle()
-                .fill(.thickMaterial)
-                .overlay(Color.black.opacity(Self.dimming))
-                .ignoresSafeArea()
-        #endif
     }
 }
 
