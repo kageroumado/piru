@@ -8,9 +8,10 @@ import os
 /// **Opt-in, and never without a restorable copy.** The journal leaves
 /// device backups only when the user asked for that, and only while Piru's
 /// own encrypted backup can bring it back: the last automatic backup
-/// succeeded, its file is on the device, and its key will reach the next
-/// device (``mayExclude(_:)``). In every other state the journal stays in
-/// device backups, and Settings says so.
+/// succeeded, its file is on the device, no journal file changed after it
+/// was taken, and its key will reach the next device (``mayExclude(_:)``).
+/// In every other state the journal stays in device backups, and Settings
+/// says so.
 ///
 /// The flag lives on each file, and SQLite makes the `-wal` and `-shm` files
 /// again as it runs, so it is set again at every store open, on every return
@@ -24,6 +25,10 @@ nonisolated enum DeviceBackupExclusion {
         var lastBackupSucceeded: Bool
         /// The sealed file is in the app's Documents, which device backups carry.
         var sealedFileExists: Bool
+        /// No journal file changed after the sealed copy was taken
+        /// (``changed(after:storeFileNames:container:)``), so it holds
+        /// everything the journal does.
+        var holdsEveryChange: Bool
         var key: BackupCrypto.AutomaticKey
         /// The key that sealed the file is the one this device holds now.
         var keyReadable: Bool
@@ -37,11 +42,31 @@ nonisolated enum DeviceBackupExclusion {
     /// iCloud Keychain, so without an Apple Account it reaches no other
     /// device and the journal stays in the device backup.
     static func mayExclude(_ copy: RestorableCopy) -> Bool {
-        guard copy.optedIn, copy.lastBackupSucceeded, copy.sealedFileExists, copy.keyReadable else { return false }
+        guard copy.optedIn, copy.lastBackupSucceeded, copy.sealedFileExists, copy.holdsEveryChange, copy.keyReadable
+        else { return false }
         switch copy.key {
         case .passphrase: return true
         case .deviceKey: return copy.iCloudSignedIn
         }
+    }
+
+    /// Whether a store of `storeFileNames` in `container`, or its `-wal`,
+    /// was written after `date`. An empty `-wal` holds no change: SQLite
+    /// makes one at every open. The `-shm` indexes the `-wal`, and reads
+    /// write it too.
+    static func changed(after date: Date, storeFileNames: [String], container: URL) -> Bool {
+        let fm = FileManager.default
+        for name in storeFileNames {
+            for suffix in ["", "-wal"] {
+                let path = container.appendingPathComponent(name + suffix).path
+                guard let attributes = try? fm.attributesOfItem(atPath: path),
+                      let modified = attributes[.modificationDate] as? Date,
+                      (attributes[.size] as? NSNumber)?.intValue != 0
+                else { continue }
+                if modified > date { return true }
+            }
+        }
+        return false
     }
 
     /// The derived caches in the app's Application Support: each holds

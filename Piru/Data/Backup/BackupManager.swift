@@ -215,7 +215,8 @@ final class BackupManager {
         set { defaults.set(newValue, forKey: Self.lastHashKey) }
     }
 
-    /// When the sealed file in Documents was last written (`nil` if never).
+    /// When the sealed file in Documents was last found to hold the whole
+    /// journal, written or found current (`nil` if never).
     private(set) var lastLocalBackupDate: Date? {
         get {
             let t = defaults.double(forKey: Self.localDateKey)
@@ -262,7 +263,17 @@ final class BackupManager {
 
     /// ``runAutomaticBackup(context:)``. `resealing` writes every copy again
     /// whatever its state: the key just changed.
+    ///
+    /// Every run, a skipped one too, ends with the exclusion pass, and waits
+    /// for it: a journal changed since its sealed copy goes back into device
+    /// backups before the app can be suspended.
     private func writeAutomaticBackup(context: ModelContext, resealing: Bool) async {
+        await writeCopies(context: context, resealing: resealing)
+        refreshDeviceBackupExclusion()
+        await deviceBackupExclusionSettled()
+    }
+
+    private func writeCopies(context: ModelContext, resealing: Bool) async {
         // The sealed file from before the decoy journal showed stays as it
         // is: writing one now would replace it with the decoy. And a backup
         // of the launch's temporary store would replace the last backup of
@@ -284,7 +295,6 @@ final class BackupManager {
             let lastWrite = wantsLocal ? (lastLocalRunSucceeded ? lastLocalBackupDate : nil) : lastBackupDate
             if let lastWrite, Date().timeIntervalSince(lastWrite) < minInterval { return }
         }
-        defer { refreshDeviceBackupExclusion() }
         try? context.save()
         if !resealing, copiesAreCurrent(local: wantsLocal ? local : nil, iCloud: wantsICloud) { return }
 
@@ -295,8 +305,15 @@ final class BackupManager {
             let localCurrent = !wantsLocal || (hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path))
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             if localCurrent, cloudCurrent {
-                if wantsLocal { lastLocalRunSucceeded = true }
-                status = .idle // nothing changed, nothing to write
+                // Nothing changed, nothing to write: the copies hold the
+                // journal as it is now, though its files were written to.
+                let now = Date()
+                if wantsLocal {
+                    lastLocalRunSucceeded = true
+                    lastLocalBackupDate = now
+                }
+                if wantsICloud { lastBackupDate = now }
+                status = .idle
                 return
             }
             // Keychain IO, sealing and the writes all run off the main actor.
@@ -360,15 +377,9 @@ final class BackupManager {
             guard lastBackupHash != nil, let date = lastBackupDate else { return false }
             written = min(written, date)
         }
-        let fm = FileManager.default
-        for name in directory.backedUpStoreFileNames {
-            for suffix in ["", "-wal"] {
-                let path = directory.containerURL.appendingPathComponent(name + suffix).path
-                guard let changed = (try? fm.attributesOfItem(atPath: path))?[.modificationDate] as? Date else { continue }
-                if changed > written { return false }
-            }
-        }
-        return true
+        return !DeviceBackupExclusion.changed(
+            after: written, storeFileNames: directory.backedUpStoreFileNames, container: directory.containerURL,
+        )
     }
 
     // MARK: - Device backups
@@ -392,10 +403,11 @@ final class BackupManager {
             // Read after the pass before this one: it may have found the
             // sealed file stale.
             let asked = keepsJournalOutOfDeviceBackups
-            let succeeded = lastLocalRunSucceeded && lastLocalBackupDate != nil
+            let copyTaken = lastLocalRunSucceeded ? lastLocalBackupDate : nil
+            let succeeded = copyTaken != nil
             let sealedWith = lastLocalKeyIdentity
             let result = await Self.applyExclusion(
-                optedIn: asked, lastBackupSucceeded: succeeded, sealedWith: sealedWith,
+                optedIn: asked, copyTaken: copyTaken, sealedWith: sealedWith,
                 iCloudSignedIn: iCloudAvailable, stores: stores, container: container, sealedFile: sealedFile,
                 sealer: sealer,
             )
@@ -423,17 +435,22 @@ final class BackupManager {
         var keyIdentity: String?
     }
 
+    /// `copyTaken` is when the sealed file's copy was taken, `nil` when the
+    /// last automatic run failed or none ran.
     @concurrent
     private nonisolated static func applyExclusion(
-        optedIn: Bool, lastBackupSucceeded: Bool, sealedWith: String?, iCloudSignedIn: Bool, stores: [String], container: URL,
+        optedIn: Bool, copyTaken: Date?, sealedWith: String?, iCloudSignedIn: Bool, stores: [String], container: URL,
         sealedFile: URL?, sealer: AutomaticSealer,
     ) async -> ExclusionResult {
         let key = sealer.kind()
-        let keyIdentity = optedIn && lastBackupSucceeded ? sealer.identity() : nil
+        let keyIdentity = optedIn && copyTaken != nil ? sealer.identity() : nil
         let copy = DeviceBackupExclusion.RestorableCopy(
             optedIn: optedIn,
-            lastBackupSucceeded: lastBackupSucceeded,
+            lastBackupSucceeded: copyTaken != nil,
             sealedFileExists: sealedFile.map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
+            holdsEveryChange: copyTaken.map {
+                !DeviceBackupExclusion.changed(after: $0, storeFileNames: stores, container: container)
+            } ?? false,
             key: key,
             keyReadable: keyIdentity != nil && keyIdentity == sealedWith,
             iCloudSignedIn: iCloudSignedIn,

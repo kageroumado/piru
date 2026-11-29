@@ -274,4 +274,52 @@ struct BackupManagerSealedCopyTests {
         let relaunch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
         #expect(relaunch.pendingRestore == nil)
     }
+
+    @Test
+    func `Real doses logged before the decoy shows put the journal back into device backups`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let store = fixture.directory.storeURL(for: fixture.directory.owner)
+        let log = SealLog()
+        let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
+        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        #expect(manager.journalExcludedFromDeviceBackups)
+        #expect(DeviceBackupExclusion.isExcluded(store))
+
+        try Self.log("MDMA", in: fixture.directory)
+        _ = try fixture.directory.addDecoyProfile()
+        try fixture.show(.decoy)
+        try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
+
+        // The sealed copy predates the MDMA dose, so the journal stays in.
+        #expect(!manager.journalExcludedFromDeviceBackups)
+        #expect(!DeviceBackupExclusion.isExcluded(store))
+
+        // Back in the real journal, the next backup takes the dose.
+        try fixture.show(.real)
+        try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
+        #expect(DeviceBackupExclusion.isExcluded(store))
+        #expect(log.sealed.withLock { $0.count } == 2)
+    }
+
+    @Test
+    func `A journal file written without a change leaves device backups again after the next run`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let store = fixture.directory.storeURL(for: fixture.directory.owner)
+        let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL())
+        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        #expect(DeviceBackupExclusion.isExcluded(store))
+
+        // A checkpoint writes the store with the rows it already held.
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(1)], ofItemAtPath: store.path)
+        manager.refreshDeviceBackupExclusion()
+        await manager.deviceBackupExclusionSettled()
+        #expect(!DeviceBackupExclusion.isExcluded(store))
+
+        // The next run's copy holds the journal as it is.
+        try await Task.sleep(for: .seconds(1.1))
+        try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
+        #expect(DeviceBackupExclusion.isExcluded(store))
+    }
 }
