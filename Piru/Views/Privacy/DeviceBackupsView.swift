@@ -60,6 +60,11 @@ struct DeviceBackupsView: View {
                         pending: pending,
                         enterPassphrase: { enteringPassphrase = true },
                         enterKey: { begin(.enter) },
+                        tryAgain: {
+                            Task(name: "Try the sealed backup again") {
+                                await backups.restoreAfterDeviceRestoreIfNeeded(container: modelContext.container)
+                            }
+                        },
                     )
                 } else {
                     BackupKeySection(
@@ -236,6 +241,7 @@ private struct PendingRestoreSection: View {
     let pending: BackupManager.PendingRestore
     let enterPassphrase: () -> Void
     let enterKey: () -> Void
+    let tryAgain: () -> Void
 
     var body: some View {
         Section {
@@ -245,6 +251,8 @@ private struct PendingRestoreSection: View {
                 Button("Enter the Backup Key", action: enterKey)
             case .needsPassphrase:
                 Button("Restore Your Journal", action: enterPassphrase)
+            case .importFailed:
+                Button("Try Again", action: tryAgain)
             }
         } footer: {
             switch pending {
@@ -252,6 +260,8 @@ private struct PendingRestoreSection: View {
                 Text("Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.")
             case .needsPassphrase:
                 Text("Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.")
+            case .importFailed:
+                Text("Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.")
             }
         }
     }

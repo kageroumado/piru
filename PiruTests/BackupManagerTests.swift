@@ -359,4 +359,34 @@ struct BackupManagerSealedCopyTests {
         #expect(String(bytes: lastSealed, encoding: .utf8)?.contains("Late note") == true)
         #expect(DeviceBackupExclusion.isExcluded(store))
     }
+
+    @Test
+    func `A backup that opens but cannot import is never replaced`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let sealedFile = try Self.sealedFileURL()
+        // A native header the importer accepts, with a body it rejects.
+        let unreadable = try BackupCrypto.encryptWithPassphrase(
+            Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8), passphrase: "correct horse battery staple",
+        )
+        let device = Self.manager(fixture, sealedFile: sealedFile) { _ in unreadable }
+        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        let sealed = try Data(contentsOf: sealedFile)
+
+        let restored = try Self.restoredDevice(from: fixture)
+        let container = try #require(restored.openedActiveContainer)
+        let launch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        await launch.restoreAfterDeviceRestoreIfNeeded(container: container, passphrase: "correct horse battery staple")
+        #expect(launch.pendingRestore == .importFailed)
+
+        try Self.log("Caffeine", in: restored)
+        await launch.runAutomaticBackup(context: container.mainContext)
+        #expect(try Data(contentsOf: sealedFile) == sealed)
+
+        let relaunch = Self.manager(defaults: fixture.defaults, directory: restored, sealedFile: sealedFile)
+        #expect(relaunch.pendingRestore == .importFailed)
+        await relaunch.runAutomaticBackup(context: container.mainContext)
+        #expect(relaunch.pendingRestore != nil)
+        #expect(try Data(contentsOf: sealedFile) == sealed)
+    }
 }

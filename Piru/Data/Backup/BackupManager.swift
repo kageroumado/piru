@@ -131,6 +131,9 @@ final class BackupManager {
         /// iCloud Keychain has not delivered the key to this device yet.
         case waitingForKey
         case needsPassphrase
+        /// The file could not be read or imported, a damaged file or one from
+        /// a newer Piru, say. Each launch tries it again.
+        case importFailed
     }
 
     /// Whether this launch has looked for a journal waiting in the sealed
@@ -589,6 +592,7 @@ final class BackupManager {
         } catch BackupCrypto.BackupError.emptyPassphrase, BackupCrypto.BackupError.decryptionFailed {
             pendingRestore = .needsPassphrase
         } catch {
+            pendingRestore = .importFailed
             Logger.backupManager.error("Restore after a device restore failed: \(error.localizedDescription, privacy: .public)")
         }
     }
