@@ -1,0 +1,187 @@
+import Foundation
+import Testing
+@testable import Piru
+
+/// What a device backup carries is every file in the App Group container but
+/// those flagged out of backups, and every `UserDefaults` key. None of it may
+/// say that a decoy journal exists.
+@Suite("Privacy — a device backup says nothing of the decoy", .serialized)
+@MainActor
+struct DecoyDeviceBackupTests {
+    /// Everything in `folder` a device backup would carry, by path below it.
+    private func backedUp(_ folder: URL) throws -> [String: Data] {
+        var files: [String: Data] = [:]
+        func walk(_ url: URL, _ prefix: String) throws {
+            guard !DeviceBackupExclusion.isExcluded(url) else { return }
+            var isFolder: ObjCBool = false
+            FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder)
+            if isFolder.boolValue {
+                for name in try FileManager.default.contentsOfDirectory(atPath: url.path) {
+                    try walk(url.appendingPathComponent(name), prefix + "/" + name)
+                }
+            } else {
+                files[prefix] = try Data(contentsOf: url)
+            }
+        }
+        try walk(folder, "")
+        return files
+    }
+
+    /// Every key and value the defaults hold, as text.
+    private func defaultsText(_ defaults: UserDefaults) -> String {
+        defaults.dictionaryRepresentation().map { "\($0.key)=\($0.value)" }.joined(separator: "\n")
+    }
+
+    @Test
+    func `Neither the files nor the defaults a backup carries name the decoy, its profile or its choices`() async throws {
+        let fixture = try DecoyFixture()
+        let directory = fixture.lens.directory
+        let alice = try directory.addProfile(name: "Alice")
+        try await fixture.vault.setPasscode("111111")
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        try await journal.setPasscode("222222")
+        journal.setShowsEveryLaunch(true)
+        await journal.opening(.decoy)
+        let decoy = try #require(directory.decoyProfile)
+        // Choices the decoy keeps for itself, and a profile of its own.
+        PrivacySettings.setHidesDetails(false, defaults: fixture.lens.defaults)
+        PrivacySettings.setBlursAppSwitcher(false, defaults: fixture.lens.defaults)
+        let decoyFriend = try directory.addProfile(name: "Sam")
+        _ = directory.activate(decoyFriend.id)
+
+        let decoyID = decoy.id.uuidString.lowercased()
+        for (path, data) in try backedUp(fixture.lens.folder) where path.hasSuffix(".json") {
+            let text = (String(bytes: data, encoding: .utf8) ?? "").lowercased()
+            #expect(!text.contains("decoy"), "\(path)")
+            #expect(!text.contains(decoyID), "\(path)")
+            #expect(!text.contains(decoyFriend.id.uuidString.lowercased()), "\(path)")
+        }
+        let profiles = try #require(try backedUp(fixture.lens.folder)["/" + ProfileRegistry.fileName])
+        let listed = String(bytes: profiles, encoding: .utf8) ?? ""
+        #expect(listed.contains(alice.id.uuidString))
+        let stored = defaultsText(fixture.lens.defaults)
+        #expect(!stored.lowercased().contains("decoy"))
+        #expect(!stored.contains(decoy.id.uuidString))
+        #expect(!stored.contains(decoyFriend.id.uuidString))
+
+        // This device still knows all of it.
+        let relaunched = fixture.lens.relaunched()
+        #expect(relaunched.lens == .decoy)
+        #expect(relaunched.decoyProfile?.id == decoy.id)
+        #expect(relaunched.activeProfileID == decoyFriend.id)
+        #expect(!PrivacySettings.hidesDetails(defaults: fixture.lens.defaults))
+        #expect(!PrivacySettings.blursAppSwitcher(defaults: fixture.lens.defaults))
+        let again = fixture.journal(over: relaunched)
+        #expect(again.showsEveryLaunch)
+        #expect(again.usesPasscode)
+
+        // The way back leaves the user's own journal as it was.
+        await again.opening(.real)
+        #expect(relaunched.lens == .real)
+        #expect(PrivacySettings.hidesDetails(defaults: fixture.lens.defaults) == PrivacySettings.appLockEnabled(defaults: fixture.lens.defaults))
+        #expect(PrivacySettings.blursAppSwitcher(defaults: fixture.lens.defaults))
+    }
+
+    @Test
+    func `A registry and defaults written with the decoy beside the user's own move on read`() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.decoy-move.\(UUID().uuidString)"))
+        let owner = PiruProfile.defaultOwner(name: "Me", id: UUID())
+        let decoy = PiruProfile.new(name: "Me", avatar: owner.avatar, color: owner.color, role: .decoy)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        struct Old: Encodable {
+            let version: Int
+            let profiles: [PiruProfile]
+        }
+        try encoder.encode(Old(version: 3, profiles: [owner, decoy]))
+            .write(to: folder.appendingPathComponent(ProfileRegistry.fileName))
+        defaults.set("decoy", forKey: "privacy.lens")
+        defaults.set(true, forKey: "privacy.decoy.everyLaunch")
+        defaults.set(false, forKey: "privacy.hidesDetails.decoy")
+        defaults.set(decoy.id.uuidString, forKey: ProfileRegistry.activeProfileKey)
+
+        let directory = ProfileDirectory(
+            directory: folder, defaults: defaults,
+            identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+        ) { _, url in
+            StoreRecovery.openContainer(at: url).container
+        }
+        #expect(directory.lens == .decoy)
+        #expect(directory.decoyProfile?.id == decoy.id)
+        #expect(directory.activeProfileID == decoy.id)
+        #expect(!PrivacySettings.hidesDetails(defaults: defaults))
+        let shared = try String(contentsOf: folder.appendingPathComponent(ProfileRegistry.fileName), encoding: .utf8)
+        #expect(!shared.contains(decoy.id.uuidString))
+        #expect(!defaultsText(defaults).lowercased().contains("decoy"))
+        #expect(!defaultsText(defaults).contains(decoy.id.uuidString))
+    }
+
+    @Test
+    func `After a restore that brought no decoy journal back, the decoy passcode opens nothing`() async throws {
+        let fixture = try DecoyFixture()
+        try await fixture.vault.setPasscode("111111")
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        try await journal.setPasscode("222222")
+        #expect(await fixture.vault.match("222222") == .decoy)
+
+        // The restore: the files and defaults a backup carries come back,
+        // and the passcode item with them; this device's own choices do not.
+        try FileManager.default.removeItem(at: ProfileRegistry.deviceOnlyFolder(in: fixture.lens.folder))
+        let restoredDefaults = try #require(UserDefaults(suiteName: fixture.lens.suiteName))
+        let restored = ProfileDirectory(
+            directory: fixture.lens.folder, defaults: restoredDefaults,
+            identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+        ) { _, url in
+            StoreRecovery.openContainer(at: url).container
+        }
+        restored.openActiveStore()
+        let after = DecoyJournal(
+            directory: restored, vault: fixture.vault, defaults: restoredDefaults,
+            switchTo: { id, directory in _ = directory.activate(id) },
+        )
+        #expect(!after.isEnabled)
+        await after.reconcile()
+        #expect(await fixture.vault.match("222222") == .none)
+        #expect(await fixture.vault.match("111111") == .passcode)
+    }
+
+    @Test
+    func `A launch cache is kept out of device backups whatever the journal's files do`() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cache-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cache = folder.appendingPathComponent("timeline-strip.cache")
+        try JournalCacheFile.write(Data("Caffeine".utf8), to: cache, sealed: false)
+        #expect(DeviceBackupExclusion.isExcluded(cache))
+    }
+
+    @Test
+    func `Device-only choices round-trip through a file kept out of device backups`() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-only-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = ProfileRegistry.deviceOnlyFolder(in: folder).appendingPathComponent(DeviceOnlyDefaults.fileName)
+        let store = DeviceOnlyDefaults(file: file)
+        let date = Date(timeIntervalSince1970: 1_795_000_000)
+        store.set(true, forKey: "b")
+        store.set(42, forKey: "i")
+        store.set(1.5, forKey: "d")
+        store.set("s", forKey: "s")
+        store.set(date, forKey: "t")
+        #expect(DeviceBackupExclusion.isExcluded(ProfileRegistry.deviceOnlyFolder(in: folder)))
+
+        let reread = DeviceOnlyDefaults(file: file)
+        #expect(reread.bool(forKey: "b"))
+        #expect(reread.integer(forKey: "i") == 42)
+        #expect(reread.double(forKey: "d") == 1.5)
+        #expect(reread.string(forKey: "s") == "s")
+        #expect(reread.object(forKey: "t") as? Date == date)
+        reread.removeObject(forKey: "b")
+        // Another process's change is read on the next read.
+        #expect(store.object(forKey: "b") == nil)
+    }
+}

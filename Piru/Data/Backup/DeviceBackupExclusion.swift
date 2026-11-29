@@ -46,7 +46,8 @@ nonisolated enum DeviceBackupExclusion {
 
     /// Set or clear the flag on every file of `storeFileNames` in `container`
     /// (each store, its `-wal` and `-shm`, and the copies recovery set aside
-    /// beside it) and on the derived caches in `caches`.
+    /// beside it), and set it on the derived caches in `caches`, which stay
+    /// out of device backups either way (``JournalCacheFile``).
     ///
     /// A store left out of `storeFileNames` is not touched: it stays in the
     /// device backup.
@@ -59,7 +60,7 @@ nonisolated enum DeviceBackupExclusion {
         guard let caches else { return }
         for name in (try? fm.contentsOfDirectory(atPath: caches.path)) ?? []
             where JournalCacheFile.isCacheFile(name) {
-            set(excluded, on: caches.appendingPathComponent(name))
+            set(true, on: caches.appendingPathComponent(name))
         }
     }
 

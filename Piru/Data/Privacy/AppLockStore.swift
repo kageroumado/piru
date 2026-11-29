@@ -369,7 +369,7 @@ final class AppLockStore {
     func enable(passcode: String) async throws {
         if lens == .decoy {
             try await setDecoyPasscodeFromDecoy(passcode)
-            defaults.removeObject(forKey: Self.suspendedKey)
+            DeviceOnlyDefaults.beside(defaults).removeObject(forKey: Self.suspendedKey)
         } else {
             try await vault.setPasscode(passcode)
             PrivacySettings.setAppLockEnabled(true, defaults: defaults)
@@ -388,7 +388,7 @@ final class AppLockStore {
     func disable() async throws {
         guard lens == .real else {
             try await vault.setDecoyPasscode(nil)
-            defaults.set(true, forKey: Self.suspendedKey)
+            DeviceOnlyDefaults.beside(defaults).set(true, forKey: Self.suspendedKey)
             decoyPasscodeChanged(false)
             biometricKey?.unenroll()
             isEnabled = false
@@ -433,12 +433,12 @@ final class AppLockStore {
             biometricKey?.unenroll()
         }
         usesBiometrics = uses
-        defaults.set(uses, forKey: PrivacySettings.key(Self.usesBiometricsKey, defaults: defaults))
+        PrivacySettings.journalChoices(defaults: defaults).set(uses, forKey: Self.usesBiometricsKey)
     }
 
     func setLockDelay(_ delay: LockDelay) {
         lockDelay = delay
-        defaults.set(delay.rawValue, forKey: PrivacySettings.key(Self.lockDelayKey, defaults: defaults))
+        PrivacySettings.journalChoices(defaults: defaults).set(delay.rawValue, forKey: Self.lockDelayKey)
     }
 
     /// Read the choices kept per journal again, after the journal changed.
@@ -464,7 +464,7 @@ final class AppLockStore {
 
     private func turnedOff() {
         PrivacySettings.setAppLockEnabled(false, defaults: defaults)
-        defaults.removeObject(forKey: Self.suspendedKey)
+        DeviceOnlyDefaults.beside(defaults).removeObject(forKey: Self.suspendedKey)
         forgetBiometricKeys()
         isEnabled = false
         clearFailures()
@@ -482,14 +482,14 @@ final class AppLockStore {
     /// set, unless it was turned off from the decoy journal while that shows.
     private static func readEnabled(_ defaults: UserDefaults) -> Bool {
         guard PrivacySettings.appLockEnabled(defaults: defaults) else { return false }
-        return !(PrivacySettings.lens(defaults: defaults) == .decoy && defaults.bool(forKey: suspendedKey))
+        return !(PrivacySettings.lens(defaults: defaults) == .decoy && DeviceOnlyDefaults.beside(defaults).bool(forKey: suspendedKey))
     }
 
     private static func readUsesBiometrics(_ defaults: UserDefaults) -> Bool {
-        defaults.bool(forKey: PrivacySettings.key(usesBiometricsKey, defaults: defaults))
+        PrivacySettings.journalChoices(defaults: defaults).bool(forKey: usesBiometricsKey)
     }
 
     private static func readLockDelay(_ defaults: UserDefaults) -> LockDelay {
-        LockDelay(rawValue: defaults.integer(forKey: PrivacySettings.key(lockDelayKey, defaults: defaults))) ?? .immediately
+        LockDelay(rawValue: PrivacySettings.journalChoices(defaults: defaults).integer(forKey: lockDelayKey)) ?? .immediately
     }
 }

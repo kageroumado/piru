@@ -1,0 +1,279 @@
+import Foundation
+import os
+import Synchronization
+
+/// The calls a choice is read and written with, for a choice that lives in
+/// `UserDefaults` or on this device alone (``DeviceOnlyDefaults``).
+nonisolated protocol ChoiceStore {
+    func object(forKey key: String) -> Any?
+    func bool(forKey key: String) -> Bool
+    func integer(forKey key: String) -> Int
+    func set(_ value: Bool, forKey key: String)
+    func set(_ value: Int, forKey key: String)
+}
+
+nonisolated extension UserDefaults: ChoiceStore {}
+
+/// Choices kept on this device alone: a file in the App Group container's
+/// device-only folder (``ProfileRegistry/deviceOnlyFolderName``), which device
+/// backups leave out.
+///
+/// What would tell a reader of a device backup that a decoy journal exists
+/// lives here, never in `UserDefaults`, whose files every device backup
+/// carries: which journal shows, the decoy's own choices, and the choices
+/// kept per journal while the decoy shows (``PrivacySettings``). A restore
+/// therefore brings back no decoy journal, and Decoy Journal is turned on
+/// again from its template.
+///
+/// Read as `UserDefaults` is, by the app, the widgets and the Live Activity.
+/// The file is read again only when its modification date moves, so a read
+/// costs a `stat`. A file that exists but can't be read yet (a device not
+/// unlocked since it started) answers as if nothing were set, and is never
+/// written over.
+final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
+    static let fileName = "settings.json"
+
+    /// The App Group's own.
+    static let shared = DeviceOnlyDefaults(
+        file: ProfileRegistry.deviceOnlyFolder(in: ProfileRegistry.containerURL).appendingPathComponent(fileName),
+    )
+
+    // MARK: - Pairing with the defaults
+
+    /// A suite, held so its identifier never comes back for another one.
+    /// `UserDefaults` is thread-safe; the SDK does not mark it `Sendable`.
+    private final class Held: @unchecked Sendable {
+        let defaults: UserDefaults
+
+        init(_ defaults: UserDefaults) {
+            self.defaults = defaults
+        }
+    }
+
+    private struct Pairing: Sendable {
+        let held: Held
+        let store: DeviceOnlyDefaults
+    }
+
+    private static let paired = Mutex<[ObjectIdentifier: Pairing]>([:])
+
+    /// The device-only choices that go with `defaults`: ``shared`` for the
+    /// App Group defaults, and for any other suite (a test's scratch
+    /// defaults) a store in memory that lasts as long as the process. The
+    /// first time a store is paired, it takes in the choices `defaults` still
+    /// holds from before they moved here (``movedKeys``).
+    static func beside(_ defaults: UserDefaults) -> DeviceOnlyDefaults {
+        let id = ObjectIdentifier(defaults)
+        let isGroup = defaults === ProfileRegistry.groupDefaults
+        let held = Held(defaults)
+        return paired.withLock { paired in
+            if let pairing = paired[id] { return pairing.store }
+            let store = isGroup ? shared : DeviceOnlyDefaults(file: nil)
+            store.moveIn(from: held.defaults)
+            paired[id] = Pairing(held: held, store: store)
+            return store
+        }
+    }
+
+    /// A choice that moved here: its key here, its key in the App Group
+    /// defaults, and its type.
+    private struct Moved {
+        enum Kind {
+            case bool
+            case integer
+            case string
+            case date
+        }
+
+        let key: String
+        let old: String
+        let kind: Kind
+
+        init(_ key: String, from old: String? = nil, _ kind: Kind) {
+            self.key = key
+            self.old = old ?? key
+            self.kind = kind
+        }
+    }
+
+    /// Each choice that moved here. A choice kept per journal had its decoy
+    /// value under `<key>.decoy`.
+    private static let movedKeys: [Moved] = [
+        Moved("privacy.lens", .string),
+        Moved("privacy.hidesDetails", from: "privacy.hidesDetails.decoy", .bool),
+        Moved("privacy.blursAppSwitcher", from: "privacy.blursAppSwitcher.decoy", .bool),
+        Moved("privacy.appLock.usesBiometrics", from: "privacy.appLock.usesBiometrics.decoy", .bool),
+        Moved("privacy.appLock.lockDelay", from: "privacy.appLock.lockDelay.decoy", .integer),
+        Moved("privacy.appLock.suspended", .bool),
+        Moved("privacy.decoy.usesPasscode", .bool),
+        Moved("privacy.decoy.allowsShortcut", .bool),
+        Moved("privacy.decoy.everyLaunch", .bool),
+        Moved("privacy.decoy.seed", .string),
+        Moved("privacy.decoy.filledThrough", .date),
+        Moved("privacy.decoy.returnProfile", .string),
+    ]
+
+    private func moveIn(from defaults: UserDefaults) {
+        for moved in Self.movedKeys where defaults.object(forKey: moved.old) != nil {
+            let value: Value? = switch moved.kind {
+            case .bool: .bool(defaults.bool(forKey: moved.old))
+            case .integer: .integer(defaults.integer(forKey: moved.old))
+            case .string: defaults.string(forKey: moved.old).map(Value.string)
+            case .date: (defaults.object(forKey: moved.old) as? Date).map(Value.date)
+            }
+            guard let value else { continue }
+            if object(forKey: moved.key) != nil || update({ $0[moved.key] = value }) {
+                defaults.removeObject(forKey: moved.old)
+            }
+        }
+    }
+
+    // MARK: - Storage
+
+    private enum Value: Codable, Sendable {
+        case bool(Bool)
+        case integer(Int)
+        case double(Double)
+        case string(String)
+        case date(Date)
+
+        var object: Any {
+            switch self {
+            case let .bool(value): value
+            case let .integer(value): value
+            case let .double(value): value
+            case let .string(value): value
+            case let .date(value): value
+            }
+        }
+    }
+
+    private struct State {
+        var values: [String: Value] = [:]
+        var modified: Date?
+        /// ``values`` holds the file: there is no file, or it was read.
+        /// `false` for a file that exists and can't be read yet.
+        var readable = false
+        var loaded = false
+    }
+
+    /// `nil` keeps the values in memory.
+    private let file: URL?
+    private let state = Mutex(State())
+
+    init(file: URL?) {
+        self.file = file
+    }
+
+    private func refresh(_ state: inout State) {
+        guard let file else {
+            state.readable = true
+            return
+        }
+        let fm = FileManager.default
+        let modified = (try? fm.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+        if state.loaded, state.readable, state.modified == modified { return }
+        state.modified = modified
+        state.loaded = true
+        guard let data = try? Data(contentsOf: file) else {
+            state.values = [:]
+            state.readable = !fm.fileExists(atPath: file.path)
+            return
+        }
+        state.values = (try? JSONDecoder().decode([String: Value].self, from: data)) ?? [:]
+        state.readable = true
+    }
+
+    /// Change the values and write the file. `false`, changing nothing, when
+    /// the file can't be read yet or can't be written.
+    @discardableResult
+    private func update(_ change: (inout [String: Value]) -> Void) -> Bool {
+        state.withLock { state in
+            refresh(&state)
+            guard state.readable else {
+                Logger.privacy.error("Device-only choices not saved: the file can't be read yet")
+                return false
+            }
+            var values = state.values
+            change(&values)
+            guard let file else {
+                state.values = values
+                return true
+            }
+            do {
+                try ProfileRegistry.prepareDeviceOnlyFolder(for: file)
+                try JSONEncoder().encode(values).write(to: file, options: .atomic)
+            } catch {
+                Logger.privacy.error("Device-only choices not saved: \(error.localizedDescription, privacy: .public)")
+                return false
+            }
+            state.values = values
+            state.modified = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+            return true
+        }
+    }
+
+    private func value(forKey key: String) -> Value? {
+        state.withLock { state in
+            refresh(&state)
+            return state.values[key]
+        }
+    }
+
+    // MARK: - Reading
+
+    func object(forKey key: String) -> Any? {
+        value(forKey: key)?.object
+    }
+
+    func bool(forKey key: String) -> Bool {
+        if case let .bool(value) = value(forKey: key) { value } else { false }
+    }
+
+    func integer(forKey key: String) -> Int {
+        if case let .integer(value) = value(forKey: key) { value } else { 0 }
+    }
+
+    func double(forKey key: String) -> Double {
+        switch value(forKey: key) {
+        case let .double(value): value
+        case let .integer(value): Double(value)
+        default: 0
+        }
+    }
+
+    func string(forKey key: String) -> String? {
+        if case let .string(value) = value(forKey: key) { value } else { nil }
+    }
+
+    func date(forKey key: String) -> Date? {
+        if case let .date(value) = value(forKey: key) { value } else { nil }
+    }
+
+    // MARK: - Writing
+
+    func set(_ value: Bool, forKey key: String) {
+        update { $0[key] = .bool(value) }
+    }
+
+    func set(_ value: Int, forKey key: String) {
+        update { $0[key] = .integer(value) }
+    }
+
+    func set(_ value: Double, forKey key: String) {
+        update { $0[key] = .double(value) }
+    }
+
+    func set(_ value: String, forKey key: String) {
+        update { $0[key] = .string(value) }
+    }
+
+    func set(_ value: Date, forKey key: String) {
+        update { $0[key] = .date(value) }
+    }
+
+    func removeObject(forKey key: String) {
+        guard value(forKey: key) != nil else { return }
+        update { $0[key] = nil }
+    }
+}

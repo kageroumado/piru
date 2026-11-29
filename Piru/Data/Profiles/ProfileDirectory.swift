@@ -123,6 +123,7 @@ final class ProfileDirectory {
     func loadRegistryIfReadable() {
         guard !registryLoaded, protectedData.isAvailable else { return }
         Self.migrateLegacyOwner(in: directory, defaults: defaults, identities: identities)
+        Self.moveDeviceOnlyEntries(in: directory, defaults: defaults)
         registry = ProfileRegistry.loadAll(from: directory)
         pairedPeople = PeopleRegistry.load(from: directory)
         lens = PrivacySettings.lens(defaults: defaults)
@@ -155,6 +156,19 @@ final class ProfileDirectory {
             identities.forget(profileID: newID)
             Logger.storeRecovery.error("Owner id migration failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// Moves the decoy journal's profiles, people and active profile out of
+    /// the files a device backup carries, where a build that kept them beside
+    /// the user's own wrote them.
+    private static func moveDeviceOnlyEntries(in directory: URL, defaults: UserDefaults) {
+        do {
+            try ProfileRegistry.moveDeviceOnlyProfiles(in: directory)
+            try PeopleRegistry.moveDeviceOnlyPeople(in: directory)
+        } catch {
+            Logger.storeRecovery.error("Decoy entries not moved: \(error.localizedDescription, privacy: .public)")
+        }
+        ProfileRegistry.moveDeviceOnlyActiveProfile(defaults: defaults, directory: directory)
     }
 
     // MARK: - Reading
@@ -251,7 +265,8 @@ final class ProfileDirectory {
     /// The store files of the user's own journals and of what the people
     /// paired there share, whatever shows. They leave device backups when
     /// Piru's own backup can restore them (``DeviceBackupExclusion``); the
-    /// decoy's store stays in, so a backup holds an ordinary journal.
+    /// decoy's store stays in, so a backup holds an ordinary journal, and
+    /// nothing in the backup names it (``ProfileRegistry``).
     var backedUpStoreFileNames: [String] {
         (registry + pairedPeople.map(\.profile)).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }
@@ -591,5 +606,13 @@ final class ProfileDirectory {
         // owner alone, and a sweep then would take everyone else's photo.
         // Every profile's photo is kept, whatever the lens shows.
         ProfilePhotoStore.sweep(keeping: registry, in: directory)
+        // A photo only the decoy journal names would be a file no profile in
+        // a device backup names.
+        for name in registry.filter(\.isDecoy).compactMap(\.avatar.photo) {
+            var url = ProfilePhotoStore.url(named: name, in: directory)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? url.setResourceValues(values)
+        }
     }
 }

@@ -83,14 +83,16 @@ struct DeviceBackupExclusionTests {
         )
         #expect(DeviceBackupExclusion.isExcluded(wal))
 
-        // Without a restorable copy everything goes back into device backups.
+        // Without a restorable copy every store goes back into device
+        // backups. The caches stay out: each is rebuilt from its journal.
         DeviceBackupExclusion.apply(
             excluded: false, storeFileNames: ["default.store", other], container: container, caches: caches,
         )
         for name in journal {
             #expect(!DeviceBackupExclusion.isExcluded(container.appendingPathComponent(name)), "\(name)")
         }
-        #expect(!DeviceBackupExclusion.isExcluded(caches.appendingPathComponent("timeline-strip.cache")))
+        #expect(DeviceBackupExclusion.isExcluded(caches.appendingPathComponent("timeline-strip.cache")))
+        #expect(!DeviceBackupExclusion.isExcluded(caches.appendingPathComponent("skins.json")))
     }
 
     @Test
