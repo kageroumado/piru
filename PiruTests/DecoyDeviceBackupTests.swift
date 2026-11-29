@@ -53,6 +53,7 @@ struct DecoyDeviceBackupTests {
         let fixture = try DecoyFixture()
         let directory = fixture.lens.directory
         let alice = try directory.addProfile(name: "Alice")
+        let realOwner = directory.owner
         try await fixture.vault.setPasscode("111111")
         let journal = fixture.journal()
         try await journal.turnOn()
@@ -65,6 +66,22 @@ struct DecoyDeviceBackupTests {
         PrivacySettings.setBlursAppSwitcher(false, defaults: fixture.lens.defaults)
         let decoyFriend = try directory.addProfile(name: "Sam")
         _ = directory.activate(decoyFriend.id)
+        #if os(iOS)
+            // The watch was the user's own journal's and is the decoy's now,
+            // and Delete Everything emptied the decoy: through the fixture's
+            // defaults, and through the app's own as the phone does.
+            let saved = savedWatchBinding()
+            defer { restore(saved) }
+            for defaults in [fixture.lens.defaults, UserDefaults.standard] {
+                WatchJournalBinding.note(realOwner.id, defaults: defaults)
+                WatchJournalBinding.note(decoy.id, defaults: defaults)
+                let bound = JournalResetGeneration.current(in: defaults)
+                JournalResetGeneration.advance(in: defaults)
+                #expect(WatchJournalBinding.noteReset(of: decoy.id, defaults: defaults))
+                #expect(WatchJournalBinding.journal(ofGeneration: bound, defaults: defaults) == decoy.id)
+                #expect(WatchJournalBinding.wasEmptied(decoy.id, after: bound, defaults: defaults))
+            }
+        #endif
 
         let decoyID = decoy.id.uuidString.lowercased()
         let carried = try backedUp(fixture.lens.folder)
@@ -84,6 +101,10 @@ struct DecoyDeviceBackupTests {
         #expect(!stored.lowercased().contains("decoy"))
         #expect(!stored.contains(decoy.id.uuidString))
         #expect(!stored.contains(decoyFriend.id.uuidString))
+        // The app's standard defaults ride in the backup too.
+        let standard = defaultsText(.standard)
+        #expect(!standard.contains(decoy.id.uuidString))
+        #expect(!standard.contains(decoyID))
 
         // This device still knows all of it.
         let relaunched = fixture.lens.relaunched()
@@ -102,6 +123,62 @@ struct DecoyDeviceBackupTests {
         #expect(PrivacySettings.hidesDetails(defaults: fixture.lens.defaults) == PrivacySettings.appLockEnabled(defaults: fixture.lens.defaults))
         #expect(PrivacySettings.blursAppSwitcher(defaults: fixture.lens.defaults))
     }
+
+    #if os(iOS)
+        private static let watchBindingKeys = [
+            WatchJournalBinding.boundJournalKey, WatchJournalBinding.generationOwnersKey, WatchJournalBinding.resetGenerationsKey,
+        ]
+
+        /// The watch binding and generation the app's own stores hold, so a
+        /// test that writes through them can put them back.
+        private func savedWatchBinding() -> (binding: [String: String], generation: Any?, resetDate: Any?) {
+            var binding: [String: String] = [:]
+            for key in Self.watchBindingKeys {
+                binding[key] = DeviceOnlyDefaults.shared.string(forKey: key)
+            }
+            return (
+                binding,
+                UserDefaults.standard.object(forKey: JournalResetGeneration.key),
+                UserDefaults.standard.object(forKey: JournalResetGeneration.dateKey),
+            )
+        }
+
+        private func restore(_ saved: (binding: [String: String], generation: Any?, resetDate: Any?)) {
+            for key in Self.watchBindingKeys {
+                if let value = saved.binding[key] {
+                    DeviceOnlyDefaults.shared.set(value, forKey: key)
+                } else {
+                    DeviceOnlyDefaults.shared.removeObject(forKey: key)
+                }
+            }
+            UserDefaults.standard.set(saved.generation, forKey: JournalResetGeneration.key)
+            UserDefaults.standard.set(saved.resetDate, forKey: JournalResetGeneration.dateKey)
+        }
+    #endif
+
+    #if os(iOS)
+        @Test
+        func `A watch binding an earlier build kept in the defaults moves to this device alone`() throws {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-move.\(UUID().uuidString)"))
+            let real = UUID()
+            let decoy = UUID()
+            defaults.set(decoy.uuidString, forKey: WatchJournalBinding.boundJournalKey)
+            defaults.set(["3": real.uuidString, "4": decoy.uuidString], forKey: WatchJournalBinding.generationOwnersKey)
+            defaults.set(["4": decoy.uuidString], forKey: WatchJournalBinding.resetGenerationsKey)
+            defaults.set(4, forKey: JournalResetGeneration.key)
+
+            DeviceOnlyDefaults.pair(defaults, in: folder)
+            #expect(WatchJournalBinding.journal(ofGeneration: 3, defaults: defaults) == real)
+            #expect(WatchJournalBinding.journal(ofGeneration: 4, defaults: defaults) == decoy)
+            #expect(WatchJournalBinding.wasEmptied(decoy, after: 3, defaults: defaults))
+            #expect(!WatchJournalBinding.note(decoy, defaults: defaults))
+            #expect(!defaultsText(defaults).contains(decoy.uuidString))
+            #expect(!defaultsText(defaults).contains(real.uuidString))
+            #expect(JournalResetGeneration.current(in: defaults) == 4)
+        }
+    #endif
 
     @Test
     func `A registry and defaults written with the decoy beside the user's own move on read`() throws {

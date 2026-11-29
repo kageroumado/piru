@@ -29,6 +29,15 @@
             #expect(PhoneSyncCoordinator.watchJournalID(directory: directory) == owner.id)
         }
 
+        /// Defaults of their own, with a device-only store in a scratch folder:
+        /// the watch binding is kept there, beside them.
+        private func bindingDefaults() throws -> UserDefaults {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-binding.\(UUID().uuidString)"))
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("watch-binding-\(UUID().uuidString)")
+            DeviceOnlyDefaults.pair(defaults, in: folder)
+            return defaults
+        }
+
         private func payload(_ substance: String, generation: Int) -> WatchDosePayload {
             var payload = WatchDosePayload(
                 id: UUID(), substance: substance, amount: 100, unit: "mg", route: "oral",
@@ -41,7 +50,7 @@
 
         @Test
         func `A journal change starts a new generation, so a late dose is known by its journal`() throws {
-            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-binding.\(UUID().uuidString)"))
+            let defaults = try bindingDefaults()
             let real = UUID()
             let decoy = UUID()
 
@@ -69,7 +78,7 @@
 
         @Test
         func `A real dose that reaches a locked phone while the decoy shows waits for the real journal`() throws {
-            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-route.\(UUID().uuidString)"))
+            let defaults = try bindingDefaults()
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: folder) }
@@ -109,7 +118,7 @@
 
         @Test
         func `A dose in flight while the decoy came and went is logged into its own journal`() throws {
-            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-return.\(UUID().uuidString)"))
+            let defaults = try bindingDefaults()
             let real = UUID()
             let decoy = UUID()
             WatchJournalBinding.note(real, defaults: defaults)
@@ -135,7 +144,7 @@
 
         @Test
         func `A dose made before Delete Everything is never logged, and the decoy's deletion spares the real journal's`() throws {
-            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-reset.\(UUID().uuidString)"))
+            let defaults = try bindingDefaults()
             let real = UUID()
             let decoy = UUID()
             WatchJournalBinding.note(real, defaults: defaults)
@@ -167,7 +176,7 @@
 
         @Test
         func `Delete Everything in another profile's journal leaves the watch's journal and its doses alone`() throws {
-            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-other-reset.\(UUID().uuidString)"))
+            let defaults = try bindingDefaults()
             let owner = UUID()
             let alice = UUID()
             WatchJournalBinding.note(owner, defaults: defaults)

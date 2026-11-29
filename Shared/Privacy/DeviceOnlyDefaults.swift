@@ -46,6 +46,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     static let shared = DeviceOnlyDefaults(
         file: file(in: ProfileRegistry.containerURL),
         legacy: ProfileRegistry.groupDefaults,
+        standardLegacy: .standard,
         writes: Bundle.main.bundleURL.pathExtension == "app",
     )
 
@@ -99,7 +100,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let store = pairings.withLock { pairings in
             if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
             let store = pairings.byPath[path]
-                ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path), legacy: held.defaults, writes: true)
+                ?? DeviceOnlyDefaults(
+                    file: URL(fileURLWithPath: path), legacy: held.defaults, standardLegacy: held.defaults, writes: true,
+                )
             pairings.byPath[path] = store
             pairings.bySuite[id] = Pairing(held: held, store: store)
             return store
@@ -108,8 +111,8 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         return store
     }
 
-    /// A choice that moved here: its key here, its key in the App Group
-    /// defaults, and its type.
+    /// A choice that moved here: its key here, its key in the defaults it was
+    /// kept in, which defaults those were, and its type.
     private struct Moved {
         enum Kind {
             case bool
@@ -117,15 +120,26 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             case double
             case string
             case date
+            /// A `[String: String]` dictionary, kept here as its JSON text
+            /// (``DeviceOnlyDefaults/stringMap(forKey:)``).
+            case stringMap
+        }
+
+        /// The App Group defaults, or the app's own standard defaults.
+        enum Source {
+            case group
+            case standard
         }
 
         let key: String
         let old: String
+        let source: Source
         let kind: Kind
 
-        init(_ key: String, from old: String? = nil, _ kind: Kind) {
+        init(_ key: String, from old: String? = nil, in source: Source = .group, _ kind: Kind) {
             self.key = key
             self.old = old ?? key
+            self.source = source
             self.kind = kind
         }
     }
@@ -147,19 +161,33 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         Moved("privacy.decoy.returnProfile", .string),
         Moved("backup.autoICloudEnabled", from: "backup.autoICloudEnabled.decoy", .bool),
         Moved("backup.lastSuccessDate", from: "backup.lastSuccessDate.decoy", .double),
+        // Which journal the watch logs into; while the decoy is bound, the
+        // decoy's id (`WatchJournalBinding`).
+        Moved("watchSync.boundJournal", in: .standard, .string),
+        Moved("watchSync.generationOwners", in: .standard, .stringMap),
+        Moved("watchSync.resetGenerations", in: .standard, .stringMap),
     ]
+
+    /// The defaults `moved` was kept in before it moved here.
+    private func legacyDefaults(for moved: Moved) -> UserDefaults? {
+        switch moved.source {
+        case .group: legacy?.defaults
+        case .standard: standardLegacy?.defaults
+        }
+    }
 
     /// Take in every choice the legacy defaults still hold, until one pass
     /// has taken them all: a pass over a file that can't be read or written
     /// yet leaves the rest for the next read. A choice leaves the defaults
     /// only once this store's file holds it.
     private func moveInIfPending() {
-        guard movePending.withLock({ $0 }), let legacy else { return }
+        guard movePending.withLock({ $0 }) else { return }
         var moved = true
         for choice in Self.movedKeys {
-            guard let value = Self.value(of: choice, in: legacy.defaults) else { continue }
+            guard let defaults = legacyDefaults(for: choice),
+                  let value = Self.value(of: choice, in: defaults) else { continue }
             if stored(forKey: choice.key) != nil || update({ $0[choice.key] = value }) {
-                legacy.defaults.removeObject(forKey: choice.old)
+                defaults.removeObject(forKey: choice.old)
             } else {
                 moved = false
             }
@@ -176,7 +204,13 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         case .double: .double(defaults.double(forKey: moved.old))
         case .string: defaults.string(forKey: moved.old).map(Value.string)
         case .date: (defaults.object(forKey: moved.old) as? Date).map(Value.date)
+        case .stringMap: (defaults.dictionary(forKey: moved.old) as? [String: String])
+            .flatMap(encodedMap).map(Value.string)
         }
+    }
+
+    private static func encodedMap(_ map: [String: String]) -> String? {
+        (try? JSONEncoder().encode(map)).flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
     // MARK: - Storage
@@ -217,8 +251,10 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 
     private let file: URL
     private let state = Mutex(State())
-    /// Where the choices were kept before they moved here.
+    /// Where the choices were kept before they moved here: the App Group
+    /// defaults, and the app's standard defaults for those kept there.
     private let legacy: Held?
+    private let standardLegacy: Held?
     /// This store moves them here, and has not taken them all yet.
     private let movePending: Mutex<Bool>
 
@@ -230,14 +266,16 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// file that does not decode aside. An extension's only reads.
     private let writes: Bool
 
-    /// A store over `file`, reading a choice it lacks from `legacy`. With
-    /// `writes` it moves those choices here at its first read or write, and
-    /// sets aside a file that does not decode.
-    init(file: URL, legacy: UserDefaults? = nil, writes: Bool = false) {
+    /// A store over `file`, reading a choice it lacks from `legacy`, or from
+    /// `standardLegacy` for one kept in the standard defaults. With `writes`
+    /// it moves those choices here at its first read or write, and sets aside
+    /// a file that does not decode.
+    init(file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false) {
         self.file = file
         self.legacy = legacy.map(Held.init)
+        self.standardLegacy = standardLegacy.map(Held.init)
         self.writes = writes
-        movePending = Mutex(writes && legacy != nil)
+        movePending = Mutex(writes && (legacy != nil || standardLegacy != nil))
     }
 
     /// The container whose device-only folder holds the file.
@@ -322,8 +360,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     private func value(forKey key: String) -> Value? {
         moveInIfPending()
         if let value = stored(forKey: key) { return value }
-        guard let legacy, let moved = Self.movedKeys.first(where: { $0.key == key }) else { return nil }
-        return Self.value(of: moved, in: legacy.defaults)
+        guard let moved = Self.movedKeys.first(where: { $0.key == key }),
+              let defaults = legacyDefaults(for: moved) else { return nil }
+        return Self.value(of: moved, in: defaults)
     }
 
     // MARK: - Reading
@@ -377,6 +416,13 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         if case let .date(value) = value(forKey: key) { value } else { nil }
     }
 
+    /// A `[String: String]` dictionary, kept as its JSON text; empty when unset.
+    func stringMap(forKey key: String) -> [String: String] {
+        guard let text = string(forKey: key),
+              let map = try? JSONDecoder().decode([String: String].self, from: Data(text.utf8)) else { return [:] }
+        return map
+    }
+
     // MARK: - Writing
 
     func set(_ value: Bool, forKey key: String) {
@@ -404,6 +450,11 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         update { $0[key] = .date(value) }
     }
 
+    func set(_ map: [String: String], forKey key: String) {
+        guard let text = Self.encodedMap(map) else { return }
+        set(text, forKey: key)
+    }
+
     /// Remove the choice here and from where it was kept before it moved, in
     /// one step, so the old value never comes back.
     func removeObject(forKey key: String) {
@@ -411,7 +462,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         if stored(forKey: key) != nil {
             guard update({ $0[key] = nil }) else { return }
         }
-        guard let legacy, let moved = Self.movedKeys.first(where: { $0.key == key }) else { return }
-        legacy.defaults.removeObject(forKey: moved.old)
+        guard let moved = Self.movedKeys.first(where: { $0.key == key }) else { return }
+        legacyDefaults(for: moved)?.removeObject(forKey: moved.old)
     }
 }
