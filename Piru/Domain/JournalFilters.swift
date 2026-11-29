@@ -9,6 +9,9 @@ import Observation
 /// the Timeline screen it opens, so a filter set on one holds on the other. The
 /// Search tab's journal keeps a private one: a search must find what the
 /// Journal's filters hide.
+///
+/// Every profile switch clears ``shared`` (``StoreBinding``): a tag is a word
+/// from the journal it was picked in, and the next journal must not show it.
 @Observable
 @MainActor
 final class JournalFilters {
