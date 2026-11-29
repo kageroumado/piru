@@ -219,6 +219,52 @@ struct DecoyDeviceBackupTests {
     }
 
     @Test
+    func `A removed choice never comes back from where it was kept before`() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        defaults.set(true, forKey: "privacy.decoy.everyLaunch")
+        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        // A store that reads the old keys and has not moved them.
+        let store = DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder), legacy: defaults)
+        #expect(store.bool(forKey: "privacy.decoy.everyLaunch"))
+
+        store.removeObject(forKey: "privacy.decoy.everyLaunch")
+        #expect(store.object(forKey: "privacy.decoy.everyLaunch") == nil)
+        #expect(defaults.object(forKey: "privacy.decoy.everyLaunch") == nil)
+
+        // Moved, then removed: the same.
+        let moved = DeviceOnlyDefaults.pair(defaults, in: folder)
+        #expect(moved.string(forKey: PrivacySettings.lensKey) == "decoy")
+        moved.removeObject(forKey: PrivacySettings.lensKey)
+        #expect(PrivacySettings.lens(defaults: defaults) == .real)
+        #expect(DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder), legacy: defaults)
+            .object(forKey: PrivacySettings.lensKey) == nil)
+    }
+
+    @Test
+    func `A move the file could not take yet is made at a later read`() throws {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: folder) }
+        let file = DeviceOnlyDefaults.file(in: folder)
+        try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: file)
+        // Unreadable, as before the first unlock: nothing moves.
+        try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        defaults.set(true, forKey: "privacy.decoy.everyLaunch")
+        let store = DeviceOnlyDefaults.pair(defaults, in: folder)
+        #expect(defaults.bool(forKey: "privacy.decoy.everyLaunch"))
+
+        // The unlock: the next read moves it.
+        try fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        #expect(store.bool(forKey: "privacy.decoy.everyLaunch"))
+        #expect(defaults.object(forKey: "privacy.decoy.everyLaunch") == nil)
+        #expect(DeviceOnlyDefaults(file: file).bool(forKey: "privacy.decoy.everyLaunch"))
+    }
+
+    @Test
     func `A lens that can't be told is the decoy`() throws {
         let fm = FileManager.default
         let unreadable = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")

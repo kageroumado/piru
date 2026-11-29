@@ -39,15 +39,13 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// The App Group's own, which every App Group suite reads in the app,
     /// the widgets and the Live Activity. The app takes in the choices the
     /// App Group defaults still hold from before they moved here
-    /// (``movedKeys``) the first time it reads one; an extension only reads,
-    /// so it never writes the file over while the app moves them.
-    static let shared: DeviceOnlyDefaults = {
-        let store = DeviceOnlyDefaults(file: file(in: ProfileRegistry.containerURL), legacy: ProfileRegistry.groupDefaults)
-        if Bundle.main.bundleURL.pathExtension == "app" {
-            store.moveIn(from: ProfileRegistry.groupDefaults)
-        }
-        return store
-    }()
+    /// (``movedKeys``); an extension only reads, so it never writes the file
+    /// over while the app moves them.
+    static let shared = DeviceOnlyDefaults(
+        file: file(in: ProfileRegistry.containerURL),
+        legacy: ProfileRegistry.groupDefaults,
+        movesLegacy: Bundle.main.bundleURL.pathExtension == "app",
+    )
 
     static func file(in container: URL) -> URL {
         ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(fileName)
@@ -88,24 +86,24 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// Pair `defaults` with the device-only choices kept in `container`, for
     /// a profile directory over a container other than the App Group's (a
     /// test's scratch folder): every instance paired with one container reads
-    /// one store. The first time a container is paired, its store takes in
-    /// the choices `defaults` still holds from before they moved here.
+    /// one store. That store takes in the choices the first suite paired
+    /// with it still holds from before they moved here, as the app's own does.
     @discardableResult
     static func pair(_ defaults: UserDefaults, in container: URL) -> DeviceOnlyDefaults {
         let path = file(in: container).standardizedFileURL.path
         guard path != file(in: ProfileRegistry.containerURL).standardizedFileURL.path else { return shared }
         let id = ObjectIdentifier(defaults)
         let held = Held(defaults)
-        return pairings.withLock { pairings in
+        let store = pairings.withLock { pairings in
             if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
-            let store = pairings.byPath[path] ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path), legacy: held.defaults)
-            if pairings.byPath[path] == nil {
-                store.moveIn(from: held.defaults)
-                pairings.byPath[path] = store
-            }
+            let store = pairings.byPath[path]
+                ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path), legacy: held.defaults, movesLegacy: true)
+            pairings.byPath[path] = store
             pairings.bySuite[id] = Pairing(held: held, store: store)
             return store
         }
+        store.moveInIfPending()
+        return store
     }
 
     /// A choice that moved here: its key here, its key in the App Group
@@ -146,14 +144,22 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         Moved("privacy.decoy.returnProfile", .string),
     ]
 
-    /// A choice leaves `defaults` only once this store's file holds it.
-    func moveIn(from defaults: UserDefaults) {
-        for moved in Self.movedKeys {
-            guard let value = Self.value(of: moved, in: defaults) else { continue }
-            if stored(forKey: moved.key) != nil || update({ $0[moved.key] = value }) {
-                defaults.removeObject(forKey: moved.old)
+    /// Take in every choice the legacy defaults still hold, until one pass
+    /// has taken them all: a pass over a file that can't be read or written
+    /// yet leaves the rest for the next read. A choice leaves the defaults
+    /// only once this store's file holds it.
+    private func moveInIfPending() {
+        guard movePending.withLock({ $0 }), let legacy else { return }
+        var moved = true
+        for choice in Self.movedKeys {
+            guard let value = Self.value(of: choice, in: legacy.defaults) else { continue }
+            if stored(forKey: choice.key) != nil || update({ $0[choice.key] = value }) {
+                legacy.defaults.removeObject(forKey: choice.old)
+            } else {
+                moved = false
             }
         }
+        if moved { movePending.withLock { $0 = false } }
     }
 
     /// The value `moved` had before it moved here, if `defaults` still holds it.
@@ -200,16 +206,19 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     private let state = Mutex(State())
     /// Where the choices were kept before they moved here.
     private let legacy: Held?
+    /// This store moves them here, and has not taken them all yet.
+    private let movePending: Mutex<Bool>
 
     private var path: String {
         file.standardizedFileURL.path
     }
 
-    /// A store over `file`, reading a choice it lacks from `legacy`. Nothing
-    /// moves until ``moveIn(from:)``.
-    init(file: URL, legacy: UserDefaults? = nil) {
+    /// A store over `file`, reading a choice it lacks from `legacy`, and with
+    /// `movesLegacy` moving those choices here at its first read or write.
+    init(file: URL, legacy: UserDefaults? = nil, movesLegacy: Bool = false) {
         self.file = file
         self.legacy = legacy.map(Held.init)
+        movePending = Mutex(movesLegacy && legacy != nil)
     }
 
     private func refresh(_ state: inout State) {
@@ -263,6 +272,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// The value the file holds, or else the one the choice had before it
     /// moved here.
     private func value(forKey key: String) -> Value? {
+        moveInIfPending()
         if let value = stored(forKey: key) { return value }
         guard let legacy, let moved = Self.movedKeys.first(where: { $0.key == key }) else { return nil }
         return Self.value(of: moved, in: legacy.defaults)
@@ -273,7 +283,8 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// `false` while the file exists and can't be read yet: every choice
     /// then answers as if it were not set.
     var isReadable: Bool {
-        state.withLock { state in
+        moveInIfPending()
+        return state.withLock { state in
             refresh(&state)
             return state.readable
         }
@@ -310,27 +321,38 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     // MARK: - Writing
 
     func set(_ value: Bool, forKey key: String) {
+        moveInIfPending()
         update { $0[key] = .bool(value) }
     }
 
     func set(_ value: Int, forKey key: String) {
+        moveInIfPending()
         update { $0[key] = .integer(value) }
     }
 
     func set(_ value: Double, forKey key: String) {
+        moveInIfPending()
         update { $0[key] = .double(value) }
     }
 
     func set(_ value: String, forKey key: String) {
+        moveInIfPending()
         update { $0[key] = .string(value) }
     }
 
     func set(_ value: Date, forKey key: String) {
+        moveInIfPending()
         update { $0[key] = .date(value) }
     }
 
+    /// Remove the choice here and from where it was kept before it moved, in
+    /// one step, so the old value never comes back.
     func removeObject(forKey key: String) {
-        guard stored(forKey: key) != nil else { return }
-        update { $0[key] = nil }
+        moveInIfPending()
+        if stored(forKey: key) != nil {
+            guard update({ $0[key] = nil }) else { return }
+        }
+        guard let legacy, let moved = Self.movedKeys.first(where: { $0.key == key }) else { return }
+        legacy.defaults.removeObject(forKey: moved.old)
     }
 }
