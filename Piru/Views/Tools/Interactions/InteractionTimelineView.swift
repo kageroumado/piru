@@ -3,10 +3,16 @@ import SwiftData
 import SwiftUI
 
 private struct PKParams {
-    let ke: Double
-    let ka: Double
-    let halfLifeMinutes: Double
-    let timeToPeakMinutes: Double
+    let kinetics: DoseKinetics
+    /// `nil` for a substance cleared at a fixed rate (alcohol), which has none.
+    let halfLifeMinutes: Double?
+    /// Whether the curve is drawn for one standard drink because no dose of a
+    /// fixed-rate substance was logged; its length depends on the dose.
+    let isReferenceDose: Bool
+
+    var timeToPeakMinutes: Double {
+        kinetics.peakMinutes
+    }
 }
 
 private struct CurveInputs: Equatable {
@@ -48,18 +54,16 @@ private struct ChartData {
 /// shows. Pure functions over the one-compartment curve, so the window can be
 /// tested without a substance database.
 nonisolated enum InteractionOverlap {
-    /// One dose's curve: its rate constants and its delay after the first dose.
+    /// One dose's curve: its kinetics and its delay after the first dose.
     struct Curve {
-        let ke: Double
-        let ka: Double
+        let kinetics: DoseKinetics
         let offsetMinutes: Double
         private let peak: Double
 
-        init(ke: Double, ka: Double, offsetMinutes: Double) {
-            self.ke = ke
-            self.ka = ka
+        init(kinetics: DoseKinetics, offsetMinutes: Double) {
+            self.kinetics = kinetics
             self.offsetMinutes = offsetMinutes
-            peak = PKModel.cmax(ke: ke, ka: ka)
+            peak = kinetics.peakConcentration
         }
 
         /// Concentration at `minutes` after the first dose, as a percentage of
@@ -67,7 +71,12 @@ nonisolated enum InteractionOverlap {
         func percentOfPeak(at minutes: Double) -> Double {
             let elapsed = minutes - offsetMinutes
             guard elapsed >= 0, peak > 0 else { return 0 }
-            return max(0, PKModel.concentration(at: elapsed, ke: ke, ka: ka) / peak * 100)
+            return max(0, kinetics.concentration(at: elapsed) / peak * 100)
+        }
+
+        /// Minutes after the first dose until this curve falls to 5% of its peak.
+        var endMinutes: Double {
+            offsetMinutes + kinetics.minutesUntilConcentration(0.05, maxMinutes: kinetics.tailMinutes(halfLives: 7))
         }
     }
 
@@ -108,6 +117,9 @@ nonisolated enum InteractionOverlap {
 private final class InteractionTimelineModel {
     let substanceA: String
     let substanceB: String
+    /// What the user calls each substance (``Substance/displayTitle``), for every label on the screen.
+    let titleA: String
+    let titleB: String
     var ingestTimeA: Date
     var ingestTimeB: Date
 
@@ -124,11 +136,13 @@ private final class InteractionTimelineModel {
     init(substanceA: String, substanceB: String) {
         self.substanceA = substanceA
         self.substanceB = substanceB
+        titleA = SubstanceLibrary.lookup(substanceA)?.displayTitle ?? substanceA
+        titleB = SubstanceLibrary.lookup(substanceB)?.displayTitle ?? substanceB
         let now = Date.now
         ingestTimeA = now
         ingestTimeB = now
-        let pA = Self.resolveParams(for: substanceA)
-        let pB = Self.resolveParams(for: substanceB)
+        let pA = Self.resolveParams(for: substanceA, dose: nil)
+        let pB = Self.resolveParams(for: substanceB, dose: nil)
         paramsA = pA
         paramsB = pB
         if let pA, let pB {
@@ -149,16 +163,16 @@ private final class InteractionTimelineModel {
 
     var missingData: [String] {
         var missing: [String] = []
-        if paramsA == nil { missing.append(substanceA) }
-        if paramsB == nil { missing.append(substanceB) }
+        if paramsA == nil { missing.append(titleA) }
+        if paramsB == nil { missing.append(titleB) }
         return missing
     }
 
     func recompute() {
         let inputs = curveInputs
         guard inputs != computedFor else { return }
-        let pA = Self.resolveParams(for: inputs.substanceA)
-        let pB = Self.resolveParams(for: inputs.substanceB)
+        let pA = Self.resolveParams(for: inputs.substanceA, dose: matchedA)
+        let pB = Self.resolveParams(for: inputs.substanceB, dose: matchedB)
         paramsA = pA
         paramsB = pB
         if let pA, let pB {
@@ -211,13 +225,24 @@ private final class InteractionTimelineModel {
         return result
     }
 
-    private static func resolveParams(for name: String) -> PKParams? {
-        guard let substance = SubstanceLibrary.lookup(name),
-              let params = PKResolver.params(substance: substance, route: substance.defaultRoute)
-        else { return nil }
+    /// A substance's curve: one-compartment on its half-life, or for a substance
+    /// cleared at a fixed rate (alcohol) the logged `dose`'s own zero-order curve,
+    /// one standard drink when none was logged.
+    private static func resolveParams(for name: String, dose: MatchedDose?) -> PKParams? {
+        guard let substance = SubstanceLibrary.lookup(name) else { return nil }
+        if let params = PKResolver.params(substance: substance, route: substance.defaultRoute) {
+            return PKParams(
+                kinetics: .immediate(ke: params.ke, ka: params.ka),
+                halfLifeMinutes: params.halfLifeMinutes, isReferenceDose: false,
+            )
+        }
+        guard let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
+            forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+        ) else { return nil }
+        let loggedMg = dose.flatMap { TimelineCurveModel.zeroOrderDoseMilligrams(amount: $0.amount, unit: $0.unit) }
         return PKParams(
-            ke: params.ke, ka: params.ka, halfLifeMinutes: params.halfLifeMinutes,
-            timeToPeakMinutes: PKModel.tmax(ke: params.ke, ka: params.ka),
+            kinetics: .zeroOrder(zeroOrder, doseMg: loggedMg ?? ByVolumeDosing.usStandardDrinkGrams * 1_000),
+            halfLifeMinutes: nil, isReferenceDose: loggedMg == nil,
         )
     }
 
@@ -229,15 +254,13 @@ private final class InteractionTimelineModel {
         let offsetAMinutes = ingestTimeA.timeIntervalSince(referenceTime) / 60
         let offsetBMinutes = ingestTimeB.timeIntervalSince(referenceTime) / 60
 
-        let tailA = PKModel.timeToFraction(0.05, ke: pA.ke, ka: pA.ka, maxMinutes: pA.halfLifeMinutes * 7)
-        let tailB = PKModel.timeToFraction(0.05, ke: pB.ke, ka: pB.ka, maxMinutes: pB.halfLifeMinutes * 7)
-        let endA = offsetAMinutes + tailA
-        let endB = offsetBMinutes + tailB
+        let curveA = InteractionOverlap.Curve(kinetics: pA.kinetics, offsetMinutes: offsetAMinutes)
+        let curveB = InteractionOverlap.Curve(kinetics: pB.kinetics, offsetMinutes: offsetBMinutes)
+        let endA = curveA.endMinutes
+        let endB = curveB.endMinutes
         let totalMinutes = max(endA, endB)
         let totalHours = totalMinutes / 60
 
-        let curveA = InteractionOverlap.Curve(ke: pA.ke, ka: pA.ka, offsetMinutes: offsetAMinutes)
-        let curveB = InteractionOverlap.Curve(ke: pB.ke, ka: pB.ka, offsetMinutes: offsetBMinutes)
         let overlap = InteractionOverlap.window(curveA, curveB, horizonMinutes: totalMinutes)
             .map { ($0.lowerBound / 60) ... ($0.upperBound / 60) }
         let visibleHours = InteractionOverlap.visibleHours(totalHours: totalHours, overlap: overlap)
@@ -314,12 +337,12 @@ private struct InteractionTimelineScreen: View {
 
                 if let data = model.chartData {
                     TimelineChartCard(
-                        data: data, substanceA: substanceA, substanceB: substanceB,
+                        data: data, substanceA: model.titleA, substanceB: model.titleB,
                         referenceTime: model.referenceTime,
                     )
                     TimelineDetailsCard(
                         data: data, severity: severity,
-                        substanceA: substanceA, substanceB: substanceB,
+                        substanceA: model.titleA, substanceB: model.titleB,
                         timeA: $model.ingestTimeA, timeB: $model.ingestTimeB,
                         hasRecentEntryA: hasRecentEntryA, hasRecentEntryB: hasRecentEntryB,
                         paramsA: model.paramsA, paramsB: model.paramsB,
@@ -327,7 +350,7 @@ private struct InteractionTimelineScreen: View {
                 }
 
                 TimelineAnalysisCard(
-                    substanceA: substanceA, substanceB: substanceB,
+                    substanceA: model.titleA, substanceB: model.titleB,
                     severity: severity, mechanism: mechanism,
                     depression: model.depression, attenuations: model.attenuations,
                     referenceTime: model.referenceTime,
@@ -587,8 +610,13 @@ private struct TimelineDetailsCard: View {
 
             if let params {
                 HStack(spacing: Spacing.xl) {
-                    Label("t\u{00BD} \(formatDuration(params.halfLifeMinutes))", systemImage: "clock")
+                    if let halfLife = params.halfLifeMinutes {
+                        Label("t\u{00BD} \(formatDuration(halfLife))", systemImage: "clock")
+                    }
                     Label("Peak \(formatDuration(params.timeToPeakMinutes))", systemImage: "arrow.up")
+                    if params.isReferenceDose {
+                        Text("One standard drink")
+                    }
                 }
                 .captionSecondary()
                 .padding(.leading, Spacing.xxl)

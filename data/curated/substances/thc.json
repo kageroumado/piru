@@ -17,21 +17,23 @@
       "route": "inhalation",
       "unit": "mg",
       "doses": {
-        "threshold": 1,
+        "threshold": 0.4,
         "light": {
-          "lower": 2,
-          "upper": 5
+          "lower": 0.4,
+          "upper": 2
         },
         "common": {
-          "lower": 10,
-          "upper": 25
+          "lower": 2,
+          "upper": 4
         },
         "strong": {
-          "lower": 25,
-          "upper": 50
+          "lower": 4,
+          "upper": 10
         },
-        "heavy": 50
+        "heavy": 10
       },
+      "doseSource": "doi:10.1111/add.14842",
+      "doseReason": "One inhaled ladder for THC under both names, Cannabis's, in mg of Δ9-THC taken in: Freeman & Lorenzetti 2020 put inhaled and oral doses of about 2-8 mg as intoxicating without severe reactions in infrequent users and 8 mg vaporized as robust in daily users.",
       "duration": {
         "onset": {
           "min": 1,
@@ -54,24 +56,48 @@
     {
       "route": "oral",
       "unit": "mg",
+      "doses": {
+        "threshold": 1,
+        "light": {
+          "lower": 2.5,
+          "upper": 5
+        },
+        "common": {
+          "lower": 5,
+          "upper": 10
+        },
+        "strong": {
+          "lower": 10,
+          "upper": 25
+        },
+        "heavy": 25
+      },
       "duration": {
         "onset": {
           "min": 30,
+          "max": 90
+        },
+        "comeup": {
+          "min": 60,
           "max": 120
         },
         "peak": {
-          "min": 120,
-          "max": 300
+          "min": 60,
+          "max": 120
         },
         "offset": {
-          "min": 240,
-          "max": 480
+          "min": 120,
+          "max": 360
         },
         "total": {
-          "min": 360,
-          "max": 600
+          "min": 240,
+          "max": 720
         }
-      }
+      },
+      "doseSource": "doi:10.1111/add.14842",
+      "doseReason": "One oral ladder for THC under both names, in mg of Δ9-THC. Freeman & Lorenzetti 2020: 2-8 mg is intoxicating without severe reactions in infrequent users (5 mg proposed as the standard unit), while 10 mg oral gave a third of near-naive users a severe reaction; Vandrey 2017 (doi:10.1093/jat/bkx012): 10 mg oral brought subjective effects without impairment, 25 and 50 mg impairment, anxiety and vomiting.",
+      "durationSource": "pmid:12648025",
+      "durationReason": "One oral timeline for THC under both names (THC, Cannabis). Grotenhermen 2003: oral effects set in after 30-90 min, are maximal at 2-3 h (between 2 and 4 h in the body text) and last about 4-12 h; the offset is the span left to that total."
     },
     {
       "route": "sublingual",

@@ -116,6 +116,91 @@ enum PKResolver {
         return (ke, ka)
     }
 
+    // MARK: - A logged dose's kinetics
+
+    /// The kinetics one logged dose follows: the single resolution behind every
+    /// body-load figure of a dose (the amount still in the body, the In Your Body
+    /// curve, the clear time, the timeline bubble's remaining share, the Insights
+    /// trail), so none can model a different release than another.
+    ///
+    /// - A depot keeps one input at ``PKModel/defaultKa(ke:)`` for its long `ke`: its
+    ///   slow release is the rate.
+    /// - A product with an authored ``ProductRelease`` sums its inputs on the dose's
+    ///   `ke`. An input with no Tmax of its own absorbs at the rate fitted to
+    ///   `baseDuration` (the parent's immediate-release profile), and a meal holds
+    ///   every input back by `mealDelayMinutes`, as it holds back the stomach.
+    /// - Anything else is one input fitted to `duration`: the product's effect
+    ///   envelope or the base profile, the meal already applied.
+    static func kinetics(
+        halfLifeMinutes: Double,
+        isDepot: Bool,
+        release: ProductRelease?,
+        baseDuration: DurationProfile?,
+        duration: DurationProfile?,
+        mealDelayMinutes: Double = 0,
+    ) -> DoseKinetics {
+        if isDepot {
+            let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: nil)
+            return .immediate(ke: ke, ka: ka)
+        }
+        guard let release, !release.inputs.isEmpty else {
+            let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: duration)
+            return .immediate(ke: ke, ka: ka)
+        }
+        let (ke, immediateKa) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: baseDuration)
+        let inputs = release.inputs.map { input -> DoseKinetics.Input in
+            let kind: DoseKinetics.Input.Release = switch input.kind {
+            case let .firstOrder(timeToPeak?) where timeToPeak > 0:
+                .firstOrder(ka: PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke))
+            case .firstOrder:
+                .firstOrder(ka: immediateKa)
+            case let .zeroOrder(minutes):
+                .zeroOrder(minutes: minutes)
+            }
+            return DoseKinetics.Input(
+                fraction: input.fraction, lagMinutes: input.lagMinutes + max(0, mealDelayMinutes), release: kind,
+            )
+        }
+        return DoseKinetics(ke: ke, inputs: inputs)
+    }
+
+    /// The fields of a logged dose that decide its release: what it is, how it was
+    /// taken, the product it names and the meal before it.
+    struct DoseForm {
+        let substance: String
+        let route: RouteOfAdministration
+        let saltForm: String?
+        let isomer: String?
+        let productName: String?
+        let releaseForm: String?
+        let meal: MealState?
+    }
+
+    /// ``kinetics(halfLifeMinutes:isDepot:release:baseDuration:duration:mealDelayMinutes:)``
+    /// for a logged dose, resolving the base profile for its form, the product's release
+    /// and envelope, and the meal logged with it. The one place a dose's fields become
+    /// kinetics: ``DoseEntry`` and the off-main body-load snapshot both answer here.
+    static func kinetics(
+        for form: DoseForm, substance: Substance?, halfLifeMinutes: Double, isDepot: Bool,
+    ) -> DoseKinetics {
+        let base = substance?.resolveDuration(for: form.route, saltForm: form.saltForm, isomer: form.isomer)
+        let envelope = DoseEntry.productDuration(named: form.productName, releaseForm: form.releaseForm)
+        let release = DoseEntry.productRelease(named: form.productName, releaseForm: form.releaseForm)
+        let shifted = MealState.shifting(
+            envelope ?? base, by: form.meal, substance: form.substance, product: form.productName, route: form.route,
+        )
+        let mealDelay = release == nil ? 0
+            : form.meal?.onsetDelay(forSubstance: form.substance, product: form.productName, route: form.route)?.minutes ?? 0
+        return kinetics(
+            halfLifeMinutes: halfLifeMinutes,
+            isDepot: isDepot,
+            release: release,
+            baseDuration: base,
+            duration: shifted,
+            mealDelayMinutes: mealDelay,
+        )
+    }
+
     /// Full resolution from a caller-resolved duration. `duration` is whichever
     /// acute profile the caller already picks — a per-product envelope, a
     /// route/salt/isomer-specific profile, or `nil`. `nil` result when no

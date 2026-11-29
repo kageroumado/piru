@@ -53,7 +53,7 @@ nonisolated struct ExportedSetting: Sendable {
 ///   `piru.substanceDisplayNames.v1`, `piru.productMeds.v1`, the `notification*` mirrors of
 ///   ``NotificationPreferences``, `quickLogManifest`, `watchDosePayload`);
 /// - migration and launch-pass bookkeeping (`psid.*`, `ester.*`,
-///   `medsRoutineFoldDone`, `didResplitOverlongSessionsV1`,
+///   `medsRoutineFoldDone`, `didRepairOverlongSessionsV2`,
 ///   `piru.sourceOrderMigrationVersion`, `dockLabelsMigrated_v1`,
 ///   `journalResetGeneration`, `journalResetDate`, launch-pass tokens);
 /// - onboarding, prompt and hint flags and counters (`hasCompletedOnboarding`,

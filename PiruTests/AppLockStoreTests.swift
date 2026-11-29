@@ -53,8 +53,10 @@ final class AppLockFixture {
         uptime += seconds
     }
 
+    let suiteName = "piru.tests.app-lock.\(UUID().uuidString)"
+
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "piru.tests.app-lock.\(UUID().uuidString)"))
+        defaults = try #require(UserDefaults(suiteName: suiteName))
         vault = PasscodeVault(storage: storage, rounds: 1_000)
     }
 
@@ -87,6 +89,27 @@ struct AppLockStoreTests {
         let relaunched = fixture.launch()
         #expect(relaunched.isLocked)
         #expect(relaunched.startsBiometrics)
+    }
+
+    @Test
+    func `A launch before the first unlock comes up locked once the choices can be read`() async throws {
+        let fixture = try AppLockFixture()
+        try await fixture.launch().enable(passcode: "111111")
+
+        // Before the first unlock the preferences answer as if nothing were set.
+        let stored = try #require(fixture.defaults.persistentDomain(forName: fixture.suiteName))
+        fixture.defaults.removePersistentDomain(forName: fixture.suiteName)
+        let lock = fixture.launch()
+        #expect(!lock.isEnabled)
+        #expect(!lock.isLocked)
+
+        // The unlock: the files can be read, and the store reads them again.
+        fixture.defaults.setPersistentDomain(stored, forName: fixture.suiteName)
+        lock.reloadAfterLockedLaunch()
+        #expect(lock.isEnabled)
+        #expect(lock.isLocked)
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(!lock.isLocked)
     }
 
     @Test

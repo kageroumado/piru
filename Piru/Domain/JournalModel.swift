@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Owns the Journal's *derived* state — per-entry resolution, the grouped
 /// buckets, the color map, the category facets, and the tag list — plus the
-/// selection those buckets are derived under: the funnel's three filter facets
-/// and which Grouped sections are folded shut. All of it lives outside the
+/// selection those buckets are derived under: the funnel's filter facets
+/// (``filters``) and which Grouped sections are folded shut. All of it lives outside the
 /// view's `body` instead of in a web of `@State` caches.
 ///
 /// The view passes in its `@Query` results and the grouping choice (a persisted
@@ -21,6 +21,9 @@ final class JournalModel {
     /// regrouping then read from here instead of re-resolving on every tap.
     nonisolated struct EntryDerived: Codable, Sendable {
         let category: SubstanceCategory
+        /// The dose's ``DoseTitle``: what the journal calls it, and what search
+        /// matches besides the stored name (Dexamfetamine, Paracetamol, a relabel).
+        let title: String
         let state: ActiveSubstanceState?
         let marker: DoseMarker?
     }
@@ -156,37 +159,17 @@ final class JournalModel {
 
     // MARK: - Selection
 
-    // The funnel menu's three facets: tag, category, route. Within a facet the
-    // values OR; across facets they AND. (Substance and date filtering were
-    // dropped: substance duplicates Search, and a chronological day list makes
-    // time windows pointless — the calendar *scrolls* to a day instead.)
-    var filterTags: Set<String> = []
-    var filterCategories: Set<SubstanceCategory> = []
-    var filterRoutes: Set<RouteOfAdministration> = []
+    /// The funnel menu's facet selection the buckets are built under: the
+    /// Journal's shared one, or a private one for the Search tab's journal.
+    let filters: JournalFilters
+
+    init(filters: JournalFilters = JournalFilters()) {
+        self.filters = filters
+    }
 
     /// Which Grouped-view sections the user has folded shut.
     var collapsedSubstances: Set<String> = []
     var collapsedCategories: Set<SubstanceCategory> = []
-
-    var hasActiveFilters: Bool {
-        !filterTags.isEmpty || !filterCategories.isEmpty || !filterRoutes.isEmpty
-    }
-
-    /// A fingerprint of the whole facet selection, for a view that needs to
-    /// react to *any* filter change as one event.
-    var filterSignature: Int {
-        var hasher = Hasher()
-        hasher.combine(filterTags)
-        hasher.combine(filterCategories)
-        hasher.combine(filterRoutes)
-        return hasher.finalize()
-    }
-
-    func clearFilters() {
-        filterTags = []
-        filterCategories = []
-        filterRoutes = []
-    }
 
     /// The classes Settings ▸ Journal ▸ Hidden Classes keeps out of the list
     /// (``JournalVisibility``). A standing preference rather than a funnel
@@ -197,8 +180,10 @@ final class JournalModel {
     func setHiddenCategories(_ hidden: Set<SubstanceCategory>, entries: [DoseEntry]) {
         guard hidden != hiddenCategories else { return }
         hiddenCategories = hidden
-        filterCategories.subtract(hidden)
         rebuildFacets(entries: entries)
+        // A category the menu no longer lists cannot be unselected, and would
+        // leave the list filtered to nothing.
+        filters.categories.formIntersection(categories)
     }
 
     func toggleCollapsed(substance: String) {
@@ -350,7 +335,8 @@ final class JournalModel {
     /// Everything the resolution reads that lives outside the dose log and the
     /// color map, folded into the launch cache's key so a change to any of it
     /// misses: the body weight scaling dose intensity, the custom-substance
-    /// overlay, the substance database in use and its source order.
+    /// overlay, the substance database in use and its source order, and the
+    /// region the titles are spelled for.
     private static func deriveCacheKey(entries: [DoseEntry], colorSignature: Int) -> JournalDeriveCache.Key {
         JournalDeriveCache.Key(
             storeGeneration: DoseLogService.storeGeneration,
@@ -360,6 +346,7 @@ final class JournalModel {
             weightKg: UserProfileStore.shared.effectiveWeightKg,
             customSignature: LaunchCacheInputs.customSubstanceSignature,
             databaseSignature: LaunchCacheInputs.databaseSignature,
+            region: LaunchCacheInputs.region,
             appBuild: LaunchCacheInputs.appBuild,
         )
     }
@@ -406,7 +393,7 @@ final class JournalModel {
                 unit: entry.unit,
             )
             : nil
-        return EntryDerived(category: category, state: state, marker: marker)
+        return EntryDerived(category: category, title: title, state: state, marker: marker)
     }
 
     /// Incrementally resolve each entry's category, timeline inputs, and color.
@@ -592,7 +579,7 @@ final class JournalModel {
         var seenRoutes = Set<RouteOfAdministration>()
         for entry in entries {
             let category = derived[entry.persistentModelID]?.category
-            if let category, hiddenCategories.contains(category) { continue }
+            if let category, JournalVisibility.hides(entry, category: category, hiding: hiddenCategories) { continue }
             if let category, seen.insert(category).inserted {
                 cats.append(category)
             }
@@ -625,9 +612,9 @@ final class JournalModel {
             grouping: grouping,
             groupKey: groupKey,
             searchText: searchText,
-            filterTags: filterTags,
-            filterCategories: filterCategories,
-            filterRoutes: filterRoutes,
+            filterTags: filters.tags,
+            filterCategories: filters.categories,
+            filterRoutes: filters.routes,
             hiddenCategories: hiddenCategories,
             stackRedoses: stackRedoses,
             revision: revision,
@@ -804,7 +791,7 @@ final class JournalModel {
         if !hiddenCategories.isEmpty {
             result = result.filter { entry in
                 guard let category = derived[entry.persistentModelID]?.category else { return false }
-                return !hiddenCategories.contains(category)
+                return !JournalVisibility.hides(entry, category: category, hiding: hiddenCategories)
             }
         }
 
@@ -830,8 +817,13 @@ final class JournalModel {
                     }
                 }
             } else {
+                // The stored name alone misses what the user sees: a Dexamfetamine
+                // dose is stored as Amphetamine with isomer D, and a UK
+                // Paracetamol dose as Acetaminophen.
                 result = result.filter {
                     $0.substance.localizedCaseInsensitiveContains(query) ||
+                        (derived[$0.persistentModelID]?.title.localizedCaseInsensitiveContains(query) ?? false) ||
+                        ($0.productName?.localizedCaseInsensitiveContains(query) ?? false) ||
                         ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
                         $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
                 }

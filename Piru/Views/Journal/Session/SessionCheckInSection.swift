@@ -5,13 +5,16 @@ import SwiftUI
 /// It answers "what did I just turn on from the ⋯ menu, and when does it
 /// arrive", and it is the only place that says the two things the list would
 /// otherwise get wrong: a prompt whose hour has gone is not coming, and one
-/// inside quiet hours is never scheduled at all.
+/// inside quiet hours is never scheduled at all. The next prompt is the one
+/// row always shown; the later ones fold behind a count, and the footer names
+/// the dose every time is counted from, since a new dose moves them all.
 struct SessionCheckInSection: View {
     @Bindable var session: Session
     @Environment(\.appNavigator) private var navigator
 
     @State private var plan: [CheckInScheduler.Planned] = []
     @State private var isMuted = false
+    @State private var showsLater = false
 
     private var cadence: CheckInScheduler.Cadence? {
         CheckInScheduler.Cadence(storedMinutes: session.checkInIntervalMinutes)
@@ -43,7 +46,19 @@ struct SessionCheckInSection: View {
             } else {
                 ForEach(passed) { PlannedCheckInRow(planned: $0) }
             }
-            ForEach(upcoming) { PlannedCheckInRow(planned: $0) }
+            if let next = upcoming.first {
+                PlannedCheckInRow(planned: next)
+            }
+            let later = upcoming.dropFirst()
+            if !later.isEmpty {
+                DisclosureGroup(isExpanded: $showsLater) {
+                    ForEach(later) { PlannedCheckInRow(planned: $0) }
+                } label: {
+                    Text("\(later.count) more")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            }
             if cadence == .custom {
                 Button {
                     navigator.present(.checkInSchedule(sessionID: session.id))
@@ -56,7 +71,7 @@ struct SessionCheckInSection: View {
             // and the menu's "Custom…" reads as a button here.
             Text("Check-ins")
         } footer: {
-            Text(footer)
+            footer
         }
         .task(id: signature) {
             plan = CheckInScheduler.plan(for: session) ?? []
@@ -64,13 +79,13 @@ struct SessionCheckInSection: View {
         }
     }
 
-    private var footer: LocalizedStringKey {
+    private var footer: Text {
         if isMuted {
-            "Check-in notifications are off in Settings, so none of these will arrive."
+            Text("Check-in notifications are off in Settings, so none of these will arrive.")
         } else if plan.isEmpty {
-            "No times on this schedule yet."
+            Text("No times on this schedule yet.")
         } else {
-            "Times since last dose"
+            Text("Counted from your \(CheckInScheduler.anchor(for: session), format: .dateTime.hour().minute()) dose")
         }
     }
 }

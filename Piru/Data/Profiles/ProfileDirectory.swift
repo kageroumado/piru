@@ -75,7 +75,14 @@ final class ProfileDirectory {
         directory
     }
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let identities: ShareIdentityStore
     @ObservationIgnored private let opener: (PiruProfile, URL) -> ModelContainer
+    /// Whether the registry and the stores can be read yet. While they can't,
+    /// the directory lists the owner alone and opens no store.
+    @ObservationIgnored let protectedData: ProtectedData
+    /// Whether ``profiles``, ``people`` and ``activeProfileID`` were read from
+    /// disk, rather than standing in until the files can be read.
+    @ObservationIgnored private var registryLoaded = false
 
     /// Set while inventory items may still name the owner by the legacy id;
     /// cleared once every journal's items name the owner's own.
@@ -88,21 +95,39 @@ final class ProfileDirectory {
 
     /// `opener` opens a profile's store for writing; the default runs the
     /// owner's recovery first and publishes an open failure the way launch
-    /// always has. Tests pass a directory and defaults of their own.
+    /// always has. Tests pass a directory and defaults of their own, and a
+    /// `protectedData` they can hold locked.
     init(
         directory: URL = ProfileRegistry.containerURL,
         defaults: UserDefaults = ProfileRegistry.groupDefaults,
         identities: ShareIdentityStore = .shared,
+        protectedData: ProtectedData = .shared,
         opener: ((PiruProfile, URL) -> ModelContainer)? = nil,
     ) {
         self.directory = directory
         self.defaults = defaults
+        self.identities = identities
+        self.protectedData = protectedData
         self.opener = opener ?? Self.openStore
+        let standIn = PiruProfile.defaultOwner(name: ProfileRegistry.defaultOwnerName)
+        registry = [standIn]
+        pairedPeople = []
+        lens = .real
+        activeProfileID = standIn.id
+        loadRegistryIfReadable()
+    }
+
+    /// Reads the registry once its files can be read. Read on a device not yet
+    /// unlocked since it started, `profiles.json` and the App Group defaults
+    /// answer as a fresh install would: the owner alone, under the legacy id.
+    func loadRegistryIfReadable() {
+        guard !registryLoaded, protectedData.isAvailable else { return }
         Self.migrateLegacyOwner(in: directory, defaults: defaults, identities: identities)
         registry = ProfileRegistry.loadAll(from: directory)
         pairedPeople = PeopleRegistry.load(from: directory)
         lens = PrivacySettings.lens(defaults: defaults)
         activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+        registryLoaded = true
     }
 
     /// Gives an owner still on the legacy id an id of its own. Its store and
@@ -276,9 +301,13 @@ final class ProfileDirectory {
 
     // MARK: - Opening stores
 
-    /// Open the active profile's store. Called once at launch.
+    /// Open the active profile's store. Called once at launch, once
+    /// ``protectedData`` says the files can be read: opened before that, the
+    /// store would fall back to an empty in-memory journal.
     @discardableResult
     func openActiveStore() -> ModelContainer {
+        assert(protectedData.isAvailable, "The journal opens only once its files can be read")
+        loadRegistryIfReadable()
         let container = writableContainer(for: activeProfile)
         openedActiveContainer = container
         remapLegacyOwnerShares()
@@ -310,8 +339,11 @@ final class ProfileDirectory {
     /// otherwise opened on first use and kept. A read-only request is answered
     /// by a writable container when one is open; a read-only open of a profile
     /// that has never written anything is an empty in-memory store, so reading
-    /// someone's journal never creates a file. `nil` for an unknown id.
+    /// someone's journal never creates a file. `nil` for an unknown id, and
+    /// while the files can't be read yet (``protectedData``).
     func container(for id: UUID, writable: Bool) -> ModelContainer? {
+        guard protectedData.isAvailable else { return nil }
+        loadRegistryIfReadable()
         guard let profile = profile(id: id) else { return nil }
         let id = profile.id
         if id == activeProfileID, let openedActiveContainer { return openedActiveContainer }
@@ -400,9 +432,12 @@ final class ProfileDirectory {
     // MARK: - Activating
 
     /// Make `id` the active profile and open its store. Returns the store, or
-    /// `nil` when `id` is already active or unknown. Binding the singletons and
-    /// running the store's passes is ``ProfileSwitcher``'s.
+    /// `nil` when `id` is already active or unknown, or the files can't be read
+    /// yet. Binding the singletons and running the store's passes is
+    /// ``ProfileSwitcher``'s.
     func activate(_ id: UUID) -> ModelContainer? {
+        guard protectedData.isAvailable else { return nil }
+        loadRegistryIfReadable()
         let id = canonical(id)
         guard id != activeProfileID, let profile = profiles.first(where: { $0.id == id }) else { return nil }
         if let previous = openedActiveContainer {

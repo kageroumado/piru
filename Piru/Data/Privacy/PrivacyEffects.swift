@@ -25,6 +25,18 @@ enum PrivacyEffects {
         lock.decoyPasscodeChanged = { decoy.passcodeChanged(isSet: $0) }
     }
 
+    /// The device was unlocked for the first time since it started, on a
+    /// launch that came before that. Every privacy choice was read from files
+    /// still encrypted, which answer as if nothing were set, App Lock
+    /// included. They are read again here, before the journal opens.
+    static func reloadAfterLockedLaunch() {
+        ProfileDirectory.shared.loadRegistryIfReadable()
+        AppLockStore.shared.reloadAfterLockedLaunch()
+        PrivacyStore.shared.reload()
+        DecoyJournal.shared.reloadAfterLockedLaunch()
+        BackupManager.shared.reloadAfterLockedLaunch()
+    }
+
     /// Give every journal file the protection Seal When iPhone Locks asks
     /// for. Runs when the choice changes, at every store open and on every
     /// move to the background: SQLite's sidecars are made again unsealed.

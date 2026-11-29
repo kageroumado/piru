@@ -28,7 +28,8 @@ nonisolated enum TimelineCurveModel {
         let stackedAmplitudeFactors: [Double]
         let peakCurveValue: Double
         let yNormalization: Double
-        /// `renderedTail(threshold: 0.04)` — the full scrollable extent.
+        /// `renderedTail(threshold: 0.01)` — the full scrollable extent, out to
+        /// where the last drawn curve meets the baseline.
         let rawDataTail: Double
         /// `renderedTail(threshold: 0.20, framing: true)` — labeled-active window.
         let rawActivityTail: Double
@@ -90,7 +91,7 @@ nonisolated enum TimelineCurveModel {
         )
         let yNorm = min(1.0 / peak, 20.0)
         let displayCap = dayBounded ? 24 * 60 : maxDisplayMinutes
-        let dataTail = Self.renderedTail(threshold: 0.04, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
+        let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         return Derived(
             earliestDose: earliest,
@@ -140,11 +141,11 @@ nonisolated enum TimelineCurveModel {
         } else {
             for s in substances {
                 let offset = s.doseTimestamp.timeIntervalSince(earliestDose) / 60
-                let scale = Self.heightScale(for: s, substances: substances, maxDose: maxDose)
+                let scale = Self.drawnAmplitude(for: s, substances: substances, maxDose: maxDose, yNorm: yNorm)
                 upper = max(upper, offset + Self.curveExtent(for: s))
                 curves.append { t in
                     let local = t - offset
-                    return local >= 0 ? Self.intensity(at: local, for: s) * scale * yNorm : 0
+                    return local >= 0 ? Self.intensity(at: local, for: s) * scale : 0
                 }
             }
         }
@@ -182,6 +183,20 @@ nonisolated enum TimelineCurveModel {
         maxDose _: [String: Double],
     ) -> Double {
         max(0.0001, hill(substance.doseMagnitude))
+    }
+
+    /// The amplitude an unstacked dose's curve is drawn to: its ``heightScale(for:substances:maxDose:)``
+    /// normalized by `yNorm` so the tallest curve fills the graph, then lifted by
+    /// ``compressedAmplitude(_:)``. The drawn curve, its now-dot, the scrub dots and
+    /// readout, the milestones and the tail scan all multiply ``intensity(at:for:)``
+    /// by this one value, so each lands on the line the canvas draws.
+    nonisolated static func drawnAmplitude(
+        for substance: ActiveSubstanceState,
+        substances: [ActiveSubstanceState],
+        maxDose: [String: Double],
+        yNorm: Double,
+    ) -> Double {
+        compressedAmplitude(heightScale(for: substance, substances: substances, maxDose: maxDose) * yNorm)
     }
 
     /// Highest curve peak across all substances/groups. Used to normalize the
@@ -389,6 +404,8 @@ nonisolated enum TimelineCurveModel {
            let shape = PKModel.zeroOrderShape(doseMg: doseMg, at: minutes, kinetics: kinetics) {
             return shape
         }
+        // An extended-release product a classroom study measured follows that course.
+        if let course = s.effectCourse { return course.value(at: minutes) }
         return EffectCurveParams(for: s).value(at: minutes)
     }
 
@@ -580,9 +597,12 @@ nonisolated enum TimelineCurveModel {
     /// `[peakEnd, total]` we fade the curve by up to `tachyphylaxis` via a
     /// smoothstep, so it lands at baseline by `totalMinutes` instead of trailing
     /// off on the slow elimination tail. Onset and peak are untouched.
+    ///
+    /// A measured course (``ActiveSubstanceState/effectCourse``) already carries
+    /// the tolerance that developed while it was measured, so it passes ungated.
     nonisolated static func toleranceGate(at minutes: Double, for s: ActiveSubstanceState) -> Double {
         let kappa = s.tachyphylaxis
-        guard kappa > 0 else { return 1 }
+        guard kappa > 0, s.effectCourse == nil else { return 1 }
         let peakEnd = s.peakEndMinutes
         let end = max(s.totalMinutes, peakEnd + 1)
         guard minutes > peakEnd else { return 1 }
@@ -602,6 +622,9 @@ nonisolated enum TimelineCurveModel {
         if let (kinetics, doseMg) = zeroOrderKinetics(for: s) {
             let clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
             if clear > 0 { return min(max(clear * 1.04, 1), Self.maxDisplayMinutes) }
+        }
+        if let course = s.effectCourse {
+            return min(max(course.fallMinutes(toFraction: 0.015), 1), Self.maxDisplayMinutes)
         }
         // The falling limb crosses a threshold θ at μ + σ↓·(−2·ln θ)^(1/q); at
         // 1.5% the curve has just left the tail anchor (3% at offsetEnd) and
@@ -655,6 +678,10 @@ nonisolated enum TimelineCurveModel {
         let full = curveExtent(for: s)
         if zeroOrderKinetics(for: s) != nil { return full }
         guard fraction > 0 else { return full }
+        if let course = s.effectCourse {
+            guard fraction < 1 else { return min(max(course.peakMinutes, 1), full) }
+            return min(max(course.fallMinutes(toFraction: fraction), 1), full)
+        }
         let params = EffectCurveParams(for: s)
         guard fraction < 1 else { return min(max(params.mu, 1), full) }
         let t = params.mu + params.sigmaDown * pow(-2 * log(fraction), 1 / params.exponentDown)

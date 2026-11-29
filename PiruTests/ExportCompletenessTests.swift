@@ -254,7 +254,7 @@ private let excludedSettingKeys: [String: String] = [
     "reveal": "Core Animation key, not a default",
     "skipTarget": "notification userInfo key, not a default",
     "didOfferSessionVitals": "prompt flag",
-    "didResplitOverlongSessionsV1": "migration bookkeeping",
+    "didRepairOverlongSessionsV2": "migration bookkeeping",
     "discordPromptDismissedForever": "prompt flag",
     "discordPromptShown": "prompt flag",
     "dockLabelsMigrated_v1": "migration bookkeeping",
@@ -295,6 +295,8 @@ private let excludedSettingKeys: [String: String] = [
     "psid.repin.20260912.didRun": "migration bookkeeping",
     "quickLogManifest": "watch sync payload",
     "watchDosePayload": "watch sync payload",
+    "watchMedChange": "watch sync bookkeeping",
+    "watchMedUntake": "watch sync payload",
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
     "skinsPickerSeen": "prompt flag",
 ]

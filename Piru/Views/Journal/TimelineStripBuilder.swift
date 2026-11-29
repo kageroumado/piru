@@ -1426,32 +1426,23 @@ struct TimelineStripBuilder {
     }
 
     /// The fraction of `entry` still in the body at `now`, or `nil` when it
-    /// is cleared or not modeled. Mirrors ``ActiveSubstanceCalculator``'s gates
-    /// (``Substance/modelsBodyLoad`` and unmodeled forms contribute nothing;
-    /// ≤3% counts as cleared) so the card badge and the In Your System readout
-    /// can never disagree about what is active — depot doses included, on
-    /// their long depot half-life (PKResolver). `substance` is the catalog's
+    /// is cleared or not modeled. Reads the same ``DoseEntry/modeledKinetics(substance:)``
+    /// as ``ActiveSubstanceCalculator`` (supplements and unmodeled forms contribute
+    /// nothing; ≤3% counts as cleared) so the card badge and the In Your System
+    /// readout can never disagree about what is active — depot doses included, on
+    /// their long depot half-life. `substance` is the catalog's
     /// resolve of `entry.substance`.
     static func remainingFraction(of entry: DoseEntry, substance: Substance?, now: Date) -> Double? {
         // An unknown dose has no amount to eliminate; its bubble shows no
         // remaining percentage.
         guard !entry.isUnknownDose else { return nil }
-        if substance?.modelsBodyLoad == false { return nil }
-        let isDepot = PKResolver.isDepot(entry: entry)
-        let productDuration = entry.productDuration
-        if !isDepot, productDuration == nil, entry.namesUnmodeledForm { return nil }
-        guard let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) else { return nil }
+        guard let modeled = entry.modeledKinetics(substance: substance) else { return nil }
 
         let elapsed = now.timeIntervalSince(entry.timestamp) / 60
-        guard elapsed >= 0, elapsed < halfLife * 6 else { return nil }
+        let horizon = modeled.kinetics.tailMinutes(halfLives: 6)
+        guard elapsed >= 0, elapsed < horizon else { return nil }
 
-        let (ke, ka) = PKResolver.rateConstants(
-            halfLifeMinutes: halfLife,
-            duration: isDepot ? nil : entry.applyingMeal(to: productDuration ?? substance?.resolveDuration(
-                for: entry.route, saltForm: entry.saltForm, isomer: entry.isomer,
-            )),
-        )
-        let fraction = PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka)
+        let fraction = modeled.kinetics.fractionRemaining(at: elapsed)
         return fraction > 0.03 ? fraction : nil
     }
 }

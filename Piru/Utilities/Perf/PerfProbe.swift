@@ -139,9 +139,13 @@
                 self.link = link
             }
 
-            /// Clears the reading collected so far and returns it.
+            /// Clears the reading collected so far and returns it. The next gap is measured
+            /// from here, so main-thread time between two steps is charged to neither.
             func drain() -> FrameReading {
-                defer { reading = FrameReading() }
+                defer {
+                    reading = FrameReading()
+                    if lastTimestamp > 0 { lastTimestamp = CACurrentMediaTime() }
+                }
                 return reading
             }
 

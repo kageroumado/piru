@@ -256,6 +256,18 @@ enum InventoryMath {
         return balance
     }
 
+    /// What was last bought, in the item's unit: the most recent restock or
+    /// initial amount. The amount a restock repeats when none is given (the
+    /// restock form's prefill, the Restock Inventory action); `nil` before any
+    /// positive one.
+    static func lastRefill(of item: InventoryItem) -> Double? {
+        let last = item.manualEvents
+            .filter { $0.kind == .restock || $0.kind == .initial }
+            .max { $0.date < $1.date }?.amount
+        guard let last, last > 0 else { return nil }
+        return last
+    }
+
     /// Whole doses remaining. Uses the user's explicit `doseSize` when set, else
     /// falls back to the library's reference dose for the substance — so a tracked
     /// item shows "~N doses left" out of the box, before any "One dose" is

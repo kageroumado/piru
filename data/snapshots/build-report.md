@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-11-24.1 → `Piru/Data/piru-substances.sqlite` (21,676,032 bytes, sha256 `9b9d14ea2a36a34983bdf50d2d57597cd56611477408547b33f373acaf1b59e2`)
+Built 2026-11-29.0 → `Piru/Data/piru-substances.sqlite` (21,692,416 bytes, sha256 `f4740ce7cc8a7f759ed9860b95c3a2f2d48d984c9895a1f3082dbd516715b29e`)
 
 ## Row counts
 
@@ -10,11 +10,11 @@ Built 2026-11-24.1 → `Piru/Data/piru-substances.sqlite` (21,676,032 bytes, sha
 | aliases | 6,019 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,766 |
+| citations | 2,774 |
 | categories | 1,583 |
 | tags | 7,077 |
-| dose_ranges | 2,731 |
-| durations | 10,475 |
+| dose_ranges | 2,732 |
+| durations | 10,487 |
 | drug_community_timelines | 755 |
 | half_lives | 707 |
 | mechanisms_summary | 1,232 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 156 | 447 | 656 | 2,287 |
+| piru-curated | 157 | 447 | 656 | 2,287 |
 | peer-review-primary | 0 | 1,001 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |

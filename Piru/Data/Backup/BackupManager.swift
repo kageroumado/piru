@@ -107,6 +107,12 @@ final class BackupManager {
         keepsJournalOutOfDeviceBackups = defaults.bool(forKey: Self.keepsJournalOutKey)
     }
 
+    /// Read the opt-in again: what ``init`` read came from files that could
+    /// not be read yet (``PrivacyEffects/reloadAfterLockedLaunch()``).
+    func reloadAfterLockedLaunch() {
+        keepsJournalOutOfDeviceBackups = defaults.bool(forKey: Self.keepsJournalOutKey)
+    }
+
     // MARK: - State
 
     // The sealed backups hold the user's own journals. While the decoy
@@ -200,8 +206,10 @@ final class BackupManager {
     /// whatever its state: the key just changed.
     private func writeAutomaticBackup(context: ModelContext, resealing: Bool) async {
         // The sealed file from before the decoy journal showed stays as it
-        // is: writing one now would replace it with the decoy.
-        guard reachesSealedBackups else { return }
+        // is: writing one now would replace it with the decoy. And a backup
+        // of the launch's temporary store would replace the last backup of
+        // the real journal with an empty one.
+        guard reachesSealedBackups, !context.container.isLaunchFallback else { return }
         let wantsLocal = keepsJournalOutOfDeviceBackups
         let wantsICloud = autoICloudEnabled && iCloudAvailable
         guard wantsLocal || wantsICloud else { return }
@@ -471,6 +479,8 @@ final class BackupManager {
     /// preferences say this install once wrote the sealed file. Delete
     /// Everything removes both, so a journal emptied on purpose stays empty.
     func restoreAfterDeviceRestoreIfNeeded(container: ModelContainer, passphrase: String? = nil) async {
+        // The launch's temporary store is no journal to restore into.
+        guard !container.isLaunchFallback else { return }
         lookedForWaitingJournal = true
         guard reachesSealedBackups, lastLocalBackupDate != nil, let local = Self.localBackupURL,
               FileManager.default.fileExists(atPath: local.path),

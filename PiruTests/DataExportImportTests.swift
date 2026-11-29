@@ -410,6 +410,82 @@ struct DataExportImportRoundTripTests {
     }
 
     @Test
+    func `The PsychonautWiki export carries the custom substances its doses name, in PW's shape`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let container = try makeTestContainer()
+        let context = ModelContext(container)
+        let store = try makeIsolatedCustomStore()
+        store.add(CustomSubstanceEntry(name: "ZZ Garden Blend", defaultRoute: .inhalation, unit: "g", notes: "from the allotment"))
+        store.add(CustomSubstanceEntry(name: "ZZ Never Taken", unit: "mg"))
+        // A personal relabel of a library substance stays a catalog substance.
+        store.add(CustomSubstanceEntry(name: "Caffeine", displayName: "coffee"))
+        for substance in ["ZZ Garden Blend", "Caffeine"] {
+            context.insert(DoseEntry(
+                substance: substance, amount: 1, unit: substance == "Caffeine" ? "mg" : "g", route: .inhalation,
+                timestamp: Date(timeIntervalSince1970: 1_700_000_000),
+            ))
+        }
+        try context.save()
+
+        let data = try DataExportImport.exportJSON(format: .psyLog, context: context, customStore: store)
+
+        let raw = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let customs = try #require(raw["customSubstances"] as? [[String: Any]])
+        #expect(customs.count == 1)
+        let custom = try #require(customs.first)
+        #expect(Set(custom.keys) == ["name", "units", "description"])
+        #expect(custom["name"] as? String == "ZZ Garden Blend")
+        #expect(custom["units"] as? String == "g")
+        #expect(custom["description"] as? String == "from the allotment")
+
+        let freshStore = try makeIsolatedCustomStore()
+        let freshContext = try ModelContext(makeTestContainer())
+        try DataExportImport.importJSON(data: data, context: freshContext, customStore: freshStore)
+
+        #expect(freshStore.all.map(\.name) == ["ZZ Garden Blend"])
+        let imported = try #require(freshStore.all.first)
+        #expect(imported.unit == "g")
+        #expect(imported.notes == "from the allotment")
+        #expect(imported.defaultRoute == .inhalation)
+    }
+
+    @Test
+    func `A PsychonautWiki file's custom substances import as custom, leaving an existing one alone`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try ModelContext(makeTestContainer())
+        let store = try makeIsolatedCustomStore()
+        store.add(CustomSubstanceEntry(name: "ZZ Mine Already", category: .stimulant, unit: "mg", notes: "keep me"))
+        let json = """
+        {
+          "exportSource": "Android Journal",
+          "substanceCompanions": [],
+          "customUnits": [],
+          "customSubstances": [
+            { "name": "ZZ Swamp Tea", "units": "cups", "description": "bitter" },
+            { "name": "ZZ Mine Already", "units": "g", "description": "" }
+          ],
+          "experiences": [
+            {
+              "title": "Tea", "text": "", "creationDate": 1711200000000, "sortDate": 1711200000000,
+              "ingestions": [
+                { "substanceName": "ZZ Swamp Tea", "dose": 2, "time": 1711200000000, "administrationRoute": "SUBLINGUAL", "units": "cups", "notes": "" }
+              ]
+            }
+          ]
+        }
+        """
+        try DataExportImport.importJSON(data: Data(json.utf8), context: context, customStore: store)
+
+        let tea = try #require(store.all.first { $0.name == "ZZ Swamp Tea" })
+        #expect(tea.unit == "cups")
+        #expect(tea.notes == "bitter")
+        #expect(tea.defaultRoute == .sublingual)
+        let mine = try #require(store.all.first { $0.name == "ZZ Mine Already" })
+        #expect(mine.category == .stimulant)
+        #expect(mine.notes == "keep me")
+    }
+
+    @Test
     func `Custom personalization (display name, doses, half-life) survives export → import`() throws {
         let context = try ModelContext(makeTestContainer())
         let store = try makeIsolatedCustomStore()
@@ -1437,6 +1513,40 @@ struct DataExportImportStableIDTests {
         let imported = try context.fetch(FetchDescriptor<DoseEntry>())
         #expect(imported.count == 2)
         #expect(Set(imported.map(\.id)).count == 2)
+    }
+
+    /// An older file has no `isQuiet` on a daily item. A background med in it
+    /// imports as a Quiet med, as `MedsMigrator` folds it, so its doses (which
+    /// carry the flag) and the med agree.
+    @Test
+    func `Legacy daily item without isQuiet imports a background med as Quiet`() throws {
+        let container = try makeTestContainer()
+        let context = ModelContext(container)
+        let legacyJSON = """
+        {
+          "piruExportVersion": 1,
+          "appVersion": "Piru 1.0 (1)",
+          "exportedAt": 1700000000000,
+          "sessions": [],
+          "orphanDoses": [],
+          "dailyDoseItems": [
+            { "substance": "Magnesium", "amount": 200, "unit": "mg", "route": "oral",
+              "sortOrder": 0, "category": "", "isBackgroundMed": true,
+              "frequencyRaw": "daily", "frequencyDays": [], "startDate": 0 },
+            { "substance": "Methylphenidate", "amount": 18, "unit": "mg", "route": "oral",
+              "sortOrder": 1, "category": "", "isBackgroundMed": false,
+              "frequencyRaw": "daily", "frequencyDays": [], "startDate": 0 }
+          ],
+          "substanceColors": [],
+          "userColors": [],
+          "favorites": [],
+          "customSubstances": []
+        }
+        """
+        try DataExportImport.importJSON(data: Data(legacyJSON.utf8), context: context)
+
+        let items = try context.fetch(FetchDescriptor<DailyDoseItem>(sortBy: [SortDescriptor(\.sortOrder)]))
+        #expect(items.map(\.isQuiet) == [true, false])
     }
 
     /// Merge safety: when an imported dose's id is already taken in the store

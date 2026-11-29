@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 
 /// The fixed tablet/capsule strengths a branded product ships in (Concerta →
 /// 18/27/36/54 mg), from the bundled `product_strengths` table.
@@ -36,6 +37,39 @@ extension SubstanceStore {
     /// the parent's IR curve — see `product_durations`.
     func productDuration(forProduct name: String) -> DurationProfile? {
         productDurationIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+    }
+
+    /// How a named product releases its dose ("Concerta" → a 22% overcoat plus a 78%
+    /// osmotic core), or `nil` when no release profile is authored for it. Keyed like
+    /// ``productDuration(forProduct:)`` — see `product_release`.
+    func productRelease(forProduct name: String) -> ProductRelease? {
+        productReleaseIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+    }
+
+    /// The measured time course of effect for a named product ("Concerta" → rising to
+    /// its 6 h peak), as points relative to its own peak, or `nil` when no classroom
+    /// study's course is authored for it. Keyed like ``productDuration(forProduct:)``
+    /// — see `product_effect_course`.
+    func productEffectCourse(forProduct name: String) -> [EffectCourse.Point]? {
+        productEffectCourseIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
+    }
+
+    /// Every authored effect course (`product_effect_course`), its points in order,
+    /// keyed by lowercased product name — the read behind ``productEffectCourseIndex``.
+    nonisolated static func loadEffectCourses(_ db: Database) throws -> [String: [EffectCourse.Point]] {
+        let rows = try Row.fetchAll(db, sql: """
+        SELECT product_normalized, minutes, effect
+          FROM product_effect_course
+         ORDER BY product_normalized, point_index
+        """)
+        var points: [String: [EffectCourse.Point]] = [:]
+        for row in rows {
+            points[row["product_normalized"] as String, default: []].append(EffectCourse.Point(
+                minutes: row["minutes"] as Double,
+                effect: row["effect"] as Double,
+            ))
+        }
+        return points
     }
     /// The PSID FAMILY (`substance_uid`) for a substance named or aliased
     /// `nameOrAlias`, or `nil` when the name doesn't resolve or the row has no uid.

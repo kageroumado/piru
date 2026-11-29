@@ -291,7 +291,78 @@ struct JournalModelTests {
         #expect(model.filtered.isEmpty)
         #expect(model.sessionDays.isEmpty)
         #expect(model.categories.isEmpty)
-        #expect(!model.hasActiveFilters)
+        #expect(!model.filters.hasActiveFilters)
+    }
+
+    /// A Quiet med is grouped under Supplements in My Meds, so the Supplements
+    /// switch hides the doses logged from one even though their class (`.other`
+    /// here) is not a supplement.
+    @Test
+    func `The Supplements switch also hides a Quiet med`() async throws {
+        let hidden = JournalVisibility.hiddenCategories(supplements: true, meds: false)
+        let hide = { (model: JournalModel, entries: [DoseEntry]) in
+            model.setHiddenCategories(hidden, entries: entries)
+            model.rebuildGroups(
+                entries: entries, grouping: .byDay, searchText: "",
+                filterTags: [], filterCategories: [], filterRoutes: [],
+                hiddenCategories: model.hiddenCategories,
+                stackRedoses: true, revision: 0,
+            )
+        }
+
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        let model = JournalModel()
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        entries[0].isBackgroundMed = true
+        hide(model, entries)
+        #expect(model.filtered.count == entries.count - 1)
+        #expect(!model.filtered.contains { $0.isBackgroundMed })
+        #expect(model.categories == [.other])
+        #expect(JournalVisibility.visible(entries, hiding: hidden).count == entries.count - 1)
+        #expect(JournalVisibility.visible(entries, hiding: []).count == entries.count)
+
+        // With every dose Quiet nothing is left for the facet menu to list, and
+        // a category selected before it went must not stay selected.
+        let quiet = JournalModel()
+        quiet.refreshColorMap([])
+        await quiet.rebuildDerived(entries: entries, colors: [])
+        entries.forEach { $0.isBackgroundMed = true }
+        quiet.filters.categories = [.other]
+        hide(quiet, entries)
+        #expect(quiet.filtered.isEmpty)
+        #expect(quiet.categories.isEmpty)
+        #expect(quiet.filters.categories.isEmpty)
+        #expect(!quiet.filters.hasActiveFilters)
+    }
+
+    /// A Dexamfetamine dose is stored as Amphetamine with isomer D, so search
+    /// has to match the title the journal prints, not only the stored name.
+    @Test
+    func `Search finds a dose by the title it shows`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        context.insert(DoseEntry(substance: "Amphetamine", amount: 10, isomer: "D", timestamp: .now.addingTimeInterval(-3600)))
+        context.insert(DoseEntry(substance: substanceName, amount: 100, timestamp: .now.addingTimeInterval(-60)))
+        try context.save()
+        let entries = try context.fetch(
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]),
+        )
+        let dex = try #require(entries.first { $0.substance == "Amphetamine" })
+        let title = DoseTitle.resolve(for: dex)
+        try #require(!dex.substance.localizedCaseInsensitiveContains(title), "the isomer must compose its own title")
+
+        let model = JournalModel()
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+        model.rebuildGroups(
+            entries: entries, grouping: .timeline, searchText: title,
+            filterTags: [], filterCategories: [], filterRoutes: [],
+            stackRedoses: true, revision: 0,
+        )
+        #expect(model.filtered.map(\.id) == [dex.id])
     }
 
     @Test

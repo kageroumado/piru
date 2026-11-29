@@ -45,6 +45,22 @@ nonisolated struct PKInteractionHit: Identifiable, Hashable {
     }
 }
 
+extension PKInteractionHit {
+    /// ``withSubstance`` in the names the user sees: each piece's
+    /// ``Substance/displayTitle``, duplicates dropped, so "acetaminophen /
+    /// paracetamol" reads "对乙酰氨基酚". The source's own text when any piece is
+    /// not a catalog substance, since a class ("CYP3A4 inhibitors (azoles,
+    /// macrolides)") has no title to give.
+    @MainActor var counterpartTitle: String {
+        var titles: [String] = []
+        for name in counterpartNames {
+            guard let title = SubstanceLibrary.lookup(name)?.displayTitle else { return withSubstance }
+            if !titles.contains(title) { titles.append(title) }
+        }
+        return titles.isEmpty ? withSubstance : titles.joined(separator: " / ")
+    }
+}
+
 /// Pharmacokinetic drug-interaction rows: what co-administering another drug does
 /// to *this* one's exposure, and by what enzyme mechanism.
 extension SubstanceReadModel {

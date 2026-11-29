@@ -1153,7 +1153,7 @@
           "species": "human",
           "tissue_or_cell": "CHO cells expressing human recombinant SV2A; human cortex membranes",
           "radioligand_or_probe": "[3H]-ucb 30889",
-          "reference": "pmid:16876775"
+          "reference": "pmid:16556440"
         }
       ],
       "functional": [],
@@ -1248,7 +1248,7 @@
     "data_gaps_remaining": [],
     "references_consulted": [
       "pmid:15210974",
-      "pmid:16876775",
+      "pmid:16556440",
       "pmid:27435668",
       "doi:10.1046/j.1528-1157.2001.0420s4024.x",
       "NBK499890"
@@ -2523,7 +2523,7 @@
       "pmid:24900368",
       "pmid:9221774",
       "pmid:15210974",
-      "pmid:16876775",
+      "pmid:16556440",
       "pmid:18341673",
       "doi:10.1002/syn.22310",
       "pmid:14600801",

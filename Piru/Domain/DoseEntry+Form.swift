@@ -43,19 +43,124 @@ extension DoseEntry {
     /// The authored duration-of-effect envelope this dose draws when it names an
     /// extended-release *product* we model per-product ("Concerta" → ~12 h,
     /// "Adderall XR" → ~11 h) — the `product_durations` table. `nil` for a plain
-    /// dose, or an unmodeled form with no authored envelope. Keyed by the product
-    /// name, so it resolves the umbrella `XR` code to the specific formulation.
-    /// Main-actor: it reads the ``SubstanceLibrary`` product index.
+    /// dose, an unmodeled form with no authored envelope, or a product taken as
+    /// immediate release (``isCrushedExtendedRelease``), which draws its base curve.
+    /// Keyed by the product name, so it resolves the umbrella `XR` code to the
+    /// specific formulation. Main-actor: it reads the ``SubstanceLibrary`` product index.
     @MainActor var productDuration: DurationProfile? {
-        Self.productDuration(named: productName)
+        Self.productDuration(named: productName, releaseForm: releaseForm)
     }
 
-    /// ``productDuration`` for a dose logged under `productName`, for a caller holding a
-    /// value snapshot of the dose.
+    /// ``productDuration`` for a dose logged under `productName` with `releaseForm`,
+    /// for a caller holding a value snapshot of the dose.
     @MainActor
-    static func productDuration(named productName: String?) -> DurationProfile? {
-        guard let productName, !productName.isEmpty else { return nil }
+    static func productDuration(named productName: String?, releaseForm: String?) -> DurationProfile? {
+        guard let productName, !productName.isEmpty, !takenAsImmediateRelease(releaseForm) else { return nil }
         return SubstanceLibrary.productDuration(for: productName)
+    }
+
+    /// How the product this dose names releases it (`product_release`): the inputs
+    /// every body-load figure of the dose sums. `nil` for a plain dose, a product with
+    /// no authored release, or one taken as immediate release.
+    @MainActor var productRelease: ProductRelease? {
+        Self.productRelease(named: productName, releaseForm: releaseForm)
+    }
+
+    /// ``productRelease`` for a dose logged under `productName` with `releaseForm`, for
+    /// a caller holding a value snapshot of the dose.
+    @MainActor
+    static func productRelease(named productName: String?, releaseForm: String?) -> ProductRelease? {
+        guard let productName, !productName.isEmpty, !takenAsImmediateRelease(releaseForm) else { return nil }
+        return SubstanceLibrary.productRelease(for: productName)
+    }
+
+    /// The measured time course of effect of the product this dose names
+    /// (`product_effect_course`), the points its timeline curve passes. `nil` for a
+    /// plain dose, a product with no authored course or no envelope to end it, or one
+    /// taken as immediate release.
+    @MainActor var productEffectCourse: [EffectCourse.Point]? {
+        guard let productName, !productName.isEmpty, !Self.takenAsImmediateRelease(releaseForm),
+              let points = SubstanceLibrary.productEffectCourse(for: productName),
+              let envelope = productDuration
+        else { return nil }
+        // A meal before the dose moves the course later by the minutes it moves the
+        // envelope's onset, so both curves of the product start late together.
+        let delay = max((applyingMeal(to: envelope)?.onset?.min ?? 0) - (envelope.onset?.min ?? 0), 0)
+        return points.map { EffectCourse.Point(minutes: $0.minutes + delay, effect: $0.effect) }
+    }
+
+    /// Whether the body-load model knows how this dose is released: the base form, or
+    /// a named product with an authored release profile or effect envelope. A dose
+    /// without one gets no body-load figure (a depot is decided separately).
+    @MainActor var hasModeledRelease: Bool {
+        Self.hasModeledRelease(productName: productName, releaseForm: releaseForm)
+    }
+
+    /// ``hasModeledRelease`` for a caller holding a value snapshot of the dose.
+    @MainActor
+    static func hasModeledRelease(productName: String?, releaseForm: String?) -> Bool {
+        !namesUnmodeledForm(releaseForm: releaseForm)
+            || productDuration(named: productName, releaseForm: releaseForm) != nil
+            || productRelease(named: productName, releaseForm: releaseForm) != nil
+    }
+
+    /// Whether this dose is an extended-release product taken as immediate release —
+    /// crushed, chewed or otherwise defeated, so the whole dose is available at once.
+    /// It keeps the product's name, records release `IR`, and draws the base
+    /// immediate-release curve.
+    @MainActor var isCrushedExtendedRelease: Bool {
+        Self.isCrushedExtendedRelease(productName: productName, releaseForm: releaseForm)
+    }
+
+    /// ``isCrushedExtendedRelease`` for a dose's plain fields.
+    @MainActor
+    static func isCrushedExtendedRelease(productName: String?, releaseForm: String?) -> Bool {
+        guard takenAsImmediateRelease(releaseForm), let productName, !productName.isEmpty,
+              let named = SubstanceLibrary.releaseForm(for: productName) else { return false }
+        return !BaseReleaseForm.contains(named)
+    }
+
+    /// A dose recorded as immediate release follows the base form's kinetics whatever
+    /// product it names: that is what the release code says.
+    private nonisolated static func takenAsImmediateRelease(_ releaseForm: String?) -> Bool {
+        releaseForm?.uppercased() == "IR"
+    }
+
+    /// The fields of this dose that decide its release.
+    @MainActor var releaseFields: PKResolver.DoseForm {
+        PKResolver.DoseForm(
+            substance: substance, route: route, saltForm: saltForm, isomer: isomer,
+            productName: productName, releaseForm: releaseForm, meal: meal,
+        )
+    }
+
+    /// How this dose enters and leaves the body, with the half-life it was resolved
+    /// on — or `nil` when the body-load model has nothing honest to say: a supplement
+    /// (``Substance/modelsBodyLoad``), a form whose release nobody authored
+    /// (``hasModeledRelease``), or a substance with neither a half-life nor
+    /// zero-order kinetics. A depot keeps its slow depot half-life. A substance
+    /// cleared at a fixed rate (alcohol) has no half-life to report, so
+    /// `halfLifeMinutes` is `nil` beside its ``DoseKinetics/zeroOrder`` kinetics.
+    /// `substance` is the catalog's resolve of ``substance``.
+    @MainActor
+    func modeledKinetics(substance resolved: Substance?) -> (kinetics: DoseKinetics, halfLifeMinutes: Double?)? {
+        if resolved?.modelsBodyLoad == false { return nil }
+        let isDepot = PKResolver.isDepot(entry: self)
+        if !isDepot, !hasModeledRelease { return nil }
+        if let halfLife = PKResolver.depotHalfLifeMinutes(entry: self, isDepot: isDepot)
+            ?? PKResolver.halfLifeMinutes(substance: resolved) {
+            let kinetics = PKResolver.kinetics(
+                for: releaseFields, substance: resolved, halfLifeMinutes: halfLife, isDepot: isDepot,
+            )
+            return (kinetics, halfLife)
+        }
+        guard let resolved,
+              let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
+                  forSubstanceName: resolved.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+              ),
+              let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: amount, unit: unit)
+        else { return nil }
+        return (.zeroOrder(zeroOrder, doseMg: doseMg), nil)
     }
 
     /// Whether this dose draws no acute curve at all: it names a form the base

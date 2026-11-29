@@ -33,7 +33,8 @@
         "heavy": 10
       },
       "notes": "Doses are mg of Δ9-THC, not flower weight. Flower needed ≈ desired THC ÷ strain %THC; smoking loses ~50–80% to combustion, so real flower amounts run higher.",
-      "doseReason": "Ladder is mg of Δ9-THC; the upstream ladders carry the same numbers as bare mg, which reads as flower weight."
+      "doseSource": "doi:10.1111/add.14842",
+      "doseReason": "Ladder is mg of Δ9-THC taken in: Freeman & Lorenzetti 2020 put inhaled and oral doses of about 2-8 mg as intoxicating without severe reactions in infrequent users and 8 mg vaporized as robust in daily users. The upstream ladders carry the same numbers as bare mg, which reads as flower weight."
     },
     {
       "route": "oral",
@@ -55,7 +56,32 @@
         "heavy": 25
       },
       "notes": "Doses are mg of Δ9-THC (edibles/oils). Oral THC has low, variable bioavailability and converts to stronger 11-OH-THC; wait ≥2 h before any redose.",
-      "doseReason": "Ladder is mg of Δ9-THC; the upstream ladders carry the same numbers as bare mg, which reads as flower weight."
+      "doseSource": "doi:10.1111/add.14842",
+      "doseReason": "Ladder is mg of Δ9-THC, the same as THC's oral ladder: Freeman & Lorenzetti 2020 put 2-8 mg as intoxicating without severe reactions in infrequent users and 10 mg oral as severe for a third of near-naive users; Vandrey 2017 (doi:10.1093/jat/bkx012) found impairment from 25 mg oral.",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 90
+        },
+        "comeup": {
+          "min": 60,
+          "max": 120
+        },
+        "peak": {
+          "min": 60,
+          "max": 120
+        },
+        "offset": {
+          "min": 120,
+          "max": 360
+        },
+        "total": {
+          "min": 240,
+          "max": 720
+        }
+      },
+      "durationSource": "pmid:12648025",
+      "durationReason": "One oral timeline for THC under both names (THC, Cannabis). Grotenhermen 2003: oral effects set in after 30-90 min, are maximal at 2-3 h (between 2 and 4 h in the body text) and last about 4-12 h; the offset is the span left to that total."
     }
   ],
   "combinations": [

@@ -1697,6 +1697,12 @@
   "title": "Low tolerance and dependence liabilities of etizolam: molecular, functional, and pharmacological correlates",
   "year": "2005"
  },
+ "doi:10.1016/j.ejphar.2006.02.022": {
+  "journal": "European journal of pharmacology",
+  "subjects": [],
+  "title": "Binding characteristics of levetiracetam to synaptic vesicle protein 2A (SV2A) in human brain and in CHO cells expressing the human recombinant protein",
+  "year": "2006"
+ },
  "doi:10.1016/j.ejphar.2006.11.075": {
   "journal": "European journal of pharmacology",
   "subjects": [],
@@ -4597,6 +4603,12 @@
   "title": "Making the hard work of recovery more attractive for those with substance use disorders",
   "year": 2016
  },
+ "doi:10.1111/add.14842": {
+  "journal": "Addiction (Abingdon, England)",
+  "subjects": [],
+  "title": "'Standard THC units': a proposal to standardize dose across all cannabis products and methods of administration",
+  "year": "2020"
+ },
  "doi:10.1111/add.16201": {
   "journal": "Addiction",
   "subjects": [],
@@ -6351,6 +6363,12 @@
   "title": "Clinical Pharmacokinetics of Sertraline",
   "year": 2002
  },
+ "doi:10.2165/00003088-200342040-00003": {
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetics and pharmacodynamics of cannabinoids",
+  "year": "2003"
+ },
  "doi:10.2165/00003088-200443130-00004": {
   "journal": "Clinical Pharmacokinetics",
   "subjects": [],
@@ -7346,6 +7364,12 @@
   "year": "2001"
  },
  "pmid:11522570": null,
+ "pmid:11543737": {
+  "journal": "Biological psychiatry",
+  "subjects": [],
+  "title": "Second-generation SSRIs: human monoamine transporter binding profile of escitalopram and R-fluoxetine.",
+  "year": "2001"
+ },
  "pmid:11564121": {
   "journal": "Epilepsia",
   "subjects": [],
@@ -7633,6 +7657,12 @@
   "journal": "Journal of clinical psychopharmacology",
   "subjects": [],
   "title": "The role of cytochrome P450 2C19 activity in flunitrazepam metabolism in vivo.",
+  "year": "2003"
+ },
+ "pmid:12648025": {
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetics and pharmacodynamics of cannabinoids.",
   "year": "2003"
  },
  "pmid:12649293": {
@@ -11591,6 +11621,12 @@
   "title": "Potential Role of Endonuclease Inhibition and Other Targets in the Treatment of Influenza.",
   "year": "2020"
  },
+ "pmid:3138056": {
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Comparative single-dose kinetics and dynamics of lorazepam, alprazolam, prazepam, and placebo.",
+  "year": "1988"
+ },
  "pmid:31429622": {
   "journal": "Journal of psychopharmacology (Oxford, England)",
   "subjects": [],
@@ -13085,6 +13121,12 @@
   "title": "Brixadi for Stimulant Use Disorder: Evolving Pharmacologic Considerations and Clinical Implications.",
   "year": "2026"
  },
+ "pmid:42829807": {
+  "journal": "Journal of the International Society of Sports Nutrition",
+  "subjects": [],
+  "title": "Modulating stress and sleep through a multi-compound dietary supplement: a randomized, double-blind, placebo-controlled trial.",
+  "year": "2026"
+ },
  "pmid:42859811": {
   "journal": "Journal of inflammation research",
   "subjects": [],
@@ -13517,6 +13559,12 @@
   "title": "Cocaine and 3 beta-(4'-substituted phenyl)tropane-2 beta-carboxylic acid ester and amide analogues. New high-affinity and selective compounds for the dopamine transporter.",
   "year": "1995"
  },
+ "pmid:7846196": {
+  "journal": "Psychopharmacology",
+  "subjects": [],
+  "title": "EEG profile of intravenous zolpidem in healthy volunteers.",
+  "year": "1994"
+ },
  "pmid:7847091": {
   "journal": "Acta orthopaedica Belgica",
   "subjects": [],
@@ -13605,6 +13653,12 @@
   "journal": "The Nebraska medical journal",
   "subjects": [],
   "title": "Compensating physicians--a business or moral choice?",
+  "year": "1994"
+ },
+ "pmid:8151003": {
+  "journal": "Journal of clinical psychopharmacology",
+  "subjects": [],
+  "title": "Hypertensive episode associated with phenelzine and tap beer--a reanalysis of the role of pressor amines in beer.",
   "year": "1994"
  },
  "pmid:8194283": {

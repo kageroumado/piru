@@ -79,17 +79,21 @@
 
             // They arrived while the decoy was bound: held, never logged there.
             // Each is its own file, so holding one never reads another.
-            WatchJournalBinding.hold(late, for: real, in: folder, sealed: false)
-            WatchJournalBinding.hold(late, for: real, in: folder, sealed: false)
-            WatchJournalBinding.hold(later, for: real, in: folder, sealed: true)
+            let arrival = Date(timeIntervalSince1970: 1_800_000_000)
+            let untick = WatchMedUntake(medSlot: "slot", entryID: late.id, change: 4, timestamp: arrival, journalGeneration: 3)
+            WatchJournalBinding.hold(.dose(late), for: real, in: folder, sealed: false, arrived: arrival)
+            WatchJournalBinding.hold(.dose(late), for: real, in: folder, sealed: false, arrived: arrival + 1)
+            WatchJournalBinding.hold(.untake(untick), for: real, in: folder, sealed: false, arrived: arrival + 2)
+            WatchJournalBinding.hold(.dose(later), for: real, in: folder, sealed: true, arrived: arrival + 3)
             let files = WatchJournalBinding.heldFiles(for: real, in: folder)
-            #expect(files.count == 2)
+            #expect(files.count == 3)
             #expect(files.allSatisfy { DeviceBackupExclusion.isExcluded($0) })
             #expect(files.allSatisfy { StoreSeal.isJournalFile($0.lastPathComponent) })
             #expect(WatchJournalBinding.takeHeld(for: decoy, from: folder).isEmpty)
 
-            // Their own journal is bound again: each comes out once.
-            #expect(Set(WatchJournalBinding.takeHeld(for: real, from: folder).map(\.id)) == [late.id, later.id])
+            // Their own journal is bound again: each comes out once, in the
+            // order it came, so the untick follows the tick it undoes.
+            #expect(WatchJournalBinding.takeHeld(for: real, from: folder) == [.dose(late), .untake(untick), .dose(later)])
             #expect(WatchJournalBinding.takeHeld(for: real, from: folder).isEmpty)
             #expect(WatchJournalBinding.heldFiles(for: real, in: folder).isEmpty)
         }

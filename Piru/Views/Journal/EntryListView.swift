@@ -69,6 +69,9 @@ struct EntryListView: View {
         _ = Self.persistedGroupingMigrated
         _searchText = searchText
         self.isSearchSurface = isSearchSurface
+        // The Journal shares its filters with the Timeline screen it opens;
+        // Search filters nothing.
+        _model = State(initialValue: JournalModel(filters: isSearchSurface ? JournalFilters() : .shared))
         self.onSwitchToLibrary = onSwitchToLibrary
     }
 
@@ -123,7 +126,7 @@ struct EntryListView: View {
     /// selection, and which Grouped sections are folded shut — lives in this
     /// observable model so recomputation happens off `body` and the view diffs a
     /// single source of truth.
-    @State private var model = JournalModel()
+    @State private var model: JournalModel
 
     /// Content fingerprint of the color assignments. Drives the recolor derive
     /// on *edits*, not just adds and removes: recoloring an existing substance
@@ -228,12 +231,7 @@ struct EntryListView: View {
             // Settings, Help). The profile avatar sits apart at the leading edge.
             if !isSearchSurface {
                 ToolbarItem(placement: .platformTopBarTrailing) {
-                    JournalFilterMenu(
-                        model: model,
-                        filterTags: $model.filterTags,
-                        filterCategories: $model.filterCategories,
-                        filterRoutes: $model.filterRoutes,
-                    ) {
+                    JournalFilterMenu(model: model, filters: model.filters) {
                         if grouping == .timeline {
                             TimelineOptionsMenuContent(
                                 zoom: prefs.$zoom,
@@ -246,6 +244,11 @@ struct EntryListView: View {
                         }
                     }
                 }
+                // With a filter on, the menu is a styled control, which a vertical
+                // bar would otherwise leave out.
+                #if os(iOS)
+                .fitsVerticalBar()
+                #endif
                 ProfileToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
@@ -325,7 +328,7 @@ struct EntryListView: View {
             resetWindowAndRegroup()
         }
         .onChange(of: groupKey) { resetWindowAndRegroup() }
-        .onChange(of: model.filterSignature) { resetWindowAndRegroup() }
+        .onChange(of: model.filters.signature) { resetWindowAndRegroup() }
         .onChange(of: dayBoundaryHour) { regroup() }
         .onChange(of: hiddenCategories) { resetWindowAndRegroup() }
         // The Timeline grouping's layouts. Waits a beat so the filter/search
@@ -334,7 +337,7 @@ struct EntryListView: View {
         .task(id: timelineRebuildKey) {
             guard grouping == .timeline else { return }
             let hidden = hiddenCategories
-            let cacheable = !isSearchSurface && !model.hasActiveFilters && searchText.isEmpty && hidden.isEmpty
+            let cacheable = !isSearchSurface && !model.filters.hasActiveFilters && searchText.isEmpty && hidden.isEmpty
             // The launch cache first, keyed off the store's identity, so a
             // hit paints without reading `entries` (materializing the
             // whole log on the main actor).
@@ -357,7 +360,7 @@ struct EntryListView: View {
             // instead of once per keystroke.
             try? await Task.sleep(for: .milliseconds(isSearchSurface ? 600 : 200))
             guard !Task.isCancelled else { return }
-            let isFiltered = model.hasActiveFilters || !searchText.isEmpty
+            let isFiltered = model.filters.hasActiveFilters || !searchText.isEmpty
             // Re-filter against this revision's doses first: a filter result
             // left from before the commit can hold a dose it deleted.
             if isFiltered { regroup() }
@@ -424,7 +427,7 @@ struct EntryListView: View {
     private var pinnedHeader: some View {
         if pinsHeader {
             VStack(spacing: 0) {
-                if model.hasActiveFilters {
+                if model.filters.hasActiveFilters {
                     filterBar
                 }
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
@@ -434,13 +437,7 @@ struct EntryListView: View {
     }
 
     private var filterBar: some View {
-        @Bindable var model = self.model
-        return JournalActiveFilterBar(
-            tags: $model.filterTags,
-            categories: $model.filterCategories,
-            routes: $model.filterRoutes,
-            onClear: { model.clearFilters() },
-        )
+        JournalActiveFilterBar(filters: model.filters)
     }
 
     /// The Journal's rows, shared by both containers.
@@ -451,7 +448,7 @@ struct EntryListView: View {
         // removable in place. It only exists while filtering, so the common
         // (unfiltered) case pays no standing row for it. Over the timeline it
         // is pinned instead (``pinnedHeader``).
-        if !isSearchSurface, !pinsHeader, model.hasActiveFilters {
+        if !isSearchSurface, !pinsHeader, model.filters.hasActiveFilters {
             filterBar
                 .listRowInsets(.rowFlush)
                 .listRowSeparator(.hidden)
@@ -469,10 +466,9 @@ struct EntryListView: View {
         }
 
         // The state card: what's active right now, as a compact live
-        // status (dose · ROA · phase · countdown). Tapping opens *today's
-        // session* — the app is organized around sessions, so this is the
-        // door to the session detail, not a separate timeline surface. The
-        // feed reads plan (My Meds) → state (Active Now) → log (History).
+        // status (dose · ROA · phase · countdown). Tapping opens the Timeline
+        // at Now, under the Journal's filters. The feed reads plan (My Meds)
+        // → state (Active Now) → log (History).
         if showActiveHero {
             ActiveNowCard(
                 states: activeStates,
@@ -536,7 +532,7 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filterSignature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous
@@ -656,12 +652,12 @@ struct EntryListView: View {
     private var emptyState: some View {
         ContentUnavailableView {
             Label(
-                searchText.isEmpty && !model.hasActiveFilters ? "No Entries" : "No Results",
-                systemImage: searchText.isEmpty && !model.hasActiveFilters ? "pill" : "magnifyingglass",
+                searchText.isEmpty && !model.filters.hasActiveFilters ? "No Entries" : "No Results",
+                systemImage: searchText.isEmpty && !model.filters.hasActiveFilters ? "pill" : "magnifyingglass",
             )
         } description: {
             Text(
-                model.hasActiveFilters ? "Try adjusting your filters." :
+                model.filters.hasActiveFilters ? "Try adjusting your filters." :
                     !searchText.isEmpty ? "Try a different search term." :
                     hidesEveryEntry ? "Every entry is in a class hidden in Settings ▸ Journal." :
                     "Tap + to log your first entry.",

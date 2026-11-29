@@ -152,7 +152,13 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
     let peakSpreadMinutes: Double?
     let offsetSpreadMinutes: Double?
 
-    init(substanceName: String, canonicalName: String? = nil, tint: P3Color, doseTimestamp: Date, amount: Double, unit: String, route: String, onsetEndMinutes: Double, comeupEndMinutes: Double, peakEndMinutes: Double, offsetEndMinutes: Double, afterglowEndMinutes: Double?, totalMinutes: Double, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, bodyWeightKg: Double = PKModel.referenceBodyWeightKg, zeroOrder: PKModel.ZeroOrderKinetics? = nil, comeupSpreadMinutes: Double? = nil, peakSpreadMinutes: Double? = nil, offsetSpreadMinutes: Double? = nil) {
+    /// The product's measured time course of effect, for a dose logged under an
+    /// extended-release product a classroom study measured (Concerta, Metadate CD).
+    /// When present the effect curve follows it instead of the phase bell, and the
+    /// phase boundaries above are read off it. `nil` for every other dose.
+    let effectCourse: EffectCourse?
+
+    init(substanceName: String, canonicalName: String? = nil, tint: P3Color, doseTimestamp: Date, amount: Double, unit: String, route: String, onsetEndMinutes: Double, comeupEndMinutes: Double, peakEndMinutes: Double, offsetEndMinutes: Double, afterglowEndMinutes: Double?, totalMinutes: Double, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, bodyWeightKg: Double = PKModel.referenceBodyWeightKg, zeroOrder: PKModel.ZeroOrderKinetics? = nil, comeupSpreadMinutes: Double? = nil, peakSpreadMinutes: Double? = nil, offsetSpreadMinutes: Double? = nil, effectCourse: EffectCourse? = nil) {
         self.substanceName = substanceName
         self.canonical = canonicalName == substanceName ? nil : canonicalName
         self.tint = tint
@@ -160,10 +166,18 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         self.amount = amount
         self.unit = unit
         self.route = route
+        // A measured course sets the boundaries itself, so the phase word, the
+        // milestones and "effects end" name the curve it draws.
+        let course = effectCourse?.phaseBoundaries
         let timing = Self.curveTiming(
-            onsetEnd: onsetEndMinutes, comeupEnd: comeupEndMinutes, peakEnd: peakEndMinutes,
-            offsetEnd: offsetEndMinutes, afterglowEnd: afterglowEndMinutes, total: totalMinutes,
-            comeupSpread: comeupSpreadMinutes, offsetSpread: offsetSpreadMinutes,
+            onsetEnd: course?.onsetEnd ?? onsetEndMinutes,
+            comeupEnd: course?.comeupEnd ?? comeupEndMinutes,
+            peakEnd: course?.peakEnd ?? peakEndMinutes,
+            offsetEnd: course?.offsetEnd ?? offsetEndMinutes,
+            afterglowEnd: course == nil ? afterglowEndMinutes : nil,
+            total: course?.offsetEnd ?? totalMinutes,
+            comeupSpread: course == nil ? comeupSpreadMinutes : nil,
+            offsetSpread: course == nil ? offsetSpreadMinutes : nil,
         )
         self.onsetEndMinutes = timing.anchors.onsetEnd
         self.comeupEndMinutes = timing.anchors.comeupEnd
@@ -179,8 +193,9 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         self.bodyWeightKg = bodyWeightKg
         self.zeroOrder = zeroOrder
         self.comeupSpreadMinutes = nil
-        self.peakSpreadMinutes = peakSpreadMinutes
+        self.peakSpreadMinutes = course == nil ? peakSpreadMinutes : nil
         self.offsetSpreadMinutes = nil
+        self.effectCourse = effectCourse
     }
 
     init(from decoder: Decoder) throws {
@@ -227,6 +242,9 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         comeupSpreadMinutes = nil
         peakSpreadMinutes = try c.decodeIfPresent(Double.self, forKey: .peakSpreadMinutes)
         offsetSpreadMinutes = nil
+        // Absent on an activity started by an older build, and for every dose without a
+        // measured course: the phase bell.
+        effectCourse = try c.decodeIfPresent(EffectCourse.self, forKey: .effectCourse)
     }
 
     /// The boundaries a state stores: the curve's anchors, the afterglow

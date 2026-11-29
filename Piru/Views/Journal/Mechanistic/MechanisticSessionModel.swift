@@ -52,6 +52,9 @@ nonisolated enum MechanisticSessionModel {
         /// The mechanistic lenses active for this session — includes wanting
         /// and liking only when their signals are meaningful.
         let activeLenses: [EffectLens]
+        /// What the dopamine and store charts frame, `nil` when the session
+        /// moves dopamine too little to draw.
+        let dopamine: DopamineExtent?
 
         /// The value of a lens's channel nearest a given hour. `timeline.t` is
         /// monotonically increasing, so binary-search — this runs per lens pill
@@ -70,6 +73,40 @@ nonisolated enum MechanisticSessionModel {
             // `lo` is the first index with t >= hour; its predecessor may be nearer.
             if lo > 0, abs(t[lo - 1] - hour) <= abs(t[lo] - hour) { lo -= 1 }
             return series[lo]
+        }
+    }
+
+    /// The session-wide extent of the modeled dopamine channels.
+    nonisolated struct DopamineExtent {
+        /// The highest of dopamine and its adapted level (1 = resting).
+        let peak: Double
+        /// The emptiest the vesicle store gets (1 = full).
+        let storeFloor: Double
+        /// The last hour dopamine, its adapted level or the store is still
+        /// away from rest, padded: a store refills after the felt effects end.
+        let span: Double
+
+        /// The store chart shows only when the store visibly empties.
+        var storeDips: Bool {
+            storeFloor < 0.98
+        }
+
+        static func of(_ timeline: EffectTimeline, contentSpan: Double, tMax: Double) -> DopamineExtent? {
+            let t = timeline.t
+            guard t.count == timeline.D.count, t.count == timeline.adaptedD.count, t.count == timeline.store.count else { return nil }
+            let peak = max(timeline.D.max() ?? 1, timeline.adaptedD.max() ?? 1)
+            guard peak > 1.05 else { return nil }
+            var last = 0.0
+            for i in stride(from: t.count - 1, through: 0, by: -1)
+                where timeline.D[i] > 1.02 || timeline.adaptedD[i] > 1.02 || timeline.store[i] < 0.99 {
+                last = t[i]
+                break
+            }
+            return DopamineExtent(
+                peak: peak,
+                storeFloor: timeline.store.min() ?? 1,
+                span: min(max(contentSpan, last + 0.5), tMax),
+            )
         }
     }
 
@@ -156,8 +193,11 @@ nonisolated enum MechanisticSessionModel {
         }
 
         // Real content extent: the last hour any mechanistic channel is still
-        // meaningfully active (or the last dose). The window/scroller frame this,
-        // not the padded `tMax`, so short sessions fit whole and hide the scroller.
+        // meaningfully active (or the last dose), stretched to where the
+        // dopamine channels settle when they show, since the stores refill
+        // after the felt effects end. Every chart frames this, not the padded
+        // `tMax`, so short sessions fit whole and hide the scroller, and the
+        // lens and dopamine charts share one time axis.
         var contentSpan = doses.map(\.hours).max() ?? 0
         for lens in activeLenses {
             guard let channel = lens.channel else { continue }
@@ -175,8 +215,15 @@ nonisolated enum MechanisticSessionModel {
             }
         }
         contentSpan = min(max(contentSpan + 0.5, 1), tMax)
+        let dopamine = DopamineExtent.of(timeline, contentSpan: contentSpan, tMax: tMax)
 
-        return Result(timeline: timeline, ranges: ranges, contentSpan: contentSpan, activeLenses: activeLenses)
+        return Result(
+            timeline: timeline,
+            ranges: ranges,
+            contentSpan: dopamine?.span ?? contentSpan,
+            activeLenses: activeLenses,
+            dopamine: dopamine,
+        )
     }
 
     /// Build the exact agent inputs used by the simulation, including route and dose scaling.

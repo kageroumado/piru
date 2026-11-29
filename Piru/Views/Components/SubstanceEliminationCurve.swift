@@ -12,9 +12,8 @@ import SwiftUI
 /// buildup×, and time to reach steady state.
 struct SubstanceEliminationCurve: View {
     let active: ActiveSubstance
-    /// What the surrounding row calls this substance. `ActiveSubstance.name` is
-    /// always the canonical English name, so without this VoiceOver announces
-    /// "Memantine" under a row the user sees as 美金刚.
+    /// What the surrounding row calls this substance, when it names it differently
+    /// from ``ActiveSubstance/displayName`` (a session row titled by its product).
     var displayName: String?
     var projection: SteadyStateProjection?
 
@@ -48,13 +47,22 @@ struct SubstanceEliminationCurve: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Elimination curve for \(displayName ?? active.name)"))
-        .accessibilityValue(Text("\(active.totalRemaining.doseFormatted) \(active.unit) remaining, \(Int(active.eliminatedFraction * 100))% eliminated, half-life \(Self.formatDuration(halfLife))"))
+        .accessibilityLabel(Text("Elimination curve for \(displayName ?? active.displayName)"))
+        .accessibilityValue(accessibilityValue(halfLife: halfLife))
+    }
+
+    private func accessibilityValue(halfLife: Double?) -> Text {
+        let remaining = active.totalRemaining.doseFormatted
+        let eliminated = Int(active.eliminatedFraction * 100)
+        guard let halfLife else {
+            return Text("\(remaining) \(active.unit) remaining, \(eliminated)% eliminated")
+        }
+        return Text("\(remaining) \(active.unit) remaining, \(eliminated)% eliminated, half-life \(Self.formatDuration(halfLife))")
     }
 
     // MARK: - Canvas
 
-    private func curveCanvas(data: CurveData, color: Color, halfLife: Double) -> some View {
+    private func curveCanvas(data: CurveData, color: Color, halfLife: Double?) -> some View {
         Canvas { context, size in
             let inset: CGFloat = 4
             let graphWidth = size.width - inset * 2
@@ -162,10 +170,13 @@ struct SubstanceEliminationCurve: View {
         .padding(Spacing.xl)
         .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: Theme.CornerRadius.container, style: .continuous))
         .overlay(alignment: .topTrailing) {
-            Text("t½ = \(Self.formatDuration(halfLife))")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(color)
-                .padding(Spacing.lg)
+            // A substance cleared at a fixed rate has no half-life to state.
+            if let halfLife {
+                Text("t½ = \(Self.formatDuration(halfLife))")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(color)
+                    .padding(Spacing.lg)
+            }
         }
     }
 
@@ -234,10 +245,11 @@ private struct CurveKey: Equatable {
     struct Dose: Equatable {
         let amount: Double
         let timestamp: Date
+        let kinetics: DoseKinetics
     }
 
     let name: String
-    let halfLifeMinutes: Double
+    let halfLifeMinutes: Double?
     let doses: [Dose]
     let projectionIntervalHours: Double?
     let projectionMedianDose: Double?
@@ -246,7 +258,7 @@ private struct CurveKey: Equatable {
     init(active: ActiveSubstance, projection: SteadyStateProjection?, now: Date) {
         name = active.name
         halfLifeMinutes = active.halfLifeMinutes
-        doses = active.doses.map { Dose(amount: $0.amount, timestamp: $0.timestamp) }
+        doses = active.doses.map { Dose(amount: $0.amount, timestamp: $0.timestamp, kinetics: $0.kinetics) }
         projectionIntervalHours = projection?.intervalHours
         projectionMedianDose = projection?.medianDose
         minute = Int(now.timeIntervalSinceReferenceDate / 60)
@@ -280,37 +292,39 @@ private struct CurveData {
 
     init(active: ActiveSubstance, projection: SteadyStateProjection?) {
         let halfLife = active.halfLifeMinutes
-        let ke = PKModel.ke(fromHalfLifeMinutes: halfLife)
-        let ka = PKResolver.ka(forSubstance: active.name, ke: ke)
-        let peakConc = PKModel.cmax(ke: ke, ka: ka)
 
         let sortedDoses = active.doses.sorted { $0.timestamp < $1.timestamp }
         let earliest = sortedDoses.first?.timestamp ?? .now
         let latestOffset = (sortedDoses.last?.timestamp.timeIntervalSince(earliest) ?? 0) / 60
-        let tailMinutes = PKModel.timeToFraction(0.03, ke: ke, ka: ka, maxMinutes: halfLife * 8)
+        // Each dose follows its own release (a Concerta beside a Ritalin), so the
+        // tail is the longest of theirs, and a projected dose repeats the latest one.
+        let releases = Set(sortedDoses.map(\.kinetics))
+        let tailMinutes = releases.map {
+            $0.minutesUntilConcentration(0.03, maxMinutes: $0.tailMinutes(halfLives: 8))
+        }.max() ?? 0
         let actualEndMinutes = max(1, latestOffset + tailMinutes)
 
-        let realDoseOffsets: [(amount: Double, offset: Double)] = sortedDoses.map {
-            ($0.amount, $0.timestamp.timeIntervalSince(earliest) / 60)
+        let realDoses: [(amount: Double, offset: Double, kinetics: DoseKinetics)] = sortedDoses.map {
+            ($0.amount, $0.timestamp.timeIntervalSince(earliest) / 60, $0.kinetics)
         }
 
         let currentOff = Date.now.timeIntervalSince(earliest) / 60
         currentOffset = currentOff
 
         // Build dose offsets including projected future doses
-        var allDoses = realDoseOffsets
+        var allDoses = realDoses
         let endMinutes: Double
-        if let proj = projection, currentOff > 0 {
+        if let proj = projection, currentOff > 0, let repeated = sortedDoses.last?.kinetics {
             hasProjection = true
             let intervalMin = proj.intervalHours * 60
             var nextDose = latestOffset + intervalMin
             while nextDose <= currentOff {
                 nextDose += intervalMin
             }
-            let projectionExtension = min(halfLife * 5, intervalMin * 8)
+            let projectionExtension = min(halfLife.map { $0 * 5 } ?? tailMinutes, intervalMin * 8)
             let projEnd = currentOff + projectionExtension
             while nextDose <= projEnd {
-                allDoses.append((proj.medianDose, nextDose))
+                allDoses.append((proj.medianDose, nextDose, repeated))
                 nextDose += intervalMin
             }
             endMinutes = max(actualEndMinutes, projEnd + tailMinutes * 0.3)
@@ -320,39 +334,32 @@ private struct CurveData {
         }
         totalEndMinutes = endMinutes
 
+        /// The amount in circulation at `t`, summed over `doses`.
+        func circulating(at t: Double, _ doses: [(amount: Double, offset: Double, kinetics: DoseKinetics)]) -> Double {
+            doses.reduce(0) { sum, dose in
+                let elapsed = t - dose.offset
+                return elapsed >= 0 ? sum + dose.amount * dose.kinetics.concentration(at: elapsed) : sum
+            }
+        }
+
         // Curve points
         let steps = hasProjection ? 180 : 120
         var rawPoints: [Double] = []
         rawPoints.reserveCapacity(steps + 1)
-        var maxConc = 0.001
+        var maxConc = 0.0
         for i in 0 ... steps {
             let t = Double(i) / Double(steps) * endMinutes
-            var c = 0.0
-            if peakConc > 0 {
-                for d in allDoses {
-                    let elapsed = t - d.offset
-                    if elapsed >= 0 {
-                        c += d.amount * PKModel.concentration(at: elapsed, ke: ke, ka: ka) / peakConc
-                    }
-                }
-            }
+            let c = circulating(at: t, allDoses)
             rawPoints.append(c)
             maxConc = max(maxConc, c)
         }
-        curvePoints = rawPoints.map { $0 / maxConc }
+        curvePoints = maxConc > 0 ? rawPoints.map { $0 / maxConc } : rawPoints
 
         // Now position
         if currentOff >= 0, currentOff <= endMinutes {
             nowStep = min(Int((currentOff / endMinutes) * Double(steps)), steps)
-            if peakConc > 0, maxConc > 0 {
-                var c = 0.0
-                for d in realDoseOffsets {
-                    let elapsed = currentOff - d.offset
-                    if elapsed >= 0 {
-                        c += d.amount * PKModel.concentration(at: elapsed, ke: ke, ka: ka) / peakConc
-                    }
-                }
-                currentNormalized = c / maxConc
+            if maxConc > 0 {
+                currentNormalized = circulating(at: currentOff, realDoses) / maxConc
             } else {
                 currentNormalized = nil
             }

@@ -164,6 +164,20 @@ final class AppLockStore {
 
     // MARK: - Launch
 
+    /// Read every choice again and start locked: what ``init`` read came from
+    /// files that could not be read yet (``PrivacyEffects/reloadAfterLockedLaunch()``).
+    func reloadAfterLockedLaunch() {
+        let enabled = Self.readEnabled(defaults)
+        isEnabled = enabled
+        isLocked = enabled
+        startsBiometrics = true
+        usesBiometrics = Self.readUsesBiometrics(defaults)
+        lockDelay = Self.readLockDelay(defaults)
+        biometry = biometricKey?.available()
+        retryAfter = currentDelayEnd()
+        announce(.enabledChanged)
+    }
+
     /// Bring the mirror in the defaults in line with the Keychain.
     ///
     /// - The passcode item is gone though App Lock reads as on (a restore onto

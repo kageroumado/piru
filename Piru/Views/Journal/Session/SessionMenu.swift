@@ -97,7 +97,7 @@ struct SessionMenu: View {
                     )
                 }
             }
-            if let previous = fetchPreviousSession() {
+            if let previous = fetchPreviousSession(), SessionService.canMerge(previous, session) {
                 Divider()
                 Button {
                     withAnimation { SessionService.merge(previous, into: session, in: modelContext) }

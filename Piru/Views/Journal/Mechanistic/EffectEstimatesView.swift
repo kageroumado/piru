@@ -103,10 +103,10 @@ struct EffectThumbnail: View {
 
 // MARK: - Dedicated screen
 
-/// The full effect-estimates screen: a large title, one short model card, every
-/// mechanistic lens as its own tall card, and two detail cards at the bottom for
-/// coverage and how to read the estimate. The full methodology lives one push
-/// deeper in ``EffectModelExplainerView`` so this screen stays glanceable.
+/// The full effect-estimates screen: a large title, one short model card with
+/// the session's coverage under it, and every mechanistic lens as its own tall
+/// card. The methodology and calibration live one push deeper in
+/// ``EffectModelExplainerView`` so this screen stays glanceable.
 struct EffectEstimatesView: View {
     let result: MechanisticSessionModel.Result
     let startDate: Date
@@ -128,8 +128,19 @@ struct EffectEstimatesView: View {
             ForEach(result.activeLenses) { lens in
                 lensCard(lens)
             }
-            coverageSection
-            readingSection
+            if let extent = result.dopamine {
+                ModeledDopamineSections(
+                    t: result.timeline.t,
+                    dopamine: result.timeline.D,
+                    adapted: result.timeline.adaptedD,
+                    store: result.timeline.store,
+                    extent: extent,
+                    span: result.contentSpan,
+                    startDate: startDate,
+                    nowHours: nowHours,
+                    doseMarks: doseMarks,
+                )
+            }
         }
         .insetGroupedListStyle()
         .scrollContentBackground(.hidden)
@@ -154,7 +165,7 @@ struct EffectEstimatesView: View {
                     Spacer(minLength: 0)
                     EstimationTag()
                 }
-                Text("Feeling and energy curves based on the entries this model supports.")
+                Text(introLine)
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -174,7 +185,17 @@ struct EffectEstimatesView: View {
             }
             .padding(.vertical, Spacing.xxs)
             .listRowBackground(CardBackground())
+        } footer: {
+            if !ignored.isEmpty {
+                Text(coverageText)
+            }
         }
+    }
+
+    private var introLine: LocalizedStringKey {
+        result.dopamine == nil
+            ? "Feeling and energy curves based on the entries this model supports."
+            : "Feeling, energy and dopamine curves based on the entries this model supports."
     }
 
     // MARK: Busy-session honesty note
@@ -244,18 +265,7 @@ struct EffectEstimatesView: View {
         }
     }
 
-    // MARK: Bottom — coverage
-
-    private var coverageSection: some View {
-        detailCard("square.stack.3d.up", "What these curves cover") {
-            if !ignored.isEmpty {
-                Text(coverageText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
+    // MARK: Coverage
 
     private var coverageText: String {
         let included = modeled.formatted(.list(type: .and))
@@ -265,45 +275,17 @@ struct EffectEstimatesView: View {
         }
         return String(localized: "These curves are built from \(included). \(excluded) sit outside the model.")
     }
-
-    // MARK: Bottom — reading the estimate
-
-    private var readingSection: some View {
-        detailCard("checkmark.seal", "Reading the estimate") {
-            Text("Model estimates, not measurements of your response.")
-                .fixedSize(horizontal: false, vertical: true)
-            Text("Compare the shape of a curve more than its exact height.")
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// A labeled card with its body always visible: the label row styled like a
-    /// disclosure header, the body in secondary subheadline text beneath it.
-    private func detailCard(_ icon: String, _ title: LocalizedStringKey, @ViewBuilder body: () -> some View) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Label {
-                    Text(title)
-                        .sectionLabel()
-                        .foregroundStyle(.primary)
-                } icon: {
-                    Image(systemName: icon)
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    body()
-                }
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
-            }
-            .padding(.vertical, Spacing.xxs)
-            .listRowBackground(CardBackground())
-        }
-    }
 }
 
-/// Describes the assumptions behind the two session estimates.
+/// The source behind the explainer's one cited statement.
+private enum ExplainerSources {
+    /// Sulzer, Sonders, Poulsen & Galli (2005), Prog Neurobiol 75:406–433: the
+    /// abstract names vesicle-to-cytosol redistribution and reverse transport
+    /// through the plasma-membrane carrier as the two primary mechanisms.
+    static let releaserMechanism = URL(string: "https://doi.org/10.1016/j.pneurobio.2005.04.003")!
+}
+
+/// Describes the assumptions behind the session estimates and the dopamine charts.
 struct EffectModelExplainerView: View {
     var body: some View {
         List {
@@ -313,6 +295,18 @@ struct EffectModelExplainerView: View {
             }
             Section("Energy") {
                 Text("The model combines estimated activating and sedating effects over time.")
+            }
+            Section("Dopamine") {
+                Text("Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.")
+                Link(destination: ExplainerSources.releaserMechanism) {
+                    Text(verbatim: "Sulzer et al. 2005, Progress in Neurobiology ↗")
+                        .font(.footnote)
+                }
+                Text("In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.")
+                Text("Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.")
+            }
+            Section("Calibration") {
+                Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")
             }
             Section("Limitations") {
                 Text("These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.")

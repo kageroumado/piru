@@ -52,6 +52,17 @@ extension TimelineDayLayout {
             }
         }
 
+        /// The phase word the mark shows beside its time where the lane has
+        /// room, so the moment never rests on reading the arrow's direction.
+        var word: LocalizedStringResource {
+            switch kind {
+            case .comeup: DosePhaseWord.onset
+            case .peak: DosePhaseWord.peak
+            case .offset: DosePhaseWord.wearingOff
+            case .end: "End"
+            }
+        }
+
         /// What the mark says, for VoiceOver and for anyone who needs the
         /// glyph spelled out. Every one is approximate — the duration data is
         /// a population median, so the value reads "around 5:10 PM".
@@ -142,7 +153,8 @@ nonisolated enum TimelineMilestoneLane {
     /// Breathing room between two marks' frames.
     static let markGap: CGFloat = 4
     /// A mark narrower than this cannot hold a glyph and a clock time, and is
-    /// dropped rather than truncated: the milestones are a courtesy, and the
+    /// dropped rather than truncated; a wider one adds the phase word where it
+    /// fits: the milestones are a courtesy, and the
     /// curve underneath already carries the shape.
     static let minimumMarkWidth: CGFloat = 62
 
@@ -195,19 +207,39 @@ nonisolated enum TimelineMilestoneLane {
 
 // MARK: - Marks
 
-/// One milestone in the lane: its glyph and the clock time it lands at, on the
-/// gutter marks' recipe so the strip reads as one family of labels. The time
-/// carries a `~` because the duration data behind it is a population median,
-/// never a measurement of this person.
+/// One milestone in the lane: its glyph, its phase word where the lane has
+/// room for it, and the clock time it lands at, on the gutter marks' recipe so
+/// the strip reads as one family of labels. The time carries a `~` because the
+/// duration data behind it is a population median, never a measurement of this
+/// person.
 struct TimelineMilestoneMark: View {
     let milestone: TimelineDayLayout.Milestone
     let color: Color
+    /// The room the lane leaves this mark (``TimelineMilestoneLane/markWidth(markX:bubbleLeft:trailingEdge:clearOfCards:)``).
+    let width: CGFloat
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            capsule(showsWord: true)
+            capsule(showsWord: false)
+        }
+        .frame(maxWidth: width, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(milestone.accessibilityLabel))
+        .accessibilityValue(Text("around \(milestone.time.formatted(date: .omitted, time: .shortened))"))
+    }
+
+    private func capsule(showsWord: Bool) -> some View {
         HStack(spacing: 4) {
             Image(systemName: milestone.symbolName)
                 .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2, maximumSize: 13)
                 .foregroundStyle(color)
+            if showsWord {
+                Text(milestone.word)
+                    .scaledSystemFont(size: 11, weight: .semibold, design: .rounded, relativeTo: .caption2, maximumSize: 14)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+            }
             Text(verbatim: "~\(milestone.time.formatted(date: .omitted, time: .shortened))")
                 .scaledSystemFont(size: 11, weight: .medium, design: .rounded, relativeTo: .caption2, maximumSize: 14, monospacedDigit: true)
                 .foregroundStyle(Theme.secondaryLabel)
@@ -220,9 +252,6 @@ struct TimelineMilestoneMark: View {
                 .fill(Theme.background)
                 .overlay { Capsule(style: .continuous).fill(color.opacity(Theme.Opacity.tint)) }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(milestone.accessibilityLabel))
-        .accessibilityValue(Text("around \(milestone.time.formatted(date: .omitted, time: .shortened))"))
     }
 }
 

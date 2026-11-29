@@ -194,10 +194,16 @@ struct TimelineDrawnMark {
             lineWidth: 1,
         )
 
+        // Content runs from the mark's leading edge, the right one in a right-to-left layout.
+        let rightToLeft = context.isRightToLeft
+        func x(_ offset: CGFloat, width: CGFloat) -> CGFloat {
+            rightToLeft ? rect.maxX - offset - width : rect.minX + offset
+        }
+
         let contentTop = snapped(rect.minY + (height - contentHeight) / 2)
         if let dot {
             let dotRect = CGRect(
-                x: rect.minX + leading,
+                x: x(leading, width: dotSize),
                 y: contentTop + snapped((contentHeight - dotSize) / 2),
                 width: dotSize,
                 height: dotSize,
@@ -206,10 +212,12 @@ struct TimelineDrawnMark {
         }
         var y = contentTop + snapped((contentHeight - rows.reduce(0) { $0 + $1.height }) / 2)
         for row in rows {
-            var x = rect.minX + leading + dotWidth
+            var offset = leading + dotWidth
             for run in row.runs {
-                context.draw(run.text, at: CGPoint(x: x, y: y + row.ascent - run.baseline), anchor: .topLeading)
-                x += run.size.width
+                context.draw(
+                    run.text, at: CGPoint(x: x(offset, width: run.size.width), y: y + row.ascent - run.baseline), anchor: .topLeading,
+                )
+                offset += run.size.width
             }
             y += row.height
         }

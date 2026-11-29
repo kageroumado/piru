@@ -17,6 +17,7 @@ import SwiftUI
 
 struct Canvas<Symbols: View>: View {
     private let renderer: (inout GraphicsContext, CGSize) -> Void
+    @Environment(\.layoutDirection) private var layoutDirection
 
     init(
         opaque _: Bool = false,
@@ -28,7 +29,10 @@ struct Canvas<Symbols: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            CanvasLayers(layers: GraphicsContext.record(size: proxy.size) { renderer(&$0, proxy.size) }, size: proxy.size)
+            let layers = GraphicsContext.record(size: proxy.size, isRightToLeft: layoutDirection == .rightToLeft) {
+                renderer(&$0, proxy.size)
+            }
+            CanvasLayers(layers: layers, size: proxy.size)
         }
     }
 }
@@ -38,10 +42,11 @@ struct Canvas<Symbols: View>: View {
 /// takes no geometry pass to find it.
 struct SizedCanvas: View {
     let renderer: (inout GraphicsContext) -> CGSize
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         var size = CGSize.zero
-        let layers = GraphicsContext.record(size: .zero) { size = renderer(&$0) }
+        let layers = GraphicsContext.record(size: .zero, isRightToLeft: layoutDirection == .rightToLeft) { size = renderer(&$0) }
         return CanvasLayers(layers: layers, size: size)
     }
 }
@@ -75,12 +80,15 @@ private struct CanvasLayers: View {
 nonisolated struct GraphicsContext {
     final class Recording {
         let size: CGSize
+        /// Whether the views around the canvas lay out from the right edge.
+        let isRightToLeft: Bool
         var layers: [CanvasLayer] = []
         /// The display's metrics, read when the renderer first measures a label or asks.
         lazy var display = CanvasDisplay.current()
 
-        init(size: CGSize) {
+        init(size: CGSize, isRightToLeft: Bool) {
             self.size = size
+            self.isRightToLeft = isRightToLeft
         }
     }
 
@@ -160,6 +168,8 @@ nonisolated struct GraphicsContext {
 
         let content: Content
         var shading: Shading = .foreground
+        /// The direction a label's line is laid out in: its canvas's.
+        var isRightToLeft = false
 
         /// A label's own size, cut to `size`'s width when it runs past it. For a `Text`, an
         /// estimate: Compose measures it only at layout, after the renderer has run.
@@ -168,14 +178,14 @@ nonisolated struct GraphicsContext {
             case let .text(text):
                 CGSize(width: min(size.width, text.estimatedWidth), height: min(size.height, 16))
             case let .label(label):
-                CanvasLabelMetrics.fitting(label, width: size.width).size
+                CanvasLabelMetrics.fitting(label, width: size.width, rightToLeft: isRightToLeft).size
             }
         }
 
         func firstBaseline(in size: CGSize) -> CGFloat {
             switch content {
             case .text: 12
-            case let .label(label): CanvasLabelMetrics.fitting(label, width: size.width).baseline
+            case let .label(label): CanvasLabelMetrics.fitting(label, width: size.width, rightToLeft: isRightToLeft).baseline
             }
         }
 
@@ -199,6 +209,10 @@ nonisolated struct GraphicsContext {
         let scale = recording.display.scale
         return (value * scale + 0.501).rounded(.down) / scale
     }
+    /// Whether the views around the canvas lay out from the right edge.
+    var isRightToLeft: Bool { recording.isRightToLeft }
+    /// How far the user's text size scales a font, and with it a symbol sized by one.
+    var fontScale: CGFloat { recording.display.fontScale }
     var transform: CGAffineTransform = .identity
     var opacity: Double = 1
     var blendMode: BlendMode = .normal
@@ -206,8 +220,8 @@ nonisolated struct GraphicsContext {
     /// Rects cut out of the drawable area by inverse clips, in canvas coordinates.
     private var clipHoles: [CGRect] = []
 
-    static func record(size: CGSize, _ renderer: (inout GraphicsContext) -> Void) -> [CanvasLayer] {
-        var context = GraphicsContext(recording: Recording(size: size))
+    static func record(size: CGSize, isRightToLeft: Bool, _ renderer: (inout GraphicsContext) -> Void) -> [CanvasLayer] {
+        var context = GraphicsContext(recording: Recording(size: size, isRightToLeft: isRightToLeft))
         renderer(&context)
         return context.recording.layers
     }
@@ -292,7 +306,7 @@ nonisolated struct GraphicsContext {
         // The first label of a recording finds out whether the text size changed under the
         // measurements kept from earlier ones.
         _ = recording.display
-        return ResolvedText(content: .label(label), shading: .color(label.color))
+        return ResolvedText(content: .label(label), shading: .color(label.color), isRightToLeft: isRightToLeft)
     }
 
     func resolve(_ image: Image) -> ResolvedImage {
@@ -333,7 +347,9 @@ nonisolated struct GraphicsContext {
 
     /// A transform moves and turns a label; its size is its font's.
     private func draw(_ label: CanvasLabel, _ shading: Shading, at point: CGPoint, anchor: UnitPoint, width: CGFloat) {
-        let metrics = CanvasLabelMetrics.fitting(label, width: width)
+        let metrics = CanvasLabelMetrics.fitting(label, width: width, rightToLeft: isRightToLeft)
+        // A label with no room draws nothing.
+        guard metrics.cutWidth != 0 else { return }
         let color = if case let .color(color) = shading { color } else { label.color }
         drawing().label(
             label,
@@ -341,7 +357,7 @@ nonisolated struct GraphicsContext {
             anchor: point.applying(transform),
             offset: CGPoint(x: -anchor.x * metrics.size.width, y: -anchor.y * metrics.size.height),
             rotation: rotation,
-            maxWidth: metrics.isCut ? width : 0,
+            maxWidth: metrics.cutWidth ?? 0,
         )
     }
 
@@ -596,14 +612,16 @@ nonisolated struct CanvasDisplay: Equatable {
     var scale: CGFloat = 1
     /// How far the user's text size scales a font.
     var fontScale: CGFloat = 1
+    /// What the system's Bold Text setting adds to every font weight.
+    var fontWeightAdjustment = 0
 
     /// The device's metrics now. A change since the last recording drops the label
     /// measurements kept from it.
     static func current() -> CanvasDisplay {
         var display = CanvasDisplay()
-        if let parts = (try? CanvasLabelMetrics.kotlin?.displayMetrics() as String?)?.split(separator: ","), parts.count == 2,
-           let scale = Double(parts[0]), let fontScale = Double(parts[1]), scale > 0 {
-            display = CanvasDisplay(scale: CGFloat(scale), fontScale: CGFloat(fontScale))
+        if let parts = (try? CanvasLabelMetrics.kotlin?.displayMetrics() as String?)?.split(separator: ","), parts.count == 3,
+           let scale = Double(parts[0]), let fontScale = Double(parts[1]), let adjustment = Int(parts[2]), scale > 0 {
+            display = CanvasDisplay(scale: CGFloat(scale), fontScale: CGFloat(fontScale), fontWeightAdjustment: adjustment)
         }
         CanvasLabelMetrics.adopt(display)
         return display
@@ -615,14 +633,16 @@ nonisolated struct CanvasDisplay: Equatable {
 nonisolated struct CanvasLabelMetrics {
     var size: CGSize = .zero
     var baseline: CGFloat = 0
-    /// Whether the label ran past the width it was measured in and ends in an ellipsis.
-    var isCut = false
+    /// The width the label is cut at, ending in an ellipsis, when it ran past the width it was
+    /// measured in. Zero is a label given no room at all.
+    var cutWidth: CGFloat?
 
     private struct Key: Hashable {
         let string: String
         let font: CanvasFont
         /// Zero for the label's own width.
         let width: CGFloat
+        let rightToLeft: Bool
     }
 
     private static let lock = NSLock()
@@ -642,20 +662,24 @@ nonisolated struct CanvasLabelMetrics {
     }
 
     /// The label on one line no wider than `width`.
-    static func fitting(_ label: CanvasLabel, width: CGFloat) -> CanvasLabelMetrics {
-        let natural = measured(label, width: 0)
+    static func fitting(_ label: CanvasLabel, width: CGFloat, rightToLeft: Bool) -> CanvasLabelMetrics {
+        let natural = measured(label, width: 0, rightToLeft: rightToLeft)
         guard width.isFinite, natural.size.width > width else { return natural }
-        var cut = measured(label, width: max(width, 1))
-        cut.isCut = true
+        // Kotlin reads a width of 0 as none, so a label with no room is never measured there.
+        guard width > 0 else {
+            return CanvasLabelMetrics(size: CGSize(width: 0, height: natural.size.height), baseline: natural.baseline, cutWidth: 0)
+        }
+        var cut = measured(label, width: width, rightToLeft: rightToLeft)
+        cut.cutWidth = width
         return cut
     }
 
-    private static func measured(_ label: CanvasLabel, width: CGFloat) -> CanvasLabelMetrics {
-        let key = Key(string: label.string, font: label.font, width: width)
+    private static func measured(_ label: CanvasLabel, width: CGFloat, rightToLeft: Bool) -> CanvasLabelMetrics {
+        let key = Key(string: label.string, font: label.font, width: width, rightToLeft: rightToLeft)
         if let metrics = lock.withLock({ kept[key] }) { return metrics }
         let codes = label.font.codes
         var metrics = CanvasLabelMetrics()
-        if let parts = (try? kotlin?.measure(label.string, codes[0], codes[1], codes[2], codes[3], Double(width)) as String?)?
+        if let parts = (try? kotlin?.measure(label.string, codes[0], codes[1], codes[2], codes[3], Double(width), rightToLeft ? 1.0 : 0.0) as String?)?
             .split(separator: ",").compactMap({ Double($0) }), parts.count == 3 {
             metrics = CanvasLabelMetrics(size: CGSize(width: parts[0], height: parts[1]), baseline: CGFloat(parts[2]))
         }

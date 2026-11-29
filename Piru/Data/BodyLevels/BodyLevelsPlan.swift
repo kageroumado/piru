@@ -51,25 +51,20 @@ extension BodyLevelsManager {
             for entry in entries where entry.timestamp <= now {
                 let substance = lookup(entry.substance)
                 // Same exclusions as `ActiveSubstanceCalculator`: supplements clear
-                // over days-to-weeks (their body-load readout is noise), and an
-                // unmodeled release form without a per-product envelope has no
+                // over days-to-weeks (their body-load readout is noise), and a
+                // release form nobody authored a release or envelope for has no
                 // honest absorption limb.
                 if substance?.modelsBodyLoad == false { continue }
                 guard let dose = entry.quantity(using: substance) else { continue }
-                let productDuration = entry.productDuration
                 // A depot administration keeps its slow depot half-life and no acute
                 // absorption limb (see PKResolver / ActiveSubstanceCalculator), so it
                 // plots as a slow depot decay rather than a fast base-drug spike.
                 let isDepot = entry.isDepot
-                if !isDepot, productDuration == nil, entry.namesUnmodeledForm { continue }
+                if !isDepot, !entry.hasModeledRelease { continue }
                 guard let halfLife = entry.halfLifeMinutes(substance: substance, isDepot: isDepot) else { continue }
-                let (ke, ka) = PKResolver.rateConstants(
-                    halfLifeMinutes: halfLife,
-                    duration: isDepot ? nil : entry.applyingMeal(to: productDuration ?? substance?.resolveDuration(
-                        for: entry.route, saltForm: entry.saltForm, isomer: entry.isomer,
-                    )),
+                let kinetics = PKResolver.kinetics(
+                    for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot,
                 )
-                let params = PKResolver.Params(halfLifeMinutes: halfLife, ke: ke, ka: ka)
 
                 let name = substance?.name ?? entry.substance
                 let key = SeriesKey(name: name, family: dose.family)
@@ -91,8 +86,7 @@ extension BodyLevelsManager {
                 // guarantees the two convert.
                 guard let amount = dose.value(inUnitOf: meta[index].unitOf) else { continue }
                 doses.append(BodyLoadDose(
-                    seriesIndex: index, amount: amount, timestamp: entry.timestamp,
-                    ke: params.ke, ka: params.ka,
+                    seriesIndex: index, amount: amount, timestamp: entry.timestamp, kinetics: kinetics,
                 ))
             }
 
@@ -181,8 +175,15 @@ extension BodyLoadEntry {
         DoseEntry.namesUnmodeledForm(releaseForm: releaseForm)
     }
 
-    @MainActor var productDuration: DurationProfile? {
-        DoseEntry.productDuration(named: productName)
+    @MainActor var hasModeledRelease: Bool {
+        DoseEntry.hasModeledRelease(productName: productName, releaseForm: releaseForm)
+    }
+
+    @MainActor var releaseFields: PKResolver.DoseForm {
+        PKResolver.DoseForm(
+            substance: substance, route: route, saltForm: saltForm, isomer: isomer,
+            productName: productName, releaseForm: releaseForm, meal: meal,
+        )
     }
 
     @MainActor var isDepot: Bool {
@@ -197,10 +198,5 @@ extension BodyLoadEntry {
     func halfLifeMinutes(substance resolved: Substance?, isDepot: Bool) -> Double? {
         PKResolver.depotHalfLifeMinutes(substanceUID: substanceUID, substance: substance, saltForm: saltForm, isDepot: isDepot)
             ?? PKResolver.halfLifeMinutes(substance: resolved)
-    }
-
-    @MainActor
-    func applyingMeal(to duration: DurationProfile?) -> DurationProfile? {
-        MealState.shifting(duration, by: meal, substance: substance, product: productName, route: route)
     }
 }

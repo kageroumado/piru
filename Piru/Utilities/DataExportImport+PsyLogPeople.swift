@@ -145,11 +145,19 @@ extension DataExportImport {
     /// doses unnamed, everyone else's under their name. Other profiles' stores
     /// open read-only.
     @MainActor
-    static func everyone(activeContext: ModelContext, directory: ProfileDirectory = .shared) -> [PsyLogPerson] {
-        var people = [PsyLogPerson(name: nil, context: activeContext)]
+    static func everyone(
+        activeContext: ModelContext,
+        customStore: CustomSubstanceStore = .shared,
+        directory: ProfileDirectory = .shared,
+    ) -> [PsyLogPerson] {
+        var people = [PsyLogPerson(name: nil, context: activeContext, customSubstances: customStore.all)]
         for profile in directory.profiles where profile.id != directory.activeProfileID {
             guard let container = directory.container(for: profile.id, writable: false) else { continue }
-            people.append(PsyLogPerson(name: profile.name, context: container.mainContext))
+            people.append(PsyLogPerson(
+                name: profile.name,
+                context: container.mainContext,
+                customSubstances: CustomSubstanceStore.inactiveProfile(container: container).all,
+            ))
         }
         return people
     }

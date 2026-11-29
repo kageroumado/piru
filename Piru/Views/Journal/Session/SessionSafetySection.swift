@@ -44,13 +44,13 @@ struct SessionSafetySection: View {
                             interactionRow(group)
                         }
                     } label: {
-                        Text("^[\(partition.folded.count) more combination](inflect: true)")
+                        Text("\(partition.folded.count) more")
                             .font(.subheadline)
                             .foregroundStyle(Theme.secondaryLabel)
                     }
                 }
                 ForEach(pkFindings) { finding in
-                    PKInteractionRow(hit: finding.hit)
+                    PKInteractionRow(hit: finding.hit, title: finding.title)
                 }
                 if let hrSummary {
                     hrSummaryRow(hrSummary)
@@ -188,7 +188,7 @@ struct SessionSafetySection: View {
                 severities[key] = warning.severity
                 mechanisms[key] = warning.mechanism
             }
-            pairs[key, default: []].append("\(warning.substanceA) + \(warning.substanceB)")
+            pairs[key, default: []].append("\(warning.titleA) + \(warning.titleB)")
             substanceAs[key, default: []].append(warning.substanceA)
             substanceBs[key, default: []].append(warning.substanceB)
             if let existing = severities[key], warning.severity.rawValue > existing.rawValue {

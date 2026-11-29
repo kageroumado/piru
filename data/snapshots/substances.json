@@ -5264,7 +5264,7 @@
     "mechanism_summary": "虽然目前对 3-FA 的正式研究程度还不如传统的苯丙胺类药物那么深，但我们有理由推测，就像其他在类似位置有取代基的取代苯丙胺类物质（4-FA 是个显著的例外）一样，它很可能主要作为多巴胺和去甲肾上腺素的释放剂起作用，并且对血清素也有适度的选择性。这意味着它可以有效地增加大脑中去甲肾上腺素和多巴胺神经递质的水平，原理是它会结合并部分阻断那些通常负责从突触间隙清除和再摄取这些分子的转运蛋白，让它们无法被回收利用。这样一来，多巴胺和去甲肾上腺素就会在大脑中积累到超过人体内源性水平的程度，这在人类身上已知会产生刺激、提升动力和欣快的效果呢。",
     "effects": [],
     "references": [
-      "The pharmacokinetics of 3-fluoroamphetamine following delivery using clinically relevant routes of administration"
+      "The pharmacokinetics of 3-fluoroamphetamine following delivery using clinically relevant routes of administration."
     ],
     "data_gaps": []
   },
@@ -8808,7 +8808,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "A fatality involving U4Euh, a cyclic derivative of phenylpropanolamine"
+      "A fatality involving U4Euh, a cyclic derivative of phenylpropanolamine."
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -15149,6 +15149,7 @@
       "Addys",
       "Adzenys ER",
       "Adzenys XR-ODT",
+      "Amfexa",
       "Amphetamine（安非他命）",
       "Attentin",
       "Bennies",
@@ -19952,6 +19953,7 @@
       "Vasodilation"
     ],
     "references": [
+      "'Standard THC units': a proposal to standardize dose across all cannabis products and methods of administration",
       "Plasma delta-9 tetrahydrocannabinol concentrations and clinical effects after oral and intravenous administration and smoking"
     ],
     "data_gaps": []
@@ -32522,7 +32524,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "Pharmacokinetics of flutoprazepam, a novel benzodiazepine drug, in normal subjects"
+      "Pharmacokinetics of flutoprazepam, a novel benzodiazepine drug, in normal subjects."
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -33500,7 +33502,7 @@
     "mechanism_summary": "GHB Receptor and GABA-B Receptor Agonist",
     "effects": [],
     "references": [
-      "Pharmacokinetics and excretion of gamma-hydroxybutyrate (GHB) in healthy subjects",
+      "Pharmacokinetics and excretion of gamma-hydroxybutyrate (GHB) in healthy subjects.",
       "Wikipedia: Γ-Hydroxybutyric acid, §Pharmacology (revision 1379959021)"
     ],
     "data_gaps": []
@@ -42901,7 +42903,7 @@
       "Wakefulness"
     ],
     "references": [
-      "Pharmacokinetics of oral methamphetamine and effects of repeated daily dosing in humans"
+      "Pharmacokinetics of oral methamphetamine and effects of repeated daily dosing in humans."
     ],
     "data_gaps": []
   },
@@ -56425,7 +56427,6 @@
       "Burundanga",
       "Devil's Breath",
       "Hyoscine",
-      "Hyoscine butylbromide",
       "Transderm Scop",
       "Transderm Scōp"
     ],
@@ -59007,6 +59008,7 @@
       "Increased appetite"
     ],
     "references": [
+      "'Standard THC units': a proposal to standardize dose across all cannabis products and methods of administration",
       "Marinol (dronabinol) label",
       "https://en.wikipedia.org/wiki/Dronabinol",
       "Human cannabinoid pharmacokinetics",

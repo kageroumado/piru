@@ -12,7 +12,9 @@ final class ShareInbox {
     enum Item: Equatable {
         /// A scanned or tapped pairing code, waiting for a yes.
         case pairing(PairingCode)
-        case paired(PiruPerson)
+        /// Paired with `person`; `bothWays` when their code says they already
+        /// hold this side's key, so neither needs to scan again.
+        case paired(PiruPerson, bothWays: Bool)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
         case received(ShareReceiver.Outcome)
@@ -73,7 +75,8 @@ final class ShareInbox {
 
     func pair(_ code: PairingCode, replacingKey: Bool = false) {
         do {
-            item = try .paired(ShareReceiver.pair(with: code, replacingKey: replacingKey))
+            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey)
+            item = .paired(person, bothWays: ShareReceiver.completesBothWays(code))
         } catch {
             item = .failed(error.localizedDescription)
         }

@@ -109,6 +109,12 @@ struct TimelineGraphRenderer {
         TimelineCurveModel.heightScale(for: substance, substances: substances, maxDose: derived.maxDoseBySubstance)
     }
 
+    /// The amplitude this unstacked dose's curve is drawn to
+    /// (``TimelineCurveModel/drawnAmplitude(for:substances:maxDose:yNorm:)``).
+    private func drawnAmplitude(for substance: ActiveSubstanceState) -> Double {
+        TimelineCurveModel.drawnAmplitude(for: substance, substances: substances, maxDose: derived.maxDoseBySubstance, yNorm: yNormalization)
+    }
+
     /// Multiplier mapping the tallest curve to full height (capped so a tiny
     /// floor value can't blow up beyond the graph).
     private var yNormalization: Double {
@@ -232,7 +238,7 @@ struct TimelineGraphRenderer {
                 let offset = s.doseTimestamp.timeIntervalSince(earliestDose) / 60
                 let local = global - offset
                 guard local >= 0, local <= TimelineCurveModel.curveExtent(for: s) else { continue }
-                let v = min(1, max(0, TimelineCurveModel.intensity(at: local, for: s) * heightScale(for: s) * yNorm))
+                let v = min(1, max(0, TimelineCurveModel.intensity(at: local, for: s) * drawnAmplitude(for: s)))
                 guard v > 0.01 else { continue }
                 out.append(ScrubSample(id: i, name: s.substanceName, color: s.tint.color, value: v, phase: scrubPhaseName(elapsed: local, for: s)))
             }
@@ -491,7 +497,7 @@ struct TimelineGraphRenderer {
 
         // Clip every draw to the inset plot column. A curve is drawn out to
         // `curveExtent` (its ~1.5 % taper), which can run a hair past the
-        // at-rest visible span (a 4 %-height threshold) — so its elimination
+        // at-rest visible span (a 1 %-height threshold) — so its elimination
         // tail would otherwise bleed into the right inset and clip at the bare
         // canvas edge, leaving the curve flush-right but inset-left (the
         // asymmetric-padding bug). Clipping to `[graphInset, width-graphInset]`
@@ -642,9 +648,9 @@ struct TimelineGraphRenderer {
         // Only while the session is live. Once every dose's effect window has
         // ended, a bar pinned at "now" is a stray rule in dead space, and the
         // axis doesn't stretch to reach it (see `spanIncludingMarkers`).
-        // Skipped on compact graphs, where a full-height line reads as a
-        // glitch, not a "you are here" cue; the Live Activity marks now with
-        // its own time-driven rail (`TimelineGraphView.timeDrivenNow`).
+        // Skipped on compact graphs: a thumbnail is not redrawn as time passes,
+        // and the Live Activity draws its own line that the system moves
+        // (`TimelineGraphView.timeDrivenNow`).
         if !compact, hasActiveNow, scrubX == nil, nowMinutes >= 0,
            nowX >= graphInset, nowX <= graphInset + graphWidth {
             let indicatorBottom = graphTop + graphHeight + belowCurvesTotal
@@ -721,11 +727,10 @@ struct TimelineGraphRenderer {
                 graphTop: graphTop,
             )
         } else {
-            let yNorm = yNormalization
             for substance in substances {
                 let color = substance.tint.color
                 let substanceOffset = substance.doseTimestamp.timeIntervalSince(earliestDose) / 60
-                let scale = TimelineCurveModel.compressedAmplitude(heightScale(for: substance) * yNorm)
+                let scale = drawnAmplitude(for: substance)
                 let elapsed = currentTime.timeIntervalSince(substance.doseTimestamp) / 60
                 let emph = emphasis(
                     name: substance.substanceName,

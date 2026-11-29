@@ -15,15 +15,15 @@ struct TimelineGraphView: View, Equatable {
     /// session accessory and the full detail graph; off for the historical
     /// journal thumbnails, where it's an axis-less artifact.
     var showNowIndicator: Bool = true
-    /// Marks "now" with a system time-driven progress rail along the baseline,
-    /// filling from the axis start to the present, in place of the canvas
-    /// now-dots (compact graphs only).
+    /// Marks "now" with a white vertical line across the plot that the system
+    /// moves with the clock, in place of the canvas now-dots (compact graphs
+    /// only; see ``nowLine``).
     ///
     /// For the Live Activity. Its view is drawn only when the app pushes new
     /// content or the content goes stale, so anything the canvas derives from
     /// `currentTime` stays at the instant of the last push while the app is
     /// suspended. `ProgressView(timerInterval:)` is advanced by the system's
-    /// renderer between renders, so the rail keeps moving without the app.
+    /// renderer between renders, so a line cut from it keeps moving without the app.
     var timeDrivenNow: Bool = false
     /// When set (case-insensitive substance name), that curve renders at full
     /// strength and every other curve is dimmed — drives the fullscreen legend's
@@ -333,9 +333,10 @@ struct TimelineGraphView: View, Equatable {
     }
 
     /// Full scrollable extent — the latest minute the tallest *rendered* curve
-    /// is still above ~4 % of full graph height. Found by sampling the actual
-    /// drawn envelope rather than each dose's own-peak %, so a flat near-zero
-    /// tail is cut regardless of stacking or height scaling. Capped at the
+    /// is still above ~1 % of full graph height, so the last curve lands on the
+    /// baseline. Found by sampling the actual drawn envelope rather than each
+    /// dose's own-peak %, so a flat near-zero tail is cut regardless of stacking
+    /// or height scaling. Capped at the
     /// display window so a multi-day half-life can't stretch the axis to weeks.
     private var dataSpan: Double {
         spanIncludingMarkers(derived.rawDataTail)
@@ -539,12 +540,12 @@ struct TimelineGraphView: View, Equatable {
 
     @ViewBuilder
     private var loadedGraph: some View {
+        // Thumbnails ride inside card buttons that already speak the
+        // session — an unlabeled Canvas would only double-read there.
         if compact {
-            // Thumbnails ride inside card buttons that already speak the
-            // session — an unlabeled Canvas would only double-read there.
             graphCanvas
-                .overlay(alignment: .bottom) {
-                    if timeDrivenNow { nowRail }
+                .overlay {
+                    if timeDrivenNow { nowLine }
                 }
                 .accessibilityHidden(true)
         } else {
@@ -556,12 +557,9 @@ struct TimelineGraphView: View, Equatable {
                         .gesture(panZoomGesture(graphWidth: geom.width))
                         .highPriorityGesture(scrubGesture(geom: geom))
                         .simultaneousGesture(touchTrackingGesture())
-                        .onTapGesture(count: 2) {
+                        .onTapGesture(count: 2) { location in
                             withAnimation(.easeInOut(duration: 0.3)) {
-                                zoom = 1.0
-                                panOffset = 0
-                                gestureStartZoom = 1.0
-                                gestureStartPan = 0
+                                toggleZoom(atX: location.x, geom: geom)
                             }
                         }
                     noteGlyphs(geom: geom)
@@ -603,6 +601,27 @@ struct TimelineGraphView: View, Equatable {
         gestureStartZoom = zoom
         let nowMinutes = currentTime.timeIntervalSince(earliestDose) / 60
         panOffset = min(max(0, nowMinutes - focus * Self.nowFraction), totalSpan - focus)
+        gestureStartPan = panOffset
+    }
+
+    /// Double-tap: zoomed in, it returns to the rest frame; at rest (or zoomed
+    /// out to the whole tail), it zooms in to ``focusSpanMinutes``, or to half
+    /// the visible window when that is shorter, keeping the tapped minute under
+    /// the finger.
+    private func toggleZoom(atX x: CGFloat, geom: TimelineGraphRenderer.GraphGeometry) {
+        guard !compact, geom.width > 0, autoFitSpan > 0, totalSpan > 0 else { return }
+        if effectiveZoom > 1 {
+            zoom = 1
+            panOffset = 0
+        } else {
+            let fraction = Double(min(max((x - geom.inset) / geom.width, 0), 1))
+            let tappedMinute = visibleStart + fraction * visibleSpan
+            let target = min(Self.focusSpanMinutes, visibleSpan / 2)
+            zoom = min(max(minZoom, CGFloat(autoFitSpan / target)), 10)
+            let zoomedSpan = min(autoFitSpan / Double(zoom), totalSpan)
+            panOffset = min(max(0, tappedMinute - fraction * zoomedSpan), max(0, totalSpan - zoomedSpan))
+        }
+        gestureStartZoom = zoom
         gestureStartPan = panOffset
     }
 
@@ -821,13 +840,103 @@ struct TimelineGraphView: View, Equatable {
         }
     }
 
-    /// The ``timeDrivenNow`` rail: spans the compact axis exactly (inset as
-    /// the canvas plots it), so its filled end sits under the present on the
-    /// curves above.
-    private var nowRail: some View {
+    /// The ``timeDrivenNow`` line: a white bar ``NowLine/width`` wide across the
+    /// compact plot, centered on the present.
+    ///
+    /// Between Live Activity renders only `ProgressView(timerInterval:)` moves,
+    /// so the bar is cut from three of them laid on the plot's axis: the fill up
+    /// to now, minus the same fill shifted left by the bar's width, minus a
+    /// mirrored countdown whose fill runs from now to the axis end (it erases
+    /// the two tracks past now). What is left is a band at the moving edge.
+    /// Only a ``NowLine/stripe`` through the middle of the track is kept and
+    /// stretched to the plot's height, because there the fills' rounded ends
+    /// are straight. A fixed mask cannot round a bar that moves, so its ends
+    /// are dots cut the same way (``nowLineCap(_:)``).
+    private var nowLine: some View {
         let axisStart = earliestDose
-        let axisEnd = axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
-        return ProgressView(timerInterval: axisStart ... axisEnd, countsDown: false) {
+        let axis = axisStart ... axisStart.addingTimeInterval(max(visibleSpan, 1) * 60)
+        let band = ZStack {
+            nowLineFill(axis, countsDown: false)
+            nowLineFill(axis, countsDown: false)
+                .offset(x: -NowLine.width)
+                .blendMode(.destinationOut)
+            nowLineFill(axis, countsDown: true)
+                .scaleEffect(x: -1, y: 1)
+                .blendMode(.destinationOut)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: NowLine.stripe)
+        .clipped()
+        .scaleEffect(x: 1, y: NowLine.stretch)
+        .compositingGroup()
+        return ZStack {
+            // The bar stops half its width short of each end, where a cap rounds it off.
+            brightened(band)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .mask { Color.white.padding(.vertical, NowLine.width / 2) }
+            VStack(spacing: 0) {
+                nowLineCap(axis)
+                Spacer(minLength: 0)
+                nowLineCap(axis)
+            }
+        }
+        .offset(x: NowLine.width / 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, GraphMetrics.compactInset)
+        // The canvas plots time left to right in every language.
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+    }
+
+    /// A dot as wide as the bar, on the bar: the overlap of the count-up fill's
+    /// rounded end and the count-down fill's rounded start, shifted left one
+    /// bar width so the two half circles meet as one. SwiftUI has no
+    /// `destinationIn`, so the overlap is the count-up fill minus its part
+    /// outside the shifted count-down. That leaves each fill's faint track on
+    /// either side, which the count-up fill shifted left and the plain
+    /// count-down fill then erase, all but a glint where the dot meets the bar.
+    /// Never filter the line to clean that glint (contrast, luminance to
+    /// alpha): the Live Activity renderer applies such filters to the whole
+    /// card, recoloring the curves and dropping labels.
+    private func nowLineCap(_ axis: ClosedRange<Date>) -> some View {
+        let countUp = nowLineFill(axis, countsDown: false)
+        let countDown = nowLineFill(axis, countsDown: true)
+            .scaleEffect(x: -1, y: 1)
+        let upOutsideDown = ZStack {
+            countUp
+            countDown
+                .offset(x: -NowLine.width)
+                .blendMode(.destinationOut)
+        }
+        .compositingGroup()
+        let dot = ZStack {
+            countUp
+            upOutsideDown.blendMode(.destinationOut)
+            countUp
+                .offset(x: -NowLine.width)
+                .blendMode(.destinationOut)
+            countDown.blendMode(.destinationOut)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .compositingGroup()
+        return brightened(dot)
+            .frame(height: NowLine.width)
+    }
+
+    /// The system draws a fill over its own dim track, which dims it; a second
+    /// copy added on top brings it back to full white.
+    private func brightened(_ shape: some View) -> some View {
+        ZStack {
+            shape
+            shape.blendMode(.plusLighter)
+        }
+        .compositingGroup()
+    }
+
+    /// One system time-driven fill along the compact axis, inset as the canvas
+    /// plots it, so its moving end sits at the present on the curves.
+    private func nowLineFill(_ axis: ClosedRange<Date>, countsDown: Bool) -> some View {
+        ProgressView(timerInterval: axis, countsDown: countsDown) {
             EmptyView()
         } currentValueLabel: {
             EmptyView()
@@ -835,6 +944,19 @@ struct TimelineGraphView: View, Equatable {
         .progressViewStyle(.linear)
         .tint(.white)
         .padding(.horizontal, GraphMetrics.compactInset)
+    }
+
+    /// Geometry of ``nowLine``.
+    private enum NowLine {
+        /// The bar's width, which is also the system track's thickness: the caps
+        /// are that track's rounded ends.
+        static let width: CGFloat = 4
+        /// Height of the band kept from the middle of the system track. Well
+        /// inside its ~4 pt thickness, the fills' rounded ends bow under 0.1 pt.
+        static let stripe: CGFloat = 1
+        /// Vertical stretch of the stripe: taller than any compact plot, which
+        /// trims it to its own height.
+        static let stretch: CGFloat = 100
     }
 
     private var graphCanvas: some View {

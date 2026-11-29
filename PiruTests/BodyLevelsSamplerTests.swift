@@ -24,7 +24,7 @@ struct BodyLevelsSamplerTests {
         let (ke, ka) = rateConstants(halfLifeMinutes: 180)
         // Dose at index 5; sample the whole span.
         let grid = dates(from: base, count: 20, stepMinutes: 30)
-        let dose = BodyLoadDose(seriesIndex: 0, amount: 100, timestamp: grid[5], ke: ke, ka: ka)
+        let dose = BodyLoadDose(seriesIndex: 0, amount: 100, timestamp: grid[5], kinetics: .immediate(ke: ke, ka: ka))
         let out = BodyLevelsManager.sample(doses: [dose], dates: grid, seriesCount: 1)
         for i in 0 ..< 5 {
             #expect(out[0][i] == 0)
@@ -37,7 +37,7 @@ struct BodyLevelsSamplerTests {
     func `Body load decays monotonically well after the peak`() throws {
         let (ke, ka) = rateConstants(halfLifeMinutes: 120)
         let grid = dates(from: base, count: 60, stepMinutes: 15)
-        let dose = BodyLoadDose(seriesIndex: 0, amount: 50, timestamp: grid[0], ke: ke, ka: ka)
+        let dose = BodyLoadDose(seriesIndex: 0, amount: 50, timestamp: grid[0], kinetics: .immediate(ke: ke, ka: ka))
         let out = BodyLevelsManager.sample(doses: [dose], dates: grid, seriesCount: 1)[0]
         // Peak is early (fast absorption); from a few hours out it only falls.
         let tail = Array(out[16...])
@@ -56,8 +56,8 @@ struct BodyLevelsSamplerTests {
         // Short t½ (3 h): fully cleared by 24 h, so the trough before dose 2 ≈ 0.
         let short = rateConstants(halfLifeMinutes: 180)
         let shortDoses = [
-            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[0], ke: short.ke, ka: short.ka),
-            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[2], ke: short.ke, ka: short.ka),
+            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[0], kinetics: .immediate(ke: short.ke, ka: short.ka)),
+            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[2], kinetics: .immediate(ke: short.ke, ka: short.ka)),
         ]
         let shortTrough = BodyLevelsManager.sample(doses: shortDoses, dates: grid, seriesCount: 1)[0][1]
         #expect(shortTrough < 0.5)
@@ -65,8 +65,8 @@ struct BodyLevelsSamplerTests {
         // Long t½ (48 h): still substantially present at 24 h → visible carryover.
         let long = rateConstants(halfLifeMinutes: 48 * 60)
         let longDoses = [
-            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[0], ke: long.ke, ka: long.ka),
-            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[2], ke: long.ke, ka: long.ka),
+            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[0], kinetics: .immediate(ke: long.ke, ka: long.ka)),
+            BodyLoadDose(seriesIndex: 0, amount: 10, timestamp: grid[2], kinetics: .immediate(ke: long.ke, ka: long.ka)),
         ]
         let longTrough = BodyLevelsManager.sample(doses: longDoses, dates: grid, seriesCount: 1)[0][1]
         #expect(longTrough > shortTrough)
@@ -78,8 +78,8 @@ struct BodyLevelsSamplerTests {
         let (ke, ka) = rateConstants(halfLifeMinutes: 240)
         let grid = dates(from: base, count: 10, stepMinutes: 60)
         let doses = [
-            BodyLoadDose(seriesIndex: 0, amount: 100, timestamp: grid[0], ke: ke, ka: ka),
-            BodyLoadDose(seriesIndex: 1, amount: 20, timestamp: grid[0], ke: ke, ka: ka),
+            BodyLoadDose(seriesIndex: 0, amount: 100, timestamp: grid[0], kinetics: .immediate(ke: ke, ka: ka)),
+            BodyLoadDose(seriesIndex: 1, amount: 20, timestamp: grid[0], kinetics: .immediate(ke: ke, ka: ka)),
         ]
         let out = BodyLevelsManager.sample(doses: doses, dates: grid, seriesCount: 2)
         #expect(out.count == 2)

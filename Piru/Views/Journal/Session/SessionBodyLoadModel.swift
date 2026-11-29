@@ -88,9 +88,9 @@ struct SessionBodyLoadModel {
             /// The group's first dose; every later one is summed in its unit.
             var unitOf: DoseQuantity
             var count = 0
-            /// Every `productName` the group's doses were logged under — the
-            /// user's own word for the substance (a brand, or a Chinese alias
-            /// like 美金刚). Empty string stands for "logged under the canonical
+            /// Every product title the group's doses were logged under — the
+            /// user's own word for the substance (a brand, "OxyContin · crushed",
+            /// or a Chinese alias like 美金刚). Empty string stands for "logged under the canonical
             /// name", so a mixed group can't be titled by one product.
             var products: Set<String> = []
         }
@@ -107,7 +107,8 @@ struct SessionBodyLoadModel {
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             let canonical = substance?.name ?? entry.substance
             let key = GroupKey(name: canonical.lowercased(), family: dose.family)
-            let product = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let productName = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let product = productName.isEmpty ? "" : DoseTitle.productTitle(productName, releaseForm: entry.releaseForm)
             if var group = groups[key] {
                 // The key's family guarantees the two convert.
                 guard let amount = dose.value(inUnitOf: group.unitOf) else { continue }
@@ -138,12 +139,16 @@ struct SessionBodyLoadModel {
             return CustomSubstanceStore.shared.displayName(for: canonical, fallback: product)
         }
 
-        /// Whether anything can be said about this substance's clearance. The
-        /// calculator skips a dose it cannot model, so without this check the
-        /// two reasons for being skipped are indistinguishable downstream.
-        func hasHalfLife(_ name: String) -> Bool {
+        /// Whether anything can be said about this substance's clearance: a
+        /// half-life, or a fixed clearance rate (alcohol). The calculator skips a
+        /// dose it cannot model, so without this check the two reasons for being
+        /// skipped are indistinguishable downstream.
+        func clearanceIsModeled(_ name: String) -> Bool {
             guard let substance = SubstanceLibrary.lookup(name) else { return false }
             return PKResolver.halfLifeMinutes(substance: substance) != nil
+                || SubstanceStore.shared.zeroOrderKinetics(
+                    forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+                ) != nil
         }
 
         let scheduled = scheduledMeds(in: entries.first?.modelContext)
@@ -191,7 +196,7 @@ struct SessionBodyLoadModel {
         let dropped = groups
             .filter { key, _ in !covered.contains(key) }
             .compactMap { _, group -> Cleared? in
-                let unmodeled = !hasHalfLife(group.name)
+                let unmodeled = !clearanceIsModeled(group.name)
                 guard unmodeled || group.count > 1 else { return nil }
                 return Cleared(
                     displayName: title(canonical: group.name, products: group.products),
@@ -215,9 +220,7 @@ struct SessionBodyLoadModel {
     /// when one of `meds` is due before then: the projection covers only the
     /// doses logged so far, so for a regimen it is not when the substance leaves.
     private static func clearText(for active: ActiveSubstance, meds: [DailyDoseItem]) -> String? {
-        let ke = PKModel.ke(fromHalfLifeMinutes: active.halfLifeMinutes)
-        let ka = PKResolver.ka(forSubstance: active.name, ke: ke)
-        guard let clear = projectedDate(remainingFraction: 0.03, active: active, ke: ke, ka: ka) else {
+        guard let clear = projectedDate(remainingFraction: 0.03, active: active) else {
             return String(localized: "soon")
         }
         let now = Date.now
@@ -269,9 +272,11 @@ struct SessionBodyLoadModel {
         return false
     }
 
-    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance, ke: Double, ka: Double) -> Date? {
-        let horizonMinutes = active.halfLifeMinutes * 10
-        let stepMinutes = max(1.0, active.halfLifeMinutes / 200)
+    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance) -> Date? {
+        // A release still running (Jornay PM's 10 h lag, Concerta's core) holds the
+        // dose in the body past ten half-lives of a tablet, so the horizon covers it.
+        let horizonMinutes = active.doses.map { $0.kinetics.tailMinutes(halfLives: 10) }.max() ?? 0
+        let stepMinutes = max(1.0, active.halfLifeMinutes.map { $0 / 200 } ?? horizonMinutes / 2_000)
         let now = Date.now
         var minutesAhead = 0.0
         while minutesAhead <= horizonMinutes {
@@ -280,7 +285,7 @@ struct SessionBodyLoadModel {
             for dose in active.doses {
                 let elapsed = when.timeIntervalSince(dose.timestamp) / 60
                 guard elapsed >= 0 else { continue }
-                remaining += dose.amount * PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka)
+                remaining += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
             }
             if remaining <= target * active.totalDosed { return when }
             minutesAhead += stepMinutes

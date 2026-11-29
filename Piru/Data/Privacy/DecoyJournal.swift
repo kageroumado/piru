@@ -64,6 +64,15 @@ final class DecoyJournal {
         showsEveryLaunch = defaults.bool(forKey: Self.everyLaunchKey)
     }
 
+    /// Read every choice again: what ``init`` read came from files that
+    /// could not be read yet (``PrivacyEffects/reloadAfterLockedLaunch()``).
+    func reloadAfterLockedLaunch() {
+        isEnabled = directory.decoyProfile != nil
+        usesPasscode = defaults.bool(forKey: Self.passcodeKey)
+        allowsShortcut = defaults.bool(forKey: Self.shortcutKey)
+        showsEveryLaunch = defaults.bool(forKey: Self.everyLaunchKey)
+    }
+
     /// The decoy journal is the one showing.
     var isShowing: Bool {
         directory.lens == .decoy

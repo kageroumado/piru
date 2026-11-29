@@ -78,9 +78,9 @@ struct SheetRouteView: View {
             }
             .presentationDetents([.medium, .large])
 
-        case .pairing:
+        case let .pairing(shownTo):
             NavigationStack {
-                PairingView()
+                PairingView(shownTo: shownTo)
                     .withCancellationCloseButton()
             }
 
@@ -309,14 +309,14 @@ private struct SessionNoteEditorHost: View {
     }
 }
 
-/// Resolves the most recent session and shows its detail — the target of the
-/// `piru://day` deep link, which opens the current session. Falls back to a
-/// clear empty state when there are no sessions yet.
+/// Shows the current session (``ActiveSessionManager/currentSession(in:)``) —
+/// the target of the accessory pill and the `piru://day` deep link. Falls back
+/// to a clear empty state when no session has started yet.
 private struct CurrentSessionHost: View {
-    @Query(sort: \Session.startDate, order: .reverse) private var sessions: [Session]
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        if let session = sessions.first {
+        if let session = ActiveSessionManager.shared.currentSession(in: modelContext) {
             SessionDetailView(session: session)
         } else {
             ContentUnavailableView(

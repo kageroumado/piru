@@ -1,0 +1,73 @@
+{
+  "_comment": "Curated per-product TIME COURSES OF EFFECT for extended-release stimulant formulations: how strong the effect is at each hour after a morning dose, relative to the product's own peak (1), as a placebo-controlled laboratory-classroom study measured it. This is the EFFECT side of the product. product-release.json holds the plasma input and product-durations.json the labeled duration envelope; none is derived from another (for stimulants effect dissociates from plasma through acute tolerance, so OROS ascends: Swanson 1999, doi:10.1016/S0009-9236(99)70038-X). The timeline's effect curve for a dose logged under a product with a row here follows these points (monotone cubic between them, scaled by the dose's strength like any curve) and, past the last point, leaves along the product's envelope; a product without a row keeps its envelope. Every point is read from a TABLE of a cached paper, never from a figure: `effect` = the placebo-minus-active difference at that hour divided by the largest difference in the course. `hours` are after the dose; the point at hour 0 is 0 by definition (no drug has acted at the instant of dosing). `measure` names the scale, `population` who was measured, `derivation` the arithmetic. Searched and left on the envelope because no placebo-controlled hourly values are readable in a table: Ritalin LA (Lopez 2003 doi:10.2165/00148581-200305080-00005, closed), Focalin XR (Silva 2008 doi:10.1097/chi.0b013e31815cd9a4, values in figures only; Muniz 2008 and Brams 2012 closed), Adderall XR (McCracken 2003 doi:10.1097/01.CHI.0000046863.56865.FE closed; Biederman 2007 doi:10.1016/j.biopsych.2007.04.015 figures only; Wigal 2005 doi:10.1177/1087054705281121 has no placebo arm and its change scores already rise 24 problems at the predose hour), Medikinet XL (Döpfner 2004 doi:10.1007/s00787-004-1009-3 closed), Jornay PM (Childress 2020 doi:10.1089/cap.2019.0070, figures only; it also has no envelope). Consumed by sqlite.py build_product_effect_course() → the `product_effect_course` table, read by SubstanceStore.productEffectCourse(forProduct:).",
+  "products": [
+    {
+      "parent": "Methylphenidate",
+      "product": "Concerta",
+      "measure": "SKAMP total (attention + deportment), teacher-rated, placebo minus active at each classroom session",
+      "population": "children 6–12 with ADHD, Concerta 18, 36 and 54 mg strata, COMACS (n = 184 randomized)",
+      "source": "doi:10.1186/1471-244X-4-28 (Sonuga-Barke 2004, BMC Psychiatry, secondary analysis of COMACS doi:10.1542/peds.113.3.e206), Table 2: Mean (± SD) SKAMP Total Scores at Each Observation Session for Each Treatment at Each Dose Level",
+      "derivation": "placebo − Concerta at each session, averaged over the low, medium and high strata unweighted: 1.5 h 5.74, 3 h 6.74, 4.5 h 6.52, 6 h 9.28, 7.5 h 7.96, 12 h 3.58 SKAMP points; divided by the 6 h value. The session at dosing (0 h) read worse on active than on placebo in every stratum, which COMACS attributes to the session itself, so hour 0 is set to 0.",
+      "points": [
+        { "hours": 0, "effect": 0 },
+        { "hours": 1.5, "effect": 0.62 },
+        { "hours": 3, "effect": 0.73 },
+        { "hours": 4.5, "effect": 0.70 },
+        { "hours": 6, "effect": 1.0 },
+        { "hours": 7.5, "effect": 0.86 },
+        { "hours": 12, "effect": 0.39 }
+      ]
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Metadate CD",
+      "measure": "SKAMP total (attention + deportment), teacher-rated, placebo minus active at each classroom session",
+      "population": "children 6–12 with ADHD, Metadate CD 20, 40 and 60 mg strata, COMACS (n = 184 randomized)",
+      "source": "doi:10.1186/1471-244X-4-28 (Sonuga-Barke 2004, BMC Psychiatry, secondary analysis of COMACS doi:10.1542/peds.113.3.e206), Table 2: Mean (± SD) SKAMP Total Scores at Each Observation Session for Each Treatment at Each Dose Level",
+      "derivation": "placebo − Metadate CD at each session, averaged over the low, medium and high strata unweighted: 1.5 h 9.49, 3 h 11.22, 4.5 h 10.25, 6 h 10.10, 7.5 h 7.92, 12 h 0.54 SKAMP points; divided by the 3 h value. Hour 0 is set to 0 as for Concerta.",
+      "points": [
+        { "hours": 0, "effect": 0 },
+        { "hours": 1.5, "effect": 0.85 },
+        { "hours": 3, "effect": 1.0 },
+        { "hours": 4.5, "effect": 0.91 },
+        { "hours": 6, "effect": 0.90 },
+        { "hours": 7.5, "effect": 0.71 },
+        { "hours": 12, "effect": 0.05 }
+      ]
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Equasym XL",
+      "measure": "SKAMP total (attention + deportment), teacher-rated, placebo minus active at each classroom session",
+      "population": "children 6–12 with ADHD, COMACS (n = 184 randomized); the capsule COMACS tested is Equasym XL under its EU name",
+      "source": "doi:10.1186/1471-244X-4-28, Table 2 (the Metadate CD columns). Identity: doi:10.1089/cap.2009.0027 (Sonuga-Barke 2009) describes COMACS as 'comparing Equasym XL/Metadate CD, Concerta, and placebo'; doi:10.1007/s00787-007-0667-3 names the two 'bioequivalent formulations [Metadate CD / Equasym XL (MCD-EQXL) and Concerta XL (CON)]'",
+      "derivation": "the Metadate CD course above, the same measured capsule",
+      "points": [
+        { "hours": 0, "effect": 0 },
+        { "hours": 1.5, "effect": 0.85 },
+        { "hours": 3, "effect": 1.0 },
+        { "hours": 4.5, "effect": 0.91 },
+        { "hours": 6, "effect": 0.90 },
+        { "hours": 7.5, "effect": 0.71 },
+        { "hours": 12, "effect": 0.05 }
+      ]
+    },
+    {
+      "parent": "Amphetamine",
+      "product": "Mydayis",
+      "measure": "SKAMP total score, least-squares mean treatment difference versus placebo at each postdose session",
+      "population": "adolescents 13–17 with ADHD, Mydayis (SHP465) 25 and 50 mg combined, 3-way crossover analog classroom (n = 84 randomized), dosed about 7:00 AM",
+      "source": "doi:10.1080/00325481.2019.1574402 (Wigal 2019, Postgraduate Medicine), Table 3: Least Squares Mean (95% CI) Treatment Differences for Primary and Secondary Efficacy Endpoints, SKAMP Total Score, 25/50 mg SHP465 MAS vs placebo",
+      "derivation": "|treatment difference| at 2 h 4.20, 4 h 5.39, 8 h 6.06, 12 h 5.56, 14 h 5.48, 16 h 4.65; divided by the 8 h value",
+      "points": [
+        { "hours": 0, "effect": 0 },
+        { "hours": 2, "effect": 0.69 },
+        { "hours": 4, "effect": 0.89 },
+        { "hours": 8, "effect": 1.0 },
+        { "hours": 12, "effect": 0.92 },
+        { "hours": 14, "effect": 0.90 },
+        { "hours": 16, "effect": 0.77 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "_comment": "Curated per-product DRUG-RELEASE profiles for extended-release stimulant formulations: how a dose of the product enters the blood, as a sum of inputs on the parent's own elimination half-life. This is the PLASMA side; product-durations.json holds the separate duration-of-EFFECT envelope, and the two are never conflated (for stimulants effect is dissociated from plasma; Specs/evidence/pharmacology/adhd-formulation-kinetics.md). The app reads a release profile for every body-load figure of a dose logged under the product: the In Your Body curve, the mg still in the body, the clear time and the Insights body-load trail. A product without a row here keeps the single absorption rate fitted to its effect envelope. Each input: `fraction` of the dose (fractions sum to 1; the app rescales a 1:1:1 split written as thirds), `lag_min` minutes after the dose before it starts, and `kind` — `first_order` (absorbed like the parent's immediate-release tablet; `tmax_min` is the plasma Tmax that input reaches on its own, or null for the parent's own immediate-release absorption, so a crushed tablet and the immediate part of a bead capsule draw the same rise) or `zero_order` (released at a constant rate across `duration_min`). Every number cites a primary source in `sources`: an FDA SPL set_id, an EMC SmPC id, or a DOI read through the papers cache. `check` holds the reported plasma Tmax the inputs were checked against with the parent's catalog half-life. Unsourced and left on the envelope fit: Dexedrine Spansule (no IR/SR split stated), Aptensio XR, Biphentin, Adhansia XR and Foquest (no timing for the extended part), Relexxii (OROS like Concerta but its label states no overcoat fraction), Medikinet retard (identity with Medikinet XL not verified). Consumed by sqlite.py build_product_release() → the `product_release` table, read by SubstanceStore.productRelease(forProduct:).",
+  "products": [
+    {
+      "parent": "Methylphenidate",
+      "product": "Concerta",
+      "inputs": [
+        { "fraction": 0.22, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.78, "kind": "zero_order", "lag_min": 0, "duration_min": 420 }
+      ],
+      "sources": {
+        "fractions": "doi:10.1592/phco.23.12.1281.32697 (Markowitz 2003, Pharmacotherapy): 'The tablet overcoat contains 22% of the MPH dose and dissolves rapidly to provide an initial MPH absorption'",
+        "duration_min": "SPL 22d5fa47-b5b9-4fd9-980c-4eb88e95ae5d (Relexxii, the same OROS system, 11 Description): 'the drug release rate from the system increases with time over a period of 6 to 7 hours'. 420 min is the upper bound, which puts the modeled peak at the 6.8 h Concerta reports",
+        "lag_min": "no source states when the osmotic core begins releasing; it is modeled from dosing"
+      },
+      "check": "SPL 1a88218c-5b18-4220-8f56-526de1a276cd Table 7: Tmax 6.8 ± 1.8 h (18 mg, adults); 'gradual ascending concentrations over the next 5 to 9 hours'",
+      "note": "OROS: an immediate-release overcoat plus a bilayer osmotic core whose rate rises over the window. One constant-rate input approximates the rising rate; the developer paper's design target is ~10 h (doi:10.1001/archpsyc.60.2.204), the measured plasma peak is nearer 7 h."
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Ritalin LA",
+      "inputs": [
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 240, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "SPL effd952d-ac94-47bb-b107-589a4934dcca (11 Description): 'half the dose as immediate-release beads and half as enteric-coated beads'",
+        "lag_min": "SPL effd952d-ac94-47bb-b107-589a4934dcca (12.3): '2 distinct peaks approximately 4 hours apart'; relative bioavailability 'comparable to the same total dose of Ritalin tablets given in 2 doses 4 hours apart'"
+      },
+      "check": "SPL effd952d Table 4: Tmax1 2.0 h, Tmax2 5.5 ± 0.8 h (adults), 6.6 ± 1.5 h (children)"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Focalin XR",
+      "inputs": [
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 300, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "SPL 1a1da905-42a0-4748-9c39-67eca45deccc (11 Description): 'half the dose as immediate-release beads and half as enteric-coated, delayed-release beads'",
+        "lag_min": "SPL 1a1da905-42a0-4748-9c39-67eca45deccc (12.3): tmax1 'reached in 1.5 hours', tmax2 'about 6.5 hours; range, 4.5 to 7 hours'. 300 = 6.5 h − 1.5 h; the same section rounds the gap to 'approximately 4 hours apart'"
+      },
+      "check": "SPL 1a1da905: tmax1 1.5 h, tmax2 ~6.5 h (adults)"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Metadate CD",
+      "inputs": [
+        { "fraction": 0.3, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.7, "kind": "first_order", "lag_min": 180, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "SPL be59f8b4-7842-42cc-9559-bfa747f0baa5 (11 Description): '30% of the dose is provided by the IR component and 70% of the dose is provided by the ER component'",
+        "lag_min": "SPL be59f8b4-7842-42cc-9559-bfa747f0baa5 (12.3): 'median T max1 about 1.5 hours post dose), and a second rising portion approximately three hours later (median T max2 about 4.5 hours post dose)'"
+      },
+      "check": "SPL be59f8b4: Tmax1 ~1.5 h, Tmax2 ~4.5 h (children 7–12); 25–30% of subjects showed one peak"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Equasym XL",
+      "inputs": [
+        { "fraction": 0.3, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.7, "kind": "first_order", "lag_min": 180, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "EMC SmPC 3887 (Equasym XL, 4.2): an immediate release component (30% of the dose) and a modified release component (70% of the dose)",
+        "lag_min": "EMC SmPC 3887 (5.2): a second rising portion approximately three hours later, the second maximum at 4.5 hours after dosing"
+      },
+      "check": "EMC 3887: first peak 1–2 h, second 4.5 h"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Medikinet XL",
+      "inputs": [
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 180, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "EMC SmPC 313 (Medikinet XL, 4.2): an immediate-release component (50% of the dose) and a modified-release component (50% of the dose)",
+        "lag_min": "EMC SmPC 313 (5.2): a second rising portion approximately three hours later, followed by a 3–4 hour plateau"
+      },
+      "check": "EMC 313: Tmax 2.75 h (20 mg after breakfast)"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Jornay PM",
+      "inputs": [
+        { "fraction": 1.0, "kind": "first_order", "lag_min": 600, "tmax_min": 240 }
+      ],
+      "sources": {
+        "lag_min": "SPL d95dede0-b1ff-4489-8f91-3bbe122852bf (12.3): 'no more than 5% of total drug is available within the first 10 hours after dosing'",
+        "tmax_min": "SPL d95dede0-b1ff-4489-8f91-3bbe122852bf (12.3): 'After the lag period, the absorption of methylphenidate occurs in a single peak with a median T max 14.0 hours'. 240 = 14 h − the 10 h lag"
+      },
+      "check": "SPL d95dede0: median Tmax 14.0 h after a 9 pm dose",
+      "note": "Release only: Jornay PM has no effect envelope (it is dosed at night for the next day), so its dose draws a timestamp marker on the timeline and its body load follows this profile."
+    },
+    {
+      "parent": "Amphetamine",
+      "product": "Adderall XR",
+      "inputs": [
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.5, "kind": "first_order", "lag_min": 240, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "doi:10.1592/phco.22.16.1405.33687 (Tulloch 2002, Pharmacotherapy): 'two types of beads combined in a 50:50 ratio'",
+        "lag_min": "doi:10.1592/phco.22.16.1405.33687: 'Delayed-release beads are designed to release drug content approximately 4 hours after administration'; SPL aff45863-ffe1-4d4f-8acf-c7081512a6c0 (12.3): 20 mg once daily comparable to Adderall 10 mg twice daily administered 4 hours apart"
+      },
+      "check": "SPL aff45863: Tmax about 7 h (fed); 30 mg fasted 5.2 h (d), 5.6 h (l)"
+    },
+    {
+      "parent": "Amphetamine",
+      "product": "Mydayis",
+      "inputs": [
+        { "fraction": 0.3333, "kind": "first_order", "lag_min": 0, "tmax_min": null },
+        { "fraction": 0.3333, "kind": "first_order", "lag_min": 240, "tmax_min": null },
+        { "fraction": 0.3333, "kind": "first_order", "lag_min": 480, "tmax_min": null }
+      ],
+      "sources": {
+        "fractions": "doi:10.1007/s40268-019-0267-y (Wang 2019, Drugs R D): 'three types of drug-releasing beads (one immediate-release bead and two different types of delayed-release beads) in a 1:1:1 ratio'",
+        "lag_min": "SPL 141a7970-3f06-44ea-9ab7-aeece2c085fc (12.3): 37.5 mg 'provided comparable plasma concentration profiles … to mixed amphetamine salts extended release (MAS-ER) 25 mg followed by 12.5 mg immediate release amphetamine administered 8 hours later'; MAS-ER is itself 50:50 at 0 and ~4 h (doi:10.1592/phco.22.16.1405.33687), so the equivalent schedule is a third at 0, 4 and 8 h"
+      },
+      "check": "SPL 141a7970: peak about 8 h (adults); 50 mg fasted 7.0 h (d), 7.5 h (l)"
+    }
+  ]
+}

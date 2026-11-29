@@ -38,8 +38,9 @@ enum SessionTiming {
     /// Chosen when the view renders: a content update, the `staleDate`
     /// re-render, or a system redraw. ActivityKit has no time-driven way to
     /// swap a label, so while the app is suspended the choice holds until the
-    /// next render and its countdown rests at 0m once the boundary passes
-    /// (the graph rail, rings and Elapsed keep moving on their own).
+    /// next render; it shows the clock time the phase begins, which stays true
+    /// after the boundary passes (the now line, rings and Elapsed keep moving
+    /// on their own).
     static func nextTransition(
         _ state: PiruActivityAttributes.ContentState, asOf now: Date = .now,
     ) -> PhaseTransition? {
@@ -55,11 +56,13 @@ enum SessionTiming {
             }
             boundaries.append((.ended, sub.totalMinutes))
 
+            var previous = sub.doseTimestamp
             for (phase, minutes) in boundaries {
                 let date = sub.doseTimestamp.addingTimeInterval(minutes * 60)
+                defer { previous = date }
                 guard date > now else { continue }
                 if next == nil || date < next!.date {
-                    next = PhaseTransition(phase: phase, date: date, color: sub.tint.color)
+                    next = PhaseTransition(phase: phase, start: previous, date: date, color: sub.tint.color)
                 }
             }
         }
@@ -71,8 +74,15 @@ enum SessionTiming {
 /// substance it belongs to.
 struct PhaseTransition {
     let phase: SessionPhase
+    /// When the phase before it began (the dose itself for the first one).
+    let start: Date
     let date: Date
     let color: Color
+
+    /// The stretch the narrow island's gauge drains over to this change.
+    var lead: ClosedRange<Date> {
+        min(start, date) ... date
+    }
 }
 
 /// Phases a dose transitions *into*, each with a glyph so the island can show
@@ -94,15 +104,14 @@ enum SessionPhase {
         }
     }
 
-    /// VoiceOver label. `.ended`'s countdown is literally the time remaining,
-    /// so it reuses the existing "Remaining" key.
+    /// The label over the time the phase begins.
     var title: LocalizedStringKey {
         switch self {
         case .comeup: "Come-up"
         case .peak: "Peak"
         case .offset: "Offset"
         case .afterglow: "Afterglow"
-        case .ended: "Remaining"
+        case .ended: "End"
         }
     }
 }
@@ -146,6 +155,10 @@ struct SessionRingsView: View {
     let state: PiruActivityAttributes.ContentState
     /// How far each inner ring is inset from the one around it.
     var ringSpacing: CGFloat = 4.5
+    /// Draws each ring's whole circle as a dim track under its arc, so the
+    /// rings read as a stack of round gauges beside the narrow island's
+    /// phase gauge, like the system's battery and signal circles.
+    var showsTracks = false
 
     private struct Ring: Identifiable {
         let id: Int
@@ -183,15 +196,25 @@ struct SessionRingsView: View {
     var body: some View {
         ZStack {
             ForEach(rings) { ring in
-                ProgressView(timerInterval: ring.turn, countsDown: false) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
+                ZStack {
+                    // A full gauge at low opacity: the system draws it with
+                    // the arc's own stroke, so the track matches it exactly.
+                    if showsTracks {
+                        ProgressView(value: 1)
+                            .progressViewStyle(.circular)
+                            .tint(ring.color)
+                            .opacity(0.3)
+                    }
+                    ProgressView(timerInterval: ring.turn, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .progressViewStyle(.circular)
+                    .tint(ring.color)
+                    .mask { SessionWedge(fraction: ring.endFraction - ring.startFraction) }
+                    .rotationEffect(.degrees(ring.startFraction * 360))
                 }
-                .progressViewStyle(.circular)
-                .tint(ring.color)
-                .mask { SessionWedge(fraction: ring.endFraction - ring.startFraction) }
-                .rotationEffect(.degrees(ring.startFraction * 360))
                 .padding(CGFloat(ring.id) * ringSpacing)
             }
         }
@@ -240,14 +263,18 @@ struct ElapsedTimerView: View {
     }
 }
 
-/// Upcoming phase (name + glyph) with a countdown, e.g. "Peak ✦ / 46m".
+/// Upcoming phase (name + glyph) with the time it begins, e.g. "Peak ✦ / 11:16 PM".
 /// Icon tinted with the color of the substance whose boundary is next.
 struct NextPhaseView: View {
-    /// - `compact`: countdown + icon only (Dynamic Island compact trailing).
-    /// - `stacked`: name + icon over the countdown, trailing-aligned — mirrors
+    /// - `compact`: time + icon only (Dynamic Island compact trailing).
+    /// - `gauge`: the icon inside a ring that drains to the change, for a
+    ///   compact island the system narrows (a vertical island on iPhone Duo,
+    ///   an iPhone in landscape). Round like the session rings on the other side.
+    /// - `stacked`: name + icon over the time, trailing-aligned — mirrors
     ///   `ElapsedTimerView`'s stacked style (expanded island + Lock Screen).
     enum Style {
         case compact
+        case gauge
         case stacked
     }
 
@@ -259,17 +286,29 @@ struct NextPhaseView: View {
             switch style {
             case .compact:
                 HStack(spacing: 4) {
-                    countdown
+                    startTime
                     icon(size: CompactMetrics.iconFontSize)
                         .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
                 }
+            case .gauge:
+                ZStack {
+                    ProgressView(timerInterval: transition.lead, countsDown: true) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .progressViewStyle(.circular)
+                    .tint(transition.color)
+                    icon(size: CompactMetrics.gaugeIconFontSize)
+                }
+                .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
             case .stacked:
                 // Mirror of the leading side's [ring + text stack]: the phase
                 // glyph matches the rings' 26 pt footprint.
                 HStack(spacing: 8) {
                     VStack(alignment: .trailing, spacing: 1) {
                         title
-                        countdown
+                        startTime
                     }
                     icon(size: 17)
                         .frame(width: 26, height: 26)
@@ -278,7 +317,7 @@ struct NextPhaseView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(transition.phase.title))
-        .accessibilityValue(Text(.dateRange(endingAt: transition.date), format: .hoursMinutes))
+        .accessibilityValue(Text(transition.date, style: .time))
     }
 
     private var title: some View {
@@ -287,20 +326,17 @@ struct NextPhaseView: View {
             .foregroundStyle(.secondary)
     }
 
-    /// Auto-updating text reserves width for its widest future string and the
-    /// ActivityKit renderer ignores `fixedSize()` — unbounded, it stretches the
-    /// compact island to full width, so it needs an explicit cap. The renderer
-    /// also ignores the *frame alignment* for the glyphs (they draw leading in
-    /// the reservation); `multilineTextAlignment(.trailing)` is what actually
-    /// right-aligns them, pushing the reservation's slack inward (invisible).
-    private var countdown: some View {
-        Text(.dateRange(endingAt: transition.date), format: .hoursMinutes)
+    /// The clock time the phase begins, never a countdown: the renderer draws a
+    /// counting-down `.dateRange(endingAt:)` as dashes ("--m") on iOS 27.2, and
+    /// a countdown freezes at 0m once its boundary passes while the app is
+    /// suspended. A time stays readable and true.
+    private var startTime: some View {
+        Text(transition.date, style: .time)
             .font(.caption.monospacedDigit().weight(.semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
             .multilineTextAlignment(.trailing)
-            .frame(maxWidth: 50, alignment: .trailing)
+            .frame(maxWidth: 64, alignment: .trailing)
     }
 
     private func icon(size: CGFloat) -> some View {
@@ -367,7 +403,7 @@ struct LockScreenView: View {
     /// graph 80 + timer row ~29 + spacing 8 + padding 24 ≈ 141.
     private var liveCard: some View {
         VStack(spacing: 8) {
-            // Curves change only with a push; the now rail advances on its own.
+            // Curves change only with a push; the now line advances on its own.
             TimelineGraphView(
                 substances: state.activeSubstances,
                 currentTime: .now,
@@ -483,20 +519,30 @@ struct ExpandedBottomView: View {
 
 /// Mirror of the compact trailing side: icon on the outside, time on the
 /// inside — rings + elapsed. `CompactMetrics` keeps the two sides symmetric.
+/// A narrowed island shows the rings alone, each on its track, facing the
+/// trailing side's gauge.
 struct CompactLeadingView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
 
     var body: some View {
-        HStack(spacing: 4) {
-            SessionRingsView(state: context.state, ringSpacing: 4)
-                .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
-            elapsed
-                .font(.caption.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: 50, alignment: .leading)
+        CompactIslandSlot {
+            rings(tracked: true)
+        } wide: {
+            HStack(spacing: 4) {
+                rings(tracked: false)
+                elapsed
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: 50, alignment: .leading)
+            }
         }
+    }
+
+    private func rings(tracked: Bool) -> some View {
+        SessionRingsView(state: context.state, ringSpacing: 4, showsTracks: tracked)
+            .frame(width: CompactMetrics.iconSide, height: CompactMetrics.iconSide)
     }
 
     /// Counts up while the session runs, then holds at the session's length.
@@ -513,6 +559,39 @@ struct CompactLeadingView: View {
 enum CompactMetrics {
     static let iconSide: CGFloat = 18
     static let iconFontSize: CGFloat = 13
+    /// The phase glyph inside the `gauge` ring, small enough to clear its stroke.
+    static let gaugeIconFontSize: CGFloat = 8
+}
+
+/// One side of the compact island in two forms: `narrow` where the system
+/// limits the island's width (a vertical island on iPhone Duo, an iPhone in
+/// landscape), where it cannot grow to fit text, and `wide` everywhere else.
+struct CompactIslandSlot<Narrow: View, Wide: View>: View {
+    @ViewBuilder let narrow: Narrow
+    @ViewBuilder let wide: Wide
+
+    var body: some View {
+        if #available(iOS 27.0, *) {
+            IslandWidthSwitch(narrow: narrow, wide: wide)
+        } else {
+            wide
+        }
+    }
+}
+
+@available(iOS 27.0, *)
+private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
+    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
+    let narrow: Narrow
+    let wide: Wide
+
+    var body: some View {
+        if isLimitedInWidth {
+            narrow
+        } else {
+            wide
+        }
+    }
 }
 
 struct CompactTrailingView: View {
@@ -520,7 +599,11 @@ struct CompactTrailingView: View {
 
     var body: some View {
         if let transition = SessionTiming.nextTransition(context.state) {
-            NextPhaseView(transition: transition, style: .compact)
+            CompactIslandSlot {
+                NextPhaseView(transition: transition, style: .gauge)
+            } wide: {
+                NextPhaseView(transition: transition, style: .compact)
+            }
         } else {
             // No upcoming boundary — the session has run its course (elapsed
             // already lives on the leading side).

@@ -7103,9 +7103,9 @@ T = {
     # Settings ▸ Journal ▸ Hidden Classes
     "Hidden Classes": ("隐藏类别", "隱藏類別"),
     "Hide Supplements": ("隐藏膳食补充剂", "隱藏膳食補充劑"),
-    "Keeps supplement entries out of the Journal.": (
-        "膳食补充剂的记录不在日记中显示。",
-        "膳食補充劑的記錄不在日記中顯示。",
+    "Keeps supplement entries, and doses logged from a Quiet med, out of the Journal.": (
+        "膳食补充剂的记录，以及记为静默用药的剂量，不在日记中显示。",
+        "膳食補充劑的記錄，以及記為靜默用藥的劑量，不在日記中顯示。",
     ),
     "Hide Meds & Other Classes": ("隐藏药品及其他类别", "隱藏藥品及其他類別"),
     "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal.": (
@@ -8417,6 +8417,136 @@ T = {
         "你的口令可以打开 Piru 的加密备份。没有口令，备份无法打开。",
         "你的通行碼可以打開 Piru 的加密備份。沒有通行碼，備份無法打開。",
     ),
+    "Restock Inventory": ("补充库存", "補充庫存"),
+    "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.": (
+        "不打开 Piru 即为追踪的项目补充库存，并返回每项新的现有量。",
+        "不開啟 Piru 即為追蹤的項目補充庫存，並傳回每項新的現有量。",
+    ),
+    "Items": ("项目", "項目"),
+    "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.": (
+        "以各项目自己的单位加到每一项。留空则重复每项上次的补充量。",
+        "以各項目自己的單位加到每一項。留空則重複每項上次的補充量。",
+    ),
+    "Mark as Full Supply": ("标记为满量", "標記為滿量"),
+    "The new total reads as a full supply on the supply bar.": (
+        "新的总量在库存条上显示为满量。",
+        "新的總量在庫存條上顯示為滿量。",
+    ),
+    "The new totals read as a full supply on the supply bar.": (
+        "新的总量在库存条上显示为满量。",
+        "新的總量在庫存條上顯示為滿量。",
+    ),
+    "Restock ${items} by ${amount}": ("为${items}补充${amount}", "為${items}補充${amount}"),
+    "Restock All Inventory": ("补充全部库存", "補充全部庫存"),
+    "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.": (
+        "不打开 Piru 即为每个追踪的项目重复上次的补充量，并返回每项新的现有量。",
+        "不開啟 Piru 即為每個追蹤的項目重複上次的補充量，並傳回每項新的現有量。",
+    ),
+    "Restock every tracked item": ("补充每个追踪的项目", "補充每個追蹤的項目"),
+    "Restock All": ("全部补充", "全部補充"),
+    "%@: %@ on hand": ("%1$@：现有 %2$@", "%1$@：現有 %2$@"),
+    "%@: %@ on hand, still low": ("%1$@：现有 %2$@，库存仍不足", "%1$@：現有 %2$@，庫存仍不足"),
+    "Skipped %@: no earlier refill to repeat.": (
+        "已跳过%@：没有可重复的上次补充。",
+        "已略過%@：沒有可重複的上次補充。",
+    ),
+    "Piru is not tracking any stock yet.": (
+        "Piru 还没有追踪任何库存。",
+        "Piru 還沒有追蹤任何庫存。",
+    ),
+    "Piru no longer tracks these items.": (
+        "Piru 已不再追踪这些项目。",
+        "Piru 已不再追蹤這些項目。",
+    ),
+    "Enter an amount above zero.": ("请输入大于零的数量。", "請輸入大於零的數量。"),
+    "Enter an amount for %@: it has no earlier refill to repeat.": (
+        "请为%@输入数量：它没有可重复的上次补充。",
+        "請為%@輸入數量：它沒有可重複的上次補充。",
+    ),
+    "Inventory Item": ("库存项目", "庫存項目"),
+    "Amount on Hand": ("现有量", "現有量"),
+    "Low on Stock": ("库存不足", "庫存不足"),
+    "%@ on hand": ("现有 %@", "現有 %@"),
+    "%@ on hand, low": ("现有 %@，库存不足", "現有 %@，庫存不足"),
+    "Open Screen": ("打开页面", "開啟頁面"),
+    "Opens Piru on Inventory, Interactions, the Timeline or My Meds.": (
+        "打开 Piru 的库存、相互作用、时间轴或我的用药页面。",
+        "開啟 Piru 的庫存、相互作用、時間軸或我的用藥頁面。",
+    ),
+    "Navigation": ("导航", "導覽"),
+    "Screen": ("页面", "頁面"),
+    "Open ${screen}": ("打开${screen}", "開啟${screen}"),
+    "%lld more": ("还有 %lld 项", "還有 %lld 項"),
+    "%@ %@ remaining, %lld%% eliminated": (
+        "剩余 %1$@ %2$@，已消除 %3$lld%%",
+        "剩餘 %1$@ %2$@，已消除 %3$lld%%",
+    ),
+    "One standard drink": ("按 1 标准杯计", "按 1 標準杯計"),
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.": (
+        "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。",
+        "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。",
+    ),
+    "Crushed (taken as immediate release)": ("碾碎服用（按速释计）", "磨碎服用（按速釋計）"),
+    "%@ · crushed": ("%@ · 碾碎", "%@ · 磨碎"),
+    "Search scope": ("搜索范围", "搜尋範圍"),
+    "Calibration": ("校准", "校準"),
+    "Feeling, energy and dopamine curves based on the entries this model supports.": (
+        "根据模型支持的记录估计感受、精力与多巴胺曲线。",
+        "根據模型支援的記錄估計感受、精力與多巴胺曲線。",
+    ),
+    "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.": (
+        "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "Dopamine stores": ("多巴胺储存", "多巴胺儲存"),
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.": (
+        "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。",
+        "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。",
+    ),
+    "resting": ("静息", "靜息"),
+    "full": ("充满", "充滿"),
+    "Peaks about %@ after the first dose": ("约在首剂后 %@ 达到峰值", "約在首劑後 %@ 達到峰值"),
+    "Lowest at %@ full, about %@ after the first dose": (
+        "最低降至 %1$@，约在首剂后 %2$@",
+        "最低降至 %1$@，約在首劑後 %2$@",
+    ),
+    "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.": (
+        "苯丙胺类释放剂会把多巴胺从储存囊泡移入细胞质，再经反向运转的多巴胺转运体将其排出细胞。",
+        "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。",
+    ),
+    "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.": (
+        "在模型中，释放剂会消耗储存，再摄取抑制剂则不会。合成会补充储存：多巴胺偏高时较慢，储存偏低越久则越快。储存越空，释放剂对多巴胺的提升越小，因此在储存偏低时追加的剂量提升得比第一剂少。",
+        "在模型中，釋放劑會消耗儲存，再攝取抑制劑則不會。合成會補充儲存：多巴胺偏高時較慢，儲存偏低越久則越快。儲存越空，釋放劑對多巴胺的提升越小，因此在儲存偏低時追加的劑量提升得比第一劑少。",
+    ),
+    "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.": (
+        "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "1 day ago": ("1 天前", "1 天前"),
+    "Discard Note": ("放弃备注", "放棄備註"),
+    "Discard Summary": ("放弃总结", "放棄總結"),
+    "Add Session Note": ("添加场次备注", "新增場次備註"),
+    "Opens Piru on a new note, or the summary, of your most recent session.": (
+        "在 Piru 中为你最近的场次打开一条新备注或总结。",
+        "在 Piru 中為你最近的場次開啟一則新備註或總結。",
+    ),
+    "Add ${kind} to the latest session": ("为最近的场次添加${kind}", "為最近的場次新增${kind}"),
+    "There is no session to add a note to yet.": (
+        "还没有可以添加备注的场次。",
+        "還沒有可以新增備註的場次。",
+    ),
+    "Note Kind": ("备注类型", "備註類型"),
+    "Counted from your %@ dose": ("从你 %@ 的剂量起算", "從你 %@ 的劑量起算"),
+    "^[%lld combination](inflect: true)": ("%lld 种组合", "%lld 種組合"),
+    "Paired both ways. You can send each other sessions.": (
+        "已双向配对。你们可以互相发送场次了。",
+        "已雙向配對。你們可以互相傳送場次了。",
+    ),
+    "Unlock to Open Your Journal": ("解锁后打开你的日记", "解鎖後打開你的日記"),
+    "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.": (
+        "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。",
+        "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。",
+    ),
 }
 
 # Widget translations
@@ -8496,8 +8626,22 @@ WATCH_T = {
             "Concentration",
             "Strength",
             "%@ mL",
+            # My Meds, in the phone card's words.
+            "My Meds",
+            "%lld of %lld taken",
+            "Supplements",
+            "Take All",
+            "Taken",
+            "Skipped",
+            "Skipped for today",
+            "Not taken yet",
+            "Collapses the list",
+            "Expands the list",
+            "Records this entry",
+            "Removes this entry",
         )
     },
+    "No meds today": WT["No meds today"],
     "No Favorites Yet": ("还没有收藏", "還沒有收藏"),
     "No Drink Presets": ("没有饮品预设", "沒有飲品預設"),
     "Logged": ("已记录", "已記錄"),
@@ -8728,7 +8872,7 @@ if __name__ == "__main__":
         "When did you take %@?",
         "Hidden Classes",
         "Hide Supplements",
-        "Keeps supplement entries out of the Journal.",
+        "Keeps supplement entries, and doses logged from a Quiet med, out of the Journal.",
         "Hide Meds & Other Classes",
         "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal.",
         "Hidden entries stay recorded. Search, Insights, and exports still include them.",
@@ -9667,6 +9811,80 @@ if __name__ == "__main__":
             "Seizure risk at heavy doses. Pregabalin overdoses have caused seizures, and the amphetamine label warns that stimulants can lower the seizure threshold.",
             "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing.",
             "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Search scope",
+            "Calibration",
+            "Feeling, energy and dopamine curves based on the entries this model supports.",
+            "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.",
+            "Dopamine stores",
+            "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.",
+            "resting",
+            "full",
+            "Peaks about %@ after the first dose",
+            "Lowest at %@ full, about %@ after the first dose",
+            "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.",
+            "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.",
+            "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.",
+            "1 day ago",
+            "%lldh %lldm ago",
+            "Discard Note",
+            "Discard Summary",
+            "Add Session Note",
+            "Opens Piru on a new note, or the summary, of your most recent session.",
+            "Add ${kind} to the latest session",
+            "There is no session to add a note to yet.",
+            "Note Kind",
+            "Counted from your %@ dose",
+            "^[%lld combination](inflect: true)",
+            "Paired both ways. You can send each other sessions.",
+            "Unlock to Open Your Journal",
+            "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.",
+            "Crushed (taken as immediate release)",
+            "%@ · crushed",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Restock Inventory",
+            "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.",
+            "Items",
+            "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.",
+            "Mark as Full Supply",
+            "The new total reads as a full supply on the supply bar.",
+            "The new totals read as a full supply on the supply bar.",
+            "Restock ${items} by ${amount}",
+            "Restock All Inventory",
+            "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.",
+            "Restock every tracked item",
+            "Restock All",
+            "%@: %@ on hand",
+            "%@: %@ on hand, still low",
+            "Skipped %@: no earlier refill to repeat.",
+            "Piru is not tracking any stock yet.",
+            "Piru no longer tracks these items.",
+            "Enter an amount above zero.",
+            "Enter an amount for %@: it has no earlier refill to repeat.",
+            "Inventory Item",
+            "Amount on Hand",
+            "Low on Stock",
+            "%@ on hand",
+            "%@ on hand, low",
+            "Open Screen",
+            "Opens Piru on Inventory, Interactions, the Timeline or My Meds.",
+            "Navigation",
+            "Screen",
+            "Open ${screen}",
+            "%lld more",
+            "%@ %@ remaining, %lld%% eliminated",
+            "One standard drink",
         }
     )
     NEW_KEYS.add("^[%lld result](inflect: true)")

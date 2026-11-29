@@ -193,8 +193,10 @@ enum DoseNotificationManager {
     /// cancellation reads the durable record (spec §D), not a re-inference
     /// over raw dose scans.
     static func syncMedReminders(in context: ModelContext) {
+        guard !context.container.isLaunchFallback else { return }
         RoutineOccurrenceService.reconcile(in: context)
         scheduleMedReminders(in: context)
+        pushMedsToWatch()
     }
 
     /// ``syncMedReminders(in:)`` for launch and foreground: the reconcile's
@@ -202,10 +204,25 @@ enum DoseNotificationManager {
     /// reconcile (its fetches and its save) happens only when that decision
     /// found something to write. The reminder schedule is refreshed either way.
     static func syncMedRemindersIfNeeded(container: ModelContainer) async {
+        // The launch's temporary store lists no meds, and scheduling from it
+        // would withdraw every routine reminder (``ModelContainer/isLaunchFallback``).
+        guard !container.isLaunchFallback else { return }
         if await RoutineOccurrenceService.needsReconcile(container: container) {
             RoutineOccurrenceService.reconcile(in: container.mainContext)
+            // Only a changed day changes the watch's checklist; the watch session
+            // pushes once of its own as it activates at launch.
+            pushMedsToWatch()
         }
         scheduleMedReminders(in: container.mainContext)
+    }
+
+    /// The watch's My Meds checklist comes from the phone's manifest, and a med
+    /// added, edited or deleted, a Skip Today, or a new day changes it without a
+    /// dose: the reminder resyncs refresh the watch too.
+    private static func pushMedsToWatch() {
+        #if os(iOS)
+            PhoneSyncCoordinator.shared.pushManifest()
+        #endif
     }
 
     private static func scheduleMedReminders(in context: ModelContext) {
@@ -877,13 +894,17 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             switch actionIdentifier {
             // Skip Today runs headless: mark the occurrences in the reminder's
             // own profile, cancel the remaining re-asks, never launch the UI.
+            // Before the first unlock after a restart the journal can't be read
+            // yet, and the skip waits for it.
             case DoseNotificationManager.skipTodayActionID:
                 if let skipTarget {
-                    ProfileScope.$pinned.withValue(profile) {
-                        DoseNotificationManager.skipMedsToday(
-                            target: skipTarget,
-                            container: ProfileDirectory.shared.container(for: profile, writable: true),
-                        )
+                    ProtectedData.shared.onAvailable {
+                        ProfileScope.$pinned.withValue(profile) {
+                            DoseNotificationManager.skipMedsToday(
+                                target: skipTarget,
+                                container: ProfileDirectory.shared.container(for: profile, writable: true),
+                            )
+                        }
                     }
                 }
             // The body tap and every foreground action (Log, Restock, Add Note)
