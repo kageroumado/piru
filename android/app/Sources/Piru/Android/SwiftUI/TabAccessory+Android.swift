@@ -104,10 +104,10 @@ private struct FoldingDock<Accessory: View>: View {
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
         }
         .padding(.horizontal, 16)
-            .padding(.bottom, Self.navigationBarClearance)
-            .animation(.snappy, value: folded)
-            .onChange(of: navigator.selectedTab) {
-                DockFold.shared.isFolded = false
-            }
+        .padding(.bottom, Self.navigationBarClearance)
+        .animation(.snappy, value: folded)
+        .onChange(of: navigator.selectedTab) {
+            DockFold.shared.isFolded = false
+        }
     }
 }

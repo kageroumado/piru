@@ -682,8 +682,8 @@ extension View {
     /// above the content, under the field the navigation bar draws. It shows at every
     /// activation: the modifier sits outside `.searchable` and cannot see whether the field is
     /// focused.
-    func searchScopes<V: Hashable>(
-        _ selection: Binding<V>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes: () -> some View,
+    func searchScopes(
+        _ selection: Binding<some Hashable>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes: () -> some View,
     ) -> some View {
         VStack(spacing: 0) {
             Picker("Search scope", selection: selection) {
