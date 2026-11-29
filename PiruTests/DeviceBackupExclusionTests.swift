@@ -9,11 +9,11 @@ struct DeviceBackupExclusionTests {
 
     private func copy(
         optedIn: Bool = true, succeeded: Bool = true, file: Bool = true, key: BackupCrypto.AutomaticKey = .deviceKey,
-        readable: Bool = true, iCloud: Bool = true,
+        readable: Bool = true, iCloud: Bool = true, holds: Bool = true,
     ) -> Copy {
         Copy(
-            optedIn: optedIn, lastBackupSucceeded: succeeded, sealedFileExists: file, key: key, keyReadable: readable,
-            iCloudSignedIn: iCloud,
+            optedIn: optedIn, lastBackupSucceeded: succeeded, sealedFileExists: file, holdsEveryChange: holds, key: key,
+            keyReadable: readable, iCloudSignedIn: iCloud,
         )
     }
 
@@ -35,6 +35,45 @@ struct DeviceBackupExclusionTests {
         // A passphrase travels in the user's head.
         #expect(DeviceBackupExclusion.mayExclude(copy(key: .passphrase, iCloud: false)))
         #expect(!DeviceBackupExclusion.mayExclude(copy(succeeded: false, key: .passphrase)))
+    }
+
+    @Test
+    func `A journal changed after its copy stays in device backups`() {
+        #expect(!DeviceBackupExclusion.mayExclude(copy(holds: false)))
+        #expect(!DeviceBackupExclusion.mayExclude(copy(key: .passphrase, iCloud: false, holds: false)))
+    }
+
+    @Test
+    func `A store or its write-ahead log written after the copy is a change`() throws {
+        let fm = FileManager.default
+        let container = fm.temporaryDirectory.appendingPathComponent("changed-\(UUID().uuidString)")
+        try fm.createDirectory(at: container, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: container) }
+        let copy = Date(timeIntervalSince1970: 1_800_000_000)
+        func write(_ name: String, _ text: String, at date: Date) throws {
+            let url = container.appendingPathComponent(name)
+            try Data(text.utf8).write(to: url)
+            try fm.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
+        }
+        func changed() -> Bool {
+            DeviceBackupExclusion.changed(after: copy, storeFileNames: ["default.store"], container: container)
+        }
+
+        try write("default.store", "rows", at: copy.addingTimeInterval(-60))
+        try write("default.store-wal", "frames", at: copy.addingTimeInterval(-30))
+        #expect(!changed())
+        // SQLite makes an empty log at each open, and reads write the index.
+        try write("default.store-wal", "", at: copy.addingTimeInterval(60))
+        try write("default.store-shm", "index", at: copy.addingTimeInterval(60))
+        // Another journal's store is not this one.
+        try write("profile-x.store-wal", "frames", at: copy.addingTimeInterval(60))
+        #expect(!changed())
+
+        try write("default.store-wal", "frames", at: copy.addingTimeInterval(60))
+        #expect(changed())
+        try write("default.store-wal", "frames", at: copy.addingTimeInterval(-30))
+        try write("default.store", "rows", at: copy.addingTimeInterval(1))
+        #expect(changed())
     }
 
     @Test
