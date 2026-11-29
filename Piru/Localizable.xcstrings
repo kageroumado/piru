@@ -43113,6 +43113,34 @@
         }
       }
     },
+    "Face ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面容 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID 打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
     "Faint" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -70870,6 +70898,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optic ID"
+          }
+        }
+      }
+    },
+    "Optic ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视控 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID 打開的是目前顯示的那本日記。"
           }
         }
       }
@@ -102431,6 +102487,34 @@
         }
       }
     },
+    "Touch ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触控 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID 打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
     "Tox Info Suisse" : {
       "localizations" : {
         "es" : {
@@ -109862,6 +109946,34 @@
         }
       }
     },
+    "Your fingerprint or face opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu huella o tu cara abren el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu huella o tu cara abren el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的指纹或面部打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的指紋或臉部打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
     "Your History" : {
       "localizations" : {
         "es" : {
@@ -110366,30 +110478,30 @@
         }
       }
     },
-    "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing." : {
+    "Your passcode at the lock screen brings your journal back." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario. Face ID abre el diario que se esté mostrando."
+            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario. Face ID abre el diario que se esté mostrando."
+            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在锁定界面输入你的密码即可回到你的日记。面容 ID 打开的是当前显示的那本日记。"
+            "value" : "在锁定界面输入你的密码即可回到你的日记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在鎖定畫面輸入你的密碼即可回到你的日記。Face ID 打開的是目前顯示的那本日記。"
+            "value" : "在鎖定畫面輸入你的密碼即可回到你的日記。"
           }
         }
       }

@@ -72,6 +72,16 @@ extension BiometryKind {
         }
     }
 
+    /// What the sensor opens while the decoy journal can show.
+    var opensShowingJournal: Text {
+        switch self {
+        case .faceID: Text("Face ID opens whichever journal is showing.")
+        case .touchID: Text("Touch ID opens whichever journal is showing.")
+        case .opticID: Text("Optic ID opens whichever journal is showing.")
+        case .deviceBiometrics: Text("Your fingerprint or face opens whichever journal is showing.")
+        }
+    }
+
     /// The lock screen's button.
     var useLabel: Text {
         switch self {

@@ -8321,10 +8321,6 @@ T = {
     "Every Launch": ("每次启动", "每次啟動"),
     "Until you enter your passcode": ("直到你输入密码", "直到你輸入密碼"),
     "Open It With": ("打开方式", "打開方式"),
-    "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.": (
-        "在锁定界面输入你的密码即可回到你的日记。面容 ID 打开的是当前显示的那本日记。",
-        "在鎖定畫面輸入你的密碼即可回到你的日記。Face ID 打開的是目前顯示的那本日記。",
-    ),
     "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.": (
         "要使用“轻点背面”，请用 Piru 的“切换日记”操作创建一个快捷指令，然后在“设置 ▸ 辅助功能 ▸ 触控 ▸ 轻点背面”中选择它。",
         "要使用「背面輕點」，請用 Piru 的「切換日記」動作建立一個捷徑，然後在「設定 ▸ 輔助使用 ▸ 觸控 ▸ 背面輕點」中選擇它。",
@@ -8546,6 +8542,27 @@ T = {
     "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.": (
         "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。",
         "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。",
+    ),
+    # Decoy Journal: the sensor the device has
+    "Your passcode at the lock screen brings your journal back.": (
+        "在锁定界面输入你的密码即可回到你的日记。",
+        "在鎖定畫面輸入你的密碼即可回到你的日記。",
+    ),
+    "Face ID opens whichever journal is showing.": (
+        "面容 ID 打开的是当前显示的那本日记。",
+        "Face ID 打開的是目前顯示的那本日記。",
+    ),
+    "Touch ID opens whichever journal is showing.": (
+        "触控 ID 打开的是当前显示的那本日记。",
+        "Touch ID 打開的是目前顯示的那本日記。",
+    ),
+    "Optic ID opens whichever journal is showing.": (
+        "视控 ID 打开的是当前显示的那本日记。",
+        "Optic ID 打開的是目前顯示的那本日記。",
+    ),
+    "Your fingerprint or face opens whichever journal is showing.": (
+        "你的指纹或面部打开的是当前显示的那本日记。",
+        "你的指紋或臉部打開的是目前顯示的那本日記。",
     ),
 }
 
@@ -10535,7 +10552,6 @@ if __name__ == "__main__":
             "Every Launch",
             "Until you enter your passcode",
             "Open It With",
-            "Your passcode at the lock screen brings your journal back. Face ID opens whichever journal is showing.",
             "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.",
             "Turn Off Decoy Journal?",
             "Delete Decoy Journal",
@@ -10583,6 +10599,16 @@ if __name__ == "__main__":
         {
             "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.",
             "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.",
+        }
+    )
+    # Decoy Journal: the sensor the device has
+    NEW_KEYS.update(
+        {
+            "Your passcode at the lock screen brings your journal back.",
+            "Face ID opens whichever journal is showing.",
+            "Touch ID opens whichever journal is showing.",
+            "Optic ID opens whichever journal is showing.",
+            "Your fingerprint or face opens whichever journal is showing.",
         }
     )
     print("--- Piru main app catalog ---")
