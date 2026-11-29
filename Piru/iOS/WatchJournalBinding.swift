@@ -64,6 +64,7 @@ nonisolated enum WatchMessage: Codable, Hashable, Sendable {
 nonisolated enum WatchJournalBinding {
     static let boundJournalKey = "watchSync.boundJournal"
     static let generationOwnersKey = "watchSync.generationOwners"
+    static let resetGenerationsKey = "watchSync.resetGenerations"
 
     /// Record that `journal` is the one the watch logs into now. `true` when
     /// it is another journal than last time, in which case the generation was
@@ -86,6 +87,72 @@ nonisolated enum WatchJournalBinding {
     static func journal(ofGeneration generation: Int, defaults: UserDefaults = .standard) -> UUID? {
         (defaults.dictionary(forKey: generationOwnersKey) as? [String: String])?[String(generation)]
             .flatMap(UUID.init(uuidString:))
+    }
+
+    /// Record that Delete Everything emptied `deleted`'s journal and started
+    /// the current generation; called right after that advance. A journal
+    /// change advances the generation too, so this marker is what tells the
+    /// two apart: a message made from the emptied journal's list before it is
+    /// never logged. `true` when the watch's journal is the one emptied.
+    ///
+    /// Another profile's journal emptied leaves the watch's alone: the
+    /// generation it just left is recorded as the watch's journal's, so a
+    /// dose made from that list is still logged there.
+    @discardableResult
+    static func noteReset(of deleted: UUID, defaults: UserDefaults = .standard) -> Bool {
+        guard let bound = defaults.string(forKey: boundJournalKey) else { return true }
+        let current = JournalResetGeneration.current(in: defaults)
+        guard bound == deleted.uuidString else {
+            var owners = defaults.dictionary(forKey: generationOwnersKey) as? [String: String] ?? [:]
+            owners[String(current - 1)] = bound
+            defaults.set(owners, forKey: generationOwnersKey)
+            return false
+        }
+        var resets = defaults.dictionary(forKey: resetGenerationsKey) as? [String: String] ?? [:]
+        resets[String(current)] = bound
+        defaults.set(resets, forKey: resetGenerationsKey)
+        return true
+    }
+
+    /// Whether Delete Everything emptied `journal` after `generation`.
+    static func wasEmptied(_ journal: UUID, after generation: Int, defaults: UserDefaults = .standard) -> Bool {
+        let resets = defaults.dictionary(forKey: resetGenerationsKey) as? [String: String] ?? [:]
+        return resets.contains { key, value in
+            (Int(key) ?? .min) > generation && value == journal.uuidString
+        }
+    }
+
+    // MARK: - Routing
+
+    /// What becomes of a message from the watch.
+    enum Route: Equatable {
+        /// Logged into the bound journal now, as this message: stamped with
+        /// the current generation, since its list was the bound journal's.
+        case apply(WatchMessage)
+        /// Held for that journal, and logged when it is bound and open.
+        case hold(UUID)
+        /// Made from a list no journal takes any more: refused.
+        case refuse
+    }
+
+    /// Where `message` goes, decided by the journal whose list it was made
+    /// from before anything else: a message is only ever logged into that
+    /// journal. Made from `bound`'s list, under this generation or one before
+    /// the journal switched away, it is logged now, or held for `bound` while
+    /// the journal is `sealed` on a locked phone. Made from another journal's
+    /// list, it is held for that journal, sealed or not. Made from a list that
+    /// Delete Everything emptied since, or under a generation no journal
+    /// change recorded, it is refused.
+    static func route(_ message: WatchMessage, bound: UUID, sealed: Bool, defaults: UserDefaults = .standard) -> Route {
+        let generation = message.journalGeneration ?? 0
+        let current = JournalResetGeneration.current(in: defaults)
+        let owner = generation == current ? bound : journal(ofGeneration: generation, defaults: defaults)
+        guard let owner, !wasEmptied(owner, after: generation, defaults: defaults) else { return .refuse }
+        guard owner == bound else { return .hold(owner) }
+        if sealed { return .hold(bound) }
+        var stamped = message
+        stamped.journalGeneration = current
+        return .apply(stamped)
     }
 
     // MARK: - Held messages

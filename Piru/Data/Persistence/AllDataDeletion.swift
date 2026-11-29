@@ -25,7 +25,7 @@ enum AllDataDeletion {
         JournalResetGeneration.advance()
         DoseLogService.shared.changed()
         #if os(iOS)
-            PhoneSyncCoordinator.shared.journalWasDeleted()
+            PhoneSyncCoordinator.shared.journalWasDeleted(ProfileDirectory.shared.activeProfileID)
         #endif
         ActiveSessionManager.shared.clearSession()
         DayResolveCache.shared.clear()

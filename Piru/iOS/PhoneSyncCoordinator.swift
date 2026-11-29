@@ -119,7 +119,11 @@ final class PhoneSyncCoordinator: NSObject {
     }
 
     /// Publish an empty snapshot immediately; activation retries from the empty store if offline.
-    func journalWasDeleted() {
+    /// Called after Delete Everything emptied `deleted`'s journal and advanced the generation,
+    /// which is marked as a reset: a dose the watch made from that journal's list is never logged.
+    /// Another profile's journal is no concern of the watch's, which is told nothing.
+    func journalWasDeleted(_ deleted: UUID) {
+        guard WatchJournalBinding.noteReset(of: deleted) else { return }
         send(QuickLogManifest(generatedAt: Date(), items: [], journalGeneration: JournalResetGeneration.current()))
     }
 
@@ -159,30 +163,39 @@ final class PhoneSyncCoordinator: NSObject {
         guard let journal else { return }
         // Seal When iPhone Locks: nothing writes the journal while the phone
         // is locked. The message waits, and arrives after the unlock.
-        if PrivacySettings.sealsWhenLocked(),
-           StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable {
-            WatchJournalBinding.hold(message, for: journal)
-            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held until the phone unlocks")
-            return
-        }
-        let generation = message.journalGeneration ?? 0
-        if generation != JournalResetGeneration.current(),
-           let owner = WatchJournalBinding.journal(ofGeneration: generation), owner != journal {
+        let sealed = PrivacySettings.sealsWhenLocked()
+            && (StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable)
+        switch WatchJournalBinding.route(message, bound: journal, sealed: sealed) {
+        case let .apply(stamped):
+            apply(stamped)
+        case let .hold(owner):
             WatchJournalBinding.hold(message, for: owner)
-            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held for its own journal")
-            return
+            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held for \(owner == journal ? "the unlock" : "its own journal", privacy: .public)")
+        case .refuse:
+            refuse(message, sealed: sealed)
         }
-        apply(message)
+    }
+
+    /// Answer a message no journal takes, like a refusal in `apply`. A sealed
+    /// journal cannot be read for the manifest; the next push after the
+    /// unlock answers it.
+    private func refuse(_ message: WatchMessage, sealed: Bool) {
+        Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → staleJournal")
+        if let change = message.medChange { WatchMedChange.record(change) }
+        if !sealed { pushManifest() }
     }
 
     /// Apply every message held for the bound journal, in the order they came. Called
-    /// at each bind and when the phone unlocks.
+    /// at each bind and when the phone unlocks. Each is routed again: one whose journal
+    /// Delete Everything emptied since it was held is refused.
     func logHeld() {
         guard let journal, !StoreLaunchState.shared.sealedUntilUnlock else { return }
-        for var message in WatchJournalBinding.takeHeld(for: journal) {
-            // Held for this journal, whatever generation it was made under.
-            message.journalGeneration = JournalResetGeneration.current()
-            apply(message)
+        for message in WatchJournalBinding.takeHeld(for: journal) {
+            switch WatchJournalBinding.route(message, bound: journal, sealed: false) {
+            case let .apply(stamped): apply(stamped)
+            case let .hold(owner): WatchJournalBinding.hold(message, for: owner)
+            case .refuse: refuse(message, sealed: false)
+            }
         }
     }
 
