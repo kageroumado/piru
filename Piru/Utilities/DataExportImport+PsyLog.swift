@@ -716,8 +716,12 @@ extension DataExportImport {
         })
         for timed in timedNotes {
             let text = timed.note.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty, held.insert("\(timed.time)|\(text)").inserted else { continue }
-            context.insert(SessionNote(timestamp: Date(ms: timed.time), text: text, session: session))
+            // Keyed on the time as stored, which is not the file's when
+            // `Date(ms:)` had to hold it in range, so the same file again
+            // adds nothing.
+            let time = Date(ms: timed.time)
+            guard !text.isEmpty, held.insert("\(time.msSince1970)|\(text)").inserted else { continue }
+            context.insert(SessionNote(timestamp: time, text: text, session: session))
         }
     }
 

@@ -65,7 +65,7 @@ nonisolated struct DrugsProSubstance: Decodable {
     var doseMult: Double?
     /// Minutes after the experience's zero point. It runs past midnight
     /// (`timeHHMM` "02:23" at 719 minutes after "14:24"), so it is what says
-    /// which day a dose fell on.
+    /// which day a dose fell on. Held to ``maximumMinutesAhead`` either way.
     var minutesAhead: Int
     /// Local wall-clock time, `HH:mm`.
     var timeHHMM: String?
@@ -88,17 +88,27 @@ nonisolated struct DrugsProSubstance: Decodable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         doseMult = Self.lenientNumber(c, .doseMult)
-        minutesAhead = try c.decodeIfPresent(Int.self, forKey: .minutesAhead) ?? 0
+        let ahead = try c.decodeIfPresent(Int.self, forKey: .minutesAhead) ?? 0
+        minutesAhead = min(max(ahead, -Self.maximumMinutesAhead), Self.maximumMinutesAhead)
         timeHHMM = try c.decodeIfPresent(String.self, forKey: .timeHHMM)
         roaName = try c.decodeIfPresent(String.self, forKey: .roaName)
         tag = try c.decodeIfPresent(String.self, forKey: .tag) ?? ""
         goal = try c.decodeIfPresent(String.self, forKey: .goal) ?? ""
     }
 
-    /// A number, or one written as a string; anything else reads as no number.
+    /// The furthest a dose may sit from its experience's zero point: a year of
+    /// minutes, past any experience, and far inside what the clock and day
+    /// arithmetic in ``DataExportImport/importDrugsPro(data:context:)`` can
+    /// add without overflowing.
+    static let maximumMinutesAhead = 525_600
+
+    /// A number, or a finite one written as a string; anything else reads as
+    /// no number. `Double("inf")` parses, and an infinite amount is one no
+    /// later export can encode.
     private static func lenientNumber(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Double? {
         if let number = try? c.decodeIfPresent(Double.self, forKey: key) { return number }
-        return (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0.flatMap { Double($0) } }
+        let spelled = (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0.flatMap { Double($0) } }
+        return spelled.flatMap { $0.isFinite ? $0 : nil }
     }
 }
 
@@ -270,9 +280,12 @@ private struct DrugsProLedger {
         "\(day)|\(name.lowercased())|\(amount.map { "\($0)" } ?? "?")"
     }
 
+    /// The day `yyyy-MM-dd` names; `nil` when a field is outside what that
+    /// spelling holds, so `Calendar` is never handed a year of `Int.max`.
     static func day(_ iso: String, calendar: Calendar) -> Date? {
         let parts = iso.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
+        guard parts.count == 3, (1 ... 9999).contains(parts[0]), (1 ... 12).contains(parts[1]), (1 ... 31).contains(parts[2])
+        else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
