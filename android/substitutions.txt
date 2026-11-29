@@ -71,6 +71,8 @@
 \bscrollEdgeEffectStyle\(	androidScrollEdgeEffectStyle(
 \.stringArray\(forKey:	.androidStringArray(forKey:
 \bcontrolSize\(	androidControlSize(
+\.focusable\(\)	.androidFocusable()
+\.focusEffectDisabled\(\)	.androidFocusEffectDisabled()
 \btruncationMode\(	androidTruncationMode(
 \bglassEffect\(	androidGlassEffect(
 \bpresentationCompactAdaptation\(	androidPresentationCompactAdaptation(

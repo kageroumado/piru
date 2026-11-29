@@ -1,5 +1,5 @@
-// The slice of Security and CommonCrypto that BackupCrypto and ShareIdentity call, so their
-// code compiles unchanged. A keychain item is a file in the app's private directory, sealed
+// The slice of Security and CommonCrypto that BackupCrypto, ShareIdentity and App Lock's
+// passcode vault call, so their code compiles unchanged. A keychain item is a file in the app's private directory, sealed
 // with AES-GCM under a key the Android Keystore holds and never exports
 // (Skip/AndroidKeystore.kt), so the file alone opens nowhere else. The manifest's backup rules
 // keep the files on the device: no cloud backup and no device-to-device transfer carries them.
@@ -30,6 +30,7 @@ nonisolated let kSecAttrSynchronizableAny = "syna"
 nonisolated let kSecAttrAccessible = "pdmn"
 nonisolated let kSecAttrAccessibleAfterFirstUnlock = "ck"
 nonisolated let kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly = "cku"
+nonisolated let kSecAttrAccessibleWhenUnlockedThisDeviceOnly = "aku"
 nonisolated let kSecUseDataProtectionKeychain = "u_DataProtectionKeychain"
 nonisolated let kSecValueData = "v_Data"
 nonisolated let kSecReturnData = "r_Data"
@@ -103,6 +104,21 @@ nonisolated func SecItemCopyMatching(_ query: CFDictionary, _ result: UnsafeMuta
     guard let data = try? Data(contentsOf: item.plain) else { return errSecItemNotFound }
     result?.pointee = data
     return errSecSuccess
+}
+
+/// Replaces an item's data. The new file is sealed like any written now, and a plain one
+/// from an earlier build goes with the replacement.
+nonisolated func SecItemUpdate(_ query: CFDictionary, _ attributes: CFDictionary) -> OSStatus {
+    guard let item = KeychainItem(query), let data = attributes[kSecValueData] as? Data else { return errSecParam }
+    guard item.exists else { return errSecItemNotFound }
+    guard let sealed = AndroidKeystore.seal(data, label: item.name) else { return errSecInteractionNotAllowed }
+    do {
+        try sealed.write(to: item.sealed, options: .atomic)
+        try? FileManager.default.removeItem(at: item.plain)
+        return errSecSuccess
+    } catch {
+        return errSecParam
+    }
 }
 
 @discardableResult

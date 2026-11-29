@@ -23,11 +23,18 @@ enum PlatformPasteboard {
     static func copy(image _: UIImage) {}
 
     static func copy(data _: Data, type _: String) {}
+
+    /// Copies a secret, marked sensitive so Android 13 and later show no preview of it, and
+    /// clears it after two minutes when nothing was copied since (Skip/AndroidPrivacy.kt).
+    static func copySecret(_ string: String) {
+        AndroidPrivacy.copySecret(string)
+    }
 }
 
 enum PlatformHaptics {
     static func success() {}
     static func impact() {}
+    static func error() {}
 }
 
 func openPlatformSettings() {

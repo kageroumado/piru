@@ -15,13 +15,48 @@ import SwiftUI
     /// substance catalog onto the phone before anything can read it.
     public var body: some View {
         CatalogGate {
-            ContentView()
-                .modelContainer(PiruAndroidLaunch.container)
+            JournalRoot()
                 .task {
                     await PiruAndroidLaunch.finishLaunching()
                 }
         }
         .modifier(ProblemReportPrompt())
+    }
+}
+
+/// The journal that is showing, under App Lock's lock screen. `ProfileRoot` hands the tree
+/// the active profile's store and rebuilds it when that changes, which is how the decoy
+/// journal takes the place of the user's own and gives it back.
+///
+/// The lock screen is a layer of this stack, observed here: an `.overlay` drawn from a view
+/// modifier, as the Mac does it (`privacyShield()`), never appears under SkipUI. A sheet is
+/// shown above the whole stack, so the sheets close as Piru locks, and none opens while it
+/// is locked.
+private struct JournalRoot: View {
+    @State private var lock = AppLockStore.shared
+    @State private var navigator = AppNavigator.shared
+
+    var body: some View {
+        // The journal opens on the first read of the launch's container.
+        let _ = PiruAndroidLaunch.container
+        ZStack {
+            ProfileRoot {
+                ContentView()
+            }
+            .disabled(lock.isLocked)
+            .accessibilityHidden(lock.isLocked)
+            if lock.isLocked {
+                AppLockScreen(isActive: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Theme.background)
+            }
+        }
+        .onChange(of: lock.isLocked) { _, locked in
+            if locked { navigator.dismissAll() }
+        }
+        .onChange(of: navigator.sheetStack.isEmpty) { _, isEmpty in
+            if lock.isLocked, !isEmpty { navigator.dismissAll() }
+        }
     }
 }
 
@@ -49,7 +84,11 @@ import SwiftUI
     /// the launch task's work, so a resume counts only once the launch passes have run.
     /* SKIP @bridge */ public func onResume() {
         guard PiruAndroidLaunch.finishedLaunching else { return }
-        AppLaunch.becameActive(container: PiruAndroidLaunch.container)
+        MainActor.assumeIsolated {
+            // Lock After counts from the last stop.
+            AppLockStore.shared.returningToForeground()
+        }
+        AppLaunch.becameActive(container: PiruAndroidLaunch.activeContainer)
     }
 
     /// Pending edits are saved before Android may stop the process: autosave waits for the
@@ -57,12 +96,20 @@ import SwiftUI
     /* SKIP @bridge */ public func onPause() {
         guard PiruAndroidLaunch.finishedLaunching else { return }
         MainActor.assumeIsolated {
-            try? PiruAndroidLaunch.container.flush()
+            try? PiruAndroidLaunch.activeContainer.flush()
         }
-        Task { await AppLaunch.enteredBackground(container: PiruAndroidLaunch.container) }
+        Task { await AppLaunch.enteredBackground(container: PiruAndroidLaunch.activeContainer) }
     }
 
-    /* SKIP @bridge */ public func onStop() {}
+    /// Piru left the screen: the Lock After clock starts. A pause alone does not start it,
+    /// since the biometric prompt and a permission dialog pause the activity without
+    /// leaving it.
+    /* SKIP @bridge */ public func onStop() {
+        guard PiruAndroidLaunch.finishedLaunching else { return }
+        MainActor.assumeIsolated {
+            AppLockStore.shared.movedToBackground()
+        }
+    }
     /* SKIP @bridge */ public func onDestroy() {}
     /* SKIP @bridge */ public func onLowMemory() {}
 }
@@ -99,6 +146,14 @@ enum PiruAndroidLaunch {
                 try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
             }
         }
-        return AppLaunch.openStore()
+        let container = AppLaunch.openStore()
+        AndroidRecentsCard.install()
+        return container
     }()
+
+    /// The store of the journal that is showing: the launch's, until the decoy journal
+    /// takes its place or gives it back.
+    static var activeContainer: ModelContainer {
+        ProfileDirectory.shared.openedActiveContainer ?? container
+    }
 }

@@ -2,9 +2,19 @@
 // shared code already handles on a device without the feature: no iCloud, no app-group
 // container, no security scope.
 
+import Android
 import Dispatch
 import Foundation
 import SkipFuse
+
+/// Darwin's nanosecond clock read, for the one clock App Lock asks for: time since boot that
+/// counts sleep and that the date in Settings cannot move. Darwin's `CLOCK_MONOTONIC` counts
+/// sleep; Linux's stops for it, so this reads `CLOCK_BOOTTIME` whatever clock is named.
+nonisolated func clock_gettime_nsec_np(_: clockid_t) -> UInt64 {
+    var time = timespec()
+    guard clock_gettime(CLOCK_BOOTTIME, &time) == 0 else { return 0 }
+    return UInt64(time.tv_sec) * 1_000_000_000 + UInt64(time.tv_nsec)
+}
 
 extension AndroidBundle {
     /// SwiftPM's generated `Bundle.module` accessor passes a private class that the module's
