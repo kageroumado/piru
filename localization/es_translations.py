@@ -4010,6 +4010,8 @@ ES = {
     "Touch ID opens whichever journal is showing.": "Touch ID abre el diario que se esté mostrando.",
     "Optic ID opens whichever journal is showing.": "Optic ID abre el diario que se esté mostrando.",
     "Your fingerprint or face opens whichever journal is showing.": "Tu huella o tu cara abren el diario que se esté mostrando.",
+    # App Lock: the pad's short biometric label
+    "Biometrics": "Biometría",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

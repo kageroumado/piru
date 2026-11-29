@@ -45,7 +45,7 @@ struct AppLockScreen: View {
     private var biometricAction: PasscodePad.Action? {
         guard lock.offersBiometrics, let biometry = lock.biometry else { return nil }
         return PasscodePad.Action(
-            label: biometry.name,
+            label: biometry.padLabel,
             accessibilityLabel: biometry.useLabel,
             isEnabled: !lock.isAuthenticating,
         ) {
@@ -70,6 +70,14 @@ extension BiometryKind {
         case .touchID: Text("Touch ID")
         case .opticID: Text("Optic ID")
         case .deviceBiometrics: Text("Fingerprint or Face")
+        }
+    }
+
+    /// The sensor's name under the lock screen's pad, where only a short one fits.
+    var padLabel: Text {
+        switch self {
+        case .deviceBiometrics: Text("Biometrics")
+        default: name
         }
     }
 

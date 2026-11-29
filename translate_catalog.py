@@ -8568,6 +8568,8 @@ T = {
         "你的指纹或面部打开的是当前显示的那本日记。",
         "你的指紋或臉部打開的是目前顯示的那本日記。",
     ),
+    # App Lock: the pad's short biometric label
+    "Biometrics": ("生物识别", "生物辨識"),
 }
 
 # Widget translations
@@ -10614,6 +10616,12 @@ if __name__ == "__main__":
             "Touch ID opens whichever journal is showing.",
             "Optic ID opens whichever journal is showing.",
             "Your fingerprint or face opens whichever journal is showing.",
+        }
+    )
+    # App Lock: the pad's short biometric label
+    NEW_KEYS.update(
+        {
+            "Biometrics",
         }
     )
     print("--- Piru main app catalog ---")
