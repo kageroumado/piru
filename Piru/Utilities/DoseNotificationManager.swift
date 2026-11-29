@@ -193,6 +193,7 @@ enum DoseNotificationManager {
     /// cancellation reads the durable record (spec §D), not a re-inference
     /// over raw dose scans.
     static func syncMedReminders(in context: ModelContext) {
+        guard !context.container.isLaunchFallback else { return }
         RoutineOccurrenceService.reconcile(in: context)
         scheduleMedReminders(in: context)
         pushMedsToWatch()
@@ -203,6 +204,9 @@ enum DoseNotificationManager {
     /// reconcile (its fetches and its save) happens only when that decision
     /// found something to write. The reminder schedule is refreshed either way.
     static func syncMedRemindersIfNeeded(container: ModelContainer) async {
+        // The launch's temporary store lists no meds, and scheduling from it
+        // would withdraw every routine reminder (``ModelContainer/isLaunchFallback``).
+        guard !container.isLaunchFallback else { return }
         if await RoutineOccurrenceService.needsReconcile(container: container) {
             RoutineOccurrenceService.reconcile(in: container.mainContext)
             // Only a changed day changes the watch's checklist; the watch session
@@ -605,22 +609,22 @@ enum DoseNotificationManager {
                 deepLink: primary.deepLink,
                 quiet: primary.quiet,
             )
-            let trigger: UNNotificationTrigger
+            let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
                 let interval = fireDate.timeIntervalSince(.now)
                 guard interval > 0 else { continue }
-                trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, after: interval)
             } else {
                 var components = DateComponents()
                 components.hour = primary.timeMinutes / 60
                 components.minute = primary.timeMinutes % 60
-                trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+                request = UNNotificationRequest(
+                    identifier: primary.identifier,
+                    content: content,
+                    trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true),
+                )
             }
-            try? await center.add(UNNotificationRequest(
-                identifier: primary.identifier,
-                content: content,
-                trigger: trigger,
-            ))
+            try? await center.add(request)
             if JournalResetGeneration.current() != generation {
                 center.removePendingNotificationRequests(withIdentifiers: [primary.identifier])
                 return
@@ -641,11 +645,8 @@ enum DoseNotificationManager {
                 deepLink: followUp.deepLink,
                 quiet: followUp.quiet,
             )
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
-            try? await center.add(UNNotificationRequest(
-                identifier: followUp.identifier,
-                content: content,
-                trigger: trigger,
+            try? await center.add(NotificationDisclosure.oneShot(
+                identifier: followUp.identifier, content: content, after: interval,
             ))
             if JournalResetGeneration.current() != generation {
                 center.removePendingNotificationRequests(withIdentifiers: [followUp.identifier])
@@ -734,9 +735,8 @@ enum DoseNotificationManager {
             interruptionLevel: quiet ? .passive : NotificationPreferencesStore.interruptionLevel(for: type),
         )
         content.relevanceScore = quiet ? 0.3 : (type == .routine ? 1.0 : 0.6)
-        var userInfo: [String: Any] = [skipTargetUserInfoKey: skipTarget]
-        if let deepLink { userInfo[deepLinkUserInfoKey] = deepLink }
-        content.userInfo = userInfo
+        content.userInfo[skipTargetUserInfoKey] = skipTarget
+        if let deepLink { content.userInfo[deepLinkUserInfoKey] = deepLink }
         return content
     }
 
@@ -808,7 +808,7 @@ enum DoseNotificationManager {
             category: inventoryCategoryID,
             threadIdentifier: inventoryThreadIdentifier,
         )
-        content.userInfo = [deepLinkUserInfoKey: "\(DeepLink.scheme)://inventory/\(itemID.uuidString)"]
+        content.userInfo[deepLinkUserInfoKey] = "\(DeepLink.scheme)://inventory/\(itemID.uuidString)"
         UNUserNotificationCenter.current().add(UNNotificationRequest(
             identifier: inventoryNotificationIdentifier(itemID),
             content: content,
@@ -887,16 +887,24 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
 
         DispatchQueue.main.async {
             defer { completionHandler() }
+            // A reminder of a profile the journal on screen does not hold
+            // (the decoy is showing): the tap opens Piru as it stands and
+            // goes no further.
+            guard ProfileSwitcher.canOpen(profile) else { return }
             switch actionIdentifier {
             // Skip Today runs headless: mark the occurrences in the reminder's
             // own profile, cancel the remaining re-asks, never launch the UI.
+            // Before the first unlock after a restart the journal can't be read
+            // yet, and the skip waits for it.
             case DoseNotificationManager.skipTodayActionID:
                 if let skipTarget {
-                    ProfileScope.$pinned.withValue(profile) {
-                        DoseNotificationManager.skipMedsToday(
-                            target: skipTarget,
-                            container: ProfileDirectory.shared.container(for: profile, writable: true),
-                        )
+                    ProtectedData.shared.onAvailable {
+                        ProfileScope.$pinned.withValue(profile) {
+                            DoseNotificationManager.skipMedsToday(
+                                target: skipTarget,
+                                container: ProfileDirectory.shared.container(for: profile, writable: true),
+                            )
+                        }
                     }
                 }
             // The body tap and every foreground action (Log, Restock, Add Note)
@@ -910,8 +918,10 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
                       let url = URL(string: link),
                       let outcome = DeepLink.decode(url)
                 else { return }
-                Task(name: "Open notification") {
-                    await ProfileSwitcher.switchTo(profile)
+                // Through the one gate links take: while Piru is locked the
+                // tap waits for the unlock, and a profile the journal on
+                // screen then does not hold is not opened.
+                ProfileSwitcher.open(DeepLink.tagging(url, profile: profile)) { _ in
                     AppNavigator.shared.apply(outcome)
                 }
             default:

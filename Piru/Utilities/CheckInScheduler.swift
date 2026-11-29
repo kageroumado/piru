@@ -189,10 +189,8 @@ enum CheckInScheduler {
                 guard isCurrent() else { return }
                 let interval = prompt.date.timeIntervalSinceNow
                 guard interval > 0 else { continue }
-                let request = UNNotificationRequest(
-                    identifier: prompt.identifier,
-                    content: prompt.content,
-                    trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false),
+                let request = NotificationDisclosure.oneShot(
+                    identifier: prompt.identifier, content: prompt.content, after: interval,
                 )
                 do {
                     try await center.add(request)
@@ -291,7 +289,7 @@ enum CheckInScheduler {
                 category: categoryID,
                 threadIdentifier: thread,
             )
-            content.userInfo = [DoseNotificationManager.deepLinkUserInfoKey: deepLink]
+            content.userInfo[DoseNotificationManager.deepLinkUserInfoKey] = deepLink
             return Prompt(identifier: identifier(sessionID: session.id, ordinal: index), date: date, content: content)
         }
     }

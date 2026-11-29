@@ -510,6 +510,28 @@ T = {
     "Neon City on a CRT": ("CRT 上的霓虹城", "CRT 上的霓虹城"),
     # Romanized Japanese app names stay as they are, like Tsuki / Yuki / Kumo.
     "Hanabi": ("Hanabi", "Hanabi"),
+    "Kaleidoscope": ("万花筒", "萬花筒"),
+    "Fractal": ("分形", "碎形"),
+    "Halls": ("回廊", "迴廊"),
+    "Detail": ("细节", "細節"),
+    "Line": ("线条", "線條"),
+    "Hex Color": ("十六进制颜色", "十六進位顏色"),
+    "Random Seed": ("随机种子", "隨機種子"),
+    "Pattern": ("图案", "圖案"),
+    "Shifting Colors": ("流转色彩", "流轉色彩"),
+    "Seed": ("种子", "種子"),
+    "Blur": ("模糊", "模糊"),
+    "Mirrors": ("镜面", "鏡面"),
+    "One": ("一", "一"),
+    "Four": ("四", "四"),
+    "Six": ("六", "六"),
+    "Speed": ("速度", "速度"),
+    "Melt": ("融化", "融化"),
+    "Reset Pattern": ("重置图案", "重設圖案"),
+    "Any word grows its own pattern, and the same word always grows the same one.": (
+        "任何词语都会长出自己的图案，同一个词总是长出同一个图案。",
+        "任何詞語都會長出自己的圖案，同一個詞總是長出同一個圖案。",
+    ),
     "Selenia": ("Selenia", "Selenia"),
     "Engraved gold, a plum night, a turning wheel": (
         "镌刻的金色、梅紫夜空、缓缓旋转的星盘",
@@ -6882,6 +6904,10 @@ T = {
         "GRDB.swift。版权所有 © Gwendal Roué。",
         "GRDB.swift。版權所有 © Gwendal Roué。",
     ),
+    "Star Nest, which the Kaleidoscope skin's light follows. Copyright © Pablo Roman Andrioli.": (
+        "Star Nest，万花筒皮肤的光效以其为蓝本。版权所有 © Pablo Roman Andrioli。",
+        "Star Nest，萬花筒外觀的光效以其為藍本。版權所有 © Pablo Roman Andrioli。",
+    ),
     "Help is available through the numbers in Get Help.": (
         "可以通过“获取帮助”中的电话号码求助。",
         "可以透過「取得協助」中的電話號碼求助。",
@@ -8283,6 +8309,346 @@ T = {
         "記錄一次注射用雌二醇或睪固酮酯，即可查看估算濃度。",
     ),
     "Log an Injection": ("记录注射", "記錄注射"),
+    # App Lock and Privacy
+    "App Lock": ("应用锁", "App 鎖定"),
+    "Lock Piru": ("锁定 Piru", "鎖定 Piru"),
+    "Face ID": ("面容 ID", "Face ID"),
+    "Touch ID": ("触控 ID", "Touch ID"),
+    "Optic ID": ("视控 ID", "Optic ID"),
+    "Fingerprint or Face": ("指纹或面部", "指紋或臉部"),
+    "Change Passcode": ("更改密码", "更改密碼"),
+    "Lock After": ("锁定时间", "鎖定時間"),
+    "Immediately": ("立即", "立即"),
+    "1 Minute": ("1 分钟", "1 分鐘"),
+    "15 Minutes": ("15 分钟", "15 分鐘"),
+    "Lock Now": ("立即锁定", "立即鎖定"),
+    "Your iPhone passcode doesn't open Piru.": (
+        "iPhone 密码无法打开 Piru。",
+        "iPhone 密碼無法打開 Piru。",
+    ),
+    "Your iPad passcode doesn't open Piru.": (
+        "iPad 密码无法打开 Piru。",
+        "iPad 密碼無法打開 Piru。",
+    ),
+    "Your Mac password doesn't open Piru.": ("Mac 密码无法打开 Piru。", "Mac 密碼無法打開 Piru。"),
+    "Your phone's screen lock doesn't open Piru.": (
+        "手机的锁屏密码无法打开 Piru。",
+        "手機的螢幕鎖定密碼無法打開 Piru。",
+    ),
+    "Outside Piru": ("Piru 之外", "Piru 之外"),
+    "Hide Details": ("隐藏详情", "隱藏詳細資訊"),
+    "Blur in App Switcher": ("在 App 切换器中模糊", "在 App 切換器中模糊"),
+    "Notifications, widgets and the Live Activity show the time, never what or how much.": (
+        "通知、小组件和实时活动只显示时间，不显示内容和剂量。",
+        "通知、小工具和即時動態只顯示時間，不顯示內容和劑量。",
+    ),
+    "Enter Piru Passcode": ("输入 Piru 密码", "輸入 Piru 密碼"),
+    "Use Face ID": ("使用面容 ID", "使用 Face ID"),
+    "Use Touch ID": ("使用触控 ID", "使用 Touch ID"),
+    "Use Optic ID": ("使用视控 ID", "使用 Optic ID"),
+    "Use Fingerprint or Face": ("使用指纹或面部", "使用指紋或臉部"),
+    "Try again at %@": ("请在 %@ 重试", "請在 %@ 重試"),
+    "Passcode": ("密码", "密碼"),
+    "%lld of %lld digits entered": ("已输入 %1$lld / %2$lld 位", "已輸入 %1$lld / %2$lld 位"),
+    "Open Piru": ("打开 Piru", "打開 Piru"),
+    "Enter Your Passcode": ("输入你的密码", "輸入你的密碼"),
+    "Create a Decoy Passcode": ("创建伪装密码", "建立偽裝密碼"),
+    "Enter a New Passcode": ("输入新密码", "輸入新密碼"),
+    "Create a Piru Passcode": ("创建 Piru 密码", "建立 Piru 密碼"),
+    "Enter It Again": ("再次输入", "再次輸入"),
+    "Those didn't match. Start again.": (
+        "两次输入不一致，请重新开始。",
+        "兩次輸入不一致，請重新開始。",
+    ),
+    "That passcode is taken. Pick another.": (
+        "这个密码已被使用，请换一个。",
+        "這個密碼已被使用，請換一個。",
+    ),
+    "Couldn't save the passcode. Try again.": ("无法保存密码，请重试。", "無法儲存密碼，請重試。"),
+    "Reminder": ("提醒", "提醒"),
+    # Device backups
+    "Files": ("文件", "檔案"),
+    "Device Backups": ("设备备份", "裝置備份"),
+    "Journal Left Out": ("不含日记", "不含日記"),
+    "Journal Included": ("包含日记", "包含日記"),
+    "Protect with a Passphrase Instead": ("改用口令保护", "改用通行碼保護"),
+    "Use iCloud Keychain Instead": ("改用 iCloud 钥匙串", "改用 iCloud 鑰匙圈"),
+    "Couldn't Change the Backup Key": ("无法更改备份密钥", "無法更改備份金鑰"),
+    "Waiting for iCloud Keychain": ("正在等待 iCloud 钥匙串", "正在等待 iCloud 鑰匙圈"),
+    "Restore Your Journal": ("恢复你的日记", "還原你的日記"),
+    "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.": (
+        "你的日记在这台设备上 Piru 的加密备份里。用你的口令即可打开。",
+        "你的日記在這部裝置上 Piru 的加密備份裡。用你的通行碼即可打開。",
+    ),
+    "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.": (
+        "Piru 无法读取这台设备上的备份。备份会保持原样，在它能打开之前，不会有新的备份替换它。",
+        "Piru 無法讀取這部裝置上的備份。備份會維持原樣，在它能打開之前，不會有新的備份取代它。",
+    ),
+    # Decoy Journal
+    "Decoy Journal": ("伪装日记", "偽裝日記"),
+    "Needs App Lock": ("需要应用锁", "需要 App 鎖定"),
+    "A second journal of coffee and vitamins that opens in place of yours.": (
+        "第二本日记，记的是咖啡和维生素，会代替你的日记打开。",
+        "第二本日記，記的是咖啡和維他命，會代替你的日記打開。",
+    ),
+    "Everyday": ("日常", "日常"),
+    "Coffee and vitamins, most days": (
+        "咖啡和维生素，大多数日子都有",
+        "咖啡和維他命，大多數日子都有",
+    ),
+    "Shows": ("显示内容", "顯示內容"),
+    "Decoy Passcode": ("伪装密码", "偽裝密碼"),
+    "At the lock screen": ("在锁定界面输入", "在鎖定畫面輸入"),
+    "Back Tap": ("轻点背面", "背面輕點"),
+    "Set up in Shortcuts": ("在“快捷指令”中设置", "在「捷徑」中設定"),
+    "Every Launch": ("每次启动", "每次啟動"),
+    "Until you enter your passcode": ("直到你输入密码", "直到你輸入密碼"),
+    "Open It With": ("打开方式", "打開方式"),
+    "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.": (
+        "要使用“轻点背面”，请用 Piru 的“切换日记”操作创建一个快捷指令，然后在“设置 ▸ 辅助功能 ▸ 触控 ▸ 轻点背面”中选择它。",
+        "要使用「背面輕點」，請用 Piru 的「切換日記」動作建立一個捷徑，然後在「設定 ▸ 輔助使用 ▸ 觸控 ▸ 背面輕點」中選擇它。",
+    ),
+    "Turn Off Decoy Journal?": ("关闭伪装日记？", "關閉偽裝日記？"),
+    "Delete Decoy Journal": ("删除伪装日记", "刪除偽裝日記"),
+    "Turning it off deletes the decoy journal and everything logged in it.": (
+        "关闭后会删除伪装日记以及其中记录的全部内容。",
+        "關閉後會刪除偽裝日記以及其中記錄的全部內容。",
+    ),
+    "Couldn't Change Decoy Journal": ("无法更改伪装日记", "無法更改偽裝日記"),
+    "Switch Journal": ("切换日记", "切換日記"),
+    "Switches the journal Piru shows.": ("切换 Piru 显示的日记。", "切換 Piru 顯示的日記。"),
+    # Seal When iPhone Locks
+    "Seal When iPhone Locks": ("iPhone 锁定时封存", "iPhone 鎖定時封存"),
+    "Seal When iPad Locks": ("iPad 锁定时封存", "iPad 鎖定時封存"),
+    "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": (
+        "iPhone 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。",
+        "iPhone 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。",
+    ),
+    "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.": (
+        "iPad 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。",
+        "iPad 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。",
+    ),
+    # Device backups: opt-in, the backup key by hand
+    "Keep Journal Out of Device Backups": ("设备备份不含日记", "裝置備份不含日記"),
+    "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead.": (
+        "这台设备的备份会原样包含你的日记。开启后，备份里改为存放 Piru 的加密备份。",
+        "這部裝置的備份會原樣包含你的日記。開啟後，備份裡改為存放 Piru 的加密備份。",
+    ),
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key.": (
+        "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。密钥通过 iCloud 钥匙串传递。如果 iCloud 钥匙串已关闭，请自行保存一份密钥。",
+        "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。金鑰透過 iCloud 鑰匙圈傳遞。如果 iCloud 鑰匙圈已關閉，請自行保存一份金鑰。",
+    ),
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it.": (
+        "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。用你的口令即可打开。",
+        "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。用你的通行碼即可打開。",
+    ),
+    "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.": (
+        "在 Piru 的加密备份能够在另一台设备上恢复日记之前，日记会留在这台设备的备份里。请登录 iCloud，或用口令保护备份。",
+        "在 Piru 的加密備份能夠在另一部裝置上還原日記之前，日記會留在這部裝置的備份裡。請登入 iCloud，或用通行碼保護備份。",
+    ),
+    "Backup Key": ("备份密钥", "備份金鑰"),
+    "Show Backup Key": ("显示备份密钥", "顯示備份金鑰"),
+    "Enter a Backup Key": ("输入备份密钥", "輸入備份金鑰"),
+    "Enter the Backup Key": ("输入这份备份的密钥", "輸入這份備份的金鑰"),
+    "Use Key": ("使用密钥", "使用金鑰"),
+    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.": (
+        "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后，或你自己输入密钥后，即可打开。",
+        "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後，或你自己輸入金鑰後，即可打開。",
+    ),
+    "Keep it where you keep passwords. Anyone who has it can open your Piru backups.": (
+        "请把它和你的密码存放在一起。任何拿到它的人都能打开你的 Piru 备份。",
+        "請把它和你的密碼存放在一起。任何拿到它的人都能打開你的 Piru 備份。",
+    ),
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.": (
+        "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。",
+        "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。",
+    ),
+    "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.": (
+        "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。",
+        "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。",
+    ),
+    "That key doesn't open the backup on this device.": (
+        "这把密钥打不开这台设备上的备份。",
+        "這把金鑰打不開這部裝置上的備份。",
+    ),
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.": (
+        "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。",
+        "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「隱私 ▸ 裝置備份」中輸入。",
+    ),
+    "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.": (
+        "开启后，每次离开 App 时，Piru 都会用你的备份口令加密日记，并保存到你的私人 iCloud 云盘。备份采用端到端加密：**Apple 和 Piru 都无法读取**。在你的其他设备上，用口令即可恢复。",
+        "開啟後，每次離開 App 時，Piru 都會用你的備份通行碼加密日記，並儲存到你的私人 iCloud 雲碟。備份採用端對端加密：**Apple 和 Piru 都無法讀取**。在你的其他裝置上，用通行碼即可還原。",
+    ),
+    "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.": (
+        "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。",
+        "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。",
+    ),
+    "Everything Piru stores in the app on this device. Backups of this device include it.": (
+        "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份包含这些内容。",
+        "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份包含這些內容。",
+    ),
+    # Device backups: the key section's notes
+    "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.": (
+        "这把密钥可以打开 Piru 的加密备份。它通过 iCloud 钥匙串传递；在 iCloud 钥匙串到不了的地方，你自己保存的那份也能打开备份。",
+        "這把金鑰可以打開 Piru 的加密備份。它透過 iCloud 鑰匙圈傳遞；在 iCloud 鑰匙圈到不了的地方，你自己保存的那份也能打開備份。",
+    ),
+    "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.": (
+        "你的口令可以打开 Piru 的加密备份。没有口令，备份无法打开。",
+        "你的通行碼可以打開 Piru 的加密備份。沒有通行碼，備份無法打開。",
+    ),
+    "Restock Inventory": ("补充库存", "補充庫存"),
+    "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.": (
+        "不打开 Piru 即为追踪的项目补充库存，并返回每项新的现有量。",
+        "不開啟 Piru 即為追蹤的項目補充庫存，並傳回每項新的現有量。",
+    ),
+    "Items": ("项目", "項目"),
+    "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.": (
+        "以各项目自己的单位加到每一项。留空则重复每项上次的补充量。",
+        "以各項目自己的單位加到每一項。留空則重複每項上次的補充量。",
+    ),
+    "Mark as Full Supply": ("标记为满量", "標記為滿量"),
+    "The new total reads as a full supply on the supply bar.": (
+        "新的总量在库存条上显示为满量。",
+        "新的總量在庫存條上顯示為滿量。",
+    ),
+    "The new totals read as a full supply on the supply bar.": (
+        "新的总量在库存条上显示为满量。",
+        "新的總量在庫存條上顯示為滿量。",
+    ),
+    "Restock ${items} by ${amount}": ("为${items}补充${amount}", "為${items}補充${amount}"),
+    "Restock All Inventory": ("补充全部库存", "補充全部庫存"),
+    "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.": (
+        "不打开 Piru 即为每个追踪的项目重复上次的补充量，并返回每项新的现有量。",
+        "不開啟 Piru 即為每個追蹤的項目重複上次的補充量，並傳回每項新的現有量。",
+    ),
+    "Restock every tracked item": ("补充每个追踪的项目", "補充每個追蹤的項目"),
+    "Restock All": ("全部补充", "全部補充"),
+    "%@: %@ on hand": ("%1$@：现有 %2$@", "%1$@：現有 %2$@"),
+    "%@: %@ on hand, still low": ("%1$@：现有 %2$@，库存仍不足", "%1$@：現有 %2$@，庫存仍不足"),
+    "Skipped %@: no earlier refill to repeat.": (
+        "已跳过%@：没有可重复的上次补充。",
+        "已略過%@：沒有可重複的上次補充。",
+    ),
+    "Piru is not tracking any stock yet.": (
+        "Piru 还没有追踪任何库存。",
+        "Piru 還沒有追蹤任何庫存。",
+    ),
+    "Piru no longer tracks these items.": (
+        "Piru 已不再追踪这些项目。",
+        "Piru 已不再追蹤這些項目。",
+    ),
+    "Enter an amount above zero.": ("请输入大于零的数量。", "請輸入大於零的數量。"),
+    "Enter an amount for %@: it has no earlier refill to repeat.": (
+        "请为%@输入数量：它没有可重复的上次补充。",
+        "請為%@輸入數量：它沒有可重複的上次補充。",
+    ),
+    "Inventory Item": ("库存项目", "庫存項目"),
+    "Amount on Hand": ("现有量", "現有量"),
+    "Low on Stock": ("库存不足", "庫存不足"),
+    "%@ on hand": ("现有 %@", "現有 %@"),
+    "%@ on hand, low": ("现有 %@，库存不足", "現有 %@，庫存不足"),
+    "Open Screen": ("打开页面", "開啟頁面"),
+    "Opens Piru on Inventory, Interactions, the Timeline or My Meds.": (
+        "打开 Piru 的库存、相互作用、时间轴或我的用药页面。",
+        "開啟 Piru 的庫存、相互作用、時間軸或我的用藥頁面。",
+    ),
+    "Navigation": ("导航", "導覽"),
+    "Screen": ("页面", "頁面"),
+    "Open ${screen}": ("打开${screen}", "開啟${screen}"),
+    "%lld more": ("还有 %lld 项", "還有 %lld 項"),
+    "%@ %@ remaining, %lld%% eliminated": (
+        "剩余 %1$@ %2$@，已消除 %3$lld%%",
+        "剩餘 %1$@ %2$@，已消除 %3$lld%%",
+    ),
+    "One standard drink": ("按 1 标准杯计", "按 1 標準杯計"),
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.": (
+        "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。",
+        "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。",
+    ),
+    "Crushed (taken as immediate release)": ("碾碎服用（按速释计）", "磨碎服用（按速釋計）"),
+    "%@ · crushed": ("%@ · 碾碎", "%@ · 磨碎"),
+    "Search scope": ("搜索范围", "搜尋範圍"),
+    "Calibration": ("校准", "校準"),
+    "Feeling, energy and dopamine curves based on the entries this model supports.": (
+        "根据模型支持的记录估计感受、精力与多巴胺曲线。",
+        "根據模型支援的記錄估計感受、精力與多巴胺曲線。",
+    ),
+    "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.": (
+        "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "Dopamine stores": ("多巴胺储存", "多巴胺儲存"),
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.": (
+        "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。",
+        "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。",
+    ),
+    "resting": ("静息", "靜息"),
+    "full": ("充满", "充滿"),
+    "Peaks about %@ after the first dose": ("约在首剂后 %@ 达到峰值", "約在首劑後 %@ 達到峰值"),
+    "Lowest at %@ full, about %@ after the first dose": (
+        "最低降至 %1$@，约在首剂后 %2$@",
+        "最低降至 %1$@，約在首劑後 %2$@",
+    ),
+    "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.": (
+        "苯丙胺类释放剂会把多巴胺从储存囊泡移入细胞质，再经反向运转的多巴胺转运体将其排出细胞。",
+        "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。",
+    ),
+    "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.": (
+        "在模型中，释放剂会消耗储存，再摄取抑制剂则不会。合成会补充储存：多巴胺偏高时较慢，储存偏低越久则越快。储存越空，释放剂对多巴胺的提升越小，因此在储存偏低时追加的剂量提升得比第一剂少。",
+        "在模型中，釋放劑會消耗儲存，再攝取抑制劑則不會。合成會補充儲存：多巴胺偏高時較慢，儲存偏低越久則越快。儲存越空，釋放劑對多巴胺的提升越小，因此在儲存偏低時追加的劑量提升得比第一劑少。",
+    ),
+    "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.": (
+        "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
+        "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "1 day ago": ("1 天前", "1 天前"),
+    "Discard Note": ("放弃备注", "放棄備註"),
+    "Discard Summary": ("放弃总结", "放棄總結"),
+    "Add Session Note": ("添加场次备注", "新增場次備註"),
+    "Opens Piru on a new note, or the summary, of your most recent session.": (
+        "在 Piru 中为你最近的场次打开一条新备注或总结。",
+        "在 Piru 中為你最近的場次開啟一則新備註或總結。",
+    ),
+    "Add ${kind} to the latest session": ("为最近的场次添加${kind}", "為最近的場次新增${kind}"),
+    "There is no session to add a note to yet.": (
+        "还没有可以添加备注的场次。",
+        "還沒有可以新增備註的場次。",
+    ),
+    "Note Kind": ("备注类型", "備註類型"),
+    "Counted from your %@ dose": ("从你 %@ 的剂量起算", "從你 %@ 的劑量起算"),
+    "^[%lld combination](inflect: true)": ("%lld 种组合", "%lld 種組合"),
+    "Paired both ways. You can send each other sessions.": (
+        "已双向配对。你们可以互相发送场次了。",
+        "已雙向配對。你們可以互相傳送場次了。",
+    ),
+    "Unlock to Open Your Journal": ("解锁后打开你的日记", "解鎖後打開你的日記"),
+    "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.": (
+        "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。",
+        "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。",
+    ),
+    # Decoy Journal: the sensor the device has
+    "Your passcode at the lock screen brings your journal back.": (
+        "在锁定界面输入你的密码即可回到你的日记。",
+        "在鎖定畫面輸入你的密碼即可回到你的日記。",
+    ),
+    "Face ID opens whichever journal is showing.": (
+        "面容 ID 打开的是当前显示的那本日记。",
+        "Face ID 打開的是目前顯示的那本日記。",
+    ),
+    "Touch ID opens whichever journal is showing.": (
+        "触控 ID 打开的是当前显示的那本日记。",
+        "Touch ID 打開的是目前顯示的那本日記。",
+    ),
+    "Optic ID opens whichever journal is showing.": (
+        "视控 ID 打开的是当前显示的那本日记。",
+        "Optic ID 打開的是目前顯示的那本日記。",
+    ),
+    "Your fingerprint or face opens whichever journal is showing.": (
+        "你的指纹或面部打开的是当前显示的那本日记。",
+        "你的指紋或臉部打開的是目前顯示的那本日記。",
+    ),
+    # App Lock: the pad's short biometric label
+    "Biometrics": ("生物识别", "生物辨識"),
 }
 
 # Widget translations
@@ -8328,6 +8694,14 @@ WT = {
     "%lldh %lldm": ("%1$lld 小时 %2$lld 分钟", "%1$lld 小時 %2$lld 分鐘"),
     "%@ %@": ("%@ %@", "%@ %@"),
     "%lld": ("%lld", "%lld"),
+    # Hide Details
+    "Nothing active": ("没有进行中的项目", "沒有進行中的項目"),
+    "%lld active": ("%lld 项进行中", "%lld 項進行中"),
+    "Since %@": ("自 %@ 起", "自 %@ 起"),
+    "Last entry": ("上一条记录", "上一筆紀錄"),
+    "Next reminder": ("下一个提醒", "下一個提醒"),
+    "%lld of %lld today": ("今天 %1$lld / %2$lld", "今天 %1$lld / %2$lld"),
+    "%lld items": ("%lld 项", "%lld 項"),
 }
 
 # Watch app strings. The watch has its own catalog; shared words ("Log",
@@ -8767,6 +9141,27 @@ if __name__ == "__main__":
         "A night sky, five suits, fireworks",
         "Selenia",
         "Engraved gold, a plum night, a turning wheel",
+        "Kaleidoscope",
+        "Fractal",
+        "Halls",
+        "Detail",
+        "Line",
+        "Hex Color",
+        "Random Seed",
+        "Pattern",
+        "Colors",
+        "Shifting Colors",
+        "Seed",
+        "Blur",
+        "Star Nest, which the Kaleidoscope skin's light follows. Copyright © Pablo Roman Andrioli.",
+        "Mirrors",
+        "One",
+        "Four",
+        "Six",
+        "Speed",
+        "Melt",
+        "Reset Pattern",
+        "Any word grows its own pattern, and the same word always grows the same one.",
         "Gatsby",
         "Irie",
         "Black lacquer, gold leaf, a city after dark",
@@ -8904,7 +9299,6 @@ if __name__ == "__main__":
         "· %lld of %lld",
         "%lld of %lld logged today",
         "Edit Dose Times…",
-        "Colors",
         "A color for every substance you log",
         "^[%lld substances](inflect: true) with a color",
         "Export, import, and encrypted backups",
@@ -9554,6 +9948,80 @@ if __name__ == "__main__":
             "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.",
         }
     )
+    NEW_KEYS.update(
+        {
+            "Search scope",
+            "Calibration",
+            "Feeling, energy and dopamine curves based on the entries this model supports.",
+            "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.",
+            "Dopamine stores",
+            "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.",
+            "resting",
+            "full",
+            "Peaks about %@ after the first dose",
+            "Lowest at %@ full, about %@ after the first dose",
+            "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.",
+            "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.",
+            "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.",
+            "1 day ago",
+            "%lldh %lldm ago",
+            "Discard Note",
+            "Discard Summary",
+            "Add Session Note",
+            "Opens Piru on a new note, or the summary, of your most recent session.",
+            "Add ${kind} to the latest session",
+            "There is no session to add a note to yet.",
+            "Note Kind",
+            "Counted from your %@ dose",
+            "^[%lld combination](inflect: true)",
+            "Paired both ways. You can send each other sessions.",
+            "Unlock to Open Your Journal",
+            "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.",
+            "Crushed (taken as immediate release)",
+            "%@ · crushed",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Restock Inventory",
+            "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand.",
+            "Items",
+            "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.",
+            "Mark as Full Supply",
+            "The new total reads as a full supply on the supply bar.",
+            "The new totals read as a full supply on the supply bar.",
+            "Restock ${items} by ${amount}",
+            "Restock All Inventory",
+            "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand.",
+            "Restock every tracked item",
+            "Restock All",
+            "%@: %@ on hand",
+            "%@: %@ on hand, still low",
+            "Skipped %@: no earlier refill to repeat.",
+            "Piru is not tracking any stock yet.",
+            "Piru no longer tracks these items.",
+            "Enter an amount above zero.",
+            "Enter an amount for %@: it has no earlier refill to repeat.",
+            "Inventory Item",
+            "Amount on Hand",
+            "Low on Stock",
+            "%@ on hand",
+            "%@ on hand, low",
+            "Open Screen",
+            "Opens Piru on Inventory, Interactions, the Timeline or My Meds.",
+            "Navigation",
+            "Screen",
+            "Open ${screen}",
+            "%lld more",
+            "%@ %@ remaining, %lld%% eliminated",
+            "One standard drink",
+        }
+    )
     NEW_KEYS.add("^[%lld result](inflect: true)")
     NEW_KEYS.add("Bar: participant range; dot: mean.")
     NEW_KEYS.update(
@@ -10120,6 +10588,154 @@ if __name__ == "__main__":
     )
     # The ± on an estimated dose.
     NEW_KEYS.update({"Might be off by", "%@ %@, give or take %@", "give or take %@ %@"})
+    # App Lock and Privacy
+    NEW_KEYS.update(
+        {
+            "App Lock",
+            "Lock Piru",
+            "Face ID",
+            "Touch ID",
+            "Optic ID",
+            "Fingerprint or Face",
+            "Change Passcode",
+            "Lock After",
+            "Immediately",
+            "1 Minute",
+            "15 Minutes",
+            "Lock Now",
+            "Your iPhone passcode doesn't open Piru.",
+            "Your iPad passcode doesn't open Piru.",
+            "Your Mac password doesn't open Piru.",
+            "Your phone's screen lock doesn't open Piru.",
+            "Outside Piru",
+            "Hide Details",
+            "Blur in App Switcher",
+            "Notifications, widgets and the Live Activity show the time, never what or how much.",
+            "Enter Piru Passcode",
+            "Use Face ID",
+            "Use Touch ID",
+            "Use Optic ID",
+            "Use Fingerprint or Face",
+            "Try again at %@",
+            "Passcode",
+            "%lld of %lld digits entered",
+            "Open Piru",
+            "Enter Your Passcode",
+            "Create a Decoy Passcode",
+            "Enter a New Passcode",
+            "Create a Piru Passcode",
+            "Enter It Again",
+            "Those didn't match. Start again.",
+            "That passcode is taken. Pick another.",
+            "Couldn't save the passcode. Try again.",
+            "Reminder",
+            "Privacy",
+            "Delete",
+        }
+    )
+    # Device backups
+    NEW_KEYS.update(
+        {
+            "Files",
+            "Device Backups",
+            "Journal Left Out",
+            "Journal Included",
+            "Left Out",
+            "Protect with a Passphrase Instead",
+            "Use iCloud Keychain Instead",
+            "Enter Passphrase",
+            "Couldn't Change the Backup Key",
+            "Waiting for iCloud Keychain",
+            "Restore Your Journal",
+            "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.",
+            "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.",
+            "Restore",
+            "Passphrase",
+        }
+    )
+    # Decoy Journal
+    NEW_KEYS.update(
+        {
+            "Decoy Journal",
+            "On",
+            "Off",
+            "Needs App Lock",
+            "A second journal of coffee and vitamins that opens in place of yours.",
+            "Everyday",
+            "Coffee and vitamins, most days",
+            "Shows",
+            "Decoy Passcode",
+            "At the lock screen",
+            "Back Tap",
+            "Set up in Shortcuts",
+            "Every Launch",
+            "Until you enter your passcode",
+            "Open It With",
+            "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap.",
+            "Turn Off Decoy Journal?",
+            "Delete Decoy Journal",
+            "Turning it off deletes the decoy journal and everything logged in it.",
+            "Couldn't Change Decoy Journal",
+            "Switch Journal",
+            "Switches the journal Piru shows.",
+        }
+    )
+    # Seal When iPhone Locks
+    NEW_KEYS.update(
+        {
+            "Seal When iPhone Locks",
+            "Seal When iPad Locks",
+            "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
+            "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
+        }
+    )
+    # Device backups: opt-in, the backup key by hand
+    NEW_KEYS.update(
+        {
+            "Keep Journal Out of Device Backups",
+            "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead.",
+            "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key.",
+            "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it.",
+            "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.",
+            "Backup Key",
+            "Show Backup Key",
+            "Enter a Backup Key",
+            "Enter the Backup Key",
+            "Use Key",
+            "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.",
+            "Keep it where you keep passwords. Anyone who has it can open your Piru backups.",
+            "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.",
+            "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.",
+            "That key doesn't open the backup on this device.",
+            "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.",
+            "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.",
+            "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.",
+            "Everything Piru stores in the app on this device. Backups of this device include it.",
+        }
+    )
+    # Device backups: the key section's notes
+    NEW_KEYS.update(
+        {
+            "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.",
+            "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.",
+        }
+    )
+    # Decoy Journal: the sensor the device has
+    NEW_KEYS.update(
+        {
+            "Your passcode at the lock screen brings your journal back.",
+            "Face ID opens whichever journal is showing.",
+            "Touch ID opens whichever journal is showing.",
+            "Optic ID opens whichever journal is showing.",
+            "Your fingerprint or face opens whichever journal is showing.",
+        }
+    )
+    # App Lock: the pad's short biometric label
+    NEW_KEYS.update(
+        {
+            "Biometrics",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",
@@ -10139,7 +10755,18 @@ if __name__ == "__main__":
     # Widget reuses many Shared model strings (RouteOfAdministration, DoseFrequency, etc.)
     # Keep the widget's insert set to just the handful of strings the widget target
     # actually shows, so it stays a small subset.
-    WIDGET_NEW_KEYS: set[str] = set()
+    WIDGET_NEW_KEYS: set[str] = {
+        "Nothing active",
+        "%lld active",
+        "Since %@",
+        "No entries yet",
+        "Last entry",
+        "Nothing due",
+        "Due now",
+        "Next reminder",
+        "%lld of %lld today",
+        "%lld items",
+    }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
         project_root / "PiruWidget/Localizable.xcstrings",

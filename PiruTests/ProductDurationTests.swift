@@ -61,4 +61,52 @@ struct ProductDurationTests {
         #expect(state != nil)
         #expect((state?.totalMinutes ?? 0) >= 600)
     }
+
+    @Test
+    func `A crushed Concerta keeps its name and draws the immediate-release curve`() {
+        let entry = DoseEntry(
+            substance: "Methylphenidate", amount: 36, unit: "mg", route: .oral,
+            releaseForm: "IR", productName: "Concerta",
+        )
+        #expect(entry.isCrushedExtendedRelease)
+        #expect(entry.productDuration == nil)
+        #expect(entry.productRelease == nil)
+        #expect(entry.hasModeledRelease)
+        let state = ActiveSubstanceState.from(entry: entry, tint: .neutral)
+        #expect(state != nil)
+        #expect((state?.totalMinutes ?? .infinity) < 600, "the base curve, not Concerta's ~12 h")
+        let title = DoseTitle.resolve(for: entry)
+        #expect(title.contains("Concerta") && title != "Concerta")
+    }
+
+    @Test
+    func `An IR brand is not crushed`() {
+        let entry = DoseEntry(
+            substance: "Methylphenidate", amount: 10, unit: "mg", route: .oral,
+            releaseForm: "IR", productName: "Ritalin",
+        )
+        #expect(!entry.isCrushedExtendedRelease)
+    }
+
+    @Test
+    func `A Concerta dose's body load follows its two-stage release`() throws {
+        let release = try #require(SubstanceLibrary.productRelease(for: "Concerta"))
+        #expect(release.inputs.count == 2)
+        let entry = DoseEntry(
+            substance: "Methylphenidate", amount: 54, unit: "mg", route: .oral,
+            releaseForm: "XR", productName: "Concerta",
+        )
+        let modeled = try #require(entry.modeledKinetics(substance: SubstanceLibrary.lookup("Methylphenidate")))
+        #expect(modeled.kinetics.peakMinutes > 6 * 60, "the plasma peak sits near 7 h, not the tablet's ~1 h")
+    }
+
+    @Test
+    func `Jornay PM has a body load without an effect envelope`() {
+        let entry = DoseEntry(
+            substance: "Methylphenidate", amount: 54, unit: "mg", route: .oral,
+            releaseForm: "XR", productName: "Jornay PM",
+        )
+        #expect(entry.drawsNoAcuteCurve, "no effect envelope, so a timestamp marker")
+        #expect(entry.hasModeledRelease, "its release profile still models the body load")
+    }
 }

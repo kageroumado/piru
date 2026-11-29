@@ -202,7 +202,7 @@ struct MyMedsCard: View {
                     fullCard(slots: slots, loudSlots: loudSlots, quietSlots: quietSlots)
                 }
             }
-            .themeCard()
+            .modifier(MyMedsSurface(floats: fold != nil))
             // Keyed on the commit counter: an id-less `.task` re-fires on every
             // appearance, and a List recycles this row while scrolling, which
             // would rerun the supply fetches mid-scroll.
@@ -243,6 +243,7 @@ struct MyMedsCard: View {
                     }
                 }
             }
+            .headerFoldDetail()
 
             let lines = infoLines(slots: slots)
             if !lines.isEmpty {
@@ -251,6 +252,7 @@ struct MyMedsCard: View {
                         infoLine(line)
                     }
                 }
+                .headerFoldDetail()
             }
         }
         .padding(.vertical, Spacing.lg)
@@ -439,6 +441,31 @@ struct MyMedsCard: View {
 /// slot is still pending. No due hint here: a pending row and its "due" chip
 /// already say it. Value inputs only, so a row logging elsewhere in the card
 /// doesn't re-evaluate the header.
+/// The card's surface. Pinned over the timeline it floats on what scrolls
+/// under it, so it is Liquid Glass like the dose bubbles and the dock, tinted
+/// with the card's color so the copy on it keeps its contrast; a glazed skin
+/// keeps its rim. As a row of the day list it is the app's card.
+private struct MyMedsSurface: ViewModifier {
+    let floats: Bool
+
+    func body(content: Content) -> some View {
+        if floats {
+            let shape = ConcentricRectangle(corners: .concentric(minimum: .fixed(Theme.cardCornerRadius)), isUniform: true)
+            content
+                .glassEffect(.regular.tint(Theme.cardBackground.opacity(Self.tint)), in: shape)
+                .overlay {
+                    if let glaze = SkinStore.shared.current.cardGlaze {
+                        shape.stroke(LinearGradient(colors: glaze.rim, startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)
+                    }
+                }
+        } else {
+            content.themeCard()
+        }
+    }
+
+    private static let tint = 0.5
+}
+
 private struct MyMedsHeader: View {
     let takenCount: Int
     let total: Int
@@ -464,11 +491,13 @@ private struct MyMedsHeader: View {
                         Text("\(takenCount)/\(total)")
                             .monospacedDigit()
                             .captionSecondary()
+                            .headerFoldDetail()
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .infoLineTrailingSlot()
+                    .headerFoldDetail()
             }
             .contentShape(Rectangle())
         }
@@ -517,11 +546,14 @@ private struct MyMedsFoldedRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .lineLimit(1)
+                    .headerFoldDetail()
                 Spacer(minLength: 0)
                 checks
+                    .headerFoldDetail()
             }
             // The full card's header row is as tall as its chevron slot; at
-            // the same height the two titles sit on one line as they cross-fade.
+            // the same height the two titles lie on one another, so the fold
+            // shows one title throughout.
             .frame(minHeight: IconSize.iconCompact)
             .padding(.vertical, Spacing.lg)
             .padding(.horizontal, Spacing.xxl)

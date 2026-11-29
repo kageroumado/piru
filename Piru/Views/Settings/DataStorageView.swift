@@ -45,7 +45,7 @@ struct DataStorageView: View {
     var body: some View {
         List {
             LocalStorageSection()
-            // ICloudBackupSection() — gated for App Store submission (Guideline 5.1.3(ii))
+            ICloudBackupSection()
             ExportImportSection(
                 isGenerating: model.isGenerating,
                 onExportPlain: exportPlain,
@@ -274,7 +274,13 @@ private struct LocalStorageSection: View {
         } header: {
             Text("On This Device")
         } footer: {
-            Text("Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it.")
+            if StoreLaunchState.shared.storeUnavailable {
+                Text("Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.")
+            } else if BackupManager.shared.journalExcludedFromDeviceBackups {
+                Text("Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.")
+            } else {
+                Text("Everything Piru stores in the app on this device. Backups of this device include it.")
+            }
         }
         .task(id: DoseLogService.shared.revision) {
             counts = countStored()
@@ -298,7 +304,8 @@ private struct LocalStorageSection: View {
             favorites: count(FetchDescriptor<FavoriteSubstance>()),
             inventoryItems: count(FetchDescriptor<InventoryItem>()),
             customColors: count(customColors),
-            storeBytes: StoreRecovery.canonicalStoreBytes(),
+            // The open journal's own store, never the owner's by name.
+            storeBytes: StoreRecovery.byteSize(of: ProfileDirectory.shared.storeURL(for: ProfileDirectory.shared.activeProfile)),
         )
     }
 }
@@ -326,6 +333,7 @@ private struct ICloudBackupSection: View {
     @State private var existingBackupFound = false
     @State private var showingRemoveConfirmation = false
     @State private var showingMergeConfirmation = false
+    @State private var mergeFailure: String?
 
     var body: some View {
         Section {
@@ -346,6 +354,8 @@ private struct ICloudBackupSection: View {
         } footer: {
             if !manager.autoICloudEnabled, existingBackupFound {
                 Text("An existing iCloud backup was found. Merge it with your current data to restore it, or remove it to start fresh.")
+            } else if manager.iCloudAvailable, manager.automaticKey == .passphrase {
+                Text("When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.")
             } else if manager.iCloudAvailable {
                 Text("When on, Piru encrypts your journal and saves it to your private iCloud Drive each time you leave the app. The key is stored only in your iCloud Keychain, so it's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices signed in to the same Apple Account.")
             } else {
@@ -366,15 +376,19 @@ private struct ICloudBackupSection: View {
         }
         .confirmationDialog("Merge Backup", isPresented: $showingMergeConfirmation, titleVisibility: .visible) {
             Button("Merge With Current Data") {
-                Task {
-                    try? await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: modelContext)
-                    manager.autoICloudEnabled = true
-                    existingBackupFound = false
-                }
+                Task(name: "Merge iCloud backup") { await merge() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Entries from the backup will be added to your current data. Duplicates are skipped. Automatic backups will be turned on.")
+        }
+        .alert("Restore Failed", isPresented: Binding(
+            get: { mergeFailure != nil },
+            set: { if !$0 { mergeFailure = nil } },
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(mergeFailure ?? "")
         }
     }
 
@@ -413,6 +427,18 @@ private struct ICloudBackupSection: View {
                 if newValue { Task { await manager.runAutomaticBackup(context: modelContext) } }
             },
         )
+    }
+
+    /// Automatic backups turn on only once the backup found in iCloud is in
+    /// the journal: the next one replaces that file.
+    private func merge() async {
+        do {
+            guard try await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: modelContext) else { return }
+            manager.autoICloudEnabled = true
+            existingBackupFound = false
+        } catch {
+            mergeFailure = error.localizedDescription
+        }
     }
 
     private func checkForExistingBackup() async {

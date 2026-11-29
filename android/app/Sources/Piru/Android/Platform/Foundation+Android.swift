@@ -2,9 +2,19 @@
 // shared code already handles on a device without the feature: no iCloud, no app-group
 // container, no security scope.
 
+import Android
 import Dispatch
 import Foundation
 import SkipFuse
+
+/// Darwin's nanosecond clock read, for the one clock App Lock asks for: time since boot that
+/// counts sleep and that the date in Settings cannot move. Darwin's `CLOCK_MONOTONIC` counts
+/// sleep; Linux's stops for it, so this reads `CLOCK_BOOTTIME` whatever clock is named.
+nonisolated func clock_gettime_nsec_np(_: clockid_t) -> UInt64 {
+    var time = timespec()
+    guard clock_gettime(CLOCK_BOOTTIME, &time) == 0 else { return 0 }
+    return UInt64(time.tv_sec) * 1_000_000_000 + UInt64(time.tv_nsec)
+}
 
 extension AndroidBundle {
     /// SwiftPM's generated `Bundle.module` accessor passes a private class that the module's
@@ -135,6 +145,12 @@ extension UserDefaults {
         object(forKey: key) as? [String]
     }
 
+    /// AndroidUserDefaults marks `dictionary(forKey:)` unavailable; the stored value is the
+    /// dictionary.
+    nonisolated func androidDictionary(forKey key: String) -> [String: Any]? {
+        object(forKey: key) as? [String: Any]
+    }
+
     /// The app-group suite on Android: the standard store, where the Settings UI writes
     /// (substitutions.txt, the `UserDefaults(suiteName:)` rule). Optional, as the suite
     /// initializer it replaces is.
@@ -163,4 +179,48 @@ nonisolated extension Measurement where UnitType: Dimension {
     func formatted(_ format: AndroidMeasurementFormat) -> String {
         "\(value.formatted(format.numberStyle)) \(unit.symbol)"
     }
+}
+
+// The `simd` module's functions the Kaleidoscope's flight planner calls, which Android lacks:
+// the SIMD types themselves are the standard library's. The planner never runs on Android
+// (patch 0036), but it compiles there.
+
+nonisolated func simd_normalize(_ vector: SIMD3<Float>) -> SIMD3<Float> {
+    let length = simd_length(vector)
+    return length > 0 ? vector / length : vector
+}
+
+nonisolated func simd_abs(_ vector: SIMD3<Float>) -> SIMD3<Float> {
+    SIMD3(abs(vector.x), abs(vector.y), abs(vector.z))
+}
+
+nonisolated func simd_dot(_ a: SIMD3<Float>, _ b: SIMD3<Float>) -> Float {
+    (a * b).sum()
+}
+
+nonisolated func simd_length(_ vector: SIMD3<Float>) -> Float {
+    simd_dot(vector, vector).squareRoot()
+}
+
+nonisolated func simd_smoothstep(_ edge0: Float, _ edge1: Float, _ x: Float) -> Float {
+    let t = min(max((x - edge0) / (edge1 - edge0), 0), 1)
+    return t * t * (3 - 2 * t)
+}
+
+// Darwin's Float overloads of the C math functions, which Android's Foundation lacks.
+
+nonisolated func sin(_ x: Float) -> Float {
+    Float(sin(Double(x)))
+}
+
+nonisolated func cos(_ x: Float) -> Float {
+    Float(cos(Double(x)))
+}
+
+nonisolated func exp(_ x: Float) -> Float {
+    Float(exp(Double(x)))
+}
+
+nonisolated func pow(_ x: Float, _ y: Float) -> Float {
+    Float(pow(Double(x), Double(y)))
 }

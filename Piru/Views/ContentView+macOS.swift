@@ -120,7 +120,7 @@ private struct MacToolbarActions: View {
 
     private func showSession() {
         guard navigator.sheetStack.isEmpty else { return }
-        navigator.revealOrPresentSessionDetail(currentSessionID: mostRecentSessionID(in: modelContext))
+        navigator.revealOrPresentSessionDetail(currentSessionID: ActiveSessionManager.shared.currentSession(in: modelContext)?.id)
     }
 }
 

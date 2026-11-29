@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -56,5 +57,23 @@ struct StoreBindingTests {
         for (type, location) in holders.sorted(by: { $0.key < $1.key }) where !exempt.contains(type) {
             #expect(bound.contains(type), "\(type) holds a ModelContainer (\(location)) but is not in StoreBinding.boundTypes")
         }
+    }
+
+    @Test
+    func `A tag picked in one journal's filters is gone in the next journal`() throws {
+        let filters = JournalFilters.shared
+        filters.tags = ["zz-real-journal-tag"]
+        filters.routes = [.oral]
+        defer { filters.clear() }
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+
+        // The switch binds every type in the list; only this one is bound here,
+        // so the app's singletons stay on the store they have.
+        let bound = StoreBinding.boundTypes.first { ObjectIdentifier($0) == ObjectIdentifier(JournalFilters.self) }
+        try #require(bound).bindStore(container)
+        #expect(!filters.hasActiveFilters)
     }
 }

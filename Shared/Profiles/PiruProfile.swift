@@ -25,9 +25,27 @@ nonisolated struct PiruProfile: Codable, Hashable, Identifiable, Sendable {
     /// The store's file name in the App Group container.
     let storeFileName: String
     let createdAt: Date
+    /// Which journal lens the profile belongs to: `nil` for one the user
+    /// made in their own journal.
+    var role: Role?
+
+    /// What sets a profile apart from the ones in the user's own journal.
+    enum Role: String, Codable, Sendable {
+        /// Shown only while the decoy journal shows (``JournalLens``).
+        case decoy
+    }
 
     var isOwner: Bool {
         storeFileName == Self.ownerStoreFileName
+    }
+
+    var isDecoy: Bool {
+        role == .decoy
+    }
+
+    /// The lens the profile shows under.
+    var lens: JournalLens {
+        isDecoy ? .decoy : .real
     }
 
     /// The owner as it stands before anyone renames it: "Me", a monogram of
@@ -53,6 +71,7 @@ nonisolated struct PiruProfile: Codable, Hashable, Identifiable, Sendable {
             color: color,
             storeFileName: asOwner ? Self.ownerStoreFileName : Self.storeFileName(for: id),
             createdAt: createdAt,
+            role: role,
         )
     }
 
@@ -62,7 +81,9 @@ nonisolated struct PiruProfile: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// A new person, on a store file of its own.
-    static func new(name: String, avatar: ProfileAvatar, color: ProfileColor, now: Date = .now) -> PiruProfile {
+    static func new(
+        name: String, avatar: ProfileAvatar, color: ProfileColor, role: Role? = nil, now: Date = .now,
+    ) -> PiruProfile {
         let id = UUID()
         return PiruProfile(
             id: id,
@@ -71,6 +92,7 @@ nonisolated struct PiruProfile: Codable, Hashable, Identifiable, Sendable {
             color: color,
             storeFileName: storeFileName(for: id),
             createdAt: now,
+            role: role,
         )
     }
 

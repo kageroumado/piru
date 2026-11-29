@@ -39,6 +39,11 @@ private struct BundledLicense: Identifiable {
             resource: "License-MIT-GRDB",
         ),
         BundledLicense(
+            name: "MIT License",
+            covers: "Star Nest, which the Kaleidoscope skin's light follows. Copyright © Pablo Roman Andrioli.",
+            resource: "License-MIT-StarNest",
+        ),
+        BundledLicense(
             name: "Apache License 2.0 with Runtime Library Exception",
             covers: "swift-collections and swift-async-algorithms. Copyright © Apple Inc. and the Swift project authors.",
             resource: "License-Apache-2.0-Swift",

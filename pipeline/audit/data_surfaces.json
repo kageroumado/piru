@@ -21,6 +21,8 @@
     "protocol_dosing":           {"surface": "doseDuration"},
     "product_strengths":         {"surface": "doseDuration"},
     "product_durations":         {"surface": "doseDuration"},
+    "product_release":           {"surface": null,                   "note": "the body-load model's release inputs for an extended-release product; what reaches the screen is the In Your Body curve, the amount in the body and the clear time of a dose logged under the product"},
+    "product_effect_course":     {"surface": null,                   "note": "the measured effect time course of an extended-release product; what reaches the screen is the timeline's effect curve of a dose logged under the product"},
     "diazepam_equivalents":      {"surface": "doseDuration",         "note": "also Tools ▸ Equivalence"},
 
     "effects":                   {"surface": "effects"},

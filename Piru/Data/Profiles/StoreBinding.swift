@@ -28,6 +28,8 @@ enum StoreBinding {
             DoseNotificationManager.self,
             ActiveSessionManager.self,
             DayResolveCache.self,
+            SearchHistoryStore.self,
+            JournalFilters.self,
         ]
         // The App Intents, which Android does not build.
         #if !os(Android)
@@ -120,20 +122,42 @@ extension ActiveSessionManager: StoreBound {
     }
 }
 
+extension JournalFilters: StoreBound {
+    static func bindStore(_: ModelContainer) {
+        shared.clear()
+    }
+}
+
 extension DayResolveCache: StoreBound {
     static func bindStore(_: ModelContainer) {
         shared.clear()
     }
 }
 
+extension SearchHistoryStore: StoreBound {
+    /// The list is kept per profile: the one on screen is read again.
+    static func bindStore(_: ModelContainer) {
+        shared.reloadFromDefaults()
+    }
+}
+
 #if os(iOS)
     extension PhoneSyncCoordinator: StoreBound {
-        /// The watch always logs into the owner's journal, whoever is active.
+        /// Whose journal the watch reads its quick log from and logs into:
+        /// the owner of the journal that is showing, whoever is active. While
+        /// the decoy journal shows that is the decoy, so the wrist shows the
+        /// decoy's recents and a dose logged there lands in the decoy.
+        static func watchJournalID(directory: ProfileDirectory = .shared) -> UUID {
+            directory.owner.id
+        }
+
         static func bindStore(_ container: ModelContainer) {
-            let owner = ProfileScope.isOwner
+            let directory = ProfileDirectory.shared
+            let journal = watchJournalID(directory: directory)
+            let owner = journal == directory.activeProfileID
                 ? container
-                : ProfileDirectory.shared.container(for: ProfileDirectory.shared.owner.id, writable: true)
-            shared.configure(container: owner ?? container)
+                : directory.container(for: journal, writable: true)
+            shared.configure(container: owner ?? container, journal: owner == nil ? directory.activeProfileID : journal)
         }
     }
 #endif

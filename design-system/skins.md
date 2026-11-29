@@ -65,6 +65,7 @@ roles stay split: a colour that is a fine mark can still fail as small copy
 | dose.wiki | https://dose.wiki (partner; their CSS tokens, hue 326/318) | frosted (fuchsia hairline + highlight) | Saira (scaled .94) | their page halos and molecule ring, one node pulse |
 | Selenia | `~/Developer/Ecliptica` (the folder keeps the pre-rename name) | frosted (gold hairline + glow) | system **serif** | an engraved chart wheel turning under a still dome |
 | Hanabi | `~/Developer/Hanabi` (the co-op card game) | soft (periwinkle glow) | `.rounded` | a festival night: a star field, rockets, bursts in the five suits |
+| Kaleidoscope | Reformer on ely.pink (its fold, its seed words, its two engines) | soft, **glazed** (tinted material, a rim in the light's colors, a glow) | Henny Penny | beads of colored light in a folded space, seen through a ring of mirrors. Its colors travel round the whole wheel, or sit where a person puts them, and the app's palette goes with them. The one scene drawn by a Metal shader, the one with controls of its own in the Skins sheet, and the one with no stickers |
 | substance.wiki | https://substance.wiki (partner; their black ground, paper ink, cyan and signal lime) | edged (1pt hairline, no shadow, `--radius: 0`) | system | none — nothing moving, by their design |
 | Gatsby (vanity) | — | edged (1pt gold rule, no shadow), **gilded buttons** | Limelight in gold foil + Josefin Sans (label) | still: a supercar under a skyline — night in dark mode, dusk in light |
 | Irie (vanity) | — | soft (gold hairline + green glow), **gilded buttons** with a tricolor foot | Shrikhand (scaled .88) | still, two scenes: tab roots get a record-label sunburst in the tricolor from a ringed gold sun, framed by gold-leaf fan leaves; pushed screens and sheets get a crocheted tam's stitch rows clearing toward the middle. The tricolor pinstripe runs down the right gutter of both |
@@ -109,15 +110,31 @@ second skin out of one product. Note for whenever a skin is dropped:
 its product from `StoreKit/Skins.storekit` — `SkinShopTests` asserts the two
 agree and catches it immediately.
 
-**If you want a Metal shader in a scene, two things are already known.** A
-SwiftUI `colorEffect` can live *inside* the backdrop's existing
-`TimelineView`, which means no second clock and `SkinPower` still governs
-every frame — that part works, and it is the only way a shader belongs here.
-What sank the attempt was the noise domain: on a tall phone `aspect` is about
-0.46, so an `x` scaled by it spans under one unit, and any noise frequency in
-the single digits gives two or three cells across the width. The field goes
-effectively one-dimensional and paints parallel diagonal lines — it reads as
-scratched glass. The fix is frequency, not opacity.
+**A Metal shader in a scene: Kaleidoscope is the pattern.** Its picture is
+`KaleidoscopeField`, a rectangle with a SwiftUI `colorEffect`
+(`Kaleidoscope.metal`), set under the canvas *inside* the backdrop's existing
+`TimelineView`. That is the only way a shader belongs here: no second clock,
+and `SkinPower` and Reduce Motion govern its frames as they govern the
+canvas's. Three rules it follows:
+
+- **Reduce every moving input on the CPU, in `Double`.** The backdrop's clock
+  is seconds since 2001, about 8e8; a 32-bit float that large steps in units
+  of a minute. `KaleidoscopeMotion` wraps each periodic value to a small range
+  before narrowing it, and the shader never sees the time.
+- **Mind the domain on a tall phone.** `aspect` is about 0.46, so an `x`
+  scaled by it spans under one unit: a noise frequency in the single digits
+  gives two or three cells across the width, the field goes one-dimensional
+  and paints parallel diagonal lines that read as scratched glass. The fix is
+  frequency, not opacity. Kaleidoscope sidesteps it by spanning the long side.
+- **A shader scene never takes `.frosted` cards.** That card has no
+  material, and copy on a card the scene shows through sharp cannot be read.
+  Kaleidoscope's cards are soft and glazed (`Skin.cardGlaze`): a tinted
+  material, so the scene behind is blurred to a glow. Solid cards over it
+  read as slabs laid on the glass, out of place.
+- **Quiet the scene behind a pushed screen or a sheet.** Those screens set
+  headings, charts and footnotes straight on the ground. `KaleidoscopeField`
+  keeps 30% of its strength there (`presentedShare`); a tab root, where
+  everything sits in cards, carries it whole.
 
 Hanabi's five card suits **are** its semantic pairs — red → danger, yellow →
 caution, green → success, blue → info — the move dose.wiki makes with its
@@ -147,6 +164,12 @@ the set: every surface touches `ThemedBackground`, `CardBackground`,
 `themeCapsule`, the chips, the buttons, the Library card edge and the session
 envelope, and verifying a new one across all of that is more than a skin is
 worth. A new skin picks one of the six. (Decided 2026-09-08.)
+
+A skin may carry a *treatment* of its surface that only `ThemedBackground` and
+`CardBackground` read: ely.pink's inset dash on the edged card
+(`cardInsetDash`), Kaleidoscope's glaze on the soft one (`cardGlaze`). Chips,
+buttons, capsules and the rest follow the surface unchanged, so there is
+nothing further to verify.
 
 ## Adding a skin
 
@@ -328,6 +351,67 @@ composite `plusLighter` (additive) so a colour reads as emitting, not paler.
     appearance and blitted. **Every symbol carries U+FE0E**, the text
     presentation selector — without it the zodiac codepoints default to emoji
     on iOS and the wheel comes back with twelve filled purple tiles on it.
+
+- `.kaleidoscope` (Kaleidoscope): colored light in a folded space, seen
+  through a ring of mirrors, drawn by `Kaleidoscope.metal`. The canvas over
+  it draws nothing: no stickers, no corner glyphs, no tap glyph, because
+  loose glyphs over the light read as clutter.
+  - **Two engines, as Reformer on ely.pink names them.** *Fractal* is one
+    fold, repeated (`p = |p| / p.p - c`, the Kali set), with the light summed
+    along each line of sight, ten samples deep, each depth in its own color.
+    The volume rendering follows Star Nest by Pablo Roman Andrioli, which is
+    under the MIT License and listed in About. *Halls* is an endless building
+    drawn in its edges only.
+  - **A seed word grows the pattern.** `KaleidoscopePattern` reads a word
+    letter by letter the way Reformer does, so the same word grows the same
+    fold in both. The word is `piru` as the skin comes.
+  - **Only small shapes are drawn.** A filament met after few folds is a ball
+    as wide as the cell, and from inside the cell that is a cloud over a
+    third of the screen. The shader carries how far the folds have stretched
+    space and counts a jump by the size it is seen at (`tooLarge`,
+    `smallEnough`). What is left is beads and dust.
+  - **The eye flies a line that is looked for.** A fold's space is lace in
+    some places and solid in others. `KaleidoscopeFlight.plan` runs the
+    scene's own arithmetic on the CPU down a few dozen lines and keeps the one
+    where the lit share stays near a quarter. A fold that is a few sparks at
+    the scene's exposure is turned up, to a lower share (`sparseShare`): that
+    much dust at a quarter of the screen is a carpet. The plan carries the
+    arithmetic it was made for and is made again when that changes.
+  - **The colors travel, and the app goes with them.** The light is an arc
+    of 60 degrees of the hue wheel (`KaleidoscopeLight`) that laps the wheel
+    in half an hour, or holds at a hue a person picks. `KaleidoscopePalette`
+    seeds the whole app palette from that hue in Oklch and gates it on the
+    device against the same WCAG floors the catalog builder uses, in all four
+    appearances; `KaleidoscopeTint` steps it four degrees every twenty
+    seconds. The accent leads the light and steps over danger's red. The
+    semantic colors do not travel. The extensions read the resting palette
+    from the catalog.
+  - **It costs what the other scenes cost, and no more.** One shaded pixel to
+    a point, scaled up. Under four or six mirrors the scene is run for one
+    wedge and `kaleidoscopeRing` fills the picture from it
+    (`KaleidoscopeWedge`): a sixth of the folds with six. It runs at 24
+    frames a second from a wedge and 15 drawn whole, and Low Power halves
+    both. Every frame also makes each glass card over it blur again, in any
+    skin, which no shader can make cheaper.
+  - **It never follows tilt, and never scrolling.** Tilt needs a frame rate
+    and a sharpness that old phones cannot carry. A flick would spin the
+    whole picture in a fraction of a second, and a full-screen pattern
+    changing that fast is a seizure risk. Only the clock moves it, slowly.
+  - **The fractal has no lines.** Threads along the folds' creases were
+    drawn and taken out again: the beads are the picture. Halls keeps its
+    lines, which are all it is.
+  - **Blur is for reading.** A person can soften the picture behind the
+    page. At its most the beads lose their edges and stay beads; more than
+    that is a wash of color, which reads no better.
+  - The picture's center is the exact middle of the screen. It is quieter
+    across the top fifth, where the status bar and the large title sit
+    straight on it, and the title's halo is the ground's own tone for the
+    same reason: Henny Penny is a thin face.
+  - Time zero is the frame Reduce Motion holds.
+  - **Its controls live in the Skins sheet**, under the carousel and its
+    button, so a change shows in the card and on the app behind the sheet as
+    it is made: Shifting Colors or Custom Colors (a hue wheel, a hex code,
+    beads), the engine, the seed, the mirrors, and the sliders.
 
 **Muted skins** (Graphite, Linen, Slate) have `decorations == nil`: palette,
 surface and type only, nothing moving, for people who want none of it.

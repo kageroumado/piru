@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -1485,6 +1486,44 @@ CREATE TABLE product_durations (
     offset_min         REAL, offset_max         REAL,
     afterglow_min      REAL, afterglow_max      REAL,
     total_min          REAL, total_max          REAL
+);
+
+-- Per-product drug-RELEASE profiles (product-release.json) — the plasma side of an
+-- extended-release product, kept apart from its effect envelope above. One row per
+-- release input: `fraction` of the dose, `lag_min` before it starts, and `kind`
+-- 'first_order' (absorbed like the parent's immediate-release tablet; `tmax_min`
+-- the plasma Tmax that input reaches alone, NULL for the parent's own) or
+-- 'zero_order' (constant rate across `duration_min`). The app sums the inputs on
+-- the parent's elimination half-life for every body-load figure of the dose. Read
+-- by SubstanceStore.productRelease(forProduct:) keyed on `product_normalized`.
+CREATE TABLE product_release (
+    product_normalized TEXT NOT NULL,
+    input_index        INTEGER NOT NULL,
+    product            TEXT NOT NULL,
+    substance_id       INTEGER REFERENCES substances(id),
+    fraction           REAL NOT NULL,
+    kind               TEXT NOT NULL CHECK (kind IN ('first_order', 'zero_order')),
+    lag_min            REAL NOT NULL DEFAULT 0,
+    tmax_min           REAL,
+    duration_min       REAL,
+    PRIMARY KEY (product_normalized, input_index)
+);
+
+-- Per-product measured time courses of EFFECT (product-effect-course.json) — the
+-- effect side of an extended-release product, apart from its release inputs above
+-- and its duration envelope. One row per point: `minutes` after the dose and the
+-- `effect` there relative to the product's own peak (0–1), read from a table of a
+-- placebo-controlled laboratory-classroom study. The timeline's effect curve for a
+-- dose logged under the product passes through the points. Read by
+-- SubstanceStore.productEffectCourse(forProduct:) keyed on `product_normalized`.
+CREATE TABLE product_effect_course (
+    product_normalized TEXT NOT NULL,
+    point_index        INTEGER NOT NULL,
+    product            TEXT NOT NULL,
+    substance_id       INTEGER REFERENCES substances(id),
+    minutes            REAL NOT NULL CHECK (minutes >= 0),
+    effect             REAL NOT NULL CHECK (effect BETWEEN 0 AND 1),
+    PRIMARY KEY (product_normalized, point_index)
 );
 
 -- Depot (oil/IM) PK parameters for injectable hormone esters (data/curated/
@@ -6281,6 +6320,16 @@ _ALIAS_BLOCKLIST: dict[str, set[str]] = {
         "san pedro/trichocereus cactus alkaloid",
     },
     "caffeine": {"coffee"},
+    # Hyoscine butylbromide (Buscopan) is butylscopolamine, a quaternary ammonium
+    # held outside the brain: a peripheral gut antispasmodic, a different drug.
+    # Sources list it among scopolamine's synonyms with the qualifier in a
+    # parenthetical, which _add_alias strips.
+    "scopolamine": {
+        "hyoscine butylbromide",
+        "butylscopolamine",
+        "scopolamine butylbromide",
+        "buscopan",
+    },
     # Distinct compounds wrongly cross-aliased (dangerous in a HR tracker).
     # "ma" = methamphetamine abbrev. "tenamfetamine" is the INN of **MDA**, not
     # MDMA (PubChem CID 1614, C10H13NO2, vs midomafetamine CID 1615, C11H15NO2) —
@@ -14012,6 +14061,128 @@ class Build:
             "product_durations_missing_parent": len(missing_parent),
         }
 
+    def build_product_release(self) -> dict[str, int]:
+        """Load per-product drug-release profiles (product-release.json) into
+        `product_release`, one row per input, so an extended-release product's body
+        load follows its real release (an immediate overcoat plus an osmotic core,
+        two bead populations hours apart) rather than one absorption rate.
+
+        Same keying and coverage discipline as build_product_durations(). A product
+        whose fractions do not sum to 1 (within 0.01), or an input lacking the field
+        its kind needs, is a curation error and fails the build."""
+        inserted, missing_parent = 0, []
+        for row in collision_registry.product_release_registry():
+            parent, product = row["parent"], row["product"]
+            prow = self.cur.execute(
+                "SELECT id FROM substances WHERE canonical_name=?", (parent,)
+            ).fetchone()
+            if prow is None:
+                missing_parent.append(f"{product} ({parent})")
+                continue
+            inputs = row.get("inputs", [])
+            total = sum(i["fraction"] for i in inputs)
+            if not inputs or abs(total - 1) > 0.01:
+                raise ValueError(f"product-release.json: {product} fractions sum to {total}, not 1")
+            for index, item in enumerate(inputs):
+                kind = item["kind"]
+                if kind not in ("first_order", "zero_order"):
+                    raise ValueError(
+                        f"product-release.json: {product} input {index} has unknown kind {kind!r}"
+                    )
+                if kind == "zero_order" and not item.get("duration_min"):
+                    raise ValueError(
+                        f"product-release.json: {product} input {index} is zero_order "
+                        "without duration_min"
+                    )
+                self.cur.execute(
+                    "INSERT OR REPLACE INTO product_release (product_normalized, input_index, "
+                    "product, substance_id, fraction, kind, lag_min, tmax_min, duration_min) "
+                    "VALUES (?,?,?,?,?,?,?,?,?)",
+                    (
+                        product.lower().strip(),
+                        index,
+                        product,
+                        prow[0],
+                        item["fraction"],
+                        kind,
+                        item.get("lag_min") or 0,
+                        item.get("tmax_min"),
+                        item.get("duration_min"),
+                    ),
+                )
+            inserted += 1
+        if missing_parent:
+            print(
+                f"  product release: {len(missing_parent)} product(s) whose parent "
+                f"substance is absent, skipped: {', '.join(missing_parent)}",
+                file=sys.stderr,
+            )
+        return {
+            "product_release": inserted,
+            "product_release_missing_parent": len(missing_parent),
+        }
+
+    def build_product_effect_course(self) -> dict[str, int]:
+        """Load per-product measured effect time courses (product-effect-course.json)
+        into `product_effect_course`, one row per point, so a dose logged under the
+        product draws the effect a classroom study measured hour by hour rather than
+        the one-hump envelope of its labeled duration.
+
+        Same keying and coverage discipline as build_product_durations(). A course
+        whose points are out of order, lack the dose-time point of no effect, carry
+        an effect outside 0–1, or never reach 1 at their peak is a curation error
+        and fails the build, as is a course for a product with no duration envelope
+        (the curve leaves along the envelope past the last point)."""
+        enveloped = {
+            row["product"].lower().strip()
+            for row in collision_registry.product_durations_registry()
+        }
+        inserted, missing_parent = 0, []
+        for row in collision_registry.product_effect_course_registry():
+            parent, product = row["parent"], row["product"]
+            prow = self.cur.execute(
+                "SELECT id FROM substances WHERE canonical_name=?", (parent,)
+            ).fetchone()
+            if prow is None:
+                missing_parent.append(f"{product} ({parent})")
+                continue
+            if product.lower().strip() not in enveloped:
+                raise ValueError(
+                    f"product-effect-course.json: {product} has no envelope in "
+                    "product-durations.json"
+                )
+            points = row.get("points", [])
+            hours = [p["hours"] for p in points]
+            effects = [p["effect"] for p in points]
+            if len(points) < 3 or hours[0] != 0 or effects[0] != 0:
+                raise ValueError(
+                    f"product-effect-course.json: {product} needs a point of no effect "
+                    "at hour 0 and at least two measured points"
+                )
+            if any(b <= a for a, b in itertools.pairwise(hours)):
+                raise ValueError(f"product-effect-course.json: {product} hours are not increasing")
+            if any(not 0 <= e <= 1 for e in effects) or max(effects) != 1:
+                raise ValueError(
+                    f"product-effect-course.json: {product} effects must lie in 0–1 and peak at 1"
+                )
+            for index, (hour, effect) in enumerate(zip(hours, effects, strict=True)):
+                self.cur.execute(
+                    "INSERT OR REPLACE INTO product_effect_course (product_normalized, "
+                    "point_index, product, substance_id, minutes, effect) VALUES (?,?,?,?,?,?)",
+                    (product.lower().strip(), index, product, prow[0], hour * 60, effect),
+                )
+            inserted += 1
+        if missing_parent:
+            print(
+                f"  product effect course: {len(missing_parent)} product(s) whose parent "
+                f"substance is absent, skipped: {', '.join(missing_parent)}",
+                file=sys.stderr,
+            )
+        return {
+            "product_effect_course": inserted,
+            "product_effect_course_missing_parent": len(missing_parent),
+        }
+
     def build_ester_pk(self) -> dict[str, int]:
         """Load depot PK parameters for injectable hormone esters (ester_pk/*.json)
         into `ester_pk`, so the Injection Levels tool can draw a serum-level curve.
@@ -16440,6 +16611,10 @@ def main() -> int:
     print(f"Product strengths: {strengths}", file=sys.stderr)
     product_durations = build.build_product_durations()
     print(f"Product durations: {product_durations}", file=sys.stderr)
+    product_release = build.build_product_release()
+    print(f"Product release: {product_release}", file=sys.stderr)
+    product_effect_course = build.build_product_effect_course()
+    print(f"Product effect course: {product_effect_course}", file=sys.stderr)
     ester_pk = build.build_ester_pk()
     print(f"Ester PK: {ester_pk}", file=sys.stderr)
     coded = build.build_product_codes()

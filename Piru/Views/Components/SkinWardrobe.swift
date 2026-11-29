@@ -51,6 +51,28 @@ private struct SkinCarousel: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            carousel
+                .onAppear { settle(proxy) }
+                // The margins that center a card follow the width, which is
+                // zero until the row is laid out: the card that was in the
+                // middle is not any more once they change.
+                .onChange(of: containerWidth) { settle(proxy) }
+        }
+    }
+
+    /// Puts the skin in front back in the middle, without a slide.
+    ///
+    /// The list builds this row again when it scrolls back into view, and the
+    /// new scroll view comes to rest wherever its first layout leaves it. No
+    /// scroll ends there, so nothing would tell ``focused``, and the caption
+    /// would name one skin under the picture of another.
+    private func settle(_ proxy: ScrollViewProxy) {
+        position = focused
+        proxy.scrollTo(focused, anchor: .center)
+    }
+
+    private var carousel: some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: Metrics.spacing) {
                 ForEach(Skin.available) { skin in
@@ -77,7 +99,6 @@ private struct SkinCarousel: View {
         .scrollClipDisabled()
         .contentMargins(.horizontal, max(0, (containerWidth - cardWidth) / 2), for: .scrollContent)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { containerWidth = $0 }
-        .onAppear { position = focused }
         // The dots and the grid move `focused`; the carousel follows them.
         .onChange(of: focused) { _, skin in
             guard position != skin else { return }

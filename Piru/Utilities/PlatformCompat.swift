@@ -51,6 +51,30 @@ enum PlatformPasteboard {
         #endif
     }
 
+    /// Copy a secret: it leaves the pasteboard after two minutes. On iOS it
+    /// also stays on this device; a Mac shares its pasteboard with the
+    /// user's other devices whatever an item asks.
+    static func copySecret(_ string: String) {
+        #if canImport(UIKit)
+            UIPasteboard.general.setItems(
+                [["public.utf8-plain-text": string]],
+                options: [.localOnly: true, .expirationDate: Date(timeIntervalSinceNow: 120)],
+            )
+        #elseif canImport(AppKit)
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(string, forType: .string)
+            // Clipboard managers keep an item marked this way out of their history.
+            pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+            let copied = pasteboard.changeCount
+            Task(name: "Clear copied secret") {
+                try? await Task.sleep(for: .seconds(120))
+                // Still the secret: nothing was copied since.
+                if NSPasteboard.general.changeCount == copied { NSPasteboard.general.clearContents() }
+            }
+        #endif
+    }
+
     #if canImport(UIKit)
         static func copy(image: UIImage) {
             UIPasteboard.general.image = image
@@ -82,6 +106,12 @@ enum PlatformHaptics {
     static func impact() {
         #if canImport(UIKit)
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        #endif
+    }
+
+    static func error() {
+        #if canImport(UIKit)
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
         #endif
     }
 }

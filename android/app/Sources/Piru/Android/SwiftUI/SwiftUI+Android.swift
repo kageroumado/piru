@@ -678,10 +678,23 @@ enum SearchScopeActivation {
 }
 
 extension View {
-    /// Compose's search bar has no scope row; the Search tab's scope stays where it was seeded.
+    /// Compose's search bar has no scope row, so the scopes are a segmented picker stacked
+    /// above the content, under the field the navigation bar draws. It shows at every
+    /// activation: the modifier sits outside `.searchable` and cannot see whether the field is
+    /// focused.
     func searchScopes(
-        _: Binding<some Hashable>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes _: () -> some View,
-    ) -> some View { self }
+        _ selection: Binding<some Hashable>, activation _: SearchScopeActivation = .automatic, @ViewBuilder scopes: () -> some View,
+    ) -> some View {
+        VStack(spacing: 0) {
+            Picker("Search scope", selection: selection) {
+                scopes()
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            frame(maxHeight: .infinity)
+        }
+    }
 }
 
 extension View {
@@ -720,6 +733,12 @@ extension LocalizedStringKey.StringInterpolation {
     mutating func appendInterpolation(_ value: AttributedString) {
         appendInterpolation(String(value.characters))
     }
+
+    /// The same for a LocalizedStringResource, whose description is the struct's fields
+    /// (`AndroidLocalizedStringResource(_key: nil, …)`): it interpolates as its localized text.
+    mutating func appendInterpolation(_ value: LocalizedStringResource) {
+        appendInterpolation(String(localized: value))
+    }
 }
 
 extension AttributedString {
@@ -728,5 +747,52 @@ extension AttributedString {
     var underlineStyle: Text.LineStyle? {
         get { nil }
         set {}
+    }
+}
+
+/// A key pressed on a hardware keyboard. SkipFuseUI delivers none to a view, so the passcode
+/// pad, the one view that listens, takes its digits from its keys on Android.
+nonisolated struct KeyPress {
+    enum Result {
+        case handled
+        case ignored
+    }
+
+    let characters: String
+}
+
+/// A named key, for `onKeyPress(_:action:)`.
+nonisolated struct KeyEquivalent {
+    static let delete = KeyEquivalent()
+}
+
+extension View {
+    /// SkipFuseUI has no keyboard focus for a view, so there is nothing to make focusable.
+    func androidFocusable() -> some View { self }
+    func androidFocusEffectDisabled() -> some View { self }
+
+    func onKeyPress(characters _: CharacterSet, action _: @escaping (KeyPress) -> KeyPress.Result) -> some View {
+        self
+    }
+
+    func onKeyPress(_: KeyEquivalent, action _: @escaping () -> KeyPress.Result) -> some View {
+        self
+    }
+}
+
+/// SkipFuseUI has no per-frame geometry, so a geometry effect leaves its view where it is.
+/// Piru's one use is the shake of the passcode dots after a wrong code: the dots still
+/// clear and the message still shows.
+nonisolated struct ProjectionTransform {
+    init(_: CGAffineTransform) {}
+}
+
+protocol GeometryEffect: ViewModifier {
+    func effectValue(size: CGSize) -> ProjectionTransform
+}
+
+extension GeometryEffect {
+    func body(content: Content) -> some View {
+        content
     }
 }

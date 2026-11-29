@@ -12,10 +12,12 @@ struct InventoryWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: InventoryProvider()) { entry in
-            InventoryWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
-                    WidgetBackground()
-                }
+            WidgetDetails(hidden: entry.hiddenSummary) {
+                InventoryWidgetView(entry: entry)
+            }
+            .containerBackground(for: .widget) {
+                WidgetBackground()
+            }
         }
         .configurationDisplayName("Inventory")
         .description("See how much you have left of what you track.")

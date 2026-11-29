@@ -16,10 +16,12 @@ struct TodayMedsWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: TodayMedsProvider()) { entry in
-            TodayMedsView(entry: entry)
-                .containerBackground(for: .widget) {
-                    TodayMedsBackground()
-                }
+            WidgetDetails(hidden: entry.hiddenSummary) {
+                TodayMedsView(entry: entry)
+            }
+            .containerBackground(for: .widget) {
+                TodayMedsBackground()
+            }
         }
         .configurationDisplayName("Today's Meds")
         .description("See today's med schedule and record a dose from the Home Screen.")

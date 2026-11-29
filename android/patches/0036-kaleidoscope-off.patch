@@ -1,0 +1,39 @@
+Android wears no skin, so the Kaleidoscope never shows: its tint is not activated at launch (it ticks every 20 seconds and may plan a flight off the main actor), and its reduce-motion check, which has a UIKit and an AppKit branch, gets an Android one
+
+diff --git a/Piru/App/AppLaunch.swift b/Piru/App/AppLaunch.swift
+index 859cded9..2fd0606c 100644
+--- a/Piru/App/AppLaunch.swift
++++ b/Piru/App/AppLaunch.swift
+@@ -53,7 +53,11 @@ enum AppLaunch {
+         // Point `Skin.current` at the observable store so the semantic-color
+         // shorthands in Shared/ follow a skin change, not a UserDefaults snapshot.
+         SkinStore.activate()
++        #if os(Android)
++            // Android wears no skin, so the Kaleidoscope never shows: nothing tints or ticks for it.
++        #else
+         KaleidoscopeTint.activate()
++        #endif
+ 
+         // Automatic lightweight migration fills the SAME UUID into every
+         // pre-existing DoseEntry when it adds `id` (the default expression is
+diff --git a/Piru/Data/Services/KaleidoscopeTint.swift b/Piru/Data/Services/KaleidoscopeTint.swift
+index c36f8d68..f80659b7 100644
+--- a/Piru/Data/Services/KaleidoscopeTint.swift
++++ b/Piru/Data/Services/KaleidoscopeTint.swift
+@@ -342,11 +342,16 @@ final class KaleidoscopeTint {
+     /// decorations off, it is held at its first frame and the colors rest
+     /// with it.
+     private static var travels: Bool {
++        #if os(Android)
++            // Android wears no skin, so the scene never moves there.
++            let reduceMotion = true
++        #else
+         #if canImport(UIKit)
+             let reduceMotion = UIAccessibility.isReduceMotionEnabled
+         #else
+             let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+         #endif
++        #endif
+         return !reduceMotion && SkinStore.shared.decorationsEnabled
+     }
+ 

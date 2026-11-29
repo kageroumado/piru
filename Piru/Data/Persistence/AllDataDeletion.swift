@@ -25,7 +25,7 @@ enum AllDataDeletion {
         JournalResetGeneration.advance()
         DoseLogService.shared.changed()
         #if os(iOS)
-            PhoneSyncCoordinator.shared.journalWasDeleted()
+            PhoneSyncCoordinator.shared.journalWasDeleted(ProfileDirectory.shared.activeProfileID)
         #endif
         ActiveSessionManager.shared.clearSession()
         DayResolveCache.shared.clear()
@@ -35,23 +35,48 @@ enum AllDataDeletion {
         CustomUnitStore.shared.configure(container: context.container)
         SearchHistoryStore.shared.clear()
         QuickLogManager.suppressedRecents = []
+        // While the decoy journal shows, Delete Everything deletes the decoy
+        // and nothing behind it: the recovery copies are the owner's store's,
+        // and the hidden profiles' reminders are still due.
+        let behindDecoy = DecoyJournal.shared.hiddenProfileIDs
         var cleanupErrors: [String] = []
-        for cleanup in [
+        var cleanups: [() throws -> Void] = [
             { try UserProfileStore.shared.resetAfterDeletion() },
-            { try StoreRecovery.deleteRecoveryCopies() },
             { try JournalDeriveCache.clear() },
             { try TimelineStripCache.clear() },
             { try BodyLevelsTrailCache.clear() },
-        ] {
+        ]
+        if behindDecoy.isEmpty {
+            cleanups.append { try StoreRecovery.deleteRecoveryCopies() }
+        }
+        for cleanup in cleanups {
             do { try cleanup() } catch { cleanupErrors.append(error.localizedDescription) }
         }
         CheckInScheduler.cancelAll()
-        let notifications = UNUserNotificationCenter.current()
-        notifications.removeAllPendingNotificationRequests()
-        notifications.removeAllDeliveredNotifications()
+        await removeNotifications(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()
         WidgetCenter.shared.reloadAllTimelines()
         return cleanupErrors
+    }
+
+    /// Remove every pending and delivered notification, except those of the
+    /// profiles in `kept`.
+    private static func removeNotifications(keeping kept: Set<UUID>) async {
+        let center = UNUserNotificationCenter.current()
+        guard !kept.isEmpty else {
+            center.removeAllPendingNotificationRequests()
+            center.removeAllDeliveredNotifications()
+            return
+        }
+        let pending = await center.pendingNotificationRequests().map(\.identifier)
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { !isKept($0, kept) })
+        let delivered = await center.deliveredNotifications().map(\.request.identifier)
+        center.removeDeliveredNotifications(withIdentifiers: delivered.filter { !isKept($0, kept) })
+    }
+
+    /// Whether the request `identifier` belongs to one of `kept`.
+    static func isKept(_ identifier: String, _ kept: Set<UUID>) -> Bool {
+        kept.contains(DecoyNotifications.classify(identifier).profile)
     }
 }

@@ -1,0 +1,124 @@
+import Foundation
+import Observation
+#if os(iOS)
+    import Darwin
+    import UIKit
+#endif
+
+/// Whether this process can read the journal's files yet.
+///
+/// After a restart iOS can launch Piru before the device's first unlock: for a
+/// background refresh, a notification action, or to prewarm it. Until that
+/// unlock every file the app keeps is still encrypted, so a SQLite open fails
+/// with error 23 (`SQLITE_AUTH`, "authorization denied") and defaults read
+/// empty. Opening the journal then would put an empty in-memory store in its
+/// place for the rest of the process, and everything that acts on the journal
+/// (the Live Activity, the Watch manifest, reminders, backups) would act on
+/// that empty store.
+///
+/// So nothing opens the journal, the profile registry or the substance
+/// catalog's user-prefs database while ``isAvailable`` is `false`. Launch work
+/// waits in ``onAvailable(_:)`` and ``waitUntilAvailable()``, and the root view
+/// shows the locked state. The app's files are in the default protection class
+/// (`completeUntilFirstUserAuthentication`), so availability arrives once, at
+/// the first unlock, and holds until the next restart.
+///
+/// With Seal When iPhone Locks on, the journal's files are unreadable whenever
+/// the phone is locked, so a launch on a locked phone waits here the same way
+/// and opens at the unlock. A journal already open when the phone locks is
+/// ``StoreSeal``'s to guard.
+@MainActor
+@Observable
+final class ProtectedData {
+    static let shared: ProtectedData = {
+        let shared = ProtectedData()
+        shared.observeSystem()
+        return shared
+    }()
+
+    /// Whether the journal's files can be read. Turns `true` once and stays.
+    private(set) var isAvailable: Bool
+
+    @ObservationIgnored private let probe: () -> Bool
+    @ObservationIgnored private var pending: [() -> Void] = []
+    @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    /// `probe` answers whether the files can be read now. The app's instance
+    /// asks the files themselves (``journalFilesAreReadable(_:)``); a test
+    /// passes its own and moves it along with ``refresh()``.
+    init(probe: @escaping () -> Bool = { ProtectedData.journalFilesAreReadable() }) {
+        self.probe = probe
+        isAvailable = probe()
+    }
+
+    /// Runs `work` now when the files can be read, otherwise as soon as they
+    /// can, before any ``waitUntilAvailable()`` caller resumes.
+    func onAvailable(_ work: @escaping () -> Void) {
+        if isAvailable {
+            work()
+        } else {
+            pending.append(work)
+        }
+    }
+
+    /// Returns once the files can be read.
+    func waitUntilAvailable() async {
+        guard !isAvailable else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    /// Asks the probe again. The app calls this when iOS posts
+    /// `protectedDataDidBecomeAvailableNotification` and on every return to
+    /// the foreground, which only an unlocked device can make.
+    func refresh() {
+        guard !isAvailable, probe() else { return }
+        isAvailable = true
+        let work = pending
+        pending = []
+        for item in work {
+            item()
+        }
+        let resumed = waiters
+        waiters = []
+        for waiter in resumed {
+            waiter.resume()
+        }
+    }
+
+    private func observeSystem() {
+        #if os(iOS)
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            ) { _ in
+                MainActor.assumeIsolated { ProtectedData.shared.refresh() }
+            }
+        #endif
+    }
+
+    /// Whether the journal's files open, judged on the files themselves: a file
+    /// whose protection class key is not loaded refuses `open(2)` with `EPERM`,
+    /// the refusal SQLite reports as error 23. The first file that exists
+    /// decides; with none on disk there is nothing encrypted to wait for.
+    nonisolated static func journalFilesAreReadable(_ files: [URL] = journalFiles) -> Bool {
+        #if os(iOS)
+            for url in files where FileManager.default.fileExists(atPath: url.path) {
+                let descriptor = Darwin.open(url.path, O_RDONLY)
+                if descriptor >= 0 {
+                    Darwin.close(descriptor)
+                    return true
+                }
+                if errno == EPERM { return false }
+            }
+        #endif
+        return true
+    }
+
+    /// The owner's store and the profile registry, both in the App Group
+    /// container.
+    nonisolated static var journalFiles: [URL] {
+        [
+            StoreRecovery.ownerStoreURL(),
+            ProfileRegistry.containerURL.appendingPathComponent(ProfileRegistry.fileName),
+        ]
+    }
+}

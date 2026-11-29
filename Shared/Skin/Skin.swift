@@ -84,6 +84,11 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// Ecliptica). Engraved gold on a plum night, its four elements as the
     /// semantic pairs, and its chart wheel turning behind everything.
     case selenia
+    /// Kaleidoscope — colored light in fruit colors. A grape night and a
+    /// pink pearl day, a dragonfruit accent, four fruits as the semantic
+    /// pairs, storybook lettering, cards of frosted glass, and a fractal
+    /// of light folded through mirrors drifting behind everything.
+    case kaleidoscope
     /// Gatsby — black lacquer and champagne gold, gold-foil Limelight titles,
     /// gilded buttons, and a supercar under a skyline behind everything.
     case gatsby
@@ -113,7 +118,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// palettes last.
     private static let shelf: [Skin] = [
         .piru, .doseWiki,
-        .tsuki, .hebi, .gatsby, .kumo, .jellyfish, .selenia, .hanabi, .yuki, .astrelia, .hotaru, .irie,
+        .tsuki, .hebi, .gatsby, .kaleidoscope, .kumo, .jellyfish, .selenia, .hanabi, .yuki, .astrelia, .hotaru, .irie,
         .elyPink, .substanceWiki,
         .graphite, .linen, .slate,
     ]
@@ -138,7 +143,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         // substance.wiki the partner encyclopedias. They advertise someone
         // else, so they are never sold.
         case .elyPink, .doseWiki, .substanceWiki: .free
-        case .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .hanabi, .selenia: .animated
+        case .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .hanabi, .selenia, .kaleidoscope: .animated
         case .gatsby, .irie: .vanity
         }
     }
@@ -168,6 +173,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .substanceWiki: "substance.wiki"
         case .hanabi: "Hanabi"
         case .selenia: "Selenia"
+        case .kaleidoscope: "Kaleidoscope"
         case .gatsby: "Gatsby"
         case .irie: "Irie"
         }
@@ -191,6 +197,12 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
 
     // MARK: - Palette
 
+    /// The Kaleidoscope's colors as the app computes them for the hue it is
+    /// at. Installed once by `KaleidoscopeTint.activate()` at launch and read
+    /// on the main thread from view bodies, like ``currentProvider``. The
+    /// extensions install nothing and read the catalog's resting palette.
+    nonisolated(unsafe) static var kaleidoscopeLookProvider: (@Sendable () -> SkinKaleidoscopeLook)?
+
     /// The skin's tokens, from its catalog namespace.
     var palette: SkinPalette {
         switch self {
@@ -211,6 +223,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .substanceWiki: .substanceWiki
         case .hanabi: .hanabi
         case .selenia: .selenia
+        case .kaleidoscope: Self.kaleidoscopeLookProvider?().palette ?? .kaleidoscope
         case .gatsby: .gatsby
         case .irie: .irie
         }
@@ -464,6 +477,15 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 frameCorners: (SkinGlyph("✦", accentMark), SkinGlyph("☾", .Skin.Selenia.Wheel.star)),
                 tapGlyph: SkinGlyph("✦", accentMark),
             )
+        case .kaleidoscope:
+            // The window is the whole scene. No stickers: loose glyphs
+            // drifting across it read as clutter.
+            SkinDecorations(
+                scene: .kaleidoscope,
+                glyphs: [],
+                frameCorners: nil,
+                tapGlyph: nil,
+            )
         case .gatsby:
             SkinDecorations(
                 scene: .nocturne(SkinNocturne(
@@ -514,7 +536,26 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     var cardInsetDash: Color? {
         switch self {
         case .elyPink: accentMark
-        case .piru, .graphite, .linen, .slate, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .gatsby, .irie: nil
+        case .piru, .graphite, .linen, .slate, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .kaleidoscope, .gatsby, .irie: nil
+        }
+    }
+
+    /// Liquid glass on a soft skin's cards: the card is a tinted material the
+    /// scene glows through, under a rim in `rim` from corner to corner. A
+    /// treatment of the soft surface, as the inset dash is of the edged one,
+    /// and not a surface of its own. `nil` for solid cards.
+    ///
+    /// Only for a scene whose detail is broad. The material blurs what is
+    /// behind the card, so copy stays readable, but it is re-blurred on every
+    /// frame the scene moves.
+    var cardGlaze: SkinCardGlaze? {
+        switch self {
+        case .kaleidoscope: SkinCardGlaze(rim: Self.kaleidoscopeLookProvider?().rim ?? [
+                .Skin.Kaleidoscope.Glass.dragonfruit, .Skin.Kaleidoscope.Glass.mango,
+                .Skin.Kaleidoscope.Glass.orchid, .Skin.Kaleidoscope.Glass.grape,
+                .Skin.Kaleidoscope.Glass.dragonfruit,
+            ])
+        case .piru, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .gatsby, .irie: nil
         }
     }
 
@@ -527,7 +568,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .paperGarden: 2
         // substance.wiki sets `--radius: 0`.
         case .hebi, .substanceWiki: 0
-        case .piru, .graphite, .linen, .slate, .tsuki, .jellyfish, .hotaru, .yuki, .kumo, .doseWiki, .hanabi, .selenia, .gatsby, .irie: nil
+        case .piru, .graphite, .linen, .slate, .tsuki, .jellyfish, .hotaru, .yuki, .kumo, .doseWiki, .hanabi, .selenia, .kaleidoscope, .gatsby, .irie: nil
         }
     }
 
@@ -570,6 +611,13 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 fill: palette.titleFill, stroke: nil,
                 shadow: palette.titleShadow, shadowOffset: .zero, shadowBlur: 10,
             )
+        // A pale fill by night and grape ink by day, in a halo of the ground's
+        // own tone: the title sits straight on the glass and the halo clears
+        // it away.
+        case .kaleidoscope: SkinTitleOutline(
+                fill: palette.titleFill, stroke: nil,
+                shadow: palette.titleShadow, shadowOffset: .zero, shadowBlur: 9,
+            )
         // Gold leaf lit from below at night, black ink with a gold halo by day.
         case .gatsby: SkinTitleOutline(
                 fill: palette.titleFill, stroke: nil,
@@ -608,6 +656,10 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         // `luminousSurface()`: a material, a 1px tinted ring, a colored glow.
         // Frosted rather than soft so the wheel and the sky show through.
         case .selenia: .frosted(stroke: palette.stroke, highlight: palette.shadow)
+        // Soft cards, glazed (`cardGlaze`): tinted material in a rim of the
+        // glass's own colors. Never `.frosted`: that card has no material, and
+        // copy set on a card the scene shows through sharp cannot be read.
+        case .kaleidoscope: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 14)
         case .jellyfish: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 18)
         case .hotaru: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 16)
         case .yuki: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 12)
@@ -639,7 +691,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// `SkinTypeTests` enforces the exclusion.
     var fontDesign: Font.Design? {
         switch self {
-        case .piru, .graphite, .linen, .slate, .elyPink, .astrelia, .paperGarden, .hotaru, .hebi, .kumo, .doseWiki, .substanceWiki, .gatsby, .irie: nil
+        case .piru, .graphite, .linen, .slate, .elyPink, .astrelia, .paperGarden, .hotaru, .hebi, .kumo, .doseWiki, .substanceWiki, .kaleidoscope, .gatsby, .irie: nil
         // Selenia sets its plates in system serif — engraved, with Roman
         // numerals on a plate.
         case .selenia: .serif
@@ -657,6 +709,9 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     var typeface: SkinTypeface {
         switch self {
         case .piru, .graphite, .linen, .slate, .tsuki, .jellyfish, .yuki, .hotaru, .kumo, .substanceWiki, .hanabi, .selenia: SkinTypeface(display: nil, label: nil)
+        // Henny Penny (OFL): storybook lettering that bounces off its
+        // baseline and curls at the ends, a Wonderland title page.
+        case .kaleidoscope: SkinTypeface(display: "Henny Penny", label: nil)
         // Fredoka (variable, 159 KB) for titles; DotGothic16 (2 MB, includes
         // kana + JIS kanji) for chips and badges. Both SIL OFL, in Piru/Fonts.
         case .elyPink: SkinTypeface(display: "Fredoka", label: "DotGothic16")
@@ -702,7 +757,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 ink: .Skin.Irie.Gilt.ink,
                 stripe: [.Skin.Irie.Stripe.red, .Skin.Irie.Stripe.gold, .Skin.Irie.Stripe.green],
             )
-        case .piru, .doseWiki, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .substanceWiki, .hanabi, .selenia: nil
+        case .piru, .doseWiki, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .substanceWiki, .hanabi, .selenia, .kaleidoscope: nil
         }
     }
 }
@@ -711,6 +766,13 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
 
 /// One skin's color tokens. Every member is a catalog symbol (or, for the
 /// default skin, the un-namespaced token the app shipped with).
+/// The Kaleidoscope's palette and its glazed cards' rim at one hue. See
+/// `KaleidoscopePalette`.
+struct SkinKaleidoscopeLook: Sendable {
+    let palette: SkinPalette
+    let rim: [Color]
+}
+
 struct SkinPalette: Sendable {
     let accent: Color
     let accentMark: Color
@@ -887,6 +949,18 @@ struct SkinPalette: Sendable {
         info: (.Skin.Selenia.Semantic.Info.text, .Skin.Selenia.Semantic.Info.accent),
     )
 
+    static let kaleidoscope = SkinPalette(
+        accent: .Skin.Kaleidoscope.Accent.text, accentMark: .Skin.Kaleidoscope.Accent.mark, onAccent: .Skin.Kaleidoscope.Accent.on,
+        secondaryLabel: .Skin.Kaleidoscope.Text.secondary,
+        background: .Skin.Kaleidoscope.Surface.background, cardBackground: .Skin.Kaleidoscope.Surface.card, inputBackground: .Skin.Kaleidoscope.Surface.input,
+        eyebrow: .Skin.Kaleidoscope.eyebrow, stroke: .Skin.Kaleidoscope.stroke, shadow: .Skin.Kaleidoscope.shadow,
+        titleFill: .Skin.Kaleidoscope.Title.fill, titleStroke: .Skin.Kaleidoscope.Title.stroke, titleShadow: .Skin.Kaleidoscope.Title.shadow,
+        danger: (.Skin.Kaleidoscope.Semantic.Danger.text, .Skin.Kaleidoscope.Semantic.Danger.accent),
+        caution: (.Skin.Kaleidoscope.Semantic.Caution.text, .Skin.Kaleidoscope.Semantic.Caution.accent),
+        success: (.Skin.Kaleidoscope.Semantic.Success.text, .Skin.Kaleidoscope.Semantic.Success.accent),
+        info: (.Skin.Kaleidoscope.Semantic.Info.text, .Skin.Kaleidoscope.Semantic.Info.accent),
+    )
+
     static let hanabi = SkinPalette(
         accent: .Skin.Hanabi.Accent.text, accentMark: .Skin.Hanabi.Accent.mark, onAccent: .Skin.Hanabi.Accent.on,
         secondaryLabel: .Skin.Hanabi.Text.secondary,
@@ -1018,10 +1092,6 @@ enum SkinScene: Sendable {
     /// stickers carry the scene.
     case stickers
 
-    var isStickers: Bool {
-        if case .stickers = self { true } else { false }
-    }
-
     var isArcade: Bool {
         if case .arcade = self { true } else { false }
     }
@@ -1047,6 +1117,10 @@ enum SkinScene: Sendable {
     case fireworks(SkinFireworks)
     /// Selenia: an engraved chart wheel turning under a faint dome.
     case ephemeris(SkinEphemeris)
+    /// Kaleidoscope: light in a folded space, seen through mirrors and
+    /// flown through, its colors going slowly round the wheel. Drawn by a
+    /// shader under the canvas, which carries only the stickers.
+    case kaleidoscope
     /// Gatsby: a supercar under a skyline — at night in dark mode, at dusk in
     /// light. Still.
     case nocturne(SkinNocturne)
@@ -1060,12 +1134,34 @@ enum SkinScene: Sendable {
         if case .nocturne = self { true } else { false }
     }
 
+    /// Frames a second. The sticker scene reads fine at 20 (its motion is a
+    /// slow bob of bitmap blits). The Kaleidoscope drifts under a point a
+    /// frame at 15, and every frame it draws makes each card over it blur
+    /// its backdrop again; under a ring of mirrors the app runs it faster,
+    /// see `KaleidoscopeScene.frameRate`. Every other scene runs at 30.
+    var frameRate: Double {
+        switch self {
+        case .stickers: 20
+        case .kaleidoscope: 15
+        case .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris, .nocturne, .velvet: 30
+        }
+    }
+
+    /// The device's tilt moves it. The Kaleidoscope moves by its clock alone:
+    /// see `KaleidoscopeMotion`.
+    var followsTilt: Bool {
+        switch self {
+        case .nocturne, .velvet, .kaleidoscope: false
+        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris: true
+        }
+    }
+
     /// Drawn once and never ticked: the vanity scenes are pictures, not
     /// animations, and cost nothing after the first frame.
     var isStill: Bool {
         switch self {
         case .nocturne, .velvet: true
-        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris: false
+        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris, .kaleidoscope: false
         }
     }
 }
@@ -1270,6 +1366,19 @@ struct SkinTitleOutline: Sendable {
     let shadowBlur: CGFloat
 }
 
+/// A soft card as liquid glass. See ``Skin/cardGlaze``.
+struct SkinCardGlaze: Sendable {
+    /// The rim's colors, from the top leading corner to the bottom trailing one.
+    let rim: [Color]
+
+    /// How much of the card color lies over the material. Enough that the
+    /// skin's text roles, gated against the solid card, still clear it over
+    /// the brightest glass.
+    func tint(dark: Bool) -> Double {
+        dark ? 0.64 : 0.55
+    }
+}
+
 /// The card treatment a skin asks for. See ``ThemedBackground``.
 enum SkinSurface: Equatable, Sendable {
     /// `.ultraThinMaterial` in light, the skin's `cardBackground` in dark —
@@ -1360,6 +1469,8 @@ nonisolated enum SkinDefaults {
     /// The product IDs the App Store says this person owns, mirrored here by
     /// `SkinShop` so targets without StoreKit can tell a usable skin.
     static let ownedProductsKey = "skinOwnedProducts"
+    /// The Kaleidoscope's own settings, as JSON. See `KaleidoscopeSettings`.
+    static let kaleidoscopeKey = "skinKaleidoscope"
     static let skinDefault: Skin = .piru
     static let colorSchemeDefault: SkinColorScheme = .system
     static let decorationsDefault = true

@@ -149,6 +149,26 @@ struct DoseIntentLoggerTests {
     }
 
     @Test
+    func `Nothing is saved while Piru is locked`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let fixture = try AppLockFixture()
+        try await fixture.launch().enable(passcode: "111111")
+        let lock = fixture.launch()
+        #expect(lock.isLocked)
+        let request = DoseIntentLogger.Request(name: "Caffeine", amount: 100)
+
+        await #expect(throws: DoseIntentLogger.Failure.self) {
+            _ = try await DoseIntentLogger.log(request, in: container.mainContext, customs: [], lock: lock)
+        }
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
+        #expect(!DoseIntentLogger.journalIsOpen(lock: lock))
+
+        #expect(await lock.submit("111111") == .accepted)
+        _ = try await DoseIntentLogger.log(request, in: container.mainContext, customs: [], lock: lock)
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
+    }
+
+    @Test
     func `Both actions need an unlocked device`() {
         // A dose is health data: neither action may run from Siri on a locked phone.
         #expect(LogDoseIntent.authenticationPolicy == .requiresAuthentication)

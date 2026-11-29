@@ -329,6 +329,18 @@ nonisolated enum JournalResetGeneration {
         return next
     }
 
+    /// Start a new generation because another journal took the watch over
+    /// (the decoy, or the way back). The watch then drops the doses it
+    /// queued against the previous journal's list, and the phone can tell a
+    /// late one from that list apart. The reset date stays: nothing was
+    /// deleted, so recovery still trusts the copies set aside before now.
+    @discardableResult
+    static func advanceForJournalChange(in defaults: UserDefaults = .standard) -> Int {
+        let next = current(in: defaults) + 1
+        defaults.set(next, forKey: key)
+        return next
+    }
+
     static func accepts(_ payload: WatchDosePayload, generation: Int) -> Bool {
         (payload.journalGeneration ?? 0) == generation
     }

@@ -46,8 +46,7 @@ nonisolated enum BodyLevelsTrailCache {
     }
 
     private static var url: URL? {
-        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return base.appendingPathComponent("body-levels.cache")
+        JournalCacheFile.url(named: "body-levels.cache")
     }
 
     /// The key alone, beside the payload, so a miss is decided without
@@ -86,8 +85,8 @@ nonisolated enum BodyLevelsTrailCache {
                 guard current == epoch,
                       key.profileID == ProfileScope.currentID,
                       key.storeGeneration == DoseLogService.storeGeneration else { return }
-                try? data.write(to: url, options: .atomic)
-                try? headerData.write(to: headerURL, options: .atomic)
+                try? JournalCacheFile.write(data, to: url)
+                try? JournalCacheFile.write(headerData, to: headerURL)
             }
         }
     }

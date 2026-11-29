@@ -17,6 +17,9 @@ import WidgetKit
 @MainActor
 enum ProfileSwitcher {
     static func switchTo(_ id: UUID, directory: ProfileDirectory = .shared) async {
+        // A notification tap can arrive before the journal could be read; the
+        // registry and the stores open with it.
+        await directory.protectedData.waitUntilAvailable()
         guard id != directory.activeProfileID, directory.profiles.contains(where: { $0.id == id }) else { return }
         LiveActivityManager.shared.endForProfileSwitch()
         ActiveSessionManager.shared.clearSession()
@@ -27,6 +30,10 @@ enum ProfileSwitcher {
         AppNavigator.shared.resetAllPaths()
         WidgetCenter.shared.reloadAllTimelines()
         await SubstanceStore.shared.ensureAllLoaded()
+        // The mirrors the widgets read are this journal's from here on: the
+        // display names were rewritten on bind, and the product-med map is
+        // built, and published, on its first read.
+        _ = CustomSubstanceStore.shared.productMeds
         // Its session recovery re-arms the Live Activity for the new journal.
         await AppLaunch.profileOpened(container: container)
     }
@@ -51,16 +58,42 @@ enum ProfileSwitcher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Whether a link or a notification that names `id` may be followed: the
+    /// journal that is showing holds that profile. A profile the lens hides
+    /// reads exactly like one that does not exist.
+    static func canOpen(_ id: UUID, directory: ProfileDirectory = .shared) -> Bool {
+        directory.profile(id: id) != nil
+    }
+
     /// Open `url` in the profile it names (`profile=<uuid>`), switching first.
-    static func open(_ url: URL, route: @escaping @MainActor (URL) -> Void) {
-        guard let profile = DeepLink.profileID(in: url).map(ProfileDirectory.shared.canonical),
-              profile != ProfileDirectory.shared.activeProfileID
-        else {
+    /// A link that names a profile the journal on screen does not hold goes
+    /// nowhere: following it into whatever is open would land a record's link
+    /// in the wrong journal.
+    ///
+    /// While Piru is locked nothing is opened: the link waits for the unlock
+    /// (``AppLockStore/openWhenUnlocked(_:)``), and is then followed in
+    /// whichever journal the code that was typed opened.
+    static func open(
+        _ url: URL, directory: ProfileDirectory = .shared, lock: AppLockStore = .shared,
+        route: @escaping @MainActor (URL) -> Void,
+    ) {
+        lock.openWhenUnlocked { follow(url, directory: directory, route: route) }
+    }
+
+    private static func follow(_ url: URL, directory: ProfileDirectory, route: @escaping @MainActor (URL) -> Void) {
+        guard let named = DeepLink.profileID(in: url) else {
+            route(url)
+            return
+        }
+        guard canOpen(named, directory: directory) else { return }
+        let profile = directory.canonical(named)
+        // A paired person's link opens in the journal that is open.
+        guard profile != directory.activeProfileID, directory.profiles.contains(where: { $0.id == profile }) else {
             route(url)
             return
         }
         Task(name: "Open link in profile") {
-            await switchTo(profile)
+            await switchTo(profile, directory: directory)
             route(url)
         }
     }

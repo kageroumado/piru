@@ -72,7 +72,9 @@ struct SkinBackdrop: View {
                 // And holds still under the arcade cabinet, which covers it: the
                 // round is the only scene worth a frame while it plays.
                 let animate = animates && !decor.scene.isStill && !reduceMotion && visible && scenePhase != .background && !power.isThermallyConstrained && !cabinet.isPlaying
-                let interval = Self.frameInterval(stickers: decor.scene.isStickers, lowPower: power.isLowPower)
+                // The Kaleidoscope's rate goes by how it is being drawn.
+                let sceneRate = if case .kaleidoscope = decor.scene { KaleidoscopeTint.shared.scene.frameRate } else { decor.scene.frameRate }
+                let interval = Self.frameInterval(rate: Self.measuredRate ?? sceneRate, lowPower: power.isLowPower)
                 let atlas = GlyphAtlas.images(for: skin, decor: decor, dark: dark, scale: displayScale)
                 let wheel = WheelAtlas.images(for: decor.scene, dark: dark, scale: displayScale)
                 let textures = SkinTextures.tiles(for: decor.scene, dark: dark, scale: displayScale)
@@ -98,12 +100,24 @@ struct SkinBackdrop: View {
                     Canvas(rendersAsynchronously: true) { @Sendable context, size in
                         SceneRenderer(decor: decor, atlas: atlas, wheel: wheel, textures: textures, size: size, time: t, dark: dark, tilt: tilt, clock: clock, presented: presented, arcadeRound: round).draw(in: &context)
                     }
+                    // A shader scene lives here, inside the timeline: it takes
+                    // this clock, so `SkinPower` and Reduce Motion govern its
+                    // frames exactly as they govern the canvas's.
+                    .background {
+                        if case .kaleidoscope = decor.scene {
+                            let tint = KaleidoscopeTint.shared
+                            // `t` is zero under Reduce Motion: the scene's own
+                            // first frame, whatever its clock has been set to.
+                            let motion = KaleidoscopeMotion(time: t == 0 ? 0 : tint.settings.clock(at: t), wallTime: t, scene: tint.scene)
+                            KaleidoscopeField(scene: tint.scene, motion: motion, dark: dark, ground: skin.background, presented: presented)
+                        }
+                    }
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .onAppear {
                     visible = true
-                    if animates, !decor.scene.isStill, !reduceMotion {
+                    if animates, decor.scene.followsTilt, !reduceMotion {
                         SkinMotion.shared.retain()
                         holdsMotion = true
                     }
@@ -125,13 +139,24 @@ struct SkinBackdrop: View {
         }
     }
 
-    /// Seconds between frames. The sticker scene reads fine at 20 fps (its
-    /// motion is a slow bob of bitmap blits); every other scene runs at 30.
-    /// Low Power Mode halves both: every frame is a full SwiftUI transaction
+    /// `-piruBackdropRate <frames a second>` runs every scene at that rate
+    /// for this launch of a DEBUG build, to measure what a rate costs.
+    private static let measuredRate: Double? = {
+        #if DEBUG
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-piruBackdropRate"), args.indices.contains(i + 1), let rate = Double(args[i + 1]), rate >= 1, rate <= 120 {
+                return rate
+            }
+        #endif
+        return nil
+    }()
+
+    /// Seconds between frames, from the scene's own ``SkinScene/frameRate``.
+    /// Low Power Mode halves it: every frame is a full SwiftUI transaction
     /// and a Core Animation commit, so the frame count, more than the drawing
     /// in it, is what the battery pays for.
-    nonisolated static func frameInterval(stickers: Bool, lowPower: Bool) -> Double {
-        let base: Double = stickers ? 1 / 20 : 1 / 30
+    nonisolated static func frameInterval(rate: Double, lowPower: Bool) -> Double {
+        let base = 1 / rate
         return lowPower ? base * 2 : base
     }
 
@@ -245,6 +270,11 @@ nonisolated struct SceneRenderer {
         case let .ephemeris(e):
             drawEphemeris(e, in: &context)
             drawGlyphs(in: &context, share: 0.2)
+        case .kaleidoscope:
+            // The window is `KaleidoscopeField`, under this canvas, and it is
+            // the whole scene. No stickers over it: loose glyphs drifting
+            // across a church window read as clutter.
+            break
         case let .nocturne(n):
             drawNocturne(n, in: &context)
         case let .velvet(v):

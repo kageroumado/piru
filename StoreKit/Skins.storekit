@@ -148,6 +148,21 @@
       "type": "NonConsumable"
     },
     {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "6B1D94E3",
+      "localizations": [
+        {
+          "description": "A fractal turning in mirrored glass",
+          "displayName": "Kaleidoscope",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "glass.kagerou.piru.skin.kaleidoscope",
+      "referenceName": "Kaleidoscope",
+      "type": "NonConsumable"
+    },
+    {
       "displayPrice": "1.99",
       "familyShareable": false,
       "internalID": "6659091C",

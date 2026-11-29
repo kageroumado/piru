@@ -9,10 +9,12 @@ struct NextDoseWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NextDoseProvider()) { entry in
-            NextDoseView(entry: entry)
-                .containerBackground(for: .widget) {
-                    NextDoseBackground()
-                }
+            WidgetDetails(hidden: entry.hiddenSummary) {
+                NextDoseView(entry: entry)
+            }
+            .containerBackground(for: .widget) {
+                NextDoseBackground()
+            }
         }
         .configurationDisplayName("Next Dose")
         .description("Countdown to your next scheduled med.")

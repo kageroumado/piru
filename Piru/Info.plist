@@ -32,6 +32,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Piru uses Face ID to open the app while App Lock is on.</string>
 	<key>PiruAppGroup</key>
 	<string>$(PIRU_APP_GROUP)</string>
 	<key>PiruBundleID</key>
@@ -48,6 +50,7 @@
 		<string>Limelight-Regular.ttf</string>
 		<string>JosefinSans-Variable.ttf</string>
 		<string>Shrikhand-Regular.ttf</string>
+		<string>HennyPenny-Regular.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

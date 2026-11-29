@@ -9,10 +9,12 @@ struct TodaySummaryWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: TodaySummaryProvider()) { entry in
-            TodaySummaryView(entry: entry)
-                .containerBackground(for: .widget) {
-                    WidgetBackground()
-                }
+            WidgetDetails(hidden: entry.hiddenSummary) {
+                TodaySummaryView(entry: entry)
+            }
+            .containerBackground(for: .widget) {
+                WidgetBackground()
+            }
         }
         .configurationDisplayName("Current Session")
         .description("See the entries in your current session.")

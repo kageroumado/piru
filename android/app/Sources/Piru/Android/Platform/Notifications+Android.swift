@@ -7,6 +7,22 @@
 import SwiftUI
 import Synchronization
 
+nonisolated extension UNNotificationContent {
+    /// NSCopying's mutable copy, which SkipFuseUI's content class lacks: every field it carries,
+    /// in a mutable content.
+    func mutableCopy() -> Any {
+        let copy = UNMutableNotificationContent(
+            title: title, subtitle: subtitle, body: body, badge: badge, sound: sound,
+            launchImageName: launchImageName, userInfo: userInfo, attachments: attachments,
+            categoryIdentifier: categoryIdentifier, threadIdentifier: threadIdentifier,
+            targetContentIdentifier: targetContentIdentifier, summaryArgument: summaryArgument,
+            summaryArgumentCount: summaryArgumentCount, filterCriteria: filterCriteria,
+        )
+        copy.interruptionLevel = interruptionLevel
+        return copy
+    }
+}
+
 nonisolated extension UNMutableNotificationContent {
     var relevanceScore: Double {
         get { 0 }

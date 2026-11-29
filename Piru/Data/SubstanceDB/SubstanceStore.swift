@@ -281,6 +281,16 @@ final class SubstanceStore {
     /// umbrella. Built at load by a small separate read so its absence in an older
     /// bundled DB degrades to "base curve / marker" rather than failing the build.
     private(set) var productDurationIndex: [String: DurationProfile] = [:]
+    /// Lowercased product name → how it releases its dose (`product_release`): the
+    /// inputs the body-load model sums for a dose logged under the product. Built at
+    /// load by a small separate read so its absence in an older bundled DB leaves the
+    /// product on the single absorption rate fitted to its effect envelope.
+    private(set) var productReleaseIndex: [String: ProductRelease] = [:]
+    /// Lowercased product name → its measured time course of effect
+    /// (`product_effect_course`): the points the timeline's effect curve passes for a
+    /// dose logged under the product. Built at load by a small separate read so its
+    /// absence in an older bundled DB leaves every product on its duration envelope.
+    private(set) var productEffectCourseIndex: [String: [EffectCourse.Point]] = [:]
     /// `ester_id` → depot PK parameters for an injectable hormone ester
     /// (`ester_pk`). Feeds the Injection Levels tool's three-compartment serum-level
     /// curve. Built at load by a small separate read so its absence in an older
@@ -1012,6 +1022,47 @@ final class SubstanceStore {
             self.productDurationIndex = index
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_durations unavailable (\(error.localizedDescription, privacy: .public)) — extended-release curves fall back")
+        }
+
+        // Per-product release inputs (`product_release`), read separately for the same
+        // degrade-gracefully reason: an older bundled DB predating the table leaves
+        // every product on its envelope-fitted absorption.
+        do {
+            let rows = try substancesDB.read { db in
+                try Row.fetchAll(db, sql: """
+                SELECT product_normalized, fraction, kind, lag_min, tmax_min, duration_min
+                  FROM product_release
+                 ORDER BY product_normalized, input_index
+                """)
+            }
+            var inputs: [String: [ProductRelease.Input]] = [:]
+            for row in rows {
+                let kind: ProductRelease.Input.Kind
+                switch row["kind"] as String {
+                case "zero_order":
+                    guard let minutes = row["duration_min"] as Double?, minutes > 0 else { continue }
+                    kind = .zeroOrder(minutes: minutes)
+                default:
+                    kind = .firstOrder(timeToPeakMinutes: row["tmax_min"] as Double?)
+                }
+                inputs[row["product_normalized"] as String, default: []].append(ProductRelease.Input(
+                    fraction: row["fraction"] as Double,
+                    lagMinutes: row["lag_min"] as Double? ?? 0,
+                    kind: kind,
+                ))
+            }
+            self.productReleaseIndex = inputs.mapValues { ProductRelease(inputs: $0) }
+        } catch {
+            Logger.substanceStore.warning("buildIndexes: product_release unavailable (\(error.localizedDescription, privacy: .public)) — extended-release body load uses the envelope fit")
+        }
+
+        // Per-product effect courses (`product_effect_course`), read separately for the
+        // same reason: an older bundled DB predating the table leaves every product's
+        // effect curve on its duration envelope.
+        do {
+            self.productEffectCourseIndex = try substancesDB.read { db in try SubstanceStore.loadEffectCourses(db) }
+        } catch {
+            Logger.substanceStore.warning("buildIndexes: product_effect_course unavailable (\(error.localizedDescription, privacy: .public)) — extended-release effect curves use the envelope")
         }
 
         // Depot PK parameters for injectable hormone esters (`ester_pk`), read

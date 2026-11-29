@@ -12,7 +12,9 @@ final class ShareInbox {
     enum Item: Equatable {
         /// A scanned or tapped pairing code, waiting for a yes.
         case pairing(PairingCode)
-        case paired(PiruPerson)
+        /// Paired with `person`; `bothWays` when their code says they already
+        /// hold this side's key, so neither needs to scan again.
+        case paired(PiruPerson, bothWays: Bool)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
         case received(ShareReceiver.Outcome)
@@ -24,7 +26,14 @@ final class ShareInbox {
     /// Take `url` when it is a pairing link or a `.pirushare` file: open it,
     /// switch to the journal it was sent to, and present the inbox. `false`
     /// for any other link.
-    func handle(_ url: URL, directory: ProfileDirectory = .shared) -> Bool {
+    ///
+    /// While the decoy journal shows, a share that is not for someone the
+    /// decoy paired with is held unopened (``hold(_:in:)``): it is most
+    /// likely for the journal behind it, and opening it there waits for the
+    /// way back.
+    func handle(
+        _ url: URL, directory: ProfileDirectory = .shared, heldFolder: URL = ShareInbox.heldFolderURL,
+    ) -> Bool {
         if let code = PairingCode(url: url) {
             show(.pairing(code))
             return true
@@ -34,7 +43,13 @@ final class ShareInbox {
         }
         let data = Self.read(url)
         do {
-            let opened = try ShareReceiver.open(data ?? Data(), directory: directory)
+            let opened: ShareReceiver.Opened
+            do {
+                opened = try ShareReceiver.open(data ?? Data(), directory: directory)
+            } catch where directory.lens == .decoy {
+                if let data { Self.hold(data, in: heldFolder) }
+                return true
+            }
             if opened.recipientProfileID == directory.activeProfileID {
                 show(.share(opened))
             } else {
@@ -60,7 +75,8 @@ final class ShareInbox {
 
     func pair(_ code: PairingCode, replacingKey: Bool = false) {
         do {
-            item = try .paired(ShareReceiver.pair(with: code, replacingKey: replacingKey))
+            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey)
+            item = .paired(person, bothWays: ShareReceiver.completesBothWays(code))
         } catch {
             item = .failed(error.localizedDescription)
         }
@@ -69,6 +85,49 @@ final class ShareInbox {
     private func show(_ item: Item) {
         self.item = item
         AppNavigator.shared.present(.shareInbox)
+    }
+
+    // MARK: - Held while the decoy shows
+
+    /// Where shares wait unopened while the decoy journal shows. They are
+    /// sealed for their recipient, kept out of device backups, and sealed
+    /// with the journal while Seal When iPhone Locks is on.
+    static var heldFolderURL: URL {
+        ProfileRegistry.containerURL.appendingPathComponent(heldFolderName, isDirectory: true)
+    }
+
+    nonisolated static let heldFolderName = "HeldShares"
+
+    static func hold(_ data: Data, in folder: URL) {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        var folderURL = folder
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folderURL.setResourceValues(values)
+        let name = "\(UUID().uuidString).\(UTType.piruShare.preferredFilenameExtension ?? "pirushare")"
+        try? data.write(
+            to: folder.appendingPathComponent(name), options: StoreSeal.writingOptions(sealed: PrivacySettings.sealsWhenLocked()),
+        )
+    }
+
+    static func heldShares(in folder: URL) -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: [.creationDateKey],
+        )) ?? []
+        return files.sorted {
+            let a = (try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            let b = (try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            return a < b
+        }
+    }
+
+    /// The user's own journal is showing: open the oldest held share, if any.
+    /// The rest wait for the next time this runs, one inbox sheet at a time.
+    func openHeld(directory: ProfileDirectory = .shared, heldFolder: URL = ShareInbox.heldFolderURL) {
+        guard directory.lens == .real, item == nil, let next = Self.heldShares(in: heldFolder).first else { return }
+        defer { try? FileManager.default.removeItem(at: next) }
+        _ = handle(next, directory: directory, heldFolder: heldFolder)
     }
 
     /// The file's bytes, then the file itself removed: a copy the system put

@@ -31,3 +31,8 @@
 0031-pairing-qr-code.patch
 0032-header-fold-stack-view.patch
 0033-timeline-slices-whole.patch
+0034-app-lock-android.patch
+0035-device-only-settings-write.patch
+0036-kaleidoscope-off.patch
+0037-kaleidoscope-field.patch
+0038-kaleidoscope-palette.patch

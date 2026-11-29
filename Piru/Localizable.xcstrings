@@ -959,6 +959,35 @@
         }
       }
     },
+    "%@ · crushed" : {
+      "comment" : "Dose title: an extended-release product taken crushed, as immediate release",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · triturado"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · triturado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 碾碎"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 磨碎"
+          }
+        }
+      }
+    },
     "%@ · modeled (%@)." : {
       "localizations" : {
         "en" : {
@@ -1385,6 +1414,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%3$@ 後剩 %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ %@ remaining, %lld%% eliminated" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ restantes, %lld%% eliminado"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ restantes, %lld%% eliminado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余 %1$@ %2$@，已消除 %3$lld%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩餘 %1$@ %2$@，已消除 %3$lld%%"
           }
         }
       }
@@ -3083,6 +3140,62 @@
         }
       }
     },
+    "%@ on hand" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a mano"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a mano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現有 %@"
+          }
+        }
+      }
+    },
+    "%@ on hand, low" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a mano, baja"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a mano, baja"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有 %@，库存不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現有 %@，庫存不足"
+          }
+        }
+      }
+    },
     "%@ or later" : {
       "localizations" : {
         "es" : {
@@ -4237,6 +4350,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@:%@ + %@"
+          }
+        }
+      }
+    },
+    "%@: %@ on hand" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ a mano"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ a mano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：现有 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：現有 %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ on hand, still low" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ a mano, aún baja"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ a mano, aún baja"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：现有 %2$@，库存仍不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：現有 %2$@，庫存仍不足"
           }
         }
       }
@@ -6032,6 +6201,34 @@
         }
       }
     },
+    "%lld more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld más"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有 %lld 项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還有 %lld 項"
+          }
+        }
+      }
+    },
     "%lld nM" : {
       "localizations" : {
         "es" : {
@@ -6152,6 +6349,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld / %lld 天和平時差不多或更強"
+          }
+        }
+      }
+    },
+    "%lld of %lld digits entered" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld dígitos ingresados"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld dígitos ingresados"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已输入 %1$lld / %2$lld 位"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已輸入 %1$lld / %2$lld 位"
           }
         }
       }
@@ -7730,6 +7955,35 @@
         }
       }
     },
+    "^[%lld combination](inflect: true)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld combinación](inflect: true)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld combinación](inflect: true)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 种组合"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 種組合"
+          }
+        }
+      }
+    },
     "^[%lld custom substance](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -8040,6 +8294,7 @@
       }
     },
     "^[%lld more combination](inflect: true)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9145,6 +9400,34 @@
         }
       }
     },
+    "1 day ago" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hace 1 día"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hace 1 día"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天前"
+          }
+        }
+      }
+    },
     "1 drink" : {
       "localizations" : {
         "es" : {
@@ -9226,6 +9509,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發現 1 個相互作用"
+          }
+        }
+      }
+    },
+    "1 Minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minuto"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minuto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 分鐘"
           }
         }
       }
@@ -9778,6 +10089,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "15 min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 分鐘"
+          }
+        }
+      }
+    },
+    "15 Minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutos"
           }
         },
         "zh-Hans" : {
@@ -11251,6 +11590,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第一劑後不久補服，效果會更弱，因為快速釋放的儲備已減少（快速耐受）。這部分儲備會在一夜間補充，因此與下方變化較慢的耐受不同。"
+          }
+        }
+      }
+    },
+    "A second journal of coffee and vitamins that opens in place of yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un segundo diario de café y vitaminas que se abre en lugar del tuyo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un segundo diario de café y vitaminas que se abre en lugar del tuyo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二本日记，记的是咖啡和维生素，会代替你的日记打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二本日記，記的是咖啡和維他命，會代替你的日記打開。"
           }
         }
       }
@@ -12917,6 +13284,34 @@
         }
       }
     },
+    "Add ${kind} to the latest session" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir ${kind} a la sesión más reciente"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir ${kind} a la sesión más reciente"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为最近的场次添加${kind}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為最近的場次新增${kind}"
+          }
+        }
+      }
+    },
     "Add a blood test to fit the curve to you. The band narrows." : {
       "localizations" : {
         "es" : {
@@ -13759,6 +14154,34 @@
         }
       }
     },
+    "Add Session Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir nota de sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir nota de sesión"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加场次备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增場次備註"
+          }
+        }
+      }
+    },
     "Add Shortcut" : {
       "localizations" : {
         "es" : {
@@ -14265,6 +14688,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "會更睏倦、次日更昏沉，跌倒和協調性風險也更高。說明書警告不要與包括鴉片類在內的其他中樞神經抑制劑併用。"
+          }
+        }
+      }
+    },
+    "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añade a cada artículo, en su propia unidad. Déjalo vacío para repetir la última reposición de cada uno."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añade a cada artículo, en su propia unidad. Déjalo vacío para repetir la última reposición de cada uno."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以各项目自己的单位加到每一项。留空则重复每项上次的补充量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以各項目自己的單位加到每一項。留空則重複每項上次的補充量。"
           }
         }
       }
@@ -14797,6 +15248,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將其加入我的用藥"
+          }
+        }
+      }
+    },
+    "Adds stock to tracked items without opening Piru, and returns each item's new amount on hand." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade existencias a los artículos que sigues sin abrir Piru y devuelve la nueva cantidad a mano de cada uno."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade existencias a los artículos que sigues sin abrir Piru y devuelve la nueva cantidad a mano de cada uno."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不打开 Piru 即为追踪的项目补充库存，并返回每项新的现有量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不開啟 Piru 即為追蹤的項目補充庫存，並傳回每項新的現有量。"
           }
         }
       }
@@ -17013,6 +17492,34 @@
         }
       }
     },
+    "Amount on Hand" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad a mano"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad a mano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现有量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現有量"
+          }
+        }
+      }
+    },
     "Amount per %@" : {
       "localizations" : {
         "es" : {
@@ -17205,6 +17712,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安帕金"
+          }
+        }
+      }
+    },
+    "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de sus vesículas de almacenamiento hacia el interior de la célula y la expulsan a través del transportador de dopamina, que funciona al revés."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de sus vesículas de almacenamiento hacia el interior de la célula y la expulsan a través del transportador de dopamina, que funciona al revés."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苯丙胺类释放剂会把多巴胺从储存囊泡移入细胞质，再经反向运转的多巴胺转运体将其排出细胞。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。"
           }
         }
       }
@@ -17911,6 +18446,34 @@
         }
       }
     },
+    "Any word grows its own pattern, and the same word always grows the same one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada palabra crea su propio patrón, y la misma palabra crea siempre el mismo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada palabra crea su propio patrón, y la misma palabra crea siempre el mismo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何词语都会长出自己的图案，同一个词总是长出同一个图案。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何詞語都會長出自己的圖案，同一個詞總是長出同一個圖案。"
+          }
+        }
+      }
+    },
     "anytime" : {
       "localizations" : {
         "es" : {
@@ -17963,6 +18526,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隨時"
+          }
+        }
+      }
+    },
+    "App Lock" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueo de la app"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueo de la app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 鎖定"
           }
         }
       }
@@ -18755,6 +19346,34 @@
         }
       }
     },
+    "At the lock screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla de bloqueo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla de bloqueo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在锁定界面输入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在鎖定畫面輸入"
+          }
+        }
+      }
+    },
     "at the peak, vs. one dose" : {
       "localizations" : {
         "es" : {
@@ -19205,6 +19824,34 @@
         }
       }
     },
+    "Back Tap" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar atrás"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar atrás"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点背面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背面輕點"
+          }
+        }
+      }
+    },
     "Back up anytime" : {
       "localizations" : {
         "es" : {
@@ -19400,6 +20047,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "找到備份"
+          }
+        }
+      }
+    },
+    "Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份金鑰"
+          }
+        }
+      }
+    },
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Su clave viaja en el llavero de iCloud. Si el llavero de iCloud está desactivado, guarda una copia de la clave."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Su clave viaja en el llavero de iCloud. Si el llavero de iCloud está desactivado, guarda una copia de la clave."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。密钥通过 iCloud 钥匙串传递。如果 iCloud 钥匙串已关闭，请自行保存一份密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。金鑰透過 iCloud 鑰匙圈傳遞。如果 iCloud 鑰匙圈已關閉，請自行保存一份金鑰。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Tu frase de contraseña la abre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario. Tu frase de contraseña la abre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。用你的口令即可打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。用你的通行碼即可打開。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual. Con esto activado, incluyen en su lugar la copia cifrada de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual. Con esto activado, incluyen en su lugar la copia cifrada de Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份会原样包含你的日记。开启后，备份里改为存放 Piru 的加密备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份會原樣包含你的日記。開啟後，備份裡改為存放 Piru 的加密備份。"
           }
         }
       }
@@ -20822,6 +21581,34 @@
         }
       }
     },
+    "Biometrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometría"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometría"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物识别"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物辨識"
+          }
+        }
+      }
+    },
     "Biweekly" : {
       "localizations" : {
         "es" : {
@@ -21381,6 +22168,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "血壓、心臟與膽固醇。"
+          }
+        }
+      }
+    },
+    "Blur" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenfoque"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenfoque"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模糊"
+          }
+        }
+      }
+    },
+    "Blur in App Switcher" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenfocar en el selector de apps"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenfocar en el selector de apps"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 切换器中模糊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 切換器中模糊"
           }
         }
       }
@@ -22886,6 +23729,34 @@
         }
       }
     },
+    "Calibration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校準"
+          }
+        }
+      }
+    },
     "Call 911 (US) or your local emergency number" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23981,6 +24852,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "變更位置"
+          }
+        }
+      }
+    },
+    "Change Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar código"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar código"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改密碼"
           }
         }
       }
@@ -25841,6 +26740,34 @@
         }
       }
     },
+    "Coffee and vitamins, most days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Café y vitaminas, casi todos los días"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Café y vitaminas, casi todos los días"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡和维生素，大多数日子都有"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡和維他命，大多數日子都有"
+          }
+        }
+      }
+    },
     "Cognitive" : {
       "comment" : "Effect domain",
       "localizations" : {
@@ -27364,6 +28291,7 @@
       }
     },
     "Compare the shape of a curve more than its exact height." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28738,6 +29666,62 @@
         }
       }
     },
+    "Couldn't Change Decoy Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el diario señuelo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar el diario señuelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改伪装日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更改偽裝日記"
+          }
+        }
+      }
+    },
+    "Couldn't Change the Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar la clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar la clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更改備份金鑰"
+          }
+        }
+      }
+    },
     "Couldn't decrypt this backup. The passphrase may be wrong, or the file may be damaged." : {
       "localizations" : {
         "es" : {
@@ -29018,6 +30002,34 @@
         }
       }
     },
+    "Couldn't save the passcode. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el código. Inténtalo de nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el código. Inténtalo de nuevo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存密码，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存密碼，請重試。"
+          }
+        }
+      }
+    },
     "Couldn't Use This Photo" : {
       "localizations" : {
         "es" : {
@@ -29098,6 +30110,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "片數 × 規格"
+          }
+        }
+      }
+    },
+    "Counted from your %@ dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado desde tu dosis (%@)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado desde tu dosis (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你 %@ 的剂量起算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你 %@ 的劑量起算"
           }
         }
       }
@@ -29211,6 +30251,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "渴望"
+          }
+        }
+      }
+    },
+    "Create a Decoy Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un código señuelo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un código señuelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建伪装密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立偽裝密碼"
+          }
+        }
+      }
+    },
+    "Create a Piru Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un código para Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un código para Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建 Piru 密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立 Piru 密碼"
           }
         }
       }
@@ -29524,6 +30620,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "交叉耐受"
+          }
+        }
+      }
+    },
+    "Crushed (taken as immediate release)" : {
+      "comment" : "Brand picker: the extended-release brand was crushed, so its whole dose released at once",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triturado (tomado como liberación inmediata)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triturado (tomado como liberación inmediata)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碾碎服用（按速释计）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磨碎服用（按速釋計）"
           }
         }
       }
@@ -31445,6 +32570,62 @@
         }
       }
     },
+    "Decoy Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario señuelo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario señuelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伪装日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偽裝日記"
+          }
+        }
+      }
+    },
+    "Decoy Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código señuelo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código señuelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伪装密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偽裝密碼"
+          }
+        }
+      }
+    },
     "Decrease" : {
       "localizations" : {
         "es" : {
@@ -31864,6 +33045,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除%@？"
+          }
+        }
+      }
+    },
+    "Delete Decoy Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar el diario señuelo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar el diario señuelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除伪装日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除偽裝日記"
           }
         }
       }
@@ -32344,6 +33553,34 @@
         }
       }
     },
+    "Detail" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalle"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "细节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "細節"
+          }
+        }
+      }
+    },
     "Detail level" : {
       "localizations" : {
         "es" : {
@@ -32424,6 +33661,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "詳情見「設定」中的「關於 Piru」。"
+          }
+        }
+      }
+    },
+    "Device Backups" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias del dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias del dispositivo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝置備份"
           }
         }
       }
@@ -32649,6 +33914,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "捨棄記錄"
+          }
+        }
+      }
+    },
+    "Discard Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar nota"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar nota"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃备注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放棄備註"
+          }
+        }
+      }
+    },
+    "Discard Summary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar resumen"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar resumen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃总结"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放棄總結"
           }
         }
       }
@@ -33470,6 +34791,34 @@
         }
       }
     },
+    "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. Por encima de ese nivel el modelo lo lee como recompensa; por debajo, cuando las reservas se agotan, como bajón."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. Por encima de ese nivel el modelo lo lee como recompensa; por debajo, cuando las reservas se agotan, como bajón."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
+          }
+        }
+      }
+    },
     "Dopamine antagonists: quetiapine, risperidone." : {
       "localizations" : {
         "es" : {
@@ -33494,6 +34843,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多巴胺拮抗劑：喹硫平、利培酮。"
+          }
+        }
+      }
+    },
+    "Dopamine stores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservas de dopamina"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservas de dopamina"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺储存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺儲存"
           }
         }
       }
@@ -38293,6 +39670,62 @@
         }
       }
     },
+    "Enter a Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir una clave de copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir una clave de copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入備份金鑰"
+          }
+        }
+      }
+    },
+    "Enter a New Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa un código nuevo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa un código nuevo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入新密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入新密碼"
+          }
+        }
+      }
+    },
     "Enter a vial amount, diluent volume, and target dose." : {
       "localizations" : {
         "es" : {
@@ -38317,6 +39750,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入瓶內總量、溶劑體積與目標劑量。"
+          }
+        }
+      }
+    },
+    "Enter an amount above zero." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una cantidad mayor que cero."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una cantidad mayor que cero."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入大于零的数量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入大於零的數量。"
+          }
+        }
+      }
+    },
+    "Enter an amount for %@: it has no earlier refill to repeat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una cantidad para %@: no tiene una reposición anterior que repetir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce una cantidad para %@: no tiene una reposición anterior que repetir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请为%@输入数量：它没有可重复的上次补充。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請為%@輸入數量：它沒有可重複的上次補充。"
+          }
+        }
+      }
+    },
+    "Enter It Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrésalo otra vez"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrésalo otra vez"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次输入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次輸入"
           }
         }
       }
@@ -38377,6 +39894,62 @@
         }
       }
     },
+    "Enter Piru Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa el código de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa el código de Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 Piru 密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入 Piru 密碼"
+          }
+        }
+      }
+    },
+    "Enter the Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir la clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir la clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入这份备份的密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入這份備份的金鑰"
+          }
+        }
+      }
+    },
     "Enter the concentration. A volume alone isn't a dose." : {
       "localizations" : {
         "es" : {
@@ -38429,6 +40002,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入藥瓶的濃度。僅有體積並不構成劑量。"
+          }
+        }
+      }
+    },
+    "Enter Your Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa tu código"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa tu código"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入你的密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的密碼"
           }
         }
       }
@@ -40330,6 +41931,34 @@
         }
       }
     },
+    "Every Launch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada inicio"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada inicio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次启动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次啟動"
+          }
+        }
+      }
+    },
     "Every layer above is computed from your dose log and the clock. Much of real tolerance is associative: it attaches to the setting, the ritual and the cues around a dose. That is why tolerance in a familiar context can be much higher than in an unfamiliar one, and why the cues without the dose can produce the opposite of the drug's effect. Piru does not record where you were or what you were doing, so treat the shift as a pharmacological estimate, not a total." : {
       "localizations" : {
         "es" : {
@@ -40498,6 +42127,34 @@
         }
       }
     },
+    "Everyday" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día a día"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día a día"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常"
+          }
+        }
+      }
+    },
     "Everyday substances, by the names most people know." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -40639,7 +42296,64 @@
         }
       }
     },
+    "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo incluyen la copia cifrada de Piru en lugar de tu diario."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份存放的是 Piru 的加密备份，而不是你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份存放的是 Piru 的加密備份，而不是你的日記。"
+          }
+        }
+      }
+    },
+    "Everything Piru stores in the app on this device. Backups of this device include it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo lo incluyen."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo. Las copias de este dispositivo lo incluyen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在这台设备的 App 中存储的全部内容。这台设备的备份包含这些内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在這部裝置的 App 中儲存的全部內容。這部裝置的備份包含這些內容。"
+          }
+        }
+      }
+    },
     "Everything Piru stores in the app on this device. Device and iCloud backups made by your settings include it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -41483,6 +43197,62 @@
         }
       }
     },
+    "Face ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面容 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID"
+          }
+        }
+      }
+    },
+    "Face ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面容 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID 打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
     "Faint" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -41990,6 +43760,34 @@
         }
       }
     },
+    "Feeling, energy and dopamine curves based on the entries this model supports." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas de sensación, energía y dopamina basadas en los registros que este modelo admite."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curvas de sensación, energía y dopamina basadas en los registros que este modelo admite."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据模型支持的记录估计感受、精力与多巴胺曲线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據模型支援的記錄估計感受、精力與多巴胺曲線。"
+          }
+        }
+      }
+    },
     "Fewer" : {
       "localizations" : {
         "es" : {
@@ -42070,6 +43868,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "欄位"
+          }
+        }
+      }
+    },
+    "Files" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案"
           }
         }
       }
@@ -42210,6 +44036,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依名稱或別名尋找任何物質。"
+          }
+        }
+      }
+    },
+    "Fingerprint or Face" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huella o rostro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huella o rostro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指纹或面部"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指紋或臉部"
           }
         }
       }
@@ -42666,6 +44520,34 @@
         }
       }
     },
+    "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para Tocar atrás, crea un atajo con la acción Cambiar diario de Piru y elígelo en Configuración ▸ Accesibilidad ▸ Tocar ▸ Tocar atrás."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para Tocar atrás, crea un atajo con la acción Cambiar diario de Piru y elígelo en Configuración ▸ Accesibilidad ▸ Tocar ▸ Tocar atrás."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用“轻点背面”，请用 Piru 的“切换日记”操作创建一个快捷指令，然后在“设置 ▸ 辅助功能 ▸ 触控 ▸ 轻点背面”中选择它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要使用「背面輕點」，請用 Piru 的「切換日記」動作建立一個捷徑，然後在「設定 ▸ 輔助使用 ▸ 觸控 ▸ 背面輕點」中選擇它。"
+          }
+        }
+      }
+    },
     "For importing into the PsychonautWiki app" : {
       "localizations" : {
         "es" : {
@@ -42916,6 +44798,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "劑型"
+          }
+        }
+      }
+    },
+    "Four" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuatro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuatro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四"
+          }
+        }
+      }
+    },
+    "Fractal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fractal"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fractal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分形"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碎形"
           }
         }
       }
@@ -43394,6 +45332,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來自你的記錄"
+          }
+        }
+      }
+    },
+    "full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llenas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llenas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充满"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "充滿"
           }
         }
       }
@@ -45426,6 +47392,34 @@
         }
       }
     },
+    "Halls" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回廊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "迴廊"
+          }
+        }
+      }
+    },
     "Hallucinogens" : {
       "localizations" : {
         "es" : {
@@ -46365,6 +48359,34 @@
         }
       }
     },
+    "Hex Color" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color hexadecimal"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color hexadecimal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "十六进制颜色"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "十六進位顏色"
+          }
+        }
+      }
+    },
     "Hidden" : {
       "localizations" : {
         "es" : {
@@ -46445,6 +48467,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏的記錄仍會保留，搜尋、洞察和匯出中依然包含它們。"
+          }
+        }
+      }
+    },
+    "Hide Details" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalles"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar detalles"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏详情"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏詳細資訊"
           }
         }
       }
@@ -47118,6 +49168,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "身體清除藥物的速度，主要透過肝臟和腎臟。"
+          }
+        }
+      }
+    },
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。"
           }
         }
       }
@@ -48836,6 +50914,34 @@
         }
       }
     },
+    "Immediately" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De inmediato"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De inmediato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即"
+          }
+        }
+      }
+    },
     "Immune modulators and steroids." : {
       "localizations" : {
         "es" : {
@@ -49392,6 +51498,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在資料庫中"
+          }
+        }
+      }
+    },
+    "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modelo, los liberadores vacían las reservas y los bloqueadores de la recaptación las dejan llenas. La síntesis las rellena, más despacio mientras la dopamina está elevada y más rápido cuanto más tiempo llevan bajas. Un liberador eleva menos la dopamina a medida que las reservas se vacían, así que una dosis repetida mientras están bajas la eleva menos que la primera."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modelo, los liberadores vacían las reservas y los bloqueadores de la recaptación las dejan llenas. La síntesis las rellena, más despacio mientras la dopamina está elevada y más rápido cuanto más tiempo llevan bajas. Un liberador eleva menos la dopamina a medida que las reservas se vacían, así que una dosis repetida mientras están bajas la eleva menos que la primera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在模型中，释放剂会消耗储存，再摄取抑制剂则不会。合成会补充储存：多巴胺偏高时较慢，储存偏低越久则越快。储存越空，释放剂对多巴胺的提升越小，因此在储存偏低时追加的剂量提升得比第一剂少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在模型中，釋放劑會消耗儲存，再攝取抑制劑則不會。合成會補充儲存：多巴胺偏高時較慢，儲存偏低越久則越快。儲存越空，釋放劑對多巴胺的提升越小，因此在儲存偏低時追加的劑量提升得比第一劑少。"
           }
         }
       }
@@ -50805,6 +52939,34 @@
         }
       }
     },
+    "Inventory Item" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículo de inventario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículo de inventario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "库存项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "庫存項目"
+          }
+        }
+      }
+    },
     "Inverse Agonist" : {
       "localizations" : {
         "es" : {
@@ -51114,6 +53276,34 @@
         }
       }
     },
+    "Items" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目"
+          }
+        }
+      }
+    },
     "Its active metabolite %@ activates the 5-HT2B receptor, the mechanism behind drug-induced heart-valve damage (valvulopathy)." : {
       "comment" : "The argument is the metabolite's English name (Norfenfluramine).",
       "localizations" : {
@@ -51311,6 +53501,62 @@
         }
       }
     },
+    "Journal Included" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario incluido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario incluido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含日記"
+          }
+        }
+      }
+    },
+    "Journal Left Out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario excluido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario excluido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含日記"
+          }
+        }
+      }
+    },
     "Journal Summary" : {
       "localizations" : {
         "es" : {
@@ -51423,6 +53669,34 @@
         }
       }
     },
+    "Kaleidoscope" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caleidoscopio"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caleidoscopio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "万花筒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "萬花筒"
+          }
+        }
+      }
+    },
     "Keep Editing" : {
       "localizations" : {
         "es" : {
@@ -51447,6 +53721,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續編輯"
+          }
+        }
+      }
+    },
+    "Keep it where you keep passwords. Anyone who has it can open your Piru backups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdala donde guardas tus contraseñas. Quien la tenga puede abrir tus copias de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdala donde guardas tus contraseñas. Quien la tenga puede abrir tus copias de Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请把它和你的密码存放在一起。任何拿到它的人都能打开你的 Piru 备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請把它和你的密碼存放在一起。任何拿到它的人都能打開你的 Piru 備份。"
+          }
+        }
+      }
+    },
+    "Keep Journal Out of Device Backups" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir el diario de las copias del dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir el diario de las copias del dispositivo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备备份不含日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝置備份不含日記"
           }
         }
       }
@@ -53899,6 +56229,34 @@
         }
       }
     },
+    "Line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "线条"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "線條"
+          }
+        }
+      }
+    },
     "Línea 024" : {
       "localizations" : {
         "es" : {
@@ -54569,6 +56927,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "位置：%@"
+          }
+        }
+      }
+    },
+    "Lock After" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear después de"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear después de"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁定时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定時間"
+          }
+        }
+      }
+    },
+    "Lock Now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear ahora"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear ahora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即锁定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即鎖定"
+          }
+        }
+      }
+    },
+    "Lock Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁定 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定 Piru"
           }
         }
       }
@@ -55734,6 +58176,34 @@
         }
       }
     },
+    "Low on Stock" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existencias bajas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Existencias bajas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "库存不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "庫存不足"
+          }
+        }
+      }
+    },
     "Low Stock" : {
       "localizations" : {
         "es" : {
@@ -55926,6 +58396,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "減少容量"
+          }
+        }
+      }
+    },
+    "Lowest at %@ full, about %@ after the first dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mínimo al %1$@ de su capacidad, unos %2$@ después de la primera dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mínimo al %1$@ de su capacidad, unos %2$@ después de la primera dosis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低降至 %1$@，约在首剂后 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低降至 %1$@，約在首劑後 %2$@"
           }
         }
       }
@@ -56318,6 +58816,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "地圖位置"
+          }
+        }
+      }
+    },
+    "Mark as Full Supply" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como suministro completo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como suministro completo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标记为满量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標記為滿量"
           }
         }
       }
@@ -57349,6 +59875,34 @@
         }
       }
     },
+    "Melt" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derretir"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derretir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "融化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "融化"
+          }
+        }
+      }
+    },
     "Melting point" : {
       "localizations" : {
         "es" : {
@@ -58194,6 +60748,7 @@
       }
     },
     "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58217,6 +60772,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。"
+          }
+        }
+      }
+    },
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de cada fase. Deja una fase en blanco para omitirla; la línea de tiempo interpolará a partir de lo que indiques. Si dejas el total en blanco, es la suma de las fases."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de cada fase. Deja una fase en blanco para omitirla; la línea de tiempo interpolará a partir de lo que indiques. Si dejas el total en blanco, es la suma de las fases."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。"
+          }
+        }
+      }
+    },
+    "Mirrors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espejos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espejos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镜面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鏡面"
           }
         }
       }
@@ -58590,6 +61201,7 @@
       }
     },
     "Model estimates, not measurements of your response." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58922,6 +61534,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "相對於你近期峰值的模型推算合併負荷，目前約為百分之 %lld。"
+          }
+        }
+      }
+    },
+    "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). Por encima de ese nivel el modelo lo lee como recompensa; por debajo, como bajón cuando las reservas se agotan."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). Por encima de ese nivel el modelo lo lee como recompensa; por debajo, como bajón cuando las reservas se agotan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
           }
         }
       }
@@ -61353,6 +63993,34 @@
         }
       }
     },
+    "Navigation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegación"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegación"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导航"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "導覽"
+          }
+        }
+      }
+    },
     "NCMH Crisis Hotline" : {
       "localizations" : {
         "es" : {
@@ -61517,6 +64185,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要填寫劑量"
+          }
+        }
+      }
+    },
+    "Needs App Lock" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere el bloqueo de la app"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere el bloqueo de la app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要应用锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 App 鎖定"
           }
         }
       }
@@ -65138,6 +67834,34 @@
         }
       }
     },
+    "Note Kind" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de nota"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de nota"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注类型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備註類型"
+          }
+        }
+      }
+    },
     "Note the time since your last injection when you draw. A peak and a trough tell different stories, and the curve reads both against your dose times." : {
       "localizations" : {
         "es" : {
@@ -65840,6 +68564,62 @@
         }
       }
     },
+    "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPad está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPad está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。"
+          }
+        }
+      }
+    },
+    "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPhone está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada lee tu diario mientras el iPhone está bloqueado. Los detalles siguen ocultos, y las dosis del Apple Watch llegan cuando lo desbloqueas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 锁定时，任何东西都无法读取你的日记。详情保持隐藏，Apple Watch 上记录的剂量会在你解锁后送达。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 鎖定時，任何東西都無法讀取你的日記。詳細資訊保持隱藏，Apple Watch 上記錄的劑量會在你解鎖後送達。"
+          }
+        }
+      }
+    },
     "Nothing Staged" : {
       "localizations" : {
         "es" : {
@@ -66201,6 +68981,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知已開啟"
+          }
+        }
+      }
+    },
+    "Notifications, widgets and the Live Activity show the time, never what or how much." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones, los widgets y la actividad en vivo muestran la hora, nunca qué ni cuánto."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones, los widgets y la actividad en vivo muestran la hora, nunca qué ni cuánto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知、小组件和实时活动只显示时间，不显示内容和剂量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知、小工具和即時動態只顯示時間，不顯示內容和劑量。"
           }
         }
       }
@@ -66913,7 +69721,6 @@
       }
     },
     "On" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -67167,6 +69974,34 @@
         }
       }
     },
+    "One" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一"
+          }
+        }
+      }
+    },
     "One dose" : {
       "localizations" : {
         "es" : {
@@ -67305,6 +70140,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每個劑量一列，可用於 Excel、Numbers 或 Google 試算表，也能再匯入 Piru"
+          }
+        }
+      }
+    },
+    "One standard drink" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una bebida estándar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una bebida estándar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 1 标准杯计"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按 1 標準杯計"
           }
         }
       }
@@ -67478,6 +70341,34 @@
         }
       }
     },
+    "Open ${screen}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${screen}"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ${screen}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开${screen}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟${screen}"
+          }
+        }
+      }
+    },
     "Open a GitHub Issue" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -67619,6 +70510,34 @@
         }
       }
     },
+    "Open It With" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre con"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre con"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開方式"
+          }
+        }
+      }
+    },
     "Open knowledge base." : {
       "localizations" : {
         "es" : {
@@ -67643,6 +70562,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開放知識庫。"
+          }
+        }
+      }
+    },
+    "Open Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Piru"
+          }
+        }
+      }
+    },
+    "Open Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir pantalla"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir pantalla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟頁面"
           }
         }
       }
@@ -67895,6 +70870,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟月份選擇器"
+          }
+        }
+      }
+    },
+    "Opens Piru on a new note, or the summary, of your most recent session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en una nota nueva, o en el resumen, de tu sesión más reciente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en una nota nueva, o en el resumen, de tu sesión más reciente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中为你最近的场次打开一条新备注或总结。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中為你最近的場次開啟一則新備註或總結。"
+          }
+        }
+      }
+    },
+    "Opens Piru on Inventory, Interactions, the Timeline or My Meds." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en Inventario, Interacciones, la Línea de tiempo o Mis medicamentos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Piru en Inventario, Interacciones, la Línea de tiempo o Mis medicamentos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Piru 的库存、相互作用、时间轴或我的用药页面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 Piru 的庫存、相互作用、時間軸或我的用藥頁面。"
           }
         }
       }
@@ -68259,6 +71290,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鴉片類：單日峰值 ≈ %@ MME"
+          }
+        }
+      }
+    },
+    "Optic ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视控 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        }
+      }
+    },
+    "Optic ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视控 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID 打開的是目前顯示的那本日記。"
           }
         }
       }
@@ -68735,6 +71822,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "庫存用盡"
+          }
+        }
+      }
+    },
+    "Outside Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 之外"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 之外"
           }
         }
       }
@@ -69358,6 +72473,34 @@
         }
       }
     },
+    "Paired both ways. You can send each other sessions." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparejados en ambos sentidos. Ya pueden enviarse sesiones."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emparejados en ambos sentidos. Ya pueden enviarse sesiones."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已双向配对。你们可以互相发送场次了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已雙向配對。你們可以互相傳送場次了。"
+          }
+        }
+      }
+    },
     "Paired with %@" : {
       "localizations" : {
         "es" : {
@@ -69750,6 +72893,34 @@
         }
       }
     },
+    "Passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼"
+          }
+        }
+      }
+    },
     "Passed" : {
       "localizations" : {
         "es" : {
@@ -69942,6 +73113,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通路偏向"
+          }
+        }
+      }
+    },
+    "Pattern" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrón"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrón"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图案"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖案"
           }
         }
       }
@@ -70250,6 +73449,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鴉片類負荷峰值 %lld MME/天，達到或高於 CDC 50 MME 參考值。"
+          }
+        }
+      }
+    },
+    "Peaks about %@ after the first dose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanza su pico unos %@ después de la primera dosis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanza su pico unos %@ después de la primera dosis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约在首剂后 %@ 达到峰值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約在首劑後 %@ 達到峰值"
           }
         }
       }
@@ -71833,6 +75060,34 @@
         }
       }
     },
+    "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo abrir el archivo de tu diario esta vez, así que estas cifras son del almacenamiento temporal. El archivo se conserva en este dispositivo, y lo que registres ahora se pierde cuando Piru se cierre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo abrir el archivo de tu diario esta vez, así que estas cifras son del almacenamiento temporal. El archivo se conserva en este dispositivo, y lo que registres ahora se pierde cuando Piru se cierre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 这次未能打开你的日记文件，所以这里的数字来自临时存储。文件仍保留在这台设备上，现在记录的内容会在 Piru 关闭时消失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 這次未能開啟你的日記檔案，所以這裡的數字來自暫時儲存空間。檔案仍保留在這部裝置上，現在記錄的內容會在 Piru 關閉時消失。"
+          }
+        }
+      }
+    },
     "Piru couldn't open your journal this time, so it's running with temporary storage. **Nothing has been deleted.** Your doses and sessions are safe on this device and a future update will restore them automatically.\n\nSending the logs helps us ship that fix faster. They describe the storage problem only, never your dose data." : {
       "localizations" : {
         "es" : {
@@ -71857,6 +75112,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 這次未能開啟你的日記，目前正以暫時儲存空間執行。**沒有任何資料被刪除。**你的劑量和場次仍安全保存在這部裝置上，未來的更新會自動還原它們。\n\n傳送記錄檔能幫助我們更快推出修正。記錄檔只描述儲存問題本身，絕不包含你的劑量資料。"
+          }
+        }
+      }
+    },
+    "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo leer la copia de este dispositivo. Se queda como está, y ninguna copia nueva la reemplaza hasta que se abra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo leer la copia de este dispositivo. Se queda como está, y ninguna copia nueva la reemplaza hasta que se abra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 无法读取这台设备上的备份。备份会保持原样，在它能打开之前，不会有新的备份替换它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 無法讀取這部裝置上的備份。備份會維持原樣，在它能打開之前，不會有新的備份取代它。"
           }
         }
       }
@@ -72176,6 +75459,34 @@
         }
       }
     },
+    "Piru is not tracking any stock yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru aún no sigue ninguna existencia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru aún no sigue ninguna existencia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 还没有追踪任何库存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 還沒有追蹤任何庫存。"
+          }
+        }
+      }
+    },
     "Piru is on the App Store" : {
       "localizations" : {
         "es" : {
@@ -72200,6 +75511,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 已在 App Store 上架"
+          }
+        }
+      }
+    },
+    "Piru no longer tracks these items." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ya no sigue estos artículos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ya no sigue estos artículos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 已不再追踪这些项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 已不再追蹤這些項目。"
           }
         }
       }
@@ -74066,6 +77405,34 @@
         }
       }
     },
+    "Protect with a Passphrase Instead" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteger con una frase de contraseña"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteger con una frase de contraseña"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用口令保护"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用通行碼保護"
+          }
+        }
+      }
+    },
     "protein binding" : {
       "localizations" : {
         "es" : {
@@ -75302,6 +78669,34 @@
         }
       }
     },
+    "Random Seed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semilla aleatoria"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semilla aleatoria"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随机种子"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨機種子"
+          }
+        }
+      }
+    },
     "Range" : {
       "localizations" : {
         "es" : {
@@ -75760,6 +79155,7 @@
       }
     },
     "Reading the estimate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -78018,6 +81414,34 @@
         }
       }
     },
+    "Reminder" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        }
+      }
+    },
     "Reminder on" : {
       "localizations" : {
         "es" : {
@@ -78774,6 +82198,34 @@
         }
       }
     },
+    "Repeats each tracked item's last refill without opening Piru, and returns each item's new amount on hand." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repite la última reposición de cada artículo que sigues sin abrir Piru y devuelve la nueva cantidad a mano de cada uno."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repite la última reposición de cada artículo que sigues sin abrir Piru y devuelve la nueva cantidad a mano de cada uno."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不打开 Piru 即为每个追踪的项目重复上次的补充量，并返回每项新的现有量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不開啟 Piru 即為每個追蹤的項目重複上次的補充量，並傳回每項新的現有量。"
+          }
+        }
+      }
+    },
     "Replace Everything" : {
       "localizations" : {
         "es" : {
@@ -79135,6 +82587,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將所有物質重置為類別顏色？"
+          }
+        }
+      }
+    },
+    "Reset Pattern" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer patrón"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer patrón"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置图案"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設圖案"
           }
         }
       }
@@ -79532,6 +83012,34 @@
         }
       }
     },
+    "resting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en reposo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en reposo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静息"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜息"
+          }
+        }
+      }
+    },
     "Restock" : {
       "localizations" : {
         "es" : {
@@ -79584,6 +83092,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "補充 · %@"
+          }
+        }
+      }
+    },
+    "Restock ${items} by ${amount}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer ${items} con ${amount}"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer ${items} con ${amount}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为${items}补充${amount}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為${items}補充${amount}"
+          }
+        }
+      }
+    },
+    "Restock All" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部补充"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部補充"
+          }
+        }
+      }
+    },
+    "Restock All Inventory" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todo el inventario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todo el inventario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补充全部库存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補充全部庫存"
+          }
+        }
+      }
+    },
+    "Restock every tracked item" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todos los artículos que sigues"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer todos los artículos que sigues"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补充每个追踪的项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補充每個追蹤的項目"
+          }
+        }
+      }
+    },
+    "Restock Inventory" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer inventario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer inventario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补充库存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補充庫存"
           }
         }
       }
@@ -79864,6 +83512,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還原此副本？"
+          }
+        }
+      }
+    },
+    "Restore Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar tu diario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原你的日記"
           }
         }
       }
@@ -82057,6 +85733,34 @@
         }
       }
     },
+    "Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pantalla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "页面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頁面"
+          }
+        }
+      }
+    },
     "Screens" : {
       "localizations" : {
         "es" : {
@@ -82081,6 +85785,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "頁面"
+          }
+        }
+      }
+    },
+    "Seal When iPad Locks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPad"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 锁定时封存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 鎖定時封存"
+          }
+        }
+      }
+    },
+    "Seal When iPhone Locks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPhone"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellar al bloquear el iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 锁定时封存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 鎖定時封存"
           }
         }
       }
@@ -82418,6 +86178,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋 PubChem"
+          }
+        }
+      }
+    },
+    "Search scope" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ámbito de búsqueda"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ámbito de búsqueda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索范围"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋範圍"
           }
         }
       }
@@ -82840,6 +86629,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "看清你的規律"
+          }
+        }
+      }
+    },
+    "Seed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semilla"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semilla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "种子"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "種子"
           }
         }
       }
@@ -84505,6 +88322,34 @@
         }
       }
     },
+    "Set up in Shortcuts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se configura en Atajos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se configura en Atajos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“快捷指令”中设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「捷徑」中設定"
+          }
+        }
+      }
+    },
     "Set up your daily medications and supplements" : {
       "localizations" : {
         "es" : {
@@ -85488,6 +89333,34 @@
         }
       }
     },
+    "Shifting Colors" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores cambiantes"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores cambiantes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流转色彩"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流轉色彩"
+          }
+        }
+      }
+    },
     "Short chains of amino acids acting at hormone or growth-factor receptors. Almost all are injected, and almost none have long-term human data." : {
       "localizations" : {
         "es" : {
@@ -85821,6 +89694,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "顯示全部 %lld 筆記錄"
+          }
+        }
+      }
+    },
+    "Show Backup Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la clave de la copia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la clave de la copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示备份密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示備份金鑰"
           }
         }
       }
@@ -86220,6 +90121,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此時間範圍內顯示；結束早於開始則跨越午夜。"
+          }
+        }
+      }
+    },
+    "Shows" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示內容"
           }
         }
       }
@@ -87016,6 +90945,34 @@
         }
       }
     },
+    "Six" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seis"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seis"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六"
+          }
+        }
+      }
+    },
     "Skin" : {
       "localizations" : {
         "es" : {
@@ -87351,6 +91308,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已跳過"
+          }
+        }
+      }
+    },
+    "Skipped %@: no earlier refill to repeat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió %@: no hay una reposición anterior que repetir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió %@: no hay una reposición anterior que repetir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过%@：没有可重复的上次补充。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已略過%@：沒有可重複的上次補充。"
           }
         }
       }
@@ -88704,6 +92689,34 @@
         }
       }
     },
+    "Speed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
+          }
+        }
+      }
+    },
     "spiky" : {
       "localizations" : {
         "es" : {
@@ -89400,6 +93413,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為物質加星，即可保留在快捷記錄的收藏中。"
+          }
+        }
+      }
+    },
+    "Star Nest, which the Kaleidoscope skin's light follows. Copyright © Pablo Roman Andrioli." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star Nest, en el que se basa la luz del tema Kaleidoscope. Copyright © Pablo Roman Andrioli."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star Nest, en el que se basa la luz del tema Kaleidoscope. Copyright © Pablo Roman Andrioli."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star Nest，万花筒皮肤的光效以其为蓝本。版权所有 © Pablo Roman Andrioli。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Star Nest，萬花筒外觀的光效以其為藍本。版權所有 © Pablo Roman Andrioli。"
           }
         }
       }
@@ -92462,6 +96503,62 @@
         }
       }
     },
+    "Switch Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar diario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換日記"
+          }
+        }
+      }
+    },
+    "Switches the journal Piru shows." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el diario que muestra Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el diario que muestra Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换 Piru 显示的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換 Piru 顯示的日記。"
+          }
+        }
+      }
+    },
     "Synced from Apple Health. Check the number looks right." : {
       "localizations" : {
         "es" : {
@@ -94177,6 +98274,90 @@
         }
       }
     },
+    "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es una clave de copia de Piru. Una clave tiene 64 caracteres: dígitos y las letras de la A a la F."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es una clave de copia de Piru. Una clave tiene 64 caracteres: dígitos y las letras de la A a la F."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。"
+          }
+        }
+      }
+    },
+    "That key doesn't open the backup on this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre la copia de este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre la copia de este dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥打不开这台设备上的备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰打不開這部裝置上的備份。"
+          }
+        }
+      }
+    },
+    "That passcode is taken. Pick another." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código ya está en uso. Elige otro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código ya está en uso. Elige otro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个密码已被使用，请换一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個密碼已被使用，請換一個。"
+          }
+        }
+      }
+    },
     "That passphrase didn't open the backup. Try again." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -94342,6 +98523,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你自己的配對碼。請掃描對方的。"
+          }
+        }
+      }
+    },
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 64 caracteres que otro de tus dispositivos muestra en Mostrar la clave de la copia. A partir de entonces, las copias de Piru en este dispositivo se cifran con ella."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 64 caracteres que otro de tus dispositivos muestra en Mostrar la clave de la copia. A partir de entonces, las copias de Piru en este dispositivo se cifran con ella."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。"
           }
         }
       }
@@ -95167,6 +99376,34 @@
         }
       }
     },
+    "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave abre las copias cifradas de Piru. Viaja en el llavero de iCloud, y una copia tuya las abre donde el llavero de iCloud no llega."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave abre las copias cifradas de Piru. Viaja en el llavero de iCloud, y una copia tuya las abre donde el llavero de iCloud no llega."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥可以打开 Piru 的加密备份。它通过 iCloud 钥匙串传递；在 iCloud 钥匙串到不了的地方，你自己保存的那份也能打开备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰可以打開 Piru 的加密備份。它透過 iCloud 鑰匙圈傳遞；在 iCloud 鑰匙圈到不了的地方，你自己保存的那份也能打開備份。"
+          }
+        }
+      }
+    },
     "The latitude column has values past 90°, which only a longitude can have." : {
       "localizations" : {
         "es" : {
@@ -95507,6 +99744,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新的 Piru App 已經有你的日記了。去那裡繼續記錄吧。"
+          }
+        }
+      }
+    },
+    "The new total reads as a full supply on the supply bar." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo total cuenta como suministro completo en la barra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo total cuenta como suministro completo en la barra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的总量在库存条上显示为满量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的總量在庫存條上顯示為滿量。"
+          }
+        }
+      }
+    },
+    "The new totals read as a full supply on the supply bar." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nuevos totales cuentan como suministro completo en la barra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nuevos totales cuentan como suministro completo en la barra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的总量在库存条上显示为满量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的總量在庫存條上顯示為滿量。"
           }
         }
       }
@@ -96076,6 +100369,34 @@
         }
       }
     },
+    "There is no session to add a note to yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna sesión a la que añadir una nota."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna sesión a la que añadir una nota."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有可以添加备注的场次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有可以新增備註的場次。"
+          }
+        }
+      }
+    },
     "These appear in the “When” menu when recording an entry, alongside Now and the full date picker. Swipe to remove, drag to reorder." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -96638,7 +100959,36 @@
         }
       }
     },
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo aún no tiene la clave de esta copia. El llavero de iCloud la trae de tus otros dispositivos, o puedes introducirla en Privacidad ▸ Copias del dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo aún no tiene la clave de esta copia. El llavero de iCloud la trae de tus otros dispositivos, o puedes introducirla en Privacidad ▸ Copias del dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「隱私 ▸ 裝置備份」中輸入。"
+          }
+        }
+      }
+    },
     "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -97565,6 +101915,34 @@
         }
       }
     },
+    "Those didn't match. Start again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No coincidieron. Empieza de nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No coincidieron. Empieza de nuevo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次输入不一致，请重新开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩次輸入不一致，請重新開始。"
+          }
+        }
+      }
+    },
     "Three timescales" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -98219,6 +102597,7 @@
       }
     },
     "Times since last dose" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -98944,6 +103323,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "總量包括定時用藥、按需用藥及其他所有劑量。"
+          }
+        }
+      }
+    },
+    "Touch ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触控 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID"
+          }
+        }
+      }
+    },
+    "Touch ID opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID abre el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID abre el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触控 ID 打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID 打開的是目前顯示的那本日記。"
           }
         }
       }
@@ -99738,7 +104173,6 @@
       }
     },
     "Try Again" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -99762,6 +104196,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再試一次"
+          }
+        }
+      }
+    },
+    "Try again at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a intentarlo a las %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a intentarlo a las %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 %@ 重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 %@ 重試"
           }
         }
       }
@@ -99818,6 +104280,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsuki"
+          }
+        }
+      }
+    },
+    "Turn Off Decoy Journal?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el diario señuelo?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el diario señuelo?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭伪装日记？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉偽裝日記？"
           }
         }
       }
@@ -99960,6 +104450,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果地點出現在世界上錯誤的位置，請開啟此項。"
+          }
+        }
+      }
+    },
+    "Turning it off deletes the decoy journal and everything logged in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desactivarlo se elimina el diario señuelo y todo lo registrado en él."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desactivarlo se elimina el diario señuelo y todo lo registrado en él."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后会删除伪装日记以及其中记录的全部内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後會刪除偽裝日記以及其中記錄的全部內容。"
           }
         }
       }
@@ -100819,6 +105337,34 @@
         }
       }
     },
+    "Unlock to Open Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea para abrir tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea para abrir tu diario"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁后打开你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖後打開你的日記"
+          }
+        }
+      }
+    },
     "Unmistakable effect and duration; ordinary activity possible but disinclined." : {
       "localizations" : {
         "es" : {
@@ -101123,6 +105669,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "距下次藥物"
+          }
+        }
+      }
+    },
+    "Until you enter your passcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que ingreses tu código"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que ingreses tu código"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直到你输入密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直到你輸入密碼"
           }
         }
       }
@@ -101694,6 +106268,118 @@
         }
       }
     },
+    "Use Face ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Face ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Face ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用面容 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Face ID"
+          }
+        }
+      }
+    },
+    "Use Fingerprint or Face" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar huella o rostro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar huella o rostro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用指纹或面部"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用指紋或臉部"
+          }
+        }
+      }
+    },
+    "Use iCloud Keychain Instead" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el llavero de iCloud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el llavero de iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 iCloud 钥匙串"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用 iCloud 鑰匙圈"
+          }
+        }
+      }
+    },
+    "Use Key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar clave"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar clave"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用金鑰"
+          }
+        }
+      }
+    },
     "Use my lab results" : {
       "localizations" : {
         "es" : {
@@ -101718,6 +106404,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用我的化驗結果"
+          }
+        }
+      }
+    },
+    "Use Optic ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Optic ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Optic ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用视控 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Optic ID"
           }
         }
       }
@@ -101914,6 +106628,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此皮膚"
+          }
+        }
+      }
+    },
+    "Use Touch ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Touch ID"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Touch ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用触控 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Touch ID"
           }
         }
       }
@@ -102860,6 +107602,34 @@
         }
       }
     },
+    "Waiting for iCloud Keychain" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el llavero de iCloud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el llavero de iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 iCloud 钥匙串"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 iCloud 鑰匙圈"
+          }
+        }
+      }
+    },
     "Wakefulness: modafinil, armodafinil." : {
       "localizations" : {
         "es" : {
@@ -103596,6 +108366,7 @@
       }
     },
     "What these curves cover" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -103955,6 +108726,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟後，每次你離開 App 時，Piru 都會加密你的日記並儲存到你的私人 iCloud 雲碟。金鑰只儲存在你的 iCloud 鑰匙圈中，因此是端對端加密：**Apple 和 Piru 都無法讀取**。它會在登入同一 Apple 帳號的其他裝置上自動還原。"
+          }
+        }
+      }
+    },
+    "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está activado, Piru cifra tu diario con tu frase de contraseña y lo guarda en tu iCloud Drive privado cada vez que sales de la app. Está cifrado de extremo a extremo: **ni Apple ni Piru pueden leerlo**. Se restaura en tus otros dispositivos con la frase de contraseña."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está activado, Piru cifra tu diario con tu frase de contraseña y lo guarda en tu iCloud Drive privado cada vez que sales de la app. Está cifrado de extremo a extremo: **ni Apple ni Piru pueden leerlo**. Se restaura en tus otros dispositivos con la frase de contraseña."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，每次离开 App 时，Piru 都会用你的备份口令加密日记，并保存到你的私人 iCloud 云盘。备份采用端到端加密：**Apple 和 Piru 都无法读取**。在你的其他设备上，用口令即可恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，每次離開 App 時，Piru 都會用你的備份通行碼加密日記，並儲存到你的私人 iCloud 雲碟。備份採用端對端加密：**Apple 和 Piru 都無法讀取**。在你的其他裝置上，用通行碼即可還原。"
           }
         }
       }
@@ -106014,6 +110813,34 @@
         }
       }
     },
+    "Your fingerprint or face opens whichever journal is showing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu huella o tu cara abren el diario que se esté mostrando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu huella o tu cara abren el diario que se esté mostrando."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的指纹或面部打开的是当前显示的那本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的指紋或臉部打開的是目前顯示的那本日記。"
+          }
+        }
+      }
+    },
     "Your History" : {
       "localizations" : {
         "es" : {
@@ -106038,6 +110865,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的歷史"
+          }
+        }
+      }
+    },
+    "Your iPad passcode doesn't open Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de tu iPad no abre Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de tu iPad no abre Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 密码无法打开 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 密碼無法打開 Piru。"
+          }
+        }
+      }
+    },
+    "Your iPhone passcode doesn't open Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de tu iPhone no abre Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de tu iPhone no abre Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 密码无法打开 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 密碼無法打開 Piru。"
           }
         }
       }
@@ -106210,6 +111093,62 @@
         }
       }
     },
+    "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave, o cuando la introduzcas tú."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Se abre en cuanto el llavero de iCloud traiga la clave, o cuando la introduzcas tú."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记在这台设备上 Piru 的加密备份里。iCloud 钥匙串送达密钥后，或你自己输入密钥后，即可打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記在這部裝置上 Piru 的加密備份裡。iCloud 鑰匙圈送達金鑰後，或你自己輸入金鑰後，即可打開。"
+          }
+        }
+      }
+    },
+    "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Tu frase de contraseña la abre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario está en la copia cifrada de Piru en este dispositivo. Tu frase de contraseña la abre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记在这台设备上 Piru 的加密备份里。用你的口令即可打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記在這部裝置上 Piru 的加密備份裡。用你的通行碼即可打開。"
+          }
+        }
+      }
+    },
     "Your journal is stored in the app on this device." : {
       "localizations" : {
         "es" : {
@@ -106234,6 +111173,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的日記儲存在本裝置的 App 內。"
+          }
+        }
+      }
+    },
+    "Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario sigue en las copias de este dispositivo hasta que la copia cifrada de Piru pueda restaurarlo en otro. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario sigue en las copias de este dispositivo hasta que la copia cifrada de Piru pueda restaurarlo en otro. Inicia sesión en iCloud o protege la copia con una frase de contraseña."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 的加密备份能够在另一台设备上恢复日记之前，日记会留在这台设备的备份里。请登录 iCloud，或用口令保护备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 的加密備份能夠在另一部裝置上還原日記之前，日記會留在這部裝置的備份裡。請登入 iCloud，或用通行碼保護備份。"
+          }
+        }
+      }
+    },
+    "Your Mac password doesn't open Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña de tu Mac no abre Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña de tu Mac no abre Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 密码无法打开 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac 密碼無法打開 Piru。"
           }
         }
       }
@@ -106430,6 +111425,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的配對碼"
+          }
+        }
+      }
+    },
+    "Your passcode at the lock screen brings your journal back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código en la pantalla de bloqueo trae de vuelta tu diario."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在锁定界面输入你的密码即可回到你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在鎖定畫面輸入你的密碼即可回到你的日記。"
+          }
+        }
+      }
+    },
+    "Your passphrase opens Piru's encrypted backups. Without it, they can't be opened." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frase de contraseña abre las copias cifradas de Piru. Sin ella, no se pueden abrir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frase de contraseña abre las copias cifradas de Piru. Sin ella, no se pueden abrir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的口令可以打开 Piru 的加密备份。没有口令，备份无法打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的通行碼可以打開 Piru 的加密備份。沒有通行碼，備份無法打開。"
+          }
+        }
+      }
+    },
+    "Your phone's screen lock doesn't open Piru." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo de pantalla de tu teléfono no abre Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo de pantalla de tu teléfono no abre Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手机的锁屏密码无法打开 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手機的螢幕鎖定密碼無法打開 Piru。"
           }
         }
       }

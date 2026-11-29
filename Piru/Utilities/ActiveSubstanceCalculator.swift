@@ -3,12 +3,18 @@ import SwiftUI
 // MARK: - Active Substance Model
 
 struct ActiveSubstance: Identifiable {
+    /// The canonical substance name: the key for colors, half-lives and lookups.
     let name: String
+    /// What the user calls these doses: their shared ``DoseTitle`` (Dexamfetamine,
+    /// Concerta, the user's relabel), or the substance's ``Substance/displayTitle``
+    /// (Paracetamol in a UK region, 普瑞巴林 in Chinese) when the doses disagree.
+    let displayName: String
     let unit: String
     /// A quantity in ``unit``, for converting ``totalRemaining`` to another unit of its family.
     let unitOf: DoseQuantity
     let color: Color
-    let halfLifeMinutes: Double
+    /// `nil` for a substance cleared at a fixed rate (alcohol), which has none.
+    let halfLifeMinutes: Double?
     let totalDosed: Double
     let totalRemaining: Double
     let doses: [DoseInfo]
@@ -31,6 +37,9 @@ struct ActiveSubstance: Identifiable {
         let amount: Double
         let remaining: Double
         let timestamp: Date
+        /// How this dose enters and leaves the body. The curve and the clear-time
+        /// projections read it, so they follow the same release as ``remaining``.
+        let kinetics: DoseKinetics
     }
 }
 
@@ -60,20 +69,6 @@ enum ActiveSubstanceCalculator {
             return result
         }
 
-        // Half-life resolution goes through the shared `PKResolver`; the local cache just
-        // avoids re-resolving the same name across a long dose log. Depot doses bypass
-        // the cache (their half-life depends on the ester on the entry, not just the
-        // name) and the acute duration below, so they read as a slow depot decay.
-        var halfLifeCache: [String: Double] = [:]
-        func resolveHalfLife(substance: Substance?, entry: DoseEntry, isDepot: Bool) -> Double? {
-            if let depot = PKResolver.depotHalfLifeMinutes(entry: entry, isDepot: isDepot) { return depot }
-            let key = entry.substance.lowercased()
-            if let cached = halfLifeCache[key] { return cached }
-            guard let hl = PKResolver.halfLifeMinutes(substance: substance) else { return nil }
-            halfLifeCache[key] = hl
-            return hl
-        }
-
         // The group key carries the unit family, not just the name. Two doses of
         // the same substance in µg/mg/g are one group (converted into whichever
         // unit arrived first); a dose in mL or IU is a *different* quantity and
@@ -82,51 +77,31 @@ enum ActiveSubstanceCalculator {
             let name: String
             let family: DoseQuantity.Family
         }
-        var grouped: [GroupKey: (name: String, unit: String, unitOf: DoseQuantity, halfLife: Double, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
+        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double?, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
 
         for entry in entries {
             let substance = cachedLookup(entry.substance)
-            // Supplements/vitamins clear over days-to-weeks, so a body-load readout
-            // for them ("0% eliminated · clear in 5 months") is noise, not session
-            // insight. Excluded here to match their suppression on the timeline and
-            // in the entry-row rail (see `from`).
-            if substance?.modelsBodyLoad == false { continue }
             // No amount, no body load: 0 remaining of 0 dosed is not a fraction.
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
-            let productDuration = entry.productDuration
-            let isDepot = PKResolver.isDepot(entry: entry)
-            // A dose naming a form we don't model gets no body-load estimate: `ka`
-            // comes from the route's immediate-release absorption limb, so an
-            // extended-release dose would be modeled as landing at once and its
-            // clear time would have no basis. A per-product envelope (Concerta,
-            // Adderall XR) models the release, so that dose counts. A depot counts
-            // too: it has no acute form, and its slow persistence is what a
-            // body-load readout is for.
-            if !isDepot, productDuration == nil, entry.namesUnmodeledForm { continue }
-            guard let halfLife = resolveHalfLife(substance: substance, entry: entry, isDepot: isDepot) else { continue }
+            // Supplements (whose readout would be "clear in 5 months" noise) and doses
+            // whose release nobody authored get no estimate; a depot decays on its
+            // slow depot half-life, alcohol at its fixed rate (see `modeledKinetics`).
+            guard let modeled = entry.modeledKinetics(substance: substance) else { continue }
+            let kinetics = modeled.kinetics
+            let halfLife = modeled.halfLifeMinutes
 
             let elapsed = now.timeIntervalSince(entry.timestamp) / 60
             guard elapsed >= 0 else { continue }
 
-            // The product envelope wins the absorption limb; otherwise the
-            // route/salt/isomer-specific profile. A depot has no acute absorption
-            // limb — its slow release IS the rate — so it takes the default `ka`
-            // proportional to its (long) `ke`, giving a slow-rise, slow-fall shape.
-            let (ke, ka) = PKResolver.rateConstants(
-                halfLifeMinutes: halfLife,
-                duration: isDepot ? nil : entry.applyingMeal(to: productDuration ?? substance?.resolveDuration(
-                    for: entry.route, saltForm: entry.saltForm, isomer: entry.isomer,
-                )),
-            )
-            let remaining = entry.amount * PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka)
-            let fraction = remaining / entry.amount
-
+            let fraction = kinetics.fractionRemaining(at: elapsed)
             guard fraction > activeFloor else { continue }
-            let activeUntil = PKModel.minutesUntilRemaining(activeFloor, ke: ke, ka: ka)
+            let remaining = entry.amount * fraction
+            let activeUntil = kinetics.minutesUntilRemaining(activeFloor)
                 .map { entry.timestamp.addingTimeInterval($0 * 60) }
 
             let name = substance?.name ?? entry.substance
             let key = GroupKey(name: name, family: dose.family)
+            let title = DoseTitle.resolve(for: entry)
 
             if var existing = grouped[key] {
                 // Express this dose in the group's established unit; the key's
@@ -137,14 +112,18 @@ enum ActiveSubstanceCalculator {
                     amount: amount,
                     remaining: converted,
                     timestamp: entry.timestamp,
+                    kinetics: kinetics,
                 ))
                 existing.totalDosed += amount
                 existing.totalRemaining += converted
                 existing.activeUntil = [existing.activeUntil, activeUntil].compactMap(\.self).max()
+                if existing.title != title { existing.title = nil }
                 grouped[key] = existing
             } else {
                 grouped[key] = (
                     name: name,
+                    title: title,
+                    fallbackTitle: substance?.displayTitle ?? entry.substance,
                     // The unit the user actually logged. Taking it from the
                     // library's `defaultUnit` instead printed "7.2 mg" under two
                     // 3.6 g doses of gabapentin — right number, wrong suffix.
@@ -155,6 +134,7 @@ enum ActiveSubstanceCalculator {
                         amount: entry.amount,
                         remaining: remaining,
                         timestamp: entry.timestamp,
+                        kinetics: kinetics,
                     )],
                     totalDosed: entry.amount,
                     totalRemaining: remaining,
@@ -167,6 +147,7 @@ enum ActiveSubstanceCalculator {
             let color = colorMap[info.name.lowercased()] ?? Theme.accent
             return ActiveSubstance(
                 name: info.name,
+                displayName: info.title ?? info.fallbackTitle,
                 unit: info.unit,
                 unitOf: info.unitOf,
                 color: color,

@@ -40,43 +40,32 @@ struct PiruApp: App {
     private let profiles = ProfileDirectory.shared
     @Environment(\.scenePhase) private var scenePhase
 
-    /// The active profile's store, for the launch and lifecycle calls.
-    private var container: ModelContainer {
-        profiles.activeContainer
-    }
-
     init() {
-        // Settings ▸ Language, before anything looks up a string.
-        AppLanguageModel.applyAtLaunch()
-
         // Release every GRDB lock when the app is backgrounded, before the first
         // connection opens (the store probe in `openStore` is one): a lock held
         // into suspension is a 0xdead10cc kill. See DatabaseSuspension.
         DatabaseSuspension.install()
 
-        // Opening the store reads, and on an update migrates, the App Group
-        // SQLite file, and `init` also runs for prewarmed and background
-        // launches, which iOS may suspend at any point. A suspension while
-        // SQLite holds a lock there is a 0xdead10cc kill, so ask for the
-        // process to stay up until the store is open. See BackgroundActivity.
-        let storeOpening = BackgroundActivity.hold("Open journal store")
+        // The lock screen and the app-switcher blur, over every scene from
+        // its first frame.
+        #if os(iOS)
+            PrivacyShieldWindows.shared.install()
+            // Seal When iPhone Locks: what waited for the unlock happens now.
+            NotificationCenter.default.addObserver(
+                forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main,
+            ) { _ in
+                Task(name: "Protected data available") { @MainActor in
+                    await PrivacyEffects.protectedDataBecameAvailable()
+                }
+            }
+        #endif
 
-        // A successor install's first launch brings the legacy app's journal and
-        // settings across before anything opens the store; the legacy build
-        // publishes what only its sandbox can see for that successor to read.
-        LegacyHandoff.importIfSuccessor()
-        Self.publishLegacyHandoff()
-
-        // Also binds every store-backed singleton (StoreBinding), among them
-        // the Log Dose action's container — App Intents launch the app before
-        // performing, so it is set before any `perform()` — and the Apple
-        // Watch sync, which always writes into the owner's journal.
-        AppLaunch.openStore()
-        storeOpening.end()
-
-        // Reads what this person owns and starts listening for purchases that
-        // land outside a purchase call (Ask to Buy, refunds, another device).
-        SkinShop.shared.start()
+        // Here on an ordinary launch; at the first unlock on one that came
+        // before it, which reads every file as empty. See ProtectedData.
+        let openedAtLaunch = ProtectedData.shared.isAvailable
+        ProtectedData.shared.onAvailable {
+            Self.openJournal(afterLockedLaunch: !openedAtLaunch)
+        }
 
         // Routes notification taps (routine reminders carry a piru:// deep
         // link). The center holds its delegate weakly — the shared instance
@@ -92,6 +81,47 @@ struct PiruApp: App {
                 LiveActivityManager.shared.handleBackgroundRefresh(task)
             }
         #endif
+    }
+
+    /// Everything that reads what the app keeps on disk, run once it can be
+    /// read: the language and skin choices, the legacy handoff, the journal
+    /// store and every store-backed singleton, and the skin purchases.
+    private static func openJournal(afterLockedLaunch: Bool) {
+        // Settings ▸ Language, before the journal's views look up a string.
+        AppLanguageModel.applyAtLaunch()
+
+        // The privacy choices read while the files were unreadable read as
+        // unset, App Lock among them: they are read again before the journal
+        // opens, so it opens behind its lock.
+        if afterLockedLaunch { PrivacyEffects.reloadAfterLockedLaunch() }
+
+        // Opening the store reads, and on an update migrates, the App Group
+        // SQLite file, and `init` also runs for prewarmed and background
+        // launches, which iOS may suspend at any point. A suspension while
+        // SQLite holds a lock there is a 0xdead10cc kill, so ask for the
+        // process to stay up until the store is open. See BackgroundActivity.
+        let storeOpening = BackgroundActivity.hold("Open journal store")
+
+        // A successor install's first launch brings the legacy app's journal and
+        // settings across before anything opens the store; the legacy build
+        // publishes what only its sandbox can see for that successor to read.
+        LegacyHandoff.importIfSuccessor()
+        publishLegacyHandoff()
+
+        // Also binds every store-backed singleton (StoreBinding), among them
+        // the Log Dose action's container — App Intents launch the app before
+        // performing, so it is set before any `perform()` — and the Apple
+        // Watch sync, which always writes into the owner's journal.
+        AppLaunch.openStore()
+        storeOpening.end()
+
+        // A skin store made while the files were unreadable holds the default
+        // skin; it reads the person's choice now.
+        if afterLockedLaunch { SkinStore.shared.reloadFromDefaults() }
+
+        // Reads what this person owns and starts listening for purchases that
+        // land outside a purchase call (Ask to Buy, refunds, another device).
+        SkinShop.shared.start()
     }
 
     #if DEBUG
@@ -110,11 +140,15 @@ struct PiruApp: App {
                     }
                 }
             }
+            #if !os(iOS)
+            .privacyShield()
+            #endif
             #if DEBUG && os(iOS)
             .statusBarHidden(ScreenshotTour.wantsWallpapers)
             #endif
             .task {
-                guard !AppIdentity.isLegacy else { return }
+                await ProtectedData.shared.waitUntilAvailable()
+                guard !AppIdentity.isLegacy, let container = profiles.openedActiveContainer else { return }
                 WidgetCenter.shared.reloadAllTimelines()
                 await AppLaunch.finishLaunching(container: container, hooks: Self.launchHooks)
             }
@@ -125,7 +159,10 @@ struct PiruApp: App {
         .commands { ProfileCommands(directory: profiles) }
         #endif
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active, !AppIdentity.isLegacy {
+            // Only an unlocked device brings the app forward, so this is also
+            // where a missed availability notification is caught up on.
+            if phase == .active { ProtectedData.shared.refresh() }
+            if phase == .active, !AppIdentity.isLegacy, let container = profiles.openedActiveContainer {
                 AppLaunch.becameActive(container: container)
             }
             if phase == .background {
@@ -187,6 +224,8 @@ struct PiruApp: App {
             )
         #endif
         Self.publishLegacyHandoff(backgrounding: true)
+        // A journal never opened has nothing to back up.
+        guard let container = profiles.openedActiveContainer else { return }
         // Hold a background-execution assertion across the await so
         // iOS can't suspend the process mid-write; ended on completion
         // or expiration, whichever comes first.

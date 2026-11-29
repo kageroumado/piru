@@ -42,7 +42,10 @@ struct MetabolicModulationBanner: View {
         if effect.origin == .selfEdge {
             return String(localized: "Repeated doses build up faster than the dose suggests")
         }
-        let modulator = String(localized: String.LocalizationValue(stringLiteral: effect.modulatorName))
+        // A drug takes its catalog title (酒精, Paracetamol); a profile flag
+        // ("Smoking", "Grapefruit") is a catalog key.
+        let modulator = SubstanceLibrary.lookup(effect.modulatorName)?.displayTitle
+            ?? String(localized: String.LocalizationValue(stringLiteral: effect.modulatorName))
         return effect.raisesLevels
             ? String(localized: "\(modulator) may raise levels")
             : String(localized: "\(modulator) may lower levels")

@@ -69,8 +69,9 @@ struct SkinPreviewCard: View {
         // card states its own shape for the button it sits in.
         .contentShape(shape)
         // Rendered from a task, never from `body`: a render evaluates a whole
-        // view tree of its own. Keyed on the scheme, which changes the picture.
-        .task(id: colorScheme) {
+        // view tree of its own. Keyed on what changes the picture: the scheme,
+        // and for the Kaleidoscope the hue its colors are at.
+        .task(id: PictureInputs(dark: colorScheme == .dark, hue: skin == .kaleidoscope ? KaleidoscopeTint.shared.hue : nil)) {
             for _ in 0 ..< Metrics.renderAttempts {
                 if let rendered = await timeline.snapshot(for: skin, dark: colorScheme == .dark, scale: displayScale) {
                     picture = rendered
@@ -83,6 +84,11 @@ struct SkinPreviewCard: View {
         .accessibilityElement()
         .accessibilityLabel(Text(skin.displayName))
     }
+}
+
+private struct PictureInputs: Equatable {
+    let dark: Bool
+    let hue: Double?
 }
 
 #Preview {

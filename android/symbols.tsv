@@ -95,6 +95,7 @@ circle.bottomhalf.filled	radio_button_partial	0
 circle.dashed	motion_photos_off	0
 circle.dotted	radio_button_unchecked	0
 circle.fill	circle	1
+circle.grid.3x3	dialpad	0
 circle.hexagongrid	hive	0
 circle.lefthalf.filled	contrast	0
 clock	schedule	0
@@ -110,6 +111,7 @@ cross.vial	labs	0
 cup.and.saucer	coffee	0
 curlybraces	data_object	0
 cylinder.split.1x2	database	0
+delete.left	backspace	0
 diamond.fill	diamond	1
 doc.on.doc	content_copy	0
 doc.plaintext	description	0
@@ -131,6 +133,7 @@ exclamationmark.triangle	warning	0
 exclamationmark.triangle.fill	warning	1
 externaldrive	hard_drive	0
 eye.fill	visibility	1
+eye.slash	visibility_off	0
 eyedropper.halffull	colorize	0
 face.smiling	mood	0
 figure.stand	accessibility_new	0
@@ -178,6 +181,7 @@ list.clipboard	assignment	0
 list.number	format_list_numbered	0
 location.fill	location_on	1
 location.slash	location_off	0
+lock	lock	0
 lock.doc	lock	0
 lock.fill	lock	1
 lock.shield	shield_lock	0
@@ -236,6 +240,7 @@ qrcode.viewfinder	qr_code_scanner	0
 questionmark.circle	help	0
 quote.bubble	format_quote	0
 quote.opening	format_quote	0
+rectangle.on.rectangle	filter_none	0
 rectangle.portrait.on.rectangle.portrait	filter_none	0
 refrigerator	kitchen	0
 repeat	repeat	0
@@ -280,6 +285,7 @@ textformat	text_fields	0
 thermometer.medium	thermometer	0
 timer	timer	0
 tornado	cyclone	0
+touchid	fingerprint	0
 trash	delete	0
 trash.fill	delete	1
 tray	inbox	0

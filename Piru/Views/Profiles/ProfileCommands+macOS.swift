@@ -19,6 +19,7 @@ struct ProfileCommands: Commands {
                         Text(verbatim: profile.name)
                     }
                     .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .control)
+                    .disabled(AppLockStore.shared.isLocked)
                 }
                 Divider()
             }
@@ -26,6 +27,8 @@ struct ProfileCommands: Commands {
                 guard AppNavigator.shared.sheetStack.isEmpty else { return }
                 AppNavigator.shared.present(.profiles)
             }
+            // The menu bar is outside the window the lock screen covers.
+            .disabled(AppLockStore.shared.isLocked)
         }
     }
 }

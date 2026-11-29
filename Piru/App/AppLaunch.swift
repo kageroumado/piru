@@ -7,7 +7,8 @@ import SwiftData
 ///
 /// `PiruApp` (iOS, macOS) and the Android host both call these, in this order:
 ///
-/// 1. ``openStore()`` once, before any view reads the store;
+/// 1. ``openStore()`` once, as soon as the journal's files can be read
+///    (``ProtectedData``) and before any view reads the store;
 /// 2. ``finishLaunching(container:hooks:)`` from the root view's `.task`;
 /// 3. ``becameActive(container:)`` on every return to the foreground;
 /// 4. ``enteredBackground(container:)`` on every move to the background.
@@ -31,7 +32,9 @@ enum AppLaunch {
     /// Recover and open the active profile's store, and bind every
     /// store-backed singleton to it. An open failure runs the app on an
     /// in-memory store and flags ``StoreLaunchState``; see
-    /// ``StoreRecovery/openContainer(at:)``.
+    /// ``StoreRecovery/openContainer(at:)``. A store that is merely still
+    /// encrypted, before the first unlock after a restart, is no open failure:
+    /// the host waits for ``ProtectedData`` before calling this.
     @discardableResult
     static func openStore() -> ModelContainer {
         // The owner's store is recovered BEFORE it opens: if it is empty or
@@ -39,6 +42,8 @@ enum AppLaunch {
         // restored (backing up the empty store first; never deleting). This
         // covers the widget-creates-empty-store race. Another profile's store
         // just opens. See ProfileDirectory and StoreRecovery.
+        // With Every Launch on, this launch opens the decoy journal.
+        DecoyJournal.shared.prepareLaunch()
         let container = ProfileDirectory.shared.openActiveStore()
 
         // Before any view reads the profile, the tolerance cache, custom
@@ -48,6 +53,7 @@ enum AppLaunch {
         // Point `Skin.current` at the observable store so the semantic-color
         // shorthands in Shared/ follow a skin change, not a UserDefaults snapshot.
         SkinStore.activate()
+        KaleidoscopeTint.activate()
 
         // Automatic lightweight migration fills the SAME UUID into every
         // pre-existing DoseEntry when it adds `id` (the default expression is
@@ -56,6 +62,12 @@ enum AppLaunch {
         LaunchPassGate.run("duplicateEntryIDs", container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
+
+        PrivacyEffects.install()
+        // The journal files carry their device-backup flag and their file
+        // protection from the first open.
+        BackupManager.shared.refreshDeviceBackupExclusion()
+        PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side
         // effect of whichever type happens to schedule first.
@@ -68,6 +80,8 @@ enum AppLaunch {
     /// store, for this one, since it may never have been opened in this
     /// process (or ever). Every pass is idempotent or gated per profile.
     static func profileOpened(container: ModelContainer) async {
+        BackupManager.shared.refreshDeviceBackupExclusion()
+        PrivacyEffects.applySeal()
         LaunchPassGate.run("duplicateEntryIDs", container: container) {
             StoreRecovery.backfillDuplicateEntryIDs(container: container)
         }
@@ -87,6 +101,21 @@ enum AppLaunch {
     /// store's migrations and backfills, restore the active session, and roll
     /// the reminder horizon forward. Call once from the root view's `.task`.
     static func finishLaunching(container: ModelContainer, hooks: Hooks = Hooks()) async {
+        await AppLockStore.shared.reconcile()
+        await DecoyJournal.shared.reconcile()
+        // Sealed, on a locked phone: there is no journal to run a pass over.
+        // They run from ``becameActive(container:)`` once it opens.
+        guard !StoreLaunchState.shared.sealedUntilUnlock else {
+            _ = SubstanceStore.shared.count
+            await SubstanceStore.shared.ensureAllLoaded()
+            // The notification center needs no store: what the decoy journal
+            // hides, and what Hide Details hides, is hidden on this launch too.
+            PrivacyEffects.reconcileNotifications()
+            return
+        }
+        // After a device restore the journal comes back from the sealed
+        // backup, before any pass reads it.
+        await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
         // Touch the store so its singleton init runs (opens the SQLite, seeds
         // preferences) before the first view query — then await the batch
         // prefill it kicked off. Everything below (session backfill's per-dose
@@ -129,6 +158,9 @@ enum AppLaunch {
         // already logged.
         await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
         await syncOtherProfilesReminders()
+        await DecoyJournal.shared.finishLaunch()
+        // Whatever is pending or delivered matches Hide Details as it stands.
+        PrivacyEffects.reconcileNotifications()
         // Shared items' stock follows every profile's dose log from here on.
         SharedInventory.shared.start()
         hooks.passesFinished()
@@ -143,9 +175,9 @@ enum AppLaunch {
         // Backfill sessions for any pre-session-model history. Idempotent
         // and failure-isolated (only sets the optional relationship).
         SessionService.ensureSessionsPopulated(in: container.mainContext)
-        // One-time: break up multi-day sessions that the flat-ceiling
-        // heuristic chained together (nonstop redosing / long-acting tails).
-        SessionService.resplitOverlongSessions(in: container.mainContext)
+        // One-time: break up sessions spanning a day or more into the
+        // sessions their rest gaps make.
+        SessionService.repairOverlongSessions(in: container.mainContext)
         // Give every pre-notes summary its place on the session
         // timeline (additive; idempotent). Gated: its walk over every
         // session with a summary only finds new work after a restore
@@ -264,11 +296,24 @@ enum AppLaunch {
     /// reminder horizon, so doses logged from the widget or other surfaces
     /// while away are reflected and a crossed threshold can notify.
     static func becameActive(container: ModelContainer) {
+        // A launch on a locked phone ran on the sealed stand-in; the phone is
+        // unlocked now, so the journal opens. The passes below run on it.
+        if StoreLaunchState.shared.sealedUntilUnlock {
+            Task(name: "Open journal after unlock") { await PrivacyEffects.protectedDataBecameAvailable() }
+            return
+        }
         // The gate shares its name with the launch pass, so the first
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
         LaunchPassGate.run("inventoryRecompute", container: container) {
             InventoryService.recomputeAll(in: container.mainContext)
+        }
+        // SQLite made its sidecar files again while away; they get the flag.
+        BackupManager.shared.refreshDeviceBackupExclusion()
+        if BackupManager.shared.pendingRestore == .waitingForKey {
+            Task(name: "Retry restore after device restore") {
+                await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
+            }
         }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
@@ -279,6 +324,8 @@ enum AppLaunch {
             await SubstanceStore.shared.ensureAllLoaded()
             await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
             await syncOtherProfilesReminders()
+            PrivacyEffects.reconcileNotifications()
+            ShareInbox.shared.openHeld()
             await SharedInventory.shared.refresh()
         }
     }
@@ -298,11 +345,16 @@ enum AppLaunch {
         }
     }
 
-    /// A move to the background: the opt-in, end-to-end encrypted automatic
-    /// backup, which returns at once unless the user enabled it (debounced and
-    /// change-gated internally). A host that can be suspended keeps the process
-    /// alive until this returns.
+    /// A move to the background: the journal files take the protection Seal
+    /// When iPhone Locks asks for, then the automatic encrypted backup runs
+    /// (debounced and change-gated internally). A host that can be suspended
+    /// keeps the process alive until this returns.
     static func enteredBackground(container: ModelContainer) async {
+        // Before the phone can lock: the sidecars SQLite made since the last
+        // pass are sealed too.
+        PrivacyEffects.applySeal()
+        // A journal sealed shut has nothing to back up from.
+        guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
     }
 }

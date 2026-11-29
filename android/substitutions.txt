@@ -18,6 +18,7 @@
 ^([ \t]*)import CryptoKit$	\1import Crypto
 # CLLocationCoordinate2D comes from Android/AndroidPlatformTypes.swift.
 ^import CoreLocation$
+^import simd$
 
 # Skip Fuse bridges every view and every property-wrapped view property to Compose, and it
 # cannot bridge a private one. No private type name in the app collides with another
@@ -70,7 +71,10 @@
 \bimageScale\(	androidImageScale(
 \bscrollEdgeEffectStyle\(	androidScrollEdgeEffectStyle(
 \.stringArray\(forKey:	.androidStringArray(forKey:
+\.dictionary\(forKey:	.androidDictionary(forKey:
 \bcontrolSize\(	androidControlSize(
+\.focusable\(\)	.androidFocusable()
+\.focusEffectDisabled\(\)	.androidFocusEffectDisabled()
 \btruncationMode\(	androidTruncationMode(
 \bglassEffect\(	androidGlassEffect(
 \bpresentationCompactAdaptation\(	androidPresentationCompactAdaptation(

@@ -1,6 +1,7 @@
 import Foundation
 import os
 import SwiftData
+import UIKit
 import WatchConnectivity
 
 /// The phone half of the Apple Watch sync. Owns the
@@ -17,18 +18,35 @@ final class PhoneSyncCoordinator: NSObject {
     static let shared = PhoneSyncCoordinator()
 
     private var container: ModelContainer?
+    /// Whose journal `container` is: the scope every watch dose is logged under.
+    private var journal: UUID?
     private var changeObserver: Task<Void, Never>?
     /// A push is asked for and not yet built (see `pushManifest`).
     private var pushPending = false
 
-    /// Bind the coordinator to the store and activate the session. No-op on devices without
-    /// WatchConnectivity (iPad, Mac). Idempotent.
-    func configure(container: ModelContainer) {
-        guard WCSession.isSupported() else { return }
+    /// Bind the coordinator to `journal`'s store and activate the session. No-op on devices
+    /// without WatchConnectivity (iPad, Mac), and on the launch's temporary store: the watch
+    /// keeps its messages queued until a launch opens the journal, where a dose received now
+    /// would be gone at the next quit. Idempotent.
+    func configure(container: ModelContainer, journal: UUID) {
+        guard WCSession.isSupported(), !container.isLaunchFallback else { return }
         self.container = container
+        self.journal = journal
+        // Another journal took the watch over (the decoy, or the way back):
+        // a new generation separates its doses from the last journal's.
+        let changed = WatchJournalBinding.note(journal)
         let session = WCSession.default
         session.delegate = self
         session.activate()
+        // Doses that arrived for this journal while it could not take them
+        // (the other journal was bound, or it was sealed on a locked phone)
+        // are logged now.
+        logHeld()
+        if changed {
+            // The watch keeps the last manifest it was sent: it gets this
+            // journal's.
+            pushManifest()
+        }
 
         // Re-push the manifest whenever the dose log changes, so a dose logged on the phone
         // (or just received from the watch) keeps the wrist's recents current.
@@ -88,8 +106,8 @@ final class PhoneSyncCoordinator: NSObject {
                 return DoseStepping.step(referenceDose: reference, amount: amount)
             },
         )
-        // The owner's meds, like the doses the watch sends (see `receive`).
-        manifest.medDays = ProfileScope.$pinned.withValue(ProfileDirectory.shared.owner.id) {
+        // The bound journal's meds, like the messages the watch sends (see `receive`).
+        manifest.medDays = ProfileScope.$pinned.withValue(journal ?? ProfileDirectory.shared.owner.id) {
             QuickLogManifestBuilder.medDays(in: context, now: manifest.generatedAt, displayName: \.displayName)
         }
         manifest.handledMedChange = WatchMedChange.last()
@@ -101,7 +119,11 @@ final class PhoneSyncCoordinator: NSObject {
     }
 
     /// Publish an empty snapshot immediately; activation retries from the empty store if offline.
-    func journalWasDeleted() {
+    /// Called after Delete Everything emptied `deleted`'s journal and advanced the generation,
+    /// which is marked as a reset: a dose the watch made from that journal's list is never logged.
+    /// Another profile's journal is no concern of the watch's, which is told nothing.
+    func journalWasDeleted(_ deleted: UUID) {
+        guard WatchJournalBinding.noteReset(of: deleted) else { return }
         send(QuickLogManifest(generatedAt: Date(), items: [], journalGeneration: JournalResetGeneration.current()))
     }
 
@@ -130,26 +152,71 @@ final class PhoneSyncCoordinator: NSObject {
 
     // MARK: - Watch → Phone
 
-    /// Handle a watch message — `kind`, a dose or an untake — the moment it arrives, in
-    /// the order it came: once its delegate call returns the system never delivers it
-    /// again, so it never waits in memory for anything. `change` is its number when it
-    /// is a My Meds tick or untick.
+    /// Take a watch message the moment it arrives: once its delegate call returns the
+    /// system never delivers it again, so it is applied or written to the hold at once,
+    /// and never waits in memory.
     ///
-    /// A watch dose is the owner's, whoever's journal is open: the container is
-    /// the owner's store, and the scope keeps its reminders and store
-    /// generation the owner's too.
-    private func receive(_ kind: String, change: Int?, _ handle: (ModelContext, _ journalGeneration: Int) -> Any) {
-        guard let context = container?.mainContext else { return }
-        let outcome = ProfileScope.$pinned.withValue(ProfileDirectory.shared.owner.id) {
-            handle(context, JournalResetGeneration.current())
+    /// A message belongs to the journal whose manifest it was made from. One made from
+    /// another journal's list (it was queued on the watch, or in flight, when the decoy
+    /// took over or gave way) is held for that journal and never applied to this one.
+    private func receive(_ message: WatchMessage) {
+        guard let journal else { return }
+        // Seal When iPhone Locks: nothing writes the journal while the phone
+        // is locked. The message waits, and arrives after the unlock.
+        let sealed = PrivacySettings.sealsWhenLocked()
+            && (StoreLaunchState.shared.sealedUntilUnlock || !UIApplication.shared.isProtectedDataAvailable)
+        switch WatchJournalBinding.route(message, bound: journal, sealed: sealed) {
+        case let .apply(stamped):
+            apply(stamped)
+        case let .hold(owner):
+            WatchJournalBinding.hold(message, for: owner)
+            Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → held for \(owner == journal ? "the unlock" : "its own journal", privacy: .public)")
+        case .refuse:
+            refuse(message, sealed: sealed)
+        }
+    }
+
+    /// Answer a message no journal takes, like a refusal in `apply`. A sealed
+    /// journal cannot be read for the manifest; the next push after the
+    /// unlock answers it.
+    private func refuse(_ message: WatchMessage, sealed: Bool) {
+        Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → staleJournal")
+        if let change = message.medChange { WatchMedChange.record(change) }
+        if !sealed { pushManifest() }
+    }
+
+    /// Apply every message held for the bound journal, in the order they came. Called
+    /// at each bind and when the phone unlocks. Each is routed again: one whose journal
+    /// Delete Everything emptied since it was held is refused.
+    func logHeld() {
+        guard let journal, !StoreLaunchState.shared.sealedUntilUnlock else { return }
+        for message in WatchJournalBinding.takeHeld(for: journal) {
+            switch WatchJournalBinding.route(message, bound: journal, sealed: false) {
+            case let .apply(stamped): apply(stamped)
+            case let .hold(owner): WatchJournalBinding.hold(message, for: owner)
+            case .refuse: refuse(message, sealed: false)
+            }
+        }
+    }
+
+    /// Apply `message` to the bound journal, under that journal's scope: its
+    /// reminders and store generation stay that profile's.
+    private func apply(_ message: WatchMessage) {
+        guard let context = container?.mainContext, let journal else { return }
+        let generation = JournalResetGeneration.current()
+        let outcome: Any = ProfileScope.$pinned.withValue(journal) {
+            switch message {
+            case let .dose(payload): WatchDoseReceiver.ingest(payload, in: context, journalGeneration: generation)
+            case let .untake(untake): WatchDoseReceiver.untake(untake, in: context, journalGeneration: generation)
+            }
         }
         // Count/outcome only — never the substance or amount (this is a device log).
-        Logger.watchSync.notice("received watch \(kind, privacy: .public) → \(String(describing: outcome), privacy: .public)")
+        Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → \(String(describing: outcome), privacy: .public)")
         // Logged or refused, the change is handled, and the next manifest answers it. A
         // dose the phone logs or removes re-pushes through the change signal, but a
         // refused one (a slot taken or skipped already, nothing to remove) changes
         // nothing: push anyway, so the watch drops its own state for the phone's.
-        if let change { WatchMedChange.record(change) }
+        if let change = message.medChange { WatchMedChange.record(change) }
         pushManifest()
     }
 }
@@ -170,13 +237,9 @@ extension PhoneSyncCoordinator: WCSessionDelegate {
         // Decode off the delegate queue: the dictionary isn't Sendable, but the resulting
         // payload is — so only the payload crosses onto the main actor.
         if let payload = WatchDosePayload(userInfo: userInfo) {
-            Task { @MainActor in
-                self.receive("dose", change: payload.medChange) { WatchDoseReceiver.ingest(payload, in: $0, journalGeneration: $1) }
-            }
+            Task { @MainActor in self.receive(.dose(payload)) }
         } else if let untake = WatchMedUntake(userInfo: userInfo) {
-            Task { @MainActor in
-                self.receive("untake", change: untake.medChange) { WatchDoseReceiver.untake(untake, in: $0, journalGeneration: $1) }
-            }
+            Task { @MainActor in self.receive(.untake(untake)) }
         }
     }
 

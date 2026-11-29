@@ -30,9 +30,17 @@ nonisolated enum SettingKind: Sendable {
 }
 
 nonisolated struct ExportedSetting: Sendable {
+    /// The key in an exported file.
     let key: String
     let domain: SettingsDomain
     let kind: SettingKind
+    /// Kept once per profile: the export carries the open journal's value.
+    var perProfile = false
+
+    /// The key in `UserDefaults`, for the profile whose journal is open.
+    var storedKey: String {
+        perProfile ? ProfileScope.key(key) : key
+    }
 }
 
 /// The one list of `UserDefaults` keys a Piru-native export carries: choices
@@ -45,7 +53,7 @@ nonisolated struct ExportedSetting: Sendable {
 ///   `piru.substanceDisplayNames.v1`, `piru.productMeds.v1`, the `notification*` mirrors of
 ///   ``NotificationPreferences``, `quickLogManifest`, `watchDosePayload`);
 /// - migration and launch-pass bookkeeping (`psid.*`, `ester.*`,
-///   `medsRoutineFoldDone`, `didResplitOverlongSessionsV1`,
+///   `medsRoutineFoldDone`, `didRepairOverlongSessionsV2`,
 ///   `piru.sourceOrderMigrationVersion`, `dockLabelsMigrated_v1`,
 ///   `journalResetGeneration`, `journalResetDate`, launch-pass tokens);
 /// - onboarding, prompt and hint flags and counters (`hasCompletedOnboarding`,
@@ -62,6 +70,7 @@ enum ExportedSettings {
         .init(key: SkinDefaults.skinKey, domain: .appGroup, kind: .string),
         .init(key: SkinDefaults.colorSchemeKey, domain: .appGroup, kind: .string),
         .init(key: SkinDefaults.decorationsKey, domain: .appGroup, kind: .bool),
+        .init(key: SkinDefaults.kaleidoscopeKey, domain: .appGroup, kind: .data),
         .init(key: "dockShortcuts", domain: .appGroup, kind: .data),
         .init(key: "dockLabels", domain: .appGroup, kind: .data),
         .init(key: "stackRedoses", domain: .appGroup, kind: .bool),
@@ -82,7 +91,7 @@ enum ExportedSettings {
         .init(key: LaneModeDefaults.thresholdKey, domain: .appGroup, kind: .int),
         .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
-        .init(key: "piru.searchHistory.v1", domain: .appGroup, kind: .data),
+        .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]
 
     static let standard: [ExportedSetting] = [
@@ -325,11 +334,11 @@ extension DataExportImport {
             let defaults = scope.defaults(setting.domain)
             let fileValues = setting.domain == .standard ? settings.standard : settings.appGroup
             guard let entry = fileValues[setting.key] else { continue }
-            if mode == .merge, defaults.object(forKey: setting.key) != nil { continue }
+            if mode == .merge, defaults.object(forKey: setting.storedKey) != nil { continue }
             if let value = entry, value.matches(setting.kind) {
-                defaults.set(value.object, forKey: setting.key)
+                defaults.set(value.object, forKey: setting.storedKey)
             } else if entry == nil, mode == .replace {
-                defaults.removeObject(forKey: setting.key)
+                defaults.removeObject(forKey: setting.storedKey)
             }
         }
         if let sources = scope.sources, let preferences = settings.sourcePreferences,
@@ -341,14 +350,14 @@ extension DataExportImport {
     }
 
     private static func read(_ setting: ExportedSetting, from defaults: UserDefaults) -> PiruSettingValue? {
-        guard defaults.object(forKey: setting.key) != nil else { return nil }
+        guard defaults.object(forKey: setting.storedKey) != nil else { return nil }
         switch setting.kind {
-        case .bool: return .bool(defaults.bool(forKey: setting.key))
-        case .int: return .int(defaults.integer(forKey: setting.key))
-        case .double: return .double(defaults.double(forKey: setting.key))
-        case .string: return defaults.string(forKey: setting.key).map(PiruSettingValue.string)
-        case .strings: return defaults.stringArray(forKey: setting.key).map(PiruSettingValue.strings)
-        case .data: return defaults.data(forKey: setting.key).map(PiruSettingValue.data)
+        case .bool: return .bool(defaults.bool(forKey: setting.storedKey))
+        case .int: return .int(defaults.integer(forKey: setting.storedKey))
+        case .double: return .double(defaults.double(forKey: setting.storedKey))
+        case .string: return defaults.string(forKey: setting.storedKey).map(PiruSettingValue.string)
+        case .strings: return defaults.stringArray(forKey: setting.storedKey).map(PiruSettingValue.strings)
+        case .data: return defaults.data(forKey: setting.storedKey).map(PiruSettingValue.data)
         }
     }
 }

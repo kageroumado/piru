@@ -114,6 +114,10 @@ nonisolated enum StoreRecovery {
     static func prepareCanonicalStore() -> URL {
         let canonical = ownerStoreURL()
 
+        // Sealed, on a locked phone: the store cannot be read, which says
+        // nothing about what is in it. Recovery leaves it exactly as it is.
+        if StoreSeal.isSealedShut(canonical) { return canonical }
+
         // Canonical already holds data → nothing to do (the common, fast path).
         // Counted with plain SQL on a read-only connection, so a launch that
         // finds data writes nothing to the App Group store before the real
@@ -175,10 +179,11 @@ nonisolated enum StoreRecovery {
     /// written into it fragments the journal across two stores, the worst
     /// outcome this path can produce.
     static func openContainer(at storeURL: URL) -> OpenedStore {
-        // .none is critical: SwiftData would otherwise auto-enable CloudKit
-        // mirroring, which this schema can't satisfy (non-optional attributes,
-        // .unique constraints), failing every container open. iCloud entitlements
-        // are removed for App Store submission (Guideline 5.1.3(ii)).
+        // .none is critical: the app carries iCloud (CloudDocuments)
+        // entitlements for its encrypted backup file, and SwiftData would
+        // otherwise auto-enable CloudKit mirroring, which this schema can't
+        // satisfy (non-optional attributes, .unique constraints), failing
+        // every container open.
         let config = ModelConfiguration(url: storeURL, cloudKitDatabase: .none)
 
         // The `quick_check` gate keeps a corrupt store from reaching SwiftData's
@@ -619,7 +624,23 @@ final class StoreLaunchState {
     /// report sent to the developer (never shown raw to the user).
     var failureDetail: String?
 
+    /// `true` while the app runs on a stand-in store because the journal is
+    /// sealed and the phone is locked (Seal When iPhone Locks). Nothing is
+    /// wrong: the journal opens at the next unlock.
+    var sealedUntilUnlock = false
+
     private init() {}
+}
+
+extension ModelContainer {
+    /// Whether this is the temporary in-memory store a launch put in place of
+    /// a journal file that would not open. Nothing derived from it may leave
+    /// the process: it holds none of the person's data, and what is logged
+    /// into it is gone at the next quit. So the automatic backup, the Watch
+    /// sync and the reminder schedule hold off while it is open.
+    var isLaunchFallback: Bool {
+        StoreLaunchState.shared.storeUnavailable && configurations.contains { $0.isStoredInMemoryOnly }
+    }
 }
 
 // MARK: - Recoverable store descriptor

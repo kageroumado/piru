@@ -203,6 +203,18 @@ enum SubstanceLibrary {
         SubstanceStore.shared.productDuration(forProduct: name)
     }
 
+    /// How a logged product name releases its dose, or `nil` when none is authored —
+    /// see ``SubstanceStore/productRelease(forProduct:)``.
+    static func productRelease(for name: String) -> ProductRelease? {
+        SubstanceStore.shared.productRelease(forProduct: name)
+    }
+
+    /// The measured effect points for a logged product name, or `nil` when none is
+    /// authored — see ``SubstanceStore/productEffectCourse(forProduct:)``.
+    static func productEffectCourse(for name: String) -> [EffectCourse.Point]? {
+        SubstanceStore.shared.productEffectCourse(forProduct: name)
+    }
+
     /// How a full meal moves an oral dose of `nameOrAlias` — see
     /// ``SubstanceStore/foodEffect(forSubstanceName:product:)``.
     static func foodEffect(for nameOrAlias: String, product: String?) -> FoodEffect? {

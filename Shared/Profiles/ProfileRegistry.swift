@@ -6,6 +6,12 @@ import Synchronization
 /// defaults. A file rather than SwiftData because it is read before any store
 /// opens, and by the widgets.
 ///
+/// The decoy journal's profiles are kept apart, as `profiles.json` in the
+/// container's ``deviceOnlyFolderName`` folder, which device backups leave
+/// out; so is which of them is active (``DeviceOnlyDefaults``). A device
+/// backup then lists the user's own profiles alone and says nothing of a
+/// decoy, and a restore brings back no decoy journal.
+///
 /// With no file on disk the registry is the owner alone, under the legacy id,
 /// until the app mints the owner's own id (``migrateLegacyOwner(in:newID:)``).
 nonisolated enum ProfileRegistry {
@@ -15,12 +21,41 @@ nonisolated enum ProfileRegistry {
     /// Bumped when the file changes shape, so an older build reading a newer
     /// file falls back to the owner instead of half-decoding it. 2: the owner
     /// has an id of its own, which a version-1 build would read as a second
-    /// profile on the owner's store.
-    static let formatVersion = 2
+    /// profile on the owner's store. 3: a profile can carry a
+    /// ``PiruProfile/Role``, which a version-2 build would list like any
+    /// other; only the device-only file holds one, and it is written as 3.
+    static let formatVersion = 3
+
+    /// What `profiles.json` is written as: it never holds a role.
+    static let sharedFormatVersion = 2
+
+    /// The folder in the App Group container that device backups leave out,
+    /// for what must stay on this device alone.
+    static let deviceOnlyFolderName = "ThisDeviceOnly"
 
     private struct File: Codable {
         var version: Int
         var profiles: [PiruProfile]
+    }
+
+    static func deviceOnlyFolder(in directory: URL) -> URL {
+        directory.appendingPathComponent(deviceOnlyFolderName, isDirectory: true)
+    }
+
+    /// Make the folder holding `file` and flag it out of device backups. The
+    /// flag is on the folder, so a file replaced inside it by an atomic write
+    /// is left out from its first byte.
+    static func prepareDeviceOnlyFolder(for file: URL) throws {
+        var folder = file.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard (try? folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup) != true else { return }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try folder.setResourceValues(values)
+    }
+
+    private static func deviceOnlyURL(in directory: URL) -> URL {
+        deviceOnlyFolder(in: directory).appendingPathComponent(fileName)
     }
 
     /// The App Group container, with the fallbacks the store uses so a
@@ -31,10 +66,12 @@ nonisolated enum ProfileRegistry {
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
     }
 
-    /// The App Group defaults the app, the widgets and the Live Activity share.
-    static var groupDefaults: UserDefaults {
-        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
-    }
+    /// The App Group defaults the app, the widgets and the Live Activity
+    /// share. One instance for the process: the journal lens is read from it
+    /// on every profile lookup, and making a suite's defaults each time is a
+    /// round trip to the preferences daemon. `UserDefaults` is thread-safe;
+    /// the SDK does not mark it `Sendable`.
+    nonisolated(unsafe) static let groupDefaults = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
 
     /// The name the owner shows under until renamed.
     static var defaultOwnerName: String {
@@ -45,34 +82,64 @@ nonisolated enum ProfileRegistry {
 
     private struct Cached {
         let path: String
-        let modified: Date?
+        let modified: [Date?]
         let profiles: [PiruProfile]
     }
 
     private static let cache = Mutex<Cached?>(nil)
 
-    /// Every profile, the owner first. The file is re-read only when its
-    /// modification date moves, so the hot paths (notification identifiers, the
-    /// store generation) cost a `stat`.
-    static func load(from directory: URL = containerURL) -> [PiruProfile] {
-        let url = directory.appendingPathComponent(fileName)
-        let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
-        if let hit = cache.withLock({ $0 }), hit.path == url.path, hit.modified == modified {
+    /// The profiles the journal that is showing holds: the user's own, or
+    /// the decoy's while it shows (``JournalLens``). Everything that lists
+    /// profiles reads this, so nothing can show one lens's people in the other.
+    static func load(from directory: URL = containerURL, defaults: UserDefaults = groupDefaults) -> [PiruProfile] {
+        visible(loadAll(from: directory), lens: PrivacySettings.lens(defaults: defaults))
+    }
+
+    /// `profiles` as `lens` shows them. A decoy lens with no decoy profile
+    /// shows the user's own: there is nothing else to open.
+    static func visible(_ profiles: [PiruProfile], lens: JournalLens) -> [PiruProfile] {
+        let shown = profiles.filter { $0.lens == lens }
+        return shown.isEmpty ? profiles.filter { $0.lens == .real } : shown
+    }
+
+    /// Every profile on disk whatever the lens, the owner first: for the
+    /// registry's own bookkeeping and for whoever changes the lens. The files
+    /// are re-read only when a modification date moves, so the hot paths
+    /// (notification identifiers, the store generation) cost a `stat` each.
+    ///
+    /// A file on disk that can't be read yet (a device not unlocked since it
+    /// started) answers the owner alone and is never cached: its modification
+    /// date reads fine while its bytes don't, so a cached answer would outlive
+    /// the unlock.
+    static func loadAll(from directory: URL = containerURL) -> [PiruProfile] {
+        let urls = [directory.appendingPathComponent(fileName), deviceOnlyURL(in: directory)]
+        let modified = urls.map { (try? FileManager.default.attributesOfItem(atPath: $0.path))?[.modificationDate] as? Date }
+        if let hit = cache.withLock({ $0 }), hit.path == urls[0].path, hit.modified == modified {
             return hit.profiles
         }
-        let profiles = decode(at: url)
-        cache.withLock { $0 = Cached(path: url.path, modified: modified, profiles: profiles) }
+        guard let shared = decode(at: urls[0]), let deviceOnly = decode(at: urls[1]) else {
+            return [PiruProfile.defaultOwner(name: defaultOwnerName)]
+        }
+        let profiles = normalized(shared + deviceOnly)
+        cache.withLock { $0 = Cached(path: urls[0].path, modified: modified, profiles: profiles) }
         return profiles
     }
 
-    private static func decode(at url: URL) -> [PiruProfile] {
+    /// The profiles in the file at `url`: none when there is no file or it
+    /// doesn't decode, and `nil` when the file is there but can't be read.
+    private static func decode(at url: URL) -> [PiruProfile]? {
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            return FileManager.default.fileExists(atPath: url.path) ? nil : []
+        }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let data = try? Data(contentsOf: url),
-              let file = try? decoder.decode(File.self, from: data),
+        guard let file = try? decoder.decode(File.self, from: data),
               file.version <= formatVersion
-        else { return [PiruProfile.defaultOwner(name: defaultOwnerName)] }
-        return normalized(file.profiles)
+        else { return [] }
+        return file.profiles
     }
 
     /// The owner first and exactly once (the last profile on the owner's store
@@ -87,14 +154,16 @@ nonisolated enum ProfileRegistry {
         return [owner ?? .defaultOwner(name: defaultOwnerName)] + others
     }
 
-    /// Whether more than the owner is on this device.
-    static func hasMultipleProfiles(in directory: URL = containerURL) -> Bool {
-        load(from: directory).count > 1
+    /// Whether the journal that is showing holds more than one profile.
+    static func hasMultipleProfiles(in directory: URL = containerURL, defaults: UserDefaults = groupDefaults) -> Bool {
+        load(from: directory, defaults: defaults).count > 1
     }
 
-    /// The owner's id on this device.
+    /// The owner's id on this device: whoever is on the owner's store,
+    /// whatever lens shows. Per-profile keys hang off it (``ProfileScope``),
+    /// so it never follows the lens.
     static func ownerID(in directory: URL = containerURL) -> UUID {
-        load(from: directory)[0].id
+        loadAll(from: directory)[0].id
     }
 
     /// `id`, or the owner's for the legacy owner id.
@@ -102,28 +171,62 @@ nonisolated enum ProfileRegistry {
         id == PiruProfile.legacyOwnerID ? ownerID(in: directory) : id
     }
 
+    /// Whether the registry in `directory` holds a decoy journal, shown or
+    /// not: for telling which journal shows when that was lost.
+    static func holdsDecoy(in directory: URL = containerURL) -> Bool {
+        loadAll(from: directory).contains(where: \.isDecoy)
+    }
+
     static func isOwner(_ id: UUID, in directory: URL = containerURL) -> Bool {
         id == PiruProfile.legacyOwnerID || id == ownerID(in: directory)
     }
 
+    /// The profile with `id` whatever the lens: code that already holds an
+    /// id (a pinned scope, a notification identifier) resolves it here.
     static func profile(id: UUID, in directory: URL = containerURL) -> PiruProfile? {
         let id = canonical(id, in: directory)
-        return load(from: directory).first { $0.id == id }
+        return loadAll(from: directory).first { $0.id == id }
     }
 
     // MARK: - Writing
 
     /// Writes the list atomically, so a widget reading mid-write sees the old
-    /// file or the new one, never half of either.
+    /// file or the new one, never half of either. A profile with a role goes
+    /// to the device-only file, every other one to `profiles.json`. The
+    /// device-only file is written first: a save cut short between the two
+    /// leaves a profile in both, which reads once, rather than in neither.
     static func save(_ profiles: [PiruProfile], to directory: URL = containerURL) throws {
-        let file = File(version: formatVersion, profiles: normalized(profiles))
+        let all = normalized(profiles)
+        let deviceOnly = all.filter { $0.role != nil }
+        let deviceURL = deviceOnlyURL(in: directory)
+        if !deviceOnly.isEmpty || FileManager.default.fileExists(atPath: deviceURL.path) {
+            try prepareDeviceOnlyFolder(for: deviceURL)
+            try write(File(version: formatVersion, profiles: deviceOnly), to: deviceURL)
+        }
+        try write(
+            File(version: sharedFormatVersion, profiles: all.filter { $0.role == nil }),
+            to: directory.appendingPathComponent(fileName),
+        )
+        cache.withLock { $0 = nil }
+    }
+
+    private static func write(_ file: File, to url: URL) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(file)
-        let url = directory.appendingPathComponent(fileName)
-        try data.write(to: url, options: .atomic)
-        cache.withLock { $0 = nil }
+        try encoder.encode(file).write(to: url, options: .atomic)
+    }
+
+    /// Moves a profile with a role out of `profiles.json`, where a build that
+    /// kept the decoy journal's profile beside the user's own wrote it, into
+    /// the device-only file. `true` when there was one to move.
+    @discardableResult
+    static func moveDeviceOnlyProfiles(in directory: URL = containerURL) throws -> Bool {
+        guard let shared = decode(at: directory.appendingPathComponent(fileName)),
+              shared.contains(where: { $0.role != nil })
+        else { return false }
+        try save(loadAll(from: directory), to: directory)
+        return true
     }
 
     /// Gives an owner still on the legacy id an id of its own, writing the
@@ -138,9 +241,10 @@ nonisolated enum ProfileRegistry {
             decoder.dateDecodingStrategy = .iso8601
             guard let data = try? Data(contentsOf: url),
                   let file = try? decoder.decode(File.self, from: data),
-                  file.version <= formatVersion
+                  file.version <= formatVersion,
+                  let deviceOnly = decode(at: deviceOnlyURL(in: directory))
             else { return nil }
-            profiles = normalized(file.profiles)
+            profiles = normalized(file.profiles + deviceOnly)
         } else {
             profiles = [.defaultOwner(name: defaultOwnerName)]
         }
@@ -152,25 +256,44 @@ nonisolated enum ProfileRegistry {
 
     // MARK: - Active profile
 
-    /// The profile the app, the widgets and the watch open; the owner when
-    /// nothing is set or the stored id names a profile that no longer exists.
+    /// The profile the app, the widgets and the watch open: the stored one
+    /// when the journal that is showing holds it, and otherwise that
+    /// journal's first (the owner; the decoy while the decoy shows). So the
+    /// lens alone decides which journal a launch opens.
     static func activeProfileID(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> UUID {
-        let owner = ownerID(in: directory)
-        guard let raw = defaults.string(forKey: activeProfileKey),
-              let id = UUID(uuidString: raw),
-              let profile = profile(id: id, in: directory)
-        else { return owner }
-        return profile.id
+        let shown = load(from: directory, defaults: defaults)
+        let stored = PrivacySettings.lens(defaults: defaults) == .decoy
+            ? DeviceOnlyDefaults.beside(defaults).string(forKey: activeProfileKey)
+            : defaults.string(forKey: activeProfileKey)
+        if let stored, let id = UUID(uuidString: stored),
+           shown.contains(where: { $0.id == canonical(id, in: directory) }) {
+            return canonical(id, in: directory)
+        }
+        return shown.first?.id ?? ownerID(in: directory)
     }
 
     /// Records the active profile; the owner is recorded as no value, so a
-    /// fresh install and one switched back to the owner read alike.
+    /// fresh install and one switched back to the owner read alike. A
+    /// profile of the decoy journal is recorded on this device alone, and
+    /// the user's own journal keeps the one it was left on.
     static func setActiveProfileID(_ id: UUID, defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
-        if isOwner(id, in: directory) {
+        if profile(id: id, in: directory)?.lens == .decoy {
+            DeviceOnlyDefaults.beside(defaults).set(id.uuidString, forKey: activeProfileKey)
+        } else if isOwner(id, in: directory) {
             defaults.removeObject(forKey: activeProfileKey)
         } else {
             defaults.set(id.uuidString, forKey: activeProfileKey)
         }
+    }
+
+    /// Drops a decoy profile recorded as active in the defaults, where a
+    /// build that kept it there wrote it.
+    static func moveDeviceOnlyActiveProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
+        guard let stored = defaults.string(forKey: activeProfileKey), let id = UUID(uuidString: stored),
+              profile(id: id, in: directory)?.lens == .decoy
+        else { return }
+        DeviceOnlyDefaults.beside(defaults).set(stored, forKey: activeProfileKey)
+        defaults.removeObject(forKey: activeProfileKey)
     }
 
     static func activeProfile(defaults: UserDefaults = groupDefaults, directory: URL = containerURL) -> PiruProfile {

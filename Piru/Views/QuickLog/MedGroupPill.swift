@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// One My Meds pill: a time-of-day group (or a lone PRN med) that is a
-/// *shortcut* — one tap stages its whole set into the tray (the
-/// eight-supplements use case), skipping anything already staged; a tap on
+/// *shortcut* — one tap stages the set still to take now
+/// (``DailyCategoryGroup/toStage``, the eight-supplements use case),
+/// skipping anything already staged; a tap on
 /// a staged pill takes back exactly the doses it staged
 /// (``DoseTrayModel/togglePill(_:meds:colorLookup:)``). Long-press to manage
 /// meds.
