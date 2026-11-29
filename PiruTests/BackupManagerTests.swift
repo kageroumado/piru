@@ -322,4 +322,41 @@ struct BackupManagerSealedCopyTests {
         try await manager.runAutomaticBackup(context: Self.context(fixture.directory))
         #expect(DeviceBackupExclusion.isExcluded(store))
     }
+
+    @Test
+    func `A change saved while the copy is sealed is in the next backup`() async throws {
+        let fixture = try LensFixture()
+        try Self.log("Ketamine", in: fixture.directory)
+        let log = SealLog()
+        let sealing = AsyncStream.makeStream(of: Void.self)
+        let release = DispatchSemaphore(value: 0)
+        log.duringFirstSeal.withLock { hook in
+            hook = {
+                sealing.continuation.yield()
+                release.wait()
+            }
+        }
+        let store = fixture.directory.storeURL(for: fixture.directory.owner)
+        let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
+        let context = try Self.context(fixture.directory)
+
+        let first = Task { await manager.setKeepsJournalOutOfDeviceBackups(true, context: context) }
+        for await _ in sealing.stream {
+            break
+        }
+        try Self.log("Late note", in: fixture.directory)
+        release.signal()
+        await first.value
+        let firstSeal = log.sealed.withLock { $0.first }
+        let firstSealed = try #require(firstSeal)
+        #expect(String(bytes: firstSealed, encoding: .utf8)?.contains("Late note") == false)
+        // The copy lacks the change, so the journal stays in device backups.
+        #expect(!DeviceBackupExclusion.isExcluded(store))
+
+        await manager.runAutomaticBackup(context: context)
+        let lastSeal = log.sealed.withLock { $0.last }
+        let lastSealed = try #require(lastSeal)
+        #expect(String(bytes: lastSealed, encoding: .utf8)?.contains("Late note") == true)
+        #expect(DeviceBackupExclusion.isExcluded(store))
+    }
 }

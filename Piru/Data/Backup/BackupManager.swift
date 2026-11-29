@@ -191,7 +191,8 @@ final class BackupManager {
         }
     }
 
-    /// When the last successful backup completed (`nil` if never).
+    /// When the journal the iCloud Drive copy holds was read (`nil` if
+    /// never): it holds every change saved before then.
     var lastBackupDate: Date? {
         get {
             let t = defaults.double(forKey: PrivacySettings.key(Self.lastDateKey, defaults: defaults))
@@ -215,8 +216,9 @@ final class BackupManager {
         set { defaults.set(newValue, forKey: Self.lastHashKey) }
     }
 
-    /// When the sealed file in Documents was last found to hold the whole
-    /// journal, written or found current (`nil` if never).
+    /// When the journal the sealed file in Documents holds was read (`nil`
+    /// if never): it holds every change saved before then, and a journal
+    /// file written after it is a change it may lack.
     private(set) var lastLocalBackupDate: Date? {
         get {
             let t = defaults.double(forKey: Self.localDateKey)
@@ -296,6 +298,10 @@ final class BackupManager {
             if let lastWrite, Date().timeIntervalSince(lastWrite) < minInterval { return }
         }
         try? context.save()
+        // The copies hold every change saved before this moment. One saved
+        // while they are sealed is newer than they are, so the next run takes
+        // it, and device backups keep the journal until then.
+        let read = Date()
         if !resealing, copiesAreCurrent(local: wantsLocal ? local : nil, iCloud: wantsICloud) { return }
 
         status = .running
@@ -306,13 +312,12 @@ final class BackupManager {
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             if localCurrent, cloudCurrent {
                 // Nothing changed, nothing to write: the copies hold the
-                // journal as it is now, though its files were written to.
-                let now = Date()
+                // journal as it was read, though its files were written to.
                 if wantsLocal {
                     lastLocalRunSucceeded = true
-                    lastLocalBackupDate = now
+                    lastLocalBackupDate = read
                 }
-                if wantsICloud { lastBackupDate = now }
+                if wantsICloud { lastBackupDate = read }
                 status = .idle
                 return
             }
@@ -342,18 +347,17 @@ final class BackupManager {
                 return (envelope.count, keyIdentity)
             }.value
             guard Self.writeEpoch.withLock({ $0 }) == epoch else { return }
-            let now = Date()
             if wantsLocal {
                 lastLocalHash = hash
-                lastLocalBackupDate = now
+                lastLocalBackupDate = read
                 lastLocalKeyIdentity = keyIdentity
                 lastLocalRunSucceeded = true
             }
             if wantsICloud {
                 lastBackupHash = hash
-                lastBackupDate = now
+                lastBackupDate = read
             }
-            status = .success(now)
+            status = .success(Date())
             Logger.backupManager.notice("Automatic backup written (\(byteCount, privacy: .public) bytes).")
         } catch {
             if wantsLocal { lastLocalRunSucceeded = false }
@@ -363,8 +367,8 @@ final class BackupManager {
     }
 
     /// Whether every copy this run would write (`local`, and the one in
-    /// iCloud Drive when `iCloud`) was written after the last change to any
-    /// journal file, so the export can be skipped altogether: gathering a
+    /// iCloud Drive when `iCloud`) holds the journal as read after the last
+    /// change to any journal file, so the export can be skipped altogether: gathering a
     /// long journal costs far more than these few `stat` calls.
     private func copiesAreCurrent(local: URL?, iCloud: Bool) -> Bool {
         var written = Date.distantFuture
