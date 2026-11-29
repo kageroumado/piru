@@ -29,8 +29,14 @@ nonisolated enum PrivacySettings {
 
     // MARK: - Lens
 
+    /// The journal that shows. A lens that can't be told, from a file not
+    /// readable yet or a value no build wrote, is the decoy: a surface that
+    /// can't tell must never show the user's own journal.
     static func lens(defaults: UserDefaults = defaults) -> JournalLens {
-        DeviceOnlyDefaults.beside(defaults).string(forKey: lensKey).flatMap(JournalLens.init(rawValue:)) ?? .real
+        let device = DeviceOnlyDefaults.beside(defaults)
+        guard device.isReadable else { return .decoy }
+        guard let stored = device.object(forKey: lensKey) else { return .real }
+        return (stored as? String).flatMap(JournalLens.init(rawValue:)) ?? .decoy
     }
 
     /// The real lens is recorded as no value, so a device that never had a

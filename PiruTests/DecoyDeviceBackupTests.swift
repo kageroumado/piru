@@ -195,6 +195,54 @@ struct DecoyDeviceBackupTests {
     }
 
     @Test
+    func `An extension that reads before the app moved the choices still sees the decoy showing`() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        defaults.set(false, forKey: "privacy.hidesDetails.decoy")
+        let file = DeviceOnlyDefaults.file(in: folder)
+
+        // The widget's view: the store reads, and nothing moves.
+        let widget = DeviceOnlyDefaults(file: file, legacy: defaults)
+        #expect(widget.string(forKey: PrivacySettings.lensKey) == "decoy")
+        #expect(widget.object(forKey: PrivacySettings.hidesDetailsKey) as? Bool == false)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(defaults.string(forKey: PrivacySettings.lensKey) == "decoy")
+
+        // The app moves them, and both read the same.
+        DeviceOnlyDefaults.pair(defaults, in: folder)
+        #expect(defaults.object(forKey: PrivacySettings.lensKey) == nil)
+        #expect(PrivacySettings.lens(defaults: defaults) == .decoy)
+        #expect(!PrivacySettings.hidesDetails(defaults: defaults))
+        #expect(widget.string(forKey: PrivacySettings.lensKey) == "decoy")
+    }
+
+    @Test
+    func `A lens that can't be told is the decoy`() throws {
+        let fm = FileManager.default
+        let unreadable = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: unreadable) }
+        let file = DeviceOnlyDefaults.file(in: unreadable)
+        try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: file)
+        // A file iOS refuses to open, as before the first unlock.
+        try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+        defer { try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path) }
+        let locked = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        DeviceOnlyDefaults.pair(locked, in: unreadable)
+        #expect(PrivacySettings.lens(defaults: locked) == .decoy)
+
+        let unknown = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: unknown) }
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        DeviceOnlyDefaults.pair(defaults, in: unknown).set("sideways", forKey: PrivacySettings.lensKey)
+        #expect(PrivacySettings.lens(defaults: defaults) == .decoy)
+        DeviceOnlyDefaults.pair(defaults, in: unknown).removeObject(forKey: PrivacySettings.lensKey)
+        #expect(PrivacySettings.lens(defaults: defaults) == .real)
+    }
+
+    @Test
     func `Device-only choices round-trip through a file kept out of device backups`() {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-only-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
