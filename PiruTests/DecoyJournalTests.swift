@@ -71,6 +71,8 @@ final class DecoyFixture {
     let storage = InMemorySecretStorage()
     let vault: PasscodeVault
     var clock = Date(timeIntervalSince1970: 1_795_000_000)
+    /// How many times a journal ended every Live Activity.
+    var endedLiveActivities = 0
 
     init() throws {
         lens = try LensFixture()
@@ -81,6 +83,7 @@ final class DecoyFixture {
         DecoyJournal(
             directory: directory ?? lens.directory, vault: vault, defaults: lens.defaults,
             switchTo: { id, directory in _ = directory.activate(id) },
+            endLiveActivities: { [unowned self] in endedLiveActivities += 1 },
             now: { [unowned self] in clock },
         )
     }
@@ -216,6 +219,30 @@ struct DecoyJournalTests {
         launched.setShowsEveryLaunch(false)
         launched.prepareLaunch()
         #expect(!launched.isShowing)
+    }
+
+    @Test
+    func `A launch that opens the decoy ends the Live Activity of the user's own journal`() async throws {
+        let fixture = try DecoyFixture()
+        let journal = fixture.journal()
+        try await journal.turnOn()
+
+        // Every Launch off: the launch opens the user's own journal, whose
+        // Live Activity its session recovery picks up again.
+        journal.prepareLaunch()
+        #expect(fixture.endedLiveActivities == 0)
+
+        // Every Launch on: the activity goes before the decoy's store opens,
+        // so nothing is left for the decoy's session recovery to adopt.
+        journal.setShowsEveryLaunch(true)
+        journal.prepareLaunch()
+        #expect(journal.isShowing)
+        #expect(fixture.endedLiveActivities == 1)
+
+        // A launch with the decoy already showing has nothing of the user's
+        // own journal on the Lock Screen.
+        journal.prepareLaunch()
+        #expect(fixture.endedLiveActivities == 1)
     }
 
     @Test

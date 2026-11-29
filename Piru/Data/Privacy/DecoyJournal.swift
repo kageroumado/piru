@@ -44,6 +44,9 @@ final class DecoyJournal {
     @ObservationIgnored private let vault: PasscodeVault
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let switchTo: @MainActor (UUID, ProfileDirectory) async -> Void
+    /// Ends every Live Activity, the first step of a profile switch. A launch
+    /// that opens the decoy takes it here, since it flips the lens with no switch.
+    @ObservationIgnored private let endLiveActivities: @MainActor () -> Void
     @ObservationIgnored private let now: () -> Date
 
     init(
@@ -51,12 +54,14 @@ final class DecoyJournal {
         vault: PasscodeVault = .shared,
         defaults: UserDefaults = PrivacySettings.defaults,
         switchTo: @escaping @MainActor (UUID, ProfileDirectory) async -> Void = { await ProfileSwitcher.switchTo($0, directory: $1) },
+        endLiveActivities: @escaping @MainActor () -> Void = { LiveActivityManager.shared.endForProfileSwitch() },
         now: @escaping () -> Date = Date.init,
     ) {
         self.directory = directory
         self.vault = vault
         self.defaults = defaults
         self.switchTo = switchTo
+        self.endLiveActivities = endLiveActivities
         self.now = now
         isEnabled = directory.decoyProfile != nil
         usesPasscode = defaults.bool(forKey: Self.passcodeKey)
@@ -149,10 +154,13 @@ final class DecoyJournal {
 
     /// Before the store opens on a cold launch: with Every Launch on, the
     /// launch opens the decoy journal. The active profile is whichever the
-    /// lens shows first, so flipping the lens is all it takes.
+    /// lens shows first, so flipping the lens opens it; the Live Activity
+    /// still showing the user's own journal ends with it, or the launch's
+    /// session recovery would adopt that journal's doses into the decoy.
     func prepareLaunch() {
         guard isEnabled, showsEveryLaunch, !isShowing else { return }
         rememberReturnProfile()
+        endLiveActivities()
         directory.setLens(.decoy)
     }
 
