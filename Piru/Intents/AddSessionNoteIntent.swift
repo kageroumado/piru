@@ -45,14 +45,29 @@ struct AddSessionNoteIntent: AppIntent {
     // state; the framework hops here for an async witness.
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard let container = DoseIntentLogger.modelContainer else { throw Failure.storeUnavailable }
-        let navigator = AppNavigator.shared
-        // A note sheet already open keeps what is typed in it.
-        if case .sessionNoteEditor? = navigator.sheetStack.last { return .result() }
-        guard navigator.presentNoteEditorOnCurrentSession(summary: kind == .summary, in: container.mainContext) else {
-            throw Failure.noSession
-        }
+        try Self.open(kind, navigator: .shared, lock: .shared) { DoseIntentLogger.modelContainer }
         return .result()
+    }
+
+    /// Open the note sheet on the latest session of the journal `container`
+    /// reads when the step runs. While Piru is locked it waits for the unlock
+    /// (``DoseIntentLogger/navigate(lock:_:)``), so "no session yet" is never
+    /// said on the lock screen.
+    @MainActor
+    static func open(
+        _ kind: SessionNoteIntentKind,
+        navigator: AppNavigator,
+        lock: AppLockStore,
+        container: @escaping @MainActor () -> ModelContainer?,
+    ) throws {
+        try DoseIntentLogger.navigate(lock: lock) {
+            guard let container = container() else { throw Failure.storeUnavailable }
+            // A note sheet already open keeps what is typed in it.
+            if case .sessionNoteEditor? = navigator.sheetStack.last { return }
+            guard navigator.presentNoteEditorOnCurrentSession(summary: kind == .summary, in: container.mainContext) else {
+                throw Failure.noSession
+            }
+        }
     }
 }
 

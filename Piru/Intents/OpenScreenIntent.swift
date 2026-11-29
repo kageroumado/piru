@@ -33,12 +33,25 @@ struct OpenScreenIntent: AppIntent {
     // state; the framework hops here for an async witness.
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
-        let navigator = AppNavigator.shared
-        // A sheet left open would cover the screen the shortcut asked for.
-        navigator.dismissAll()
-        screen.dockShortcut.perform(navigator: navigator, modelContext: container.mainContext)
+        try Self.open(screen, navigator: .shared, lock: .shared) { DoseIntentLogger.modelContainer }
         return .result()
+    }
+
+    /// Open `screen` in the journal `container` reads when the step runs,
+    /// once Piru is unlocked (``DoseIntentLogger/navigate(lock:_:)``).
+    @MainActor
+    static func open(
+        _ screen: DockScreenIntentKind,
+        navigator: AppNavigator,
+        lock: AppLockStore,
+        container: @escaping @MainActor () -> ModelContainer?,
+    ) throws {
+        try DoseIntentLogger.navigate(lock: lock) {
+            guard let container = container() else { throw DoseIntentLogger.Failure.storeUnavailable }
+            // A sheet left open would cover the screen the shortcut asked for.
+            navigator.dismissAll()
+            screen.dockShortcut.perform(navigator: navigator, modelContext: container.mainContext)
+        }
     }
 }
 

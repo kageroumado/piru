@@ -31,6 +31,19 @@ enum DoseIntentLogger {
         return !lock.lockIfDue()
     }
 
+    /// The step of an action that opens Piru on a screen. It runs now while
+    /// Piru is unlocked; while Piru is locked it waits for the unlock
+    /// (``AppLockStore/openWhenUnlocked(_:)``) and the action answers at once.
+    /// A step that waited throws to nobody, so the answer on the lock screen
+    /// is the same whatever the journal holds.
+    static func navigate(lock: AppLockStore = .shared, _ step: @escaping @MainActor () throws -> Void) throws {
+        guard lock.lockIfDue() else {
+            try step()
+            return
+        }
+        lock.openWhenUnlocked { try? step() }
+    }
+
     /// One dose as an automation describes it. Everything but the name is
     /// optional and defaults the way the tray would: the substance's default
     /// route (an ester's injection route), that route's unit, now.

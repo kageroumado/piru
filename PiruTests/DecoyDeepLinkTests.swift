@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -72,5 +73,125 @@ struct DecoyDeepLinkTests {
         lock.lock(manual: true)
         #expect(await lock.submit("111111") == .accepted)
         #expect(routed == [url])
+    }
+
+    @Test
+    func `A link that arrives past Lock After waits for the unlock`() async throws {
+        let fixture = try LensFixture()
+        let lockFixture = try AppLockFixture()
+        let lock = lockFixture.launch()
+        try await lock.enable(passcode: "111111")
+        lock.setLockDelay(.oneMinute)
+        lock.movedToBackground()
+        lockFixture.wait(61)
+
+        var routed: [URL] = []
+        let url = try #require(URL(string: "piru://day"))
+        ProfileSwitcher.open(url, directory: fixture.directory, lock: lock) { routed.append($0) }
+        #expect(routed.isEmpty)
+        #expect(lock.isLocked)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(routed == [url])
+    }
+}
+
+/// The shortcuts that open Piru on a screen, run while Piru is locked: each
+/// opens Piru and nothing else until the lock screen lifts.
+@Suite("Privacy — shortcuts that open Piru while it is locked")
+@MainActor
+struct LockedOpeningIntentTests {
+    private let lockFixture: AppLockFixture
+    private let navigator: AppNavigator
+    /// Two journals: the one showing when the shortcut ran, and the one the
+    /// code typed at the lock screen opens.
+    private let before: ModelContainer
+    private let after: ModelContainer
+
+    init() throws {
+        lockFixture = try AppLockFixture()
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.locked-intents.\(UUID().uuidString)"))
+        navigator = AppNavigator(selectedTab: .journal, storage: defaults, layout: TabLayoutStore(defaults: defaults))
+        before = try Self.container()
+        after = try Self.container()
+    }
+
+    private static func container() throws -> ModelContainer {
+        try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+    }
+
+    private func locked() async throws -> AppLockStore {
+        try await lockFixture.launch().enable(passcode: "111111")
+        let lock = lockFixture.launch()
+        #expect(lock.isLocked)
+        return lock
+    }
+
+    @Test
+    func `Add Session Note answers the same with no session, and opens after the unlock`() async throws {
+        let unlocked = lockFixture.launch()
+        #expect(throws: AddSessionNoteIntent.Failure.self) {
+            try AddSessionNoteIntent.open(.note, navigator: navigator, lock: unlocked) { before }
+        }
+
+        let lock = try await locked()
+        var journal = before
+        // No session in the journal showing: the shortcut still answers plainly.
+        try AddSessionNoteIntent.open(.note, navigator: navigator, lock: lock) { journal }
+        #expect(navigator.sheetStack.isEmpty)
+
+        // The code typed opens a journal with a session: the note opens on it.
+        let session = Session(startDate: .now.addingTimeInterval(-3_600))
+        after.mainContext.insert(session)
+        try after.mainContext.save()
+        journal = after
+        #expect(await lock.submit("111111") == .accepted)
+        guard case let .sessionNoteEditor(sessionID, _, _, _)? = navigator.sheetStack.last else {
+            Issue.record("no note sheet: \(navigator.sheetStack)")
+            return
+        }
+        #expect(sessionID == session.id)
+    }
+
+    @Test
+    func `Start Dose Log raises its quick log only after the unlock`() async throws {
+        let lock = try await locked()
+        let sheet = SheetRoute.quickLog(routine: nil, prefillSubstance: "Caffeine", prefillDose: nil, prefillRoute: nil)
+        try StartDoseLogIntent.open(sheet, navigator: navigator, lock: lock)
+        #expect(navigator.sheetStack.isEmpty)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(navigator.sheetStack.last == sheet)
+    }
+
+    @Test
+    func `Open Screen leaves the journal as it is until the unlock`() async throws {
+        let lock = try await locked()
+        let sheet = SheetRoute.quickLog(routine: nil, prefillSubstance: nil, prefillDose: nil, prefillRoute: nil)
+        navigator.present(sheet)
+        try OpenScreenIntent.open(.inventory, navigator: navigator, lock: lock) { before }
+        #expect(navigator.sheetStack == [sheet])
+        #expect(navigator.selectedTab == .journal)
+        #expect(navigator.path(for: .tools).isEmpty)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(navigator.sheetStack.isEmpty)
+        #expect(navigator.selectedTab == .tools)
+        #expect(navigator.path(for: .tools) == [.tool(.inventory)])
+    }
+
+    @Test
+    func `Only the last shortcut held runs`() async throws {
+        let lock = try await locked()
+        try OpenScreenIntent.open(.inventory, navigator: navigator, lock: lock) { before }
+        let sheet = SheetRoute.quickLog(routine: nil, prefillSubstance: "Caffeine", prefillDose: nil, prefillRoute: nil)
+        try StartDoseLogIntent.open(sheet, navigator: navigator, lock: lock)
+
+        #expect(await lock.submit("111111") == .accepted)
+        #expect(navigator.path(for: .tools).isEmpty)
+        #expect(navigator.sheetStack == [sheet])
     }
 }

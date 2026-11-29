@@ -91,6 +91,9 @@ final class AppLockStore {
     }
 
     @ObservationIgnored private var listeners: [@MainActor (Event) -> Void] = []
+    /// The last link or shortcut that asked to open something while Piru was
+    /// locked, run as the lock screen lifts.
+    @ObservationIgnored private var heldOpening: (@MainActor () -> Void)?
 
     /// Hear about every lock, unlock and on/off change from now on.
     func listen(_ listener: @escaping @MainActor (Event) -> Void) {
@@ -246,6 +249,19 @@ final class AppLockStore {
         return isLocked
     }
 
+    /// Run `open` now while Piru is unlocked. While it is locked
+    /// (``lockIfDue()``), hold it and run it once the lock screen lifts, in
+    /// whichever journal the code that was typed opened; only the last one
+    /// held runs. So nothing moves the journal, or raises a sheet, under the
+    /// lock screen.
+    func openWhenUnlocked(_ open: @escaping @MainActor () -> Void) {
+        guard lockIfDue() else {
+            open()
+            return
+        }
+        heldOpening = open
+    }
+
     // MARK: - Opening
 
     /// Check a code typed at the lock screen and open the journal it names.
@@ -317,6 +333,10 @@ final class AppLockStore {
         isLocked = false
         startsBiometrics = true
         announce(.unlocked)
+        if let held = heldOpening {
+            heldOpening = nil
+            held()
+        }
     }
 
     // MARK: - Wrong codes
