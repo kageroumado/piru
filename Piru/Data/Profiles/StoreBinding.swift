@@ -29,6 +29,7 @@ enum StoreBinding {
             ActiveSessionManager.self,
             DayResolveCache.self,
             SearchHistoryStore.self,
+            JournalFilters.self,
         ]
         // The App Intents, which Android does not build.
         #if !os(Android)
@@ -118,6 +119,12 @@ extension ActiveSessionManager: StoreBound {
     /// store's session once its passes have run.
     static func bindStore(_: ModelContainer) {
         shared.clearSession()
+    }
+}
+
+extension JournalFilters: StoreBound {
+    static func bindStore(_: ModelContainer) {
+        shared.clear()
     }
 }
 

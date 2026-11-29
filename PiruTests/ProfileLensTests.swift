@@ -9,11 +9,12 @@ struct LensFixture {
     let directory: ProfileDirectory
     let folder: URL
     let defaults: UserDefaults
+    let suiteName = "piru.tests.lens.\(UUID().uuidString)"
 
     init() throws {
         folder = FileManager.default.temporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defaults = try #require(UserDefaults(suiteName: "piru.tests.lens.\(UUID().uuidString)"))
+        defaults = try #require(UserDefaults(suiteName: suiteName))
         directory = Self.open(folder: folder, defaults: defaults)
     }
 
@@ -179,9 +180,18 @@ struct ProfileLensTests {
         let store = directory.storeURL(for: decoy)
         #expect(FileManager.default.fileExists(atPath: store.path))
 
-        // The decoy's store stays in device backups; the real ones may leave.
+        // The real stores leave device backups only when Piru's own backup
+        // can restore them; the decoy's never are in one.
         #expect(!directory.backedUpStoreFileNames.contains(decoy.storeFileName))
         #expect(directory.backedUpStoreFileNames.contains(alice.storeFileName))
+        #expect(directory.decoyStoreFileNames == [decoy.storeFileName])
+        let decoyFiles = try FileManager.default.contentsOfDirectory(atPath: fixture.folder.path)
+            .filter { $0.hasPrefix(decoy.storeFileName) }
+        #expect(decoyFiles.contains(decoy.storeFileName))
+        for name in decoyFiles {
+            #expect(DeviceBackupExclusion.isExcluded(fixture.folder.appendingPathComponent(name)), "\(name)")
+        }
+        #expect(!DeviceBackupExclusion.isExcluded(directory.storeURL(for: alice)))
 
         try directory.removeDecoyJournal()
         #expect(directory.decoyProfile == nil)
@@ -192,19 +202,27 @@ struct ProfileLensTests {
     }
 
     @Test
-    func `Only a registry holding a decoy is written in the newer format`() throws {
+    func `The registry a device backup carries stays in the older format, and the decoy's is kept apart`() throws {
         let fixture = try LensFixture()
-        func version() throws -> Int {
-            let data = try Data(contentsOf: fixture.folder.appendingPathComponent(ProfileRegistry.fileName))
-            let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-            return try #require(object["version"] as? Int)
+        let shared = fixture.folder.appendingPathComponent(ProfileRegistry.fileName)
+        let deviceOnly = ProfileRegistry.deviceOnlyFolder(in: fixture.folder).appendingPathComponent(ProfileRegistry.fileName)
+        func object(_ url: URL) throws -> [String: Any] {
+            try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         }
-        try fixture.directory.addProfile(name: "Alice")
-        #expect(try version() == 2)
-        try fixture.directory.addDecoyProfile()
-        #expect(try version() == 3)
+        func ids(_ url: URL) throws -> [String] {
+            try #require(object(url)["profiles"] as? [[String: Any]]).compactMap { $0["id"] as? String }
+        }
+        let alice = try fixture.directory.addProfile(name: "Alice")
+        #expect(try object(shared)["version"] as? Int == 2)
+        let decoy = try fixture.directory.addDecoyProfile()
+        #expect(try object(shared)["version"] as? Int == 2)
+        #expect(try ids(shared) == [fixture.directory.owner.id, alice.id].map(\.uuidString))
+        #expect(try object(deviceOnly)["version"] as? Int == 3)
+        #expect(try ids(deviceOnly) == [decoy.id.uuidString])
+        #expect(DeviceBackupExclusion.isExcluded(ProfileRegistry.deviceOnlyFolder(in: fixture.folder)))
         try fixture.directory.removeDecoyJournal()
-        #expect(try version() == 2)
+        #expect(try ids(deviceOnly).isEmpty)
+        #expect(try ids(shared).count == 2)
     }
 
     // MARK: - Every reader goes through the lens

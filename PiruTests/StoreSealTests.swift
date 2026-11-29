@@ -70,6 +70,54 @@ struct StoreSealTests {
     }
 
     @Test
+    func `The seal covers every file holding journal content, the launch caches included`() throws {
+        let fm = FileManager.default
+        let container = fm.temporaryDirectory.appendingPathComponent("seal-\(UUID().uuidString)")
+        let held = container.appendingPathComponent(ShareInbox.heldFolderName)
+        let caches = container.appendingPathComponent("support")
+        try fm.createDirectory(at: held, withIntermediateDirectories: true)
+        try fm.createDirectory(at: caches, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: container) }
+        let journal = [
+            container.appendingPathComponent("default.store"),
+            container.appendingPathComponent("default.store-wal"),
+            container.appendingPathComponent("held-notifications.json"),
+            held.appendingPathComponent("share.pirushare"),
+            caches.appendingPathComponent("timeline-strip.cache"),
+            caches.appendingPathComponent("timeline-strip.key"),
+            caches.appendingPathComponent("journal-derive.cache"),
+            caches.appendingPathComponent("body-levels.key"),
+            // The store from before the App Group.
+            caches.appendingPathComponent("default.store"),
+        ]
+        let other = [
+            container.appendingPathComponent("profiles.json"),
+            container.appendingPathComponent("people.json"),
+            caches.appendingPathComponent("skins.json"),
+        ]
+        for file in journal + other {
+            try Data("x".utf8).write(to: file)
+        }
+        let sealed = Set(StoreSeal.journalFiles(container: container, caches: caches).map(\.standardizedFileURL))
+        #expect(sealed == Set(journal.map(\.standardizedFileURL)))
+    }
+
+    @Test
+    func `A launch cache written while sealed is sealed from the first byte`() throws {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appendingPathComponent("seal-\(UUID().uuidString)")
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: folder) }
+        #expect(StoreSeal.writingOptions(sealed: true).contains(.completeFileProtection))
+        #expect(StoreSeal.writingOptions(sealed: true).contains(.atomic))
+        #expect(!StoreSeal.writingOptions(sealed: false).contains(.completeFileProtection))
+
+        let cache = folder.appendingPathComponent("timeline-strip.cache")
+        try JournalCacheFile.write(Data("Caffeine 100 mg".utf8), to: cache, sealed: true)
+        #expect(try Data(contentsOf: cache) == Data("Caffeine 100 mg".utf8))
+    }
+
+    @Test
     func `Applying the seal never fails on a container it cannot protect`() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("seal-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

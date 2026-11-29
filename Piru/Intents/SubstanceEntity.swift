@@ -1,9 +1,6 @@
 import AppIntents
 import Foundation
 import SwiftData
-#if canImport(UIKit)
-    import UIKit
-#endif
 
 /// A substance as a Shortcuts parameter: a catalog substance, named either
 /// canonically or by a brand or synonym, or one of the user's custom
@@ -138,27 +135,35 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [String]) async throws -> [SubstanceEntity] {
         await SubstanceStore.shared.ensureAllLoaded()
-        let customs = CustomSubstanceStore.shared.all
+        let customs = Self.customs()
         return identifiers.compactMap { SubstanceEntity.resolve(id: $0, customs: customs) }
     }
 
     @MainActor
     func entities(matching string: String) async throws -> [SubstanceEntity] {
         await SubstanceStore.shared.ensureAllLoaded()
-        return await SubstanceEntity.matches(string, customs: CustomSubstanceStore.shared.all)
+        return await SubstanceEntity.matches(string, customs: Self.customs())
+    }
+
+    /// The user's custom substances, or none while the device or Piru is
+    /// locked (``DoseIntentLogger/journalIsOpen(lock:)``): their names are the
+    /// user's own, where the catalog's are anyone's.
+    @MainActor
+    private static func customs() -> [CustomSubstanceEntry] {
+        DoseIntentLogger.journalIsOpen() ? CustomSubstanceStore.shared.all : []
     }
 
     /// My Meds and favorites first, then the recent quick-log chips, each
-    /// substance once.
+    /// substance once. None while the device or Piru is locked: the
+    /// medication list is health data and Siri shows suggestions on the
+    /// Lock Screen.
     @MainActor
     func suggestedEntities() async throws -> [SubstanceEntity] {
-        // Nothing while the device is locked: the medication list is health
-        // data and Siri shows suggestions on the lock screen.
-        #if canImport(UIKit)
-            guard UIApplication.shared.isProtectedDataAvailable else { return [] }
-        #endif
-        guard let container = DoseIntentLogger.modelContainer else { return [] }
+        guard DoseIntentLogger.journalIsOpen() else { return [] }
         await SubstanceStore.shared.ensureAllLoaded()
+        // Checked again after the wait, and the container read only now:
+        // Piru can lock, or switch to another journal, while the catalog loads.
+        guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.modelContainer else { return [] }
         let context = container.mainContext
         let customs = CustomSubstanceStore.shared.all
         var seen: Set<String> = []

@@ -3893,6 +3893,7 @@ ES = {
     "Waiting for iCloud Keychain": "Esperando el llavero de iCloud",
     "Restore Your Journal": "Restaurar tu diario",
     "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.": "Tu diario está en la copia cifrada de Piru en este dispositivo. Tu frase de contraseña la abre.",
+    "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.": "Piru no pudo leer la copia de este dispositivo. Se queda como está, y ninguna copia nueva la reemplaza hasta que se abra.",
     # Decoy Journal
     "Decoy Journal": "Diario señuelo",
     "Needs App Lock": "Requiere el bloqueo de la app",

@@ -74668,6 +74668,34 @@
         }
       }
     },
+    "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo leer la copia de este dispositivo. Se queda como está, y ninguna copia nueva la reemplaza hasta que se abra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo leer la copia de este dispositivo. Se queda como está, y ninguna copia nueva la reemplaza hasta que se abra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 无法读取这台设备上的备份。备份会保持原样，在它能打开之前，不会有新的备份替换它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 無法讀取這部裝置上的備份。備份會維持原樣，在它能打開之前，不會有新的備份取代它。"
+          }
+        }
+      }
+    },
     "Piru Couldn't Set Up Its Substance Library" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -103305,7 +103333,6 @@
       }
     },
     "Try Again" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

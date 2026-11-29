@@ -13,7 +13,9 @@ nonisolated enum JournalLens: String, Sendable {
 ///
 /// The choices a person holding the phone can change from the Privacy page
 /// (``hidesDetails``, ``blursAppSwitcher``) are kept once per ``JournalLens``:
-/// a change made while the decoy shows stays with the decoy.
+/// a change made while the decoy shows stays with the decoy. Which journal
+/// shows, and every choice the decoy keeps, live on this device alone
+/// (``DeviceOnlyDefaults``), so a device backup says nothing of a decoy.
 nonisolated enum PrivacySettings {
     static let lensKey = "privacy.lens"
     static let appLockEnabledKey = "privacy.appLock.enabled"
@@ -27,23 +29,37 @@ nonisolated enum PrivacySettings {
 
     // MARK: - Lens
 
+    /// The journal that shows. A lens that can't be told, from a file not
+    /// readable yet, a value no build wrote, or a file that did not decode
+    /// while a decoy journal exists, is the decoy: a surface that can't tell
+    /// must never show the user's own journal. The real passcode then says
+    /// which (``setLens(_:defaults:)``).
     static func lens(defaults: UserDefaults = defaults) -> JournalLens {
-        defaults.string(forKey: lensKey).flatMap(JournalLens.init(rawValue:)) ?? .real
+        let device = DeviceOnlyDefaults.beside(defaults)
+        guard device.isReadable else { return .decoy }
+        guard let stored = device.object(forKey: lensKey) else {
+            return device.choicesLost && ProfileRegistry.holdsDecoy(in: device.container) ? .decoy : .real
+        }
+        return (stored as? String).flatMap(JournalLens.init(rawValue:)) ?? .decoy
     }
 
     /// The real lens is recorded as no value, so a device that never had a
     /// decoy and one showing its real journal read alike.
     static func setLens(_ lens: JournalLens, defaults: UserDefaults = defaults) {
+        let device = DeviceOnlyDefaults.beside(defaults)
         if lens == .real {
-            defaults.removeObject(forKey: lensKey)
+            device.removeObject(forKey: lensKey)
         } else {
-            defaults.set(lens.rawValue, forKey: lensKey)
+            device.set(lens.rawValue, forKey: lensKey)
         }
+        device.forgetLostChoices()
     }
 
-    /// `base` under the real lens, `base.decoy` under the decoy.
-    static func key(_ base: String, defaults: UserDefaults = defaults) -> String {
-        lens(defaults: defaults) == .real ? base : "\(base).\(JournalLens.decoy.rawValue)"
+    /// Where the journal that is showing keeps the choices kept per journal:
+    /// `defaults` for the user's own, this device's own file for the decoy's.
+    /// Both keep a choice under the same key.
+    static func journalChoices(defaults: UserDefaults = defaults) -> any ChoiceStore {
+        lens(defaults: defaults) == .real ? defaults : DeviceOnlyDefaults.beside(defaults)
     }
 
     // MARK: - App Lock
@@ -65,24 +81,24 @@ nonisolated enum PrivacySettings {
     /// always on while the journal is sealed.
     static func hidesDetails(defaults: UserDefaults = defaults) -> Bool {
         if sealsWhenLocked(defaults: defaults) { return true }
-        let key = key(hidesDetailsKey, defaults: defaults)
-        guard defaults.object(forKey: key) != nil else { return appLockEnabled(defaults: defaults) }
-        return defaults.bool(forKey: key)
+        let choices = journalChoices(defaults: defaults)
+        guard choices.object(forKey: hidesDetailsKey) != nil else { return appLockEnabled(defaults: defaults) }
+        return choices.bool(forKey: hidesDetailsKey)
     }
 
     static func setHidesDetails(_ hides: Bool, defaults: UserDefaults = defaults) {
-        defaults.set(hides, forKey: key(hidesDetailsKey, defaults: defaults))
+        journalChoices(defaults: defaults).set(hides, forKey: hidesDetailsKey)
     }
 
     /// The app-switcher card is blurred. On for everyone until switched off.
     static func blursAppSwitcher(defaults: UserDefaults = defaults) -> Bool {
-        let key = key(blursAppSwitcherKey, defaults: defaults)
-        guard defaults.object(forKey: key) != nil else { return true }
-        return defaults.bool(forKey: key)
+        let choices = journalChoices(defaults: defaults)
+        guard choices.object(forKey: blursAppSwitcherKey) != nil else { return true }
+        return choices.bool(forKey: blursAppSwitcherKey)
     }
 
     static func setBlursAppSwitcher(_ blurs: Bool, defaults: UserDefaults = defaults) {
-        defaults.set(blurs, forKey: key(blursAppSwitcherKey, defaults: defaults))
+        journalChoices(defaults: defaults).set(blurs, forKey: blursAppSwitcherKey)
     }
 
     // MARK: - Files

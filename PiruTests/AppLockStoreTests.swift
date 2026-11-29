@@ -58,6 +58,10 @@ final class AppLockFixture {
     init() throws {
         defaults = try #require(UserDefaults(suiteName: suiteName))
         vault = PasscodeVault(storage: storage, rounds: 1_000)
+        // The choices kept on this device alone, in a container of the test's own.
+        DeviceOnlyDefaults.pair(
+            defaults, in: FileManager.default.temporaryDirectory.appendingPathComponent("app-lock-\(UUID().uuidString)"),
+        )
     }
 
     /// A store over this fixture's state, as a launch would make it.
@@ -334,6 +338,27 @@ struct AppLockStoreTests {
         let lock = fixture.launch()
         await lock.reconcile()
         #expect(lock.isEnabled)
+        #expect(lock.isLocked)
+    }
+
+    @Test
+    func `Past Lock After in the background, Piru is locked before it comes back`() async throws {
+        let fixture = try AppLockFixture()
+        let lock = fixture.launch()
+        try await lock.enable(passcode: "111111")
+        lock.setLockDelay(.oneMinute)
+        lock.movedToBackground()
+
+        fixture.wait(30)
+        #expect(!lock.lockIfDue())
+        #expect(!lock.isLocked)
+
+        // A shortcut runs in the background with the time up: the lock is
+        // due, and asking takes it.
+        fixture.wait(31)
+        #expect(lock.lockIfDue())
+        #expect(lock.isLocked)
+        lock.returningToForeground()
         #expect(lock.isLocked)
     }
 

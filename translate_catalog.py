@@ -8301,6 +8301,10 @@ T = {
         "你的日记在这台设备上 Piru 的加密备份里。用你的口令即可打开。",
         "你的日記在這部裝置上 Piru 的加密備份裡。用你的通行碼即可打開。",
     ),
+    "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.": (
+        "Piru 无法读取这台设备上的备份。备份会保持原样，在它能打开之前，不会有新的备份替换它。",
+        "Piru 無法讀取這部裝置上的備份。備份會維持原樣，在它能打開之前，不會有新的備份取代它。",
+    ),
     # Decoy Journal
     "Decoy Journal": ("伪装日记", "偽裝日記"),
     "Needs App Lock": ("需要应用锁", "需要 App 鎖定"),
@@ -10530,6 +10534,7 @@ if __name__ == "__main__":
             "Waiting for iCloud Keychain",
             "Restore Your Journal",
             "Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.",
+            "Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.",
             "Restore",
             "Passphrase",
         }

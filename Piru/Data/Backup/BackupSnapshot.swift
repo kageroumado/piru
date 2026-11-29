@@ -19,9 +19,10 @@ nonisolated struct ExportStoresSnapshot: Sendable {
 /// One automatic backup's captured data and the revision it represents.
 nonisolated struct BackupSnapshot: Sendable {
     let file: PiruFile
-    /// SHA-256 of the file's content with its write time and app version blanked:
-    /// two captures of the same data share a revision, and a change to any
-    /// exported source (the model store, custom substances, settings) moves it.
+    /// SHA-256 of the file's content with its write time and app version blanked,
+    /// in every profile's journal too: two captures of the same data share a
+    /// revision, and a change to any exported source (the model store, custom
+    /// substances, settings) moves it.
     let revision: String
 
     init(file: PiruFile) throws {
@@ -29,6 +30,14 @@ nonisolated struct BackupSnapshot: Sendable {
         var content = file
         content.exportedAt = 0
         content.appVersion = ""
+        if let journals = content.profiles?.journals {
+            content.profiles?.journals = journals.map { journal in
+                var journal = journal
+                journal.file.exportedAt = 0
+                journal.file.appVersion = ""
+                return journal
+            }
+        }
         revision = try SHA256.hash(data: DataExportImport.encodeJSON(content))
             .map { String(format: "%02x", $0) }
             .joined()
