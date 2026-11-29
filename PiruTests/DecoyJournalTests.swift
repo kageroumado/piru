@@ -368,4 +368,26 @@ struct AppLockDecoyTests {
         #expect(fixture.launch().isEnabled)
         #expect(fixture.launch().isLocked)
     }
+
+    @Test
+    func `A launch after turning App Lock off from the decoy keeps the real passcode`() async throws {
+        let fixture = try AppLockFixture()
+        let lock = try await locked(fixture, lens: .decoy)
+        #expect(await lock.submit("000000") == .accepted)
+        try await lock.disable()
+
+        // The next launch reads App Lock as off and the passcode item as there,
+        // which is also what a reinstall looks like.
+        let relaunched = fixture.launch()
+        #expect(!relaunched.isEnabled)
+        await relaunched.reconcile()
+        #expect(await fixture.vault.match("111111") == .passcode)
+
+        // Turning it back on from the decoy still finds the real passcode.
+        try await relaunched.enable(passcode: "333333")
+        PrivacySettings.setLens(.real, defaults: fixture.defaults)
+        let real = fixture.launch()
+        #expect(real.isLocked)
+        #expect(await real.submit("111111") == .accepted)
+    }
 }

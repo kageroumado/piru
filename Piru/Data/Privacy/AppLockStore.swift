@@ -185,12 +185,17 @@ final class AppLockStore {
     /// - The item is there though App Lock reads as off (Piru was deleted and
     ///   installed again; Keychain items outlive the app): the item goes.
     /// - The device is locked, so the item cannot be read: nothing changes.
+    ///
+    /// Both cases read the stored choice, never ``isEnabled``: App Lock turned
+    /// off from the decoy journal reads as off while the decoy shows, and the
+    /// real passcode it keeps is the way back.
     func reconcile() async {
+        let configured = PrivacySettings.appLockEnabled(defaults: defaults)
         switch await vault.presence() {
-        case .present where !isEnabled:
+        case .present where !configured:
             try? await vault.remove()
             forgetBiometricKeys()
-        case .absent where isEnabled:
+        case .absent where configured:
             Logger.privacy.notice("App Lock passcode is gone from the Keychain; App Lock is off")
             turnedOff()
         default:
