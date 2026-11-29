@@ -58,6 +58,10 @@ final class AppLockFixture {
     init() throws {
         defaults = try #require(UserDefaults(suiteName: suiteName))
         vault = PasscodeVault(storage: storage, rounds: 1_000)
+        // The choices kept on this device alone, in a container of the test's own.
+        DeviceOnlyDefaults.pair(
+            defaults, in: FileManager.default.temporaryDirectory.appendingPathComponent("app-lock-\(UUID().uuidString)"),
+        )
     }
 
     /// A store over this fixture's state, as a launch would make it.

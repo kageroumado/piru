@@ -161,6 +161,40 @@ struct DecoyDeviceBackupTests {
     }
 
     @Test
+    func `Every instance of the App Group suite reads one store, and a container's suites read its own`() throws {
+        let another = try #require(UserDefaults(suiteName: AppIdentity.appGroup))
+        #expect(DeviceOnlyDefaults.beside(another) === DeviceOnlyDefaults.shared)
+        #expect(DeviceOnlyDefaults.beside(ProfileRegistry.groupDefaults) === DeviceOnlyDefaults.shared)
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let name = "piru.tests.pair.\(UUID().uuidString)"
+        let first = try #require(UserDefaults(suiteName: name))
+        let second = try #require(UserDefaults(suiteName: name))
+        let store = DeviceOnlyDefaults.pair(first, in: folder)
+        #expect(DeviceOnlyDefaults.pair(second, in: folder) === store)
+        PrivacySettings.setLens(.decoy, defaults: first)
+        #expect(PrivacySettings.lens(defaults: second) == .decoy)
+        #expect(DeviceOnlyDefaults.beside(first) !== DeviceOnlyDefaults.shared)
+    }
+
+    @Test
+    func `A choice leaves the defaults only once this device's own file holds it`() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // A file where the device-only folder goes: nothing can be written there.
+        try Data().write(to: ProfileRegistry.deviceOnlyFolder(in: folder))
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
+        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        defaults.set(true, forKey: "privacy.decoy.everyLaunch")
+
+        DeviceOnlyDefaults.pair(defaults, in: folder)
+        #expect(defaults.string(forKey: PrivacySettings.lensKey) == "decoy")
+        #expect(defaults.bool(forKey: "privacy.decoy.everyLaunch"))
+    }
+
+    @Test
     func `Device-only choices round-trip through a file kept out of device backups`() {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-only-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }

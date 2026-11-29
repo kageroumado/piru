@@ -106,6 +106,8 @@ final class ProfileDirectory {
     ) {
         self.directory = directory
         self.defaults = defaults
+        // The choices kept on this device alone live in the same container.
+        DeviceOnlyDefaults.pair(defaults, in: directory)
         self.identities = identities
         self.protectedData = protectedData
         self.opener = opener ?? Self.openStore

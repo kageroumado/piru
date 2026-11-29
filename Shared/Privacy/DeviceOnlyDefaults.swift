@@ -33,12 +33,24 @@ nonisolated extension UserDefaults: ChoiceStore {}
 final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     static let fileName = "settings.json"
 
-    /// The App Group's own.
-    static let shared = DeviceOnlyDefaults(
-        file: ProfileRegistry.deviceOnlyFolder(in: ProfileRegistry.containerURL).appendingPathComponent(fileName),
-    )
+    /// The App Group's own, which every App Group suite reads in the app,
+    /// the widgets and the Live Activity. The app takes in the choices the
+    /// App Group defaults still hold from before they moved here
+    /// (``movedKeys``) the first time it reads one; an extension only reads,
+    /// so it never writes the file over while the app moves them.
+    static let shared: DeviceOnlyDefaults = {
+        let store = DeviceOnlyDefaults(file: file(in: ProfileRegistry.containerURL))
+        if Bundle.main.bundleURL.pathExtension == "app" {
+            store.moveIn(from: ProfileRegistry.groupDefaults)
+        }
+        return store
+    }()
 
-    // MARK: - Pairing with the defaults
+    static func file(in container: URL) -> URL {
+        ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(fileName)
+    }
+
+    // MARK: - Another container
 
     /// A suite, held so its identifier never comes back for another one.
     /// `UserDefaults` is thread-safe; the SDK does not mark it `Sendable`.
@@ -55,22 +67,40 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let store: DeviceOnlyDefaults
     }
 
-    private static let paired = Mutex<[ObjectIdentifier: Pairing]>([:])
+    private struct Pairings {
+        var bySuite: [ObjectIdentifier: Pairing] = [:]
+        var byPath: [String: DeviceOnlyDefaults] = [:]
+    }
 
-    /// The device-only choices that go with `defaults`: ``shared`` for the
-    /// App Group defaults, and for any other suite (a test's scratch
-    /// defaults) a store in memory that lasts as long as the process. The
-    /// first time a store is paired, it takes in the choices `defaults` still
-    /// holds from before they moved here (``movedKeys``).
+    private static let pairings = Mutex(Pairings())
+
+    /// The device-only choices that go with `defaults`: those of the
+    /// container it was paired with (``pair(_:in:)``), and otherwise the App
+    /// Group's (``shared``), whichever instance of the App Group suite it is.
     static func beside(_ defaults: UserDefaults) -> DeviceOnlyDefaults {
         let id = ObjectIdentifier(defaults)
-        let isGroup = defaults === ProfileRegistry.groupDefaults
+        return pairings.withLock { $0.bySuite[id]?.store } ?? shared
+    }
+
+    /// Pair `defaults` with the device-only choices kept in `container`, for
+    /// a profile directory over a container other than the App Group's (a
+    /// test's scratch folder): every instance paired with one container reads
+    /// one store. The first time a container is paired, its store takes in
+    /// the choices `defaults` still holds from before they moved here.
+    @discardableResult
+    static func pair(_ defaults: UserDefaults, in container: URL) -> DeviceOnlyDefaults {
+        let path = file(in: container).standardizedFileURL.path
+        guard path != file(in: ProfileRegistry.containerURL).standardizedFileURL.path else { return shared }
+        let id = ObjectIdentifier(defaults)
         let held = Held(defaults)
-        return paired.withLock { paired in
-            if let pairing = paired[id] { return pairing.store }
-            let store = isGroup ? shared : DeviceOnlyDefaults(file: nil)
-            store.moveIn(from: held.defaults)
-            paired[id] = Pairing(held: held, store: store)
+        return pairings.withLock { pairings in
+            if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
+            let store = pairings.byPath[path] ?? DeviceOnlyDefaults(file: URL(fileURLWithPath: path))
+            if pairings.byPath[path] == nil {
+                store.moveIn(from: held.defaults)
+                pairings.byPath[path] = store
+            }
+            pairings.bySuite[id] = Pairing(held: held, store: store)
             return store
         }
     }
@@ -113,6 +143,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         Moved("privacy.decoy.returnProfile", .string),
     ]
 
+    /// A choice leaves `defaults` only once this store's file holds it.
     private func moveIn(from defaults: UserDefaults) {
         for moved in Self.movedKeys where defaults.object(forKey: moved.old) != nil {
             let value: Value? = switch moved.kind {
@@ -157,19 +188,18 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         var loaded = false
     }
 
-    /// `nil` keeps the values in memory.
-    private let file: URL?
+    private let file: URL
     private let state = Mutex(State())
 
-    init(file: URL?) {
+    private var path: String {
+        file.standardizedFileURL.path
+    }
+
+    init(file: URL) {
         self.file = file
     }
 
     private func refresh(_ state: inout State) {
-        guard let file else {
-            state.readable = true
-            return
-        }
         let fm = FileManager.default
         let modified = (try? fm.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
         if state.loaded, state.readable, state.modified == modified { return }
@@ -196,10 +226,6 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             }
             var values = state.values
             change(&values)
-            guard let file else {
-                state.values = values
-                return true
-            }
             do {
                 try ProfileRegistry.prepareDeviceOnlyFolder(for: file)
                 try JSONEncoder().encode(values).write(to: file, options: .atomic)
