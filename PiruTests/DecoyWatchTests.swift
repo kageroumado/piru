@@ -93,7 +93,7 @@
             // The decoy's own dose waits for the unlock in the decoy, or logs at once.
             let own = WatchMessage.dose(payload("Caffeine", generation: decoyGeneration))
             #expect(WatchJournalBinding.route(own, bound: decoy, sealed: true, defaults: defaults) == .hold(decoy))
-            #expect(WatchJournalBinding.route(own, bound: decoy, sealed: false, defaults: defaults) == .apply)
+            #expect(WatchJournalBinding.route(own, bound: decoy, sealed: false, defaults: defaults) == .apply(own))
 
             // A list no journal owns any more is refused, sealed or not, so the
             // unlock cannot log it under a generation it was never made for.
@@ -105,6 +105,70 @@
             // Back in the real journal, the held dose comes out for it.
             WatchJournalBinding.note(real, defaults: defaults)
             #expect(WatchJournalBinding.takeHeld(for: real, from: folder) == [queued])
+        }
+
+        @Test
+        func `A dose in flight while the decoy came and went is logged into its own journal`() throws {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-return.\(UUID().uuidString)"))
+            let real = UUID()
+            let decoy = UUID()
+            WatchJournalBinding.note(real, defaults: defaults)
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            WatchJournalBinding.note(real, defaults: defaults)
+            let made = JournalResetGeneration.current(in: defaults)
+            let inFlight = WatchMessage.dose(payload("2C-B", generation: made))
+
+            // Real → decoy → real while it was in flight: it arrives under a
+            // newer generation of its own journal.
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            WatchJournalBinding.note(real, defaults: defaults)
+            let current = JournalResetGeneration.current(in: defaults)
+            #expect(current > made)
+            for sealed in [false, true] {
+                let route = WatchJournalBinding.route(inFlight, bound: real, sealed: sealed, defaults: defaults)
+                #expect(route == (sealed ? .hold(real) : .apply(stamped(inFlight, current))))
+            }
+            // Stamped for the bound journal, so the receiver takes it.
+            guard case let .apply(.dose(logged)) = WatchJournalBinding.route(inFlight, bound: real, sealed: false, defaults: defaults) else { return }
+            #expect(JournalResetGeneration.accepts(logged, generation: current))
+        }
+
+        @Test
+        func `A dose made before Delete Everything is never logged, and the decoy's deletion spares the real journal's`() throws {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-reset.\(UUID().uuidString)"))
+            let real = UUID()
+            let decoy = UUID()
+            WatchJournalBinding.note(real, defaults: defaults)
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            WatchJournalBinding.note(real, defaults: defaults)
+            let beforeDeletion = WatchMessage.dose(payload("2C-B", generation: JournalResetGeneration.current(in: defaults)))
+
+            // Delete Everything in the real journal, then the decoy shows.
+            JournalResetGeneration.advance(in: defaults)
+            WatchJournalBinding.noteReset(defaults: defaults)
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            for sealed in [false, true] {
+                #expect(WatchJournalBinding.route(beforeDeletion, bound: decoy, sealed: sealed, defaults: defaults) == .refuse)
+            }
+            WatchJournalBinding.note(real, defaults: defaults)
+            #expect(WatchJournalBinding.route(beforeDeletion, bound: real, sealed: false, defaults: defaults) == .refuse)
+
+            // Made in the real journal, then Delete Everything in the decoy: it
+            // deleted the decoy only, so the real dose is logged when real returns.
+            let spared = WatchMessage.dose(payload("Ketamine", generation: JournalResetGeneration.current(in: defaults)))
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            JournalResetGeneration.advance(in: defaults)
+            WatchJournalBinding.noteReset(defaults: defaults)
+            #expect(WatchJournalBinding.route(spared, bound: decoy, sealed: false, defaults: defaults) == .hold(real))
+            WatchJournalBinding.note(real, defaults: defaults)
+            let current = JournalResetGeneration.current(in: defaults)
+            #expect(WatchJournalBinding.route(spared, bound: real, sealed: false, defaults: defaults) == .apply(stamped(spared, current)))
+        }
+
+        private func stamped(_ message: WatchMessage, _ generation: Int) -> WatchMessage {
+            var message = message
+            message.journalGeneration = generation
+            return message
         }
 
         @Test
