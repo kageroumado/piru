@@ -151,6 +151,8 @@ nonisolated struct EffectTimeline {
     var danger: [Double] = [] // total harm
     var dangerCV: [Double] = [] // cardiovascular pressor
     var dangerResp: [Double] = [] // opioid respiratory
+    /// The depletion pressure `gE · crashMag`: store emptiness past its knee, softened by
+    /// serotonin and sedatives. Drawn as the cost of a session; never subtracted from `eu`.
     var anx: [Double] = []
     var composite: [Double] = []
     var wanting: [Double] = []
@@ -446,7 +448,12 @@ nonisolated enum EffectEngine {
             // erase the comedown entirely (amphetamine + kratom read as no crash).
             let crashMag = P.wDep * (Dep + overComp + P.wAnx * anxRPE) * collapse * crashSoft / (1 + P.anxio * (Ogaba + O2A))
             let contentV = P.lambdaCont * relu(s - Csert) + P.opWarm * Omu
-            let euV = (rewardPos + P.kEuCont * contentV + P.kLike * Lk) - crashMag
+            // Feeling carries no depletion term. Every published single-dose course returns to
+            // baseline with the drug still on board (Dolder 2017, Stoops 2004, Ramaekers 2025), and
+            // a crash summed in here read "Comedown" while the dopamine chart showed reward above
+            // its adapted level. The depletion pressure stays in `anx` and in `composite`, and weighs
+            // on Energy through `wLeth`.
+            let euV = rewardPos + P.kEuCont * contentV + P.kLike * Lk
             let cortex = elevNE + P.wCortDA * elev
             Cd += (cortex - Cd) / P.tauDrive * dt
             let driveV = invU(relu(cortex - P.adaptDrive * Cd)) - P.sigmaSed * s - P.wLeth * Dep - P.sedOp * Omu - P.sedBz * Ogaba - P.sedH1 * OH1
@@ -454,7 +461,7 @@ nonisolated enum EffectEngine {
             let dangerCV = P.dangerMax * cvEff / (cvEff + P.cvKd)
             let dangerResp = P.respMax * sumResp / (sumResp + P.respKd)
             let dangerV = dangerCV + dangerResp
-            let comp = P.cReward * relu(euV) + P.cDrive * driveV - P.cCrash * relu(-euV)
+            let comp = P.cReward * relu(euV) + P.cDrive * driveV - P.cCrash * crashMag
             let tonicDA = elev
             let phasicDA = Gcae * Gdis * (P.phBase + P.phRate * relu(rate)) * (1 + P.phSharp * Oblock) / (1 + P.phFlat * effluxPh)
             let htSedV = P.sigmaSed * s

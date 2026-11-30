@@ -52,10 +52,12 @@ struct EffectEngineTests {
     }
 
     @Test
-    func `Amphetamine — mild euphoria then a deep crash; cardiovascular danger, no respiratory`() {
+    func `Amphetamine — mild euphoria that settles to baseline; deep depletion pressure; cardiovascular danger, no respiratory`() {
         let o = sim("amp", 50)
-        #expect(isClose(peak(o.eu), 0.55))
-        #expect(isClose(trough(o.eu), -0.73))
+        #expect(isClose(peak(o.eu), 0.59))
+        // Feeling never dips: the depletion pressure is its own channel, not a term in Feeling.
+        #expect(trough(o.eu) >= 0)
+        #expect(isClose(peak(o.anx), 0.97))
         #expect(isClose(peak(o.dangerCV), 1.71))
         #expect(peak(o.dangerResp) == 0)
         #expect(isClose(peak(o.liking), 0, 0.001)) // stimulant = wanting, not liking
@@ -76,13 +78,17 @@ struct EffectEngineTests {
     }
 
     @Test
-    func `Kratom beside amphetamine leaves the comedown in place`() throws {
+    func `Kratom beside amphetamine leaves the depletion pressure in place`() throws {
         let amp = try EffectAgent(params: #require(Self.drug["amp"]), doseMg: 30, at: [0, 3.5])
         let kratom = try EffectAgent(params: #require(Self.drug["kratom"]), doseMg: 3, at: [0, 4])
         let both = EffectEngine.simulate(params, agents: [amp, kratom], tMax: 14)
-        #expect(isClose(trough(both.eu), -0.21))
-        // Kratom alone has no crash for the divisor to act on.
+        let ampAlone = EffectEngine.simulate(params, agents: [amp], tMax: 14)
+        // µ-opioid drive stays out of the pressure's divisor, so the opioid never erases it.
+        #expect(isClose(peak(both.anx), 1.05, 0.03))
+        #expect(peak(both.anx) >= peak(ampAlone.anx))
+        // Kratom alone drains no store, so it has no pressure of its own.
         let alone = EffectEngine.simulate(params, agents: [kratom], tMax: 14)
+        #expect(peak(alone.anx) < 0.01)
         #expect(trough(alone.eu) >= 0)
     }
 

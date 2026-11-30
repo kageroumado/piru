@@ -29,7 +29,7 @@ struct ModeledDopamineSections: View {
             symbol: "waveform.path",
             tint: DopaminePalette.dopamine,
             label: "Dopamine",
-            caption: "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low.",
+            caption: "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         ) {
             ModeledLevelChart(
                 t: t,
@@ -53,7 +53,7 @@ struct ModeledDopamineSections: View {
                 symbol: "drop.halffull",
                 tint: DopaminePalette.store,
                 label: "Dopamine stores",
-                caption: "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.",
+                caption: "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
             ) {
                 ModeledLevelChart(
                     t: t,

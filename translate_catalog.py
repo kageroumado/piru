@@ -22,6 +22,10 @@ T = {
         "大概会有多舒服。低于基线即为下头。",
         "大概會有多舒服。低於基線即為下頭。",
     ),
+    "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": (
+        "大概会有多舒服。效果消退后会回到基线。",
+        "大概會有多舒服。效果消退後會回到基線。",
+    ),
     "How activated or sedated. Below the baseline is sedation.": (
         "有多兴奋或多镇静。低于基线即为镇静。",
         "有多興奮或多鎮靜。低於基線即為鎮靜。",
@@ -29,6 +33,10 @@ T = {
     "Above the baseline reads as pleasant, below it as a comedown. An opioid adds warmth of its own but does not cancel a stimulant's comedown.": (
         "高于基线表示舒服，低于基线表示下头。阿片类会带来它自己的暖意，但不会抵消兴奋剂的下头。",
         "高於基線表示舒服，低於基線表示下頭。鴉片類會帶來它自己的暖意，但不會抵消興奮劑的下頭。",
+    ),
+    "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.": (
+        "高于基线即为舒适。多巴胺储存偏低不会拉低感受：它显示在储存图上，并拖低精力。",
+        "高於基線即為舒適。多巴胺儲存偏低不會拉低感受：它顯示在儲存圖上，並拖低精力。",
     ),
     "Bar: participant range; dot: mean.": (
         "横条：参与者范围；圆点：均值。",
@@ -8600,10 +8608,18 @@ T = {
         "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
         "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
     ),
+    "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.": (
+        "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高出该水平的部分即模型视为的奖赏。",
+        "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高出該水準的部分即模型視為的獎賞。",
+    ),
     "Dopamine stores": ("多巴胺储存", "多巴胺儲存"),
     "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high.": (
         "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。",
         "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。",
+    ),
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.": (
+        "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。储存偏低时会以倦怠拖低精力。",
+        "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。儲存偏低時會以倦怠拖低精力。",
     ),
     "resting": ("静息", "靜息"),
     "full": ("充满", "充滿"),
@@ -8623,6 +8639,10 @@ T = {
     "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.": (
         "多巴胺会逐渐适应其近期水平。高于该水平时，模型将其视为奖赏；低于该水平且储存不足时，视为下头。",
         "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。",
+    ),
+    "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.": (
+        "多巴胺会逐渐适应其近期水平。高出该水平的部分即模型视为的奖赏。",
+        "多巴胺會逐漸適應其近期水準。高出該水準的部分即模型視為的獎賞。",
     ),
     "1 day ago": ("1 天前", "1 天前"),
     "Discard Note": ("放弃备注", "放棄備註"),
@@ -8975,6 +8995,11 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.",
+        "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
+        "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
+        "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.",
+        "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.",
         "Me",
         "This device's own profile can't be deleted.",
         "That profile no longer exists.",

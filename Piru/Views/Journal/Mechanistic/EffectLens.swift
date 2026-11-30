@@ -30,7 +30,7 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     var caption: LocalizedStringKey? {
         switch self {
         case .timeline: nil
-        case .feeling: "How pleasant it is likely to feel. Below the baseline is a comedown."
+        case .feeling: "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off."
         case .energy: "How activated or sedated. Below the baseline is sedation."
         }
     }

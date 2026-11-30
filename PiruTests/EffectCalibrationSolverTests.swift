@@ -124,32 +124,33 @@ struct EffectCalibrationSolverTests {
 
     // MARK: - Stage 3 — the identifiable solve: `deplete` from the crash anchors
 
-    /// The de Wit/Brauer amphetamine crash vs the crashless cathinones is the one feature that *identifies*
-    /// `deplete`. Scan it and report where each substance's felt-effect trough crosses the crash threshold —
-    /// the fitted operating point separating a deep amphetamine crash from a calm cathinone return.
+    /// The de Wit/Brauer amphetamine depletion vs the store-sparing cathinones is the one feature that
+    /// *identifies* `deplete`. Scan it and report where each substance's depletion pressure (the `anx`
+    /// channel, never a term in Feeling) crosses the threshold — the fitted operating point separating a
+    /// deep amphetamine depletion from a cathinone that leaves the stores full.
     @Test
-    func `Stage 3 — deplete solve: amphetamine crashes, cathinones don't (fitted from the anchors)`() throws {
+    func `Stage 3 — deplete solve: amphetamine depletes, cathinones don't (fitted from the anchors)`() throws {
         let amp = try #require(resolve("amphetamine"))
         let meph = try #require(resolve("mephedrone"))
-        let crashThreshold = -0.30 // trough(Feeling) below this = a felt crash (de Wit acute tolerance)
+        let crashThreshold = 0.30 // peak depletion pressure above this = a deep depletion
 
-        var report = "\n=== Stage 3 · deplete scan at each substance's reference dose (trough Feeling; * = crash) ===\n"
+        var report = "\n=== Stage 3 · deplete scan at each substance's reference dose (peak pressure; * = deep) ===\n"
         report += String(format: "deplete   amphetamine(%.0fmg)      mephedrone(%.0fmg)\n", amp.refDoseMg, meph.refDoseMg)
         let grid = stride(from: 0.0, through: 1.4, by: 0.1)
         var ampCrashOnset: Double? // smallest deplete at which amphetamine crashes
         var mephCrashOnset: Double? // smallest deplete at which mephedrone crashes
         for d in grid {
-            let ampTrough = trough(sim(amp, amp.refDoseMg, deplete: d).eu)
-            let mephTrough = trough(sim(meph, meph.refDoseMg, deplete: d).eu)
-            if ampCrashOnset == nil, ampTrough < crashThreshold { ampCrashOnset = d }
-            if mephCrashOnset == nil, mephTrough < crashThreshold { mephCrashOnset = d }
+            let ampTrough = peak(sim(amp, amp.refDoseMg, deplete: d).anx)
+            let mephTrough = peak(sim(meph, meph.refDoseMg, deplete: d).anx)
+            if ampCrashOnset == nil, ampTrough > crashThreshold { ampCrashOnset = d }
+            if mephCrashOnset == nil, mephTrough > crashThreshold { mephCrashOnset = d }
             report += String(
                 format: "%.1f       %7.3f %@             %7.3f %@\n",
                 d,
                 ampTrough,
-                ampTrough < crashThreshold ? "*" : " ",
+                ampTrough > crashThreshold ? "*" : " ",
                 mephTrough,
-                mephTrough < crashThreshold ? "*" : " ",
+                mephTrough > crashThreshold ? "*" : " ",
             )
         }
         report += String(
@@ -165,12 +166,13 @@ struct EffectCalibrationSolverTests {
         print(report)
 
         // The solve confirms the curated operating point: amphetamine's high depletion sits *above* the
-        // crash boundary (it crashes), the cathinone's low depletion sits *below* it (it doesn't).
+        // boundary (deep pressure), the cathinone's low depletion sits *below* it (none).
         #expect(amp.deplete == 1.0)
         #expect(meph.deplete < 0.3)
-        #expect(trough(sim(amp, amp.refDoseMg).eu) < crashThreshold, "amphetamine must crash at its fitted deplete")
-        #expect(trough(sim(meph, meph.refDoseMg).eu) > -0.10, "mephedrone must return calmly at its fitted deplete")
-        // The boundary is real and well-separated: amphetamine crashes at a lower deplete than mephedrone
+        #expect(peak(sim(amp, amp.refDoseMg).anx) > crashThreshold, "amphetamine must deplete at its fitted deplete")
+        #expect(peak(sim(meph, meph.refDoseMg).anx) < 0.10, "mephedrone must spare the stores at its fitted deplete")
+        #expect(trough(sim(amp, amp.refDoseMg).eu) >= 0, "Feeling never carries the depletion")
+        // The boundary is real and well-separated: amphetamine depletes at a lower deplete than mephedrone
         // would need to, so the two classes are cleanly identified by this one constant.
         let ampOnset = try #require(ampCrashOnset)
         #expect(ampOnset <= amp.deplete)

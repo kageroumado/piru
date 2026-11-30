@@ -291,7 +291,7 @@ struct EffectModelExplainerView: View {
         List {
             Section("Feeling") {
                 Text("The model combines estimated stimulant, serotonin and opioid effects with an adaptation term. It uses changes in modeled dopamine activity to approximate the shape of the curve.")
-                Text("Above the baseline reads as pleasant, below it as a comedown. An opioid adds warmth of its own but does not cancel a stimulant's comedown.")
+                Text("Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.")
             }
             Section("Energy") {
                 Text("The model combines estimated activating and sedating effects over time.")
@@ -303,7 +303,7 @@ struct EffectModelExplainerView: View {
                         .font(.footnote)
                 }
                 Text("In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.")
-                Text("Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown.")
+                Text("Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.")
             }
             Section("Calibration") {
                 Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")
