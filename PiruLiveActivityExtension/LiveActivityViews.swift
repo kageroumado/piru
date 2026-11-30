@@ -571,28 +571,36 @@ struct CompactIslandSlot<Narrow: View, Wide: View>: View {
     @ViewBuilder let wide: Wide
 
     var body: some View {
-        if #available(iOS 27.0, *) {
-            IslandWidthSwitch(narrow: narrow, wide: wide)
-        } else {
+        // `isDynamicIslandLimitedInWidth` exists only in the iOS 27 SDK; CI's
+        // older Xcode compiles this without it.
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, *) {
+                IslandWidthSwitch(narrow: narrow, wide: wide)
+            } else {
+                wide
+            }
+        #else
             wide
-        }
+        #endif
     }
 }
 
-@available(iOS 27.0, *)
-private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
-    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
-    let narrow: Narrow
-    let wide: Wide
+#if compiler(>=6.4)
+    @available(iOS 27.0, *)
+    private struct IslandWidthSwitch<Narrow: View, Wide: View>: View {
+        @Environment(\.isDynamicIslandLimitedInWidth) private var isLimitedInWidth
+        let narrow: Narrow
+        let wide: Wide
 
-    var body: some View {
-        if isLimitedInWidth {
-            narrow
-        } else {
-            wide
+        var body: some View {
+            if isLimitedInWidth {
+                narrow
+            } else {
+                wide
+            }
         }
     }
-}
+#endif
 
 struct CompactTrailingView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
