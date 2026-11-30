@@ -96,10 +96,13 @@ final class SkinShop {
         // Read before the first refresh rewrites the mirror: what the last run
         // could wear, which after a TestFlight install is its test copies.
         let lastOwned = owned
-        let ownership = Task(name: "Skin ownership") { await refreshOwned() }
+        // The channel comes first: a TestFlight build owns nothing, whatever
+        // sandbox purchases it holds.
         handoverCheck = Task(name: "Skin handover") {
-            await resolveHandover(lastOwned: lastOwned)
-            await ownership.value
+            let channel = await Self.channel()
+            handover = SkinHandover(channel: channel, stranded: [], strandedWorn: nil)
+            await refreshOwned()
+            await resolveHandover(channel: channel, lastOwned: lastOwned)
         }
         updates = Task(name: "Skin transactions") { [weak self] in
             for await update in Transaction.updates {
@@ -108,12 +111,13 @@ final class SkinShop {
             }
         }
         Task(name: "Skin catalog") {
-            await ownership.value
+            await handoverResolved()
             await loadProducts()
         }
     }
 
     func loadProducts() async {
+        guard sellsSkins else { return }
         do {
             let loaded = try await Product.products(for: SkinProducts.all)
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
@@ -124,9 +128,11 @@ final class SkinShop {
 
     func refreshOwned() async {
         var current: Set<String> = []
-        for await entitlement in Transaction.currentEntitlements {
-            guard case let .verified(transaction) = entitlement, transaction.revocationDate == nil else { continue }
-            current.insert(transaction.productID)
+        if sellsSkins {
+            for await entitlement in Transaction.currentEntitlements {
+                guard case let .verified(transaction) = entitlement, transaction.revocationDate == nil else { continue }
+                current.insert(transaction.productID)
+            }
         }
         #if DEBUG
             // `-piruOwnEverything` wears any skin without a purchase, for
@@ -135,7 +141,9 @@ final class SkinShop {
                 current.insert(SkinProducts.everything)
             }
         #endif
-        setOwned(current)
+        // A refresh that began before the launch learned it is a TestFlight
+        // build still ends owning nothing.
+        setOwned(sellsSkins ? current : [])
     }
 
     // MARK: - Handover
@@ -146,8 +154,14 @@ final class SkinShop {
         await handoverCheck?.value
     }
 
-    private func resolveHandover(lastOwned: Set<String>) async {
-        let channel = await Self.channel()
+    /// Whether this build sells skins. TestFlight builds do not: their
+    /// purchases are free sandbox copies, so paid skins live in the App Store
+    /// version, and TestFlight offers them only to try on.
+    var sellsSkins: Bool {
+        handover.channel != .testFlight
+    }
+
+    private func resolveHandover(channel: SkinHandover.Channel, lastOwned: Set<String>) async {
         var owned: Set<String> = []
         var everHeld: Set<String> = []
         if channel == .appStore {
@@ -200,7 +214,7 @@ final class SkinShop {
     // MARK: - Buying
 
     func purchase(_ product: Product) async {
-        guard activity == .idle else { return }
+        guard activity == .idle, sellsSkins else { return }
         activity = .purchasing(productID: product.id)
         defer { activity = .idle }
         do {
@@ -235,7 +249,7 @@ final class SkinShop {
     /// Restore Purchases. `AppStore.sync()` asks for the Apple Account password,
     /// so it runs only from the button and never at launch.
     func restore() async {
-        guard activity == .idle else { return }
+        guard activity == .idle, sellsSkins else { return }
         activity = .restoring
         defer { activity = .idle }
         do {

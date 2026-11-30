@@ -20,6 +20,7 @@ struct UpdateNoticeView: View {
         case .classColors: ClassColorsNoticeView()
         case .appStoreRelease: AppStoreReleaseNoticeView()
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
+        case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
         }
     }
 }
@@ -230,8 +231,9 @@ private struct ClassColorsSampleCard: View {
 private struct AppStoreReleaseNoticeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    /// Read once: a skin bought while the notice is up changes nothing in it.
-    @State private var ownsSkins = !SkinShop.shared.owned.isEmpty
+    /// Whether this build took paid skins off this person. Then this notice
+    /// says why, and stands in for ``SkinsLeftTestFlightNoticeView``.
+    @State private var lostSkins = !SkinShop.shared.handover.stranded.isEmpty
 
     var body: some View {
         NoticePage(systemImage: "arrow.down.app.fill", estimatedHeight: 560) {
@@ -239,10 +241,39 @@ private struct AppStoreReleaseNoticeView: View {
         } message: {
             VStack(spacing: Spacing.md) {
                 Text("It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.")
-                if ownsSkins {
-                    Text("Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.")
+                if lostSkins {
+                    Text("Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.")
                 }
                 Text("TestFlight still gets new versions first, so stay if you like trying them.")
+            }
+        } actions: {
+            GlassPillButton(title: "Open App Store") {
+                openURL(AppIdentity.appStoreURL)
+                dismiss()
+            }
+            GlassPillButton(title: "Stay on TestFlight", prominence: .neutral) { dismiss() }
+        }
+        .onDisappear {
+            if lostSkins { UpdateNotice.skinsLeftTestFlight.markSeen() }
+        }
+    }
+}
+
+/// Tells a tester who already knows Piru is on the App Store why the paid
+/// skin they had is gone from TestFlight, and where it is.
+private struct SkinsLeftTestFlightNoticeView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var wasWearing = SkinShop.shared.handover.strandedWorn != nil
+
+    var body: some View {
+        NoticePage(systemImage: "paintbrush.fill") {
+            Text("Skins are on the App Store now")
+        } message: {
+            if wasWearing {
+                Text("TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.")
+            } else {
+                Text("TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.")
             }
         } actions: {
             GlassPillButton(title: "Open App Store") {

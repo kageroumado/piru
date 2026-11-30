@@ -64,8 +64,15 @@ struct SkinHandoverTests {
     }
 
     @Test
-    func `Only an App Store build strands anything`() {
-        for channel in [SkinHandover.Channel.testFlight, .development, .unknown] {
+    func `A TestFlight build strands every paid skin the last run could wear`() {
+        let handover = resolve(channel: .testFlight, lastOwned: [hebi], storedChoice: .tsuki)
+        #expect(Set(handover.stranded) == [.hebi, .tsuki])
+        #expect(handover.strandedWorn == .tsuki)
+    }
+
+    @Test
+    func `Only a store build strands anything`() {
+        for channel in [SkinHandover.Channel.development, .unknown] {
             let handover = resolve(channel: channel, lastOwned: [tsuki], storedChoice: .tsuki)
             #expect(handover.channel == channel)
             #expect(handover.stranded.isEmpty)

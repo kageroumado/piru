@@ -19,6 +19,9 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// An App Store install that replaced a TestFlight one, which left its
     /// skins behind.
     case testFlightSkins
+    /// A TestFlight build, which sells no skins, took off the paid skins an
+    /// earlier one had.
+    case skinsLeftTestFlight
 
     var id: String { rawValue }
 
@@ -27,7 +30,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// which every install is owed however new.
     var introducedInBuild: Int? {
         switch self {
-        case .journalArrived, .appStoreRelease, .testFlightSkins: nil
+        case .journalArrived, .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
         case .classColors: 53
         }
     }
@@ -38,7 +41,8 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         case .journalArrived: !AppIdentity.isLegacy && LegacyHandoff.importedJournalEntries > 0
         case .classColors: SubstanceColorStore.legacyRowCount(in: context) > 0
         case .appStoreRelease: SkinShop.shared.handover.channel == .testFlight
-        case .testFlightSkins: !SkinShop.shared.handover.stranded.isEmpty
+        case .testFlightSkins: SkinShop.shared.handover.channel == .appStore && !SkinShop.shared.handover.stranded.isEmpty
+        case .skinsLeftTestFlight: SkinShop.shared.handover.channel == .testFlight && !SkinShop.shared.handover.stranded.isEmpty
         }
     }
 

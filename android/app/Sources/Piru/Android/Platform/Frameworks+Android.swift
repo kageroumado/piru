@@ -131,6 +131,7 @@ final class SkinShop {
     /// No store distributed this build, so no channel and nothing left behind.
     let handover = SkinHandover.unknown
     let owned: Set<String> = []
+    let sellsSkins = true
 
     func owns(_ skin: Skin) -> Bool {
         SkinDefaults.usable(skin, owned: [])

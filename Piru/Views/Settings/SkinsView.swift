@@ -231,7 +231,7 @@ struct SkinsView: View {
                         }
                     } footer: {
                         if shop.handover.channel == .testFlight {
-                            Text("Purchases in TestFlight are free tests and stay in TestFlight.")
+                            Text("Paid skins are in the App Store version. You can still try any of them on here.")
                         } else {
                             Text("Buy once, keep forever. Skins keep Piru independent: no ads, no subscription, and every feature free.")
                         }

@@ -46380,6 +46380,34 @@
         }
       }
     },
+    "Get on the App Store" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consíguelo en la App Store"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consíguelo en la App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App Store 获取"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App Store 取得"
+          }
+        }
+      }
+    },
     "Get Started" : {
       "localizations" : {
         "es" : {
@@ -69832,6 +69860,34 @@
         }
       }
     },
+    "On the App Store" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la App Store"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App Store 上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App Store 上"
+          }
+        }
+      }
+    },
     "On This Device" : {
       "localizations" : {
         "es" : {
@@ -72216,6 +72272,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "付費"
+          }
+        }
+      }
+    },
+    "Paid skins are in the App Store version. You can still try any of them on here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas de pago están en la versión de la App Store. Aquí puedes seguir probando cualquiera."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas de pago están en la versión de la App Store. Aquí puedes seguir probando cualquiera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付费皮肤在 App Store 版里。你仍然可以在这里试用任意一款。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付費皮膚在 App Store 版裡。你仍然可以在這裡試用任何一款。"
+          }
+        }
+      }
+    },
+    "Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas de pago ahora solo están en la versión de la App Store. Los que compres o canjees allí son tuyos para siempre."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas de pago ahora solo están en la versión de la App Store. Los que compres o canjees allí son tuyos para siempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付费皮肤现在只在 App Store 版里。在那里购买或兑换的皮肤永久归你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付費皮膚現在只在 App Store 版裡。在那裡購買或兌換的皮膚永久歸你。"
           }
         }
       }
@@ -78023,6 +78135,7 @@
       }
     },
     "Purchases in TestFlight are free tests and stay in TestFlight." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -91029,6 +91142,34 @@
         }
       }
     },
+    "Skins are on the App Store now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas ahora están en la App Store"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los temas ahora están en la App Store"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮肤现在在 App Store 上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮膚現在在 App Store 上"
+          }
+        }
+      }
+    },
     "Skins pay for Piru's development. The journal, the library, and every tool are free." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -91059,6 +91200,7 @@
       }
     },
     "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -97989,6 +98131,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用條款"
+          }
+        }
+      }
+    },
+    "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones de TestFlight ya no tienen temas de pago, así que aquí Piru vuelve a su aspecto de siempre. La versión de la App Store tiene todos los temas y tu diario se viene contigo cuando cambias."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones de TestFlight ya no tienen temas de pago, así que aquí Piru vuelve a su aspecto de siempre. La versión de la App Store tiene todos los temas y tu diario se viene contigo cuando cambias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 版本不再提供付费皮肤，所以 Piru 在这里换回了原本的样子。App Store 版有全部皮肤，换过去时你的日记会一起带过去。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 版本不再提供付費皮膚，所以 Piru 在這裡換回了原本的樣子。App Store 版有全部皮膚，換過去時你的日記會一起帶過去。"
+          }
+        }
+      }
+    },
+    "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones de TestFlight ya no tienen temas de pago. La versión de la App Store tiene todos los temas y tu diario se viene contigo cuando cambias."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones de TestFlight ya no tienen temas de pago. La versión de la App Store tiene todos los temas y tu diario se viene contigo cuando cambias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 版本不再提供付费皮肤。App Store 版有全部皮肤，换过去时你的日记会一起带过去。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TestFlight 版本不再提供付費皮膚。App Store 版有全部皮膚，換過去時你的日記會一起帶過去。"
           }
         }
       }

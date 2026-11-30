@@ -177,6 +177,8 @@ struct SkinStatus: View {
             String(localized: "Free")
         } else if owned {
             String(localized: "Yours")
+        } else if !shop.sellsSkins {
+            String(localized: "On the App Store")
         } else {
             shop.product(for: skin)?.displayPrice ?? String(localized: "Paid")
         }
@@ -249,6 +251,7 @@ struct SkinPrimaryAction: View {
 
     @State private var skins = SkinStore.shared
     @State private var shop = SkinShop.shared
+    @Environment(\.openURL) private var openURL
 
     private static let height: CGFloat = 52
 
@@ -273,6 +276,8 @@ struct SkinPrimaryAction: View {
                     GlassPillButton(title: "Use This Skin") { use(skin) }
                 }
             }
+        } else if !shop.sellsSkins {
+            GlassPillButton(title: "Get on the App Store") { openURL(AppIdentity.appStoreURL) }
         } else if let product = shop.product(for: skin) {
             GlassPillButton(title: "Unlock \(skin.displayName) · \(product.displayPrice)") {
                 let skin = skin
@@ -335,6 +340,11 @@ struct SkinRestoreButton: View {
     @State private var shop = SkinShop.shared
 
     var body: some View {
+        // A TestFlight build has nothing to restore: it sells no skins.
+        if shop.sellsSkins { button }
+    }
+
+    private var button: some View {
         Button {
             Task(name: "Restore skins") { await shop.restore() }
         } label: {

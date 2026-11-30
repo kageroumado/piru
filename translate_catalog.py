@@ -5628,10 +5628,6 @@ T = {
         "同一个 App，同一本日记。从 App Store 安装后会替换掉这个版本，你记录的一切都会保留。",
         "同一個 App，同一本日記。從 App Store 安裝後會取代這個版本，你記錄的一切都會保留。",
     ),
-    "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.": (
-        "你在这里的皮肤是免费的测试副本，所以会留在 TestFlight。在 App Store 购买或兑换的皮肤永久归你。",
-        "你在這裡的皮膚是免費的測試副本，所以會留在 TestFlight。在 App Store 購買或兌換的皮膚永久歸你。",
-    ),
     "TestFlight still gets new versions first, so stay if you like trying them.": (
         "TestFlight 仍会最先收到新版本，喜欢抢先试用的话就留下吧。",
         "TestFlight 仍會最先收到新版本，喜歡搶先試用的話就留下吧。",
@@ -5664,13 +5660,37 @@ T = {
         "查看皮肤",
         "查看皮膚",
     ),
+    "On the App Store": (
+        "在 App Store 上",
+        "在 App Store 上",
+    ),
+    "Get on the App Store": (
+        "在 App Store 获取",
+        "在 App Store 取得",
+    ),
+    "Paid skins are in the App Store version. You can still try any of them on here.": (
+        "付费皮肤在 App Store 版里。你仍然可以在这里试用任意一款。",
+        "付費皮膚在 App Store 版裡。你仍然可以在這裡試用任何一款。",
+    ),
+    "Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.": (
+        "付费皮肤现在只在 App Store 版里。在那里购买或兑换的皮肤永久归你。",
+        "付費皮膚現在只在 App Store 版裡。在那裡購買或兌換的皮膚永久歸你。",
+    ),
+    "Skins are on the App Store now": (
+        "皮肤现在在 App Store 上",
+        "皮膚現在在 App Store 上",
+    ),
+    "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.": (
+        "TestFlight 版本不再提供付费皮肤，所以 Piru 在这里换回了原本的样子。App Store 版有全部皮肤，换过去时你的日记会一起带过去。",
+        "TestFlight 版本不再提供付費皮膚，所以 Piru 在這裡換回了原本的樣子。App Store 版有全部皮膚，換過去時你的日記會一起帶過去。",
+    ),
+    "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.": (
+        "TestFlight 版本不再提供付费皮肤。App Store 版有全部皮肤，换过去时你的日记会一起带过去。",
+        "TestFlight 版本不再提供付費皮膚。App Store 版有全部皮膚，換過去時你的日記會一起帶過去。",
+    ),
     "Redeem a Code": (
         "兑换代码",
         "兌換代碼",
-    ),
-    "Purchases in TestFlight are free tests and stay in TestFlight.": (
-        "TestFlight 里的购买是免费测试，只会留在 TestFlight。",
-        "TestFlight 裡的購買是免費測試，只會留在 TestFlight。",
     ),
     # What CYP2D6 does to a substance (CYP2D6NoteSection).
     "Activated by CYP2D6": ("由 CYP2D6 活化", "由 CYP2D6 活化"),
@@ -9691,7 +9711,6 @@ if __name__ == "__main__":
         "Nothing was charged. You can try again.",
         "Piru is on the App Store",
         "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.",
-        "Skins you have here are free test copies, so they stay in TestFlight. Skins you buy or redeem on the App Store are yours for good.",
         "TestFlight still gets new versions first, so stay if you like trying them.",
         "Open App Store",
         "Stay on TestFlight",
@@ -9700,8 +9719,14 @@ if __name__ == "__main__":
         "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get %@ here and it's yours for good.",
         "Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.",
         "See Skins",
+        "On the App Store",
+        "Get on the App Store",
+        "Paid skins are in the App Store version. You can still try any of them on here.",
+        "Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.",
+        "Skins are on the App Store now",
+        "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.",
+        "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.",
         "Redeem a Code",
-        "Purchases in TestFlight are free tests and stay in TestFlight.",
         # What CYP2D6 does to a substance (CYP2D6NoteSection).
         "Activated by CYP2D6",
         "Cleared by CYP2D6",
