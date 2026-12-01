@@ -61,8 +61,8 @@ struct LocalizedSubstanceNameTests {
 
     @Test
     func `The app carries Korean titles the bundled database does not`() {
-        // The bundled database is upstream's, so Korean titles ride in the app:
-        // they merge into the localized-name table as `ko` rows.
+        // Korean titles ride in the app and merge into the localized-name table
+        // as `ko` rows.
         let merged = KoreanSubstanceNames.merging(into: ["ketamine": ["es": "Ketamina"]])
         #expect(merged["ketamine"]?["es"] == "Ketamina")
         #expect(merged["ketamine"]?["ko"] == "케타민")

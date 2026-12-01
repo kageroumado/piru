@@ -7,8 +7,8 @@ import os
 /// none and keep their canonical name.
 ///
 /// The names are curated rows of the bundled DB's `localized_names` — plus, in
-/// Korean, the titles ``KoreanSubstanceNames`` carries in the app because the
-/// bundled DB is upstream's — loaded once by ``SubstanceStore`` at index build and
+/// Korean, the titles ``KoreanSubstanceNames`` carries in the app — loaded once
+/// by ``SubstanceStore`` at index build and
 /// held in a lock-guarded static for the same reason as ``RegionalSubstanceName``:
 /// the caller, ``Substance/displayTitle``, is `nonisolated` and runs inside the
 /// detached library sort.

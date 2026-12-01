@@ -2,11 +2,11 @@ import Foundation
 
 /// Korean titles for the substances KJournal's Korean substance list names.
 ///
-/// The bundled `piru-substances.sqlite` is upstream's, downloaded and
-/// checksum-verified at build time, so a missing `ko` row cannot be added to its
-/// `localized_names` table here. This table carries those titles in the app
-/// instead, and ``SubstanceStore`` merges them into the localized-name table and
-/// the search index at launch — so a Korean reader sees 디펜히드라민, typing it
+/// These titles ride in the app rather than in the bundled database's
+/// `localized_names`: the pipeline folds every name with NFKD, which splits a
+/// Hangul syllable into jamo that a keyboard's precomposed query never matches.
+/// ``SubstanceStore`` merges this table into the localized-name table and the
+/// search index at launch — so a Korean reader sees 디펜히드라민, typing it
 /// finds Diphenhydramine, and Settings ▸ Substance Names ▸ English names still
 /// turns them back into the canonical spelling.
 ///
