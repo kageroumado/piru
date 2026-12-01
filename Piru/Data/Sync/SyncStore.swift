@@ -1,0 +1,220 @@
+import Foundation
+import SwiftData
+
+/// Reads the synced records out of a model context for capture and writes merged changes back
+/// into it. The context saves once per call.
+nonisolated struct SyncStore {
+    /// Every synced model, targets before the records that refer to them, so a batch that
+    /// creates a session and its doses links them in one pass.
+    static let recordTypes: [any SyncRecord.Type] = [Session.self, DoseEntry.self, SessionNote.self]
+
+    static var syncTypes: Set<String> {
+        // A key path on an existential metatype crashes SILGen (Swift 6.4.2), so keep the closure.
+        // swiftformat:disable:next preferKeyPath
+        Set(recordTypes.map { $0.syncType })
+    }
+
+    let context: ModelContext
+
+    /// The current fields of these records, `nil` for each one the store no longer has.
+    func observe(_ keys: Set<SyncRecordKey>) throws -> [SyncRecordKey: [String: SyncValue]?] {
+        var observed: [SyncRecordKey: [String: SyncValue]?] = [:]
+        for key in keys {
+            observed[key] = .some(nil)
+        }
+        for type in Self.recordTypes {
+            let ids = keys.filter { $0.type == type.syncType }.map(\.id)
+            guard !ids.isEmpty else { continue }
+            for record in try type.fetchForSync(ids, in: context) {
+                observed[record.syncKey] = record.syncValues
+            }
+        }
+        return observed
+    }
+
+    /// Every synced record in the store, plus `nil` for each record the ledger holds live that
+    /// the store no longer has: the capture to run when the store's change history cannot say
+    /// what changed.
+    func observeAll(ledger: SyncLedger) throws -> [SyncRecordKey: [String: SyncValue]?] {
+        var observed: [SyncRecordKey: [String: SyncValue]?] = [:]
+        for key in ledger.liveRecords(ofTypes: Self.syncTypes) {
+            observed[key] = .some(nil)
+        }
+        for type in Self.recordTypes {
+            for record in try type.fetchAllForSync(in: context) {
+                observed[record.syncKey] = record.syncValues
+            }
+        }
+        return observed
+    }
+
+    /// Merges a received batch and writes the result into the store. Local edits to the records
+    /// the batch touches are captured first, so a merge never overwrites one that was never sent.
+    /// The replica moves once the store has saved, so a failed save leaves both as they were and
+    /// the batch can be taken again. Deleting a record changes others through the model's delete
+    /// rules (a session's notes go with it, its doses lose their session); those changes are
+    /// captured after the save. `outgoing` holds what to send, in order.
+    func receive(
+        _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
+    ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
+        var outgoing: [SyncBatch] = []
+        var next = replica
+        let touched = Set(batch.changes.map(\.record))
+        if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
+            outgoing.append(pending)
+        }
+        let outcome = next.receive(batch, membership: membership, now: now)
+        guard case let .applied(applications, _) = outcome else {
+            replica = next
+            return (outcome, outgoing)
+        }
+        let causes: [SyncRecordKey: SyncCause]
+        do {
+            causes = try apply(applications, to: &next)
+        } catch {
+            context.rollback()
+            throw error
+        }
+        replica = next
+        let observed = try observe(Set(causes.keys))
+        if let followUp = replica.capture(observed, membership: membership, now: now, causes: causes).batch {
+            outgoing.append(followUp)
+        }
+        return (outcome, outgoing)
+    }
+
+    /// Writes merged values that an older build could not hold, now that this one may.
+    func retryUnapplied(in replica: inout SyncReplica) throws {
+        var next = replica
+        for (ref, value) in next.ledger.unappliedValues {
+            guard let record = try fetch(ref.record) else { continue }
+            func open<Model: SyncRecord>(_ model: Model) {
+                guard let field = Model.syncFields.first(where: { $0.name == ref.field }), field.write(model, value) else {
+                    return
+                }
+                next.clearUnapplied(ref)
+            }
+            open(record)
+        }
+        do {
+            try context.save()
+            replica = next
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
+    /// Deletes records a merged deletion removed that the store still holds.
+    func removeStale(_ keys: [SyncRecordKey]) throws {
+        guard !keys.isEmpty else { return }
+        for key in keys {
+            if let record = try fetch(key) { context.delete(record) }
+        }
+        try context.save()
+    }
+
+    /// Writes merged changes, targets first, and saves. Answers the records a deletion's delete
+    /// rules reach, with the reference each loses and the deletion's reading.
+    private func apply(_ applications: [SyncApplication], to replica: inout SyncReplica) throws -> [SyncRecordKey: SyncCause] {
+        let order = Dictionary(uniqueKeysWithValues: Self.recordTypes.enumerated().map { ($1.syncType, $0) })
+        let sorted = applications.enumerated().sorted { lhs, rhs in
+            let left = order[lhs.element.record.type] ?? .max, right = order[rhs.element.record.type] ?? .max
+            return (left, lhs.offset) < (right, rhs.offset)
+        }
+        var causes: [SyncRecordKey: SyncCause] = [:]
+        for (_, application) in sorted {
+            try apply(application, to: &replica, causes: &causes)
+        }
+        try context.save()
+        return causes
+    }
+
+    private func apply(
+        _ application: SyncApplication, to replica: inout SyncReplica, causes: inout [SyncRecordKey: SyncCause],
+    ) throws {
+        guard let type = Self.recordTypes.first(where: { $0.syncType == application.record.type }) else { return }
+        switch application {
+        case let .delete(key, stamp):
+            guard let record = try fetch(key) else { return }
+            for dependent in record.syncDependents where causes[dependent.record.syncKey] == nil {
+                causes[dependent.record.syncKey] = SyncCause(stamp: stamp, field: dependent.field)
+            }
+            context.delete(record)
+        case let .create(key, values):
+            let record = try fetch(key) ?? insertNew(type, id: key.id)
+            try write(values, into: record, key: key, replica: &replica)
+            try linkWaiting(on: key, to: record, replica: &replica)
+        case let .update(key, values):
+            guard let record = try fetch(key) else { return }
+            try write(values, into: record, key: key, replica: &replica)
+        }
+    }
+
+    private func insertNew(_ type: any SyncRecord.Type, id: UUID) -> any SyncRecord {
+        let record = type.makeForSync(id: id)
+        context.insert(record)
+        return record
+    }
+
+    private func write(
+        _ values: [String: SyncValue], into record: any SyncRecord, key: SyncRecordKey, replica: inout SyncReplica,
+    ) throws {
+        func open<Model: SyncRecord>(_ model: Model) throws {
+            for field in Model.syncFields {
+                guard let value = values[field.name], !field.write(model, value) else { continue }
+                replica.markUnapplied(key, field: field.name, storeValue: field.read(model), mergedValue: value, target: nil)
+            }
+            for reference in Model.syncReferences {
+                guard let value = values[reference.name] else { continue }
+                try write(value, to: reference, of: model, key: key, replica: &replica)
+            }
+        }
+        try open(record)
+    }
+
+    private func write<Model: SyncRecord>(
+        _ value: SyncValue, to reference: SyncReference<Model>, of model: Model, key: SyncRecordKey,
+        replica: inout SyncReplica,
+    ) throws {
+        let target = value.uuidValue.map { SyncRecordKey(type: reference.targetType, id: $0) }
+        let found = try target.flatMap(fetch)
+        guard reference.write(model, found) else {
+            replica.markUnapplied(
+                key, field: reference.name, storeValue: storeValue(of: reference, in: model), mergedValue: nil, target: nil,
+            )
+            return
+        }
+        if let target, found == nil {
+            replica.markUnapplied(key, field: reference.name, storeValue: .null, mergedValue: nil, target: target)
+        } else if target == nil, value != .null {
+            replica.markUnapplied(key, field: reference.name, storeValue: .null, mergedValue: nil, target: nil)
+        }
+    }
+
+    /// Sets every reference that was waiting for `target`, now that it is in the store.
+    private func linkWaiting(on target: SyncRecordKey, to record: any SyncRecord, replica: inout SyncReplica) throws {
+        for ref in replica.takeWaiting(on: target) {
+            guard let waiting = try fetch(ref.record) else { continue }
+            func open<Model: SyncRecord>(_ model: Model) {
+                guard let reference = Model.syncReferences.first(where: { $0.name == ref.field }) else { return }
+                if !reference.write(model, record) {
+                    replica.markUnapplied(
+                        ref.record, field: ref.field, storeValue: storeValue(of: reference, in: model), mergedValue: nil,
+                        target: nil,
+                    )
+                }
+            }
+            open(waiting)
+        }
+    }
+
+    private func storeValue<Model>(of reference: SyncReference<Model>, in model: Model) -> SyncValue {
+        reference.read(model).map(SyncValue.uuid) ?? .null
+    }
+
+    private func fetch(_ key: SyncRecordKey) throws -> (any SyncRecord)? {
+        guard let type = Self.recordTypes.first(where: { $0.syncType == key.type }) else { return nil }
+        return try type.fetchForSync([key.id], in: context).first
+    }
+}

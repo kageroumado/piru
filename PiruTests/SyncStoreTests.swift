@@ -1,0 +1,251 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Piru
+
+@Suite("Sync engine: SwiftData records")
+struct SyncStoreTests {
+    private let journal = UUID()
+    private let owner = UUID()
+    private let deviceA = SyncDeviceID()
+    private let deviceB = SyncDeviceID()
+    private let now: Int64 = 1_800_000_000_000
+
+    private var membership: SyncMembership {
+        var membership = SyncMembership(owner: owner)
+        for device in [deviceA, deviceB] {
+            membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        }
+        return membership
+    }
+
+    private func makeContext() throws -> ModelContext {
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        return ModelContext(container)
+    }
+
+    @Test
+    func `Every stored attribute and to-one relationship of a synced model is synced`() throws {
+        let schema = Schema(PiruSchema.models)
+        for type in SyncStore.recordTypes {
+            let entity = try #require(schema.entitiesByName[String(describing: type)])
+            let stored = Set(entity.attributes.map(\.name)).subtracting(["id"])
+                .union(entity.relationships.filter(\.isToOneRelationship).map(\.name))
+            let synced = Set(type.syncFieldNames)
+            #expect(stored == synced, "\(type): unsynced \(stored.subtracting(synced)), unknown \(synced.subtracting(stored))")
+        }
+    }
+
+    @Test
+    func `Every field reads its own property and crosses to another store unchanged`() throws {
+        let contextA = try makeContext(), contextB = try makeContext()
+        let fixture = Fixture()
+        contextA.insert(fixture.session)
+        contextA.insert(fixture.entry)
+        contextA.insert(fixture.note)
+        try contextA.save()
+        #expect(fixture.session.syncValues == fixture.sessionValues)
+        #expect(fixture.entry.syncValues == fixture.entryValues)
+        #expect(fixture.note.syncValues == fixture.noteValues)
+
+        var replicaA = SyncReplica(journal: journal, device: deviceA)
+        var replicaB = SyncReplica(journal: journal, device: deviceB)
+        let storeA = SyncStore(context: contextA), storeB = SyncStore(context: contextB)
+        try send(&replicaA, storeA, to: &replicaB, storeB, now: now)
+
+        #expect(try storeB.observe([fixture.session.syncKey]).values.first == fixture.sessionValues)
+        #expect(try storeB.observe([fixture.entry.syncKey]).values.first == fixture.entryValues)
+        #expect(try storeB.observe([fixture.note.syncKey]).values.first == fixture.noteValues)
+        #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 1).batch == nil)
+    }
+
+    @Test
+    func `A dose that arrives before its session links once the session does`() throws {
+        let contextA = try makeContext(), contextB = try makeContext()
+        let session = Session(startDate: .now)
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        entry.session = session
+        contextA.insert(session)
+        contextA.insert(entry)
+        try contextA.save()
+
+        var replicaA = SyncReplica(journal: journal, device: deviceA)
+        var replicaB = SyncReplica(journal: journal, device: deviceB)
+        let storeA = SyncStore(context: contextA), storeB = SyncStore(context: contextB)
+        let doseBatch = try #require(replicaA.capture(storeA.observe([entry.syncKey]), membership: membership, now: now).batch)
+        let sessionBatch = try #require(
+            replicaA.capture(storeA.observe([session.syncKey]), membership: membership, now: now + 1).batch,
+        )
+
+        _ = try storeB.receive(doseBatch, into: &replicaB, membership: membership, now: now + 10)
+        let early = try #require(DoseEntry.fetchForSync([entry.id], in: contextB).first)
+        #expect(early.session == nil)
+        #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 2).batch == nil)
+
+        _ = try storeB.receive(sessionBatch, into: &replicaB, membership: membership, now: now + 10)
+        let linked = try #require(DoseEntry.fetchForSync([entry.id], in: contextB).first)
+        #expect(linked.session?.id == session.id)
+        #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 3).batch == nil)
+    }
+
+    /// B files a dose under a session that A then deletes, and C later moves the dose to another
+    /// session. B's store clears the dose's session as a side effect of A's deletion; that write
+    /// carries the deletion's reading, so C's later move still wins everywhere.
+    @Test
+    func `A cleared reference from a deletion loses to a later move`() throws {
+        let deviceC = SyncDeviceID()
+        var membership = membership
+        membership.devices[deviceC] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        let contexts = try (0 ..< 3).map { _ in try makeContext() }
+        let stores = contexts.map(SyncStore.init)
+        var replicas = [deviceA, deviceB, deviceC].map { SyncReplica(journal: journal, device: $0) }
+        let first = Session(startDate: .now), second = Session(startDate: .now)
+        contexts[0].insert(first)
+        contexts[0].insert(second)
+        try contexts[0].save()
+        let setup = try #require(replicas[0].capture(stores[0].observeAll(ledger: replicas[0].ledger), membership: membership, now: now).batch)
+        for index in 1 ... 2 {
+            _ = try stores[index].receive(setup, into: &replicas[index], membership: membership, now: now)
+        }
+
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        dose.session = try Session.fetchForSync([first.id], in: contexts[1]).first
+        contexts[1].insert(dose)
+        try contexts[1].save()
+        let filed = try #require(replicas[1].capture(stores[1].observeAll(ledger: replicas[1].ledger), membership: membership, now: now + 5).batch)
+        _ = try stores[2].receive(filed, into: &replicas[2], membership: membership, now: now + 6)
+
+        contexts[0].delete(first)
+        try contexts[0].save()
+        let deletion = try #require(replicas[0].capture(stores[0].observeAll(ledger: replicas[0].ledger), membership: membership, now: now + 10).batch)
+
+        let moved = try #require(DoseEntry.fetchForSync([dose.id], in: contexts[2]).first)
+        moved.session = try Session.fetchForSync([second.id], in: contexts[2]).first
+        try contexts[2].save()
+        let move = try #require(replicas[2].capture(stores[2].observeAll(ledger: replicas[2].ledger), membership: membership, now: now + 30).batch)
+
+        dose.notes = "edited on B"
+        try contexts[1].save()
+        let (_, outgoing) = try stores[1].receive(deletion, into: &replicas[1], membership: membership, now: now + 40)
+        let followUp = outgoing.last
+        let change = try #require(followUp?.changes.first { $0.record == dose.syncKey })
+        #expect(change.fields["session"]?.value == .null && change.fields["session"]?.stamp.millis == now + 10)
+        #expect(change.fields["notes"]?.value == .string("edited on B") && change.fields["notes"]?.stamp.millis == now + 40)
+
+        _ = try stores[1].receive(move, into: &replicas[1], membership: membership, now: now + 41)
+        for batch in try [filed, #require(followUp), move] {
+            _ = try stores[0].receive(batch, into: &replicas[0], membership: membership, now: now + 42)
+        }
+        for batch in try [deletion, #require(followUp)] {
+            _ = try stores[2].receive(batch, into: &replicas[2], membership: membership, now: now + 42)
+        }
+        for context in contexts {
+            #expect(try DoseEntry.fetchForSync([dose.id], in: context).first?.session?.id == second.id)
+        }
+    }
+
+    @Test
+    func `A deletion on one device removes the record on the other`() throws {
+        let contextA = try makeContext(), contextB = try makeContext()
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        contextA.insert(entry)
+        try contextA.save()
+        var replicaA = SyncReplica(journal: journal, device: deviceA)
+        var replicaB = SyncReplica(journal: journal, device: deviceB)
+        let storeA = SyncStore(context: contextA), storeB = SyncStore(context: contextB)
+        try send(&replicaA, storeA, to: &replicaB, storeB, now: now)
+
+        contextA.delete(entry)
+        try contextA.save()
+        try send(&replicaA, storeA, to: &replicaB, storeB, now: now + 1)
+        #expect(try DoseEntry.fetchAllForSync(in: contextB).isEmpty)
+    }
+
+    private func send(
+        _ sender: inout SyncReplica, _ from: SyncStore, to receiver: inout SyncReplica, _ into: SyncStore, now: Int64,
+    ) throws {
+        let batch = try #require(sender.capture(from.observeAll(ledger: sender.ledger), membership: membership, now: now).batch)
+        let (outcome, _) = try into.receive(batch, into: &receiver, membership: membership, now: now + 10)
+        guard case .applied(_, refused: 0) = outcome else {
+            Issue.record("Batch \(batch.sequence): \(outcome)")
+            return
+        }
+    }
+}
+
+/// A session, a dose and a note with every synced field set to a value no other field of its
+/// kind shares, and the values each should read as. A field read from the wrong property, or
+/// left out, shows as a mismatch.
+private struct Fixture {
+    let session: Session
+    let entry: DoseEntry
+    let note: SessionNote
+    let sessionValues: [String: SyncValue]
+    let entryValues: [String: SyncValue]
+    let noteValues: [String: SyncValue]
+
+    init() {
+        let started = Date(timeIntervalSinceReferenceDate: 800_000_000.25)
+        let lastDose = Date(timeIntervalSinceReferenceDate: 800_003_600.5)
+        let experience = UUID()
+        session = Session(startDate: started, title: "Friday", note: "the session note")
+        session.lastDoseDate = lastDose
+        session.checkInIntervalMinutes = 45
+        session.checkInOffsetsData = Data([1, 2, 3])
+        session.checkInOffered = true
+        session.checkInFollowsDoses = true
+        session.sharedExperienceID = experience
+        sessionValues = [
+            "startDate": .date(started), "lastDoseDate": .date(lastDose), "title": .string("Friday"),
+            "note": .string("the session note"), "checkInIntervalMinutes": .double(45),
+            "checkInOffsetsData": .data(Data([1, 2, 3])), "checkInOffered": .bool(true),
+            "checkInFollowsDoses": .bool(true), "sharedExperienceID": .uuid(experience),
+        ]
+
+        let taken = Date(timeIntervalSinceReferenceDate: 800_000_123.456)
+        let meal = MealState.allCases[0]
+        entry = DoseEntry(
+            substance: "MDMA", amount: 87.5, unit: "mg", route: .insufflation, saltForm: "HCl", isomer: "R",
+            releaseForm: "IR", productName: "Product", substanceUID: "uid-1", displayNameSnapshot: "MDMA HCl",
+            timestamp: taken, timeZoneIdentifier: "Europe/Paris", medSlotMinutes: 480, notes: "dose note",
+            tags: ["a", "b"], isBackgroundMed: true, locationName: "Home", latitude: 48.85, longitude: 2.35,
+            hadGrapefruit: false, meal: meal, amountDeviation: 0.2, volumeML: 330, abv: 5.2, drinkName: "Beer",
+            combinationName: "Combo",
+        )
+        entry.isUnknownDose = true
+        entry.injectionSiteRaw = "thigh.left"
+        entry.session = session
+        entryValues = [
+            "substance": .string("MDMA"), "amount": .double(87.5), "unit": .string("mg"), "route": .string("insufflation"),
+            "saltForm": .string("HCl"), "isomer": .string("R"), "releaseForm": .string("IR"),
+            "substanceUID": .string("uid-1"), "productName": .string("Product"),
+            "displayNameSnapshot": .string("MDMA HCl"), "timestamp": .date(taken),
+            "timeZoneIdentifier": .string("Europe/Paris"), "medSlotMinutes": .int(480), "notes": .string("dose note"),
+            "tagsRaw": .string("a,b"), "isBackgroundMed": .bool(true), "locationName": .string("Home"),
+            "latitude": .double(48.85), "longitude": .double(2.35), "hadGrapefruit": .bool(false),
+            "mealRaw": .string(meal.rawValue), "isApproximate": .bool(true), "amountDeviation": .double(0.2),
+            "isUnknownDose": .bool(true), "volumeML": .double(330), "abv": .double(5.2), "drinkName": .string("Beer"),
+            "combinationName": .string("Combo"), "injectionSiteRaw": .string("thigh.left"), "session": .uuid(session.id),
+        ]
+
+        let written = Date(timeIntervalSinceReferenceDate: 800_000_200.75)
+        note = SessionNote(
+            timestamp: written, text: "warm", shulgin: 3, mood: 4, energy: 5, social: 6, worked: 7,
+            descriptors: ["c1", "c2"], heartRate: 88.5, kind: .checkIn, session: session,
+        )
+        noteValues = [
+            "timestamp": .date(written), "text": .string("warm"), "shulgin": .int(3), "mood": .int(4), "energy": .int(5),
+            "social": .int(6), "worked": .int(7), "descriptors": .strings(["c1", "c2"]), "heartRate": .double(88.5),
+            "kindRaw": .string("checkIn"), "session": .uuid(session.id),
+        ]
+    }
+}
+
+private extension SyncRecord {
+    static var syncFieldNames: [String] {
+        syncFields.map(\.name) + syncReferences.map(\.name)
+    }
+}
