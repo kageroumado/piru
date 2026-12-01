@@ -857,20 +857,10 @@ final class SubstanceStore {
                     // which is what the header lists under the title. A DB built before
                     // `localized_names` existed fails this query and adds nothing.
                     let localizedRows = (try? Row.fetchAll(db, sql: "SELECT substance_id, name, name_normalized FROM localized_names")) ?? []
-                    // The Korean titles that ride in the app rather than in the bundled
-                    // database (see ``KoreanSubstanceNames``). Joined here so a search for
-                    // 디펜히드라민 resolves exactly as a `ko` row would.
-                    let idByCanonical = Dictionary(
-                        nameRows.map { (($0["canonical_name"] as String).lowercased(), $0["id"] as Int64) },
-                        uniquingKeysWith: { first, _ in first },
-                    )
-                    let koreanRows = KoreanSubstanceNames.aliasRows { idByCanonical[$0] }
                     let aliases = aliasRows.map { ($0["alias_normalized"] as String, $0["substance_id"] as Int64) }
                         + localizedRows.map { ($0["name_normalized"] as String, $0["substance_id"] as Int64) }
-                        + koreanRows.map { ($0.normalized, $0.id) }
                     let aliasDisplay = aliasRows.map { ($0["alias_normalized"] as String, $0["alias"] as String) }
                         + localizedRows.map { ($0["name_normalized"] as String, $0["name"] as String) }
-                        + koreanRows.map { ($0.normalized, $0.display) }
                     // Only the facet-bearing rows — the vast majority of aliases name
                     // the plain/unspecified form and would just bloat both indexes.
                     let aliasFacets = aliasRows.compactMap { row -> (String, String?, String?, String?)? in
@@ -903,10 +893,7 @@ final class SubstanceStore {
             // `nonisolated` code with no store reference — see `RegionalSubstanceName`.
             RegionalSubstanceName.load(SubstanceReadModel.regionalNames(db: substancesDB))
             // Each substance's name in the app language, for the same reason — see `LocalizedSubstanceName`.
-            // The Korean titles the app carries join the database's own `ko` rows here.
-            LocalizedSubstanceName.load(
-                KoreanSubstanceNames.merging(into: SubstanceReadModel.localizedNames(db: substancesDB)),
-            )
+            LocalizedSubstanceName.load(SubstanceReadModel.localizedNames(db: substancesDB))
             // Which substances take a by-volume dose input. Installed here for the same reason:
             // `Substance.byVolumeDosing` is a computed property with no store reference.
             ByVolumeCatalog.load(SubstanceReadModel.byVolumeCapabilities(db: substancesDB))

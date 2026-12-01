@@ -93,6 +93,12 @@ extension SubstanceStore {
     ) -> [SubstanceMatch] {
         let q = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
+        let hangulStem = HangulQuery.stem(of: q)
+        func startsWithQuery(_ key: String) -> Bool {
+            if key.hasPrefix(q) { return true }
+            guard let hangulStem else { return false }
+            return HangulQuery.jamo(of: key)?.starts(with: hangulStem) ?? false
+        }
 
         var exactIDs: [Int64] = []
         var prefixIDs: [Int64] = []
@@ -125,7 +131,7 @@ extension SubstanceStore {
         var namePrefix: [(key: String, id: Int64)] = []
         var nameContains: [(key: String, id: Int64)] = []
         for (key, id) in nameIndex where !seen.contains(id) {
-            if key.hasPrefix(q) { namePrefix.append((key, id)) } else if key.contains(q) { nameContains.append((key, id)) }
+            if startsWithQuery(key) { namePrefix.append((key, id)) } else if key.contains(q) { nameContains.append((key, id)) }
         }
         for hit in namePrefix.sorted(by: byKey) where seen.insert(hit.id).inserted {
             prefixIDs.append(hit.id)
@@ -136,7 +142,7 @@ extension SubstanceStore {
         // Collect every alias-prefix candidate first, then claim by (length,
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins.
-        for (key, id) in aliasIndex where !seen.contains(id) && key.hasPrefix(q) {
+        for (key, id) in aliasIndex where !seen.contains(id) && startsWithQuery(key) {
             noteAlias(key, id)
         }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })
@@ -206,5 +212,44 @@ extension SubstanceStore {
             swap(&prev, &curr)
         }
         return prev[b.count] <= cap ? prev[b.count] : nil
+    }
+}
+
+/// A Hangul query as the jamo a half-typed word shares with the finished one.
+///
+/// A Korean keyboard builds a syllable over several keystrokes, and a consonant
+/// typed after a vowel sits as that syllable's final until the next vowel claims
+/// it: 디펜히 passes through 디페, 디펜 and 디펞. Compared as `Character`s, each of
+/// those ends in a different syllable from the word it is becoming. Decomposed to
+/// jamo, with a trailing final consonant set aside, the typed text is a prefix of
+/// that word.
+nonisolated enum HangulQuery {
+    /// The jamo to prefix-match, or `nil` when the query does not end in Hangul.
+    static func stem(of query: String) -> [Unicode.Scalar]? {
+        guard let last = query.unicodeScalars.last, isHangul(last) else { return nil }
+        // Compatibility mapping, so a lone ㅎ waiting for its vowel becomes the
+        // leading consonant it will be.
+        var jamo = Array(query.decomposedStringWithCompatibilityMapping.unicodeScalars)
+        if let tail = jamo.last, finalConsonants.contains(tail.value) { jamo.removeLast() }
+        return jamo.isEmpty ? nil : jamo
+    }
+
+    /// `key` as jamo, or `nil` when it holds no Hangul and so cannot match a stem.
+    static func jamo(of key: String) -> [Unicode.Scalar]? {
+        guard key.unicodeScalars.contains(where: isHangul) else { return nil }
+        return Array(key.decomposedStringWithCanonicalMapping.unicodeScalars)
+    }
+
+    private static let finalConsonants: ClosedRange<UInt32> = 0x11A8 ... 0x11FF
+
+    private static func isHangul(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x1100 ... 0x11FF, // Hangul Jamo
+             0x3130 ... 0x318F, // Hangul Compatibility Jamo
+             0xAC00 ... 0xD7AF: // Hangul Syllables
+            true
+        default:
+            false
+        }
     }
 }

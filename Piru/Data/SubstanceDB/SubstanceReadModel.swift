@@ -7,14 +7,14 @@ import os
 /// the resolver treats as an English-tier fallback. Carries the SQL fragments
 /// for locale-first text resolution so every text table resolves the same way.
 ///
-/// Spanish and Korean are UI languages whose substance *text* resolves as
-/// English — the bundled DB carries no Spanish or Korean prose — so only their
-/// substance titles differ (see ``LocalizedSubstanceName`` and
-/// ``KoreanSubstanceNames``). Every text resolver gates on ``isChinese``, never
-/// on `!= .en`.
+/// Spanish, French and Korean are UI languages whose substance *text* resolves
+/// as English — the bundled DB carries no prose in them — so only their
+/// substance titles differ (see ``LocalizedSubstanceName``). Every text resolver
+/// gates on ``isChinese``, never on `!= .en`.
 nonisolated enum ContentLanguage: String {
     case en
     case es
+    case fr
     case ko
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
@@ -88,6 +88,8 @@ nonisolated enum ContentLanguage: String {
         let id = localization.lowercased()
         if id.hasPrefix("es") {
             self = .es
+        } else if id.hasPrefix("fr") {
+            self = .fr
         } else if id.hasPrefix("ko") {
             self = .ko
         } else if id.hasPrefix("zh") {

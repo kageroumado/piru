@@ -2,14 +2,14 @@ import Foundation
 import os
 
 /// The name a substance goes by in the app's language — "Ketamina" in Spanish,
-/// "氯胺酮" in Simplified Chinese, "愷他命" in Traditional — where that language
+/// "Kétamine" in French, "케타민" in Korean, "氯胺酮" in Simplified Chinese,
+/// "愷他命" in Traditional — where that language
 /// has an established one. Research chemicals and code names (2C-B, MDMA) have
 /// none and keep their canonical name.
 ///
-/// The names are curated rows of the bundled DB's `localized_names` — plus, in
-/// Korean, the titles ``KoreanSubstanceNames`` carries in the app — loaded once
-/// by ``SubstanceStore`` at index build and
-/// held in a lock-guarded static for the same reason as ``RegionalSubstanceName``:
+/// The names are curated rows of the bundled DB's `localized_names`, loaded once
+/// by ``SubstanceStore`` at index build and held in a lock-guarded static for the
+/// same reason as ``RegionalSubstanceName``:
 /// the caller, ``Substance/displayTitle``, is `nonisolated` and runs inside the
 /// detached library sort.
 ///

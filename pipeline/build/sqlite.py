@@ -12641,7 +12641,7 @@ class Build:
             stats["inserted"] += 1
         return stats
 
-    LOCALIZED_NAME_LANGS = ("es", "zh-Hans", "zh-Hant")
+    LOCALIZED_NAME_LANGS = ("es", "fr", "ko", "zh-Hans", "zh-Hant")
 
     def populate_localized_names(self) -> dict[str, int]:
         """Fill `localized_names` from curated JSON.

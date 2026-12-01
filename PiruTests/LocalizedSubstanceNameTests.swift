@@ -60,17 +60,15 @@ struct LocalizedSubstanceNameTests {
     }
 
     @Test
-    func `The app carries Korean titles the bundled database does not`() {
-        // Korean titles ride in the app and merge into the localized-name table
-        // as `ko` rows.
-        let merged = KoreanSubstanceNames.merging(into: ["ketamine": ["es": "Ketamina"]])
-        #expect(merged["ketamine"]?["es"] == "Ketamina")
-        #expect(merged["ketamine"]?["ko"] == "케타민")
-        // A substance the Korean list does not name keeps no `ko` row at all.
-        #expect(merged["2c-b"] == nil)
-        #expect(merged["diphenhydramine"]?["ko"] == "디펜히드라민")
-        #expect(merged["caffeine"]?["ko"] == "카페인")
-        #expect(LocalizedSubstanceName.resolve(canonicalName: "Diphenhydramine", language: "ko", in: merged) == "디펜히드라민")
+    func `The database carries Korean and French titles`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "ko") == "케타민")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Diphenhydramine", language: "ko") == "디펜히드라민")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "fr") == "Kétamine")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Acetaminophen", language: "fr") == "Paracétamol")
+        // A code name has no title in either language.
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "2C-B", language: "ko") == nil)
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "2C-B", language: "fr") == nil)
     }
 
     @Test
@@ -82,6 +80,29 @@ struct LocalizedSubstanceNameTests {
         // The English name keeps working.
         let english = try #require(SubstanceLibrary.searchMatches("diphenhydramine", limit: 5).first)
         #expect(english.substance.name == "Diphenhydramine")
+    }
+
+    @Test
+    func `A Hangul query finds its substance while the last syllable is still being typed`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        // 디펜히드라민, as a Korean keyboard builds it: the open syllable 디페, then
+        // 디펜 with its final consonant, then 디펞 while ㅎ waits for its vowel.
+        for typed in ["디페", "디펜", "디펞", "디펜ㅎ", "디펜히드"] {
+            let names = SubstanceLibrary.searchMatches(typed, limit: 8).map(\.substance.name)
+            #expect(names.contains("Diphenhydramine"), "\(typed) found \(names)")
+        }
+        // A syllable that is complete and different does not match.
+        #expect(!SubstanceLibrary.searchMatches("디판", limit: 8).map(\.substance.name).contains("Diphenhydramine"))
+    }
+
+    @Test
+    func `French titles are searchable`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let accented = try #require(SubstanceLibrary.searchMatches("kétamine", limit: 5).first)
+        #expect(accented.substance.name == "Ketamine")
+        #expect(accented.matchedAlias == "Kétamine")
+        let paracetamol = try #require(SubstanceLibrary.searchMatches("paracétamol", limit: 5).first)
+        #expect(paracetamol.substance.name == "Acetaminophen")
     }
 
     @Test

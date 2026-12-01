@@ -120,9 +120,9 @@ unchanged.
 ## Substance names
 
 - A substance that KJournal's Korean substance list names gets that name:
-  디펜히드라민, 카페인, 케타민, 알프라졸람. The table is
-  `Piru/Data/SubstanceDB/KoreanSubstanceNames.swift`, and the source list it was
-  built from is kept as `localization/substance-names-ko.json`.
+  디펜히드라민, 카페인, 케타민, 알프라졸람. The titles are the `ko` fields of
+  `data/curated/localized-names.json`, built into the bundled database's
+  `localized_names`.
 - Research chemicals and code names with no established Korean spelling (2C-B,
   MDMA, LSD, 1cP-LSD) keep their Latin spelling, as KJournal does.
 - A plant and its compound are told apart: Cannabis is 대마, THC stays THC,
