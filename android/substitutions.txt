@@ -137,6 +137,14 @@
 \bText\(Image\(systemName: ("[^"]+")\)\)	Image(systemName: \1)
 # Binding.animation(_:) is unavailable; its twin sets the value inside withAnimation.
 (\$[\w.]+)\.animation\(	\1.androidAnimation(
+# semantic: whether a view that asks to be skipped is skipped. SkipUI's `EquatableView`
+# evaluates its content every time the view around it is evaluated — its own `Evaluate`
+# is the content's — so `.equatable()` skips nothing on Android, and the timeline's strip
+# rebuilt every one of its hundreds of day slices on every evaluation of the list around
+# them: a tab switch, a navigation push, the clock's five-minute tick. The twin keeps
+# the evaluated content while the value it compares holds, and the record open beside
+# the list is part of that value, so a slice still marks the record that is open.
+TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: day)\1.androidEquatableGated()
 
 # Styles SkipFuseUI lacks, mapped to the nearest Material one.
 \.datePickerStyle\(\.graphical\)	.datePickerStyle(.compact)

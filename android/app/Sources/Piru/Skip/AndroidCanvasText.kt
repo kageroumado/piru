@@ -29,6 +29,19 @@ class AndroidCanvasText {
         /// it from the composition it draws in.
         @Volatile
         var typography = Typography()
+            set(value) {
+                if (field !== value) {
+                    field = value
+                    typographyGeneration++
+                }
+            }
+
+        /// How many type scales the canvas has been drawn for. A decoded label holds the
+        /// layout it was measured with, so a new type scale means the canvas is drawn anew:
+        /// the composer keys the decoded drawing on this.
+        @Volatile
+        var typographyGeneration = 0
+            private set
 
         private val context: Context get() = ProcessInfo.processInfo.androidContext
 

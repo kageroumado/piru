@@ -1,0 +1,195 @@
+# Builds the Android APK on a macOS runner, from this repository's own tree.
+#
+# The build only happens on macOS: Skip's transpile phase compiles the package
+# against the real SwiftUI, which is what turns the Swift sources into the Kotlin
+# bridge Gradle packages. There is no other way to produce the bridge, so this job
+# is the Android build, not a wrapper around one.
+#
+# The APK is signed with a throwaway key: the release key lives in the
+# maintainer's macOS keychain and never leaves it, so a build made here cannot
+# update an installed copy.
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android/perf-optimizations-v13]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: ARM64 APK (release)
+    # macos-latest: macos-15 is no longer a label GitHub schedules, and macos-14's
+    # Xcode is too old for the package's swift-tools-version.
+    runs-on: macos-latest
+    timeout-minutes: 300
+    env:
+      # The stage, the toolchain and the build products live beside the checkout, not in
+      # it: the Swift build writes far more than a checkout's share of the disk.
+      PIRU_ANDROID: ${{ github.workspace }}/../piru-android
+      # env.sh's defaults, named here so the steps below can reach the stage.
+      PIRU_ANDROID_STAGE: ${{ github.workspace }}/../piru-android/stage
+      PIRU_ANDROID_BUILD: ${{ github.workspace }}/../piru-android/build
+      # The runner image preinstalls an NDK 27 and points ANDROID_HOME at its own SDK.
+      # The build needs NDK r30 and the SDK this job fills in.
+      ANDROID_HOME: ${{ github.workspace }}/../piru-android/android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/../piru-android/android-sdk
+      ANDROID_NDK_HOME: ${{ github.workspace }}/../piru-android/android-ndk-r30
+      # The skip CLI looks for the Swift Android SDK in SWIFT_SDK_HOME, not where
+      # setup.sh installs it.
+      SWIFT_SDK_HOME: ${{ github.workspace }}/../piru-android/swift-sdks
+      # And for the toolchain in SWIFT_TOOLCHAIN_DIR, which has to be the folder that
+      # holds it: the CLI lists that folder's children.
+      SWIFT_TOOLCHAIN_DIR: ${{ github.workspace }}/../piru-android/toolchains
+    steps:
+      - name: Check out the tree
+        uses: actions/checkout@v4
+        with:
+          # The substance database is fetched by pipeline/fetch-db.sh, which asks git
+          # for the root of the tree, so the history has to be there.
+          fetch-depth: 1
+
+      - name: JDK 21
+        run: |
+          brew install openjdk@21
+          echo "JAVA_HOME=$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home" >> "$GITHUB_ENV"
+
+      - name: Host tools
+        run: |
+          brew install librsvg trash
+          # Gradle 9.4.1, the version the Android plugin 9.2 asks for; brew's current
+          # Gradle may be past what it accepts.
+          curl -fsSL -o "$RUNNER_TEMP/gradle.zip" \
+            "https://services.gradle.org/distributions/gradle-9.4.1-bin.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-9.4.1/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+
+      # setup.sh checks the CLI's version against the vendored skip/skipstone tag, so the
+      # CLI has to be that tag and not whatever brew serves today. skiptools publishes
+      # the CLI as a release binary.
+      - name: skip CLI 1.9.13
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/skip-macos.zip" \
+            "https://github.com/skiptools/skip/releases/download/1.9.13/skip-macos.zip"
+          mkdir -p "$RUNNER_TEMP/skip-cli"
+          unzip -q "$RUNNER_TEMP/skip-macos.zip" -d "$RUNNER_TEMP/skip-cli"
+          SKIP_BIN=$(find "$RUNNER_TEMP/skip-cli" -type f -name skip | head -1)
+          if [ -z "$SKIP_BIN" ]; then
+            echo "no skip binary in the archive:"; find "$RUNNER_TEMP/skip-cli" -maxdepth 3; exit 1
+          fi
+          sudo install -m 755 "$SKIP_BIN" /usr/local/bin/skip
+          skip version
+
+      # setup.sh resolves its own directory from $0, and it changes directory before it
+      # does, so it has to be called by its absolute path.
+      - name: Android toolchain
+        run: "$GITHUB_WORKSPACE/android/tools/setup.sh"
+
+      # swift build looks for the installed SDK bundle in SwiftPM's own search paths,
+      # and setup.sh installs it where the skip CLI looks, which is not one of them.
+      # The bundle is the same directory either way, so it is linked into both.
+      - name: The Swift Android SDK where swift build looks for it
+        run: |
+          BUNDLE="$PIRU_ANDROID/swift-sdks/swift-6.4.0-RELEASE_android.artifactbundle"
+          test -d "$BUNDLE"
+          mkdir -p "$HOME/Library/org.swift.swiftpm/swift-sdks"
+          ln -sfn "$BUNDLE" \
+            "$HOME/Library/org.swift.swiftpm/swift-sdks/swift-6.4.0-RELEASE_android.artifactbundle"
+          mkdir -p "$PIRU_ANDROID/toolchains/swift-6.4.0-RELEASE.xctoolchain/swift-sdks"
+          ln -sfn "$BUNDLE" \
+            "$PIRU_ANDROID/toolchains/swift-6.4.0-RELEASE.xctoolchain/swift-sdks/swift-6.4.0-RELEASE_android.artifactbundle"
+
+      # The toolchain's downloads are kept, not its unpacked copies: the Swift build and
+      # the Gradle build need the space more than the archives do. The emulator stays:
+      # the skip CLI checks for it in ANDROID_HOME before it builds.
+      - name: Free disk
+        run: |
+          rm -rf "$PIRU_ANDROID/downloads/swift.pkg" \
+                 "$PIRU_ANDROID/downloads/android.artifactbundle.tar.gz" \
+                 "$PIRU_ANDROID/downloads/ndk.zip"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Substance database
+        run: pipeline/fetch-db.sh
+
+      # staging clones six vendored repositories, and a runner's network drops one of
+      # them often enough to fail the whole build on a clone that would work a minute
+      # later. The cache keeps whatever did clone, so a retry is quick.
+      - name: Build the Android bridge
+        run: |
+          for attempt in 1 2 3; do
+            echo "=== build attempt $attempt ==="
+            if android/tools/build-app.sh; then exit 0; fi
+            echo "=== attempt $attempt failed ==="
+            sleep 20
+          done
+          exit 1
+        env:
+          PIRU_CONFIG: release
+
+      # build-app.sh writes the compiler's output to a file, so a failure says nothing
+      # without it.
+      - name: Build logs
+        if: always()
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-logs"
+          cp "$PIRU_ANDROID/build/"*.log "$GITHUB_WORKSPACE/build-logs/" 2>/dev/null || true
+          echo "=== app.log ==="
+          tail -c 80000 "$GITHUB_WORKSPACE/build-logs/app.log" 2>/dev/null || echo "no app.log"
+          echo "=== transpile.log ==="
+          tail -c 30000 "$GITHUB_WORKSPACE/build-logs/transpile.log" 2>/dev/null || echo "no transpile.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: build-logs
+          if-no-files-found: ignore
+
+      # The Kotlin compile of this module does not fit in a daemon heap next to the
+      # Gradle one: it wants the whole machine. So the compiler runs inside the Gradle
+      # daemon, which then owns the memory alone.
+      - name: Package the APK
+        run: |
+          sed -i '' -e 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx11g/' \
+                     -e 's/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx11g/' \
+            "$PIRU_ANDROID_STAGE/Android/gradle.properties" || true
+          printf '\nkotlin.compiler.execution.strategy=in-process\n' \
+            >> "$PIRU_ANDROID_STAGE/Android/gradle.properties"
+          android/tools/package-apk.sh
+        env:
+          PIRU_CONFIG: release
+          PIRU_UNSIGNED: 1
+
+      - name: Sign with a throwaway key
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS=$(ls -d "$PIRU_ANDROID/android-sdk/build-tools"/* | sort -V | tail -1)
+          APK="$PIRU_ANDROID_STAGE/.build/Android/app/outputs/apk/release/app-release-unsigned.apk"
+          test -f "$APK"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci.p12" -storetype PKCS12 \
+            -storepass piru-ci-2026 -keypass piru-ci-2026 -alias piru -keyalg RSA -keysize 4096 \
+            -validity 10000 -dname "CN=Piru CI"
+          "$BUILD_TOOLS/zipalign" -P 16 -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/ci.p12" --ks-type PKCS12 \
+            --ks-key-alias piru --ks-pass pass:piru-ci-2026 --key-pass pass:piru-ci-2026 \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --out "$RUNNER_TEMP/Piru-arm64.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Piru-arm64.apk"
+          unzip -l "$RUNNER_TEMP/Piru-arm64.apk" | grep -E "lib/|classes.*dex"
+
+      - name: The unsigned APK, so a signing failure costs no rebuild
+        if: always()
+        run: cp "$PIRU_ANDROID_STAGE/.build/Android/app/outputs/apk/release/app-release-unsigned.apk" "$RUNNER_TEMP/Piru-arm64-unsigned.apk" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Piru-arm64-apk
+          path: ${{ runner.temp }}/Piru-arm64*.apk
+          if-no-files-found: error
