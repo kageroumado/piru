@@ -12,8 +12,6 @@ name: Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [android/perf-optimizations-v13]
 
 permissions:
   contents: read
