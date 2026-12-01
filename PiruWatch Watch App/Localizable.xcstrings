@@ -782,6 +782,12 @@
             "state" : "translated",
             "value" : "快捷記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie rapide"
+          }
         }
       }
     },

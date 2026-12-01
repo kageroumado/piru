@@ -13253,6 +13253,12 @@
             "state" : "translated",
             "value" : "新增"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
         }
       }
     },
@@ -16345,6 +16351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout"
           }
         }
       }
@@ -19821,6 +19833,12 @@
             "state" : "translated",
             "value" : "返回"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
         }
       }
     },
@@ -20018,6 +20036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "備份"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde"
           }
         }
       }
@@ -24011,6 +24035,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
         }
       }
     },
@@ -26118,6 +26148,12 @@
             "state" : "translated",
             "value" : "清除"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
         }
       }
     },
@@ -26454,6 +26490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
           }
         }
       }
@@ -29270,6 +29312,12 @@
             "state" : "translated",
             "value" : "繼續"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
         }
       }
     },
@@ -29522,6 +29570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "複製"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
           }
         }
       }
@@ -32118,6 +32172,12 @@
             "state" : "translated",
             "value" : "日期"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
         }
       }
     },
@@ -32989,6 +33049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
           }
         }
       }
@@ -34760,6 +34826,12 @@
             "state" : "translated",
             "value" : "完成"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
         }
       }
     },
@@ -35040,6 +35112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "劑量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose"
           }
         }
       }
@@ -36842,6 +36920,12 @@
             "state" : "translated",
             "value" : "持續時間"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée"
+          }
         }
       }
     },
@@ -37570,6 +37654,12 @@
             "state" : "translated",
             "value" : "編輯"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
         }
       }
     },
@@ -38272,6 +38362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "效應"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effets"
           }
         }
       }
@@ -43504,6 +43600,12 @@
             "state" : "translated",
             "value" : "收藏"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
         }
       }
     },
@@ -43924,6 +44026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "篩選"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrer"
           }
         }
       }
@@ -48216,6 +48324,12 @@
             "state" : "translated",
             "value" : "說明"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide"
+          }
         }
       }
     },
@@ -48860,6 +48974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歷史記錄"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique"
           }
         }
       }
@@ -51051,6 +51171,12 @@
             "state" : "translated",
             "value" : "匯入"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer"
+          }
         }
       }
     },
@@ -52513,6 +52639,12 @@
             "state" : "translated",
             "value" : "洞察"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyses"
+          }
         }
       }
     },
@@ -53525,6 +53657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日記"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
           }
         }
       }
@@ -54543,6 +54681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "語言"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
           }
         }
       }
@@ -55609,6 +55753,12 @@
             "state" : "translated",
             "value" : "物質庫"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothèque"
+          }
         }
       }
     },
@@ -55861,6 +56011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輕微"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
           }
         }
       }
@@ -57497,6 +57653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記錄劑量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigner une dose"
           }
         }
       }
@@ -63820,6 +63982,12 @@
             "state" : "translated",
             "value" : "名稱"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
         }
       }
     },
@@ -64664,6 +64832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一階段"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
           }
         }
       }
@@ -67068,6 +67242,12 @@
             "state" : "translated",
             "value" : "無"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
         }
       }
     },
@@ -67942,6 +68122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "備註"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
           }
         }
       }
@@ -68926,6 +69112,12 @@
             "state" : "translated",
             "value" : "通知"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
         }
       }
     },
@@ -69178,6 +69370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant"
           }
         }
       }
@@ -69661,6 +69859,12 @@
             "state" : "translated",
             "value" : "消退期"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin des effets"
+          }
         }
       }
     },
@@ -69716,6 +69920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -70310,6 +70520,12 @@
             "state" : "translated",
             "value" : "起效"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début des effets"
+          }
         }
       }
     },
@@ -70730,6 +70946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開設定"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
           }
         }
       }
@@ -73365,6 +73587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高峰期"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pic des effets"
           }
         }
       }
@@ -77036,6 +77264,12 @@
             "state" : "translated",
             "value" : "隱私"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
         }
       }
     },
@@ -78357,6 +78591,12 @@
             "state" : "translated",
             "value" : "快捷記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisie rapide"
+          }
         }
       }
     },
@@ -79404,6 +79644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最近"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récents"
           }
         }
       }
@@ -81776,6 +82022,12 @@
             "state" : "translated",
             "value" : "移除"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
         }
       }
     },
@@ -82645,6 +82897,12 @@
             "state" : "translated",
             "value" : "重置"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser"
+          }
         }
       }
     },
@@ -83373,6 +83631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還原"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
           }
         }
       }
@@ -85338,6 +85602,12 @@
             "state" : "translated",
             "value" : "儲存"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
         }
       }
     },
@@ -86010,6 +86280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
           }
         }
       }
@@ -86883,6 +87159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner"
           }
         }
       }
@@ -88545,6 +88827,12 @@
             "state" : "translated",
             "value" : "設定"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
         }
       }
     },
@@ -88796,6 +89084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
           }
         }
       }
@@ -95660,6 +95954,12 @@
             "state" : "translated",
             "value" : "物質"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substance"
+          }
         }
       }
     },
@@ -96080,6 +96380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "物質"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substances"
           }
         }
       }
@@ -96810,6 +97116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟隨系統"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
           }
         }
       }
@@ -102280,6 +102592,12 @@
             "state" : "translated",
             "value" : "時間"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure"
+          }
         }
       }
     },
@@ -102988,6 +103306,12 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
         }
       }
     },
@@ -103269,6 +103593,12 @@
             "state" : "translated",
             "value" : "明天"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demain"
+          }
         }
       }
     },
@@ -103324,6 +103654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工具"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outils"
           }
         }
       }
@@ -110049,6 +110385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "昨天"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier"
           }
         }
       }

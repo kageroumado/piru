@@ -3442,6 +3442,12 @@
             "state" : "translated",
             "value" : "消退期"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin des effets"
+          }
         }
       }
     },
@@ -3469,6 +3475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "起效"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début des effets"
           }
         }
       }
@@ -3609,6 +3621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高峰期"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pic des effets"
           }
         }
       }
@@ -4713,6 +4731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         }
       }
