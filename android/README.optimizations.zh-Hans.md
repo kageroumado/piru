@@ -276,21 +276,36 @@ Spacer(modifier = modifier.then(painting))
 
 ---
 
+## 下载
+
+**[Release: android-v1.13-optimized](https://github.com/sakanana001/piru/releases/tag/android-v1.13-optimized)**
+
+| 文件 | 大小 | SHA-256 | 说明 |
+|---|---|---|---|
+| `Piru-arm64-v1.13-optimized.apk` | 182.9 MB | `1e5e1fd1612079fbf24b9f8b98462e87060cf4286e908704f989b1efb8cdfdb1` | **本优化版**，arm64-v8a |
+| `Piru-1.13-official.apk` | 182.8 MB | `860d443946e34e6a4230be54639bf70fa44ff82b8458fc2761b5cbf1c5973de5` | 官方 v1.13 原版，供 A/B 对照 |
+
+安装前请注意：
+
+- 这个包用一次性 CI 密钥签名（`CN=Piru CI`），**盖不掉手机上的官方版**——两者签名不同。先备份官方版数据，或装到第二台设备
+- 只含 `arm64-v8a`，minSdk 28 / targetSdk 36
+- 官方 v1.13 的 sha256 与上游 release 公布的校验值一致
+
 ## 构建
 
-出包依赖 macOS + Xcode（转译阶段需要对着真 SwiftUI 编译），所以走 CI。
+出包依赖 macOS + Xcode（转译阶段需要对着真 SwiftUI 编译），所以走 CI。本分支自带 workflow：
 
 ```bash
 # 触发构建
-gh workflow run android-apk.yml -R sakanana001/piru-android-build
+gh workflow run android-apk.yml -R sakanana001/piru
 
 # 查看结果
-gh run list -R sakanana001/piru-android-build --limit 5
+gh run list -R sakanana001/piru --limit 5
 ```
 
-流水线会：从 codeload 拉上游树 → 覆盖本仓库的 6 个改动文件 → 装工具链 → Swift 转译 → arm64 编译 → Gradle 打包（R8）→ 签名 → 上传 artifact。
+流水线会：检出本分支的完整源码树 → 装 JDK 21 / Gradle 9.4.1 / skip CLI 1.9.13 / NDK r30 → Swift 转译 → arm64 编译 → Gradle 打包（R8）→ 签名 → 上传 artifact。
 
-> **为什么用独立仓库跑流水线**：`sakanana001/piru` 这个 fork 的 GitHub Actions 被服务端风控禁用了（`HTTP 422: Actions has been disabled for this repository`，PUT permissions 无效）。所以流水线放在 `sakanana001/piru-android-build`，构建时再从 codeload 拉上游树覆盖。
+> **两个坑**：`macos-15` 已经不再是 GitHub 调度得到的 runner 标签（排队 15 分钟会被系统取消），`macos-latest` 才是可用的。另外 Kotlin 编译的内存需求超过独立 daemon 的堆上限，得让编译器跑在 Gradle 守护进程里（`kotlin.compiler.execution.strategy=in-process` + `-Xmx11g`）。
 
 ---
 
@@ -306,5 +321,7 @@ gh run list -R sakanana001/piru-android-build --limit 5
 
 | 分支 | 内容 |
 |---|---|
-| `android/perf-gate-v13` | **本分支** —— 基于上游 v1.13（`50b5b18`）的 6 处性能改动 |
+| `android/perf-optimizations-v13` | **本分支** —— 基于上游 v1.13（`50b5b18`）的 6 处性能改动 + 本文档 + 构建流水线 |
 | `main` | 上游 v1.13 原样 |
+
+Release 的 tag `android-v1.13-optimized` 精确指向本分支的 HEAD（`5571ff1`），所以 **APK 与其对应源码一一对应**，满足 GPL 对「分发二进制须附带对应源码」的要求。
