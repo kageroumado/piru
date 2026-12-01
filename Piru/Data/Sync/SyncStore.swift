@@ -140,10 +140,18 @@ nonisolated struct SyncStore {
         switch application {
         case let .delete(key, stamp):
             guard let record = try fetch(key) else { return }
+            let isFinal = replica.ledger[key]?.deleted != nil
             for dependent in record.syncDependents {
                 detach(dependent)
-                if causes[dependent.record.syncKey] == nil {
-                    causes[dependent.record.syncKey] = SyncCause(stamp: stamp, field: dependent.field)
+                let dependentKey = dependent.record.syncKey
+                if !isFinal, replica.ledger[dependentKey]?.fields[dependent.field]?.digest == SyncValue.uuid(key.id).digest {
+                    // A linked person's deletion stands only while the record is theirs, and its
+                    // reading is theirs to pick. Never send the cleared reference as this
+                    // device's write: it would outlive the deletion on every device. The
+                    // reference waits for the record instead, as one that has not arrived.
+                    replica.markUnapplied(dependentKey, field: dependent.field, storeValue: .null, mergedValue: nil, target: key)
+                } else if causes[dependentKey] == nil {
+                    causes[dependentKey] = SyncCause(stamp: stamp, field: dependent.field)
                 }
             }
             context.delete(record)

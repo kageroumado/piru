@@ -262,6 +262,55 @@ struct SyncStoreTests {
         #expect((Date.distantPast ... Date.distantFuture).contains(held.startDate))
         #expect(try replica.capture(store.observeAll(ledger: replica.ledger), membership: membership, now: now + 20).batch == nil)
     }
+
+    /// Sam claims a session Kiri made on another device, before that device's creation reaches
+    /// this one, and deletes it. This device files Kiri's dose under the session meanwhile. The
+    /// deletion stands only until Kiri's creation arrives, so it leaves no write of Kiri's
+    /// behind: sent as one, the cleared session would outlive the claim on every device.
+    @Test
+    func `A linked person's claim on the owner's session never unfiles the owner's doses`() throws {
+        let samPhone = SyncDeviceID(), sam = UUID(), deviceC = SyncDeviceID()
+        var membership = membership
+        membership.devices[deviceC] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        membership.devices[samPhone] = .init(person: sam, signingKey: Data(), agreementKey: Data())
+        membership.writers = [sam]
+        let context = try makeContext()
+        var replica = SyncReplica(journal: journal, device: deviceA)
+        let store = SyncStore(context: context)
+
+        let session = SyncRecordKey(type: Session.syncType, id: UUID())
+        let dose = SyncRecordKey(type: DoseEntry.syncType, id: UUID())
+        let sessionValues = Session(startDate: Date(timeIntervalSinceReferenceDate: 800_000_000), title: "Friday").syncValues
+        var doseValues = DoseEntry(
+            substance: "Caffeine", amount: 100, timestamp: Date(timeIntervalSinceReferenceDate: 800_000_100),
+        ).syncValues
+        doseValues["session"] = .uuid(session.id)
+        let real = creation(session, sessionValues, at: now, by: deviceC)
+        let claim = creation(session, sessionValues.merging(["title": .string("Sam's")]) { $1 }, at: now - 1000, by: samPhone)
+        let filed = creation(dose, doseValues, at: now + 1, by: deviceB)
+        let removal = SyncBatch(journal: journal, device: samPhone, sequence: 2, changes: [
+            SyncChange(record: session, deleted: .init(millis: now + 60000, counter: 0, device: samPhone)),
+        ])
+
+        var outgoing: [SyncBatch] = []
+        for batch in [claim, filed, removal, real] {
+            outgoing += try store.receive(batch, into: &replica, membership: membership, now: now + 10).outgoing
+        }
+        #expect(outgoing.isEmpty)
+        let entry = try #require(DoseEntry.fetchForSync([dose.id], in: context).first)
+        #expect(entry.session?.id == session.id)
+        #expect(entry.session?.title == "Friday")
+        #expect(try replica.capture(store.observeAll(ledger: replica.ledger), membership: membership, now: now + 20).batch == nil)
+    }
+
+    /// A device's first batch: one record created with every field stamped alike.
+    private func creation(
+        _ key: SyncRecordKey, _ values: [String: SyncValue], at millis: Int64, by device: SyncDeviceID,
+    ) -> SyncBatch {
+        let stamp = HybridTimestamp(millis: millis, counter: 0, device: device)
+        let change = SyncChange(record: key, fields: values.mapValues { .init(value: $0, stamp: stamp) }, created: stamp)
+        return SyncBatch(journal: journal, device: device, sequence: 1, changes: [change])
+    }
 }
 
 /// A session, a dose and a note with every synced field set to a value no other field of its
