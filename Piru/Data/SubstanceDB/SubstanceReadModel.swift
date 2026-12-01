@@ -7,13 +7,15 @@ import os
 /// the resolver treats as an English-tier fallback. Carries the SQL fragments
 /// for locale-first text resolution so every text table resolves the same way.
 ///
-/// Spanish is a UI language whose substance *text* resolves as English — the
-/// bundled DB carries no Spanish prose — so only its substance titles differ
-/// (see ``LocalizedSubstanceName``). Every text resolver gates on
-/// ``isChinese``, never on `!= .en`.
+/// Spanish and Korean are UI languages whose substance *text* resolves as
+/// English — the bundled DB carries no Spanish or Korean prose — so only their
+/// substance titles differ (see ``LocalizedSubstanceName`` and
+/// ``KoreanSubstanceNames``). Every text resolver gates on ``isChinese``, never
+/// on `!= .en`.
 nonisolated enum ContentLanguage: String {
     case en
     case es
+    case ko
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
 
@@ -21,16 +23,34 @@ nonisolated enum ContentLanguage: String {
         self == .zhHans || self == .zhHant
     }
 
+    var isKorean: Bool {
+        self == .ko
+    }
+
     /// Whether a reader of this UI language can read every letter of `text`:
     /// Latin, and the Greek of chemical prefixes ("β-keto-amphetamine"), in every
-    /// language; Han ideographs only in Chinese. Digits, punctuation and other
-    /// non-letters belong to every script. Cyrillic, kana, Hangul and the like
-    /// belong to no UI language the app ships.
+    /// language; Han ideographs only in Chinese, Hangul only in Korean. Digits,
+    /// punctuation and other non-letters belong to every script. Cyrillic and
+    /// kana, and Han for a Korean or Latin reader, belong to no UI language the
+    /// app ships.
     func writesScript(of text: String) -> Bool {
         text.unicodeScalars.allSatisfy { scalar in
             !scalar.properties.isAlphabetic
                 || Self.isLatinOrGreek(scalar)
                 || (isChinese && scalar.properties.isIdeographic)
+                || (isKorean && Self.isHangul(scalar))
+        }
+    }
+
+    private static func isHangul(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x1100 ... 0x11FF, // Hangul Jamo
+             0x3130 ... 0x318F, // Hangul Compatibility Jamo
+             0xA960 ... 0xA97F, // Hangul Jamo Extended-A
+             0xAC00 ... 0xD7FF: // Hangul Syllables and Jamo Extended-B
+            true
+        default:
+            false
         }
     }
 
@@ -68,6 +88,8 @@ nonisolated enum ContentLanguage: String {
         let id = localization.lowercased()
         if id.hasPrefix("es") {
             self = .es
+        } else if id.hasPrefix("ko") {
+            self = .ko
         } else if id.hasPrefix("zh") {
             let traditional = ["hant", "tw", "hk", "mo"].contains { id.contains($0) }
             self = traditional ? .zhHant : .zhHans

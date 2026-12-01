@@ -20,6 +20,8 @@ struct LocalizedSubstanceNameTests {
         #expect(tag("zh-Hant") == "zh-Hant")
         #expect(tag("zh-HK") == "zh-Hant")
         #expect(tag("zh-TW") == "zh-Hant")
+        #expect(tag("ko") == "ko")
+        #expect(tag("ko-KR") == "ko")
         #expect(tag("en") == nil)
         #expect(tag("Base") == nil)
     }
@@ -55,6 +57,31 @@ struct LocalizedSubstanceNameTests {
         #expect(LocalizedSubstanceName.appLanguage == nil)
         #expect(!LocalizedSubstanceName.isAvailable)
         #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine") == nil)
+    }
+
+    @Test
+    func `The app carries Korean titles the bundled database does not`() {
+        // The bundled database is upstream's, so Korean titles ride in the app:
+        // they merge into the localized-name table as `ko` rows.
+        let merged = KoreanSubstanceNames.merging(into: ["ketamine": ["es": "Ketamina"]])
+        #expect(merged["ketamine"]?["es"] == "Ketamina")
+        #expect(merged["ketamine"]?["ko"] == "케타민")
+        // A substance the Korean list does not name keeps no `ko` row at all.
+        #expect(merged["2c-b"] == nil)
+        #expect(merged["diphenhydramine"]?["ko"] == "디펜히드라민")
+        #expect(merged["caffeine"]?["ko"] == "카페인")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Diphenhydramine", language: "ko", in: merged) == "디펜히드라민")
+    }
+
+    @Test
+    func `Korean titles join the search index and still resolve to the canonical name`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hit = try #require(SubstanceLibrary.searchMatches("디펜히드라민", limit: 5).first)
+        #expect(hit.substance.name == "Diphenhydramine")
+        #expect(hit.matchedAlias == "디펜히드라민")
+        // The English name keeps working.
+        let english = try #require(SubstanceLibrary.searchMatches("diphenhydramine", limit: 5).first)
+        #expect(english.substance.name == "Diphenhydramine")
     }
 
     @Test
