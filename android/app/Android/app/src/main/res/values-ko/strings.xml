@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_shortcut_short">신고</string>
+    <string name="report_shortcut_long">문제 신고</string>
+    <string name="report_failed">보고서를 작성하지 못했습니다.</string>
+</resources>

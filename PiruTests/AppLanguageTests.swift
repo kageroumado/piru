@@ -14,7 +14,7 @@ struct AppLanguageTests {
     @Test
     func `Offers exactly the localizations the catalogs ship`() {
         let offered = AppLanguage.allCases.compactMap(\.localization)
-        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES"])
+        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES", "ko"])
         let shipped = Set(Bundle.main.localizations).subtracting(["Base"])
         #expect(Set(offered).isSubset(of: shipped))
     }
@@ -24,6 +24,7 @@ struct AppLanguageTests {
         #expect(AppLanguage.system.nativeName == nil)
         #expect(AppLanguage.simplifiedChinese.nativeName == "简体中文")
         #expect(AppLanguage.spanish.nativeName == "Español")
+        #expect(AppLanguage.korean.nativeName == "한국어")
     }
 
     @Test

@@ -34,12 +34,12 @@ nonisolated enum AndroidPlatform {
 extension Bundle {
     /// `preferredLocalizations` on Android: the user's languages the app ships, in the user's
     /// order, as iOS intersects the preferred languages with the bundle's localizations. The
-    /// app's localizations are English, Spanish and Chinese; English when none of the user's
-    /// languages is among them.
+    /// app's localizations are English, Spanish, Chinese and Korean; English when none of the
+    /// user's languages is among them.
     nonisolated static var androidPreferredLocalizations: [String] {
         let shipped = AndroidPlatform.languageTags.filter { tag in
             let language = tag.lowercased().split(separator: "-").first.map(String.init) ?? ""
-            return ["en", "es", "zh"].contains(language)
+            return ["en", "es", "ko", "zh"].contains(language)
         }
         return shipped.isEmpty ? ["en"] : shipped
     }
