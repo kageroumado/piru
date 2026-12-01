@@ -27,8 +27,7 @@ nonisolated struct SyncCapture: Hashable, Sendable {
     var refusedRecords: [SyncRecordKey] = []
 }
 
-/// A reference a merged deletion cleared through the model's delete rules, and that deletion's
-/// reading.
+/// A reference cleared because a merged deletion removed its target, and that deletion's reading.
 nonisolated struct SyncCause: Hashable, Sendable {
     let stamp: HybridTimestamp
     let field: String

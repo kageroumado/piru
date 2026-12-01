@@ -88,7 +88,6 @@ extension Session: SyncRecord {
 
     nonisolated static let syncReferences: [SyncReference<Session>] = []
 
-    /// Deleting a session deletes its notes and clears its doses' session.
     nonisolated var syncDependents: [SyncDependent] {
         (doses ?? []).map { SyncDependent(record: $0, field: "session") }
             + (notes ?? []).map { SyncDependent(record: $0, field: "session") }

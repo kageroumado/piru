@@ -147,6 +147,42 @@ struct SyncStoreTests {
         }
     }
 
+    /// Sam deletes a session Sam created that holds a note Kiri wrote. Kiri's device removes the
+    /// session and keeps the note: Sam may delete Sam's own records only.
+    @Test
+    func `A linked person deleting their session keeps the owner's notes in it`() throws {
+        let samPhone = SyncDeviceID(), sam = UUID()
+        var membership = membership
+        membership.devices[samPhone] = .init(person: sam, signingKey: Data(), agreementKey: Data())
+        membership.writers = [sam]
+        let samContext = try makeContext(), kiriContext = try makeContext()
+        var samReplica = SyncReplica(journal: journal, device: samPhone)
+        var kiriReplica = SyncReplica(journal: journal, device: deviceA)
+        let samStore = SyncStore(context: samContext), kiriStore = SyncStore(context: kiriContext)
+
+        let session = Session(startDate: .now, title: "Sam's night")
+        samContext.insert(session)
+        try samContext.save()
+        let created = try #require(samReplica.capture(samStore.observeAll(ledger: samReplica.ledger), membership: membership, now: now).batch)
+        _ = try kiriStore.receive(created, into: &kiriReplica, membership: membership, now: now + 1)
+
+        let note = try SessionNote(text: "Kiri's note", session: Session.fetchForSync([session.id], in: kiriContext).first)
+        kiriContext.insert(note)
+        try kiriContext.save()
+        let written = try #require(kiriReplica.capture(kiriStore.observeAll(ledger: kiriReplica.ledger), membership: membership, now: now + 2).batch)
+        _ = try samStore.receive(written, into: &samReplica, membership: membership, now: now + 3)
+
+        try samContext.delete(#require(Session.fetchForSync([session.id], in: samContext).first))
+        try samContext.save()
+        let deletion = try #require(samReplica.capture(samStore.observeAll(ledger: samReplica.ledger), membership: membership, now: now + 4).batch)
+        let (_, outgoing) = try kiriStore.receive(deletion, into: &kiriReplica, membership: membership, now: now + 5)
+
+        #expect(try Session.fetchAllForSync(in: kiriContext).isEmpty)
+        let kept = try #require(SessionNote.fetchForSync([note.id], in: kiriContext).first)
+        #expect(kept.session == nil)
+        #expect(outgoing.flatMap(\.changes).allSatisfy { $0.deleted == nil })
+    }
+
     @Test
     func `A deletion on one device removes the record on the other`() throws {
         let contextA = try makeContext(), contextB = try makeContext()

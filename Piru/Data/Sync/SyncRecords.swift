@@ -20,7 +20,7 @@ nonisolated struct SyncReference<Model: AnyObject>: Sendable {
     let write: @Sendable (Model, (any PersistentModel)?) -> Bool
 }
 
-/// A record that refers to another through `field`, which the other's delete rules change.
+/// A record that refers to another through `field`.
 nonisolated struct SyncDependent {
     let record: any SyncRecord
     let field: String
@@ -38,7 +38,7 @@ nonisolated protocol SyncRecord: PersistentModel {
     static func makeForSync(id: UUID) -> Self
     static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [Self]
     static func fetchAllForSync(in context: ModelContext) throws -> [Self]
-    /// Records this one's delete rules change when it is deleted, each with the reference to it.
+    /// Records that refer to this one, each with the referring field.
     var syncDependents: [SyncDependent] { get }
 }
 

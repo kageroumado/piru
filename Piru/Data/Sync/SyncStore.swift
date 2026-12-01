@@ -51,9 +51,9 @@ nonisolated struct SyncStore {
     /// Merges a received batch and writes the result into the store. Local edits to the records
     /// the batch touches are captured first, so a merge never overwrites one that was never sent.
     /// The replica moves once the store has saved, so a failed save leaves both as they were and
-    /// the batch can be taken again. Deleting a record changes others through the model's delete
-    /// rules (a session's notes go with it, its doses lose their session); those changes are
-    /// captured after the save. `outgoing` holds what to send, in order.
+    /// the batch can be taken again. A merged deletion clears the references to the deleted
+    /// record (its doses and notes lose their session); those changes are captured after the
+    /// save. `outgoing` holds what to send, in order.
     func receive(
         _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
     ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
@@ -137,8 +137,11 @@ nonisolated struct SyncStore {
         switch application {
         case let .delete(key, stamp):
             guard let record = try fetch(key) else { return }
-            for dependent in record.syncDependents where causes[dependent.record.syncKey] == nil {
-                causes[dependent.record.syncKey] = SyncCause(stamp: stamp, field: dependent.field)
+            for dependent in record.syncDependents {
+                detach(dependent)
+                if causes[dependent.record.syncKey] == nil {
+                    causes[dependent.record.syncKey] = SyncCause(stamp: stamp, field: dependent.field)
+                }
             }
             context.delete(record)
         case let .create(key, values):
@@ -149,6 +152,17 @@ nonisolated struct SyncStore {
             guard let record = try fetch(key) else { return }
             try write(values, into: record, key: key, replica: &replica)
         }
+    }
+
+    /// Clears a dependent's reference before a merged deletion, so the model's cascade never
+    /// runs here: the device where the deletion was made sends its cascade as deletions of its
+    /// own, under its own person's rights. Cascading here would delete records the deleting
+    /// person may not, as this device's owner.
+    private func detach(_ dependent: SyncDependent) {
+        func open<Model: SyncRecord>(_ model: Model) {
+            _ = Model.syncReferences.first { $0.name == dependent.field }?.write(model, nil)
+        }
+        open(dependent.record)
     }
 
     private func insertNew(_ type: any SyncRecord.Type, id: UUID) -> any SyncRecord {
