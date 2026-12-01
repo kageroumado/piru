@@ -231,6 +231,37 @@ struct SyncStoreTests {
         #expect(outgoing.isEmpty)
         #expect(replica.ledger[key]?.isLive == true)
     }
+
+    /// The app turns dose times into integers (notification ids, timeline keys), which traps on
+    /// a value that is not finite or lies past any calendar.
+    @Test
+    func `A number that is not finite and a date past any calendar never reach the store`() throws {
+        let context = try makeContext()
+        var replica = SyncReplica(journal: journal, device: deviceA)
+        let store = SyncStore(context: context)
+        let dose = SyncRecordKey(type: DoseEntry.syncType, id: UUID())
+        let session = SyncRecordKey(type: Session.syncType, id: UUID())
+        var doseValues = DoseEntry(substance: "Caffeine", amount: 100).syncValues
+        doseValues["amount"] = .double(.nan)
+        doseValues["latitude"] = .double(.infinity)
+        doseValues["timestamp"] = .date(Date(timeIntervalSinceReferenceDate: 1e300))
+        var sessionValues = Session(startDate: .now).syncValues
+        sessionValues["startDate"] = .date(Date(timeIntervalSinceReferenceDate: .infinity))
+        let stamp = HybridTimestamp(millis: now, counter: 0, device: deviceB)
+        let changes = [(dose, doseValues), (session, sessionValues)].map { key, values in
+            SyncChange(record: key, fields: values.mapValues { .init(value: $0, stamp: stamp) }, created: stamp)
+        }
+        let batch = SyncBatch(journal: journal, device: deviceB, sequence: 1, changes: changes)
+        _ = try store.receive(batch, into: &replica, membership: membership, now: now + 10)
+
+        let entry = try #require(DoseEntry.fetchForSync([dose.id], in: context).first)
+        #expect(entry.amount.isFinite)
+        #expect(entry.latitude?.isFinite != false)
+        #expect((Date.distantPast ... Date.distantFuture).contains(entry.timestamp))
+        let held = try #require(Session.fetchForSync([session.id], in: context).first)
+        #expect((Date.distantPast ... Date.distantFuture).contains(held.startDate))
+        #expect(try replica.capture(store.observeAll(ledger: replica.ledger), membership: membership, now: now + 20).batch == nil)
+    }
 }
 
 /// A session, a dose and a note with every synced field set to a value no other field of its

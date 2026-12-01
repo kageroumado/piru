@@ -151,8 +151,10 @@ nonisolated extension SyncValue {
         if case let .string(value) = self { value } else { nil }
     }
 
+    /// A finite number. Infinity and NaN are held back as values this build cannot hold: one
+    /// of them spreads through every sum it enters and traps when rounded to an integer.
     var doubleValue: Double? {
-        if case let .double(value) = self { value } else { nil }
+        if case let .double(value) = self, value.isFinite { value } else { nil }
     }
 
     var intValue: Int? {
@@ -163,8 +165,11 @@ nonisolated extension SyncValue {
         if case let .bool(value) = self { value } else { nil }
     }
 
+    /// A date between `distantPast` and `distantFuture`. Anything else (NaN included) is held
+    /// back as a value this build cannot hold: the app turns dose times into integers, which
+    /// traps past that range.
     var dateValue: Date? {
-        if case let .date(value) = self { value } else { nil }
+        if case let .date(value) = self, (Date.distantPast ... Date.distantFuture).contains(value) { value } else { nil }
     }
 
     var uuidValue: UUID? {
