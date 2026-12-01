@@ -52,7 +52,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ml"
+            "value" : "%@ mL"
           }
         },
         "ko" : {
@@ -98,7 +98,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ml · %2$@ %%"
+            "value" : "%@ mL · %@ %%"
           }
         },
         "ko" : {
@@ -138,7 +138,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %% ABV"
+            "value" : "%@ %% vol."
           }
         },
         "ko" : {
@@ -178,7 +178,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de %2$lld pris"
+            "value" : "%lld sur %lld prises"
           }
         },
         "ko" : {
@@ -258,7 +258,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "-%@ g · -%@ boissons"
+            "value" : "≈ %@ g · ≈ %@ verres"
           }
         },
         "ko" : {
@@ -298,7 +298,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montant"
+            "value" : "Quantité"
           }
         },
         "ko" : {
@@ -458,7 +458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Efface la liste"
+            "value" : "Réduit la liste"
           }
         },
         "ko" : {
@@ -538,7 +538,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diminution du VAB"
+            "value" : "Diminuer le degré d’alcool"
           }
         },
         "ko" : {
@@ -578,7 +578,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bois"
+            "value" : "Boisson"
           }
         },
         "ko" : {
@@ -618,7 +618,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Élargit la liste"
+            "value" : "Développe la liste"
           }
         },
         "ko" : {
@@ -658,7 +658,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favoris"
+            "value" : "Favori"
           }
         },
         "ko" : {
@@ -698,7 +698,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Favorisez une substance ou enregistrez une entrée sur votre iPhone pour la trouver ici."
+            "value" : "Ajoute une substance aux favoris ou note une entrée sur ton iPhone pour la retrouver ici."
           }
         },
         "ko" : {
@@ -738,7 +738,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Augmentation du VAB"
+            "value" : "Augmenter le degré"
           }
         },
         "ko" : {
@@ -778,7 +778,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Journal"
+            "value" : "Noter"
           }
         },
         "ko" : {
@@ -818,7 +818,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligotée"
+            "value" : "Noté"
           }
         },
         "ko" : {
@@ -898,7 +898,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de presets de boisson"
+            "value" : "Aucune boisson prédéfinie"
           }
         },
         "ko" : {
@@ -978,7 +978,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de médicaments aujourd'hui."
+            "value" : "Aucun médicament aujourd’hui"
           }
         },
         "ko" : {
@@ -1018,7 +1018,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore pris"
+            "value" : "Pas encore prise"
           }
         },
         "ko" : {
@@ -1058,7 +1058,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pince"
+            "value" : "Pinte"
           }
         },
         "ko" : {
@@ -1178,7 +1178,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprime cette entrée"
+            "value" : "Retire cette entrée"
           }
         },
         "ko" : {
@@ -1218,7 +1218,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coup de feu"
+            "value" : "Shot"
           }
         },
         "ko" : {
@@ -1258,7 +1258,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échec"
+            "value" : "Passée"
           }
         },
         "ko" : {
@@ -1298,7 +1298,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passé pour aujourd'hui"
+            "value" : "Passée pour aujourd’hui"
           }
         },
         "ko" : {
@@ -1338,7 +1338,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résistance"
+            "value" : "Dosage"
           }
         },
         "ko" : {
@@ -1378,7 +1378,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppléments"
+            "value" : "Compléments"
           }
         },
         "ko" : {
@@ -1418,7 +1418,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronisation avec l'iPhone"
+            "value" : "Synchronisation avec l’iPhone"
           }
         },
         "ko" : {
@@ -1458,7 +1458,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez tout"
+            "value" : "Tout prendre"
           }
         },
         "ko" : {
@@ -1498,7 +1498,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prise"
+            "value" : "Pris"
           }
         },
         "ko" : {

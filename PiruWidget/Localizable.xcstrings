@@ -70,7 +70,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ à %2$@"
+            "value" : "%@ à %@"
           }
         },
         "ko" : {
@@ -157,7 +157,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jours %@"
+            "value" : "%@ jours"
           }
         },
         "ko" : {
@@ -244,7 +244,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ dans %@ à %lld pour cent"
+            "value" : "%@ en %@, à %lld pour cent"
           }
         },
         "ko" : {
@@ -365,7 +365,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld actif"
+            "value" : "%lld actifs"
           }
         },
         "ko" : {
@@ -452,7 +452,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld dose %2$@"
+            "value" : "%lld dose%@"
           }
         },
         "ko" : {
@@ -493,7 +493,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrées %lld"
+            "value" : "%lld entrées"
           }
         },
         "ko" : {
@@ -533,7 +533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Éléments %lld"
+            "value" : "%lld éléments"
           }
         },
         "ko" : {
@@ -573,7 +573,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld aujourd'hui"
+            "value" : "%lld sur %lld aujourd’hui"
           }
         },
         "ko" : {
@@ -613,7 +613,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldh"
+            "value" : "%lld h"
           }
         },
         "ko" : {
@@ -659,7 +659,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldh %lldm"
+            "value" : "%lld h %lld min"
           }
         },
         "ko" : {
@@ -699,7 +699,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldm"
+            "value" : "%lld min"
           }
         },
         "ko" : {
@@ -779,7 +779,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+ %lld plus"
+            "value" : "+%lld autres"
           }
         },
         "ko" : {
@@ -820,7 +820,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ciel nocturne, cinq costumes, des feux d'artifice"
+            "value" : "Un ciel nocturne, cinq couleurs de cartes, des feux d’artifice"
           }
         },
         "ko" : {
@@ -861,7 +861,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ciel qui suit le jour"
+            "value" : "Un ciel qui suit la journée"
           }
         },
         "ko" : {
@@ -901,7 +901,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À peu près à droite"
+            "value" : "Comme d’habitude"
           }
         },
         "ko" : {
@@ -941,7 +941,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après-gouffre"
+            "value" : "Afterglow"
           }
         },
         "ko" : {
@@ -981,7 +981,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous pris"
+            "value" : "Toutes prises"
           }
         },
         "ko" : {
@@ -1021,7 +1021,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "et %lld plus"
+            "value" : "et %lld de plus"
           }
         },
         "ko" : {
@@ -1181,7 +1181,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bimensuel"
+            "value" : "Toutes les deux semaines"
           }
         },
         "ko" : {
@@ -1222,7 +1222,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laque noire, feuille d'or, ville après sombre"
+            "value" : "Laque noire, feuille d’or, une ville la nuit"
           }
         },
         "ko" : {
@@ -1263,7 +1263,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noir, papier et cyan signal, à partir de l'indice d'effets"
+            "value" : "Noir, papier et cyan signal, tirés de l’index des effets"
           }
         },
         "ko" : {
@@ -1343,7 +1343,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buccal"
+            "value" : "Buccale"
           }
         },
         "ko" : {
@@ -1464,7 +1464,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combiner les entrées répétées"
+            "value" : "Fusionner les entrées répétées"
           }
         },
         "ko" : {
@@ -1504,7 +1504,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com-up"
+            "value" : "Montée"
           }
         },
         "ko" : {
@@ -1544,7 +1544,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ça vient."
+            "value" : "Ça monte"
           }
         },
         "ko" : {
@@ -1625,7 +1625,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cool bleu gris, calme"
+            "value" : "Gris-bleu froid, discret"
           }
         },
         "ko" : {
@@ -1665,7 +1665,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compte à rebours de votre prochaine médication."
+            "value" : "Compte à rebours jusqu’à ton prochain médicament programmé."
           }
         },
         "ko" : {
@@ -1906,7 +1906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une nuit pourpre profonde, une lune endormie"
+            "value" : "Nuit d’un violet profond, une lune endormie"
           }
         },
         "ko" : {
@@ -1947,7 +1947,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eau profonde, bioluminescence, méduses"
+            "value" : "Eaux profondes, bioluminescence, méduses"
           }
         },
         "ko" : {
@@ -2027,7 +2027,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendu"
+            "value" : "À prendre"
           }
         },
         "ko" : {
@@ -2067,7 +2067,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendu %@"
+            "value" : "À prendre · %@"
           }
         },
         "ko" : {
@@ -2107,7 +2107,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attendu maintenant"
+            "value" : "À prendre maintenant"
           }
         },
         "ko" : {
@@ -2147,7 +2147,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "les effets se terminent autour de %@"
+            "value" : "fin des effets vers %@"
           }
         },
         "ko" : {
@@ -2187,7 +2187,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ely.pink"
+            "value" : "ely.pink"
           }
         },
         "ko" : {
@@ -2228,7 +2228,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Velours émeraude, feuille d'or, rouge, or et vert"
+            "value" : "Velours émeraude, feuille d’or, rouge, or et vert"
           }
         },
         "ko" : {
@@ -2268,7 +2268,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gastome vide"
+            "value" : "À jeun"
           }
         },
         "ko" : {
@@ -2309,7 +2309,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Or gravé, une nuit de prune, une roue tournante"
+            "value" : "Or gravé, une nuit prune, une roue qui tourne"
           }
         },
         "ko" : {
@@ -2390,7 +2390,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tous les jours de %lld"
+            "value" : "Tous les %lld jours"
           }
         },
         "ko" : {
@@ -2550,7 +2550,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A jeûné"
+            "value" : "À jeun"
           }
         },
         "ko" : {
@@ -2591,7 +2591,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des lucarnes sur une prairie sombre"
+            "value" : "Des lucioles sur une prairie sombre"
           }
         },
         "ko" : {
@@ -2871,7 +2871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "lourde"
+            "value" : "très forte"
           }
         },
         "ko" : {
@@ -2951,7 +2951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haute confiance"
+            "value" : "Confiance élevée"
           }
         },
         "ko" : {
@@ -3031,7 +3031,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insufflation"
+            "value" : "Voie nasale"
           }
         },
         "ko" : {
@@ -3111,7 +3111,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voie intramusculaire"
+            "value" : "Intramusculaire"
           }
         },
         "ko" : {
@@ -3151,7 +3151,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voie intraveineuse"
+            "value" : "Intraveineuse"
           }
         },
         "ko" : {
@@ -3191,7 +3191,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inventaire"
+            "value" : "Stock"
           }
         },
         "ko" : {
@@ -3231,7 +3231,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pays"
+            "value" : "Irie"
           }
         },
         "ko" : {
@@ -3271,7 +3271,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poissons-glace"
+            "value" : "Méduse"
           }
         },
         "ko" : {
@@ -3471,7 +3471,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abdominale gauche"
+            "value" : "Abdomen gauche"
           }
         },
         "ko" : {
@@ -3551,7 +3551,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glue gauche"
+            "value" : "Fessier gauche"
           }
         },
         "ko" : {
@@ -3591,7 +3591,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hanche gauche (ventroglutéale)"
+            "value" : "Hanche gauche (ventro-glutéale)"
           }
         },
         "ko" : {
@@ -3631,7 +3631,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cuisse gauche"
+            "value" : "Cuisse gauche"
           }
         },
         "ko" : {
@@ -3711,7 +3711,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moins que d'habitude"
+            "value" : "Moins que d’habitude"
           }
         },
         "ko" : {
@@ -3751,7 +3751,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode lumière"
+            "value" : "Mode clair"
           }
         },
         "ko" : {
@@ -3791,7 +3791,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snacking léger"
+            "value" : "En-cas léger"
           }
         },
         "ko" : {
@@ -3831,7 +3831,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Linge de maison"
+            "value" : "Lin"
           }
         },
         "ko" : {
@@ -3871,7 +3871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il enregistre une dose d'un médicament programmé."
+            "value" : "Note une dose d’un médicament programmé."
           }
         },
         "ko" : {
@@ -3911,7 +3911,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistre vos suppléments restants pour aujourd'hui."
+            "value" : "Note tes compléments restants pour aujourd’hui."
           }
         },
         "ko" : {
@@ -3951,7 +3951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faible confiance"
+            "value" : "Confiance faible"
           }
         },
         "ko" : {
@@ -4071,7 +4071,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Identité médicale"
+            "value" : "Identité du médicament"
           }
         },
         "ko" : {
@@ -4151,7 +4151,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Méd."
+            "value" : "Médicaments"
           }
         },
         "ko" : {
@@ -4271,7 +4271,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus que d'habitude"
+            "value" : "Plus que d’habitude"
           }
         },
         "ko" : {
@@ -4312,7 +4312,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neon City sur un CRT"
+            "value" : "Ville néon sur écran CRT"
           }
         },
         "ko" : {
@@ -4353,7 +4353,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gris neutre, rien de mouvement"
+            "value" : "Gris neutres, rien ne bouge"
           }
         },
         "ko" : {
@@ -4393,7 +4393,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dose suivante"
+            "value" : "Prochaine dose"
           }
         },
         "ko" : {
@@ -4514,7 +4514,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de session active"
+            "value" : "Aucune session active"
           }
         },
         "ko" : {
@@ -4554,7 +4554,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore d'entrées"
+            "value" : "Pas encore d’entrées"
           }
         },
         "ko" : {
@@ -4594,7 +4594,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de médicaments aujourd'hui."
+            "value" : "Aucun médicament aujourd’hui"
           }
         },
         "ko" : {
@@ -4634,7 +4634,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d'entrées récentes"
+            "value" : "Aucune entrée récente"
           }
         },
         "ko" : {
@@ -4674,7 +4674,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remarque"
+            "value" : "Note"
           }
         },
         "ko" : {
@@ -4714,7 +4714,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien d'actif"
+            "value" : "Rien d’actif"
           }
         },
         "ko" : {
@@ -4754,7 +4754,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien d'actif maintenant"
+            "value" : "Rien d’actif maintenant"
           }
         },
         "ko" : {
@@ -4794,7 +4794,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à payer"
+            "value" : "Rien à prendre"
           }
         },
         "ko" : {
@@ -4834,7 +4834,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'a été suivi"
+            "value" : "Rien de suivi"
           }
         },
         "ko" : {
@@ -4874,7 +4874,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fin des effets"
+            "value" : "Descente"
           }
         },
         "ko" : {
@@ -4914,7 +4914,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Début des effets"
+            "value" : "Début"
           }
         },
         "ko" : {
@@ -4994,7 +4994,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autres"
+            "value" : "Autre"
           }
         },
         "ko" : {
@@ -5034,7 +5034,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dehors"
+            "value" : "Épuisé"
           }
         },
         "ko" : {
@@ -5074,7 +5074,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jardin du papier"
+            "value" : "Jardin de papier"
           }
         },
         "ko" : {
@@ -5114,7 +5114,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pic des effets"
+            "value" : "Pic"
           }
         },
         "ko" : {
@@ -5160,7 +5160,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pic %@ à %@"
+            "value" : "pic de %@ à %@"
           }
         },
         "ko" : {
@@ -5201,7 +5201,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Periwinkle, neige et gel"
+            "value" : "Pervenche, neige et givre"
           }
         },
         "ko" : {
@@ -5241,7 +5241,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pince"
+            "value" : "Pinte"
           }
         },
         "ko" : {
@@ -5322,7 +5322,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prune et fuchsia, de l'encyclopédie ouverte"
+            "value" : "Prune et fuchsia, de l’encyclopédie ouverte"
           }
         },
         "ko" : {
@@ -5363,7 +5363,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrement des entrées %lld"
+            "value" : "Noter %lld entrées"
           }
         },
         "ko" : {
@@ -5443,7 +5443,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abdomin droit"
+            "value" : "Abdomen droit"
           }
         },
         "ko" : {
@@ -5523,7 +5523,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Glue droit"
+            "value" : "Fesse droite"
           }
         },
         "ko" : {
@@ -5563,7 +5563,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hanche droite (ventroglutéale)"
+            "value" : "Hanche droite (ventro-glutéale)"
           }
         },
         "ko" : {
@@ -5603,7 +5603,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cuisse droite"
+            "value" : "Cuisse droite"
           }
         },
         "ko" : {
@@ -5643,7 +5643,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez combien il vous reste de ce que vous traquez."
+            "value" : "Vois combien il te reste de ce que tu suis."
           }
         },
         "ko" : {
@@ -5683,7 +5683,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consultez les entrées de votre session en cours."
+            "value" : "Consulte les entrées de ta session en cours."
           }
         },
         "ko" : {
@@ -5723,7 +5723,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir le programme de traitement d'aujourd'hui et enregistrer une dose de l'écran d'accueil."
+            "value" : "Consulte le programme de médicaments du jour et note une dose depuis l’écran d’accueil."
           }
         },
         "ko" : {
@@ -5763,7 +5763,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voyez votre entrée la plus récente et quand elle a été enregistrée."
+            "value" : "Consulte ta dernière entrée et l’heure à laquelle elle a été notée."
           }
         },
         "ko" : {
@@ -5803,7 +5803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sélénia"
+            "value" : "Selenia"
           }
         },
         "ko" : {
@@ -5843,7 +5843,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Séance"
+            "value" : "Session"
           }
         },
         "ko" : {
@@ -5883,7 +5883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coup de feu"
+            "value" : "Shot"
           }
         },
         "ko" : {
@@ -6003,7 +6003,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snack"
+            "value" : "En-cas"
           }
         },
         "ko" : {
@@ -6044,7 +6044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rose doux, rose chaud, verre liquide"
+            "value" : "Rose doux, rose vif, Liquid Glass"
           }
         },
         "ko" : {
@@ -6084,7 +6084,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jours spécifiques"
+            "value" : "Jours précis"
           }
         },
         "ko" : {
@@ -6124,7 +6124,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Champ stellaire"
+            "value" : "Champ d’étoiles"
           }
         },
         "ko" : {
@@ -6165,7 +6165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bleu d'acier et or sous mille étoiles"
+            "value" : "Bleu acier et or sous mille étoiles"
           }
         },
         "ko" : {
@@ -6205,7 +6205,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Résistance"
+            "value" : "Dosage"
           }
         },
         "ko" : {
@@ -6285,7 +6285,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sous-linguistique"
+            "value" : "Sublinguale"
           }
         },
         "ko" : {
@@ -6365,7 +6365,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppléments"
+            "value" : "Compléments"
           }
         },
         "ko" : {
@@ -6445,7 +6445,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prendre tous les suppléments"
+            "value" : "Prendre tous les compléments"
           }
         },
         "ko" : {
@@ -6485,7 +6485,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez Med"
+            "value" : "Prendre le médicament"
           }
         },
         "ko" : {
@@ -6525,7 +6525,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez des suppléments"
+            "value" : "Prendre les compléments"
           }
         },
         "ko" : {
@@ -6565,7 +6565,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C'est tout aujourd'hui."
+            "value" : "C’est tout pour aujourd’hui."
           }
         },
         "ko" : {
@@ -6605,7 +6605,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette courbe atteint la plage de doses élevées"
+            "value" : "Cette courbe atteint la fourchette de doses très fortes"
           }
         },
         "ko" : {
@@ -6645,7 +6645,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Calendrier"
+            "value" : "Chronologie"
           }
         },
         "ko" : {
@@ -6726,7 +6726,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les Meds d'aujourd'hui"
+            "value" : "Médicaments du jour"
           }
         },
         "ko" : {
@@ -6887,7 +6887,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Papier chaud et charbon de bois, calme"
+            "value" : "Papier chaud et fusain, calme"
           }
         },
         "ko" : {
@@ -6928,7 +6928,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Washi, sable râpé, sakura"
+            "value" : "Washi, sable ratissé, sakura"
           }
         },
         "ko" : {
@@ -6968,7 +6968,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enfilés"
+            "value" : "S’estompe"
           }
         },
         "ko" : {
@@ -7008,7 +7008,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semaine"
+            "value" : "Hebdomadaire"
           }
         },
         "ko" : {
