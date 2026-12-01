@@ -257,6 +257,12 @@
                 stage.push(.substance(name: "MDMA"), in: .library)
                 stage.present(.doseSources(substance: "MDMA", route: .oral))
             },
+            // The session the newest stimulant dose belongs to: a morning of meds,
+            // coffee and a supplement, the store listing's session view.
+            Screen(name: "session-morning") { stage in
+                guard let id = stage.newestEntry(of: "Methylphenidate")?.session?.id else { return }
+                stage.push(.session(id: id), in: .journal)
+            },
         ]
 
         /// Every chart surface, in each state a reviewer must see: each range,

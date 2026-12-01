@@ -30,7 +30,7 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     var caption: LocalizedStringKey? {
         switch self {
         case .timeline: nil
-        case .feeling: "How pleasant it is likely to feel. Below the baseline is a comedown."
+        case .feeling: "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off."
         case .energy: "How activated or sedated. Below the baseline is sedation."
         }
     }
@@ -88,15 +88,18 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Qualitative label for a sampled model value.
+    /// Qualitative label for a sampled model value. The bands are set from the engine's peaks at
+    /// reference doses: oral amphetamine 20 mg peaks at Feeling 0.18 / Energy 2.7, 40 mg at 0.40 / 3.3,
+    /// 3-MMC 100 mg at 0.91 / 3.2, MDMA 110 mg at 1.27 / 1.5, so 40 mg amphetamine reads Good and Wired,
+    /// 20 mg Mild and Driven, and only the entactogen peaks and a cathinone redose reach Euphoric.
     func readout(_ value: Double) -> LocalizedStringKey {
         switch self {
         case .timeline:
             ""
         case .feeling:
-            value > 1.2 ? "Euphoric" : value > 0.4 ? "Good" : value > -0.2 ? "Mild" : "Comedown"
+            value > 1.0 ? "Euphoric" : value > 0.25 ? "Good" : value > -0.2 ? "Mild" : "Comedown"
         case .energy:
-            value > 1.5 ? "Wired" : value > 0.4 ? "Driven" : value > -0.4 ? "Flat" : "Sedated"
+            value > 3.0 ? "Wired" : value > 0.4 ? "Driven" : value > -0.4 ? "Flat" : "Sedated"
         }
     }
 

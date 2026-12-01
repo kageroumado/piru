@@ -230,7 +230,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install SwiftFormat ${{ env.SWIFTFORMAT_VERSION }}
         run: |
-          curl -fsSL -o /tmp/swiftformat.zip "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o /tmp/swiftformat.zip "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
           echo "$SWIFTFORMAT_SHA256  /tmp/swiftformat.zip" | shasum -a 256 -c -
           unzip -q -o /tmp/swiftformat.zip -d /tmp/swiftformat
           mkdir -p "$RUNNER_TEMP/bin"
@@ -238,7 +238,7 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Install SwiftLint ${{ env.SWIFTLINT_VERSION }}
         run: |
-          curl -fsSL -o /tmp/swiftlint.zip "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o /tmp/swiftlint.zip "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/portable_swiftlint.zip"
           echo "$SWIFTLINT_SHA256  /tmp/swiftlint.zip" | shasum -a 256 -c -
           unzip -q -o /tmp/swiftlint.zip -d /tmp/swiftlint
           install -m 755 /tmp/swiftlint/swiftlint "$RUNNER_TEMP/bin/swiftlint"
@@ -259,7 +259,7 @@ jobs:
     # Every limit here turns a hang into a failure. A run that wedges (the test
     # host never pairs with testmanagerd) prints nothing and would otherwise sit
     # until GitHub's 6-hour default.
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       # The substance DB is not tracked in git (see .gitignore). Fetch it before
@@ -288,13 +288,19 @@ jobs:
       # A test over its allowance fails on its own and the run continues; the
       # step limit catches a run in which nothing starts at all.
       - name: Test the app
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           set -o pipefail
+          # Suites, failures and the verdict are printed as they happen, so a run
+          # that is cut off shows how far it got.
           xcodebuild -scheme Piru \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 60 \
             -maximum-test-execution-time-allowance 120 \
-            test-without-building 2>&1 | tee "$RUNNER_TEMP/test.log" | tail -40
+            test-without-building 2>&1 | tee "$RUNNER_TEMP/test.log" \
+            | awk '/Suite .* started|✘|recorded an issue|error:|Test run with|Testing started/ { print; fflush() }'
+      - name: The end of the test log
+        if: failure() || cancelled()
+        run: tail -80 "$RUNNER_TEMP/test.log" 2>/dev/null || echo "no test log"

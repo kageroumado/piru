@@ -17557,6 +17557,7 @@
       }
     },
     "Above the baseline reads as pleasant, below it as a comedown. An opioid adds warmth of its own but does not cancel a stimulant's comedown." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17592,6 +17593,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高於基線表示舒服，低於基線表示下頭。鴉片類會帶來它自己的暖意，但不會抵消興奮劑的下頭。"
+          }
+        }
+      }
+    },
+    "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de la línea base se lee como agradable. Las reservas bajas de dopamina no bajan la sensación: se ven en la gráfica de reservas y pesan sobre la energía."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de la línea base se lee como agradable. Las reservas bajas de dopamina no bajan la sensación: se ven en la gráfica de reservas y pesan sobre la energía."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于基线即为舒适。多巴胺储存偏低不会拉低感受：它显示在储存图上，并拖低精力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於基線即為舒適。多巴胺儲存偏低不會拉低感受：它顯示在儲存圖上，並拖低精力。"
           }
         }
       }
@@ -49384,6 +49413,7 @@
       }
     },
     "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -49419,6 +49449,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多巴胺會逐漸適應其近期水準。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
+          }
+        }
+      }
+    },
+    "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamina se adapta a su nivel reciente. La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺会逐渐适应其近期水平。高出该水平的部分即模型视为的奖赏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺會逐漸適應其近期水準。高出該水準的部分即模型視為的獎賞。"
           }
         }
       }
@@ -69925,6 +69983,7 @@
       }
     },
     "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -69960,6 +70019,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。"
+          }
+        }
+      }
+    },
+    "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta. Las reservas bajas pesan sobre la energía como letargo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta. Las reservas bajas pesan sobre la energía como letargo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡储存的充盈程度。释放剂会将其消耗；合成会将其补充，多巴胺仍偏高时补充较慢。储存偏低时会以倦怠拖低精力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型中囊泡儲存的充盈程度。釋放劑會將其消耗；合成會將其補充，多巴胺仍偏高時補充較慢。儲存偏低時會以倦怠拖低精力。"
           }
         }
       }
@@ -70445,6 +70532,7 @@
       }
     },
     "How pleasant it is likely to feel. Below the baseline is a comedown." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70480,6 +70568,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大概會有多舒服。低於基線即為下頭。"
+          }
+        }
+      }
+    },
+    "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大概会有多舒服。效果消退后会回到基线。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大概會有多舒服。效果消退後會回到基線。"
           }
         }
       }
@@ -87559,6 +87675,7 @@
       }
     },
     "Modeled dopamine (solid) and the level it adapts to (dashed). Above that level the model reads reward; below it, comedown once the stores run low." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -87594,6 +87711,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高於該水準時，模型將其視為獎賞；低於該水準且儲存不足時，視為下頭。"
+          }
+        }
+      }
+    },
+    "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估计的多巴胺（实线）及其逐渐适应的水平（虚线）。高出该水平的部分即模型视为的奖赏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型估計的多巴胺（實線）及其逐漸適應的水準（虛線）。高出該水準的部分即模型視為的獎賞。"
           }
         }
       }

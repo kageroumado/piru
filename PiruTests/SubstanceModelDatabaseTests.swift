@@ -19,14 +19,15 @@ struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `A releaser stimulant is data-driven and keeps its curated crash`() throws {
+    func `A releaser stimulant is data-driven and keeps its curated depletion`() throws {
         let amp = try #require(params("amphetamine"))
         #expect(amp.releaser) // DAT release EC₅₀ ⇒ releaser
         #expect(amp.ke > 0 && amp.ka > 0) // from measured half-life / Tmax
         #expect(amp.wDAT == 1) // DA-normalized
         #expect(amp.deplete == 1.0) // curated store-depletion scalar
         let o = sim(amp, 50)
-        #expect((o.eu.min() ?? 0) < -0.3) // the signature deep crash survives
+        #expect((o.anx.max() ?? 0) > 0.3) // the signature deep depletion pressure survives
+        #expect((o.eu.min() ?? 0) >= 0) // and never pulls Feeling below the baseline
     }
 
     @Test
