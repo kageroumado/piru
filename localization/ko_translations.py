@@ -2214,7 +2214,7 @@ KO = {
     "Reference text by Alexander and Ann Shulgin.": "참고 문헌: Alexander and Ann Shulgin.",
     "References": "참고 문헌",
     "Refrigerate (2–8 °C)": "냉장 보관 (2–8 °C)",
-    "Regular": "규칙적",
+    "Regular": "일반",
     "Regularity": "규칙성",
     "Related": "관련",
     "Relative to your recent baseline": "최근 기준선 대비",

@@ -78,7 +78,14 @@ BUNDLE_ID = "glass.kagerou.piru"
 SCHEME = "Piru"
 DEVICE_TYPE = "iPhone-18-Pro-Max"
 DEVICE_NAME = "Piru Screenshots"
-LOCALES = {"en": "en_US", "zh-Hans": "zh_CN", "zh-Hant": "zh_TW", "es": "es_ES"}
+LOCALES = {
+    "en": "en_US",
+    "zh-Hans": "zh_CN",
+    "zh-Hant": "zh_TW",
+    "es": "es_ES",
+    "ko": "ko_KR",
+    "fr": "fr_FR",
+}
 TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
 # Fixed so the Mac build never races the IDE's DerivedData; the internal disk
 # holds source only, so it goes on the build SSD when that is mounted.
@@ -490,7 +497,7 @@ def parse_args() -> argparse.Namespace:
         help="simulator or the native Mac app",
     )
     parser.add_argument(
-        "--locales", default="en,zh-Hans", help="comma list of en, zh-Hans, zh-Hant, es"
+        "--locales", default="en,zh-Hans", help="comma list of en, zh-Hans, zh-Hant, es, ko, fr"
     )
     parser.add_argument("--appearance", choices=["light", "dark", "both"], default="light")
     parser.add_argument(
