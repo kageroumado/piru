@@ -285,10 +285,14 @@ private enum ExplainerSources {
     static let releaserMechanism = URL(string: "https://doi.org/10.1016/j.pneurobio.2005.04.003")!
 }
 
-/// Describes the assumptions behind the session estimates and the dopamine charts.
+/// The drawn story of one example dose, then the assumptions behind the
+/// session estimates and the dopamine charts.
 struct EffectModelExplainerView: View {
+    @State private var story = EffectStoryPlayer()
+
     var body: some View {
         List {
+            EffectStorySection(player: story)
             Section("Feeling") {
                 Text("The model combines estimated stimulant, serotonin and opioid effects with an adaptation term. It uses changes in modeled dopamine activity to approximate the shape of the curve.")
                 Text("Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.")
@@ -316,5 +320,8 @@ struct EffectModelExplainerView: View {
         .insetGroupedListStyle()
         .skinBackdrop()
         .navigationTitle("How this works")
+        .task {
+            await story.load()
+        }
     }
 }

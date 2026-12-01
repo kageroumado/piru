@@ -97,7 +97,8 @@ struct ModeledDopamineSections: View {
     }
 }
 
-private enum DopaminePalette {
+/// The dopamine and store tints, shared with the story on "How this works".
+enum DopaminePalette {
     static let dopamine = Oklch(l: 0.66, c: 0.17, h: 300).displayP3.color
     static let store = Oklch(l: 0.68, c: 0.12, h: 215).displayP3.color
 }

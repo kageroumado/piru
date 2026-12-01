@@ -8697,6 +8697,62 @@ T = {
     ),
     # App Lock: the pad's short biometric label
     "Biometrics": ("生物识别", "生物辨識"),
+    # The drawn story on "How this works".
+    "An example: one dose of amphetamine by mouth, as the model estimates it.": (
+        "示例：口服一剂苯丙胺，按模型的估计绘制。",
+        "範例：口服一劑安非他命，依模型的估計繪製。",
+    ),
+    "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld.": (
+        "模型绘出的一剂。愉悦感约在第 %lld 小时最强，沉重感约在第 %lld 小时最强。",
+        "模型繪出的一劑。愉悅感約在第 %lld 小時最強，沉重感約在第 %lld 小時最強。",
+    ),
+    "You take a dose. Dopamine goes up and stays up for hours.": (
+        "你服下一剂。多巴胺升高，并持续数小时。",
+        "你服下一劑。多巴胺升高，並持續數小時。",
+    ),
+    "Your brain gets used to it.": ("你的大脑会逐渐适应。", "你的大腦會逐漸適應。"),
+    "What feels good is the gap between the two.": (
+        "让你感觉好的，是两者之间的差距。",
+        "讓你感覺好的，是兩者之間的差距。",
+    ),
+    "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@.": (
+        "所以上升阶段感觉最好。峰值过后两小时，多巴胺下降 %@，愉悦感下降 %@。",
+        "所以上升階段感覺最好。峰值過後兩小時，多巴胺下降 %@，愉悅感下降 %@。",
+    ),
+    "The dose also uses up dopamine stores. They take hours to refill.": (
+        "这一剂还会消耗多巴胺储存，需要数小时才能补回。",
+        "這一劑還會消耗多巴胺儲存，需要數小時才能補回。",
+    ),
+    "While the stores are low you feel a weight: tense and restless.": (
+        "储存偏低时，你会感到一种沉重感：紧绷、坐立不安。",
+        "儲存偏低時，你會感到一種沉重感：緊繃、坐立不安。",
+    ),
+    "Energy comes first. It dips while the stores are low, then outlasts the good feeling.": (
+        "精力最先出现。储存偏低时它会回落，之后比愉悦感持续得更久。",
+        "精力最先出現。儲存偏低時它會回落，之後比愉悅感持續得更久。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次好 %@，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次好 %@，沉重感是原來的 %@ 倍。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次差 %@，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次差 %@，沉重感是原來的 %@ 倍。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉并不比第一次更好，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺並不比第一次更好，沉重感是原來的 %@ 倍。",
+    ),
+    "Previous step": ("上一步", "上一步"),
+    "Next step": ("下一步", "下一步"),
+    "Pause": ("暂停", "暫停"),
+    "Play the explanation · %@": ("播放讲解 · %@", "播放講解 · %@"),
+    "Replay": ("重播", "重播"),
+    "Play": ("播放", "播放"),
+    "Step": ("步骤", "步驟"),
+    "what your brain is used to": ("大脑已适应的水平", "大腦已適應的水準"),
+    "the gap": ("差距", "差距"),
+    "weight": ("沉重感", "沉重感"),
 }
 
 # Widget translations
@@ -10816,6 +10872,32 @@ if __name__ == "__main__":
         }
     )
     NEW_KEYS.update({"Receptor Search", "Substances by target and binding strength"})
+    NEW_KEYS.update(
+        {
+            "An example: one dose of amphetamine by mouth, as the model estimates it.",
+            "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld.",
+            "You take a dose. Dopamine goes up and stays up for hours.",
+            "Your brain gets used to it.",
+            "What feels good is the gap between the two.",
+            "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@.",
+            "The dose also uses up dopamine stores. They take hours to refill.",
+            "While the stores are low you feel a weight: tense and restless.",
+            "Energy comes first. It dips while the stores are low, then outlasts the good feeling.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier.",
+            "Previous step",
+            "Next step",
+            "Pause",
+            "Play the explanation · %@",
+            "Replay",
+            "Play",
+            "Step",
+            "what your brain is used to",
+            "the gap",
+            "weight",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",

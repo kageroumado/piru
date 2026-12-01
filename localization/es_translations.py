@@ -4057,6 +4057,29 @@ ES = {
     "Your fingerprint or face opens whichever journal is showing.": "Tu huella o tu cara abren el diario que se esté mostrando.",
     # App Lock: the pad's short biometric label
     "Biometrics": "Biometría",
+    # The drawn story on "How this works".
+    "An example: one dose of amphetamine by mouth, as the model estimates it.": "Un ejemplo: una dosis de anfetamina por vía oral, según la estima el modelo.",
+    "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld.": "Una dosis, tal como la dibuja el modelo. La sensación agradable alcanza su pico hacia la hora %lld; el peso, hacia la hora %lld.",
+    "You take a dose. Dopamine goes up and stays up for hours.": "Tomas una dosis. La dopamina sube y se mantiene alta durante horas.",
+    "Your brain gets used to it.": "Tu cerebro se acostumbra.",
+    "What feels good is the gap between the two.": "Lo que se siente bien es la diferencia entre ambos.",
+    "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@.": "Por eso se siente mejor durante la subida. Dos horas después del pico, la dopamina ha bajado un %@ y la sensación agradable, un %@.",
+    "The dose also uses up dopamine stores. They take hours to refill.": "La dosis también gasta las reservas de dopamina. Tardan horas en rellenarse.",
+    "While the stores are low you feel a weight: tense and restless.": "Mientras las reservas están bajas sientes un peso: tensión e inquietud.",
+    "Energy comes first. It dips while the stores are low, then outlasts the good feeling.": "La energía llega primero. Decae mientras las reservas están bajas y luego dura más que la sensación agradable.",
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier.": "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ mejor que la primera vez y el peso es %@ veces mayor.",
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier.": "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ menos bien que la primera vez y el peso es %@ veces mayor.",
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier.": "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, no se siente mejor que la primera vez y el peso es %@ veces mayor.",
+    "Previous step": "Paso anterior",
+    "Next step": "Paso siguiente",
+    "Pause": "Pausar",
+    "Play the explanation · %@": "Reproducir la explicación · %@",
+    "Replay": "Repetir",
+    "Play": "Reproducir",
+    "Step": "Paso",
+    "what your brain is used to": "a lo que tu cerebro se acostumbró",
+    "the gap": "la diferencia",
+    "weight": "peso",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

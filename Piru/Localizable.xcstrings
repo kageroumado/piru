@@ -310,6 +310,7 @@
       }
     },
     "· DOI" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -350,6 +351,7 @@
       }
     },
     "· PMID %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -17611,6 +17613,18 @@
             "value" : "Por encima de la línea base se lee como agradable. Las reservas bajas de dopamina no bajan la sensación: se ven en la gráfica de reservas y pesan sobre la energía."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de la ligne de base, c’est agréable. Des réserves de dopamine basses ne font pas baisser le ressenti : elles apparaissent sur le graphique des réserves et pèsent sur l’énergie."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선보다 위면 기분 좋게 읽힙니다. 도파민 저장소가 낮아도 느낌은 내려가지 않습니다. 저장소 차트에 나타나고 에너지를 누릅니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25181,6 +25195,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是基於人群資料的估計，不是測量值。它不說明何時再服一劑是安全的。"
+          }
+        }
+      }
+    },
+    "An example: one dose of amphetamine by mouth, as the model estimates it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ejemplo: una dosis de anfetamina por vía oral, según la estima el modelo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ejemplo: una dosis de anfetamina por vía oral, según la estima el modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un exemple : une dose d’amphétamine par voie orale, telle que le modèle l’estime."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시: 암페타민 1회 경구 복용을 모델이 추정한 결과입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例：口服一剂苯丙胺，按模型的估计绘制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "範例：口服一劑安非他命，依模型的估計繪製。"
           }
         }
       }
@@ -49467,6 +49521,18 @@
             "value" : "La dopamina se adapta a su nivel reciente. La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dopamine s’adapte à son niveau récent. L’écart au-dessus de ce niveau est ce que le modèle lit comme une récompense."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도파민은 최근 수준에 맞춰 적응합니다. 그 수준보다 높은 간격을 모델은 보상으로 읽습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56190,6 +56256,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "精力"
+          }
+        }
+      }
+    },
+    "Energy comes first. It dips while the stores are low, then outlasts the good feeling." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía llega primero. Decae mientras las reservas están bajas y luego dura más que la sensación agradable."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía llega primero. Decae mientras las reservas están bajas y luego dura más que la sensación agradable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’énergie arrive en premier. Elle fléchit tant que les réserves sont basses, puis dure plus longtemps que le ressenti agréable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지가 먼저 옵니다. 저장소가 낮은 동안 꺼졌다가, 그 뒤에는 좋은 느낌보다 오래갑니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力最先出现。储存偏低时它会回落，之后比愉悦感持续得更久。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力最先出現。儲存偏低時它會回落，之後比愉悅感持續得更久。"
           }
         }
       }
@@ -70037,6 +70143,18 @@
             "value" : "Qué tan llenas están las reservas vesiculares modeladas. Los liberadores las vacían; la síntesis las rellena, más despacio mientras la dopamina sigue alta. Las reservas bajas pesan sobre la energía como letargo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델링된 소포 저장소가 얼마나 찼는지입니다. 방출제는 저장소를 끌어내리고, 합성은 도파민이 아직 높은 동안 더 느리게 채웁니다. 저장소가 낮으면 무기력으로 에너지를 누릅니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70584,6 +70702,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plaisir probablement ressenti. Il revient à la ligne de base à mesure que l’effet s’estompe."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "얼마나 기분 좋게 느껴질지. 효과가 가시면서 기준선으로 돌아옵니다."
           }
         },
         "zh-Hans" : {
@@ -87729,6 +87859,18 @@
             "value" : "Dopamina modelada (línea continua) y el nivel al que se adapta (discontinua). La diferencia por encima de ese nivel es lo que el modelo lee como recompensa."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). L’écart au-dessus de ce niveau est ce que le modèle lit comme une récompense."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델링된 도파민(실선)과 그에 적응하는 수준(점선)입니다. 그 수준보다 높은 간격을 모델은 보상으로 읽습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92310,6 +92452,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下個月"
+          }
+        }
+      }
+    },
+    "Next step" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso siguiente"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso siguiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape suivante"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 단계"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
           }
         }
       }
@@ -99835,6 +100017,46 @@
         }
       }
     },
+    "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dosis, tal como la dibuja el modelo. La sensación agradable alcanza su pico hacia la hora %lld; el peso, hacia la hora %lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dosis, tal como la dibuja el modelo. La sensación agradable alcanza su pico hacia la hora %lld; el peso, hacia la hora %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une dose, telle que le modèle la dessine. Le ressenti agréable culmine vers l’heure %lld, le poids vers l’heure %lld."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 그린 1회 복용입니다. 좋은 느낌은 %lld시간째쯤, 무게감은 %lld시간째쯤 정점에 이릅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型绘出的一剂。愉悦感约在第 %lld 小时最强，沉重感约在第 %lld 小时最强。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型繪出的一劑。愉悅感約在第 %lld 小時最強，沉重感約在第 %lld 小時最強。"
+          }
+        }
+      }
+    },
     "One emoji" : {
       "localizations" : {
         "es" : {
@@ -104402,6 +104624,46 @@
         }
       }
     },
+    "Pause" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시 정지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫停"
+          }
+        }
+      }
+    },
     "Pause All Notifications" : {
       "localizations" : {
         "es" : {
@@ -108387,6 +108649,86 @@
         }
       }
     },
+    "Play" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재생"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
+          }
+        }
+      }
+    },
+    "Play the explanation · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir la explicación · %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir la explicación · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire l’explication · %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설명 재생 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放讲解 · %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放講解 · %@"
+          }
+        }
+      }
+    },
     "Plum" : {
       "localizations" : {
         "es" : {
@@ -109548,6 +109890,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上個月"
+          }
+        }
+      }
+    },
+    "Previous step" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso anterior"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape précédente"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 단계"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一步"
           }
         }
       }
@@ -117424,6 +117806,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還原時取代你的資料之前，會先做一份可還原的快照。"
+          }
+        }
+      }
+    },
+    "Replay" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejouer"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 재생"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重播"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重播"
           }
         }
       }
@@ -131113,6 +131535,46 @@
         }
       }
     },
+    "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por eso se siente mejor durante la subida. Dos horas después del pico, la dopamina ha bajado un %@ y la sensación agradable, un %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por eso se siente mejor durante la subida. Dos horas después del pico, la dopamina ha bajado un %@ y la sensación agradable, un %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est donc pendant la montée que c’est le plus agréable. Deux heures après le pic, la dopamine a baissé de %@ et le ressenti agréable de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래서 올라가는 동안이 가장 좋게 느껴집니다. 정점 두 시간 뒤에는 도파민이 %@, 좋은 느낌이 %@ 내려가 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所以上升阶段感觉最好。峰值过后两小时，多巴胺下降 %@，愉悦感下降 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所以上升階段感覺最好。峰值過後兩小時，多巴胺下降 %@，愉悅感下降 %@。"
+          }
+        }
+      }
+    },
     "Sociability" : {
       "localizations" : {
         "es" : {
@@ -134595,6 +135057,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "千星之下的鋼藍與金"
+          }
+        }
+      }
+    },
+    "Step" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步骤"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步驟"
           }
         }
       }
@@ -141174,6 +141676,46 @@
         }
       }
     },
+    "The dose also uses up dopamine stores. They take hours to refill." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dosis también gasta las reservas de dopamina. Tardan horas en rellenarse."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dosis también gasta las reservas de dopamina. Tardan horas en rellenarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dose puise aussi dans les réserves de dopamine. Elles mettent des heures à se remplir."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복용은 도파민 저장소도 소모합니다. 다시 채워지는 데 몇 시간이 걸립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一剂还会消耗多巴胺储存，需要数小时才能补回。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一劑還會消耗多巴胺儲存，需要數小時才能補回。"
+          }
+        }
+      }
+    },
     "The Endocrine Society / WPATH SOC8 monitoring range for adults on masculinizing testosterone, drawn as reference lines. The range from your clinician or laboratory report takes precedence." : {
       "localizations" : {
         "es" : {
@@ -141733,6 +142275,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開啟資料夾選擇器。"
+          }
+        }
+      }
+    },
+    "the gap" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la diferencia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la diferencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’écart"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간격"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差距"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差距"
           }
         }
       }
@@ -142825,6 +143407,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同類其他藥物"
+          }
+        }
+      }
+    },
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ mejor que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ mejor que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose à nouveau à l’heure %lld : la dopamine monte %@ plus haut, c’est %@ plus agréable que la première fois, et le poids est %@ fois plus lourd."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 양을 다시 복용하면 도파민은 %@ 더 높아지고, 느낌은 처음보다 %@ 더 좋으며, 무게감은 %@배가 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次好 %@，沉重感是原来的 %@ 倍。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次好 %@，沉重感是原來的 %@ 倍。"
+          }
+        }
+      }
+    },
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ menos bien que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, se siente un %@ menos bien que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose à nouveau à l’heure %lld : la dopamine monte %@ plus haut, c’est %@ moins agréable que la première fois, et le poids est %@ fois plus lourd."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 양을 다시 복용하면 도파민은 %@ 더 높아지고, 느낌은 처음보다 %@ 덜 좋으며, 무게감은 %@배가 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次差 %@，沉重感是原来的 %@ 倍。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次差 %@，沉重感是原來的 %@ 倍。"
+          }
+        }
+      }
+    },
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, no se siente mejor que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis otra vez en la hora %lld: la dopamina sube un %@ más, no se siente mejor que la primera vez y el peso es %@ veces mayor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose à nouveau à l’heure %lld : la dopamine monte %@ plus haut, ce n’est pas plus agréable que la première fois, et le poids est %@ fois plus lourd."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 양을 다시 복용하면 도파민은 %@ 더 높아지지만, 느낌은 처음보다 더 좋지 않으며, 무게감은 %@배가 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉并不比第一次更好，沉重感是原来的 %@ 倍。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺並不比第一次更好，沉重感是原來的 %@ 倍。"
           }
         }
       }
@@ -154424,6 +155126,46 @@
         }
       }
     },
+    "weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poids"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무게감"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉重感"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉重感"
+          }
+        }
+      }
+    },
     "Welcome to Piru" : {
       "localizations" : {
         "es" : {
@@ -154580,6 +155322,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每種效應的含義，按類別分組"
+          }
+        }
+      }
+    },
+    "What feels good is the gap between the two." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se siente bien es la diferencia entre ambos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se siente bien es la diferencia entre ambos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui fait du bien, c’est l’écart entre les deux."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기분 좋게 느껴지는 것은 둘 사이의 간격입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让你感觉好的，是两者之间的差距。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓你感覺好的，是兩者之間的差距。"
           }
         }
       }
@@ -154981,6 +155763,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "身體從這次劑量中生成的物質。並非實測數值。"
+          }
+        }
+      }
+    },
+    "what your brain is used to" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a lo que tu cerebro se acostumbró"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a lo que tu cerebro se acostumbró"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ce à quoi ton cerveau s’est habitué"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뇌가 익숙해진 수준"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大脑已适应的水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大腦已適應的水準"
           }
         }
       }
@@ -155783,6 +156605,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來源衝突時以哪個為準。"
+          }
+        }
+      }
+    },
+    "While the stores are low you feel a weight: tense and restless." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras las reservas están bajas sientes un peso: tensión e inquietud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras las reservas están bajas sientes un peso: tensión e inquietud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que les réserves sont basses, tu ressens un poids : tension et agitation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소가 낮은 동안에는 무게감이 느껴집니다. 긴장되고 안절부절못합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "储存偏低时，你会感到一种沉重感：紧绷、坐立不安。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存偏低時，你會感到一種沉重感：緊繃、坐立不安。"
           }
         }
       }
@@ -157550,6 +158412,46 @@
         }
       }
     },
+    "You take a dose. Dopamine goes up and stays up for hours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomas una dosis. La dopamina sube y se mantiene alta durante horas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomas una dosis. La dopamina sube y se mantiene alta durante horas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu prends une dose. La dopamine monte et reste élevée pendant des heures."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번 복용합니다. 도파민이 올라가 몇 시간 동안 높게 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你服下一剂。多巴胺升高，并持续数小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你服下一劑。多巴胺升高，並持續數小時。"
+          }
+        }
+      }
+    },
     "You'll be able to send each other sessions. Each of you sees only what the other sends." : {
       "localizations" : {
         "es" : {
@@ -158032,6 +158934,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你一直用，大腦就會去適應它"
+          }
+        }
+      }
+    },
+    "Your brain gets used to it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cerebro se acostumbra."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cerebro se acostumbra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cerveau s’y habitue."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뇌가 거기에 익숙해집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的大脑会逐渐适应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的大腦會逐漸適應。"
           }
         }
       }
