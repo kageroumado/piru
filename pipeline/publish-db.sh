@@ -53,13 +53,23 @@ echo "==> Uploading to the db release"
 gh release upload db "$DB" "$MANIFEST" --clobber
 
 echo "==> Verifying what the release now serves"
-RELEASE_SHA="$(curl --fail --silent --location "https://github.com/kageroumado/piru/releases/download/db/$(basename "$DB")" | python3 -c "
+release_sha() {
+    curl --fail --silent --location "https://github.com/kageroumado/piru/releases/download/db/$(basename "$DB")" | python3 -c "
 import hashlib, sys
 h = hashlib.sha256()
 for chunk in iter(lambda: sys.stdin.buffer.read(1 << 20), b''):
     h.update(chunk)
 print(h.hexdigest())
-")"
+"
+}
+# The download URL keeps serving the replaced asset for a few seconds after an
+# upload, so the check allows the mirror a minute to catch up.
+RELEASE_SHA=""
+for _ in 1 2 3 4 5 6; do
+    RELEASE_SHA="$(release_sha)"
+    [ "$RELEASE_SHA" = "$LOCAL_SHA" ] && break
+    sleep 10
+done
 if [ "$RELEASE_SHA" != "$LOCAL_SHA" ]; then
     echo "error: the release mirror is serving $RELEASE_SHA, expected $LOCAL_SHA" >&2
     exit 1
