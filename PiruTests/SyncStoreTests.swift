@@ -210,6 +210,27 @@ struct SyncStoreTests {
             return
         }
     }
+
+    @Test
+    func `A record of a type this build does not sync is never sent as deleted`() throws {
+        let context = try makeContext()
+        var replica = SyncReplica(journal: journal, device: deviceA)
+        let store = SyncStore(context: context)
+        let key = SyncRecordKey(type: "a-type-from-a-newer-build", id: UUID())
+        let created = HybridTimestamp(millis: now, counter: 0, device: deviceB)
+        let edited = HybridTimestamp(millis: now + 1, counter: 0, device: deviceB)
+        let changes = [
+            SyncChange(record: key, fields: ["name": .init(value: .string("first"), stamp: created)], created: created),
+            SyncChange(record: key, fields: ["name": .init(value: .string("second"), stamp: edited)]),
+        ]
+        var outgoing: [SyncBatch] = []
+        for (index, change) in changes.enumerated() {
+            let batch = SyncBatch(journal: journal, device: deviceB, sequence: UInt64(index + 1), changes: [change])
+            outgoing += try store.receive(batch, into: &replica, membership: membership, now: now + 10).outgoing
+        }
+        #expect(outgoing.isEmpty)
+        #expect(replica.ledger[key]?.isLive == true)
+    }
 }
 
 /// A session, a dose and a note with every synced field set to a value no other field of its

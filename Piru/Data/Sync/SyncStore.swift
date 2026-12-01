@@ -16,10 +16,13 @@ nonisolated struct SyncStore {
 
     let context: ModelContext
 
-    /// The current fields of these records, `nil` for each one the store no longer has.
+    /// The current fields of these records, `nil` for each one the store no longer has. A record
+    /// of a type this build does not sync is left out: the store never held it, and reporting
+    /// it as missing would send its deletion.
     func observe(_ keys: Set<SyncRecordKey>) throws -> [SyncRecordKey: [String: SyncValue]?] {
         var observed: [SyncRecordKey: [String: SyncValue]?] = [:]
-        for key in keys {
+        let syncTypes = Self.syncTypes
+        for key in keys where syncTypes.contains(key.type) {
             observed[key] = .some(nil)
         }
         for type in Self.recordTypes {
