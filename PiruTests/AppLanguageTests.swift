@@ -14,7 +14,7 @@ struct AppLanguageTests {
     @Test
     func `Offers exactly the localizations the catalogs ship`() {
         let offered = AppLanguage.allCases.compactMap(\.localization)
-        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES", "ko"])
+        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr"])
         let shipped = Set(Bundle.main.localizations).subtracting(["Base"])
         #expect(Set(offered).isSubset(of: shipped))
     }
@@ -38,10 +38,10 @@ struct AppLanguageTests {
 
     @Test
     func `System resolves to the device's best shipped language; a choice resolves to itself`() {
-        let shipped = ["Base", "en", "zh-Hans", "zh-Hant", "es", "es-ES"]
+        let shipped = ["Base", "en", "zh-Hans", "zh-Hant", "es", "es-ES", "fr"]
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["zh-Hans-FR", "en"], available: shipped) == "zh-Hans")
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["es-MX"], available: shipped) == "es")
-        #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["fr-FR"], available: shipped) == "en")
+        #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["fr-FR"], available: shipped) == "fr")
         #expect(AppLanguage.resolvedLocalization(for: .spanish, preferred: ["zh-Hans"], available: shipped) == "es")
     }
 

@@ -19,6 +19,7 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case spanish = "es"
     case spanishSpain = "es-ES"
     case korean = "ko"
+    case french = "fr"
 
     var id: String {
         rawValue
@@ -41,6 +42,7 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .spanish: "Español"
         case .spanishSpain: "Español (España)"
         case .korean: "한국어"
+        case .french: "Français"
         }
     }
 
