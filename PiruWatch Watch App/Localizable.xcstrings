@@ -20,6 +20,12 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 毫升"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml"
           }
         }
       }
@@ -82,6 +94,12 @@
             "state" : "translated",
             "value" : "%1$@ 毫升 · %2$@%%"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ml · %2$@ %%"
+          }
         }
       }
     },
@@ -109,6 +127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@%% 酒精度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% ABV"
           }
         }
       }
@@ -138,6 +162,12 @@
             "state" : "translated",
             "value" : "已服用 %lld / %lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld pris"
+          }
         }
       }
     },
@@ -165,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在同步 %lld 筆記錄"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation de ^[%lld entrée](inflect: true)"
           }
         }
       }
@@ -194,6 +230,12 @@
             "state" : "translated",
             "value" : "≈ %1$@ g · ≈ %2$@ 標準杯"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-%@ g · -%@ boissons"
+          }
         }
       }
     },
@@ -221,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "劑量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montant"
           }
         }
       }
@@ -250,6 +298,12 @@
             "state" : "translated",
             "value" : "啤酒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bière"
+          }
         }
       }
     },
@@ -277,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按質量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par masse"
           }
         }
       }
@@ -306,6 +366,12 @@
             "state" : "translated",
             "value" : "按體積"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par volume"
+          }
         }
       }
     },
@@ -333,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "摺疊列表"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efface la liste"
           }
         }
       }
@@ -362,6 +434,12 @@
             "state" : "translated",
             "value" : "濃度"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration"
+          }
         }
       }
     },
@@ -389,6 +467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "降低酒精度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diminution du VAB"
           }
         }
       }
@@ -418,6 +502,12 @@
             "state" : "translated",
             "value" : "飲品"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bois"
+          }
         }
       }
     },
@@ -445,6 +535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "展開列表"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élargit la liste"
           }
         }
       }
@@ -474,6 +570,12 @@
             "state" : "translated",
             "value" : "收藏"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
         }
       }
     },
@@ -501,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 iPhone 上收藏物質或新增記錄，即可在這裡找到。"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorisez une substance ou enregistrez une entrée sur votre iPhone pour la trouver ici."
           }
         }
       }
@@ -530,6 +638,12 @@
             "state" : "translated",
             "value" : "提高酒精度"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Augmentation du VAB"
+          }
         }
       }
     },
@@ -557,6 +671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "記錄"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal"
           }
         }
       }
@@ -586,6 +706,12 @@
             "state" : "translated",
             "value" : "已記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligotée"
+          }
         }
       }
     },
@@ -613,6 +739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的用藥"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes médicaments"
           }
         }
       }
@@ -642,6 +774,12 @@
             "state" : "translated",
             "value" : "沒有飲品預設"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de presets de boisson"
+          }
         }
       }
     },
@@ -669,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有收藏"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de favoris"
           }
         }
       }
@@ -698,6 +842,12 @@
             "state" : "translated",
             "value" : "今日無用藥"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de médicaments aujourd'hui."
+          }
         }
       }
     },
@@ -726,6 +876,12 @@
             "state" : "translated",
             "value" : "尚未服用"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore pris"
+          }
         }
       }
     },
@@ -753,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "品脫"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pince"
           }
         }
       }
@@ -816,6 +978,12 @@
             "state" : "translated",
             "value" : "儲存這筆記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre cette entrée"
+          }
         }
       }
     },
@@ -843,6 +1011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除這筆記錄"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprime cette entrée"
           }
         }
       }
@@ -872,6 +1046,12 @@
             "state" : "translated",
             "value" : "烈酒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coup de feu"
+          }
         }
       }
     },
@@ -899,6 +1079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已跳過"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec"
           }
         }
       }
@@ -928,6 +1114,12 @@
             "state" : "translated",
             "value" : "今天已跳過"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passé pour aujourd'hui"
+          }
         }
       }
     },
@@ -955,6 +1147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "濃度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résistance"
           }
         }
       }
@@ -984,6 +1182,12 @@
             "state" : "translated",
             "value" : "膳食補充劑"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppléments"
+          }
         }
       }
     },
@@ -1011,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在同步到 iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation avec l'iPhone"
           }
         }
       }
@@ -1040,6 +1250,12 @@
             "state" : "translated",
             "value" : "全部服用"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenez tout"
+          }
         }
       }
     },
@@ -1067,6 +1283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "攝入"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise"
           }
         }
       }
@@ -1096,6 +1318,12 @@
             "state" : "translated",
             "value" : "容量"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume"
+          }
         }
       }
     },
@@ -1123,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "葡萄酒"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vin"
           }
         }
       }

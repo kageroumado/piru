@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant and es translations to a Localizable.xcstrings catalog.
+"""Apply Chinese, Spanish and French translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish) and is applied to every
-catalog key it covers by the same pass.
+catalog key it covers by the same pass as `localization/fr_translations.py`.
 """
 
 import json
@@ -8892,7 +8892,11 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         for lang in languages:
             export += ["-exportLanguage", lang]
 
-        result = subprocess.run(export, capture_output=True, text=True)
+        try:
+            result = subprocess.run(export, capture_output=True, text=True)
+        except FileNotFoundError:
+            print("  (xcodebuild unavailable; leaving Python output in place)")
+            return False
         if result.returncode != 0:
             print("  (canonicalize failed at export — leaving Python output in place)")
             print(result.stderr.strip()[-500:])

@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "%1$@ 於 %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ à %2$@"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
             "state" : "translated",
             "value" : "%@ %lld%%"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ à %lld pour cent"
+          }
         }
       }
     },
@@ -95,6 +107,12 @@
             "state" : "translated",
             "value" : "%@ 天"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours %@"
+          }
         }
       }
     },
@@ -123,6 +141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 小時"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
           }
         }
       }
@@ -158,6 +182,12 @@
             "state" : "translated",
             "value" : "%@ 處於%@，%lld%%"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dans %@ à %lld pour cent"
+          }
         }
       }
     },
@@ -187,6 +217,12 @@
             "state" : "translated",
             "value" : "%@ 分鐘"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
         }
       }
     },
@@ -211,6 +247,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bpm"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bpm"
@@ -244,6 +286,12 @@
             "state" : "translated",
             "value" : "%lld 筆記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrées %lld"
+          }
         }
       }
     },
@@ -271,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 小時"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldh"
           }
         }
       }
@@ -300,6 +354,12 @@
             "state" : "translated",
             "value" : "%1$lld 小時 %2$lld 分鐘"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldh %lldm"
+          }
         }
       }
     },
@@ -327,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 分鐘"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldm"
           }
         }
       }
@@ -357,6 +423,12 @@
             "state" : "translated",
             "value" : "夜空、五種花色、煙火"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel nocturne, cinq costumes, des feux d'artifice"
+          }
         }
       }
     },
@@ -386,6 +458,12 @@
             "state" : "translated",
             "value" : "隨一天變化的天空"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel qui suit le jour"
+          }
         }
       }
     },
@@ -413,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "和平時差不多"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À peu près à droite"
           }
         }
       }
@@ -442,6 +526,12 @@
             "state" : "translated",
             "value" : "餘韻"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après-gouffre"
+          }
         }
       }
     },
@@ -469,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "另有 %lld 筆"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et %lld plus"
           }
         }
       }
@@ -498,6 +594,12 @@
             "state" : "translated",
             "value" : "極光"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
+          }
         }
       }
     },
@@ -526,6 +628,12 @@
             "state" : "translated",
             "value" : "啤酒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bière"
+          }
         }
       }
     },
@@ -553,6 +661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "兩週一次"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bimensuel"
           }
         }
       }
@@ -583,6 +697,12 @@
             "state" : "translated",
             "value" : "黑漆、金箔、入夜的城市"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laque noire, feuille d'or, ville après sombre"
+          }
         }
       }
     },
@@ -612,6 +732,12 @@
             "state" : "translated",
             "value" : "黑底、紙白與訊號青，來自效應索引"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noir, papier et cyan signal, à partir de l'indice d'effets"
+          }
         }
       }
     },
@@ -639,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "血壓"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pression artérielle"
           }
         }
       }
@@ -668,6 +800,12 @@
             "state" : "translated",
             "value" : "頰黏膜"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buccal"
+          }
         }
       }
     },
@@ -696,6 +834,12 @@
             "state" : "translated",
             "value" : "按質量"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par masse"
+          }
         }
       }
     },
@@ -723,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按體積"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par volume"
           }
         }
       }
@@ -753,6 +903,12 @@
             "state" : "translated",
             "value" : "合併重複記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combiner les entrées répétées"
+          }
         }
       }
     },
@@ -780,6 +936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上升期"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com-up"
           }
         }
       }
@@ -809,6 +971,12 @@
             "state" : "translated",
             "value" : "上升中"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça vient."
+          }
         }
       }
     },
@@ -836,6 +1004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "濃度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration"
           }
         }
       }
@@ -866,6 +1040,12 @@
             "state" : "translated",
             "value" : "冷藍灰，安靜"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cool bleu gris, calme"
+          }
         }
       }
     },
@@ -893,6 +1073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂日期"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours personnalisés"
           }
         }
       }
@@ -922,6 +1108,12 @@
             "state" : "translated",
             "value" : "自訂間隔"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalle personnalisé"
+          }
         }
       }
     },
@@ -950,6 +1142,12 @@
             "state" : "translated",
             "value" : "每日"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours"
+          }
         }
       }
     },
@@ -977,6 +1175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深色模式"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode sombre"
           }
         }
       }
@@ -1007,6 +1211,12 @@
             "state" : "translated",
             "value" : "深紫夜色，一輪睡著的月亮"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une nuit pourpre profonde, une lune endormie"
+          }
         }
       }
     },
@@ -1036,6 +1246,12 @@
             "state" : "translated",
             "value" : "深水、生物螢光、水母"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau profonde, bioluminescence, méduses"
+          }
         }
       }
     },
@@ -1060,6 +1276,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -1092,6 +1314,12 @@
             "state" : "translated",
             "value" : "效果約在 %@ 結束"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les effets se terminent autour de %@"
+          }
         }
       }
     },
@@ -1120,6 +1348,12 @@
             "state" : "translated",
             "value" : "已用時間"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec"
+          }
         }
       }
     },
@@ -1147,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ely.pink"
           }
         }
       }
@@ -1177,6 +1417,12 @@
             "state" : "translated",
             "value" : "祖母綠絲絨、金箔、紅金綠"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velours émeraude, feuille d'or, rouge, or et vert"
+          }
         }
       }
     },
@@ -1205,6 +1451,12 @@
             "state" : "translated",
             "value" : "空腹"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastome vide"
+          }
         }
       }
     },
@@ -1232,6 +1484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
           }
         }
       }
@@ -1262,6 +1520,12 @@
             "state" : "translated",
             "value" : "鐫刻的金色、梅紫夜空、緩緩旋轉的星盤"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or gravé, une nuit de prune, une roue tournante"
+          }
         }
       }
     },
@@ -1291,6 +1555,12 @@
             "state" : "translated",
             "value" : "記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrées"
+          }
         }
       }
     },
@@ -1318,6 +1588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每 %lld 天"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours de %lld"
           }
         }
       }
@@ -1347,6 +1623,12 @@
             "state" : "translated",
             "value" : "每兩天"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les 2 jours"
+          }
         }
       }
     },
@@ -1374,6 +1656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每兩週"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les 2 semaines"
           }
         }
       }
@@ -1403,6 +1691,12 @@
             "state" : "translated",
             "value" : "隔日"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les deux jours"
+          }
         }
       }
     },
@@ -1430,6 +1724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空腹"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jeûné"
           }
         }
       }
@@ -1460,6 +1760,12 @@
             "state" : "translated",
             "value" : "暗色草原上的螢火蟲"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des lucarnes sur une prairie sombre"
+          }
         }
       }
     },
@@ -1487,6 +1793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟隨系統"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre le système"
           }
         }
       }
@@ -1516,6 +1828,12 @@
             "state" : "translated",
             "value" : "吃過正餐"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas complet"
+          }
         }
       }
     },
@@ -1543,6 +1861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紙醉金迷"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatsby"
           }
         }
       }
@@ -1572,6 +1896,12 @@
             "state" : "translated",
             "value" : "石墨"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
         }
       }
     },
@@ -1596,6 +1926,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanabi"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanabi"
@@ -1628,6 +1964,12 @@
             "state" : "translated",
             "value" : "心率"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque"
+          }
         }
       }
     },
@@ -1655,6 +1997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大劑量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lourde"
           }
         }
       }
@@ -1684,6 +2032,12 @@
             "state" : "translated",
             "value" : "Hebi 街機"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebi Arcade"
+          }
         }
       }
     },
@@ -1711,6 +2065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高可信度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haute confiance"
           }
         }
       }
@@ -1740,6 +2100,12 @@
             "state" : "translated",
             "value" : "吸入"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhalation"
+          }
         }
       }
     },
@@ -1767,6 +2133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鼻吸"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insufflation"
           }
         }
       }
@@ -1796,6 +2168,12 @@
             "state" : "translated",
             "value" : "強度"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensité"
+          }
         }
       }
     },
@@ -1823,6 +2201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肌肉注射"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voie intramusculaire"
           }
         }
       }
@@ -1852,6 +2236,12 @@
             "state" : "translated",
             "value" : "靜脈注射"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voie intraveineuse"
+          }
         }
       }
     },
@@ -1879,6 +2269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雷鬼"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pays"
           }
         }
       }
@@ -1908,6 +2304,12 @@
             "state" : "translated",
             "value" : "水母"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poissons-glace"
+          }
         }
       }
     },
@@ -1936,6 +2338,12 @@
             "state" : "translated",
             "value" : "萬花筒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaléidoscope"
+          }
         }
       }
     },
@@ -1960,6 +2368,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumo"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kumo"
@@ -1992,6 +2406,12 @@
             "state" : "translated",
             "value" : "腹部左側"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdominale gauche"
+          }
         }
       }
     },
@@ -2019,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左臂"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bras gauche"
           }
         }
       }
@@ -2048,6 +2474,12 @@
             "state" : "translated",
             "value" : "左臀"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glue gauche"
+          }
         }
       }
     },
@@ -2075,6 +2507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左髖（臀中肌）"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hanche gauche (ventroglutéale)"
           }
         }
       }
@@ -2104,6 +2542,12 @@
             "state" : "translated",
             "value" : "左大腿"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuisse gauche"
+          }
         }
       }
     },
@@ -2131,6 +2575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "偏弱"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins"
           }
         }
       }
@@ -2160,6 +2610,12 @@
             "state" : "translated",
             "value" : "比平時弱"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins que d'habitude"
+          }
         }
       }
     },
@@ -2187,6 +2643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "淺色模式"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode lumière"
           }
         }
       }
@@ -2216,6 +2678,12 @@
             "state" : "translated",
             "value" : "少量進食"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snacking léger"
+          }
         }
       }
     },
@@ -2243,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "亞麻"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linge de maison"
           }
         }
       }
@@ -2272,6 +2746,12 @@
             "state" : "translated",
             "value" : "低可信度"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faible confiance"
+          }
         }
       }
     },
@@ -2299,6 +2779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moi"
           }
         }
       }
@@ -2328,6 +2814,12 @@
             "state" : "translated",
             "value" : "正餐"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas"
+          }
         }
       }
     },
@@ -2355,6 +2847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中等可信度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confiance moyenne"
           }
         }
       }
@@ -2384,6 +2882,12 @@
             "state" : "translated",
             "value" : "每月"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensuel"
+          }
         }
       }
     },
@@ -2412,6 +2916,12 @@
             "state" : "translated",
             "value" : "更多"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
         }
       }
     },
@@ -2439,6 +2949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比平時強"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus que d'habitude"
           }
         }
       }
@@ -2469,6 +2985,12 @@
             "state" : "translated",
             "value" : "CRT 上的霓虹城"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neon City sur un CRT"
+          }
         }
       }
     },
@@ -2497,6 +3019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中性灰，靜止不動"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gris neutre, rien de mouvement"
           }
         }
       }
@@ -2527,6 +3055,12 @@
             "state" : "translated",
             "value" : "夜色與粉色，貼紙與像素"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit et rose, autocollants et pixels"
+          }
         }
       }
     },
@@ -2555,6 +3089,12 @@
             "state" : "translated",
             "value" : "備註"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remarque"
+          }
         }
       }
     },
@@ -2582,6 +3122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前沒有作用中的物質"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d'actif maintenant"
           }
         }
       }
@@ -2679,6 +3225,12 @@
             "state" : "translated",
             "value" : "口服"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voie orale"
+          }
         }
       }
     },
@@ -2707,6 +3259,12 @@
             "state" : "translated",
             "value" : "其他"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres"
+          }
         }
       }
     },
@@ -2734,6 +3292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紙庭"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jardin du papier"
           }
         }
       }
@@ -2803,6 +3367,12 @@
             "state" : "translated",
             "value" : "高峰期 %1$@ 至 %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pic %@ à %@"
+          }
         }
       }
     },
@@ -2832,6 +3402,12 @@
             "state" : "translated",
             "value" : "長春花藍、雪與霜"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periwinkle, neige et gel"
+          }
         }
       }
     },
@@ -2860,6 +3436,12 @@
             "state" : "translated",
             "value" : "品脫"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pince"
+          }
         }
       }
     },
@@ -2884,6 +3466,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -2917,6 +3505,12 @@
             "state" : "translated",
             "value" : "梅紫與紫紅，來自開放百科"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prune et fuchsia, de l'encyclopédie ouverte"
+          }
         }
       }
     },
@@ -2946,6 +3540,12 @@
             "state" : "translated",
             "value" : "新增 %lld 筆記錄"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement des entrées %lld"
+          }
         }
       }
     },
@@ -2973,6 +3573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直腸給藥"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rectal"
           }
         }
       }
@@ -3003,6 +3609,12 @@
             "state" : "translated",
             "value" : "剩餘時間"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rester"
+          }
         }
       }
     },
@@ -3030,6 +3642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腹部右側"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdomin droit"
           }
         }
       }
@@ -3059,6 +3677,12 @@
             "state" : "translated",
             "value" : "右臂"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bras droit"
+          }
         }
       }
     },
@@ -3086,6 +3710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右臀"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glue droit"
           }
         }
       }
@@ -3115,6 +3745,12 @@
             "state" : "translated",
             "value" : "右髖（臀中肌）"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hanche droite (ventroglutéale)"
+          }
         }
       }
     },
@@ -3142,6 +3778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右大腿"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuisse droite"
           }
         }
       }
@@ -3171,6 +3813,12 @@
             "state" : "translated",
             "value" : "Selenia"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélénia"
+          }
         }
       }
     },
@@ -3198,6 +3846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場次已結束"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance terminée"
           }
         }
       }
@@ -3227,6 +3881,12 @@
             "state" : "translated",
             "value" : "烈酒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coup de feu"
+          }
         }
       }
     },
@@ -3255,6 +3915,12 @@
             "state" : "translated",
             "value" : "板岩"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardoise"
+          }
         }
       }
     },
@@ -3282,6 +3948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "少量"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snack"
           }
         }
       }
@@ -3312,6 +3984,12 @@
             "state" : "translated",
             "value" : "柔粉、亮粉、液態玻璃"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose doux, rose chaud, verre liquide"
+          }
         }
       }
     },
@@ -3340,6 +4018,12 @@
             "state" : "translated",
             "value" : "指定日期"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours spécifiques"
+          }
         }
       }
     },
@@ -3367,6 +4051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星野"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Champ stellaire"
           }
         }
       }
@@ -3397,6 +4087,12 @@
             "state" : "translated",
             "value" : "千星之下的鋼藍與金"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleu d'acier et or sous mille étoiles"
+          }
         }
       }
     },
@@ -3424,6 +4120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "濃度"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résistance"
           }
         }
       }
@@ -3453,6 +4155,12 @@
             "state" : "translated",
             "value" : "皮下注射"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-cutanée"
+          }
         }
       }
     },
@@ -3481,6 +4189,12 @@
             "state" : "translated",
             "value" : "舌下"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-linguistique"
+          }
         }
       }
     },
@@ -3505,6 +4219,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -3537,6 +4257,12 @@
             "state" : "translated",
             "value" : "此曲線達到大劑量區間"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette courbe atteint la plage de doses élevées"
+          }
         }
       }
     },
@@ -3564,6 +4290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間軸"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier"
           }
         }
       }
@@ -3593,6 +4325,12 @@
             "state" : "translated",
             "value" : "透皮"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transdermique"
+          }
         }
       }
     },
@@ -3617,6 +4355,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsuki"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsuki"
@@ -3649,6 +4393,12 @@
             "state" : "translated",
             "value" : "未核實"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifié"
+          }
         }
       }
     },
@@ -3677,6 +4427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖紙與炭色，安靜"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier chaud et charbon de bois, calme"
           }
         }
       }
@@ -3707,6 +4463,12 @@
             "state" : "translated",
             "value" : "和紙、枯山水、櫻花"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Washi, sable râpé, sakura"
+          }
         }
       }
     },
@@ -3734,6 +4496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "消退中"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfilés"
           }
         }
       }
@@ -3763,6 +4531,12 @@
             "state" : "translated",
             "value" : "每週"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine"
+          }
         }
       }
     },
@@ -3791,6 +4565,12 @@
             "state" : "translated",
             "value" : "葡萄酒"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vin"
+          }
         }
       }
     },
@@ -3815,6 +4595,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuki"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yuki"
