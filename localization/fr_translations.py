@@ -2446,6 +2446,8 @@ FR: dict[str, str] = {
     "Personalize": "Personnaliser",
     "Personalize Substance…": "Personnaliser la substance…",
     "Pharma Search": "Recherche de médicaments",
+    "Receptor Search": "Recherche par récepteur",
+    "Substances by target and binding strength": "Substances par cible et force de liaison",
     "Pharma Table": "Tableau des médicaments",
     "Pharmaceuticals": "Produits pharmaceutiques",
     "Pharmacokinetics": "Pharmacocinétique",

@@ -20,8 +20,8 @@ func splitTarget(_ target: String) -> (name: String, qualifier: String?) {
     return (name, qualifier.isEmpty ? nil : qualifier)
 }
 
-/// Ki/EC50 display formatter shared with `AdvancedSearchView` — precision
-/// scales with magnitude so small affinities keep their decimals.
+/// Ki/EC50 display formatter: precision scales with magnitude so small
+/// affinities keep their decimals.
 func formatNm(_ value: Double) -> String {
     if value >= 100 { return String(format: "%.0f", value) }
     if value >= 10 { return String(format: "%.1f", value) }

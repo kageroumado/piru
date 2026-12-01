@@ -68,41 +68,6 @@ struct AppNavigatorTests {
     }
 
     @Test
-    func `Pop removes the last element of the current tab's path`() {
-        let nav = makeNavigator(selectedTab: .journal)
-        nav.push(.session(id: UUID()))
-        nav.push(.entry(timestamp: .now, id: UUID()))
-        nav.pop()
-        #expect(nav.path(for: .journal).count == 1)
-    }
-
-    @Test
-    func `Pop on empty path is a no-op`() {
-        let nav = makeNavigator()
-        nav.pop()
-        #expect(nav.path(for: nav.selectedTab).isEmpty)
-    }
-
-    @Test
-    func `popToRoot clears the current tab`() {
-        let nav = makeNavigator(selectedTab: .journal)
-        nav.push(.session(id: UUID()))
-        nav.push(.entry(timestamp: .now, id: UUID()))
-        nav.popToRoot()
-        #expect(nav.path(for: .journal).isEmpty)
-    }
-
-    @Test
-    func `popToRoot in one tab leaves others alone`() {
-        let nav = makeNavigator(selectedTab: .journal)
-        nav.push(.session(id: UUID()), in: .journal)
-        nav.push(.substance(name: "MDMA"), in: .library)
-        nav.popToRoot(in: .journal)
-        #expect(nav.path(for: .journal).isEmpty)
-        #expect(nav.path(for: .library).count == 1)
-    }
-
-    @Test
     func `pathBinding read and write round-trip through the navigator`() throws {
         let nav = makeNavigator(selectedTab: .insights)
         let binding = nav.pathBinding(for: .insights)
@@ -147,16 +112,6 @@ struct AppNavigatorTests {
         nav.present(.profiles)
         nav.dismissAll()
         #expect(nav.sheetStack.isEmpty)
-    }
-
-    @Test
-    func `dismiss(_:) removes a specific sheet`() {
-        let nav = makeNavigator()
-        nav.present(.settings)
-        nav.present(.help)
-        nav.present(.profiles)
-        nav.dismiss(.help)
-        #expect(nav.sheetStack == [.settings, .profiles])
     }
 
     @Test
@@ -297,20 +252,6 @@ struct AppNavigatorTests {
     }
 
     @Test
-    func `Pop with a nav-capable sheet on top pops the sheet path and never the tab`() {
-        let nav = makeNavigator(selectedTab: .journal)
-        nav.push(.session(id: UUID()), in: .journal)
-        nav.present(.sessionDetail)
-        nav.push(.entry(timestamp: .now, id: UUID()))
-        nav.pop()
-        #expect(nav.sheetPath(atDepth: 0).isEmpty)
-        #expect(nav.path(for: .journal).count == 1)
-        // Sheet path already empty — pop must not fall through to the tab.
-        nav.pop()
-        #expect(nav.path(for: .journal).count == 1)
-    }
-
-    @Test
     func `Dismiss clears the dismissed sheet's path`() {
         let nav = makeNavigator()
         nav.present(.sessionDetail)
@@ -337,18 +278,6 @@ struct AppNavigatorTests {
         nav.push(.entry(timestamp: .now, id: UUID()))
         nav.present(.entryDetail(timestamp: .now, id: nil), replacingTop: true)
         #expect(nav.sheetPath(atDepth: 0).isEmpty)
-    }
-
-    @Test
-    func `dismiss(_:) of a mid-stack sheet shifts deeper sheet paths down`() {
-        let nav = makeNavigator()
-        nav.present(.settings)
-        nav.present(.sessionDetail)
-        nav.push(.entry(timestamp: .now, id: UUID()))
-        nav.dismiss(.settings)
-        #expect(nav.sheetStack == [.sessionDetail])
-        #expect(nav.sheetPath(atDepth: 0).count == 1)
-        #expect(nav.sheetPath(atDepth: 1).isEmpty)
     }
 
     // MARK: - Reveal-or-present session detail
@@ -530,7 +459,6 @@ struct RoutesCodableTests {
         SheetRoute.quickLog(routine: nil),
         .settings,
         .help,
-        .onboarding,
         .sessionDetail,
         .entryDetail(timestamp: Date(timeIntervalSince1970: 100), id: nil),
         .entryDetail(
@@ -544,7 +472,6 @@ struct RoutesCodableTests {
         ),
         .dailyDoseLog(category: "Antidepressants"),
         .dailyDoseSettings,
-        .timeAdjust(entryTimestamp: Date(timeIntervalSince1970: 300)),
     ])
     func `Each SheetRoute case round-trips`(route: SheetRoute) throws {
         #expect(try roundTrip(route) == route)

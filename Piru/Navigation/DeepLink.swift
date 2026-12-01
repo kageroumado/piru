@@ -393,7 +393,7 @@ nonisolated enum DeepLink {
     /// Encoding is *lossy* by design: only the top of the sheet stack and the
     /// selected tab are represented. If the stack is empty, the URL is just
     /// the tab selector. If the top sheet has no canonical URL form (e.g.
-    /// `.timeAdjust`), encoding returns `nil`.
+    /// `.sourcePriority`), encoding returns `nil`.
     static func encode(_ snapshot: NavigatorSnapshot) -> URL? {
         // A pinned tab has no URL of its own and emits no `?tab=`: its links
         // find it again by their route (`TabRouting`).
@@ -562,16 +562,13 @@ nonisolated enum DeepLink {
                 components.path = "/\(id.uuidString)"
             }
 
-        case .onboarding,
-             .dailyDoseSettings,
+        case .dailyDoseSettings,
              .personalizeSubstance,
-             .timeAdjust,
              .sourcePriority,
              .spreadsheetImport,
              .psyLogImport,
              .profileRestoreChoices,
              .doseSources,
-             .advancedSearch,
              .inventoryItemEdit,
              .checkInSchedule,
              .sharedSessionPeek,

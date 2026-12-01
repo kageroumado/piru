@@ -141,20 +141,6 @@ final class AppNavigator {
         paths[target, default: []].append(route)
     }
 
-    func pop(in tab: TabID? = nil) {
-        if tab == nil, let top = sheetStack.last, top.supportsPushNavigation {
-            let depth = sheetStack.count - 1
-            guard var sheetPath = sheetPaths[depth], !sheetPath.isEmpty else { return }
-            sheetPath.removeLast()
-            sheetPaths[depth] = sheetPath
-            return
-        }
-        let target = tab ?? selectedTab
-        guard var stack = paths[target], !stack.isEmpty else { return }
-        stack.removeLast()
-        paths[target] = stack
-    }
-
     /// Opens a route from a tab's root list: beside the list in a split tab, pushed otherwise.
     /// When the record beside the list is being edited, it waits for ``resolvePendingRecordChange(discard:)``.
     func openRecord(_ route: PushRoute, besideList: Bool) {
@@ -245,11 +231,6 @@ final class AppNavigator {
         setPath(split.opening(route), in: change.tab)
     }
 
-    func popToRoot(in tab: TabID? = nil) {
-        let target = tab ?? selectedTab
-        paths[target] = []
-    }
-
     func setPath(_ path: [PushRoute], in tab: TabID? = nil) {
         let target = tab ?? selectedTab
         paths[target] = path
@@ -338,18 +319,6 @@ final class AppNavigator {
     func dismissAll() {
         sheetStack.removeAll()
         sheetPaths.removeAll()
-    }
-
-    /// Dismiss the last occurrence of a specific sheet from the stack, for
-    /// dismissing a known sheet from a sibling context.
-    func dismiss(_ sheet: SheetRoute) {
-        guard let idx = sheetStack.lastIndex(of: sheet) else { return }
-        sheetStack.remove(at: idx)
-        // Sheets above `idx` shift down one — their paths must follow.
-        sheetPaths = Dictionary(uniqueKeysWithValues: sheetPaths.compactMap { depth, path in
-            if depth == idx { return nil }
-            return (depth > idx ? depth - 1 : depth, path)
-        })
     }
 
     /// Trim the sheet stack to the given depth. Called by the sheet stack

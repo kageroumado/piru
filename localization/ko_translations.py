@@ -2045,6 +2045,8 @@ KO = {
     "Personalize": "개인 설정",
     "Personalize Substance…": "물질 개인 설정…",
     "Pharma Search": "약품 검색",
+    "Receptor Search": "수용체 검색",
+    "Substances by target and binding strength": "표적과 결합 강도로 물질 찾기",
     "Pharma Table": "약품 표",
     "Pharmaceuticals": "의약품",
     "pharmacokinetics": "약동학",

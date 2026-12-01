@@ -185,6 +185,7 @@ struct PushRouteView: View {
         case .volumetric: SolutionMathView()
         case .recovery: ComedownGuideView()
         case .pharma: PharmaTableView()
+        case .receptorSearch: ReceptorSearchView()
         case .ceiling: CeilingEffectToolView()
         case .benzoEquivalence: DiazepamReferenceView()
         case .opioidEquivalence: OpioidReferenceView()

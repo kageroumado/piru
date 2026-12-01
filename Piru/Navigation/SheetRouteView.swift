@@ -42,9 +42,6 @@ struct SheetRouteView: View {
         case .help:
             HelpView()
 
-        case .onboarding:
-            OnboardingView()
-
         case .sessionDetail:
             NavigationStack(path: navigator.sheetPathBinding(atDepth: depth)) {
                 CurrentSessionHost()
@@ -100,11 +97,6 @@ struct SheetRouteView: View {
                 }
             }
 
-        case let .timeAdjust(timestamp):
-            EntryLookupView(id: nil, timestamp: timestamp) { entry in
-                TimeAdjustHost(entry: entry)
-            }
-
         case let .dailyDoseLog(category):
             LogMedicationsView(category: category)
 
@@ -135,12 +127,6 @@ struct SheetRouteView: View {
                     ProfileRestoreRequest.shared.finish(choices)
                     navigator.dismiss()
                 }
-            }
-
-        case .advancedSearch:
-            NavigationStack {
-                AdvancedSearchView()
-                    .withCancellationCloseButton()
             }
 
         case let .personalizeSubstance(name):
@@ -229,44 +215,6 @@ private struct PersonalizeSubstanceHost: View {
             CustomSubstanceFormView(existing: customStore.first(whereName: name), personalizing: base)
         } else {
             UnmigratedRoutePlaceholder(route: .personalizeSubstance(name: name))
-        }
-    }
-}
-
-/// Hosts the time-adjust mini sheet used from `SessionDetailView`.
-private struct TimeAdjustHost: View {
-    @Bindable var entry: DoseEntry
-    @Environment(\.appNavigator) private var navigator
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.sessionEditingService) private var editing
-    @State private var originalTimestamp: Date?
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                DatePicker(
-                    "Time",
-                    selection: $entry.timestamp,
-                    displayedComponents: [.date, .hourAndMinute],
-                )
-            }
-            .navigationTitle("Adjust Time")
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        navigator.dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityLabel("Close")
-                }
-            }
-        }
-        .presentationDetents([.medium])
-        .onAppear { if originalTimestamp == nil { originalTimestamp = entry.timestamp } }
-        .onDisappear {
-            if let originalTimestamp { editing.retimed(entry, from: originalTimestamp, in: modelContext) }
         }
     }
 }

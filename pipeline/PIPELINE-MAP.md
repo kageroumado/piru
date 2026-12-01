@@ -546,8 +546,7 @@ five of these thirteen.
 `audit/cited_identifiers.py`, `audit/survey_curated_overlay.py`,
 `audit/clean_curated_overlay.py`, `audit/dump_substance_library.py`,
 `audit/dump_for_verification.py`, `audit/dose_sanity.py` (its CLI only — its
-tables are imported by `adjudicate.py`, and `DELETE-CANDIDATES.md:35` already
-records its SOURCE check as superseded), `audit/compare_to_drugbank.py` (its
+tables are imported by `adjudicate.py`), `audit/compare_to_drugbank.py` (its
 CLI only — five of its functions are imported elsewhere),
 `pipeline/publish-db.sh`, `pipeline/run-tests.sh`,
 `pipeline/annotate_screenshot.py`, `audit/source_link_check.py` (documented in

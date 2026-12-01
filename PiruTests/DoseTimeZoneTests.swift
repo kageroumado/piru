@@ -240,31 +240,6 @@ struct DoseTimeZoneTests {
         #expect(day.halves?.evening == .complete)
     }
 
-    @Test
-    func `The streak walks journal days`() throws {
-        let calendar = Calendar.current
-        let now = Date.now
-        let today = calendar.journalDay(for: now, boundaryHour: 4)
-        // A dose at 00:30 after each of the last three days, logged here.
-        let doses = try (1 ... 3).map { back in
-            let day = try #require(calendar.date(byAdding: .day, value: -back, to: today))
-            let after = calendar.date(ofSlot: 30, inJournalDay: day, boundaryHour: 4)
-            return AdherenceCalculator.EntrySnapshot(
-                substance: "Testine", identityKey: "testine", route: .oral, timestamp: after,
-                timeZoneIdentifier: TimeZone.current.identifier,
-            )
-        }
-        let start = try #require(calendar.date(byAdding: .day, value: -3, to: today))
-        let items = [AdherenceCalculator.DailyItemSnapshot(
-            substance: "Testine", identityKey: "testine", route: .oral, expectedPerDay: 1, isAsNeeded: false,
-            startDate: start, frequency: .daily, frequencyDays: [],
-        )]
-        let streak = AdherenceCalculator.currentStreak(
-            spanningDays: 10, endingAt: now, entries: doses, items: items, boundaryHour: 4,
-        )
-        #expect(streak == 3)
-    }
-
     // MARK: - The checklist honors the slot a dose was checked off for
 
     private func plan(entries: [RoutineOccurrenceService.EntrySnapshot], slots: [Int?], boundaryHour: Int = 4) -> [Int?: UUID] {

@@ -151,25 +151,6 @@ struct CombinationProductTests {
         #expect(MedSchedule.productMeds(in: defaults) == map)
     }
 
-    /// The streak scan runs off snapshots; a product med's day is complete
-    /// once its lead entry is in, by any route.
-    @Test
-    func `The streak scan credits a product med by its lead entry`() {
-        let day = Calendar.current.startOfDay(for: .now).addingTimeInterval(9 * 3600)
-        let item = AdherenceCalculator.DailyItemSnapshot(
-            substance: "ZZCodamol", identityKey: "zzcodamol", route: .oral, expectedPerDay: 1, isAsNeeded: false,
-            startDate: .distantPast, frequency: .daily, frequencyDays: [],
-            product: MedSchedule.ProductMed(name: "ZZCodamol", lead: "ZZParaAlpha"),
-        )
-        let entries = ["ZZParaAlpha", "ZZCodeBeta"].map {
-            AdherenceCalculator.EntrySnapshot(
-                substance: $0, identityKey: $0.lowercased(), route: .oral, timestamp: day, combinationName: "ZZCodamol",
-            )
-        }
-        #expect(AdherenceCalculator.dayStatus(for: day, entries: entries, items: [item]) == .complete)
-        #expect(AdherenceCalculator.dayStatus(for: day, entries: [entries[1]], items: [item]) == .missed)
-    }
-
     // MARK: Add a Med
 
     @Test

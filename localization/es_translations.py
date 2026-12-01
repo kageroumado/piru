@@ -2307,6 +2307,8 @@ ES = {
     "Personalize": "Personalizar",
     "Personalize Substance…": "Personalizar sustancia…",
     "Pharma Search": "Búsqueda de fármacos",
+    "Receptor Search": "Búsqueda por receptor",
+    "Substances by target and binding strength": "Sustancias por receptor y fuerza de unión",
     "Pharma Table": "Tabla de fármacos",
     "Pharmaceuticals": "Fármacos",
     "pharmacokinetics": "farmacocinética",

@@ -6422,6 +6422,11 @@ T = {
     ),
     "Personalize": ("个性化", "個人化"),
     "Pharma Search": ("药理搜索", "藥理搜尋"),
+    "Receptor Search": ("受体搜索", "受體搜尋"),
+    "Substances by target and binding strength": (
+        "按靶点和结合强度查找物质",
+        "依標靶和結合強度查找物質",
+    ),
     "Phenethylamines I Have Known and Loved, Shulgin & Shulgin (1991)": (
         "Phenethylamines I Have Known and Loved，Shulgin & Shulgin (1991)",
         "Phenethylamines I Have Known and Loved，Shulgin & Shulgin (1991)",
@@ -10785,6 +10790,7 @@ if __name__ == "__main__":
             "Biometrics",
         }
     )
+    NEW_KEYS.update({"Receptor Search", "Substances by target and binding strength"})
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",

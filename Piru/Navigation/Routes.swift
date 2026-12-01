@@ -56,7 +56,7 @@ nonisolated enum PinnedScreen: Hashable {
     static let pickable: [PinnedScreen] = {
         let tools: [Tool] = [
             .interactions, .inventory, .identify, .calculator, .steadyState, .injectionLevels,
-            .volumetric, .pharma, .benzoEquivalence, .opioidEquivalence, .ceiling,
+            .volumetric, .pharma, .receptorSearch, .benzoEquivalence, .opioidEquivalence, .ceiling,
             .toleranceInfo, .recovery, .drugClasses, .effects,
         ]
         let insights: [Insight] = [
@@ -394,7 +394,6 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case profiles
     case skins
     case help
-    case onboarding
 
     /// Session / entries
     case sessionDetail
@@ -452,7 +451,6 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// opened from the source line under the dose card. Read-only: it explains
     /// the spread, it doesn't change which source wins (that's `.sourcePriority`).
     case doseSources(substance: String, route: RouteOfAdministration)
-    case advancedSearch
 
     /// Inventory
     /// Add / restock sheet. `id == nil` is the generic add form (with a
@@ -464,9 +462,6 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case inventoryItemForm(id: UUID?, prefillSubstance: String? = nil, prefillSalt: String? = nil, prefill: InventoryPrefill? = nil)
     /// Edit screen reached from the detail-view pencil.
     case inventoryItemEdit(id: UUID)
-
-    /// Day utilities
-    case timeAdjust(entryTimestamp: Date)
 
     var id: Self {
         self

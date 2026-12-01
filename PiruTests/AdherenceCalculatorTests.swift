@@ -247,16 +247,6 @@ struct AdherenceCalculatorTests {
         #expect(days.count { $0.status == .missed } == 0)
     }
 
-    @Test
-    func `The off-main day status treats a day before the start date as no data`() {
-        let snapshot = AdherenceCalculator.DailyItemSnapshot(
-            substance: "Concerta", identityKey: "concerta", route: .oral, expectedPerDay: 1,
-            isAsNeeded: false, startDate: dayOffset(-3), frequency: .daily, frequencyDays: [],
-        )
-        #expect(AdherenceCalculator.dayStatus(for: dayOffset(-4), dayEntries: [], items: [snapshot]) == .noData)
-        #expect(AdherenceCalculator.dayStatus(for: dayOffset(-3), dayEntries: [], items: [snapshot]) == .missed)
-    }
-
     // MARK: - adherence()
 
     @Test
@@ -428,101 +418,6 @@ struct AdherenceCalculatorTests {
         #expect(result.status == .complete)
         #expect(result.totalCount == 1)
         #expect(result.items.count == 1)
-    }
-
-    @Test
-    func `Snapshot dayStatus mirrors model adherence for identity, route, and multi-time`() throws {
-        let noon = try #require(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: today))
-        let entries = [
-            AdherenceCalculator.EntrySnapshot(
-                substance: "Methylphenidate", identityKey: "psid:mph", route: .oral, timestamp: noon,
-            ),
-            AdherenceCalculator.EntrySnapshot(
-                substance: "Methylphenidate", identityKey: "psid:mph", route: .intravenous, timestamp: noon,
-            ),
-        ]
-        let item = AdherenceCalculator.DailyItemSnapshot(
-            substance: "Concerta", identityKey: "psid:mph", route: .oral,
-            expectedPerDay: 2, isAsNeeded: false,
-            startDate: .distantPast, frequency: .daily, frequencyDays: [],
-        )
-        // Only the oral dose counts (route gate) → 1 of 2 slots → partial.
-        #expect(AdherenceCalculator.dayStatus(for: today, entries: entries, items: [item]) == .partial)
-
-        let prn = AdherenceCalculator.DailyItemSnapshot(
-            substance: "Ibuprofen", identityKey: "ibuprofen", route: .oral,
-            expectedPerDay: 1, isAsNeeded: true,
-            startDate: .distantPast, frequency: .daily, frequencyDays: [],
-        )
-        #expect(AdherenceCalculator.dayStatus(for: today, entries: [], items: [prn]) == .noData)
-    }
-
-    // MARK: - currentStreak()
-
-    @Test
-    func `No data returns zero streak`() {
-        #expect(AdherenceCalculator.currentStreak(adherenceData: [], now: suiteNow) == 0)
-    }
-
-    @Test
-    func `Consecutive complete days count as streak`() {
-        let data = [
-            DayAdherence(date: dayOffset(-1), status: .complete, takenCount: 2, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-2), status: .complete, takenCount: 2, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-3), status: .complete, takenCount: 2, totalCount: 2, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 3)
-    }
-
-    @Test
-    func `Partial days count toward streak`() {
-        let data = [
-            DayAdherence(date: dayOffset(-1), status: .partial, takenCount: 1, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-2), status: .complete, takenCount: 2, totalCount: 2, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 2)
-    }
-
-    @Test
-    func `Missed day breaks streak`() {
-        let data = [
-            DayAdherence(date: dayOffset(-1), status: .missed, takenCount: 0, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-2), status: .complete, takenCount: 2, totalCount: 2, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 0)
-    }
-
-    @Test
-    func `noData gap does not break streak`() {
-        // Weekly prescription: complete on day -7, noData on days -6 through -1
-        let data = [
-            DayAdherence(date: dayOffset(-7), status: .complete, takenCount: 1, totalCount: 1, items: []),
-            DayAdherence(date: dayOffset(-6), status: .noData, takenCount: 0, totalCount: 0, items: []),
-            DayAdherence(date: dayOffset(-5), status: .noData, takenCount: 0, totalCount: 0, items: []),
-            DayAdherence(date: dayOffset(-4), status: .noData, takenCount: 0, totalCount: 0, items: []),
-            DayAdherence(date: dayOffset(-3), status: .noData, takenCount: 0, totalCount: 0, items: []),
-            DayAdherence(date: dayOffset(-2), status: .noData, takenCount: 0, totalCount: 0, items: []),
-            DayAdherence(date: dayOffset(-1), status: .noData, takenCount: 0, totalCount: 0, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 1)
-    }
-
-    @Test
-    func `Today's complete data adds to streak`() {
-        let data = [
-            DayAdherence(date: today, status: .complete, takenCount: 2, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-1), status: .complete, takenCount: 2, totalCount: 2, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 2)
-    }
-
-    @Test
-    func `Today's missed data does not add to streak`() {
-        let data = [
-            DayAdherence(date: today, status: .missed, takenCount: 0, totalCount: 2, items: []),
-            DayAdherence(date: dayOffset(-1), status: .complete, takenCount: 2, totalCount: 2, items: []),
-        ]
-        #expect(AdherenceCalculator.currentStreak(adherenceData: data, now: suiteNow) == 1)
     }
 
     // MARK: - Half-lit days

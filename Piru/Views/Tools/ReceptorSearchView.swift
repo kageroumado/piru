@@ -5,8 +5,8 @@ import SwiftUI
 /// source attribution (slug + DOI/PMID when known) so users can apply their
 /// own trust filter on top of the global source priority.
 ///
-/// Presented as the ``SheetRoute/advancedSearch`` sheet.
-struct AdvancedSearchView: View {
+/// The Receptor Search tool (``Tool/receptorSearch``).
+struct ReceptorSearchView: View {
     @State private var availableTargets: [(target: String, substanceCount: Int)] = []
     @State private var selectedTarget: String?
     @State private var kiCeilingNm: Double = 1_000
@@ -19,8 +19,13 @@ struct AdvancedSearchView: View {
     var body: some View {
         List {
             filterSection
-            resultsSection
+            // Hidden until a filter is set: an unfiltered query never runs, so
+            // an empty list there would read as a search that found nothing.
+            if queryParams.isActive {
+                resultsSection
+            }
         }
+        .navigationTitle(Text(Tool.receptorSearch.name))
         .task { reloadTargets() }
         // Debounce every filter change through one task so dragging the Ki
         // slider (10 nM steps → up to ~1000 events) doesn't fire a SQLite scan
@@ -139,7 +144,7 @@ private struct BindingHitRow: View {
                 Text(hit.target)
                     .font(.caption.monospaced())
                 Middot()
-                Text(hit.action)
+                actionLabel
                 if let species = hit.species, !species.isEmpty {
                     Middot()
                     Text(species)
@@ -147,25 +152,22 @@ private struct BindingHitRow: View {
                 }
             }
             .captionSecondary()
-            HStack(spacing: Spacing.sm) {
-                Image(systemName: "doc.text.magnifyingglass")
-                    .font(.caption2)
-                    .accessibilityHidden(true)
-                Text(hit.sourceSlug)
-                    .font(.caption2.monospaced())
-                if let pmid = hit.pmid {
-                    Text("· PMID \(pmid)").font(.caption2)
-                } else if let doi = hit.doi, !doi.isEmpty {
-                    Text("· DOI").font(.caption2)
-                }
-            }
-            .foregroundStyle(Theme.tertiaryLabel)
+            sourceLine(slug: hit.sourceSlug, detail: nil, citation: hit.citation, accent: Theme.accent)
         }
         .accessibilityElement(children: .combine)
         .padding(.vertical, Spacing.xxs)
     }
+
+    /// The action's display name; an action the app has no case for shows as stored.
+    private var actionLabel: Text {
+        if let action = BindingAction(rawValue: hit.action) {
+            Text(action.displayName)
+        } else {
+            Text(verbatim: hit.action)
+        }
+    }
 }
 
 #Preview {
-    NavigationStack { AdvancedSearchView() }
+    NavigationStack { ReceptorSearchView() }
 }

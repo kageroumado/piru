@@ -10,6 +10,8 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
     case volumetric
     case recovery
     case pharma
+    /// Substances by receptor target and binding strength, each hit with its source.
+    case receptorSearch
     case ceiling
     case benzoEquivalence
     case opioidEquivalence
@@ -36,6 +38,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .volumetric: "Solution Math"
         case .recovery: "Recovery Guide"
         case .pharma: "Pharma Search"
+        case .receptorSearch: "Receptor Search"
         case .ceiling: "Ceiling Effect"
         case .benzoEquivalence: "Diazepam Equivalence"
         case .opioidEquivalence: "Opioid MME"
@@ -57,6 +60,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .volumetric: "Concentration and solvent volume for a solution"
         case .recovery: "Comedown and aftercare tips"
         case .pharma: "Browse pharmacokinetics for every substance"
+        case .receptorSearch: "Substances by target and binding strength"
         case .ceiling: "When dose and exposure aren't proportional"
         case .benzoEquivalence: "Published benzodiazepine equivalence table"
         case .opioidEquivalence: "Published oral MME reference factors"
@@ -77,6 +81,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .volumetric: "drop"
         case .recovery: "heart.text.square"
         case .pharma: "pills"
+        case .receptorSearch: "scope"
         case .ceiling: "chart.line.uptrend.xyaxis"
         case .benzoEquivalence: "moon.fill"
         case .opioidEquivalence: "cross.case"
@@ -101,11 +106,11 @@ struct ToolsView: View {
     /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
     /// and Data & Backup have their own full-width cards above the grid.
     private let compactTools: [Tool] = [
-        .identify,
-        .calculator, .steadyState,
-        .injectionLevels, .volumetric,
-        .pharma,
+        .identify, .calculator,
+        .steadyState, .injectionLevels,
+        .pharma, .receptorSearch,
         .benzoEquivalence, .opioidEquivalence,
+        .volumetric,
     ]
 
     private let gridColumns = [

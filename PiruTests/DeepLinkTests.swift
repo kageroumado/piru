@@ -653,7 +653,7 @@ struct DeepLinkTests {
     func `Encoding an unrepresentable sheet returns nil`() {
         let snap = NavigatorSnapshot(
             selectedTab: .journal,
-            sheetStack: [.timeAdjust(entryTimestamp: Date(timeIntervalSince1970: 300))],
+            sheetStack: [.sourcePriority],
         )
         #expect(DeepLink.encode(snap) == nil)
     }
