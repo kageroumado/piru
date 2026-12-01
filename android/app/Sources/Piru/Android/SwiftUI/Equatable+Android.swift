@@ -24,7 +24,7 @@ extension View where Self: Equatable {
 }
 
 /// The gate: the content, and the environment values the content reads.
-fileprivate struct AndroidEquatableGate<Content: View & Equatable>: View {
+private struct AndroidEquatableGate<Content: View & Equatable>: View {
     /// The record open beside the list, which the slice marks.
     @Environment(\.selectedRecord) private var selectedRecord
     /// Whether a record opens beside the list or over it.
@@ -42,26 +42,18 @@ fileprivate struct AndroidEquatableGate<Content: View & Equatable>: View {
                 selectedRecord: selectedRecord,
                 opensRecordsBesideList: opensRecordsBesideList,
                 colorScheme: colorScheme,
-                hourMarkFontSize: hourMarkFontSize
-            )
+                hourMarkFontSize: hourMarkFontSize,
+            ),
         )
     }
 }
 
 /// What the gate compares: the content's own equality — which is what `.equatable()`
 /// compares on iOS — and the environment values the content reads.
-fileprivate struct AndroidEquatableKey<Content: Equatable>: Equatable {
+private struct AndroidEquatableKey<Content: Equatable>: Equatable {
     let content: Content
     let selectedRecord: PushRoute?
     let opensRecordsBesideList: Bool
     let colorScheme: ColorScheme
     let hourMarkFontSize: CGFloat
-
-    static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.content == rhs.content
-            && lhs.selectedRecord == rhs.selectedRecord
-            && lhs.opensRecordsBesideList == rhs.opensRecordsBesideList
-            && lhs.colorScheme == rhs.colorScheme
-            && lhs.hourMarkFontSize == rhs.hourMarkFontSize
-    }
 }
