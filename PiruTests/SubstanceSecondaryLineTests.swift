@@ -104,5 +104,9 @@ struct SubstanceSecondaryLineTests {
         #expect(ContentLanguage.zhHant.writesScript(of: "咖啡鹼"))
         #expect(!ContentLanguage.zhHans.writesScript(of: "Кофеин"))
         #expect(!ContentLanguage.en.writesScript(of: "カフェイン"))
+        #expect(ContentLanguage.ko.writesScript(of: "디펜히드라민"))
+        #expect(ContentLanguage.ko.writesScript(of: "Ketamine"))
+        #expect(!ContentLanguage.ko.writesScript(of: "咖啡因"))
+        #expect(!ContentLanguage.en.writesScript(of: "디펜히드라민"))
     }
 }

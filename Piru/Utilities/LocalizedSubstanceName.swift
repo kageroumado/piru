@@ -6,10 +6,12 @@ import os
 /// has an established one. Research chemicals and code names (2C-B, MDMA) have
 /// none and keep their canonical name.
 ///
-/// The names are curated rows of the bundled DB's `localized_names`, loaded once
-/// by ``SubstanceStore`` at index build and held in a lock-guarded static for the
-/// same reason as ``RegionalSubstanceName``: the caller, ``Substance/displayTitle``,
-/// is `nonisolated` and runs inside the detached library sort.
+/// The names are curated rows of the bundled DB's `localized_names` — plus, in
+/// Korean, the titles ``KoreanSubstanceNames`` carries in the app because the
+/// bundled DB is upstream's — loaded once by ``SubstanceStore`` at index build and
+/// held in a lock-guarded static for the same reason as ``RegionalSubstanceName``:
+/// the caller, ``Substance/displayTitle``, is `nonisolated` and runs inside the
+/// detached library sort.
 ///
 /// Display only, and switchable: a user who knows substances by their English
 /// names turns ``usesEnglishNames`` on and every title falls back to the

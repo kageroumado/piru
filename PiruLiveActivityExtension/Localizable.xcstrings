@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "%1$@ 於 %2$@"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
             "state" : "translated",
             "value" : "%@ %lld%%"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld퍼센트"
+          }
         }
       }
     },
@@ -95,6 +107,12 @@
             "state" : "translated",
             "value" : "%@ 天"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@일"
+          }
         }
       }
     },
@@ -123,6 +141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 小時"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@시간"
           }
         }
       }
@@ -158,6 +182,12 @@
             "state" : "translated",
             "value" : "%@ 處於%@，%lld%%"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ %lld퍼센트"
+          }
         }
       }
     },
@@ -187,6 +217,12 @@
             "state" : "translated",
             "value" : "%@ 分鐘"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@분"
+          }
         }
       }
     },
@@ -211,6 +247,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bpm"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bpm"
@@ -244,6 +286,12 @@
             "state" : "translated",
             "value" : "%lld 筆記錄"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %lld개"
+          }
         }
       }
     },
@@ -271,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 小時"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간"
           }
         }
       }
@@ -300,6 +354,12 @@
             "state" : "translated",
             "value" : "%1$lld 小時 %2$lld 分鐘"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간 %lld분"
+          }
         }
       }
     },
@@ -327,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 分鐘"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld분"
           }
         }
       }
@@ -357,6 +423,12 @@
             "state" : "translated",
             "value" : "夜空、五種花色、煙火"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밤하늘, 다섯 가지 무늬, 불꽃놀이"
+          }
         }
       }
     },
@@ -386,6 +458,12 @@
             "state" : "translated",
             "value" : "隨一天變化的天空"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루를 따라가는 하늘"
+          }
         }
       }
     },
@@ -413,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "和平時差不多"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소와 같음"
           }
         }
       }
@@ -442,6 +526,12 @@
             "state" : "translated",
             "value" : "餘韻"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잔여 효과"
+          }
         }
       }
     },
@@ -469,6 +559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "另有 %lld 筆"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외 %lld개"
           }
         }
       }
@@ -498,6 +594,12 @@
             "state" : "translated",
             "value" : "極光"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오로라"
+          }
         }
       }
     },
@@ -526,6 +628,12 @@
             "state" : "translated",
             "value" : "啤酒"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맥주"
+          }
         }
       }
     },
@@ -553,6 +661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "兩週一次"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "격주"
           }
         }
       }
@@ -583,6 +697,12 @@
             "state" : "translated",
             "value" : "黑漆、金箔、入夜的城市"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검은 옻칠, 금박, 해가 진 도시"
+          }
         }
       }
     },
@@ -612,6 +732,12 @@
             "state" : "translated",
             "value" : "黑底、紙白與訊號青，來自效應索引"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검정, 종이색, 신호 청록 — 효과 색인에서"
+          }
         }
       }
     },
@@ -639,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "血壓"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈압"
           }
         }
       }
@@ -668,6 +800,12 @@
             "state" : "translated",
             "value" : "頰黏膜"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼 점막"
+          }
         }
       }
     },
@@ -696,6 +834,12 @@
             "state" : "translated",
             "value" : "按質量"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질량별"
+          }
         }
       }
     },
@@ -723,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按體積"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부피별"
           }
         }
       }
@@ -753,6 +903,12 @@
             "state" : "translated",
             "value" : "合併重複記錄"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반복 기록 합치기"
+          }
         }
       }
     },
@@ -780,6 +936,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上升期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상승"
           }
         }
       }
@@ -809,6 +971,12 @@
             "state" : "translated",
             "value" : "上升中"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상승 중"
+          }
         }
       }
     },
@@ -836,6 +1004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "濃度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "농도"
           }
         }
       }
@@ -866,6 +1040,12 @@
             "state" : "translated",
             "value" : "冷藍灰，安靜"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차분한 청회색"
+          }
         }
       }
     },
@@ -893,6 +1073,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自訂日期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 지정 요일"
           }
         }
       }
@@ -922,6 +1108,12 @@
             "state" : "translated",
             "value" : "自訂間隔"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 지정 간격"
+          }
         }
       }
     },
@@ -950,6 +1142,12 @@
             "state" : "translated",
             "value" : "每日"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일"
+          }
         }
       }
     },
@@ -977,6 +1175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深色模式"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다크 모드"
           }
         }
       }
@@ -1007,6 +1211,12 @@
             "state" : "translated",
             "value" : "深紫夜色，一輪睡著的月亮"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깊은 보랏빛 밤, 잠든 달"
+          }
         }
       }
     },
@@ -1036,6 +1246,12 @@
             "state" : "translated",
             "value" : "深水、生物螢光、水母"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깊은 물, 생물발광, 해파리"
+          }
         }
       }
     },
@@ -1060,6 +1276,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -1092,6 +1314,12 @@
             "state" : "translated",
             "value" : "效果約在 %@ 結束"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "효과는 %@ 무렵 끝남"
+          }
         }
       }
     },
@@ -1120,6 +1348,12 @@
             "state" : "translated",
             "value" : "已用時間"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경과"
+          }
         }
       }
     },
@@ -1144,6 +1378,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ely.pink"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
@@ -1177,6 +1417,12 @@
             "state" : "translated",
             "value" : "祖母綠絲絨、金箔、紅金綠"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에메랄드 벨벳, 금박, 빨강·금색·초록"
+          }
         }
       }
     },
@@ -1205,6 +1451,12 @@
             "state" : "translated",
             "value" : "空腹"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈속"
+          }
         }
       }
     },
@@ -1232,6 +1484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝"
           }
         }
       }
@@ -1262,6 +1520,12 @@
             "state" : "translated",
             "value" : "鐫刻的金色、梅紫夜空、緩緩旋轉的星盤"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새겨진 금, 자두빛 밤, 도는 수레바퀴"
+          }
         }
       }
     },
@@ -1291,6 +1555,12 @@
             "state" : "translated",
             "value" : "記錄"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록"
+          }
         }
       }
     },
@@ -1318,6 +1588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每 %lld 天"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일마다"
           }
         }
       }
@@ -1347,6 +1623,12 @@
             "state" : "translated",
             "value" : "每兩天"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2일마다"
+          }
         }
       }
     },
@@ -1374,6 +1656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每兩週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2주마다"
           }
         }
       }
@@ -1403,6 +1691,12 @@
             "state" : "translated",
             "value" : "隔日"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "격일"
+          }
         }
       }
     },
@@ -1430,6 +1724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空腹"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공복"
           }
         }
       }
@@ -1460,6 +1760,12 @@
             "state" : "translated",
             "value" : "暗色草原上的螢火蟲"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어두운 들판 위의 반딧불"
+          }
         }
       }
     },
@@ -1487,6 +1793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟隨系統"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정 따르기"
           }
         }
       }
@@ -1516,6 +1828,12 @@
             "state" : "translated",
             "value" : "吃過正餐"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제대로 된 식사"
+          }
         }
       }
     },
@@ -1543,6 +1861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "紙醉金迷"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개츠비"
           }
         }
       }
@@ -1572,6 +1896,12 @@
             "state" : "translated",
             "value" : "石墨"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래파이트"
+          }
         }
       }
     },
@@ -1599,6 +1929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanabi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하나비"
           }
         }
       }
@@ -1628,6 +1964,12 @@
             "state" : "translated",
             "value" : "心率"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박수"
+          }
         }
       }
     },
@@ -1655,6 +1997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大劑量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매우 강함"
           }
         }
       }
@@ -1684,6 +2032,12 @@
             "state" : "translated",
             "value" : "Hebi 街機"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "헤비 아케이드"
+          }
         }
       }
     },
@@ -1711,6 +2065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高可信度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신뢰도 높음"
           }
         }
       }
@@ -1740,6 +2100,12 @@
             "state" : "translated",
             "value" : "吸入"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "흡입"
+          }
         }
       }
     },
@@ -1767,6 +2133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鼻吸"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비강 흡입"
           }
         }
       }
@@ -1796,6 +2168,12 @@
             "state" : "translated",
             "value" : "強度"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "강도"
+          }
         }
       }
     },
@@ -1823,6 +2201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肌肉注射"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "근육주사"
           }
         }
       }
@@ -1852,6 +2236,12 @@
             "state" : "translated",
             "value" : "靜脈注射"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정맥주사"
+          }
         }
       }
     },
@@ -1879,6 +2269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雷鬼"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이리"
           }
         }
       }
@@ -1908,6 +2304,12 @@
             "state" : "translated",
             "value" : "水母"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해파리"
+          }
         }
       }
     },
@@ -1935,6 +2337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "萬花筒"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만화경"
           }
         }
       }
@@ -1964,6 +2372,12 @@
             "state" : "translated",
             "value" : "Kumo"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "쿠모"
+          }
         }
       }
     },
@@ -1991,6 +2405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腹部左側"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 배"
           }
         }
       }
@@ -2020,6 +2440,12 @@
             "state" : "translated",
             "value" : "左臂"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼팔"
+          }
         }
       }
     },
@@ -2047,6 +2473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左臀"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 둔부"
           }
         }
       }
@@ -2076,6 +2508,12 @@
             "state" : "translated",
             "value" : "左髖（臀中肌）"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 엉덩이 (중둔근)"
+          }
         }
       }
     },
@@ -2103,6 +2541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左大腿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "왼쪽 허벅지"
           }
         }
       }
@@ -2132,6 +2576,12 @@
             "state" : "translated",
             "value" : "偏弱"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적게"
+          }
         }
       }
     },
@@ -2159,6 +2609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比平時弱"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 적음"
           }
         }
       }
@@ -2188,6 +2644,12 @@
             "state" : "translated",
             "value" : "淺色模式"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이트 모드"
+          }
         }
       }
     },
@@ -2215,6 +2677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "少量進食"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가벼운 간식"
           }
         }
       }
@@ -2244,6 +2712,12 @@
             "state" : "translated",
             "value" : "亞麻"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리넨"
+          }
         }
       }
     },
@@ -2271,6 +2745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低可信度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신뢰도 낮음"
           }
         }
       }
@@ -2300,6 +2780,12 @@
             "state" : "translated",
             "value" : "我"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나"
+          }
         }
       }
     },
@@ -2327,6 +2813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正餐"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "식사"
           }
         }
       }
@@ -2356,6 +2848,12 @@
             "state" : "translated",
             "value" : "中等可信度"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신뢰도 보통"
+          }
         }
       }
     },
@@ -2383,6 +2881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每月"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매월"
           }
         }
       }
@@ -2412,6 +2916,12 @@
             "state" : "translated",
             "value" : "更多"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "많이"
+          }
         }
       }
     },
@@ -2439,6 +2949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比平時強"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 많음"
           }
         }
       }
@@ -2469,6 +2985,12 @@
             "state" : "translated",
             "value" : "CRT 上的霓虹城"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CRT 위의 네온 시티"
+          }
         }
       }
     },
@@ -2497,6 +3019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中性灰，靜止不動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중성 회색, 움직임 없음"
           }
         }
       }
@@ -2527,6 +3055,12 @@
             "state" : "translated",
             "value" : "夜色與粉色，貼紙與像素"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밤과 분홍, 스티커와 픽셀"
+          }
         }
       }
     },
@@ -2554,6 +3088,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "備註"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모"
           }
         }
       }
@@ -2583,6 +3123,12 @@
             "state" : "translated",
             "value" : "目前沒有作用中的物質"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 활성인 것 없음"
+          }
         }
       }
     },
@@ -2610,6 +3156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "消退期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감소"
           }
         }
       }
@@ -2639,6 +3191,12 @@
             "state" : "translated",
             "value" : "起效"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "발현"
+          }
         }
       }
     },
@@ -2666,6 +3224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "口服"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경구"
           }
         }
       }
@@ -2695,6 +3259,12 @@
             "state" : "translated",
             "value" : "其他"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
         }
       }
     },
@@ -2723,6 +3293,12 @@
             "state" : "translated",
             "value" : "紙庭"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이퍼 가든"
+          }
         }
       }
     },
@@ -2750,6 +3326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高峰期"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정점"
           }
         }
       }
@@ -2785,6 +3367,12 @@
             "state" : "translated",
             "value" : "高峰期 %1$@ 至 %2$@"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정점 %@ ~ %@"
+          }
         }
       }
     },
@@ -2814,6 +3402,12 @@
             "state" : "translated",
             "value" : "長春花藍、雪與霜"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페리윙클, 눈과 서리"
+          }
         }
       }
     },
@@ -2842,6 +3436,12 @@
             "state" : "translated",
             "value" : "品脫"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파인트"
+          }
         }
       }
     },
@@ -2866,6 +3466,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -2899,6 +3505,12 @@
             "state" : "translated",
             "value" : "梅紫與紫紅，來自開放百科"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자두빛과 푸크시아 — 열린 백과에서"
+          }
         }
       }
     },
@@ -2928,6 +3540,12 @@
             "state" : "translated",
             "value" : "新增 %lld 筆記錄"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %lld개 남기기"
+          }
         }
       }
     },
@@ -2955,6 +3573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直腸給藥"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직장"
           }
         }
       }
@@ -2985,6 +3609,12 @@
             "state" : "translated",
             "value" : "剩餘時間"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남음"
+          }
         }
       }
     },
@@ -3012,6 +3642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腹部右側"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 배"
           }
         }
       }
@@ -3041,6 +3677,12 @@
             "state" : "translated",
             "value" : "右臂"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른팔"
+          }
         }
       }
     },
@@ -3068,6 +3710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右臀"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 둔부"
           }
         }
       }
@@ -3097,6 +3745,12 @@
             "state" : "translated",
             "value" : "右髖（臀中肌）"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 엉덩이 (중둔근)"
+          }
         }
       }
     },
@@ -3124,6 +3778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右大腿"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오른쪽 허벅지"
           }
         }
       }
@@ -3153,6 +3813,12 @@
             "state" : "translated",
             "value" : "Selenia"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "셀레니아"
+          }
         }
       }
     },
@@ -3180,6 +3846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場次已結束"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 종료"
           }
         }
       }
@@ -3209,6 +3881,12 @@
             "state" : "translated",
             "value" : "烈酒"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "샷"
+          }
         }
       }
     },
@@ -3237,6 +3915,12 @@
             "state" : "translated",
             "value" : "板岩"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "슬레이트"
+          }
         }
       }
     },
@@ -3264,6 +3948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "少量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간식"
           }
         }
       }
@@ -3294,6 +3984,12 @@
             "state" : "translated",
             "value" : "柔粉、亮粉、液態玻璃"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연분홍, 형광 분홍, 액체 유리"
+          }
         }
       }
     },
@@ -3322,6 +4018,12 @@
             "state" : "translated",
             "value" : "指定日期"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "특정 요일"
+          }
         }
       }
     },
@@ -3349,6 +4051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星野"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별밭"
           }
         }
       }
@@ -3379,6 +4087,12 @@
             "state" : "translated",
             "value" : "千星之下的鋼藍與金"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수천 개의 별 아래 강청색과 금색"
+          }
         }
       }
     },
@@ -3406,6 +4120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "濃度"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함량"
           }
         }
       }
@@ -3435,6 +4155,12 @@
             "state" : "translated",
             "value" : "皮下注射"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "피하주사"
+          }
         }
       }
     },
@@ -3463,6 +4189,12 @@
             "state" : "translated",
             "value" : "舌下"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설하"
+          }
         }
       }
     },
@@ -3487,6 +4219,12 @@
           }
         },
         "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -3519,6 +4257,12 @@
             "state" : "translated",
             "value" : "此曲線達到大劑量區間"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡선은 매우 강함 범위에 이릅니다"
+          }
         }
       }
     },
@@ -3546,6 +4290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間軸"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타임라인"
           }
         }
       }
@@ -3575,6 +4325,12 @@
             "state" : "translated",
             "value" : "透皮"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경피"
+          }
         }
       }
     },
@@ -3603,6 +4359,12 @@
             "state" : "translated",
             "value" : "Tsuki"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "츠키"
+          }
         }
       }
     },
@@ -3630,6 +4392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未核實"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미검증"
           }
         }
       }
@@ -3660,6 +4428,12 @@
             "state" : "translated",
             "value" : "暖紙與炭色，安靜"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "따뜻한 종이와 목탄, 고요"
+          }
         }
       }
     },
@@ -3689,6 +4463,12 @@
             "state" : "translated",
             "value" : "和紙、枯山水、櫻花"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화지, 고운 모래, 벚꽃"
+          }
         }
       }
     },
@@ -3716,6 +4496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "消退中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사그라드는 중"
           }
         }
       }
@@ -3745,6 +4531,12 @@
             "state" : "translated",
             "value" : "每週"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매주"
+          }
         }
       }
     },
@@ -3773,6 +4565,12 @@
             "state" : "translated",
             "value" : "葡萄酒"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "와인"
+          }
         }
       }
     },
@@ -3800,6 +4598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yuki"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유키"
           }
         }
       }
