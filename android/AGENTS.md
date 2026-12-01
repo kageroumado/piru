@@ -12,6 +12,17 @@
   `onAppear`, `onDisappear`, `.task`, focus, alerts and confirmation dialogs follow which tab is
   shown. A `.sheet` in tab content still opens while its tab is hidden, so a sheet that can be
   raised by something finishing in the background belongs on the root `AppNavigator` stack.
+- **`.equatable()` skips nothing on Android.** SkipUI's `EquatableView` evaluates its content
+  every time the view around it is evaluated — its own `Evaluate` is the content's — so the
+  timeline's hundreds of day slices were rebuilt on every evaluation of the list around them:
+  a tab switch, a navigation push, the clock's five-minute tick. The `substitutions.txt` rule
+  sends the timeline's day slices to `androidEquatableGated()`
+  (`Android/SwiftUI/Equatable+Android.swift`), which keeps the evaluated content while the
+  value it compares holds. The kept content is not re-evaluated while the comparison holds,
+  so every environment value the gated view reads has to be in the comparison: one left out
+  is one the view keeps showing after it changed. The gate lists the timeline's — the record
+  open beside the list, whether records open beside it, the color scheme and the hour
+  pills' scaled text size — and a new environment read in a gated view means adding it there.
 - **`package-apk.sh` does not restage.** A template, stand-in or `symbols.tsv` change needs
   `build-app.sh`, or at least `python3 android/tools/stage.py`.
 - **Upstream edits go through patches.** Edit the file in `Piru/` or `Shared/`, run

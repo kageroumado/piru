@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -33,6 +34,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Density
@@ -69,11 +73,22 @@ class AndroidCanvasComposer(
             // A blend against the canvas's own earlier draws needs them in a layer of their own.
             modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         }
-        Spacer(
-            modifier = modifier.drawWithCache {
-                // The density as a value: the text measurer keeps layouts by it, and this scope
-                // is one object whose font scale changes under it.
-                val draws = Decoder(program, palette, paths, strings, Density(density, fontScale), layoutDirection).draws()
+        // The density and the direction as values: the text measurer keeps layouts by them,
+        // and the scope the drawing is decoded in is one object whose font scale changes
+        // under it.
+        val density = LocalDensity.current
+        val direction = LocalLayoutDirection.current
+        // The drawing is decoded once and kept while it is the same one. SkipUI rebuilds a
+        // canvas whenever the view around it is evaluated again — a tab switch, a navigation
+        // push, the clock's tick — and decoding it again rebuilds every path as a Compose
+        // path and lays every label out again. The timeline's strip is hundreds of canvases,
+        // so that is the cost of a frame. The key is the drawing itself, so a canvas that
+        // draws the same picture keeps the form it was decoded into.
+        val draws = remember(CanvasKey(program, palette, paths, strings, density, direction)) {
+            Decoder(program, palette, paths, strings, density, direction).draws()
+        }
+        val painting = remember(draws) {
+            Modifier.drawWithCache {
                 onDrawBehind {
                     // A canvas shows nothing past its edges, which the strip's tiles rely on.
                     clipRect {
@@ -82,8 +97,53 @@ class AndroidCanvasComposer(
                         }
                     }
                 }
-            },
-        )
+            }
+        }
+        Spacer(modifier = modifier.then(painting))
+    }
+}
+
+/**
+ * What a canvas holds, as the key its decoded form is kept under: the program, the colors it
+ * names, the strings it holds, the paths it points at, and the metrics it is drawn for. Two
+ * canvases with the same key draw the same picture, so the second one keeps the first one's
+ * decoded paths and text layouts.
+ *
+ * The type scale is part of it through [AndroidCanvasText.typographyGeneration]: a decoded
+ * label holds the layout it was measured with, so a new type scale means a new decoding.
+ */
+private class CanvasKey(
+    private val program: FloatArray,
+    private val palette: List<Color>,
+    private val paths: List<skip.ui.Path>,
+    private val strings: List<String>,
+    private val density: Density,
+    private val direction: LayoutDirection,
+) {
+    /** Read when the key is made, so a new type scale is a new key. */
+    private val typography: Int = AndroidCanvasText.typographyGeneration
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        val that = other as? CanvasKey ?: return false
+        return program.contentEquals(that.program) &&
+            palette == that.palette &&
+            paths == that.paths &&
+            strings == that.strings &&
+            density == that.density &&
+            direction == that.direction &&
+            typography == that.typography
+    }
+
+    override fun hashCode(): Int {
+        var result = program.contentHashCode()
+        result = 31 * result + palette.hashCode()
+        result = 31 * result + paths.hashCode()
+        result = 31 * result + strings.hashCode()
+        result = 31 * result + density.hashCode()
+        result = 31 * result + direction.hashCode()
+        result = 31 * result + typography
+        return result
     }
 }
 
