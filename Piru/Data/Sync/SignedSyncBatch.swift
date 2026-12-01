@@ -2,14 +2,19 @@ import CryptoKit
 import Foundation
 
 /// A batch as it travels: the encoded bytes and the sending device's signature over exactly
-/// those bytes. The receiver checks the signature before decoding, so nothing is canonicalized
-/// and nothing unsigned is ever parsed into a change.
+/// those bytes, under the batch signing context. The receiver checks the signature before
+/// decoding, so nothing is canonicalized and nothing unsigned is ever parsed into a change.
 nonisolated struct SignedSyncBatch: Hashable, Codable, Sendable {
     enum OpenError: Error, Equatable {
         case unknownDevice
         case badSignature
         case wrongDevice
     }
+
+    /// What the signature covers ahead of the payload. The device key signs other things too
+    /// (the relay's read challenge, an admission), each under its own context, so a signature
+    /// given there never opens as a batch.
+    private static let signingContext = Data("glass.kagerou.piru.sync.batch.v1\n".utf8)
 
     /// The sending device, outside the payload so its key is found before anything is decoded.
     let device: SyncDeviceID
@@ -20,14 +25,14 @@ nonisolated struct SignedSyncBatch: Hashable, Codable, Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let payload = try encoder.encode(batch)
-        return try Self(device: batch.device, payload: payload, signature: key.signature(for: payload))
+        return try Self(device: batch.device, payload: payload, signature: key.signature(for: signingContext + payload))
     }
 
     /// The batch, once the signature checks out against the signing key of the device it names.
     /// Every clock reading inside must name that device too: a device signs only its own writes.
     func open(signingKeys: (SyncDeviceID) -> Curve25519.Signing.PublicKey?) throws -> SyncBatch {
         guard let key = signingKeys(device) else { throw OpenError.unknownDevice }
-        guard key.isValidSignature(signature, for: payload) else { throw OpenError.badSignature }
+        guard key.isValidSignature(signature, for: Self.signingContext + payload) else { throw OpenError.badSignature }
         let batch = try JSONDecoder().decode(SyncBatch.self, from: payload)
         guard batch.device == device,
               batch.changes.allSatisfy({ $0.stamps.allSatisfy { $0.device == device } })

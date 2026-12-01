@@ -159,6 +159,17 @@ struct SyncValueTests {
         #expect(tracker.verdict(for: batch(1)) == .duplicate)
         #expect(tracker.verdict(for: batch(2)) == .next)
     }
+
+    /// The device key also answers the relay's challenges. A signature it gave over bytes
+    /// someone else chose must never open as a batch.
+    @Test
+    func `A signature over the bare payload opens nothing`() throws {
+        let key = Curve25519.Signing.PrivateKey()
+        let batch = SyncBatch(journal: journal, device: ownerA, sequence: 1, changes: [])
+        let payload = try SignedSyncBatch.seal(batch, with: key).payload
+        let bare = try SignedSyncBatch(device: ownerA, payload: payload, signature: key.signature(for: payload))
+        #expect(throws: SignedSyncBatch.OpenError.badSignature) { try bare.open(signingKeys: { _ in key.publicKey }) }
+    }
 }
 
 @Suite("Sync engine: capture and merge")
