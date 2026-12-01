@@ -72,16 +72,21 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         case let .gap(missingFrom): return .gap(missingFrom: missingFrom)
         case .next: break
         }
-        var advanced = clock
-        do {
-            for stamp in batch.changes.flatMap(\.stamps) {
-                try advanced.receive(stamp, now: now)
-            }
-        } catch .tooFarAhead {
-            return .deferred
-        } catch {
+        // Counters are checked across the whole batch before any reading's drift. Drift depends
+        // on this device's wall clock and passes with time; a refusal must be the same on every
+        // device, whichever reading each one meets first.
+        let stamps = batch.changes.flatMap(\.stamps)
+        guard stamps.allSatisfy({ $0.counter < HybridClock.maxCounter }) else {
             tracker.markApplied(batch)
             return .refused
+        }
+        var advanced = clock
+        do {
+            for stamp in stamps {
+                try advanced.receive(stamp, now: now)
+            }
+        } catch {
+            return .deferred
         }
         clock = advanced
         tracker.markApplied(batch)

@@ -459,6 +459,21 @@ struct SyncMembershipTests {
         mac.receive(kiri.outbox[0], membership: membership, now: start + 2)
         #expect(mac.store[dose(1)] == ["amount": .double(100)])
     }
+
+    /// One reading is far ahead of the wall clock and another has a counter no clock makes. The
+    /// batch is skipped for good whichever one a device meets first, so no device waits on it
+    /// while another moves on to the sender's next batch.
+    @Test
+    func `An exhausted counter skips the batch whatever other readings it carries`() {
+        let ahead = HybridTimestamp(millis: start + 10 * HybridClock.maxDriftMillis, counter: 0, device: readerPhone)
+        let exhausted = HybridTimestamp(millis: start, counter: .max, device: readerPhone)
+        let changes = [SyncChange(record: dose(1), deleted: ahead), SyncChange(record: dose(2), deleted: exhausted)]
+        for order in [changes, Array(changes.reversed())] {
+            var kiri = SimulatedDevice(journal: journal, device: ownerA)
+            let batch = SyncBatch(journal: journal, device: readerPhone, sequence: 1, changes: order)
+            #expect(kiri.receive(batch, membership: membership, now: start) == .refused)
+        }
+    }
 }
 
 /// SplitMix64, so a failing shuffle replays from its seed.
