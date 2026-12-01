@@ -78,9 +78,18 @@ nonisolated struct HybridClock: Hashable, Codable, Sendable {
         if now > latest.millis {
             latest = HybridTimestamp(millis: now, counter: 0, device: device)
         } else {
-            latest = HybridTimestamp(millis: latest.millis, counter: latest.counter + 1, device: device)
+            latest = reading(millis: latest.millis, after: latest.counter)
         }
         return latest
+    }
+
+    /// The reading that follows `counter` within `millis`. A counter at the limit carries into
+    /// the next millisecond, so every reading this clock makes passes another clock's
+    /// ``maxCounter`` check, however high the counters it has received.
+    private func reading(millis: Int64, after counter: UInt32) -> HybridTimestamp {
+        counter >= Self.maxCounter - 1
+            ? HybridTimestamp(millis: millis + 1, counter: 0, device: device)
+            : HybridTimestamp(millis: millis, counter: counter + 1, device: device)
     }
 
     /// Moves the clock past a reading that arrived from another device.
@@ -90,13 +99,13 @@ nonisolated struct HybridClock: Hashable, Codable, Sendable {
         }
         guard remote.counter < Self.maxCounter else { throw .counterExhausted }
         let millis = max(latest.millis, remote.millis, now)
-        let counter: UInt32 = switch millis {
-        case latest.millis where millis == remote.millis: max(latest.counter, remote.counter) + 1
-        case latest.millis: latest.counter + 1
-        case remote.millis: remote.counter + 1
-        default: 0
+        let seen: UInt32? = switch millis {
+        case latest.millis where millis == remote.millis: max(latest.counter, remote.counter)
+        case latest.millis: latest.counter
+        case remote.millis: remote.counter
+        default: nil
         }
-        latest = HybridTimestamp(millis: millis, counter: counter, device: device)
+        latest = seen.map { reading(millis: millis, after: $0) } ?? HybridTimestamp(millis: millis, counter: 0, device: device)
     }
 }
 

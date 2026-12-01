@@ -438,6 +438,27 @@ struct SyncMembershipTests {
         #expect(kiri.receive(batch, membership: membership, now: start) == .duplicate)
         #expect(kiri.store.isEmpty)
     }
+
+    /// The reading sits an hour ahead with a counter one short of the limit. Kiri's clock moves
+    /// past it, and what Kiri writes next must still pass every other clock's counter check.
+    @Test
+    func `A reading near the counter limit never gets the receiver's next writes refused`() {
+        var kiri = SimulatedDevice(journal: journal, device: ownerA)
+        var mac = SimulatedDevice(journal: journal, device: ownerB)
+        let stamp = HybridTimestamp(
+            millis: start + HybridClock.maxDriftMillis, counter: HybridClock.maxCounter - 1, device: readerPhone,
+        )
+        let change = SyncChange(record: dose(9), fields: ["amount": .init(value: .double(1), stamp: stamp)], created: stamp)
+        let poisoned = SyncBatch(journal: journal, device: readerPhone, sequence: 1, changes: [change])
+        kiri.receive(poisoned, membership: membership, now: start)
+
+        kiri.write(dose(1), ["amount": .double(100)])
+        kiri.flush(now: start + 1)
+        let written = kiri.outbox[0].changes.flatMap(\.stamps)
+        #expect(written.allSatisfy { $0 > stamp && $0.counter < HybridClock.maxCounter })
+        mac.receive(kiri.outbox[0], membership: membership, now: start + 2)
+        #expect(mac.store[dose(1)] == ["amount": .double(100)])
+    }
 }
 
 /// SplitMix64, so a failing shuffle replays from its seed.
