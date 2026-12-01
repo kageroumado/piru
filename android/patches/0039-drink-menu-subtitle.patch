@@ -1,0 +1,21 @@
+Stack drink preset titles and details inside a single Android menu label.
+
+diff --git a/Piru/Views/QuickLog/StagedDoseEditor.swift b/Piru/Views/QuickLog/StagedDoseEditor.swift
+index b95fac04..d3702e08 100644
+--- a/Piru/Views/QuickLog/StagedDoseEditor.swift
++++ b/Piru/Views/QuickLog/StagedDoseEditor.swift
+@@ -496,8 +496,12 @@ private struct DrinkPresetMenu: View {
+                     get: { selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame },
+                     set: { _ in onSelect(preset) },
+                 )) {
+-                    Text(verbatim: "\(preset.emoji) \(preset.name)")
+-                    Text(verbatim: preset.detailLabel)
++                    VStack(alignment: .leading, spacing: 2) {
++                        Text(verbatim: "\(preset.emoji) \(preset.name)")
++                        Text(verbatim: preset.detailLabel)
++                            .font(.subheadline)
++                            .foregroundStyle(.secondary)
++                    }
+                 }
+             }
+             Divider()
