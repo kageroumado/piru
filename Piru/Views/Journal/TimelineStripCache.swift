@@ -18,13 +18,15 @@ nonisolated enum TimelineStripCache {
     nonisolated struct Key: Codable, Equatable, Sendable {
         /// Bumped when the encoded layout changes shape, so a file from an
         /// older build misses instead of half-decoding.
-        var format = 7
+        var format = 8
         let storeGeneration: Int
         let entryCount: Int
         let newestTimestamp: Date?
         let preferences: String
         let day: Date
         let appBuild: String
+        /// The day and hour labels are text in the app's language and clock.
+        var locale = AppLanguageRuntime.locale.identifier
         /// Whose store the strip was built from; generations count per profile.
         var profileID = ProfileScope.currentID
     }

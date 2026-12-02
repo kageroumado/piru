@@ -29,6 +29,43 @@ nonisolated enum AndroidPlatform {
         let tags = (try? kotlin?.languageTags() as String?) ?? ""
         return tags.split(separator: ",").map(String.init)
     }
+
+    /// The locale of the user's first language ("fr-FR"), read once per process, so a
+    /// region's date, time and number conventions apply. swift-foundation fixes
+    /// `Locale.current` at en_001 off Darwin.
+    static let deviceLocale: Locale = languageTags.first.map { Locale(identifier: $0) } ?? Locale(identifier: "en_US")
+}
+
+/// Dates formatted with no locale of their own read in the app's locale. Off Darwin
+/// `Locale.current` is en_001, so Foundation's own `formatted` writes every date in
+/// international English ("Sat 10 Oct") whatever the device's language. Module code
+/// resolves these before Foundation's generic ones; a style that names a locale keeps it.
+nonisolated extension Date {
+    func formatted(_ style: Date.FormatStyle) -> String {
+        style.inAppLocale.format(self)
+    }
+
+    func formatted(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
+        Date.FormatStyle(date: date, time: time).inAppLocale.format(self)
+    }
+
+    func formatted() -> String {
+        formatted(date: .numeric, time: .shortened)
+    }
+
+    func formatted(_ style: Date.RelativeFormatStyle) -> String {
+        var style = style
+        if style.locale.identifier == Locale.current.identifier {
+            style.locale = AppLanguageRuntime.locale
+        }
+        return style.format(self)
+    }
+}
+
+private nonisolated extension Date.FormatStyle {
+    var inAppLocale: Date.FormatStyle {
+        locale.identifier == Locale.current.identifier ? locale(AppLanguageRuntime.locale) : self
+    }
 }
 
 extension Bundle {

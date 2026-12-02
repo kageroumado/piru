@@ -1,4 +1,5 @@
 import SwiftUI
+import Synchronization
 
 /// The Canvas drawing engine behind ``TimelineGraphView`` — every draw pass,
 /// path builder, and scrub-sampling routine, with no view-identity dependency.
@@ -247,7 +248,7 @@ struct TimelineGraphRenderer {
     }
 
     func scrubClockTime(atMinute global: Double) -> String {
-        Self.timeLabelFormatter.string(from: earliestDose.addingTimeInterval(global * 60))
+        AppDateText.string(from: earliestDose.addingTimeInterval(global * 60), template: "j:mm")
     }
 
     // MARK: - Milestones
@@ -1985,20 +1986,6 @@ struct TimelineGraphRenderer {
 
     // MARK: - Time Labels
 
-    private static let timeLabelFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = .current
-        f.setLocalizedDateFormatFromTemplate("j:mm")
-        return f
-    }()
-
-    private static let timeHourFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = .current
-        f.setLocalizedDateFormatFromTemplate("j")
-        return f
-    }()
-
     private func drawTimeLabels(
         context: GraphicsContext,
         size: CGSize,
@@ -2047,8 +2034,8 @@ struct TimelineGraphRenderer {
             let minute = calendar.component(.minute, from: tickDate)
             if x >= 0, x <= size.width, minute == 0 || !windowHasWholeHour {
                 let label = minute == 0
-                    ? Self.timeHourFormatter.string(from: tickDate)
-                    : Self.timeLabelFormatter.string(from: tickDate)
+                    ? AppDateText.string(from: tickDate, template: "j")
+                    : AppDateText.string(from: tickDate, template: "j:mm")
 
                 let text = Text(label).font(.system(size: 10, weight: .medium, design: .rounded)).foregroundStyle(.primary.legibleOpacity(0.6))
                 let resolved = context.resolve(text)
@@ -2150,6 +2137,28 @@ struct TimelineGraphRenderer {
                 }
             }
             hour += hourStep
+        }
+    }
+}
+
+/// Date text from a `DateFormatter` template in the app's language and clock.
+/// A formatter is built once per language and template, so a language switched
+/// in Settings applies to the next label drawn.
+nonisolated enum AppDateText {
+    private static let formatters = Mutex<[String: DateFormatter]>([:])
+
+    static func string(from date: Date, template: String) -> String {
+        let locale = AppLanguageRuntime.locale
+        let key = "\(locale.identifier) \(template)"
+        return formatters.withLock { formatters in
+            let formatter = formatters[key] ?? {
+                let formatter = DateFormatter()
+                formatter.locale = locale
+                formatter.setLocalizedDateFormatFromTemplate(template)
+                return formatter
+            }()
+            formatters[key] = formatter
+            return formatter.string(from: date)
         }
     }
 }

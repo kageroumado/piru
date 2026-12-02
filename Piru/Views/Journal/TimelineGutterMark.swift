@@ -246,7 +246,13 @@ enum TimelineHourMark {
     /// The hour-only label for `date` in the current locale and the user's
     /// 12/24 h preference.
     static func label(for date: Date) -> String {
-        date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .abbreviated)))
+        #if os(Android)
+            // swift-foundation reads an AM/PM request as a 12-hour clock in every locale.
+            let twelveHour = [.oneToTwelve, .zeroToEleven].contains(AppLanguageRuntime.locale.hourCycle)
+            return date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: twelveHour ? .abbreviated : .omitted)))
+        #else
+            date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .abbreviated)))
+        #endif
     }
 
     /// Draws the pill for the hour at slice-local `y`, hanging from the
