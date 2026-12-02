@@ -43170,12 +43170,12 @@
     "effects": [],
     "references": [
       "Jansson R, Lindström B, Dahlberg PA. Pharmacokinetic properties and bioavailability of methimazole. Clin Pharmacokinet 1985;10(5):443-50 (PMID 4042519): elimination t½β 4.9 to 5.7 h after 10 mg IV in healthy subjects",
-      "https://doi.org/10.1210/endo-112-1-86",
+      "Reversible and Irreversible Inhibition of Thyroid Peroxidase-Catalyzed Iodination by Thioureylene Drugs*",
       "Tapazole (methimazole) label, Pfizer, rev. 9/2024",
       "Thyrozol (Thiamazol) Fachinformation",
       "https://my.clevelandclinic.org/health/drugs/19402-methimazole-tablets",
-      "https://doi.org/10.1056/NEJM198411223112106",
-      "PMID 6642787"
+      "Antithyroid Drugs",
+      "Comparative bioavailability of carbimazole and methimazole."
     ],
     "data_gaps": [
       "dose_ranges_by_route",
