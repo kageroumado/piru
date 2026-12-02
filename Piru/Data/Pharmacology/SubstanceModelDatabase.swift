@@ -44,6 +44,9 @@ nonisolated enum SubstanceModelDatabase {
     /// understated in the DB); MDMA is outside the calibration set and in practice its curve is
     /// unaffected by this bound.
     private static let maxTransporterWeight = 4.0
+    /// How many times tighter than DAT a reuptake blocker binds another transporter before it counts as
+    /// selective for that one (``transporterProfile(_:)``).
+    private static let selectivityLimit = 10.0
 
     /// Per-substance overrides applied on top of the DB-derived base. Every field is optional: a `nil`
     /// PK field means "trust the DB"; a set PK field patches a DB value that is missing or wrong for the
@@ -215,7 +218,19 @@ nonisolated enum SubstanceModelDatabase {
             best.flatMap { tightest($0, symbol) } ?? tightest(pool, symbol)
         }
         let datKd = kd("DAT"), netKd = kd("NET"), sertKd = kd("SERT")
-        guard let referenceKd = datKd ?? [netKd, sertKd].compactMap(\.self).min() else { return nil }
+        // DAT is the reference (weight 1): the scale the dopamine stage is tuned to. A reuptake blocker
+        // that binds another transporter more than `selectivityLimit` times tighter is selective for that
+        // one, so it is the reference instead and DAT keeps its small ratio: an SSRI is not given a
+        // stimulant's dopamine weight. Releasers stay DA-normalized whatever their ratios.
+        let tightestOther = [netKd, sertKd].compactMap(\.self).min()
+        let referenceKd: Double
+        if !releaser, let datKd, let tightestOther, tightestOther * selectivityLimit < datKd {
+            referenceKd = tightestOther
+        } else if let anchor = datKd ?? tightestOther {
+            referenceKd = anchor
+        } else {
+            return nil
+        }
         func weight(_ value: Double?) -> Double {
             guard let value, value > 0 else { return 0 }
             return Swift.min(referenceKd / value, maxTransporterWeight)

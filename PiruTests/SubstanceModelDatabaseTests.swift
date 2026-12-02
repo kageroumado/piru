@@ -53,13 +53,47 @@ struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `A serotonergic releaser reads warmth-led with a sedation tail`() throws {
+    func `A serotonergic releaser reads warmth-led, its Energy ending in lethargy just under the baseline`() throws {
         let mdma = try #require(params("MDMA"))
         #expect(mdma.releaser)
         #expect(mdma.wSERT > mdma.wDAT) // 5-HT-dominant mix from the data
         let o = sim(mdma, 110)
         #expect((o.content.max() ?? 0) > 0.3) // warmth
-        #expect((o.drive.min() ?? 0) < 0) // 5-HT sedation outlasts the catecholamine drive
+        // Serotonin uses up the drive and stops at the baseline; the stores' lethargy sits under it.
+        let floor = o.drive.min() ?? 0
+        #expect(floor < 0 && floor > -0.5)
+    }
+
+    /// An SSRI binds SERT far tighter than DAT, so SERT is its reference transporter and its dopamine
+    /// weight is the small ratio. Beside a stimulant it leaves Energy and Feeling to the stimulant.
+    @Test
+    func `A SERT-selective reuptake blocker carries no stimulant's dopamine weight and does not sedate`() throws {
+        let sertraline = try #require(params("Sertraline"))
+        #expect(!sertraline.releaser)
+        #expect(sertraline.wSERT == 1)
+        #expect(sertraline.wDAT < 0.1)
+        let alone = sim(sertraline, 100)
+        #expect((alone.drive.min() ?? -1) > -0.05)
+        #expect((alone.drive.max() ?? 1) < 0.4) // under the "Driven" band
+        #expect((alone.eu.max() ?? 1) < 0.1)
+
+        let mph = try #require(params("methylphenidate"))
+        let stimulant = sim(mph, 20)
+        let both = EffectEngine.simulate(
+            EffectParams(),
+            agents: [EffectAgent(params: mph, doseMg: 20), EffectAgent(params: sertraline, doseMg: 100, at: [0.75])],
+            tMax: 12,
+        )
+        #expect((both.drive.min() ?? -1) > -0.05)
+        #expect((both.drive.max() ?? 0) > 0.9 * (stimulant.drive.max() ?? 1))
+    }
+
+    @Test
+    func `Every calibrated substance stays DA-normalized`() throws {
+        for name in ["amphetamine", "methylphenidate", "mephedrone", "3-MMC", "2-MMC"] {
+            let calibrated = try #require(params(name), "\(name)")
+            #expect(calibrated.wDAT == 1, "\(name)")
+        }
     }
 
     @Test
