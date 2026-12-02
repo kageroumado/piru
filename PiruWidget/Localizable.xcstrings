@@ -1683,6 +1683,12 @@
             "value" : "캡슐"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cápsula"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1722,6 +1728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "캡슐"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cápsulas"
           }
         },
         "zh-Hans" : {
@@ -2413,6 +2425,12 @@
             "value" : "방울"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gota"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2452,6 +2470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "방울"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gotas"
           }
         },
         "zh-Hans" : {
@@ -7527,6 +7551,12 @@
             "value" : "정"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comprimido"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7566,6 +7596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "정"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comprimidos"
           }
         },
         "zh-Hans" : {
@@ -8116,6 +8152,12 @@
             "value" : "단위"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unidade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8155,6 +8197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "단위"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unidades"
           }
         },
         "zh-Hans" : {

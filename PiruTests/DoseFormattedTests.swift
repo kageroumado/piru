@@ -69,16 +69,16 @@ struct UnitDisplayTests {
 
     @Test
     func `A count agrees with the amount as printed`() {
-        #expect(String.takesSingular(0.9996, french: false))
-        #expect(!String.takesSingular(1.5, french: false))
-        #expect(!String.takesSingular(0.5, french: false))
+        #expect(String.takesSingular(0.9996, singularBelowTwo: false))
+        #expect(!String.takesSingular(1.5, singularBelowTwo: false))
+        #expect(!String.takesSingular(0.5, singularBelowTwo: false))
     }
 
     @Test
-    func `French takes the singular below two`() {
-        #expect(String.takesSingular(0.5, french: true))
-        #expect(String.takesSingular(1.5, french: true))
-        #expect(!String.takesSingular(2, french: true))
+    func `French and Portuguese take the singular below two`() {
+        #expect(String.takesSingular(0.5, singularBelowTwo: true))
+        #expect(String.takesSingular(1.5, singularBelowTwo: true))
+        #expect(!String.takesSingular(2, singularBelowTwo: true))
     }
 
     @Test

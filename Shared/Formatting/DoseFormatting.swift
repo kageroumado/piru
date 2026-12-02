@@ -78,8 +78,9 @@ nonisolated extension String {
     func unitDisplay(for amount: Double) -> String {
         guard Self.singularizableCountUnits.contains(lowercased()) else { return self }
         let localized = self == lowercased()
-        let french = localized && AppLanguageRuntime.localization.hasPrefix("fr")
-        let english = Self.takesSingular(amount, french: french) ? String(dropLast()) : self
+        let language = AppLanguageRuntime.localization
+        let belowTwo = localized && (language.hasPrefix("fr") || language.hasPrefix("pt"))
+        let english = Self.takesSingular(amount, singularBelowTwo: belowTwo) ? String(dropLast()) : self
         guard localized else { return english }
         return Self.localizedCountUnit(english) ?? english
     }
@@ -87,10 +88,11 @@ nonisolated extension String {
     /// Whether a count reads singular, judged on the amount rounded as
     /// ``Double/doseFormatted`` prints it, so a stored 0.9996 that shows as "1"
     /// agrees with it. English and Spanish take the singular at one only;
-    /// French takes it from 0 up to 2 (CLDR "one": "1,5 comprimé").
-    static func takesSingular(_ amount: Double, french: Bool) -> Bool {
+    /// French and Brazilian Portuguese take it from 0 up to 2 (CLDR "one":
+    /// "1,5 comprimé", "1,5 comprimido").
+    static func takesSingular(_ amount: Double, singularBelowTwo: Bool) -> Bool {
         let shown = (Swift.abs(amount) * 100).rounded() / 100
-        return french ? shown < 2 : shown == 1
+        return singularBelowTwo ? shown < 2 : shown == 1
     }
 
     /// The unit as a picker or menu lists it: a count unit in its plural.
