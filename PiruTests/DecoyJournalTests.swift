@@ -256,12 +256,21 @@ struct DecoyJournalTests {
         let launched = fixture.journal(over: relaunched)
         var leaves = 0
         launched.left = { leaves += 1 }
+        await lock.reconcile()
         await launched.finishLaunch()
         #expect(launched.isShowing)
 
-        // App Lock turned off from the user's own journal forgot it, and
-        // nothing else brings that journal back: the launch does.
+        // App Lock that reads as off while the real passcode is still there
+        // was lost, not turned off: the decoy stays.
         PrivacySettings.setAppLockEnabled(false, defaults: fixture.lens.defaults)
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(launched.isShowing)
+
+        // App Lock turned off from the user's own journal forgot the real
+        // passcode, and nothing else brings that journal back: the launch does.
+        try await fixture.vault.remove()
+        await lock.reconcile()
         await launched.finishLaunch()
         #expect(!launched.isShowing)
         #expect(leaves == 1)

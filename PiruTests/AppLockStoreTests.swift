@@ -335,6 +335,18 @@ struct AppLockStoreTests {
     }
 
     @Test
+    func `A passcode item found while the decoy journal shows turns App Lock back on`() async throws {
+        let fixture = try AppLockFixture()
+        try await fixture.vault.setPasscode("111111")
+        PrivacySettings.setLens(.decoy, defaults: fixture.defaults)
+        let lock = fixture.launch()
+        #expect(!lock.isEnabled)
+        await lock.reconcile()
+        #expect(lock.isEnabled)
+        #expect(await fixture.vault.match("111111") == .passcode)
+    }
+
+    @Test
     func `A restore without the passcode item opens with App Lock off`() async throws {
         let fixture = try AppLockFixture()
         PrivacySettings.setAppLockEnabled(true, defaults: fixture.defaults)
