@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a merged change asks of the local store.
-nonisolated enum SyncApplication: Hashable, Sendable {
+nonisolated enum SyncApplication: Hashable, Codable, Sendable {
     /// Make the record with these values: every field it has.
     case create(SyncRecordKey, [String: SyncValue])
     /// Set these fields on the existing record.
@@ -28,7 +28,7 @@ nonisolated struct SyncCapture: Hashable, Sendable {
 }
 
 /// A reference cleared because a merged deletion removed its target, and that deletion's reading.
-nonisolated struct SyncCause: Hashable, Sendable {
+nonisolated struct SyncCause: Hashable, Codable, Sendable {
     let stamp: HybridTimestamp
     let field: String
 }
@@ -104,9 +104,64 @@ nonisolated struct SyncLedger: Hashable, Codable, Sendable {
     private(set) var records: [SyncRecordKey: Entry] = [:]
     /// The reference fields waiting on each target, from every entry's ``Entry/unapplied``.
     private(set) var waiting: [SyncRecordKey: Set<SyncFieldRef>] = [:]
+    /// Records changed since the last ``takeChanged()``: what a save of the ledger must write.
+    private var changed: Set<SyncRecordKey> = []
+
+    init() {}
+
+    /// A ledger holding `records`, as a save left them.
+    init(records: [SyncRecordKey: Entry]) {
+        self.records = records
+        for (key, entry) in records {
+            for (field, unapplied) in entry.unapplied {
+                if let target = unapplied.target {
+                    waiting[target, default: []].insert(SyncFieldRef(record: key, field: field))
+                }
+            }
+        }
+    }
 
     subscript(key: SyncRecordKey) -> Entry? {
         records[key]
+    }
+
+    /// The records changed since the last call, each with its entry now.
+    mutating func takeChanged() -> [SyncRecordKey: Entry] {
+        defer { changed = [] }
+        return Dictionary(uniqueKeysWithValues: changed.compactMap { key in records[key].map { (key, $0) } })
+    }
+
+    /// Marks records as changed again, after a save of them failed.
+    mutating func restoreChanged(_ keys: some Sequence<SyncRecordKey>) {
+        changed.formUnion(keys)
+    }
+
+    private mutating func put(_ entry: Entry, at key: SyncRecordKey) {
+        records[key] = entry
+        changed.insert(key)
+    }
+
+    // The ledger is its records: the waiting index follows from them, and which records changed
+    // since the last save is bookkeeping that never travels.
+    private enum CodingKeys: String, CodingKey {
+        case records
+    }
+
+    init(from decoder: any Decoder) throws {
+        try self.init(records: decoder.container(keyedBy: CodingKeys.self).decode([SyncRecordKey: Entry].self, forKey: .records))
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(records, forKey: .records)
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.records == rhs.records
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(records)
     }
 
     /// Live records of these types, for telling which ones a full scan of the store no longer finds.
@@ -173,7 +228,7 @@ nonisolated extension SyncLedger {
             entry.fields[name] = FieldState(write)
             clearUnapplied(&entry, key, field: name)
         }
-        records[key] = entry
+        put(entry, at: key)
         return winners.isEmpty ? nil : .update(key, winners.mapValues(\.value))
     }
 
@@ -184,13 +239,13 @@ nonisolated extension SyncLedger {
     ) -> SyncApplication? {
         let wasLive = previous.isLive
         let before = previous.fields
-        guard let author = entry.author else {
-            records[key] = entry
-            return nil
-        }
         if let ownerDeletion = entry.deletions[owner] {
             markDeleted(key, at: ownerDeletion)
             return wasLive ? .delete(key, ownerDeletion) : nil
+        }
+        guard let author = entry.author else {
+            put(entry, at: key)
+            return nil
         }
         var view: [String: SyncFieldWrite] = [:]
         for person in Set([owner, author]) {
@@ -211,7 +266,7 @@ nonisolated extension SyncLedger {
             entry.writes = [:]
             entry.deletions = [:]
         }
-        records[key] = entry
+        put(entry, at: key)
         if !entry.isLive {
             return wasLive ? entry.hidden.map { .delete(key, $0) } : nil
         }
@@ -225,7 +280,7 @@ nonisolated extension SyncLedger {
         for name in Array(entry.unapplied.keys) {
             clearUnapplied(&entry, key, field: name)
         }
-        records[key] = Entry(created: entry.created, author: entry.author, deleted: stamp)
+        put(Entry(created: entry.created, author: entry.author, deleted: stamp), at: key)
     }
 }
 
@@ -317,7 +372,7 @@ nonisolated extension SyncLedger {
         guard var entry = records[record], entry.isLive else { return }
         clearUnapplied(&entry, record, field: field)
         entry.unapplied[field] = Unapplied(storeDigest: storeValue.digest, value: mergedValue, target: target)
-        records[record] = entry
+        put(entry, at: record)
         if let target {
             waiting[target, default: []].insert(SyncFieldRef(record: record, field: field))
         }
@@ -328,7 +383,10 @@ nonisolated extension SyncLedger {
     mutating func takeWaiting(on target: SyncRecordKey) -> [SyncFieldRef] {
         let refs = waiting.removeValue(forKey: target) ?? []
         for ref in refs {
-            records[ref.record]?.unapplied[ref.field] = nil
+            if var entry = records[ref.record] {
+                entry.unapplied[ref.field] = nil
+                put(entry, at: ref.record)
+            }
         }
         return refs.sorted { ($0.record, $0.field) < ($1.record, $1.field) }
     }
@@ -346,7 +404,7 @@ nonisolated extension SyncLedger {
     mutating func clearUnapplied(_ ref: SyncFieldRef) {
         guard var entry = records[ref.record] else { return }
         clearUnapplied(&entry, ref.record, field: ref.field)
-        records[ref.record] = entry
+        put(entry, at: ref.record)
     }
 
     private mutating func clearUnapplied(_ entry: inout Entry, _ record: SyncRecordKey, field: String) {

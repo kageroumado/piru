@@ -14,6 +14,9 @@ nonisolated struct SyncMembership: Hashable, Codable, Sendable {
         var signingKey: Data
         /// X25519, raw representation: what this journal's changes are sealed to.
         var agreementKey: Data
+        /// A device removed from the journal. It sends nothing more, but the writes it made stay
+        /// its person's, so they still merge when another device forwards them.
+        var retired = false
     }
 
     var owner: UUID
@@ -50,6 +53,36 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         clock = HybridClock(device: device)
     }
 
+    /// Everything but the ledger, which is saved a record at a time.
+    struct Header: Hashable, Codable, Sendable {
+        let journal: UUID
+        let clock: HybridClock
+        let tracker: SyncSequenceTracker
+        let sentSequence: UInt64
+    }
+
+    var header: Header {
+        Header(journal: journal, clock: clock, tracker: tracker, sentSequence: sentSequence)
+    }
+
+    /// A replica as a save left it.
+    init(header: Header, ledger: SyncLedger) {
+        journal = header.journal
+        clock = header.clock
+        tracker = header.tracker
+        sentSequence = header.sentSequence
+        self.ledger = ledger
+    }
+
+    /// The ledger records changed since the last call, for saving.
+    mutating func takeChangedRecords() -> [SyncRecordKey: SyncLedger.Entry] {
+        ledger.takeChanged()
+    }
+
+    mutating func restoreChanged(_ keys: some Sequence<SyncRecordKey>) {
+        ledger.restoreChanged(keys)
+    }
+
     var device: SyncDeviceID {
         clock.device
     }
@@ -75,7 +108,12 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         case .duplicate: return .duplicate
         case .unseen: break
         }
-        guard let person = membership.devices[batch.device]?.person else { return .deferred }
+        guard let member = membership.devices[batch.device] else { return .deferred }
+        guard !member.retired else {
+            tracker.markApplied(batch)
+            return .refused
+        }
+        let person = member.person
         // Counters are checked across the whole batch before any reading's drift. Drift depends
         // on this device's wall clock and passes with time; a refusal must be the same on every
         // device, whichever reading each one meets first.
@@ -103,6 +141,21 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
             }
         }
         return .applied(applications, refused: refused)
+    }
+
+    /// Moves the clock past one change's readings and merges it as `person`'s. `nil` when a
+    /// reading is too far ahead to take yet.
+    mutating func merge(_ change: SyncChange, by person: UUID, membership: SyncMembership, now: Int64) -> SyncLedger.MergeResult? {
+        var advanced = clock
+        do {
+            for stamp in change.stamps {
+                try advanced.receive(stamp, now: now)
+            }
+        } catch {
+            return nil
+        }
+        clock = advanced
+        return ledger.merge(change, by: person, in: membership)
     }
 
     /// See ``SyncLedger/markUnapplied(_:field:storeValue:mergedValue:target:)``.

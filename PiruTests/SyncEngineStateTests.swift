@@ -1,0 +1,433 @@
+import CryptoKit
+import Foundation
+import SwiftData
+import Testing
+@testable import Piru
+
+/// A device: its journal store, its saved sync state and an engine over both. ``restart()`` makes
+/// a new engine over the same store and state, as a relaunch after a crash does.
+private final class Phone {
+    let device = SyncDeviceID()
+    let key = Curve25519.Signing.PrivateKey()
+    let container: ModelContainer
+    let state: SyncStateStore
+    var engine: SyncEngine
+
+    init(journal: UUID, membership: SyncMembership) throws {
+        container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        state = try SyncStateStore(url: nil)
+        engine = SyncEngine(
+            container: container, state: state, codec: SignedSyncCodec(device: device, signingKey: key),
+            membership: membership, journal: journal, device: device,
+        )
+    }
+
+    func restart() {
+        engine = SyncEngine(
+            container: container, state: state, codec: engine.codec, membership: engine.membership,
+            journal: engine.replica.journal, device: device,
+        )
+    }
+
+    /// A context of the app's own, as the journal screens use.
+    var app: ModelContext {
+        ModelContext(container)
+    }
+
+    func doses() throws -> [DoseEntry] {
+        try app.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.substance)]))
+    }
+}
+
+/// Two or more phones of one owner, with the relay as a direct hand-over of each outbox.
+private struct Household {
+    let journal = UUID()
+    let owner = UUID()
+    var phones: [Phone] = []
+    let now: Int64 = 1_800_000_000_000
+
+    init(count: Int) throws {
+        var keyless = SyncMembership(owner: owner)
+        let made = try (0 ..< count).map { _ in try Phone(journal: journal, membership: keyless) }
+        for phone in made {
+            keyless.devices[phone.device] = .init(
+                person: owner, signingKey: phone.key.publicKey.rawRepresentation, agreementKey: Data(),
+            )
+        }
+        for phone in made {
+            phone.engine.membership = keyless
+        }
+        phones = made
+    }
+
+    /// Captures on `from` and hands its whole outbox to `to`.
+    func send(_ from: Phone, to: Phone, at offset: Int64) throws {
+        try from.engine.captureLocalChanges(now: now + offset)
+        for item in try from.engine.outbox() {
+            _ = try to.engine.receive(item.envelope, now: now + offset)
+        }
+    }
+
+    /// Runs the whole catch-up exchange from `initiator` to `responder`. Answers the number of
+    /// envelopes that crossed.
+    @discardableResult
+    func reconcile(_ initiator: Phone, with responder: Phone, at offset: Int64) throws -> Int {
+        var crossing = try [initiator.engine.startReconciliation(now: now + offset)]
+        var count = 0
+        var toResponder = true
+        while !crossing.isEmpty, count < 50 {
+            count += crossing.count
+            let receiver = toResponder ? responder : initiator
+            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now + offset) }
+            toResponder.toggle()
+        }
+        return count
+    }
+}
+
+private enum Crash: Error {
+    case now
+}
+
+@Suite("Sync engine: saved state and catch-up")
+struct SyncEngineStateTests {
+    @Test
+    func `A batch survives a relaunch, and a relaunch sends nothing new`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        a.restart()
+        try a.engine.captureLocalChanges(now: home.now + 1)
+        #expect(try a.engine.outbox().map(\.sequence) == [1])
+        for item in try a.engine.outbox() {
+            _ = try b.engine.receive(item.envelope, now: home.now + 2)
+        }
+        #expect(try b.doses().map(\.substance) == ["Caffeine"])
+        b.restart()
+        try b.engine.captureLocalChanges(now: home.now + 3)
+        #expect(try b.engine.outbox().isEmpty)
+    }
+
+    /// The crash the marker exists for: the store saved the merge, the ledger did not.
+    @Test
+    func `A crash between the store's save and the ledger's replays without echoing`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        let envelope = try #require(a.engine.outbox().first?.envelope)
+
+        var commits = 0
+        b.state.fault = { step in
+            guard step == .commit else { return }
+            commits += 1
+            if commits == 2 { throw Crash.now }
+        }
+        #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
+        b.state.fault = nil
+        #expect(try b.doses().count == 1)
+        #expect(try b.state.applying() != nil)
+
+        b.restart()
+        try b.engine.captureLocalChanges(now: home.now + 2)
+        #expect(try b.engine.outbox().isEmpty)
+        #expect(try b.state.applying() == nil)
+        #expect(try b.state.inbox().isEmpty)
+        #expect(try b.doses().map(\.amount) == [100])
+    }
+
+    /// The merged ledger is saved before the store, so finishing never merges the envelope again:
+    /// the sender has left the journal since, and the merge still lands.
+    @Test
+    func `A crash after the store saved finishes even when the sender has since left`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        let envelope = try #require(a.engine.outbox().first?.envelope)
+        var commits = 0
+        b.state.fault = { step in
+            guard step == .commit else { return }
+            commits += 1
+            if commits == 2 { throw Crash.now }
+        }
+        #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
+        b.state.fault = nil
+        b.engine.membership.devices[a.device] = nil
+        b.restart()
+        try b.engine.captureLocalChanges(now: home.now + 2)
+        #expect(try b.engine.outbox().isEmpty)
+        #expect(try b.state.applying() == nil)
+        #expect(try b.doses().map(\.substance) == ["Caffeine"])
+    }
+
+    @Test
+    func `A crash between the marker and the store's save writes the merge on relaunch`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        let envelope = try #require(a.engine.outbox().first?.envelope)
+        b.state.fault = { if $0 == .storeSave { throw Crash.now } }
+        #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
+        b.state.fault = nil
+        #expect(try b.doses().isEmpty)
+        #expect(try b.state.applying() != nil)
+        b.restart()
+        try b.engine.captureLocalChanges(now: home.now + 2)
+        #expect(try b.doses().map(\.substance) == ["Caffeine"])
+        #expect(try b.engine.outbox().isEmpty)
+        #expect(try b.state.inbox().isEmpty)
+    }
+
+    @Test
+    func `A crash before the store's save loses nothing and merges on the next call`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        let envelope = try #require(a.engine.outbox().first?.envelope)
+
+        b.state.fault = { if $0 == .beginApplying { throw Crash.now } }
+        #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
+        b.state.fault = nil
+        #expect(try b.doses().isEmpty)
+        try b.engine.processInbox(now: home.now + 2)
+        #expect(try b.doses().map(\.substance) == ["Caffeine"])
+        #expect(try b.state.inbox().isEmpty)
+    }
+
+    @Test
+    func `A failed save of a capture keeps the edit for the next one, numbered once`() throws {
+        let home = try Household(count: 1)
+        let a = home.phones[0]
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        a.state.fault = { if $0 == .commit { throw Crash.now } }
+        #expect(throws: Crash.self) { try a.engine.captureLocalChanges(now: home.now) }
+        a.state.fault = nil
+        try a.engine.captureLocalChanges(now: home.now + 1)
+        try a.engine.captureLocalChanges(now: home.now + 2)
+        #expect(try a.engine.outbox().map(\.sequence) == [1])
+    }
+
+    @Test
+    func `A new phone catches up on a session, its doses and a deletion`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let context = a.app
+        let session = Session(startDate: .now, title: "Friday")
+        context.insert(session)
+        for index in 0 ..< 230 {
+            let entry = DoseEntry(substance: "Dose \(index)", amount: Double(index))
+            entry.session = session
+            context.insert(entry)
+        }
+        try context.save()
+        try a.engine.captureLocalChanges(now: home.now)
+        let gone = try #require(context.fetch(FetchDescriptor<DoseEntry>()).first { $0.substance == "Dose 3" })
+        context.delete(gone)
+        try context.save()
+
+        let crossed = try home.reconcile(b, with: a, at: 10)
+        #expect(crossed >= 4)
+        #expect(try b.doses().count == 229)
+        #expect(try b.doses().allSatisfy { $0.session?.id == session.id })
+        #expect(try home.reconcile(b, with: a, at: 20) == 1)
+        try b.engine.captureLocalChanges(now: home.now + 30)
+        #expect(try b.engine.outbox().isEmpty)
+    }
+
+    @Test
+    func `A batch from a phone not admitted yet waits, then merges once it is`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let membership = b.engine.membership
+        var without = membership
+        without.devices[a.device] = nil
+        b.engine.membership = without
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try home.send(a, to: b, at: 0)
+        #expect(try b.doses().isEmpty)
+        #expect(try b.state.inbox().count == 1)
+        b.engine.membership = membership
+        try b.engine.processInbox(now: home.now + 1)
+        #expect(try b.doses().map(\.substance) == ["Caffeine"])
+        #expect(try b.state.inbox().isEmpty)
+    }
+
+    @Test
+    func `A tampered envelope is dropped and a forged sender refused`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        try a.engine.captureLocalChanges(now: home.now)
+        let envelope = try #require(a.engine.outbox().first?.envelope)
+        guard case let .batch(signed) = try JSONDecoder().decode(SyncEnvelope.self, from: envelope) else {
+            Issue.record("Not a batch")
+            return
+        }
+        var payload = signed.payload
+        payload[payload.count / 2] ^= 1
+        let tampered = try JSONEncoder().encode(SyncEnvelope.batch(.init(device: signed.device, payload: payload, signature: signed.signature)))
+        _ = try b.engine.receive(tampered, now: home.now + 1)
+        #expect(try b.doses().isEmpty)
+        #expect(try b.state.inbox().isEmpty)
+
+        let impostor = SignedSyncCodec(device: a.device, signingKey: Curve25519.Signing.PrivateKey())
+        let genuine = try a.engine.startReconciliation(now: home.now + 2)
+        let forged = try impostor.seal(SyncReconcile.summary(of: a.engine.replica, types: SyncStore.syncTypes))
+        #expect(try !b.engine.receive(genuine, now: home.now + 2).isEmpty)
+        #expect(try b.engine.receive(forged, now: home.now + 2).isEmpty)
+    }
+
+    /// Sam deletes a session Sam created that holds Kiri's dose; Kiri's phone crashes right after
+    /// saving. The cleared session stays a waiting reference after relaunch, never a write.
+    @Test
+    func `A linked person's deletion replayed after a crash never clears the owner's reference`() throws {
+        var home = try Household(count: 2)
+        let (kiri, sam) = (home.phones[0], home.phones[1])
+        let samPerson = UUID()
+        var membership = kiri.engine.membership
+        membership.devices[sam.device]?.person = samPerson
+        membership.writers = [samPerson]
+        kiri.engine.membership = membership
+        sam.engine.membership = membership
+        home.phones = [kiri, sam]
+
+        let session = Session(startDate: .now, title: "Sam's night")
+        sam.app.insertAndSave(session)
+        try home.send(sam, to: kiri, at: 0)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        let context = kiri.app
+        dose.session = try Session.fetchForSync([session.id], in: context).first
+        context.insert(dose)
+        try context.save()
+        try kiri.engine.captureLocalChanges(now: home.now + 1)
+        let filed = try kiri.engine.outbox().count
+
+        let samContext = sam.app
+        try samContext.delete(#require(Session.fetchForSync([session.id], in: samContext).first))
+        try samContext.save()
+        try sam.engine.captureLocalChanges(now: home.now + 2)
+        let deletion = try #require(sam.engine.outbox().last?.envelope)
+        var commits = 0
+        kiri.state.fault = { step in
+            guard step == .commit else { return }
+            commits += 1
+            if commits == 2 { throw Crash.now }
+        }
+        #expect(throws: Crash.self) { _ = try kiri.engine.receive(deletion, now: home.now + 3) }
+        kiri.state.fault = nil
+        kiri.restart()
+        try kiri.engine.captureLocalChanges(now: home.now + 4)
+        #expect(try kiri.engine.outbox().count == filed)
+        #expect(try DoseEntry.fetchForSync([dose.id], in: kiri.app).first?.session == nil)
+        #expect(kiri.engine.replica.ledger[dose.syncKey]?.unapplied["session"]?.target == session.syncKey)
+    }
+
+    @Test
+    func `Two linked people's phones never catch up with each other`() throws {
+        let home = try Household(count: 3)
+        let (sam, alex) = (home.phones[1], home.phones[2])
+        let samPerson = UUID(), alexPerson = UUID()
+        var membership = sam.engine.membership
+        membership.devices[sam.device]?.person = samPerson
+        membership.devices[alex.device]?.person = alexPerson
+        membership.writers = [samPerson, alexPerson]
+        for phone in home.phones {
+            phone.engine.membership = membership
+        }
+        sam.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        #expect(try alex.engine.receive(sam.engine.startReconciliation(now: home.now), now: home.now).isEmpty)
+        #expect(try !home.phones[0].engine.receive(sam.engine.startReconciliation(now: home.now), now: home.now).isEmpty)
+    }
+
+    @Test
+    func `A state file opened by another device starts over`() throws {
+        let state = try SyncStateStore(url: nil)
+        let journal = UUID(), device = SyncDeviceID(), owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        var replica = SyncReplica(journal: journal, device: device)
+        _ = replica.capture([SyncRecordKey(type: "dose", id: UUID()): ["amount": .double(1)]], membership: membership, now: 1)
+        try state.commit(&replica, outbox: [(sequence: 1, envelope: Data([7]))])
+        try state.enqueue(Data([9]), now: 5)
+
+        let copy = try state.load(journal: journal, device: SyncDeviceID())
+        #expect(copy.ledger.records.isEmpty && copy.sentSequence == 0)
+        #expect(try state.outbox().isEmpty && state.inbox().isEmpty)
+        #expect(try state.load(journal: journal, device: device).ledger.records.isEmpty)
+    }
+
+    @Test
+    func `The sync state folder is kept out of device backups`() throws {
+        let folder = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
+        defer { try? FileManager.default.trashItem(at: folder, resultingItemURL: nil) }
+        _ = try SyncStateStore(url: folder.appending(path: "state.sqlite"))
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+    }
+
+    @Test
+    func `The inbox keeps the newest envelopes and drops old ones`() throws {
+        let state = try SyncStateStore(url: nil)
+        let now: Int64 = 1_800_000_000_000
+        try state.enqueue(Data([1]), now: now - SyncStateStore.inboxMaxAgeMillis - 1)
+        for index in 0 ..< SyncStateStore.inboxMaxCount + 5 {
+            try state.enqueue(Data([UInt8(index % 255)]), now: now)
+        }
+        try state.pruneInbox(now: now)
+        let left = try state.inbox()
+        #expect(left.count == SyncStateStore.inboxMaxCount)
+        #expect(left.allSatisfy { $0.received == now })
+    }
+
+    @Test
+    func `A saved ledger reloads whole, waiting references included`() throws {
+        let state = try SyncStateStore(url: nil)
+        let journal = UUID(), device = SyncDeviceID(), owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        var replica = SyncReplica(journal: journal, device: device)
+        let entry = SyncRecordKey(type: "dose", id: UUID()), session = SyncRecordKey(type: "session", id: UUID())
+        _ = replica.capture([entry: ["amount": .double(1), "session": .uuid(session.id)]], membership: membership, now: 1)
+        replica.markUnapplied(entry, field: "session", storeValue: .null, mergedValue: nil, target: session)
+        try state.commit(&replica)
+
+        var loaded = try state.load(journal: journal, device: device)
+        #expect(loaded.ledger == replica.ledger)
+        #expect(loaded.header == replica.header)
+        #expect(loaded.takeWaiting(on: session) == [SyncFieldRef(record: entry, field: "session")])
+        #expect(try state.load(journal: UUID(), device: device).ledger.records.isEmpty)
+    }
+
+    @Test
+    func `A sync state file reopens with everything in it`() throws {
+        let url = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)/state.sqlite")
+        defer { try? FileManager.default.trashItem(at: url.deletingLastPathComponent(), resultingItemURL: nil) }
+        let journal = UUID(), device = SyncDeviceID(), owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        var replica = SyncReplica(journal: journal, device: device)
+        _ = replica.capture([SyncRecordKey(type: "dose", id: UUID()): ["amount": .double(1)]], membership: membership, now: 1)
+        do {
+            let state = try SyncStateStore(url: url)
+            try state.commit(&replica, outbox: [(sequence: 1, envelope: Data([7]))])
+            try state.enqueue(Data([9]), now: 5)
+        }
+        let reopened = try SyncStateStore(url: url)
+        #expect(try reopened.load(journal: journal, device: device) == replica)
+        #expect(try reopened.outbox().map(\.sequence) == [1])
+        #expect(try reopened.inbox().map(\.envelope) == [Data([9])])
+    }
+}
+
+private extension ModelContext {
+    func insertAndSave(_ model: some PersistentModel) {
+        insert(model)
+        try? save()
+    }
+}

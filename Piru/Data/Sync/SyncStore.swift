@@ -74,7 +74,8 @@ nonisolated struct SyncStore {
         }
         let causes: [SyncRecordKey: SyncCause]
         do {
-            causes = try apply(applications, to: &next)
+            causes = try applyWithoutSaving(applications, to: &next)
+            try context.save()
         } catch {
             context.rollback()
             throw error
@@ -110,17 +111,21 @@ nonisolated struct SyncStore {
     }
 
     /// Deletes records a merged deletion removed that the store still holds.
-    func removeStale(_ keys: [SyncRecordKey]) throws {
-        guard !keys.isEmpty else { return }
+    /// Deletes records a merged deletion removed that the store still holds, as a merged deletion
+    /// does: dependents are detached, never cascaded. Answers the references cleared, for capture.
+    func removeStale(_ keys: [SyncRecordKey], from replica: inout SyncReplica) throws -> [SyncRecordKey: SyncCause] {
+        var causes: [SyncRecordKey: SyncCause] = [:]
         for key in keys {
-            if let record = try fetch(key) { context.delete(record) }
+            guard let entry = replica.ledger[key], let stamp = entry.deleted ?? entry.hidden else { continue }
+            try delete(key, stamp: stamp, replica: &replica, causes: &causes)
         }
-        try context.save()
+        if context.hasChanges { try context.save() }
+        return causes
     }
 
-    /// Writes merged changes, targets first, and saves. Answers the records a deletion's delete
-    /// rules reach, with the reference each loses and the deletion's reading.
-    private func apply(_ applications: [SyncApplication], to replica: inout SyncReplica) throws -> [SyncRecordKey: SyncCause] {
+    /// Writes merged changes into the context, targets first, without saving it. Answers the
+    /// records whose reference to a deleted record was cleared, each with the deletion's reading.
+    func applyWithoutSaving(_ applications: [SyncApplication], to replica: inout SyncReplica) throws -> [SyncRecordKey: SyncCause] {
         let order = Dictionary(uniqueKeysWithValues: Self.recordTypes.enumerated().map { ($1.syncType, $0) })
         let sorted = applications.enumerated().sorted { lhs, rhs in
             let left = order[lhs.element.record.type] ?? .max, right = order[rhs.element.record.type] ?? .max
@@ -130,7 +135,6 @@ nonisolated struct SyncStore {
         for (_, application) in sorted {
             try apply(application, to: &replica, causes: &causes)
         }
-        try context.save()
         return causes
     }
 
@@ -140,22 +144,7 @@ nonisolated struct SyncStore {
         guard let type = Self.recordTypes.first(where: { $0.syncType == application.record.type }) else { return }
         switch application {
         case let .delete(key, stamp):
-            guard let record = try fetch(key) else { return }
-            let isFinal = replica.ledger[key]?.deleted != nil
-            for dependent in record.syncDependents {
-                detach(dependent)
-                let dependentKey = dependent.record.syncKey
-                if !isFinal, replica.ledger[dependentKey]?.fields[dependent.field]?.digest == SyncValue.uuid(key.id).digest {
-                    // A linked person's deletion stands only while the record is theirs, and its
-                    // reading is theirs to pick. Never send the cleared reference as this
-                    // device's write: it would outlive the deletion on every device. The
-                    // reference waits for the record instead, as one that has not arrived.
-                    replica.markUnapplied(dependentKey, field: dependent.field, storeValue: .null, mergedValue: nil, target: key)
-                } else if causes[dependentKey] == nil {
-                    causes[dependentKey] = SyncCause(stamp: stamp, field: dependent.field)
-                }
-            }
-            context.delete(record)
+            try delete(key, stamp: stamp, replica: &replica, causes: &causes)
         case let .create(key, values):
             let record = try fetch(key) ?? insertNew(type, id: key.id)
             try write(values, into: record, key: key, replica: &replica)
@@ -164,6 +153,27 @@ nonisolated struct SyncStore {
             guard let record = try fetch(key) else { return }
             try write(values, into: record, key: key, replica: &replica)
         }
+    }
+
+    private func delete(
+        _ key: SyncRecordKey, stamp: HybridTimestamp, replica: inout SyncReplica, causes: inout [SyncRecordKey: SyncCause],
+    ) throws {
+        guard let record = try fetch(key) else { return }
+        let isFinal = replica.ledger[key]?.deleted != nil
+        for dependent in record.syncDependents {
+            detach(dependent)
+            let dependentKey = dependent.record.syncKey
+            if !isFinal, replica.ledger[dependentKey]?.fields[dependent.field]?.digest == SyncValue.uuid(key.id).digest {
+                // A linked person's deletion stands only while the record is theirs, and its
+                // reading is theirs to pick. Never send the cleared reference as this device's
+                // write: it would outlive the deletion on every device. The reference waits for
+                // the record instead, as one that has not arrived.
+                replica.markUnapplied(dependentKey, field: dependent.field, storeValue: .null, mergedValue: nil, target: key)
+            } else if causes[dependentKey] == nil {
+                causes[dependentKey] = SyncCause(stamp: stamp, field: dependent.field)
+            }
+        }
+        context.delete(record)
     }
 
     /// Clears a dependent's reference before a merged deletion, so the model's cascade never
