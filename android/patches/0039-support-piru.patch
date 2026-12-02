@@ -1,0 +1,55 @@
+Android copies not installed from Google Play offer support: a Settings row under Discord and one launch sheet some launches after the Discord invite, both to kagerou.glass/refill/ (Android/Views/Support+Android.swift). The App Store and Play allow donations only through their own billing. Applies after 0024, whose lines it extends.
+
+diff --git a/Piru/Views/Launch/LaunchSheetModifier.swift b/Piru/Views/Launch/LaunchSheetModifier.swift
+index 2c56fb8d..c9841362 100644
+--- a/Piru/Views/Launch/LaunchSheetModifier.swift
++++ b/Piru/Views/Launch/LaunchSheetModifier.swift
+@@ -7,6 +7,7 @@ enum LaunchSheet: Identifiable {
+     case discordInvite
+     #if os(Android)
+         case appUpdate(AppRelease)
++        case supportInvite
+     #endif
+ 
+     var id: String {
+@@ -15,6 +16,7 @@ enum LaunchSheet: Identifiable {
+         case .discordInvite: "discordInvite"
+         #if os(Android)
+             case let .appUpdate(release): "appUpdate.\(release.tag)"
++            case .supportInvite: "supportInvite"
+         #endif
+         }
+     }
+@@ -82,6 +84,7 @@ struct LaunchSheetModifier: ViewModifier {
+                 case .discordInvite: DiscordPromptView()
+                 #if os(Android)
+                     case let .appUpdate(release): AppUpdateSheet(release: release)
++                    case .supportInvite: SupportPromptView()
+                 #endif
+                 }
+             }
+@@ -152,6 +155,12 @@ struct LaunchSheetModifier: ViewModifier {
+             discordShown = true
+             return .sheet(.discordInvite)
+         }
++        #if os(Android)
++            if promptsAreEnabled, hasLoggedDose, SupportPiru.inviteIsDue(launchCount: appLaunchCount) {
++                SupportPiru.markInviteShown()
++                return .sheet(.supportInvite)
++            }
++        #endif
+         return nil
+     }
+ 
+diff --git a/Piru/Views/Settings/SettingsView.swift b/Piru/Views/Settings/SettingsView.swift
+index 442171a4..4233d6a7 100644
+--- a/Piru/Views/Settings/SettingsView.swift
++++ b/Piru/Views/Settings/SettingsView.swift
+@@ -21,6 +21,7 @@ struct SettingsView: View {
+                 ScreensSection()
+                 CommunitySection()
+                 #if os(Android)
++                    SupportSection()
+                     ReportProblemSection()
+                     UpdateCheckSection()
+                 #endif
