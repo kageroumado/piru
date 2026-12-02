@@ -66,8 +66,13 @@ enum PrivacyEffects {
         WidgetCenter.shared.reloadAllTimelines()
         await SubstanceStore.shared.ensureAllLoaded()
         await AppLaunch.profileOpened(container: container)
-        // The steps a sealed launch could not take: a decoy journal that the
-        // launch opened is brought up to now.
+        // The steps a sealed launch could not take: App Lock and the decoy
+        // slot settled against the Keychain and the registry, which read only
+        // now, then a decoy journal that the launch opened brought up to now.
+        // Without the first, a passcode gone from the Keychain leaves App Lock
+        // on with no code that opens it.
+        await AppLockStore.shared.reconcile()
+        await DecoyJournal.shared.reconcile()
         await DecoyJournal.shared.finishLaunch()
     }
 
