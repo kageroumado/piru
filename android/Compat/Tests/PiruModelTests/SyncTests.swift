@@ -23,6 +23,83 @@ struct SyncTests {
     }
 
     @Test
+    func `A failed remote save preserves pending local edits for retry`() throws {
+        let context = try ModelContext(storeA.container())
+        let entry = DoseEntry(substance: "Caffeine", amount: 100, notes: "local")
+        context.insert(entry)
+        for operation in ["INSERT", "UPDATE"] {
+            try storeA.execute("""
+            CREATE TRIGGER reject_remote_\(operation) BEFORE \(operation) ON portable_models
+            WHEN json_extract(CAST(NEW.data AS TEXT), '$.notes') = 'remote'
+            BEGIN SELECT RAISE(ABORT, 'injected sync save failure'); END
+            """)
+        }
+        var replica = SyncReplica(journal: journal, device: deviceA)
+        let before = replica
+        let store = SyncStore(context: context)
+        let stamp = HybridTimestamp(millis: now + 100, counter: 0, device: deviceB)
+        let batch = SyncBatch(journal: journal, device: deviceB, sequence: 1, changes: [
+            SyncChange(record: entry.syncKey, fields: ["notes": .init(value: .string("remote"), stamp: stamp)], created: stamp),
+        ])
+        #expect(throws: (any Error).self) { try store.merge(batch, into: &replica, membership: membership, now: now) }
+        #expect(replica == before)
+        #expect(try DoseEntry.fetchForSync([entry.id], in: context).first?.notes == "local")
+        #expect(try DoseEntry.fetchForSync([entry.id], in: ModelContext(storeA.container())).first?.notes == "local")
+        for operation in ["INSERT", "UPDATE"] {
+            try storeA.execute("DROP TRIGGER reject_remote_\(operation)")
+        }
+        let retried = try store.merge(batch, into: &replica, membership: membership, now: now)
+        #expect(retried.outgoing.first?.changes.first?.fields["notes"]?.value == .string("local"))
+        #expect(try DoseEntry.fetchForSync([entry.id], in: context).first?.notes == "remote")
+    }
+
+    @Test
+    func `The signed payload wire fixture is byte stable`() throws {
+        let journal = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
+        let sender = try SyncDeviceID(#require(UUID(uuidString: "00000000-0000-0000-0000-000000000002")))
+        let key = try SyncRecordKey(type: "dose", id: #require(UUID(uuidString: "00000000-0000-0000-0000-000000000003")))
+        let stamp = HybridTimestamp(millis: -1, counter: 0, device: sender)
+        let batch = SyncBatch(journal: journal, device: sender, sequence: .max, changes: [
+            SyncChange(record: key, fields: ["note": .init(value: .string("a/b\n😀"), stamp: stamp)], created: stamp),
+        ])
+        let wire = #"{"changes":[{"created":{"counter":0,"device":"00000000-0000-0000-0000-000000000002","millis":-1},"fields":{"note":{"stamp":{"counter":0,"device":"00000000-0000-0000-0000-000000000002","millis":-1},"value":{"s":"a/b\n😀"}}},"record":{"id":"00000000-0000-0000-0000-000000000003","type":"dose"}}],"device":"00000000-0000-0000-0000-000000000002","journal":"00000000-0000-0000-0000-000000000001","sequence":18446744073709551615}"#
+        #expect(try batch.encodedPayload() == Data(wire.utf8))
+        #expect(try SyncBatch.decodePayload(Data(wire.utf8)) == batch)
+        let duplicate = wire.replacingOccurrences(of: "\"counter\":0", with: "\"counter\":1,\"counter\":0")
+        #expect(throws: SyncBatch.DecodeError.self) { try SyncBatch.decodePayload(Data(duplicate.utf8)) }
+    }
+
+    @Test
+    func `Scalar adapters enforce representability and rating ranges`() throws {
+        let note = SessionNote()
+        let invalid: [String: SyncValue] = [
+            "shulgin": .int(5), "mood": .int(.min), "energy": .int(4),
+            "social": .int(-4), "worked": .int(2), "heartRate": .double(1e300),
+        ]
+        for field in SessionNote.syncFields {
+            guard let value = invalid[field.name] else { continue }
+            #expect(!field.write(note, value), "\(field.name) accepted \(value)")
+            #expect(field.read(note) == .null)
+            #expect(field.write(note, .null))
+        }
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        let amount = try #require(DoseEntry.syncFields.first { $0.name == "amount" })
+        for value in [Double.greatestFiniteMagnitude, -Double.greatestFiniteMagnitude, Double(Int64.max)] {
+            #expect(!amount.write(dose, .double(value)))
+            #expect(dose.amount == 100)
+        }
+        for value in [0.0, 0.125, 100.0] {
+            #expect(amount.write(dose, .double(value)))
+            #expect(dose.amount == value)
+        }
+        let mood = try #require(SessionNote.syncFields.first { $0.name == "mood" })
+        for value in -3 ... 3 {
+            #expect(mood.write(note, .int(Int64(value))))
+            #expect(note.mood == value)
+        }
+    }
+
+    @Test
     func `A journal crosses, links, edits back and deletes`() throws {
         let contextA = try ModelContext(storeA.container()), contextB = try ModelContext(storeB.container())
         let session = Session(startDate: Date(timeIntervalSinceReferenceDate: 800_000_000.25), title: "Friday")
@@ -61,7 +138,7 @@ struct SyncTests {
     }
 
     private func receive(_ batch: SyncBatch, into replica: inout SyncReplica, store: SyncStore) throws {
-        let (outcome, _) = try store.receive(batch, into: &replica, membership: membership, now: now + 10)
+        let (outcome, _) = try store.merge(batch, into: &replica, membership: membership, now: now + 10)
         guard case .applied(_, refused: 0) = outcome else {
             Issue.record("Batch \(batch.sequence): \(outcome)")
             return

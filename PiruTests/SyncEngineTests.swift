@@ -39,7 +39,7 @@ private struct SimulatedDevice {
 
     @discardableResult
     mutating func receive(_ batch: SyncBatch, membership: SyncMembership, now: Int64) -> SyncReplica.ReceiveOutcome {
-        let outcome = replica.receive(batch, membership: membership, now: now)
+        let outcome = replica.merge(batch, membership: membership, now: now)
         if case let .applied(applications, _) = outcome {
             for application in applications {
                 switch application {
@@ -108,6 +108,66 @@ struct HybridClockTests {
 @Suite("Sync engine: values and batches")
 struct SyncValueTests {
     @Test
+    func `The signed payload wire fixture is byte stable`() throws {
+        let journal = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
+        let sender = try SyncDeviceID(#require(UUID(uuidString: "00000000-0000-0000-0000-000000000002")))
+        let key = try SyncRecordKey(type: "dose", id: #require(UUID(uuidString: "00000000-0000-0000-0000-000000000003")))
+        let stamp = HybridTimestamp(millis: -1, counter: 0, device: sender)
+        let batch = SyncBatch(journal: journal, device: sender, sequence: .max, changes: [
+            SyncChange(record: key, fields: ["note": .init(value: .string("a/b\n😀"), stamp: stamp)], created: stamp),
+        ])
+        let wire = #"{"changes":[{"created":{"counter":0,"device":"00000000-0000-0000-0000-000000000002","millis":-1},"fields":{"note":{"stamp":{"counter":0,"device":"00000000-0000-0000-0000-000000000002","millis":-1},"value":{"s":"a/b\n😀"}}},"record":{"id":"00000000-0000-0000-0000-000000000003","type":"dose"}}],"device":"00000000-0000-0000-0000-000000000002","journal":"00000000-0000-0000-0000-000000000001","sequence":18446744073709551615}"#
+        #expect(try batch.encodedPayload() == Data(wire.utf8))
+        #expect(try SyncBatch.decodePayload(Data(wire.utf8)) == batch)
+        let duplicate = wire.replacingOccurrences(of: "\"counter\":0", with: "\"counter\":1,\"counter\":0")
+        #expect(throws: SyncBatch.DecodeError.self) { try SyncBatch.decodePayload(Data(duplicate.utf8)) }
+    }
+
+    @Test
+    func `Receipt binds the verified key to current membership`() throws {
+        let admitted = Curve25519.Signing.PrivateKey()
+        let stranger = Curve25519.Signing.PrivateKey()
+        var members = membership
+        members.devices[ownerB]?.signingKey = admitted.publicKey.rawRepresentation
+        let stamp = HybridTimestamp(millis: start, counter: 0, device: ownerB)
+        let batch = SyncBatch(journal: journal, device: ownerB, sequence: 1, changes: [
+            SyncChange(record: dose(75), fields: ["amount": .init(value: .double(12), stamp: stamp)], created: stamp),
+        ])
+        let opened = try SignedSyncBatch.seal(batch, with: stranger).open(signingKeys: { _ in stranger.publicKey })
+        var receiver = SyncReplica(journal: journal, device: ownerA)
+        let before = receiver
+        #expect(receiver.receive(opened, membership: members, now: start) == .refused)
+        #expect(receiver == before)
+        let valid = try SignedSyncBatch.seal(batch, with: admitted).open(signingKeys: { _ in admitted.publicKey })
+        #expect(receiver.receive(valid, membership: members, now: start) == .applied([
+            .create(dose(75), ["amount": .double(12)]),
+        ], refused: 0))
+    }
+
+    @Test
+    func `Signed JSON has one interpretation for every object key`() throws {
+        let key = Curve25519.Signing.PrivateKey()
+        let stamp = HybridTimestamp(millis: start, counter: 0, device: ownerA)
+        let batch = SyncBatch(journal: journal, device: ownerA, sequence: 1, changes: [
+            SyncChange(record: dose(73), fields: ["amount": .init(value: .double(1), stamp: stamp)], created: stamp),
+        ])
+        let payload = try SignedSyncBatch.seal(batch, with: key).payload
+        let json = try #require(String(data: payload, encoding: .utf8))
+        let variants = [
+            json.replacingOccurrences(of: "\"sequence\":1", with: "\"sequence\":2,\"sequence\":1"),
+            json.replacingOccurrences(of: "\"counter\":0", with: "\"counter\":1,\"counter\":0"),
+            json.replacingOccurrences(of: "\"sequence\":1", with: "\"sequen\\u0063e\":1,\"sequence\":1"),
+        ]
+        for variant in variants {
+            #expect(variant != json)
+            let bytes = Data(variant.utf8)
+            let signature = try key.signature(for: Data("glass.kagerou.piru.sync.batch.v1\n".utf8) + bytes)
+            let signed = SignedSyncBatch(device: ownerA, payload: bytes, signature: signature)
+            #expect(throws: (any Error).self) { try signed.open(signingKeys: { _ in key.publicKey }) }
+        }
+    }
+
+    @Test
     func `Every value survives the wire bit for bit`() throws {
         let values: [SyncValue] = [
             .null, .bool(true), .int(.min), .double(.nan), .double(-0.0), .double(0.1 + 0.2),
@@ -130,7 +190,7 @@ struct SyncValueTests {
         let sealed = try SignedSyncBatch.seal(#require(device.outbox.first), with: key)
         let keys: (SyncDeviceID) -> Curve25519.Signing.PublicKey? = { $0 == ownerA ? key.publicKey : nil }
 
-        #expect(try sealed.open(signingKeys: keys) == device.outbox.first)
+        #expect(try sealed.open(signingKeys: keys).batch == device.outbox.first)
         var tampered = sealed.payload
         tampered[tampered.count / 2] ^= 1
         let forged = SignedSyncBatch(device: ownerA, payload: tampered, signature: sealed.signature)
@@ -150,14 +210,22 @@ struct SyncValueTests {
     }
 
     @Test
-    func `Batches apply once each and in order`() {
+    func `Receipt ranges compact across gaps and survive persistence`() throws {
         var tracker = SyncSequenceTracker()
         let batch = { (sequence: UInt64) in SyncBatch(journal: journal, device: ownerA, sequence: sequence, changes: []) }
-        #expect(tracker.verdict(for: batch(2)) == .gap(missingFrom: 1))
-        #expect(tracker.verdict(for: batch(1)) == .next)
+        #expect(tracker.verdict(for: batch(2)) == .unseen)
+        #expect(tracker.verdict(for: batch(1)) == .unseen)
         tracker.markApplied(batch(1))
         #expect(tracker.verdict(for: batch(1)) == .duplicate)
-        #expect(tracker.verdict(for: batch(2)) == .next)
+        #expect(tracker.verdict(for: batch(2)) == .unseen)
+        for sequence in [UInt64(4), 2, 3, .max, .max - 1] {
+            tracker.markApplied(batch(sequence))
+        }
+        #expect(tracker.applied[ownerA] == [1 ... 4, (UInt64.max - 1) ... UInt64.max])
+        let restored = try JSONDecoder().decode(SyncSequenceTracker.self, from: JSONEncoder().encode(tracker))
+        #expect(restored == tracker)
+        #expect(restored.verdict(for: batch(3)) == .duplicate)
+        #expect(restored.verdict(for: batch(5)) == .unseen)
     }
 
     /// The device key also answers the relay's challenges. A signature it gave over bytes
@@ -174,6 +242,45 @@ struct SyncValueTests {
 
 @Suite("Sync engine: capture and merge")
 struct SyncLedgerTests {
+    @Test
+    func `Equal timestamp values converge in either receipt order`() {
+        for sender in [ownerB, readerPhone] {
+            let key = dose(76)
+            let stamp = HybridTimestamp(millis: start, counter: 0, device: sender)
+            let creation = SyncBatch(journal: journal, device: sender, sequence: 1, changes: [
+                SyncChange(record: key, fields: ["amount": .init(value: .double(1), stamp: stamp)], created: stamp),
+            ])
+            let edit = SyncBatch(journal: journal, device: sender, sequence: 2, changes: [
+                SyncChange(record: key, fields: ["amount": .init(value: .double(2), stamp: stamp)]),
+            ])
+            var early = SimulatedDevice(journal: journal, device: ownerA)
+            var late = SimulatedDevice(journal: journal, device: ownerC)
+            for batch in [creation, edit] { early.receive(batch, membership: membership, now: start) }
+            for batch in [edit, creation] { late.receive(batch, membership: membership, now: start) }
+            #expect(early.store == late.store)
+            #expect(early.replica.ledger == late.replica.ledger)
+        }
+    }
+
+    @Test
+    func `Later scoped batches apply while earlier batches are absent`() {
+        var receiver = SimulatedDevice(journal: journal, device: ownerA)
+        let key = dose(74)
+        let created = HybridTimestamp(millis: start, counter: 0, device: ownerB)
+        let edited = HybridTimestamp(millis: start + 1, counter: 0, device: ownerB)
+        let creation = SyncBatch(journal: journal, device: ownerB, sequence: 2, changes: [
+            SyncChange(record: key, fields: ["amount": .init(value: .double(5), stamp: created)], created: created),
+        ])
+        let edit = SyncBatch(journal: journal, device: ownerB, sequence: 9, changes: [
+            SyncChange(record: key, fields: ["amount": .init(value: .double(8), stamp: edited)]),
+        ])
+        receiver.receive(edit, membership: membership, now: start + 2)
+        receiver.receive(creation, membership: membership, now: start + 2)
+        #expect(receiver.store[key]?["amount"] == .double(8))
+        #expect(receiver.receive(edit, membership: membership, now: start + 2) == .duplicate)
+        #expect(receiver.receive(creation, membership: membership, now: start + 2) == .duplicate)
+    }
+
     @Test
     func `A new record sends every field, an edit sends only what changed`() throws {
         var device = SimulatedDevice(journal: journal, device: ownerA)
@@ -337,6 +444,46 @@ struct SyncLedgerTests {
 @Suite("Sync engine: who may write")
 struct SyncMembershipTests {
     @Test
+    func `Admission retries preserve the batch and clock`() {
+        var receiver = SimulatedDevice(journal: journal, device: ownerA)
+        var sender = SimulatedDevice(journal: journal, device: ownerB)
+        sender.write(dose(71), ["amount": .double(12)])
+        sender.flush(now: start)
+        var pendingMembership = membership
+        pendingMembership.devices[ownerB] = nil
+        let before = receiver.replica
+        #expect(receiver.receive(sender.outbox[0], membership: pendingMembership, now: start) == .deferred)
+        #expect(receiver.replica == before)
+        receiver.receive(sender.outbox[0], membership: membership, now: start)
+        #expect(receiver.store == sender.store)
+    }
+
+    @Test
+    func `A received batch must carry only its sender's readings`() {
+        var receiver = SimulatedDevice(journal: journal, device: ownerA)
+        let stolen = HybridTimestamp(millis: start, counter: 0, device: ownerB)
+        let batch = SyncBatch(journal: journal, device: readerPhone, sequence: 1, changes: [
+            SyncChange(record: dose(72), fields: ["amount": .init(value: .double(12), stamp: stolen)], created: stolen),
+        ])
+        #expect(receiver.receive(batch, membership: membership, now: start) == .refused)
+        #expect(receiver.store.isEmpty)
+    }
+
+    @Test
+    func `Linked writers have explicit record type capabilities`() {
+        for type in ["membership", "admission", "a-future-control-record"] {
+            var receiver = SimulatedDevice(journal: journal, device: ownerA)
+            let stamp = HybridTimestamp(millis: start, counter: 0, device: readerPhone)
+            let key = SyncRecordKey(type: type, id: UUID())
+            let batch = SyncBatch(journal: journal, device: readerPhone, sequence: 1, changes: [
+                SyncChange(record: key, fields: ["owner": .init(value: .uuid(reader), stamp: stamp)], created: stamp),
+            ])
+            #expect(receiver.receive(batch, membership: membership, now: start) == .applied([], refused: 1))
+            #expect(receiver.replica.ledger[key] == nil)
+        }
+    }
+
+    @Test
     func `A linked person logs new doses and edits only their own`() {
         var kiri = SimulatedDevice(journal: journal, device: ownerA)
         var sam = SimulatedDevice(journal: journal, device: readerPhone)
@@ -435,7 +582,7 @@ struct SyncMembershipTests {
         let stamp = HybridTimestamp(millis: start, counter: 0, device: SyncDeviceID())
         let change = SyncChange(record: dose(1), fields: ["amount": .init(value: .double(1), stamp: stamp)], created: stamp)
         let batch = SyncBatch(journal: journal, device: stamp.device, sequence: 1, changes: [change])
-        #expect(kiri.receive(batch, membership: membership, now: start) == .applied([], refused: 1))
+        #expect(kiri.receive(batch, membership: membership, now: start) == .deferred)
         #expect(kiri.store.isEmpty)
     }
 

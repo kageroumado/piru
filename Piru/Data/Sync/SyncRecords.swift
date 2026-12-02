@@ -105,8 +105,13 @@ nonisolated extension SyncField {
         optional(name, path, encode: SyncValue.double, decode: \.doubleValue)
     }
 
-    static func int(_ name: String, _ path: ReferenceWritableKeyPath<Model, Int?> & Sendable) -> Self {
-        optional(name, path, encode: { .int(Int64($0)) }, decode: \.intValue)
+    static func int(
+        _ name: String, _ path: ReferenceWritableKeyPath<Model, Int?> & Sendable, range: ClosedRange<Int>? = nil,
+    ) -> Self {
+        optional(name, path, encode: { .int(Int64($0)) }, decode: { value in
+            guard let number = value.intValue, range?.contains(number) ?? true else { return nil }
+            return number
+        })
     }
 
     static func bool(_ name: String, _ path: ReferenceWritableKeyPath<Model, Bool> & Sendable) -> Self {
@@ -151,10 +156,10 @@ nonisolated extension SyncValue {
         if case let .string(value) = self { value } else { nil }
     }
 
-    /// A finite number. Infinity and NaN are held back as values this build cannot hold: one
-    /// of them spreads through every sum it enters and traps when rounded to an integer.
+    /// A finite number whose rounded value fits in an integer. Journal readouts round heart
+    /// rates and amounts to `Int`, so representability is part of the storage contract.
     var doubleValue: Double? {
-        if case let .double(value) = self, value.isFinite { value } else { nil }
+        if case let .double(value) = self, Int(exactly: value.rounded()) != nil { value } else { nil }
     }
 
     var intValue: Int? {

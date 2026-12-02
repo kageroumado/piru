@@ -41,16 +41,15 @@ nonisolated struct SyncFieldRef: Hashable, Codable, Sendable {
 
 /// This device's account of every synced record: per field, the digest of the value it holds and
 /// the clock reading that wrote it. Capture compares the store against it to find local writes;
-/// merge compares incoming writes against it to pick each field's winner. Field by field the
-/// latest reading wins, so devices that have seen the same changes hold the same values,
-/// whatever order the changes arrived in.
+/// merge compares incoming writes against it to pick each field's winner: the latest reading,
+/// then the larger digest for one reading, so devices that have seen the same changes hold the
+/// same values whatever order the changes arrived in.
 ///
 /// Who may write a record follows from its creation: the owner's devices may change anything; a
 /// linked person may change a record only while it is theirs. Until an owner device has created a
 /// record, every write to it is kept per person with its value, and the values the store holds are
-/// rebuilt from the writes the current author allows. A creation that arrives later (the owner's,
-/// for a record a linked person also claimed) changes the author, and the rebuild drops what the
-/// new author does not allow, so the outcome never depends on arrival order.
+/// rebuilt from the writes the current author allows. An owner's creation outranks a linked
+/// person's claim and selects the owner's writes for the ledger.
 nonisolated struct SyncLedger: Hashable, Codable, Sendable {
     struct FieldState: Hashable, Codable, Sendable {
         var digest: UInt64
@@ -135,6 +134,7 @@ nonisolated extension SyncLedger {
         let before = entry
         let isOwner = person == membership.owner
         guard isOwner || membership.writers.contains(person) else { return .refused }
+        guard isOwner || SyncMembership.linkedRecordTypes.contains(key.type) else { return .refused }
         if entry.author == membership.owner {
             guard isOwner else { return .refused }
             return .applied(mergeOwned(change, into: &entry, key))
@@ -146,7 +146,7 @@ nonisolated extension SyncLedger {
         if let deleted = change.deleted {
             entry.deletions[person] = min(entry.deletions[person] ?? deleted, deleted)
         }
-        for (name, write) in change.fields where entry.writes[person]?[name].map({ write.stamp > $0.stamp }) ?? true {
+        for (name, write) in change.fields where entry.writes[person]?[name].map({ write.outranks(stamp: $0.stamp, digest: $0.value.digest) }) ?? true {
             entry.writes[person, default: [:]][name] = write
         }
         return .applied(rebuild(&entry, key, from: before, owner: membership.owner))
@@ -168,7 +168,7 @@ nonisolated extension SyncLedger {
         if let created = change.created, let current = entry.created, created < current {
             entry.created = created
         }
-        let winners = change.fields.filter { name, write in entry.fields[name].map { write.stamp > $0.stamp } ?? true }
+        let winners = change.fields.filter { name, write in entry.fields[name].map { write.outranks(stamp: $0.stamp, digest: $0.digest) } ?? true }
         for (name, write) in winners {
             entry.fields[name] = FieldState(write)
             clearUnapplied(&entry, key, field: name)
@@ -194,13 +194,13 @@ nonisolated extension SyncLedger {
         }
         var view: [String: SyncFieldWrite] = [:]
         for person in Set([owner, author]) {
-            for (name, write) in entry.writes[person] ?? [:] where view[name].map({ write.stamp > $0.stamp }) ?? true {
+            for (name, write) in entry.writes[person] ?? [:] where view[name].map({ write.outranks(stamp: $0.stamp, digest: $0.value.digest) }) ?? true {
                 view[name] = write
             }
         }
         entry.fields = view.mapValues(FieldState.init)
         entry.hidden = author == owner ? nil : entry.deletions[author]
-        for (name, state) in before where entry.fields[name]?.stamp != state.stamp {
+        for (name, state) in before where entry.fields[name] != state {
             let storeDigest = entry.unapplied[name]?.storeDigest ?? state.digest
             clearUnapplied(&entry, key, field: name)
             if entry.fields[name] == nil, wasLive {
@@ -216,7 +216,7 @@ nonisolated extension SyncLedger {
             return wasLive ? entry.hidden.map { .delete(key, $0) } : nil
         }
         guard wasLive else { return .create(key, view.mapValues(\.value)) }
-        let changed = view.filter { before[$0.key]?.stamp != $0.value.stamp }
+        let changed = view.filter { before[$0.key] != FieldState($0.value) }
         return changed.isEmpty ? nil : .update(key, changed.mapValues(\.value))
     }
 
@@ -299,7 +299,7 @@ nonisolated extension SyncLedger {
     /// A side-effect write stamped with an older reading can lose to a later write already
     /// merged; the store keeps its value as a stand-in rather than sending it again.
     private mutating func holdLosers(of change: SyncChange) {
-        for (name, write) in change.fields where records[change.record]?.fields[name]?.stamp != write.stamp {
+        for (name, write) in change.fields where records[change.record]?.fields[name] != FieldState(write) {
             markUnapplied(change.record, field: name, storeValue: write.value, mergedValue: nil, target: nil)
         }
     }

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 import Testing
@@ -25,6 +26,60 @@ struct SyncStoreTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
         )
         return ModelContext(container)
+    }
+
+    @Test
+    func `Verified receipt checks membership before capturing local edits`() throws {
+        let context = try makeContext()
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        context.insert(entry)
+        try context.save()
+        var replica = SyncReplica(journal: journal, device: deviceA)
+        let before = replica
+        let store = SyncStore(context: context)
+        let admitted = Curve25519.Signing.PrivateKey(), stranger = Curve25519.Signing.PrivateKey()
+        var members = membership
+        members.devices[deviceB]?.signingKey = admitted.publicKey.rawRepresentation
+        let batch = creation(entry.syncKey, entry.syncValues, at: now - 1, by: deviceB)
+        let forged = try SignedSyncBatch.seal(batch, with: stranger).open(signingKeys: { _ in stranger.publicKey })
+        let refused = try store.receive(forged, into: &replica, membership: members, now: now)
+        #expect(refused.outcome == .refused && refused.outgoing.isEmpty)
+        #expect(replica == before)
+        #expect(entry.amount == 100)
+        let valid = try SignedSyncBatch.seal(batch, with: admitted).open(signingKeys: { _ in admitted.publicKey })
+        let applied = try store.receive(valid, into: &replica, membership: members, now: now)
+        #expect(applied.outgoing.count == 1)
+        #expect(replica.ledger[entry.syncKey]?.isLive == true)
+    }
+
+    @Test
+    func `Scalar adapters enforce representability and rating ranges`() throws {
+        let note = SessionNote()
+        let invalid: [String: SyncValue] = [
+            "shulgin": .int(5), "mood": .int(.min), "energy": .int(4),
+            "social": .int(-4), "worked": .int(2), "heartRate": .double(1e300),
+        ]
+        for field in SessionNote.syncFields {
+            guard let value = invalid[field.name] else { continue }
+            #expect(!field.write(note, value), "\(field.name) accepted \(value)")
+            #expect(field.read(note) == .null)
+            #expect(field.write(note, .null))
+        }
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        let amount = try #require(DoseEntry.syncFields.first { $0.name == "amount" })
+        for value in [Double.greatestFiniteMagnitude, -Double.greatestFiniteMagnitude, Double(Int64.max)] {
+            #expect(!amount.write(dose, .double(value)))
+            #expect(dose.amount == 100)
+        }
+        for value in [0.0, 0.125, 100.0] {
+            #expect(amount.write(dose, .double(value)))
+            #expect(dose.amount == value)
+        }
+        let mood = try #require(SessionNote.syncFields.first { $0.name == "mood" })
+        for value in -3 ... 3 {
+            #expect(mood.write(note, .int(Int64(value))))
+            #expect(note.mood == value)
+        }
     }
 
     @Test
@@ -80,12 +135,12 @@ struct SyncStoreTests {
             replicaA.capture(storeA.observe([session.syncKey]), membership: membership, now: now + 1).batch,
         )
 
-        _ = try storeB.receive(doseBatch, into: &replicaB, membership: membership, now: now + 10)
+        _ = try storeB.merge(doseBatch, into: &replicaB, membership: membership, now: now + 10)
         let early = try #require(DoseEntry.fetchForSync([entry.id], in: contextB).first)
         #expect(early.session == nil)
         #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 2).batch == nil)
 
-        _ = try storeB.receive(sessionBatch, into: &replicaB, membership: membership, now: now + 10)
+        _ = try storeB.merge(sessionBatch, into: &replicaB, membership: membership, now: now + 10)
         let linked = try #require(DoseEntry.fetchForSync([entry.id], in: contextB).first)
         #expect(linked.session?.id == session.id)
         #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 3).batch == nil)
@@ -108,7 +163,7 @@ struct SyncStoreTests {
         try contexts[0].save()
         let setup = try #require(replicas[0].capture(stores[0].observeAll(ledger: replicas[0].ledger), membership: membership, now: now).batch)
         for index in 1 ... 2 {
-            _ = try stores[index].receive(setup, into: &replicas[index], membership: membership, now: now)
+            _ = try stores[index].merge(setup, into: &replicas[index], membership: membership, now: now)
         }
 
         let dose = DoseEntry(substance: "Caffeine", amount: 100)
@@ -116,7 +171,7 @@ struct SyncStoreTests {
         contexts[1].insert(dose)
         try contexts[1].save()
         let filed = try #require(replicas[1].capture(stores[1].observeAll(ledger: replicas[1].ledger), membership: membership, now: now + 5).batch)
-        _ = try stores[2].receive(filed, into: &replicas[2], membership: membership, now: now + 6)
+        _ = try stores[2].merge(filed, into: &replicas[2], membership: membership, now: now + 6)
 
         contexts[0].delete(first)
         try contexts[0].save()
@@ -129,18 +184,18 @@ struct SyncStoreTests {
 
         dose.notes = "edited on B"
         try contexts[1].save()
-        let (_, outgoing) = try stores[1].receive(deletion, into: &replicas[1], membership: membership, now: now + 40)
+        let (_, outgoing) = try stores[1].merge(deletion, into: &replicas[1], membership: membership, now: now + 40)
         let followUp = outgoing.last
         let change = try #require(followUp?.changes.first { $0.record == dose.syncKey })
         #expect(change.fields["session"]?.value == .null && change.fields["session"]?.stamp.millis == now + 10)
         #expect(change.fields["notes"]?.value == .string("edited on B") && change.fields["notes"]?.stamp.millis == now + 40)
 
-        _ = try stores[1].receive(move, into: &replicas[1], membership: membership, now: now + 41)
+        _ = try stores[1].merge(move, into: &replicas[1], membership: membership, now: now + 41)
         for batch in try [filed, #require(followUp), move] {
-            _ = try stores[0].receive(batch, into: &replicas[0], membership: membership, now: now + 42)
+            _ = try stores[0].merge(batch, into: &replicas[0], membership: membership, now: now + 42)
         }
         for batch in try [deletion, #require(followUp)] {
-            _ = try stores[2].receive(batch, into: &replicas[2], membership: membership, now: now + 42)
+            _ = try stores[2].merge(batch, into: &replicas[2], membership: membership, now: now + 42)
         }
         for context in contexts {
             #expect(try DoseEntry.fetchForSync([dose.id], in: context).first?.session?.id == second.id)
@@ -164,18 +219,18 @@ struct SyncStoreTests {
         samContext.insert(session)
         try samContext.save()
         let created = try #require(samReplica.capture(samStore.observeAll(ledger: samReplica.ledger), membership: membership, now: now).batch)
-        _ = try kiriStore.receive(created, into: &kiriReplica, membership: membership, now: now + 1)
+        _ = try kiriStore.merge(created, into: &kiriReplica, membership: membership, now: now + 1)
 
         let note = try SessionNote(text: "Kiri's note", session: Session.fetchForSync([session.id], in: kiriContext).first)
         kiriContext.insert(note)
         try kiriContext.save()
         let written = try #require(kiriReplica.capture(kiriStore.observeAll(ledger: kiriReplica.ledger), membership: membership, now: now + 2).batch)
-        _ = try samStore.receive(written, into: &samReplica, membership: membership, now: now + 3)
+        _ = try samStore.merge(written, into: &samReplica, membership: membership, now: now + 3)
 
         try samContext.delete(#require(Session.fetchForSync([session.id], in: samContext).first))
         try samContext.save()
         let deletion = try #require(samReplica.capture(samStore.observeAll(ledger: samReplica.ledger), membership: membership, now: now + 4).batch)
-        let (_, outgoing) = try kiriStore.receive(deletion, into: &kiriReplica, membership: membership, now: now + 5)
+        let (_, outgoing) = try kiriStore.merge(deletion, into: &kiriReplica, membership: membership, now: now + 5)
 
         #expect(try Session.fetchAllForSync(in: kiriContext).isEmpty)
         let kept = try #require(SessionNote.fetchForSync([note.id], in: kiriContext).first)
@@ -204,7 +259,7 @@ struct SyncStoreTests {
         _ sender: inout SyncReplica, _ from: SyncStore, to receiver: inout SyncReplica, _ into: SyncStore, now: Int64,
     ) throws {
         let batch = try #require(sender.capture(from.observeAll(ledger: sender.ledger), membership: membership, now: now).batch)
-        let (outcome, _) = try into.receive(batch, into: &receiver, membership: membership, now: now + 10)
+        let (outcome, _) = try into.merge(batch, into: &receiver, membership: membership, now: now + 10)
         guard case .applied(_, refused: 0) = outcome else {
             Issue.record("Batch \(batch.sequence): \(outcome)")
             return
@@ -226,7 +281,7 @@ struct SyncStoreTests {
         var outgoing: [SyncBatch] = []
         for (index, change) in changes.enumerated() {
             let batch = SyncBatch(journal: journal, device: deviceB, sequence: UInt64(index + 1), changes: [change])
-            outgoing += try store.receive(batch, into: &replica, membership: membership, now: now + 10).outgoing
+            outgoing += try store.merge(batch, into: &replica, membership: membership, now: now + 10).outgoing
         }
         #expect(outgoing.isEmpty)
         #expect(replica.ledger[key]?.isLive == true)
@@ -252,7 +307,7 @@ struct SyncStoreTests {
             SyncChange(record: key, fields: values.mapValues { .init(value: $0, stamp: stamp) }, created: stamp)
         }
         let batch = SyncBatch(journal: journal, device: deviceB, sequence: 1, changes: changes)
-        _ = try store.receive(batch, into: &replica, membership: membership, now: now + 10)
+        _ = try store.merge(batch, into: &replica, membership: membership, now: now + 10)
 
         let entry = try #require(DoseEntry.fetchForSync([dose.id], in: context).first)
         #expect(entry.amount.isFinite)
@@ -294,7 +349,7 @@ struct SyncStoreTests {
 
         var outgoing: [SyncBatch] = []
         for batch in [claim, filed, removal, real] {
-            outgoing += try store.receive(batch, into: &replica, membership: membership, now: now + 10).outgoing
+            outgoing += try store.merge(batch, into: &replica, membership: membership, now: now + 10).outgoing
         }
         #expect(outgoing.isEmpty)
         let entry = try #require(DoseEntry.fetchForSync([dose.id], in: context).first)
@@ -370,12 +425,12 @@ private struct Fixture {
 
         let written = Date(timeIntervalSinceReferenceDate: 800_000_200.75)
         note = SessionNote(
-            timestamp: written, text: "warm", shulgin: 3, mood: 4, energy: 5, social: 6, worked: 7,
+            timestamp: written, text: "warm", shulgin: 4, mood: -3, energy: 2, social: 3, worked: -1,
             descriptors: ["c1", "c2"], heartRate: 88.5, kind: .checkIn, session: session,
         )
         noteValues = [
-            "timestamp": .date(written), "text": .string("warm"), "shulgin": .int(3), "mood": .int(4), "energy": .int(5),
-            "social": .int(6), "worked": .int(7), "descriptors": .strings(["c1", "c2"]), "heartRate": .double(88.5),
+            "timestamp": .date(written), "text": .string("warm"), "shulgin": .int(4), "mood": .int(-3), "energy": .int(2),
+            "social": .int(3), "worked": .int(-1), "descriptors": .strings(["c1", "c2"]), "heartRate": .double(88.5),
             "kindRaw": .string("checkIn"), "session": .uuid(session.id),
         ]
     }

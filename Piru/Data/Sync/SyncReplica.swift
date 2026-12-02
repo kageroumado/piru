@@ -4,6 +4,10 @@ import Foundation
 /// devices. A linked person in ``writers`` may create records and change or delete the ones they
 /// created; ``SyncLedger`` applies the rule.
 nonisolated struct SyncMembership: Hashable, Codable, Sendable {
+    /// Linked writers receive capabilities for journal content. Control records require
+    /// the owner's authority; each future content type needs an explicit capability here.
+    static let linkedRecordTypes: Set<String> = ["dose", "session", "sessionNote"]
+
     struct Device: Hashable, Codable, Sendable {
         var person: UUID
         /// Ed25519, raw representation.
@@ -20,21 +24,18 @@ nonisolated struct SyncMembership: Hashable, Codable, Sendable {
 
 /// One device's whole sync state for one journal, with no storage or network attached: the
 /// clock, the ledger, which batches it has applied from each device, and how many it has sent.
-/// Two replicas that receive the same batches, in any order the per-device numbering allows,
-/// end up asking their stores for the same values.
+/// Receipt ranges admit out-of-order batches; the ledger resolves per-field versions.
 nonisolated struct SyncReplica: Hashable, Codable, Sendable {
     enum ReceiveOutcome: Hashable, Sendable {
         /// Merged. `refused` counts changes the write rule dropped.
         case applied([SyncApplication], refused: Int)
         /// Already applied, or not for this journal.
         case duplicate
-        /// Earlier batches from this device are missing; nothing was applied.
-        case gap(missingFrom: UInt64)
-        /// A reading in the batch is too far ahead of this device's clock; nothing was applied
-        /// and the batch should be tried again later.
+        /// Admission is pending or a reading is ahead of this device's clock. Retain the
+        /// batch for retry after membership changes or the clock catches up.
         case deferred
-        /// The batch carries a reading no honest clock makes. It is skipped for good, the same
-        /// way on every device.
+        /// Authentication or structural validation failed. Invalid clock readings are
+        /// recorded as consumed; an authentication failure leaves the receipt state intact.
         case refused
     }
 
@@ -65,18 +66,21 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         return (SyncBatch(journal: journal, device: device, sequence: sentSequence, changes: capture.changes), capture)
     }
 
-    mutating func receive(_ batch: SyncBatch, membership: SyncMembership, now: Int64) -> ReceiveOutcome {
+    /// Folds trusted content into the portable state machine. Network callers use
+    /// `receive(_:membership:now:)` with the capability returned by `SignedSyncBatch.open`.
+    mutating func merge(_ batch: SyncBatch, membership: SyncMembership, now: Int64) -> ReceiveOutcome {
         guard batch.journal == journal, batch.device != device else { return .duplicate }
+        guard batch.sequence > 0 else { return .refused }
         switch tracker.verdict(for: batch) {
         case .duplicate: return .duplicate
-        case let .gap(missingFrom): return .gap(missingFrom: missingFrom)
-        case .next: break
+        case .unseen: break
         }
+        guard let person = membership.devices[batch.device]?.person else { return .deferred }
         // Counters are checked across the whole batch before any reading's drift. Drift depends
         // on this device's wall clock and passes with time; a refusal must be the same on every
         // device, whichever reading each one meets first.
         let stamps = batch.changes.flatMap(\.stamps)
-        guard stamps.allSatisfy({ $0.counter < HybridClock.maxCounter }) else {
+        guard stamps.allSatisfy({ $0.counter < HybridClock.maxCounter && $0.device == batch.device }) else {
             tracker.markApplied(batch)
             return .refused
         }
@@ -90,9 +94,6 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         }
         clock = advanced
         tracker.markApplied(batch)
-        guard let person = membership.devices[batch.device]?.person else {
-            return .applied([], refused: batch.changes.count)
-        }
         var applications: [SyncApplication] = []
         var refused = 0
         for change in batch.changes {

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Reads the synced records out of a model context for capture and writes merged changes back
-/// into it. The context saves once per call.
+/// into it. Local edits are checkpointed before applying remote changes.
 nonisolated struct SyncStore {
     /// Every synced model, targets before the records that refer to them, so a batch that
     /// creates a session and its doses links them in one pass.
@@ -51,22 +51,23 @@ nonisolated struct SyncStore {
         return observed
     }
 
-    /// Merges a received batch and writes the result into the store. Local edits to the records
+    /// Merges trusted content and writes the result into the store. Local edits to the records
     /// the batch touches are captured first, so a merge never overwrites one that was never sent.
-    /// The replica moves once the store has saved, so a failed save leaves both as they were and
-    /// the batch can be taken again. A merged deletion clears the references to the deleted
+    /// Pending local edits are saved before applying remote changes, so rollback preserves
+    /// them for the next capture. A merged deletion clears the references to the deleted
     /// record (its doses and notes lose their session); those changes are captured after the
     /// save. `outgoing` holds what to send, in order.
-    func receive(
+    func merge(
         _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
     ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
+        if context.hasChanges { try context.save() }
         var outgoing: [SyncBatch] = []
         var next = replica
         let touched = Set(batch.changes.map(\.record))
         if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
             outgoing.append(pending)
         }
-        let outcome = next.receive(batch, membership: membership, now: now)
+        let outcome = next.merge(batch, membership: membership, now: now)
         guard case let .applied(applications, _) = outcome else {
             replica = next
             return (outcome, outgoing)
