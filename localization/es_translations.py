@@ -4089,6 +4089,13 @@ ES = {
     "Source code and contributions": "Código fuente y contribuciones",
     "On X": "En X",
     "Rate Piru": "Valora Piru",
+    "tab": "comprimido",
+    "tabs": "comprimidos",
+    "cap": "cápsula",
+    "caps": "cápsulas",
+    "drop": "gota",
+    "drops": "gotas",
+    "units": "unidades",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

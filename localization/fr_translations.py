@@ -4057,4 +4057,11 @@ FR: dict[str, str] = {
     "Source code and contributions": "Code source et contributions",
     "On X": "Sur X",
     "Rate Piru": "Noter Piru",
+    "tab": "comprimé",
+    "tabs": "comprimés",
+    "cap": "gélule",
+    "caps": "gélules",
+    "drop": "goutte",
+    "drops": "gouttes",
+    "units": "unités",
 }

@@ -253,7 +253,7 @@ struct MedDetailView: View {
                     .accessibilityLabel(Text("Amount"))
                     .decimalKeyboard()
                 Picker("Unit", selection: $item.unit) {
-                    ForEach(unitOptions, id: \.self) { Text($0) }
+                    ForEach(unitOptions, id: \.self) { Text($0.unitChoiceLabel) }
                 }
                 .labelsHidden()
             }

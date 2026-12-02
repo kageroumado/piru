@@ -148,7 +148,7 @@ private struct MoveDosesSheet: View {
                                         .captionSecondary()
                                 }
                                 Spacer()
-                                Text("\(dose.amountDisplay) \(dose.unit)")
+                                Text("\(dose.amountDisplay) \(dose.unit.unitDisplay(for: dose.amount))")
                                     .font(.subheadline)
                                     .foregroundStyle(Theme.secondaryLabel)
                                 Image(systemName: "chevron.right")

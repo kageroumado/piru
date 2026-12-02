@@ -275,7 +275,7 @@ struct MyMedsCard: View {
     private func slotRow(_ slot: MedSlot, indented: Bool) -> some View {
         SlotRowView(
             title: slot.med.displayName,
-            subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit)",
+            subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))",
             timeText: slot.time.map(Self.timeText),
             slotState: slot.state,
             due: slot.isDueNow,

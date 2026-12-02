@@ -210,7 +210,7 @@ struct SubstanceCardView: View, Equatable {
     private func stockHintText(_ item: InventoryItem) -> String {
         let amount = item.stockStatus == .out
             ? String(localized: "Out of stock")
-            : String(localized: "\(item.currentQuantity.inventoryFormatted) \(item.unit) left")
+            : String(localized: "\(item.currentQuantity.inventoryFormatted) \(item.unit.unitDisplay(for: item.currentQuantity)) left")
         guard let owner = SharedInventory.shared.owner(of: item) else { return amount }
         return "\(SharedOwnerTag.attribution(for: owner)) · \(amount)"
     }

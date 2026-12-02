@@ -170,7 +170,7 @@ struct BodyLoadChart: View {
         guard !series.isEmpty else { return String(localized: "No data") }
         let parts = series.prefix(4).map { item -> String in
             let current = item.points.last?.amount ?? 0
-            return String(localized: "\(item.displayName) now at \(current.doseFormatted) \(item.unit)")
+            return String(localized: "\(item.displayName) now at \(current.doseFormatted) \(item.unit.unitDisplay(for: current))")
         }
         return parts.joined(separator: ", ")
     }

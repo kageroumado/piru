@@ -41,7 +41,7 @@ struct CustomSubstancesListView: View {
                                         Middot()
                                         Text(substance.defaultRoute.localizedName)
                                         Middot()
-                                        Text(substance.unit)
+                                        Text(substance.unit.unitChoiceLabel)
                                     }
                                     .captionSecondary()
                                 }

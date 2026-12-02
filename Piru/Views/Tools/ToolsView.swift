@@ -320,7 +320,7 @@ private struct MyMedsToolCard: View {
                 .lineLimit(1)
             Spacer(minLength: 4)
             HStack(spacing: Spacing.xs) {
-                Text("\(slot.med.amount.doseFormatted) \(slot.med.unit)")
+                Text("\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))")
                     .font(.footnote.monospacedDigit())
                 if let time = slot.time {
                     Text("·")

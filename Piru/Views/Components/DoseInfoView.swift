@@ -79,7 +79,7 @@ struct DoseInfoView: View {
                 Image(systemName: "atom").imageScale(.small).accessibilityHidden(true)
                 if let amount = currentDose.flatMap(ladder.reading(of:)),
                    let elemental = substance.elementalAmount(of: amount, for: route, saltForm: saltForm, isomer: isomer) {
-                    Text("≈ \(elemental.doseFormatted) \(ladder.unit) elemental", comment: "Elemental content of a salt dose")
+                    Text("≈ \(elemental.doseFormatted) \(ladder.unit.unitDisplay(for: elemental)) elemental", comment: "Elemental content of a salt dose")
                 } else {
                     elementalPercentCaption(fraction)
                 }

@@ -187,11 +187,11 @@ struct InYourBodyView: View {
                             Text(active.totalRemaining.doseFormatted)
                                 .font(.system(.subheadline, design: .rounded, weight: .bold))
                                 .foregroundStyle(active.color)
-                            Text(active.unit)
+                            Text(active.unit.unitDisplay(for: active.totalRemaining))
                                 .font(.caption2)
                                 .foregroundStyle(Theme.secondaryLabel)
                         }
-                        Text("\(remainingPercent(active))% of \(active.totalDosed.doseFormatted) \(active.unit) left")
+                        Text("\(remainingPercent(active))% of \(active.totalDosed.doseFormatted) \(active.unit.unitDisplay(for: active.totalDosed)) left")
                             .font(.caption2)
                             .foregroundStyle(Theme.secondaryLabel)
                     }
@@ -223,14 +223,14 @@ struct InYourBodyView: View {
                 VStack(spacing: Spacing.xs) {
                     ForEach(active.doses.prefix(Self.maxDosesShown)) { d in
                         HStack {
-                            Text("\(d.amount.doseFormatted) \(active.unit)")
+                            Text("\(d.amount.doseFormatted) \(active.unit.unitDisplay(for: d.amount))")
                                 .font(.caption2)
                                 .foregroundStyle(Theme.secondaryLabel)
                             Spacer()
                             Text(Self.doseTimestampText(d.timestamp))
                                 .font(.caption2)
                                 .foregroundStyle(Theme.secondaryLabel)
-                            Text("\(d.remaining.doseFormatted) \(active.unit) left")
+                            Text("\(d.remaining.doseFormatted) \(active.unit.unitDisplay(for: d.remaining)) left")
                                 .font(.caption2)
                                 .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
                         }

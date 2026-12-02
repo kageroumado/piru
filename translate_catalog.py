@@ -8771,6 +8771,13 @@ T = {
     "Source code and contributions": ("源代码与贡献", "原始碼與貢獻"),
     "On X": ("在 X 上", "在 X 上"),
     "Rate Piru": ("为 Piru 评分", "為 Piru 評分"),
+    "tab": ("片", "錠"),
+    "tabs": ("片", "錠"),
+    "cap": ("粒", "粒"),
+    "caps": ("粒", "粒"),
+    "drop": ("滴", "滴"),
+    "drops": ("滴", "滴"),
+    "units": ("单位", "單位"),
 }
 
 # Widget translations
@@ -10923,7 +10930,21 @@ if __name__ == "__main__":
             "Assumptions and limits",
         }
     )
-    NEW_KEYS.update({"GitHub", "Source code and contributions", "On X", "Rate Piru"})
+    NEW_KEYS.update(
+        {
+            "GitHub",
+            "Source code and contributions",
+            "On X",
+            "Rate Piru",
+            "tab",
+            "tabs",
+            "cap",
+            "caps",
+            "drop",
+            "drops",
+            "units",
+        }
+    )
     NEW_KEYS.update(
         {
             "Support Piru",

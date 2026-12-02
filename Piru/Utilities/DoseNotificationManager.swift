@@ -382,7 +382,7 @@ enum DoseNotificationManager {
                 // `sending` check under the Release compile.
                 let fallbackName = CustomSubstanceStore.shared.displayName(for: item.substance)
                 let name = item.productName ?? fallbackName
-                let doseText = "\(item.amount.doseFormatted) \(item.unit)"
+                let doseText = "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))"
                 let cadence = item.askAgainOverrideMinutes ?? askAgainDefault
                 for time in item.reminderTimesMinutes.sorted() {
                     // `sortOrder` disambiguates two meds sharing an identity

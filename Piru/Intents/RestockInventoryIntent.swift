@@ -102,7 +102,7 @@ enum InventoryRestocker {
         /// level; then the skipped items.
         var dialog: String {
             var lines: [String] = restocked.map { item -> String in
-                let stock = "\(item.currentQuantity.inventoryFormatted) \(item.unit)"
+                let stock = "\(item.currentQuantity.inventoryFormatted) \(item.unit.unitDisplay(for: item.currentQuantity))"
                 return item.stockStatus == .ok
                     ? String(localized: "\(item.displayTitle): \(stock) on hand")
                     : String(localized: "\(item.displayTitle): \(stock) on hand, still low")

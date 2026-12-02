@@ -4097,4 +4097,11 @@ KO = {
     "Source code and contributions": "소스 코드와 기여",
     "On X": "X 계정",
     "Rate Piru": "Piru 평가하기",
+    "tab": "정",
+    "tabs": "정",
+    "cap": "캡슐",
+    "caps": "캡슐",
+    "drop": "방울",
+    "drops": "방울",
+    "units": "단위",
 }

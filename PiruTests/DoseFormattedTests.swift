@@ -51,6 +51,7 @@ struct UnitDisplayTests {
         #expect("tabs".unitDisplay(for: 1) == "tab")
         #expect("caps".unitDisplay(for: 1) == "cap")
         #expect("units".unitDisplay(for: 1) == "unit")
+        #expect("drops".unitDisplay(for: 1) == "drop")
     }
 
     @Test
@@ -58,6 +59,26 @@ struct UnitDisplayTests {
         #expect("tabs".unitDisplay(for: 0) == "tabs")
         #expect("tabs".unitDisplay(for: 2) == "tabs")
         #expect("caps".unitDisplay(for: 0.5) == "caps")
+    }
+
+    @Test
+    func `A picker lists a count unit in its plural`() {
+        #expect("tabs".unitChoiceLabel == "tabs")
+        #expect("mg".unitChoiceLabel == "mg")
+    }
+
+    @Test
+    func `A count agrees with the amount as printed`() {
+        #expect(String.takesSingular(0.9996, french: false))
+        #expect(!String.takesSingular(1.5, french: false))
+        #expect(!String.takesSingular(0.5, french: false))
+    }
+
+    @Test
+    func `French takes the singular below two`() {
+        #expect(String.takesSingular(0.5, french: true))
+        #expect(String.takesSingular(1.5, french: true))
+        #expect(!String.takesSingular(2, french: true))
     }
 
     @Test
@@ -71,7 +92,6 @@ struct UnitDisplayTests {
         #expect("mg".unitDisplay(for: 1) == "mg")
         #expect("g".unitDisplay(for: 1) == "g")
         #expect("mL".unitDisplay(for: 1) == "mL")
-        #expect("drops".unitDisplay(for: 1) == "drops")
     }
 
     @Test
