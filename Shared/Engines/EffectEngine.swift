@@ -462,7 +462,7 @@ nonisolated enum EffectEngine {
             // Serotonin takes the edge off activation and stops at the baseline; what goes below it is
             // lethargy, opioid, GABA and H1.
             let driveU = invU(relu(cortex - P.adaptDrive * Cd))
-            let htSedV = min(P.sigmaSed * sRel, driveU)
+            let htSedV = min(P.sigmaSed * sRel, max(0, driveU))
             let driveV = driveU - htSedV - P.wLeth * Dep - P.sedOp * Omu - P.sedBz * Ogaba - P.sedH1 * OH1
             let cvEff = cvRelease * Apool
             let dangerCV = P.dangerMax * cvEff / (cvEff + P.cvKd)

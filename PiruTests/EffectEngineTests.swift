@@ -83,7 +83,7 @@ struct EffectEngineTests {
         let alone = EffectEngine.simulate(params, agents: [EffectAgent(params: blocker, doseMg: 100)], tMax: 24)
         #expect(trough(alone.drive) > -0.05)
         #expect(peak(alone.eu) < 0.1)
-        #expect(peak(alone.htSed) == 0)
+        #expect(alone.htSed.allSatisfy { $0 == 0 })
 
         // Beside a stimulant it leaves the stimulant's Energy standing.
         let mph = try #require(Self.drug["mph"])
