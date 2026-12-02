@@ -104,7 +104,7 @@ struct RegionalSubstanceNameTests {
     @Test
     func `Every regional variant names a substance in the bundled DB`() {
         let variants = SubstanceReadModel.regionalNames(db: SubstanceStore.shared.substancesDB)
-        #expect(variants.count == 5, "expected 5 regional variants, found \(variants.count)")
+        #expect(variants.count == 6, "expected 6 regional variants, found \(variants.count)")
         for name in variants.keys {
             #expect(
                 SubstanceStore.shared.substanceID(forNameOrAlias: name) != nil,
