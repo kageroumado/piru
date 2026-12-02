@@ -240,7 +240,7 @@
       "aucRatio": 1.09,
       "meal": "high-fat, high-calorie meal (kcal not given); single 42 mg capsule",
       "citation": "CAPLYTA FDA label, section 12.3; DailyMed setid db730b06-6351-47fd-8183-e61e61bbead5. Ratios: FDA multi-discipline review of NDA 209500 S-005/S-006 (Reference ID 4907364), Table 3; https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/209500Orig1s005_Redacted.pdf",
-      "notes": "Label: 'Ingestion of a high-fat meal with CAPLYTA lowered lumateperone mean Cmax by 33% and increased mean AUC by 9%. Median Tmax was delayed about 1 hour (from 1 hour at fasted state to 2 hours in the presence of food).' Ratios are the review's geometric-mean fed/fasted values for the capsule: Cmax 0.67 (90% CI 0.57-0.80), AUCinf 1.09 (0.97-1.22); the over-encapsulated trial tablet gave 0.75 and 1.19. Cmax ratios of the metabolites IC200131, IC201308 and IC200161 were 0.69, 0.64 and 0.48 (FDA review of the original application, Table 49). Between-person variability is large: steady-state Cmax and AUC coefficients of variation are 68-97% (label)."
+      "notes": "Label: 'Ingestion of a high-fat meal with CAPLYTA lowered lumateperone mean Cmax by 33% and increased mean AUC by 9%. Median Tmax was delayed about 1 hour (from 1 hour at fasted state to 2 hours in the presence of food).' Ratios are the review's geometric-mean fed/fasted values for the capsule: Cmax 0.67 (90% CI 0.57-0.80), AUCinf 1.09 (0.97-1.22); the over-encapsulated trial tablet gave 0.75 and 1.19. Between-person variability is large: steady-state Cmax and AUC coefficients of variation are 68-97% (label)."
     }
   ]
 }
