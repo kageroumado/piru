@@ -263,6 +263,12 @@
                 guard let id = stage.newestEntry(of: "Methylphenidate")?.session?.id else { return }
                 stage.push(.session(id: id), in: .journal)
             },
+            // Tools ▸ Identify a Box with the Concerta fixture resolved: the
+            // store listing's box-scan image.
+            Screen(name: "identify-box") { stage in
+                ScanFixtures.tourFixture = "concerta"
+                stage.push(.tool(.identify), in: .tools)
+            },
         ]
 
         /// Every chart surface, in each state a reviewer must see: each range,
