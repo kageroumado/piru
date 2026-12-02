@@ -27,6 +27,8 @@ nonisolated enum MechanisticSessionModel {
     struct DoseMark: Hashable {
         let hours: Double
         let tint: P3Color
+        /// What a tap on the mark names: the substance and its amount.
+        let title: String
     }
 
     /// Fixed hi/lo bounds for one axis over the whole session.

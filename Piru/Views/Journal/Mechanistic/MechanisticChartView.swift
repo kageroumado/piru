@@ -18,6 +18,8 @@ struct MechanisticChartView: View {
     /// Dose tick positions + colors, supplied by the host (not baked into
     /// `result`) so a recolor updates the marks without re-simulating.
     let doseMarks: [MechanisticSessionModel.DoseMark]
+    /// The dose a tap has picked out, shared by the charts on one screen.
+    var selectedDose: Binding<MechanisticSessionModel.DoseMark?> = .constant(nil)
     /// When `false`, the chart frames the whole session (no pan window) and
     /// claims no drag/pinch gestures — so a scrolling stack of these charts (the
     /// Effect Estimates overview) scrolls freely instead of each card trapping
@@ -101,6 +103,12 @@ struct MechanisticChartView: View {
             // it stays live whenever interactive. Pan (one-finger drag) would trap a
             // vertical scroll, so it only arms once zoomed in — a framed overview card
             // scrolls freely until you pinch into it, then pans within the zoom.
+            .onTapGesture { location in
+                guard interactive else { return }
+                let axis = geometry(for: CGSize(width: chartWidth, height: 1), top: 0, bottom: 0).axis
+                let hit = SessionDoseCallout.mark(at: location.x, in: doseMarks, axis: axis)
+                selectedDose.wrappedValue = hit == selectedDose.wrappedValue ? nil : hit
+            }
             .gesture(panGesture, including: interactive && isZoomedIn ? .all : .none)
             .simultaneousGesture(zoomGesture, including: interactive ? .all : .none)
             // A raw Canvas is invisible to VoiceOver — expose the lens plus its
@@ -156,6 +164,9 @@ struct MechanisticChartView: View {
             drawCurve(&context, geo)
             drawDoseTicks(&context, geo)
             drawNow(&context, geo)
+            if let selected = selectedDose.wrappedValue, doseMarks.contains(selected) {
+                SessionDoseCallout.draw(selected, axis: geo.axis, in: &context)
+            }
             drawPanIndicator(&context, size)
         }
     }

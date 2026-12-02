@@ -597,7 +597,7 @@ private struct EffectStoryCanvas: View {
         laneTitle(&context, picture, String(localized: "Dopamine"), top: 0)
         baseline(&context, picture, y: picture.lanes.dopamineBase, alpha: alpha)
         if reveal.dopamine > 0.25 {
-            label(&context, String(localized: "resting"), at: CGPoint(x: picture.maxX - 2, y: picture.lanes.dopamineBase + 9), anchor: .trailing)
+            label(&context, String(localized: "baseline"), at: CGPoint(x: picture.maxX - 2, y: picture.lanes.dopamineBase + 9), anchor: .trailing)
         }
 
         let gap = picture.count(reveal.gap)

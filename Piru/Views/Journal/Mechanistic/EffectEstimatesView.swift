@@ -116,11 +116,11 @@ struct EffectEstimatesView: View {
     /// this is the dedicated screen, so each curve gets room to read.
     private let chartHeight: CGFloat = 200
 
+    /// The dose a tap on any chart has picked out.
+    @State private var selectedDose: MechanisticSessionModel.DoseMark?
+
     var body: some View {
         List {
-            if !ignored.isEmpty || isBusySession {
-                notes
-            }
             ForEach(result.activeLenses) { lens in
                 lensCard(lens)
             }
@@ -135,7 +135,11 @@ struct EffectEstimatesView: View {
                     startDate: startDate,
                     nowHours: nowHours,
                     doseMarks: doseMarks,
+                    selectedDose: $selectedDose,
                 )
+            }
+            if !ignored.isEmpty || isBusySession {
+                notes
             }
         }
         .insetGroupedListStyle()
@@ -202,6 +206,7 @@ struct EffectEstimatesView: View {
                 startDate: startDate,
                 nowHours: nowHours,
                 doseMarks: doseMarks,
+                selectedDose: $selectedDose,
                 interactive: true,
                 startFramed: true,
             )
