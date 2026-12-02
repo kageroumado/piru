@@ -1,20 +1,37 @@
-Stack drink preset titles and details inside a single Android menu label.
+Align Android drink presets with the menu text and show their details on a second line.
 
 diff --git a/Piru/Views/QuickLog/StagedDoseEditor.swift b/Piru/Views/QuickLog/StagedDoseEditor.swift
-index b95fac04..d3702e08 100644
+index b95fac04..f2e23301 100644
 --- a/Piru/Views/QuickLog/StagedDoseEditor.swift
 +++ b/Piru/Views/QuickLog/StagedDoseEditor.swift
-@@ -496,8 +496,12 @@ private struct DrinkPresetMenu: View {
-                     get: { selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame },
-                     set: { _ in onSelect(preset) },
-                 )) {
+@@ -489,15 +489,22 @@ private struct DrinkPresetMenu: View {
+     var body: some View {
+         Menu {
+             ForEach(presets) { preset in
+-                // A Toggle, so the menu draws the selection in its own checkmark
+-                // column; name as the title and the details as a subtitle, so a
+-                // long "Beer · 330 mL · 5%" doesn't wrap mid-detail.
+-                Toggle(isOn: Binding(
+-                    get: { selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame },
+-                    set: { _ in onSelect(preset) },
+-                )) {
 -                    Text(verbatim: "\(preset.emoji) \(preset.name)")
 -                    Text(verbatim: preset.detailLabel)
-+                    VStack(alignment: .leading, spacing: 2) {
-+                        Text(verbatim: "\(preset.emoji) \(preset.name)")
-+                        Text(verbatim: preset.detailLabel)
-+                            .font(.subheadline)
-+                            .foregroundStyle(.secondary)
++                Button {
++                    onSelect(preset)
++                } label: {
++                    Label {
++                        VStack(alignment: .leading, spacing: 2) {
++                            Text(verbatim: "\(preset.emoji) \(preset.name)")
++                            Text(verbatim: preset.detailLabel)
++                                .font(.subheadline)
++                                .foregroundStyle(.secondary)
++                        }
++                    } icon: {
++                        if selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame {
++                            Image(systemName: "checkmark")
++                                .accessibilityLabel("Selected")
++                        }
 +                    }
                  }
              }
