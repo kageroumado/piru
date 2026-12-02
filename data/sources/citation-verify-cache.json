@@ -435,6 +435,12 @@
   "title": "Patterns of use and toxicity of new para\u2010halogenated substituted cathinones: 4\u2010<scp>CMC</scp> (clephedrone), 4\u2010<scp>CEC</scp> (4\u2010chloroethcatinone) and 4\u2010<scp>BMC</scp> (brephedrone)",
   "year": 2017
  },
+ "doi:10.1002/ibd.20334": {
+  "journal": "Inflammatory bowel diseases",
+  "subjects": [],
+  "title": "Melanocortin-derived tripeptide KPV has anti-inflammatory potential in murine models of inflammatory bowel disease",
+  "year": "2008"
+ },
  "doi:10.1002/j.1552-4604.1982.tb02662.x": {
   "journal": "Journal of clinical pharmacology",
   "subjects": [],
@@ -2237,6 +2243,12 @@
   "title": "\u03b3-Hydroxybutyric acid-induced psychosis and seizures",
   "year": 2011
  },
+ "doi:10.1016/j.ymthe.2016.11.020": {
+  "journal": "Molecular Therapy",
+  "subjects": [],
+  "title": "Orally Targeted Delivery of Tripeptide KPV via Hyaluronic Acid-Functionalized Nanoparticles Efficiently Alleviates Ulcerative Colitis",
+  "year": 2017
+ },
  "doi:10.1016/j.yrtph.2010.12.007": {
   "journal": "Regulatory toxicology and pharmacology : RTP",
   "subjects": [],
@@ -3673,6 +3685,12 @@
   "title": "Pharmacokinetics of Levetiracetam",
   "year": 2001
  },
+ "doi:10.1053/j.gastro.2007.10.026": {
+  "journal": "Gastroenterology",
+  "subjects": [],
+  "title": "PepT1-mediated tripeptide KPV uptake reduces intestinal inflammation",
+  "year": "2008"
+ },
  "doi:10.1055/a-1524-2794": {
   "journal": "Pharmacopsychiatry",
   "subjects": [],
@@ -3702,6 +3720,12 @@
   "subjects": [],
   "title": "Physician Fee Patterns under Medicare: A Descriptive Analysis",
   "year": 1976
+ },
+ "doi:10.1056/nejm198411223112106": {
+  "journal": "New England Journal of Medicine",
+  "subjects": [],
+  "title": "Antithyroid Drugs",
+  "year": 1984
  },
  "doi:10.1056/nejm199501193320304": {
   "journal": "New England Journal of Medicine",
@@ -5903,6 +5927,12 @@
   "title": "Real Patient and its Virtual Twin: Application of Quantitative Systems Toxicology Modelling in the Cardiac Safety Assessment of Citalopram",
   "year": "2017"
  },
+ "doi:10.1210/endo-112-1-86": {
+  "journal": "Endocrinology",
+  "subjects": [],
+  "title": "Reversible and Irreversible Inhibition of Thyroid Peroxidase-Catalyzed Iodination by Thioureylene Drugs*",
+  "year": 1983
+ },
  "doi:10.1210/endo.138.3.4979": {
   "journal": "Endocrinology",
   "subjects": [],
@@ -6229,6 +6259,12 @@
   "subjects": [],
   "title": "A Survey of Pharmacokinetic Data from Pregnant Women",
   "year": 1983
+ },
+ "doi:10.2165/00003088-198510050-00006": {
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetic properties and bioavailability of methimazole",
+  "year": "1985"
  },
  "doi:10.2165/00003088-198611020-00001": {
   "journal": "Clinical pharmacokinetics",
@@ -8440,6 +8476,12 @@
   "title": "Comparison of the monoamine transporters from human and mouse in their sensitivities to psychostimulant drugs.",
   "year": "2006"
  },
+ "pmid:16556440": {
+  "journal": "European journal of pharmacology",
+  "subjects": [],
+  "title": "Binding characteristics of levetiracetam to synaptic vesicle protein 2A (SV2A) in human brain and in CHO cells expressing the human recombinant protein.",
+  "year": "2006"
+ },
  "pmid:16635254": {
   "journal": "Journal of neurochemistry",
   "subjects": [],
@@ -8753,6 +8795,12 @@
   "title": "Uromodulin storage disease.",
   "year": "2008"
  },
+ "pmid:18061177": {
+  "journal": "Gastroenterology",
+  "subjects": [],
+  "title": "PepT1-mediated tripeptide KPV uptake reduces intestinal inflammation.",
+  "year": "2008"
+ },
  "pmid:18062408": {
   "journal": "European journal of drug metabolism and pharmacokinetics",
   "subjects": [],
@@ -8763,6 +8811,12 @@
   "journal": "The Journal of pharmacology and experimental therapeutics",
   "subjects": [],
   "title": "2-Methoxymethyl-salvinorin B is a potent kappa opioid receptor agonist with longer lasting action in vivo than salvinorin A.",
+  "year": "2008"
+ },
+ "pmid:18092346": {
+  "journal": "Inflammatory bowel diseases",
+  "subjects": [],
+  "title": "Melanocortin-derived tripeptide KPV has anti-inflammatory potential in murine models of inflammatory bowel disease.",
   "year": "2008"
  },
  "pmid:18093142": {
@@ -11657,6 +11711,12 @@
   "title": "Pharmacology of some metabolites of triazolam, alprazolam, and diazepam prepared by a simple, one-step oxidation of benzodiazepines.",
   "year": "1978"
  },
+ "pmid:31606008": {
+  "journal": "Addiction (Abingdon, England)",
+  "subjects": [],
+  "title": "'Standard THC units': a proposal to standardize dose across all cannabis products and methods of administration.",
+  "year": "2020"
+ },
  "pmid:31642004": {
   "journal": "Drug delivery and translational research",
   "subjects": [],
@@ -12917,6 +12977,12 @@
   "title": "In vitro CB(1) receptor activity of halogenated indazole synthetic cannabinoid receptor agonists.",
   "year": "2025"
  },
+ "pmid:4042519": {
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetic properties and bioavailability of methimazole.",
+  "year": "1985"
+ },
  "pmid:40430539": {
   "journal": "Pharmaceuticals (Basel, Switzerland)",
   "subjects": [],
@@ -13336,6 +13402,12 @@
   "subjects": [],
   "title": "Pharmacokinetics of the oral narcotic analgesic bezitramide and preliminary observations on its effect on experimentally induced pain.",
   "year": "1984"
+ },
+ "pmid:6642787": {
+  "journal": "International journal of clinical pharmacology, therapy, and toxicology",
+  "subjects": [],
+  "title": "Comparative bioavailability of carbimazole and methimazole.",
+  "year": "1983"
  },
  "pmid:6661374": {
   "journal": "British journal of clinical pharmacology",
