@@ -47,6 +47,10 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
     private(set) var ledger = SyncLedger()
     private(set) var tracker = SyncSequenceTracker()
     private(set) var sentSequence: UInt64 = 0
+    /// Set while this device's sync state is new and its other devices may hold more than its
+    /// store: local edits wait until a catch-up with one of them has run, so a restored backup
+    /// never goes out as new edits over theirs.
+    var awaitingCatchUp = false
 
     init(journal: UUID, device: SyncDeviceID) {
         self.journal = journal
@@ -59,10 +63,11 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         let clock: HybridClock
         let tracker: SyncSequenceTracker
         let sentSequence: UInt64
+        var awaitingCatchUp: Bool?
     }
 
     var header: Header {
-        Header(journal: journal, clock: clock, tracker: tracker, sentSequence: sentSequence)
+        Header(journal: journal, clock: clock, tracker: tracker, sentSequence: sentSequence, awaitingCatchUp: awaitingCatchUp)
     }
 
     /// A replica as a save left it.
@@ -71,6 +76,7 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         clock = header.clock
         tracker = header.tracker
         sentSequence = header.sentSequence
+        awaitingCatchUp = header.awaitingCatchUp ?? false
         self.ledger = ledger
     }
 

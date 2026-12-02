@@ -1168,6 +1168,8 @@ final class BackupManager {
             try DataExportImport.validate(plaintext)
             // Never wipe without a recoverable copy first.
             StoreRecovery.snapshotStore(reason: "prerestore")
+            // The wipe and the import never go out as edits: sync starts over and catches up.
+            SyncCoordinator.journalWillBeReplaced(.replace)
             try DataExportImport.deleteAll(context: context)
             // The custom-substance cache still lists the deleted rows until it
             // reloads, and the importer skips any custom it already lists.

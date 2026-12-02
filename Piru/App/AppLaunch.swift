@@ -93,6 +93,7 @@ enum AppLaunch {
             )
         }
         runStorePasses(container: container)
+        await startSync(container: container)
         await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
     }
 
@@ -156,6 +157,9 @@ enum AppLaunch {
         _ = SearchHistoryStore.shared.recent
 
         runStorePasses(container: container)
+        // Sync starts before the waits below: the reminder pass can wait on notification
+        // permission until onboarding is done.
+        await startSync(container: container)
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
@@ -319,6 +323,11 @@ enum AppLaunch {
                 await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
             }
         }
+        // What the journal's other devices sent while away, and another try at a sync start that
+        // failed.
+        if SyncCoordinator.isConfigured {
+            Task(name: "Sync on return") { await SyncCoordinator.shared.resume() }
+        }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
@@ -357,8 +366,25 @@ enum AppLaunch {
         // Before the phone can lock: the sidecars SQLite made since the last
         // pass are sealed too.
         PrivacyEffects.applySeal()
-        // A journal sealed shut has nothing to back up from.
+        // A journal sealed shut has nothing to back up from, or to sync.
         guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
+        if SyncCoordinator.isConfigured {
+            await SyncCoordinator.shared.passBeforeBackground()
+        }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
+    }
+
+    // MARK: - Sync
+
+    /// Starts sync over the active journal when it is the owner's real journal, open and
+    /// unsealed, and stops it otherwise (another profile, the decoy, a locked launch).
+    private static func startSync(container: ModelContainer) async {
+        guard SyncCoordinator.isConfigured else { return }
+        let directory = ProfileDirectory.shared
+        let eligible = !AppIdentity.isLegacy && directory.lens == .real && directory.activeProfile.isOwner
+            && !StoreLaunchState.shared.sealedUntilUnlock
+        await SyncCoordinator.shared.start(
+            container: container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
+        )
     }
 }

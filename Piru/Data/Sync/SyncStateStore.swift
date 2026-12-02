@@ -97,6 +97,13 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
 
     // MARK: Replica
 
+    /// Whether nothing has been saved yet: a new device, or a reinstalled app.
+    var isEmpty: Bool {
+        get throws {
+            try queue.read { db in try Int.fetchOne(db, sql: "SELECT count(*) FROM sync_header") ?? 0 } == 0
+        }
+    }
+
     /// The saved replica of `journal` on `device`. A file holding nothing, or another journal or
     /// device (a copy restored onto another phone), starts over empty.
     func load(journal: UUID, device: SyncDeviceID) throws -> SyncReplica {

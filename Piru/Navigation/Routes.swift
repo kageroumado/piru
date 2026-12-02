@@ -249,6 +249,15 @@ nonisolated enum PushRoute: Hashable, Codable {
 }
 
 extension PushRoute {
+    /// The journal record this route opens, when it opens one by id.
+    nonisolated var journalRecordID: UUID? {
+        switch self {
+        case let .session(id): id
+        case let .entry(_, id): id
+        default: nil
+        }
+    }
+
     /// Whether the route shows one row of the journal store (a session, a
     /// dose, a med, an inventory item), which a wipe or a restore deletes.
     nonisolated var namesJournalRow: Bool {
@@ -549,5 +558,17 @@ nonisolated struct NavigatorSnapshot: Hashable, Codable {
         self.selectedTab = selectedTab
         self.paths = paths
         self.sheetStack = sheetStack
+    }
+}
+
+extension SheetRoute {
+    /// The journal records this sheet shows or edits, by id.
+    nonisolated var journalRecordIDs: Set<UUID> {
+        switch self {
+        case let .sessionNoteEditor(sessionID, noteID, _, _): Set([sessionID] + [noteID].compactMap(\.self))
+        case let .checkInSchedule(sessionID), let .addPeople(sessionID), let .shareSession(sessionID): [sessionID]
+        case let .entryDetail(_, id): Set([id].compactMap(\.self))
+        default: []
+        }
     }
 }

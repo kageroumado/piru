@@ -78,6 +78,7 @@ private func reconcile(_ initiator: inout Peer, _ responder: inout Peer, now: In
     guard case let .summary(summary) = SyncReconcile.summary(of: initiator.replica, to: nil, types: types) else { return 0 }
     guard case let .prints(prints)? = SyncReconcile.answer(summary, from: responder.replica, types: types) else { return 1 }
     let (send, request) = SyncReconcile.differences(prints, from: initiator.replica, types: types)
+    guard !send.isEmpty || !request.isEmpty else { return 2 }
     let outgoing = SyncReconcile.stateMessages(
         for: send, requested: request, replica: initiator.replica, observed: initiator.store.mapValues { .some($0) },
     )
@@ -100,7 +101,7 @@ private func reconcile(_ initiator: inout Peer, _ responder: inout Peer, now: In
 @Suite("Sync catch-up")
 struct SyncReconcileTests {
     @Test
-    func `A new device gets the whole journal in pieces, then the two agree in one message`() {
+    func `A new device gets the whole journal in pieces, then one exchange says the two agree`() {
         var a = Peer(ownerA), b = Peer(ownerB)
         for number in 1 ... 450 {
             a.write(dose(number), ["amount": .double(Double(number)), "notes": .null], now: start + Int64(number))
@@ -110,8 +111,8 @@ struct SyncReconcileTests {
         #expect(messages >= 2 + 3)
         #expect(b.store == a.store)
         #expect(b.replica.ledger.bucketPrints(types: types) == a.replica.ledger.bucketPrints(types: types))
-        #expect(reconcile(&b, &a, now: start + 3000) == 1)
-        #expect(reconcile(&a, &b, now: start + 3000) == 1)
+        #expect(reconcile(&b, &a, now: start + 3000) == 2)
+        #expect(reconcile(&a, &b, now: start + 3000) == 2)
     }
 
     @Test
@@ -192,7 +193,11 @@ struct SyncReconcileTests {
             return
         }
         #expect(common.types == types.sorted())
-        #expect(SyncReconcile.answer(common, from: newer.replica, types: types.union(["inventory"])) == nil)
+        guard case let .prints(prints)? = SyncReconcile.answer(common, from: newer.replica, types: types.union(["inventory"])) else {
+            Issue.record("No answer")
+            return
+        }
+        #expect(prints.buckets.isEmpty)
     }
 
     @Test
@@ -267,7 +272,11 @@ struct SyncReconcileTests {
     func `Two empty journals agree at once, and malformed steps change nothing`() {
         let a = Peer(ownerA), b = Peer(ownerB)
         guard case var .summary(summary) = SyncReconcile.summary(of: a.replica, to: nil, types: types) else { return }
-        #expect(SyncReconcile.answer(summary, from: b.replica, types: types) == nil)
+        guard case let .prints(agreed)? = SyncReconcile.answer(summary, from: b.replica, types: types) else {
+            Issue.record("Two empty journals answer that they agree")
+            return
+        }
+        #expect(agreed.buckets.isEmpty && agreed.records.isEmpty)
         summary = SyncReconcile.Summary(journal: journal, device: ownerA, types: summary.types, buckets: [])
         #expect(SyncReconcile.answer(summary, from: b.replica, types: types) == nil)
         let stray = SyncReconcile.Prints(journal: journal, device: ownerB, types: ["dose"], buckets: [-1, 999], records: [

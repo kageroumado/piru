@@ -218,6 +218,26 @@ final class AppNavigator {
         }
     }
 
+    /// Closes every screen showing one of `ids`, for records another device deleted: each path is
+    /// cut at its first route opening one, and the sheet stack at its first sheet showing one, with
+    /// everything over it. The screens before stay.
+    func closeJournalRecords(naming ids: Set<UUID>) {
+        if let depth = sheetStack.firstIndex(where: { !$0.journalRecordIDs.isDisjoint(with: ids) }) {
+            truncateSheetStack(to: depth)
+        }
+        let names = { (route: PushRoute) in route.journalRecordID.map(ids.contains) ?? false }
+        for (tab, path) in paths {
+            if let first = path.firstIndex(where: names) {
+                paths[tab] = Array(path[..<first])
+            }
+        }
+        for (depth, path) in sheetPaths {
+            if let first = path.firstIndex(where: names) {
+                sheetPaths[depth] = Array(path[..<first])
+            }
+        }
+    }
+
     /// Whether the record open beside a tab's list has an edit in progress.
     func isEditingRecord(in tab: TabID) -> Bool {
         recordsBeingEdited.values.contains(tab)

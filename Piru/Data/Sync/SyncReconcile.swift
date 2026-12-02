@@ -195,7 +195,8 @@ nonisolated extension SyncReconcile {
         ))
     }
 
-    /// Step 2: the per-record fingerprints of the buckets that differ, or `nil` when none do.
+    /// Step 2: the per-record fingerprints of the buckets that differ: none when the two agree,
+    /// which tells the sender so.
     /// When the two sides sync different record types, the sender's buckets cover types this
     /// device cannot compare, so the answer is this device's own summary over the types both
     /// sync, and the exchange goes on from there the other way round.
@@ -210,7 +211,6 @@ nonisolated extension SyncReconcile {
         }
         let mine = replica.ledger.bucketPrints(types: common)
         let differing = (0 ..< bucketCount).filter { mine[$0] != summary.buckets[$0].rawValue }
-        guard !differing.isEmpty else { return nil }
         let wanted = Set(differing)
         let records = replica.ledger.fingerprints(types: common)
             .filter { wanted.contains(bucket(of: $0.key)) }

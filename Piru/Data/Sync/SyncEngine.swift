@@ -1,6 +1,33 @@
 import Foundation
 import SwiftData
 
+/// What a sync step wrote to the journal store.
+nonisolated struct SyncStoreChanges: Hashable, Sendable {
+    var changed = false
+    /// Ids of the records it deleted.
+    var deleted: Set<UUID> = []
+
+    mutating func record(_ applications: [SyncApplication]) {
+        guard !applications.isEmpty else { return }
+        changed = true
+        for case let .delete(key, _) in applications {
+            deleted.insert(key.id)
+        }
+    }
+
+    mutating func recordDeleted(_ keys: [SyncRecordKey]) {
+        guard !keys.isEmpty else { return }
+        changed = true
+        deleted.formUnion(keys.map(\.id))
+    }
+}
+
+/// An envelope to send to one device.
+nonisolated struct SyncReply: Hashable, Sendable {
+    let to: SyncDeviceID
+    let envelope: Data
+}
+
 /// What an envelope held, once its signature checked out against the membership.
 nonisolated enum SyncOpened: Sendable {
     case batch(SyncBatch)
@@ -44,6 +71,8 @@ final nonisolated class SyncEngine {
     let context: ModelContext
     private(set) var replica: SyncReplica
     private var recovered = false
+    /// What the engine wrote to the store since the last ``takeStoreChanges()``.
+    private var storeChanges = SyncStoreChanges()
 
     /// Larger envelopes are refused unread. A state piece of ``SyncReconcile/recordsPerMessage``
     /// records stays far below it.
@@ -71,16 +100,32 @@ final nonisolated class SyncEngine {
 
     // MARK: Public steps
 
-    /// Finds local edits and queues them for sending.
+    /// Finds local edits and queues them for sending. While the device waits for its first
+    /// catch-up (``SyncReplica/awaitingCatchUp``) it finds nothing, unless it has no other device
+    /// to catch up with.
     func captureLocalChanges(now: Int64) throws {
         try guarded(now: now) {
             try capture(store.observeAll(ledger: replica.ledger), now: now)
         }
     }
 
+    /// Whether another device still takes part.
+    var hasPeers: Bool {
+        membership.devices.contains { $0.key != replica.device && !$0.value.retired }
+    }
+
+    /// Marks the first catch-up as done, so local edits go out from here on.
+    private func caughtUp() throws {
+        guard replica.awaitingCatchUp else { return }
+        var next = replica
+        next.awaitingCatchUp = false
+        try state.commit(&next)
+        replica = next
+    }
+
     /// Takes an envelope from the relay or a peer, and answers the envelopes to send straight
     /// back to that peer.
-    func receive(_ envelope: Data, now: Int64) throws -> [Data] {
+    func receive(_ envelope: Data, now: Int64) throws -> [SyncReply] {
         guard envelope.count <= Self.maxEnvelopeBytes else { return [] }
         return try guarded(now: now) {
             switch codec.open(envelope, membership: membership) {
@@ -90,10 +135,13 @@ final nonisolated class SyncEngine {
                 return []
             case let .reconcile(.summary(summary), sender):
                 guard reconcilesWith(sender) else { return [] }
-                return try SyncReconcile.answer(summary, from: replica, types: types).map { try [codec.seal($0)] } ?? []
+                guard let answer = SyncReconcile.answer(summary, from: replica, types: types) else { return [] }
+                if case let .prints(prints) = answer, prints.buckets.isEmpty, isOwner(sender) { try caughtUp() }
+                return try [SyncReply(to: sender, envelope: codec.seal(answer))]
             case let .reconcile(.prints(prints), sender):
                 guard reconcilesWith(sender) else { return [] }
                 let (send, request) = SyncReconcile.differences(prints, from: replica, types: types)
+                if request.isEmpty, isOwner(sender) { try caughtUp() }
                 guard !send.isEmpty || !request.isEmpty else { return [] }
                 return try stateEnvelopes(for: send, requested: request, to: sender, now: now)
             case .deferred:
@@ -123,6 +171,13 @@ final nonisolated class SyncEngine {
         }
     }
 
+    /// What the engine wrote to the store since the last call: screens showing a deleted record
+    /// close, and every cache of the journal reads it again.
+    func takeStoreChanges() -> SyncStoreChanges {
+        defer { storeChanges = SyncStoreChanges() }
+        return storeChanges
+    }
+
     /// Sealed batches waiting for the relay, oldest first.
     func outbox() throws -> [(sequence: UInt64, envelope: Data)] {
         try state.outbox()
@@ -141,13 +196,23 @@ final nonisolated class SyncEngine {
     func recover(now: Int64) throws {
         context.rollback()
         replica = try state.load(journal: replica.journal, device: replica.device)
+        if try state.isEmpty {
+            // New sync state: the device's other devices may hold more than its store (a restored
+            // backup, a reinstall), so it catches up before its own edits go out. The header is
+            // saved at once, so a relaunch keeps this identity rather than making another.
+            replica.awaitingCatchUp = true
+            try state.commit(&replica)
+        }
         if let applying = try state.applying() {
             var next = replica
             var causes = try store.applyWithoutSaving(applying.applications, to: &next)
             for row in applying.causes where causes[row.record] == nil {
                 causes[row.record] = row.cause
             }
-            if context.hasChanges { try context.save() }
+            if context.hasChanges {
+                try context.save()
+                storeChanges.record(applying.applications)
+            }
             try finish(&next, inbox: applying.inbox, done: applying.done, touched: [], causes: causes, now: now)
         }
         recovered = true
@@ -165,19 +230,29 @@ final nonisolated class SyncEngine {
 
     // MARK: Steps
 
+    private func isOwner(_ device: SyncDeviceID) -> Bool {
+        membership.devices[device]?.person == membership.owner
+    }
+
     private func reconcilesWith(_ peer: SyncDeviceID) -> Bool {
         let owner = membership.owner
         return membership.devices[peer]?.person == owner || membership.devices[replica.device]?.person == owner
     }
 
     /// Captures `observed`, removes what merged deletions removed, saves the ledger and queues the
-    /// batch in one transaction, then captures the references that removal cleared.
+    /// batch in one transaction, then captures the references that removal cleared. While the
+    /// device waits for its first catch-up, local edits wait too.
     private func capture(
         _ observed: [SyncRecordKey: [String: SyncValue]?], now: Int64, causes: [SyncRecordKey: SyncCause] = [:],
     ) throws {
+        if replica.awaitingCatchUp, hasPeers, causes.isEmpty { return }
         var next = replica
+        // Alone in the journal, the device holds all there is: nothing to catch up with, now or
+        // when another device joins.
+        if next.awaitingCatchUp, !hasPeers { next.awaitingCatchUp = false }
         let (batch, captured) = next.capture(observed, membership: membership, now: now, causes: causes)
         let cleared = try store.removeStale(captured.staleRecords, from: &next)
+        storeChanges.recordDeleted(captured.staleRecords)
         let outbox = try batch.map { try [(sequence: $0.sequence, envelope: codec.seal($0))] } ?? []
         try state.commit(&next, outbox: outbox)
         replica = next
@@ -186,9 +261,9 @@ final nonisolated class SyncEngine {
         }
     }
 
-    private func processInboxItems(now: Int64, replyingTo: Int64?) throws -> [Data] {
+    private func processInboxItems(now: Int64, replyingTo: Int64?) throws -> [SyncReply] {
         try state.pruneInbox(now: now)
-        var replies: [Data] = []
+        var replies: [SyncReply] = []
         for item in try state.inbox() {
             let answers = try process(item, now: now)
             if item.id == replyingTo { replies = answers }
@@ -197,7 +272,7 @@ final nonisolated class SyncEngine {
     }
 
     /// Merges one inbox envelope, and answers what to send back to its sender.
-    private func process(_ item: SyncStateStore.InboxItem, now: Int64) throws -> [Data] {
+    private func process(_ item: SyncStateStore.InboxItem, now: Int64) throws -> [SyncReply] {
         switch codec.open(item.envelope, membership: membership) {
         case .deferred:
             return []
@@ -225,6 +300,7 @@ final nonisolated class SyncEngine {
                 let outcome = next.mergeState(message, from: sender, membership: membership, now: now)
                 return (outcome.applications, outcome.deferred == 0)
             }
+            if done, message.requested.isEmpty, isOwner(sender) { try caughtUp() }
             guard done, !message.requested.isEmpty else { return [] }
             return try stateEnvelopes(for: message.requested, requested: [], to: sender, now: now)
         }
@@ -252,6 +328,7 @@ final nonisolated class SyncEngine {
             try state.beginApplying(&next, inbox: inbox, done: done, applications: applications, causes: causes)
             try state.fault?(.storeSave)
             try context.save()
+            storeChanges.record(applications)
         }
         try finish(&next, inbox: inbox, done: done, touched: touched, causes: causes, now: now)
         return done
@@ -262,7 +339,8 @@ final nonisolated class SyncEngine {
         _ next: inout SyncReplica, inbox: Int64, done: Bool, touched: Set<SyncRecordKey>,
         causes: [SyncRecordKey: SyncCause], now: Int64,
     ) throws {
-        let observed = try store.observe(touched.union(causes.keys))
+        let waiting = next.awaitingCatchUp && hasPeers
+        let observed = try store.observe(waiting ? Set(causes.keys) : touched.union(causes.keys))
         let (followUp, _) = next.capture(observed, membership: membership, now: now, causes: causes)
         let outbox = try followUp.map { try [(sequence: $0.sequence, envelope: codec.seal($0))] } ?? []
         try state.commit(&next, outbox: outbox, removingInbox: done ? [inbox] : [], clearingApplying: true)
@@ -273,10 +351,10 @@ final nonisolated class SyncEngine {
     /// store and the ledger agree.
     private func stateEnvelopes(
         for keys: [SyncRecordKey], requested: [SyncRecordKey], to peer: SyncDeviceID, now: Int64,
-    ) throws -> [Data] {
+    ) throws -> [SyncReply] {
         try capture(store.observe(Set(keys)), now: now)
         let observed = try store.observe(Set(keys))
         return try SyncReconcile.stateMessages(for: keys, requested: requested, replica: replica, observed: observed, to: peer)
-            .map { try codec.seal($0) }
+            .map { try SyncReply(to: peer, envelope: codec.seal($0)) }
     }
 }

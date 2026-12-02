@@ -13,6 +13,7 @@ enum AllDataDeletion {
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
     static func deleteJournal(context: ModelContext) throws {
+        SyncCoordinator.journalWillBeReplaced(.deleteEverything)
         DoseLogService.shared.cancelPendingBookkeeping()
         try DataExportImport.deleteAll(context: context)
     }

@@ -83,7 +83,23 @@ struct SyncEngineTests {
         for phone in phones {
             phone.engine.membership = membership
         }
+        for phone in phones.dropFirst() {
+            try settle(phone, with: phones[0])
+        }
         return (phones, urls)
+    }
+
+    /// Runs a catch-up exchange from `initiator` until neither side has anything to answer.
+    private func settle(_ initiator: Phone, with responder: Phone) throws {
+        var crossing = try [initiator.engine.startReconciliation(with: responder.device, now: now)]
+        var toResponder = true
+        var rounds = 0
+        while !crossing.isEmpty, rounds < 20 {
+            let receiver = toResponder ? responder : initiator
+            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now).map(\.envelope) }
+            toResponder.toggle()
+            rounds += 1
+        }
     }
 
     private func log(_ substance: String, amount: Double, in phone: Phone, session: Session? = nil) throws {
@@ -162,13 +178,15 @@ struct SyncEngineTests {
         var rounds = 0
         while !crossing.isEmpty, rounds < 20 {
             let receiver = toA ? a : b
-            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now + 10) }
+            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now + 10).map(\.envelope) }
             toA.toggle()
             rounds += 1
         }
         #expect(try b.doses().count == 209)
         #expect(try b.doses().allSatisfy { $0.session?.id == session.id })
-        #expect(try a.engine.receive(b.engine.startReconciliation(with: a.device, now: now + 20), now: now + 20).isEmpty)
+        let agreed = try a.engine.receive(b.engine.startReconciliation(with: a.device, now: now + 20), now: now + 20)
+        #expect(agreed.count == 1)
+        #expect(try agreed.flatMap { try b.engine.receive($0.envelope, now: now + 20) }.isEmpty)
     }
 
     @Test

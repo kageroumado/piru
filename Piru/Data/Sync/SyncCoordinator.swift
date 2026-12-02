@@ -1,0 +1,325 @@
+import Foundation
+import os
+import SwiftData
+
+/// Runs the owner's journal's sync while it is on, off the main actor. ``AppLaunch`` starts it
+/// after the launch passes and after a profile switch, resumes it on every return to the
+/// foreground, and runs a pass before the background backup; a pass follows every dose change.
+/// Sync is on only for the owner's real journal, never the decoy, and only while a link exists:
+/// in development the folder ``SyncFolderTransport`` stands for (`-piruSyncFolder <dir>`).
+///
+/// Every error is logged and left for the next pass: the engine recovers at the start of the
+/// next call, and the transport keeps what was not acknowledged.
+@DatabaseActor
+final class SyncCoordinator {
+    static let shared = SyncCoordinator()
+
+    /// What happens to the journal as a whole, which sync must hear of before it does.
+    nonisolated enum Replacement: String, Sendable {
+        /// A restore or an import replaces the journal: the sync state starts over, and the
+        /// device catches up with its other devices before anything of its own goes out.
+        case replace
+        /// Delete Everything: the journal goes on this device only, and this device stops syncing
+        /// rather than send the deletions to every other.
+        case deleteEverything
+    }
+
+    private struct Running {
+        let engine: SyncEngine
+        let transport: any SyncTransport
+        let identity: SyncIdentity
+        let container: ObjectIdentifier
+    }
+
+    private struct StartRequest {
+        let container: ModelContainer
+        let eligible: Bool
+        let stateDirectory: URL
+    }
+
+    private var running: Running?
+    /// Moves on every stop. A pass or a start that finds it moved across an await has been
+    /// overtaken (a profile switch, a stop) and goes no further.
+    private var generation = 0
+    private var lastStart: StartRequest?
+    private var passInFlight = false
+    private var passAgain = false
+    private var watchers: [Task<Void, Never>] = []
+    private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+
+    /// Whether this build syncs at all, read without hopping to ``DatabaseActor``: a release build
+    /// links nowhere, and its lifecycle hooks skip sync entirely.
+    nonisolated static var isConfigured: Bool {
+        folder != nil
+    }
+
+    /// Seconds between passes while the app is open, for a transport that cannot push.
+    private static let pollSeconds = 30
+    private nonisolated static let pendingKey = "sync.pendingReplacement"
+    private nonisolated static let leftKey = "sync.left"
+
+    private static var now: Int64 {
+        HybridClock.millis(Date())
+    }
+
+    // MARK: Linking
+
+    /// Where this build links the journal to its other devices, or `nil` while it links nowhere.
+    nonisolated static func link(identity: SyncIdentity) throws -> SyncLink? {
+        try folder.map { try SyncFolderTransport.link(root: $0, identity: identity) }
+    }
+
+    /// The journal this build syncs, without registering this device anywhere.
+    nonisolated static func linkedJournal() throws -> UUID? {
+        try folder.map { try SyncFolderTransport.journal(root: $0) }
+    }
+
+    private nonisolated static var folder: URL? {
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if let index = arguments.firstIndex(of: "-piruSyncFolder"), arguments.indices.contains(index + 1) {
+                return URL(fileURLWithPath: arguments[index + 1])
+            }
+        #endif
+        return nil
+    }
+
+    // MARK: The journal replaced
+
+    /// Call before the journal is replaced or deleted as a whole. From here until sync starts
+    /// again nothing is captured, so the wipe never goes out as deletions.
+    nonisolated static func journalWillBeReplaced(_ replacement: Replacement) {
+        guard isConfigured else { return }
+        UserDefaults.standard.set(replacement.rawValue, forKey: pendingKey)
+        Task(name: "Stop sync for a journal replacement") { await shared.stop() }
+    }
+
+    private nonisolated static var pendingReplacement: Replacement? {
+        UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
+    }
+
+    /// Whether this device stopped syncing after Delete Everything. Joining again clears it.
+    nonisolated static var hasLeft: Bool {
+        UserDefaults.standard.bool(forKey: leftKey)
+    }
+
+    // MARK: Lifecycle
+
+    var isRunning: Bool {
+        running != nil
+    }
+
+    /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
+    /// false. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
+    /// the other devices.
+    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
+        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+        guard eligible, !Self.hasLeft else {
+            stop()
+            return
+        }
+        if running?.container != ObjectIdentifier(container) {
+            stop()
+            guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return }
+            watch()
+            let token = generation
+            await announce(engine)
+            guard token == generation else { return }
+        }
+        await pass()
+        await reconcile()
+    }
+
+    /// A return to the foreground: a pass and a catch-up, or another try at a start that failed
+    /// (the Keychain locked, the folder unreadable).
+    func resume() async {
+        if running == nil, let lastStart {
+            await start(container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory)
+        } else {
+            await pass()
+            await reconcile()
+        }
+    }
+
+    func stop() {
+        generation += 1
+        stopWatching()
+        running = nil
+    }
+
+    /// Carries out a journal replacement announced since the last start, then builds and recovers
+    /// the engine and installs it, all before anything awaits.
+    private func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
+        do {
+            if let replacement = Self.pendingReplacement {
+                try? FileManager.default.removeItem(at: stateDirectory)
+                UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+                if replacement == .deleteEverything {
+                    UserDefaults.standard.set(true, forKey: Self.leftKey)
+                    return nil
+                }
+            }
+            guard let journal = try Self.linkedJournal() else { return nil }
+            let state = try SyncStateStore(
+                url: stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite"),
+            )
+            let identity = try SyncIdentity.load(renew: state.isEmpty)
+            guard let link = try Self.link(identity: identity) else { return nil }
+            let engine = SyncEngine(
+                container: container, state: state, codec: identity.codec, membership: link.membership,
+                journal: link.journal, device: identity.device,
+            )
+            try engine.recover(now: Self.now)
+            running = Running(
+                engine: engine, transport: link.transport, identity: identity, container: ObjectIdentifier(container),
+            )
+            return engine
+        } catch {
+            log.error("Sync did not start: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    // MARK: Passes
+
+    /// One pass: capture local edits, send what waits, take what arrived and answer it. A pass
+    /// asked for while one runs makes that one go round again.
+    func pass() async {
+        guard running != nil else { return }
+        guard !passInFlight else {
+            passAgain = true
+            return
+        }
+        passInFlight = true
+        defer { passInFlight = false }
+        repeat {
+            passAgain = false
+            await runPass()
+        } while passAgain && running != nil
+    }
+
+    /// A pass that has finished when this returns, even when one was already running: what the
+    /// background backup waits for.
+    func passBeforeBackground() async {
+        while passInFlight {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        await pass()
+    }
+
+    /// Opens a catch-up with every device it may catch up with: all of them for an owner device,
+    /// the owner's for a linked person's.
+    func reconcile() async {
+        guard let running, Self.pendingReplacement == nil else { return }
+        let token = generation
+        let engine = running.engine
+        let owner = engine.membership.owner
+        let isOwner = engine.membership.devices[engine.replica.device]?.person == owner
+        let peers = engine.membership.devices.filter { device, member in
+            device != engine.replica.device && !member.retired && (isOwner || member.person == owner)
+        }
+        for peer in peers.keys.sorted() {
+            guard token == generation else { return }
+            do {
+                try await running.transport.send(engine.startReconciliation(with: peer, now: Self.now), to: [peer])
+            } catch {
+                log.error("Catch-up with \(peer, privacy: .public) not started: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    private func runPass() async {
+        guard let running, Self.pendingReplacement == nil else { return }
+        let token = generation
+        let engine = running.engine
+        do {
+            if let link = try Self.link(identity: running.identity) {
+                engine.membership = link.membership
+            }
+            try engine.captureLocalChanges(now: Self.now)
+            await announce(engine)
+            guard token == generation else { return }
+            try await sendOutbox(running, token: token)
+            guard token == generation else { return }
+            let arrived = try await running.transport.incoming()
+            guard token == generation else { return }
+            var taken: [String] = []
+            var replies: [SyncReply] = []
+            for item in arrived {
+                do {
+                    replies += try engine.receive(item.envelope, now: Self.now)
+                    taken.append(item.id)
+                } catch {
+                    log.error("An envelope waits for the next pass: \(String(describing: error), privacy: .public)")
+                }
+                await announce(engine)
+                guard token == generation else { return }
+            }
+            try await running.transport.acknowledge(taken)
+            for reply in replies {
+                guard token == generation else { return }
+                try await running.transport.send(reply.envelope, to: [reply.to])
+            }
+            try await sendOutbox(running, token: token)
+        } catch {
+            await announce(engine)
+            log.error("Sync pass stopped: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Hands each waiting batch to the transport for every other active device, oldest first, and
+    /// forgets it once the transport holds it.
+    private func sendOutbox(_ running: Running, token: Int) async throws {
+        let engine = running.engine
+        let recipients = engine.membership.devices
+            .filter { $0.key != engine.replica.device && !$0.value.retired }
+            .map(\.key).sorted()
+        guard !recipients.isEmpty else { return }
+        for item in try engine.outbox() {
+            guard token == generation else { return }
+            try await running.transport.send(item.envelope, to: recipients)
+            try engine.acknowledge(sequence: item.sequence)
+        }
+    }
+
+    /// Tells the screens what a step wrote: those showing a deleted record close, and the journal's
+    /// caches read the store again, so nothing keeps a model another context deleted.
+    private func announce(_ engine: SyncEngine) async {
+        let changes = engine.takeStoreChanges()
+        guard changes.changed else { return }
+        await MainActor.run {
+            if !changes.deleted.isEmpty {
+                AppNavigator.shared.closeJournalRecords(naming: changes.deleted)
+            }
+            DoseLogEntries.shared.invalidate()
+            DoseLogService.shared.changed()
+        }
+    }
+
+    /// A pass after each dose change, and one every ``pollSeconds`` while the app runs. The polling
+    /// stands in for a push the folder transport cannot make.
+    private func watch() {
+        stopWatching()
+        watchers = [
+            Task(name: "Sync after dose changes") { @MainActor in
+                for await _ in DoseLogService.shared.changeStream() {
+                    try? await Task.sleep(for: .seconds(2))
+                    await SyncCoordinator.shared.pass()
+                }
+            },
+            Task(name: "Sync poll") {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(Self.pollSeconds))
+                    await SyncCoordinator.shared.pass()
+                }
+            },
+        ]
+    }
+
+    private func stopWatching() {
+        for watcher in watchers {
+            watcher.cancel()
+        }
+        watchers = []
+    }
+}

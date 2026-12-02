@@ -61,6 +61,21 @@ private struct Household {
             phone.engine.membership = keyless
         }
         phones = made
+        for phone in made.dropFirst() {
+            try reconcile(phone, with: made[0], at: 0)
+        }
+    }
+
+    /// Adds a phone whose store already holds data, as one restored from a backup does.
+    mutating func join(_ phone: Phone) {
+        var membership = phones[0].engine.membership
+        membership.devices[phone.device] = .init(
+            person: owner, signingKey: phone.key.publicKey.rawRepresentation, agreementKey: Data(),
+        )
+        phones.append(phone)
+        for each in phones {
+            each.engine.membership = membership
+        }
     }
 
     /// Captures on `from` and hands its whole outbox to `to`.
@@ -81,7 +96,7 @@ private struct Household {
         while !crossing.isEmpty, count < 50 {
             count += crossing.count
             let receiver = toResponder ? responder : initiator
-            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now + offset) }
+            crossing = try crossing.flatMap { try receiver.engine.receive($0, now: now + offset).map(\.envelope) }
             toResponder.toggle()
         }
         return count
@@ -236,9 +251,44 @@ struct SyncEngineStateTests {
         #expect(crossed >= 4)
         #expect(try b.doses().count == 229)
         #expect(try b.doses().allSatisfy { $0.session?.id == session.id })
-        #expect(try home.reconcile(b, with: a, at: 20) == 1)
+        #expect(try home.reconcile(b, with: a, at: 20) == 2)
         try b.engine.captureLocalChanges(now: home.now + 30)
         #expect(try b.engine.outbox().isEmpty)
+    }
+
+    /// A phone restored from an older backup holds a dose the others have since edited, and one
+    /// they never had. It sends nothing until it has caught up; then the newer edit wins and only
+    /// the dose the others lack goes out.
+    @Test
+    func `A restored phone catches up before its own edits go out`() throws {
+        var home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        a.app.insertAndSave(dose)
+        try home.send(a, to: b, at: 1)
+        let onB = b.app
+        try #require(DoseEntry.fetchForSync([dose.id], in: onB).first).amount = 200
+        try onB.save()
+        try home.send(b, to: a, at: 2)
+
+        let restored = try Phone(journal: home.journal, membership: a.engine.membership)
+        let old = DoseEntry(substance: "Caffeine", amount: 100)
+        old.id = dose.id
+        restored.app.insertAndSave(old)
+        restored.app.insertAndSave(DoseEntry(substance: "Only in the backup", amount: 5))
+        home.join(restored)
+
+        try restored.engine.captureLocalChanges(now: home.now + 3)
+        #expect(try restored.engine.outbox().isEmpty)
+        try home.reconcile(restored, with: a, at: 4)
+        try restored.engine.captureLocalChanges(now: home.now + 5)
+        #expect(try DoseEntry.fetchForSync([dose.id], in: restored.app).first?.amount == 200)
+        try home.send(restored, to: a, at: 6)
+        try home.send(restored, to: b, at: 6)
+        for phone in [a, b] {
+            #expect(try phone.doses().map(\.substance) == ["Caffeine", "Only in the backup"])
+            #expect(try DoseEntry.fetchForSync([dose.id], in: phone.app).first?.amount == 200)
+        }
     }
 
     @Test
