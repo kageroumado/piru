@@ -1,0 +1,106 @@
+{
+  "name": "Lumateperone",
+  "aliases": [
+    "Caplyta",
+    "ITI-007",
+    "ITI-722"
+  ],
+  "category": "Antipsychotic",
+  "defaultRoute": "oral",
+  "routes": [],
+  "halfLifeMinutes": 1080,
+  "halfLifeSource": "DailyMed: CAPLYTA (lumateperone) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
+  "inchikey": "HOIIHACBCFLJET-SFTDATJTSA-N",
+  "smiles": "CN1CCN2[C@H]3CCN(C[C@H]3C4=C2C1=CC=C4)CCCC(=O)C5=CC=C(C=C5)F",
+  "formula": "C24H28FN3O",
+  "pubchemCID": 21302490,
+  "cas": "313368-91-1",
+  "description": "Lumateperone is an atypical antipsychotic sold as the tosylate salt (Caplyta); capsule strengths are stated as the free base, so 42 mg of lumateperone is 60 mg of the tosylate. In the US it was approved for schizophrenia in 2019, for depressive episodes of bipolar I and II disorder in 2021, and as an add-on to an antidepressant in major depressive disorder in 2025.\n\nIt binds 5-HT2A about sixty times more tightly than D2. In healthy volunteers a single 7 mg dose occupied over 80% of cortical 5-HT2A receptors and about 12% of striatal D2 receptors; in people with schizophrenia taking 42 mg daily, D2 occupancy peaked near 39% an hour after the dose and was about 7% by the next day. It also binds the serotonin transporter, and binds histamine H1 and muscarinic receptors only weakly.\n\nOnly about 4% of an oral dose reaches the blood as the parent drug. Lumateperone is extensively metabolized, into more than twenty metabolites, chiefly by ketone reduction and glucuronidation, and some of them are active. Itraconazole, a strong CYP3A4 inhibitor, raised its exposure nearly fourfold, and rifampin, a strong inducer, cut it by 98%. The label's 18-hour half-life was measured after intravenous dosing; after an oral dose the parent drug falls faster (about 3 hours at steady state in the FDA's review), while longer-lived metabolites remain.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
+    "doi:10.1007/s00213-015-3922-1",
+    "doi:10.1038/s41386-018-0251-1"
+  ],
+  "mechanismOfAction": {
+    "summary": "5-HT2A-Preferring Antagonist with Weaker D2 and SERT Binding",
+    "description": "Lumateperone is a potent 5-HT2A antagonist with roughly sixty-fold weaker affinity for dopamine D2, moderate affinity for D1 and the serotonin transporter, and little binding at histamine H1 or muscarinic receptors. How it acts at D2 is disputed. The developer's rodent work described postsynaptic antagonism with presynaptic partial agonism; the FDA's 2019 review found only antagonism in cell assays and wrote the first label that way; the current label calls it partial agonism. Its N-desmethyl metabolite binds 5-HT2A and D2 much like the parent; the reduced-ketone metabolite, which circulates at several times the parent's level, binds 5-HT2A far more weakly.",
+    "references": [
+      "doi:10.1007/s00213-014-3704-1",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf"
+    ],
+    "bindings": [
+      {
+        "target": "5-HT2A",
+        "action": "antagonist",
+        "affinity": 3,
+        "ki_nm": 0.54,
+        "species": "human",
+        "tissue_or_cell": "recombinant receptor in HEK293E cells",
+        "radioligand": "[125I]DOI",
+        "reference": "doi:10.1007/s00213-014-3704-1",
+        "notes": "antagonized serotonin-induced calcium signaling with an IC50 of 7 nM"
+      },
+      {
+        "target": "D2",
+        "action": "antagonist",
+        "affinity": 3,
+        "ki_nm": 32,
+        "species": "rat",
+        "tissue_or_cell": "recombinant receptor in CHO cells",
+        "radioligand": "[3H]methylspiperone",
+        "reference": "doi:10.1007/s00213-014-3704-1",
+        "notes": "blocked dopamine's inhibition of cAMP at human D2-short with an IC50 of 338 nM; the FDA review's sponsor assays showed no agonist activity up to 3 µM, while the current label describes partial agonism"
+      },
+      {
+        "target": "D1",
+        "action": "modulator",
+        "affinity": 2,
+        "ki_nm": 52,
+        "species": "human",
+        "tissue_or_cell": "recombinant receptor in CHO cells",
+        "radioligand": "[3H]SCH23390",
+        "reference": "doi:10.1007/s00213-014-3704-1",
+        "notes": "binding only: no functional D1 assay is reported in this paper or in the FDA review; the label gives 41 nM"
+      },
+      {
+        "target": "SERT",
+        "action": "reuptakeInhibitor",
+        "affinity": 2,
+        "ki_nm": 62,
+        "species": "human",
+        "tissue_or_cell": "recombinant transporter in CHO cells",
+        "radioligand": "[3H]imipramine",
+        "reference": "doi:10.1007/s00213-014-3704-1",
+        "notes": "the label gives a Ki of 33 nM and a serotonin uptake IC50 of 150 nM"
+      },
+      {
+        "target": "α1-adrenergic",
+        "action": "modulator",
+        "affinity": 2,
+        "ki_nm": 73,
+        "species": "rat",
+        "tissue_or_cell": "frontal cortex (α1A) or liver (α1B) membranes; the table does not say which",
+        "radioligand": "[3H]prazosin",
+        "reference": "doi:10.1007/s00213-014-3704-1",
+        "notes": "binding only; Table 1 value (the paper's text gives 173 nM, which is its 5-HT2C figure); the label gives Ki at or below 100 nM at α1A and α1B"
+      }
+    ]
+  },
+  "sources": [
+    "CAPLYTA (lumateperone) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
+    "https://doi.org/10.1007/s00213-014-3704-1",
+    "https://doi.org/10.1007/s00213-015-3922-1",
+    "https://doi.org/10.1038/s41386-018-0251-1",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/21302490"
+  ],
+  "tags": [
+    "antipsychotic",
+    "atypical-antipsychotic",
+    "5HT2A-antagonist",
+    "prescription-only",
+    "bipolar-depression"
+  ]
+}

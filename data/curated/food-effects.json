@@ -229,6 +229,18 @@
       "meal": "breakfast of about 510 kcal (10 mg tablet, 12 healthy Japanese adults, study TS142-304)",
       "citation": "PMDA review report (審査報告書), Vorzzz (ボルズィ錠) 2.5/5/10 mg, Taisho, 2025, Table 22; https://www.pmda.go.jp/drugs/2025/P20250902004/400059000_30700AMX00199_A100_1.pdf",
       "notes": "Median tmax 0.50 h [0.50-3.00] fasted vs 1.50 h [0.50-2.00] fed. Fed/fasted GMR Cmax 0.96 [0.76, 1.21], AUC0-inf 1.17 [1.05, 1.31]. Review: 「ボルノレキサントの C max は食事摂取により大きな変化は認められなかったが、絶食下投与時と比較して、食後でボルノレキサントの AUC 0-∞は増加し、tmax は遅延した。」 The meal is lighter than the FDA high-fat standard the other rows use."
+    },
+    {
+      "substance": "Lumateperone",
+      "product": null,
+      "tmaxFastedMin": 60,
+      "tmaxFedMin": 120,
+      "tmaxDelayMin": 60,
+      "cmaxRatio": 0.67,
+      "aucRatio": 1.09,
+      "meal": "high-fat, high-calorie meal (kcal not given); single 42 mg capsule",
+      "citation": "CAPLYTA FDA label, section 12.3; DailyMed setid db730b06-6351-47fd-8183-e61e61bbead5. Ratios: FDA multi-discipline review of NDA 209500 S-005/S-006 (Reference ID 4907364), Table 3; https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/209500Orig1s005_Redacted.pdf",
+      "notes": "Label: 'Ingestion of a high-fat meal with CAPLYTA lowered lumateperone mean Cmax by 33% and increased mean AUC by 9%. Median Tmax was delayed about 1 hour (from 1 hour at fasted state to 2 hours in the presence of food).' Ratios are the review's geometric-mean fed/fasted values for the capsule: Cmax 0.67 (90% CI 0.57-0.80), AUCinf 1.09 (0.97-1.22); the over-encapsulated trial tablet gave 0.75 and 1.19. Cmax ratios of the metabolites IC200131, IC201308 and IC200161 were 0.69, 0.64 and 0.48 (FDA review of the original application, Table 49). Between-person variability is large: steady-state Cmax and AUC coefficients of variation are 68-97% (label)."
     }
   ]
 }
