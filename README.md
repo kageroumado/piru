@@ -6,6 +6,7 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 <a href="https://kagerou.glass/get/piru/mac?from=readme"><img src=".github/download-mac.svg" alt="Download Piru for Mac" width="270" height="60"></a>
 <a href="https://kagerou.glass/get/piru/android?from=readme"><img src=".github/download-android.svg" alt="Download Piru for Android" width="270" height="60"></a>
 <a href="https://discord.gg/hbpMZhPSdx"><img src=".github/discord.svg" alt="Join Discord" width="270" height="60"></a>
+<a href="https://kagerou.glass/refill/?from=piru-readme"><img src=".github/support.svg" alt="Support Piru" width="270" height="60"></a>
 
 > Piru is not medical advice. Its models are estimates.
 

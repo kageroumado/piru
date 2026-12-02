@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="80" viewBox="0 0 360 80" role="img" aria-label="Support Piru">
+  <title>Support Piru</title>
+  <defs>
+    <linearGradient id="body" x2="0.8" y2="1">
+      <stop stop-color="#EB4470"/><stop offset="0.48" stop-color="#C42F5A"/><stop offset="1" stop-color="#8E1F42"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.18" cy="0.5" r="0.75">
+      <stop stop-color="#FFE0EA" stop-opacity="0.22"/><stop offset="1" stop-color="#FFE0EA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2="0.2" y2="1">
+      <stop stop-color="#FFE0EA"/><stop offset="0.18" stop-color="#F27A9B"/><stop offset="0.65" stop-color="#C42F5A"/><stop offset="1" stop-color="#F7A3BB"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="358" height="78" rx="23" fill="url(#body)" stroke="url(#rim)" stroke-width="1.5"/>
+  <rect x="2" y="2" width="356" height="76" rx="22" fill="url(#glow)"/>
+  <path d="M25 3h310" fill="none" stroke="#FFFFFF" stroke-opacity="0.15"/>
+  <path d="M50 59C47 56 26 43 26 31C26 24 31 20 37 20C43 20 47 24 50 28C53 24 57 20 63 20C69 20 74 24 74 31C74 43 53 56 50 59Z" fill="white"/>
+  <path d="M85 19v42" stroke="#FFE0EA" stroke-opacity="0.25"/>
+  <text x="101" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="600" fill="#FFFFFF">Support Piru</text>
+  <text x="101" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#FFE0EA">Ko-fi · Throne · Monero · Bitcoin</text>
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M320 44l12-12m-11 0h11v11"/></g>
+</svg>
