@@ -92,8 +92,9 @@ nonisolated func SecItemAdd(_ attributes: CFDictionary, _: UnsafeMutablePointer<
     }
 }
 
-/// A sealed item that no longer opens (its Keystore key is gone) answers
-/// errSecInteractionNotAllowed, so a caller never takes it for an item that was never written.
+/// A sealed item that no longer opens (its Keystore key is gone), or an item's file that is there
+/// but does not read, answers errSecInteractionNotAllowed, so a caller never takes it for an item
+/// that was never written.
 nonisolated func SecItemCopyMatching(_ query: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus {
     guard let item = KeychainItem(query) else { return errSecParam }
     if let sealed = try? Data(contentsOf: item.sealed) {
@@ -101,7 +102,9 @@ nonisolated func SecItemCopyMatching(_ query: CFDictionary, _ result: UnsafeMuta
         result?.pointee = data
         return errSecSuccess
     }
-    guard let data = try? Data(contentsOf: item.plain) else { return errSecItemNotFound }
+    guard let data = try? Data(contentsOf: item.plain) else {
+        return item.exists ? errSecInteractionNotAllowed : errSecItemNotFound
+    }
     result?.pointee = data
     return errSecSuccess
 }
