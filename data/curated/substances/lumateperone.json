@@ -24,11 +24,12 @@
   ],
   "mechanismOfAction": {
     "summary": "5-HT2A-Preferring Antagonist with Weaker D2 and SERT Binding",
-    "description": "Lumateperone is a potent 5-HT2A antagonist with roughly sixty-fold weaker affinity for dopamine D2, moderate affinity for D1 and the serotonin transporter, and little binding at histamine H1 or muscarinic receptors. How it acts at D2 is disputed. The developer's rodent work described postsynaptic antagonism with presynaptic partial agonism; the FDA's 2019 review found only antagonism in cell assays and wrote the first label that way; the current label calls it partial agonism. Its N-desmethyl metabolite binds 5-HT2A and D2 much like the parent; the reduced-ketone metabolite, which circulates at several times the parent's level, binds 5-HT2A far more weakly.",
+    "description": "Lumateperone is a potent 5-HT2A antagonist with sixty-fold weaker affinity for dopamine D2, moderate affinity for D1 and the serotonin transporter, and little at histamine H1 or muscarinic receptors. At D2 it blocks dopamine in cell assays; in rodents it blocked postsynaptic receptors but acted as a partial agonist at presynaptic ones. The FDA's 2019 review and first label accepted only the antagonism; in 2025, after a new animal study, the FDA accepted the presynaptic partial agonism and the label changed. Its N-desmethyl metabolite binds 5-HT2A and D2 much like the parent; the reduced-ketone metabolite, which circulates at several times the parent's level, binds 5-HT2A far more weakly.",
     "references": [
       "doi:10.1007/s00213-014-3704-1",
       "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
-      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf"
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf"
     ],
     "bindings": [
       {
@@ -44,14 +45,14 @@
       },
       {
         "target": "D2",
-        "action": "antagonist",
+        "action": "partialAgonist",
         "affinity": 3,
         "ki_nm": 32,
         "species": "rat",
         "tissue_or_cell": "recombinant receptor in CHO cells",
         "radioligand": "[3H]methylspiperone",
         "reference": "doi:10.1007/s00213-014-3704-1",
-        "notes": "blocked dopamine's inhibition of cAMP at human D2-short with an IC50 of 338 nM; the FDA review's sponsor assays showed no agonist activity up to 3 µM, while the current label describes partial agonism"
+        "notes": "partial agonism at presynaptic D2 in rodents, accepted by the FDA in 2025 (S-016 review), which is the current label's reading; postsynaptic D2 is blocked. In cell assays it is an antagonist: it blocked dopamine's inhibition of cAMP at human D2-short with an IC50 of 338 nM, and the FDA's 2019 review found no agonist activity up to 3 µM"
       },
       {
         "target": "D1",
@@ -91,6 +92,7 @@
   "sources": [
     "CAPLYTA (lumateperone) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
     "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf",
     "https://doi.org/10.1007/s00213-014-3704-1",
     "https://doi.org/10.1007/s00213-015-3922-1",
     "https://doi.org/10.1038/s41386-018-0251-1",
