@@ -267,6 +267,15 @@ struct DecoyJournalTests {
         await launched.finishLaunch()
         #expect(launched.isShowing)
 
+        // Nor does a Keychain that can't be read say the passcode is gone,
+        // whatever App Lock reads as: the decoy stays.
+        PrivacySettings.setAppLockEnabled(false, defaults: fixture.lens.defaults)
+        fixture.storage.setDeviceLocked(true)
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(launched.isShowing)
+        fixture.storage.setDeviceLocked(false)
+
         // App Lock turned off from the user's own journal forgot the real
         // passcode, and nothing else brings that journal back: the launch does.
         try await fixture.vault.remove()

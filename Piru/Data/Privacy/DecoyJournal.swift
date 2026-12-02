@@ -203,12 +203,17 @@ final class DecoyJournal {
     }
 
     /// After the launch passes: the decoy journal a launch opened is brought
-    /// up to now, and what the lens cannot cover is put in order. With no
-    /// real passcode to type there is no way back from it, and the user's own
-    /// journal comes back instead.
+    /// up to now, and what the lens cannot cover is put in order. With the
+    /// real passcode gone from the Keychain there is no way back from it, and
+    /// the user's own journal comes back instead. Only the Keychain says it is
+    /// gone, never the App Lock setting: ``AppLockStore/reconcile()`` leaves
+    /// that as it was when the Keychain can't be read.
     func finishLaunch() async {
+        guard isShowing else { return }
+        let passcode = await vault.presence()
+        // A code typed at the lock screen during the read may have opened the user's own journal.
         guard isShowing, let profile = directory.decoyProfile else { return }
-        guard hasWayBack else {
+        guard passcode != .absent else {
             await showReal()
             return
         }
