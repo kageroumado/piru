@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
         }
       }
     },
@@ -56,6 +62,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ mL"
@@ -107,6 +119,12 @@
             "value" : "%@ mL · %@%%"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ mL · %2$@%%"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@%% 도수"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% teor alcoólico"
           }
         },
         "zh-Hans" : {
@@ -187,6 +211,12 @@
             "value" : "%lld/%lld 복용함"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld tomados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225,6 +255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록 %lld개 동기화 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld registro](inflect: true) sincronizando"
           }
         },
         "zh-Hans" : {
@@ -267,6 +303,12 @@
             "value" : "≈ %@ g · 표준잔 약 %@잔"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ doses"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -305,6 +347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "양"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantidade"
           }
         },
         "zh-Hans" : {
@@ -347,6 +395,12 @@
             "value" : "맥주"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerveja"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "질량별"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por massa"
           }
         },
         "zh-Hans" : {
@@ -427,6 +487,12 @@
             "value" : "부피별"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por volume"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목록 접기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhe a lista"
           }
         },
         "zh-Hans" : {
@@ -507,6 +579,12 @@
             "value" : "농도"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentração"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "도수 낮추기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diminuir teor alcoólico"
           }
         },
         "zh-Hans" : {
@@ -587,6 +671,12 @@
             "value" : "음료"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목록 펼치기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expande a lista"
           }
         },
         "zh-Hans" : {
@@ -667,6 +763,12 @@
             "value" : "즐겨찾기"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorito"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -705,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 물질을 즐겨찾기하거나 기록을 남기면 여기에 나타납니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque uma substância como favorita ou faça um registro no iPhone para encontrá-la aqui."
           }
         },
         "zh-Hans" : {
@@ -747,6 +855,12 @@
             "value" : "도수 높이기"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar teor alcoólico"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar"
           }
         },
         "zh-Hans" : {
@@ -827,6 +947,12 @@
             "value" : "기록됨"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 약"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meus remédios"
           }
         },
         "zh-Hans" : {
@@ -907,6 +1039,12 @@
             "value" : "음료 프리셋 없음"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma bebida predefinida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "즐겨찾기 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum favorito ainda"
           }
         },
         "zh-Hans" : {
@@ -987,6 +1131,12 @@
             "value" : "오늘 복용할 약이 없습니다"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum remédio hoje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 복용하지 않음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não tomado"
           }
         },
         "zh-Hans" : {
@@ -1067,6 +1223,12 @@
             "value" : "파인트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pint"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1105,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "빠른 기록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro rápido"
           }
         },
         "zh-Hans" : {
@@ -1147,6 +1315,12 @@
             "value" : "이 기록을 남깁니다"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grava este registro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기록을 제거합니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove este registro"
           }
         },
         "zh-Hans" : {
@@ -1227,6 +1407,12 @@
             "value" : "샷"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "건너뜀"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulado"
           }
         },
         "zh-Hans" : {
@@ -1307,6 +1499,12 @@
             "value" : "오늘은 건너뜀"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulado por hoje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +1543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "함량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força"
           }
         },
         "zh-Hans" : {
@@ -1387,6 +1591,12 @@
             "value" : "보충제"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suplementos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1425,6 +1635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone으로 동기화 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizando com o iPhone"
           }
         },
         "zh-Hans" : {
@@ -1467,6 +1683,12 @@
             "value" : "모두 복용"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar tudo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +1727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복용함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomado"
           }
         },
         "zh-Hans" : {
@@ -1547,6 +1775,12 @@
             "value" : "부피"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +1819,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "와인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinho"
           }
         },
         "zh-Hans" : {

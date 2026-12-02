@@ -8942,7 +8942,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9043,12 +9043,18 @@ try:
 except ImportError:
     FR: dict[str, str] = {}
 
+try:
+    from pt_br_translations import PT_BR
+except ImportError:
+    PT_BR: dict[str, str] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR}
+# `pt-BR` is Brazilian Portuguese; iOS also falls back to it for a Portugal device.
+EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent

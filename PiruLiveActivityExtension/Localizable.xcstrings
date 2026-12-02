@@ -33,6 +33,12 @@
             "value" : "%@ · %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ às %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
             "value" : "%@ · %lld퍼센트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a %lld por cento"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -120,6 +132,12 @@
             "value" : "%@일"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dias"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@시간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
           }
         },
         "zh-Hans" : {
@@ -207,6 +231,12 @@
             "value" : "%@ · %@ %lld퍼센트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ em %2$@ a %3$lld por cento"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -248,6 +278,12 @@
             "value" : "%@분"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -283,6 +319,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bpm"
@@ -329,6 +371,12 @@
             "value" : "기록 %lld개"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld registros"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld시간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
           }
         },
         "zh-Hans" : {
@@ -409,6 +463,12 @@
             "value" : "%lld시간 %lld분"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h %lld min"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld분"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
           }
         },
         "zh-Hans" : {
@@ -490,6 +556,12 @@
             "value" : "밤하늘, 다섯 가지 무늬, 불꽃놀이"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um céu noturno, cinco naipes, fogos de artifício"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하루를 따라가는 하늘"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um céu que acompanha o dia"
           }
         },
         "zh-Hans" : {
@@ -571,6 +649,12 @@
             "value" : "평소와 같음"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na medida certa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "잔여 효과"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afterglow"
           }
         },
         "zh-Hans" : {
@@ -651,6 +741,12 @@
             "value" : "외 %lld개"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e mais %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오로라"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
           }
         },
         "zh-Hans" : {
@@ -731,6 +833,12 @@
             "value" : "맥주"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerveja"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -769,6 +877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "격주"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quinzenal"
           }
         },
         "zh-Hans" : {
@@ -812,6 +926,12 @@
             "value" : "검은 옻칠, 금박, 해가 진 도시"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laca preta, folha de ouro, uma cidade à noite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검정, 종이색, 신호 청록 — 효과 색인에서"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preto, papel e ciano de sinal, do índice de efeitos"
           }
         },
         "zh-Hans" : {
@@ -893,6 +1019,12 @@
             "value" : "혈압"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressão arterial"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -931,6 +1063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "볼 점막"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bucal"
           }
         },
         "zh-Hans" : {
@@ -973,6 +1111,12 @@
             "value" : "질량별"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por massa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1011,6 +1155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "부피별"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por volume"
           }
         },
         "zh-Hans" : {
@@ -1054,6 +1204,12 @@
             "value" : "반복 기록 합치기"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juntar registros repetidos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1092,6 +1248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "상승"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subida"
           }
         },
         "zh-Hans" : {
@@ -1134,6 +1296,12 @@
             "value" : "상승 중"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subindo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1172,6 +1340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "농도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentração"
           }
         },
         "zh-Hans" : {
@@ -1215,6 +1389,12 @@
             "value" : "차분한 청회색"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul-acinzentado frio, tranquilo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +1433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용자 지정 요일"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias personalizados"
           }
         },
         "zh-Hans" : {
@@ -1295,6 +1481,12 @@
             "value" : "사용자 지정 간격"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalo personalizado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1335,6 +1527,12 @@
             "value" : "매일"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +1571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다크 모드"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo escuro"
           }
         },
         "zh-Hans" : {
@@ -1416,6 +1620,12 @@
             "value" : "깊은 보랏빛 밤, 잠든 달"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite roxa profunda, uma lua adormecida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +1667,12 @@
             "value" : "깊은 물, 생물발광, 해파리"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Águas profundas, bioluminescência, águas-vivas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1492,6 +1708,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -1537,6 +1759,12 @@
             "value" : "효과는 %@ 무렵 끝남"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "os efeitos terminam por volta de %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +1805,12 @@
             "value" : "경과"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decorrido"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1612,6 +1846,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ely.pink"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
@@ -1658,6 +1898,12 @@
             "value" : "에메랄드 벨벳, 금박, 빨강·금색·초록"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veludo esmeralda, folha de ouro, vermelho, dourado e verde"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1698,6 +1944,12 @@
             "value" : "빈속"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estômago vazio"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1736,6 +1988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "끝"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim"
           }
         },
         "zh-Hans" : {
@@ -1779,6 +2037,12 @@
             "value" : "새겨진 금, 자두빛 밤, 도는 수레바퀴"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouro gravado, uma noite cor de ameixa, uma roda girando"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1818,6 +2082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros"
           }
         },
         "zh-Hans" : {
@@ -1860,6 +2130,12 @@
             "value" : "%lld일마다"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada %lld dias"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1898,6 +2174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2일마다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada 2 dias"
           }
         },
         "zh-Hans" : {
@@ -1940,6 +2222,12 @@
             "value" : "2주마다"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada 2 semanas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1980,6 +2268,12 @@
             "value" : "격일"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia sim, dia não"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2018,6 +2312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공복"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em jejum"
           }
         },
         "zh-Hans" : {
@@ -2061,6 +2361,12 @@
             "value" : "어두운 들판 위의 반딧불"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaga-lumes sobre um campo escuro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2099,6 +2405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시스템 설정 따르기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir o sistema"
           }
         },
         "zh-Hans" : {
@@ -2141,6 +2453,12 @@
             "value" : "제대로 된 식사"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refeição completa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2179,6 +2497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개츠비"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatsby"
           }
         },
         "zh-Hans" : {
@@ -2221,6 +2545,12 @@
             "value" : "그래파이트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2259,6 +2589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하나비"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanabi"
           }
         },
         "zh-Hans" : {
@@ -2301,6 +2637,12 @@
             "value" : "심박수"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2339,6 +2681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매우 강함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pesado"
           }
         },
         "zh-Hans" : {
@@ -2381,6 +2729,12 @@
             "value" : "헤비 아케이드"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebi Arcade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +2773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "신뢰도 높음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta confiança"
           }
         },
         "zh-Hans" : {
@@ -2461,6 +2821,12 @@
             "value" : "흡입"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inalação"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2499,6 +2865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비강 흡입"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insuflação"
           }
         },
         "zh-Hans" : {
@@ -2541,6 +2913,12 @@
             "value" : "강도"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensidade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2579,6 +2957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "근육주사"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intramuscular"
           }
         },
         "zh-Hans" : {
@@ -2621,6 +3005,12 @@
             "value" : "정맥주사"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intravenosa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2659,6 +3049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이리"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irie"
           }
         },
         "zh-Hans" : {
@@ -2701,6 +3097,12 @@
             "value" : "해파리"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Águas-vivas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2739,6 +3141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "만화경"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caleidoscópio"
           }
         },
         "zh-Hans" : {
@@ -2781,6 +3189,12 @@
             "value" : "쿠모"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +3233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "왼쪽 배"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdômen esquerdo"
           }
         },
         "zh-Hans" : {
@@ -2861,6 +3281,12 @@
             "value" : "왼팔"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braço esquerdo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2899,6 +3325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "왼쪽 둔부"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glúteo esquerdo"
           }
         },
         "zh-Hans" : {
@@ -2941,6 +3373,12 @@
             "value" : "왼쪽 엉덩이 (중둔근)"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadril esquerdo (ventroglúteo)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2979,6 +3417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "왼쪽 허벅지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coxa esquerda"
           }
         },
         "zh-Hans" : {
@@ -3021,6 +3465,12 @@
             "value" : "적게"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3059,6 +3509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "평소보다 적음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos que o normal"
           }
         },
         "zh-Hans" : {
@@ -3101,6 +3557,12 @@
             "value" : "라이트 모드"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo claro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3139,6 +3601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가벼운 간식"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanche leve"
           }
         },
         "zh-Hans" : {
@@ -3181,6 +3649,12 @@
             "value" : "리넨"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linho"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3219,6 +3693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "신뢰도 낮음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixa confiança"
           }
         },
         "zh-Hans" : {
@@ -3261,6 +3741,12 @@
             "value" : "나"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3299,6 +3785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "식사"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refeição"
           }
         },
         "zh-Hans" : {
@@ -3341,6 +3833,12 @@
             "value" : "신뢰도 보통"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confiança média"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3379,6 +3877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매월"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensal"
           }
         },
         "zh-Hans" : {
@@ -3421,6 +3925,12 @@
             "value" : "많이"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3459,6 +3969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "평소보다 많음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais que o normal"
           }
         },
         "zh-Hans" : {
@@ -3502,6 +4018,12 @@
             "value" : "CRT 위의 네온 시티"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cidade neon em um CRT"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3541,6 +4063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중성 회색, 움직임 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinzas neutros, nada se mexendo"
           }
         },
         "zh-Hans" : {
@@ -3584,6 +4112,12 @@
             "value" : "밤과 분홍, 스티커와 픽셀"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite e rosa, adesivos e pixels"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3622,6 +4156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
           }
         },
         "zh-Hans" : {
@@ -3664,6 +4204,12 @@
             "value" : "지금 활성인 것 없음"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada ativo agora"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3702,6 +4248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "감소"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descida"
           }
         },
         "zh-Hans" : {
@@ -3744,6 +4296,12 @@
             "value" : "발현"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3782,6 +4340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "경구"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oral"
           }
         },
         "zh-Hans" : {
@@ -3824,6 +4388,12 @@
             "value" : "기타"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3864,6 +4434,12 @@
             "value" : "페이퍼 가든"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jardim de papel"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3902,6 +4478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "정점"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico"
           }
         },
         "zh-Hans" : {
@@ -3950,6 +4532,12 @@
             "value" : "정점 %@ ~ %@"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pico de %@ a %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3989,6 +4577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "페리윙클, 눈과 서리"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavanda, neve e geada"
           }
         },
         "zh-Hans" : {
@@ -4031,6 +4625,12 @@
             "value" : "파인트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pint"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4066,6 +4666,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -4112,6 +4718,12 @@
             "value" : "자두빛과 푸크시아 — 열린 백과에서"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ameixa e fúcsia, da enciclopédia aberta"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4153,6 +4765,12 @@
             "value" : "기록 %lld개 남기기"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar %lld registros"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4191,6 +4809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "직장"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retal"
           }
         },
         "zh-Hans" : {
@@ -4234,6 +4858,12 @@
             "value" : "남음"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restante"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4272,6 +4902,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오른쪽 배"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abdômen direito"
           }
         },
         "zh-Hans" : {
@@ -4314,6 +4950,12 @@
             "value" : "오른팔"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braço direito"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4352,6 +4994,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오른쪽 둔부"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glúteo direito"
           }
         },
         "zh-Hans" : {
@@ -4394,6 +5042,12 @@
             "value" : "오른쪽 엉덩이 (중둔근)"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadril direito (ventroglúteo)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4432,6 +5086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오른쪽 허벅지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coxa direita"
           }
         },
         "zh-Hans" : {
@@ -4474,6 +5134,12 @@
             "value" : "셀레니아"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selenia"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4512,6 +5178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "세션 종료"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão concluída"
           }
         },
         "zh-Hans" : {
@@ -4554,6 +5226,12 @@
             "value" : "샷"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4594,6 +5272,12 @@
             "value" : "슬레이트"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardósia"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4632,6 +5316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "간식"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanche"
           }
         },
         "zh-Hans" : {
@@ -4675,6 +5365,12 @@
             "value" : "연분홍, 형광 분홍, 액체 유리"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa suave, rosa choque, vidro líquido"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4715,6 +5411,12 @@
             "value" : "특정 요일"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias específicos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4753,6 +5455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "별밭"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campo estelar"
           }
         },
         "zh-Hans" : {
@@ -4796,6 +5504,12 @@
             "value" : "수천 개의 별 아래 강청색과 금색"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azul-aço e ouro sob mil estrelas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4834,6 +5548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "함량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força"
           }
         },
         "zh-Hans" : {
@@ -4876,6 +5596,12 @@
             "value" : "피하주사"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subcutânea"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4916,6 +5642,12 @@
             "value" : "설하"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sublingual"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4951,6 +5683,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -4996,6 +5734,12 @@
             "value" : "이 곡선은 매우 강함 범위에 이릅니다"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta curva atinge a faixa de dose pesada"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5034,6 +5778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "타임라인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linha do tempo"
           }
         },
         "zh-Hans" : {
@@ -5076,6 +5826,12 @@
             "value" : "경피"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transdérmica"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5116,6 +5872,12 @@
             "value" : "츠키"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsuki"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5154,6 +5916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미검증"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não verificado"
           }
         },
         "zh-Hans" : {
@@ -5197,6 +5965,12 @@
             "value" : "따뜻한 종이와 목탄, 고요"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papel quente e carvão, quieto"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5236,6 +6010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "화지, 고운 모래, 벚꽃"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Washi, areia rastelada, sakura"
           }
         },
         "zh-Hans" : {
@@ -5278,6 +6058,12 @@
             "value" : "사그라드는 중"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passando o efeito"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5316,6 +6102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매주"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanal"
           }
         },
         "zh-Hans" : {
@@ -5358,6 +6150,12 @@
             "value" : "와인"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinho"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5396,6 +6194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "유키"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuki"
           }
         },
         "zh-Hans" : {
