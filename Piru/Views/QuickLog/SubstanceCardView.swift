@@ -264,8 +264,10 @@ struct SubstanceCardView: View, Equatable {
                 // The symbol inside `Text`, so it takes the dose chips' text line
                 // box and the pill comes out the same height as its neighbors.
                 // Worded, because every chip is editable once staged: this is
-                // the one that stages an amount of your own.
-                Text("\(Image(systemName: "pencil")) Custom")
+                // the one that stages an amount of your own. The word goes in
+                // translated: Skip drops an interpolated system image from the
+                // catalog key, so "%@ Custom" would miss on Android.
+                Text("\(Image(systemName: "pencil")) \(String(localized: "Custom"))")
                     .font(OneRowChipMetrics.font)
                     .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
                     .padding(.vertical, OneRowChipMetrics.verticalPadding)
