@@ -11,8 +11,7 @@ struct EffectEstimatesCard: View {
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
-    /// Substances in the session the engine models vs. those it can't (display names).
-    let modeled: [String]
+    /// Substances in the session the engine can't model (display names).
     let ignored: [String]
 
     var body: some View {
@@ -23,7 +22,6 @@ struct EffectEstimatesCard: View {
                     startDate: startDate,
                     nowHours: nowHours,
                     doseMarks: doseMarks,
-                    modeled: modeled,
                     ignored: ignored,
                 )
             } label: {
@@ -103,16 +101,15 @@ struct EffectThumbnail: View {
 
 // MARK: - Dedicated screen
 
-/// The full effect-estimates screen: a large title, one short model card with
-/// the session's coverage under it, and every mechanistic lens as its own tall
-/// card. The methodology and calibration live one push deeper in
-/// ``EffectModelExplainerView`` so this screen stays glanceable.
+/// The full effect-estimates screen: every mechanistic lens as its own tall
+/// card, charts first. Words are kept to what a chart cannot show (which
+/// entries sit outside the model, and when a session is too busy to trust);
+/// the explanation is one tap away in ``EffectModelExplainerView``.
 struct EffectEstimatesView: View {
     let result: MechanisticSessionModel.Result
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
-    let modeled: [String]
     let ignored: [String]
 
     /// Fixed per-card chart height. Taller than the inline session-detail graph —
@@ -121,9 +118,8 @@ struct EffectEstimatesView: View {
 
     var body: some View {
         List {
-            introSection
-            if isBusySession {
-                complexityNote
+            if !ignored.isEmpty || isBusySession {
+                notes
             }
             ForEach(result.activeLenses) { lens in
                 lensCard(lens)
@@ -149,56 +145,18 @@ struct EffectEstimatesView: View {
         .readableWidth()
         .navigationTitle("Effect Estimates")
         .largeNavigationTitle()
-    }
-
-    // MARK: Intro — one short model card
-
-    private var introSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                HStack(spacing: Spacing.md) {
-                    Image(systemName: "waveform.path.ecg.rectangle")
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityHidden(true)
-                    Text("Modeled from pharmacology")
-                        .sectionLabel()
-                    Spacer(minLength: 0)
-                    EstimationTag()
-                }
-                Text(introLine)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
+        .toolbar {
+            ToolbarItem(placement: .platformTopBarTrailing) {
                 NavigationLink {
                     EffectModelExplainerView()
                 } label: {
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "function")
-                            .imageScale(.small)
-                            .accessibilityHidden(true)
-                        Text("How this works")
-                            .font(.subheadline.weight(.medium))
-                    }
-                    .foregroundStyle(Theme.accent)
+                    Label("How this works", systemImage: "questionmark.circle")
                 }
-                .buttonStyle(.plain)
-            }
-            .padding(.vertical, Spacing.xxs)
-            .listRowBackground(CardBackground())
-        } footer: {
-            if !ignored.isEmpty {
-                Text(coverageText)
             }
         }
     }
 
-    private var introLine: LocalizedStringKey {
-        result.dopamine == nil
-            ? "Feeling and energy curves based on the entries this model supports."
-            : "Feeling, energy and dopamine curves based on the entries this model supports."
-    }
-
-    // MARK: Busy-session honesty note
+    // MARK: Notes — what the charts cannot show
 
     /// The engine is calibrated on single-substance, single-dose lab data. A
     /// session that stacks many intakes and substances multiplies the parameters
@@ -207,22 +165,30 @@ struct EffectEstimatesView: View {
         doseMarks.count > 5
     }
 
-    private var complexityNote: some View {
+    private var notes: some View {
         Section {
-            HStack(alignment: .top, spacing: Spacing.lg) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.cautionAccent)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("A busy session")
-                        .sectionLabel()
-                    Text("Estimates become less reliable as more entries and substances are combined.")
-                        .captionSecondary()
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                if !ignored.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Text("Not modeled")
+                            .fontWeight(.semibold)
+                        Text(ignored.formatted(.list(type: .and)))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if isBusySession {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.cautionAccent)
+                            .accessibilityHidden(true)
+                        Text("Estimates become less reliable as more entries and substances are combined.")
+                    }
                 }
             }
-            .padding(.vertical, Spacing.xxs)
-            .listRowBackground(CardBackground())
+            .captionSecondary()
+            .fixedSize(horizontal: false, vertical: true)
+            .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xxl, bottom: 0, trailing: Spacing.xxl))
+            .listRowBackground(Color.clear)
         }
     }
 
@@ -245,35 +211,17 @@ struct EffectEstimatesView: View {
             .listRowBackground(CardBackground())
 
         } header: {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.sm) {
-                    Image(systemName: lens.symbol)
-                        .foregroundStyle(lens.color)
-                        .imageScale(.small)
-                        .accessibilityHidden(true)
-                    Text(lens.label)
-                        .sectionLabel()
-                        .foregroundStyle(.primary)
-                }
-                if let caption = lens.caption {
-                    Text(caption)
-                        .captionSecondary()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: lens.symbol)
+                    .foregroundStyle(lens.color)
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text(lens.label)
+                    .sectionLabel()
+                    .foregroundStyle(.primary)
             }
             .textCase(nil)
         }
-    }
-
-    // MARK: Coverage
-
-    private var coverageText: String {
-        let included = modeled.formatted(.list(type: .and))
-        let excluded = ignored.formatted(.list(type: .and))
-        if modeled.isEmpty {
-            return String(localized: "This session logs \(excluded), which sit outside the model, so these curves stay empty.")
-        }
-        return String(localized: "These curves are built from \(included). \(excluded) sit outside the model.")
     }
 }
 
@@ -285,21 +233,45 @@ private enum ExplainerSources {
     static let releaserMechanism = URL(string: "https://doi.org/10.1016/j.pneurobio.2005.04.003")!
 }
 
-/// The drawn story of one example dose, then the assumptions behind the
-/// session estimates and the dopamine charts.
+/// The drawn story of one example dose. The model's assumptions and limits
+/// in words are one row below it, in ``EffectModelAssumptionsView``.
 struct EffectModelExplainerView: View {
     @State private var story = EffectStoryPlayer()
 
     var body: some View {
         List {
             EffectStorySection(player: story)
+            Section {
+                NavigationLink("Assumptions and limits") {
+                    EffectModelAssumptionsView()
+                }
+                .listRowBackground(CardBackground())
+            }
+        }
+        .insetGroupedListStyle()
+        .scrollContentBackground(.hidden)
+        .skinBackdrop()
+        .readableWidth()
+        .navigationTitle("How this works")
+        .task {
+            await story.load()
+        }
+    }
+}
+
+/// What the model assumes, what it was calibrated on and what it cannot say.
+struct EffectModelAssumptionsView: View {
+    var body: some View {
+        List {
             Section("Feeling") {
                 Text("The model combines estimated stimulant, serotonin and opioid effects with an adaptation term. It uses changes in modeled dopamine activity to approximate the shape of the curve.")
                 Text("Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.")
             }
+            .listRowBackground(CardBackground())
             Section("Energy") {
                 Text("The model combines estimated activating and sedating effects over time.")
             }
+            .listRowBackground(CardBackground())
             Section("Dopamine") {
                 Text("Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.")
                 Link(destination: ExplainerSources.releaserMechanism) {
@@ -309,19 +281,22 @@ struct EffectModelExplainerView: View {
                 Text("In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.")
                 Text("Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.")
             }
+            .listRowBackground(CardBackground())
             Section("Calibration") {
                 Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")
             }
+            .listRowBackground(CardBackground())
             Section("Limitations") {
                 Text("These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.")
                 Text("Use your check-ins to record how you actually felt. Follow prescribed directions and consult a qualified healthcare professional before making medical decisions.")
             }
+            .listRowBackground(CardBackground())
         }
         .insetGroupedListStyle()
+        .scrollContentBackground(.hidden)
         .skinBackdrop()
-        .navigationTitle("How this works")
-        .task {
-            await story.load()
-        }
+        .readableWidth()
+        .navigationTitle("Assumptions and limits")
+        .inlineNavigationTitle()
     }
 }

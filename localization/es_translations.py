@@ -4080,6 +4080,7 @@ ES = {
     "what your brain is used to": "a lo que tu cerebro se acostumbró",
     "the gap": "la diferencia",
     "weight": "peso",
+    "Assumptions and limits": "Supuestos y límites",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

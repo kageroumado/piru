@@ -205,6 +205,8 @@ extension EffectStoryStep {
 
 // MARK: - Transport
 
+/// The story's controls, laid out like a media player: a row of step dots,
+/// then previous, play and next.
 private struct EffectStoryTransport: View {
     let player: EffectStoryPlayer
     let animated: Bool
@@ -214,60 +216,82 @@ private struct EffectStoryTransport: View {
     }
 
     var body: some View {
-        VStack(spacing: Spacing.lg) {
-            Button {
-                if player.isPlaying { player.pause() } else { player.play(animated: animated) }
-            } label: {
-                playLabel.frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-
+        VStack(spacing: Spacing.xl) {
             HStack(spacing: Spacing.md) {
+                ForEach(EffectStoryStep.allCases, id: \.self) { step in
+                    Circle()
+                        .fill(step == player.step ? Theme.accent : Color.platformTertiarySystemFill)
+                        .frame(width: Metric.dot, height: Metric.dot)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text("Step"))
+            .accessibilityValue(stepValue)
+
+            HStack(spacing: Spacing.xxl) {
                 Button {
                     player.back(animated: animated)
                 } label: {
-                    Image(systemName: "chevron.backward")
+                    Image(systemName: "backward.end.fill")
                 }
-                .buttonStyle(.bordered)
+                .skinButtonStyle(.neutral)
+                .buttonBorderShape(.circle)
                 .disabled(player.step == nil)
                 .accessibilityLabel(Text("Previous step"))
 
-                HStack(spacing: Spacing.md) {
-                    ForEach(EffectStoryStep.allCases, id: \.self) { step in
-                        Circle()
-                            .fill(step == player.step ? Theme.accent : Color.platformTertiarySystemFill)
-                            .frame(width: Metric.dot, height: Metric.dot)
-                    }
+                Button {
+                    if player.isPlaying { player.pause() } else { player.play(animated: animated) }
+                } label: {
+                    playLabel
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement()
-                .accessibilityLabel(Text("Step"))
-                .accessibilityValue(stepValue)
+                .skinButtonStyle(.prominent)
+                .buttonBorderShape(player.step == nil ? .capsule : .circle)
+                .tint(Theme.accent)
+                .accessibilityLabel(playTitle)
 
                 Button {
                     player.next(animated: animated)
                 } label: {
-                    Image(systemName: "chevron.forward")
+                    Image(systemName: "forward.end.fill")
                 }
-                .buttonStyle(.bordered)
+                .skinButtonStyle(.neutral)
+                .buttonBorderShape(.circle)
                 .accessibilityLabel(Text("Next step"))
             }
+            .controlSize(.large)
         }
-        .controlSize(.large)
+        .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var playLabel: some View {
-        if player.isPlaying {
-            Text("Pause")
-        } else if player.step == nil {
-            let seconds = Duration.seconds(EffectStoryStep.totalSeconds.rounded())
-                .formatted(.units(allowed: [.seconds], width: .narrow))
-            Text("Play the explanation · \(seconds)")
-        } else if player.step?.next == nil {
-            Text("Replay")
-        } else {
-            Text("Play")
+    /// How long the whole story takes, shown beside Play before it starts.
+    private var duration: String {
+        Duration.seconds(EffectStoryStep.totalSeconds.rounded()).formatted(.units(allowed: [.seconds], width: .narrow))
+    }
+
+    /// The play button's glyph, with the duration beside it before the story
+    /// starts. A hidden digit keeps the button one height in every state.
+    private var playLabel: some View {
+        ZStack {
+            Text(verbatim: "0").hidden()
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: playSymbol)
+                if player.step == nil, !player.isPlaying {
+                    Text(verbatim: duration).monospacedDigit()
+                }
+            }
         }
+    }
+
+    private var playSymbol: String {
+        if player.isPlaying { return "pause.fill" }
+        guard let step = player.step else { return "play.fill" }
+        return step.next == nil ? "arrow.counterclockwise" : "play.fill"
+    }
+
+    private var playTitle: Text {
+        if player.isPlaying { return Text("Pause") }
+        guard let step = player.step else { return Text("Play the explanation · \(duration)") }
+        return step.next == nil ? Text("Replay") : Text("Play")
     }
 
     private var stepValue: Text {

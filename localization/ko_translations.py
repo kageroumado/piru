@@ -4083,6 +4083,7 @@ KO = {
     "what your brain is used to": "뇌가 익숙해진 수준",
     "the gap": "간격",
     "weight": "무게감",
+    "Assumptions and limits": "가정과 한계",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "얼마나 기분 좋게 느껴질지. 효과가 가시면서 기준선으로 돌아옵니다.",
     "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.": "기준선보다 위면 기분 좋게 읽힙니다. 도파민 저장소가 낮아도 느낌은 내려가지 않습니다. 저장소 차트에 나타나고 에너지를 누릅니다.",
     "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.": "모델링된 도파민(실선)과 그에 적응하는 수준(점선)입니다. 그 수준보다 높은 간격을 모델은 보상으로 읽습니다.",

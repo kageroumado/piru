@@ -29,7 +29,6 @@ struct ModeledDopamineSections: View {
             symbol: "waveform.path",
             tint: DopaminePalette.dopamine,
             label: "Dopamine",
-            caption: "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         ) {
             ModeledLevelChart(
                 t: t,
@@ -53,7 +52,6 @@ struct ModeledDopamineSections: View {
                 symbol: "drop.halffull",
                 tint: DopaminePalette.store,
                 label: "Dopamine stores",
-                caption: "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
             ) {
                 ModeledLevelChart(
                     t: t,
@@ -104,12 +102,11 @@ enum DopaminePalette {
 }
 
 /// One card on Effect Estimates styled like the lens cards: a header with a
-/// symbol, label and caption, and the chart as the row.
+/// symbol and label, and the chart as the row.
 private struct ModeledChartSection<Chart: View>: View {
     let symbol: String
     let tint: Color
     let label: LocalizedStringKey
-    let caption: LocalizedStringKey
     @ViewBuilder let chart: Chart
 
     var body: some View {
@@ -120,19 +117,14 @@ private struct ModeledChartSection<Chart: View>: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(CardBackground())
         } header: {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.sm) {
-                    Image(systemName: symbol)
-                        .foregroundStyle(tint)
-                        .imageScale(.small)
-                        .accessibilityHidden(true)
-                    Text(label)
-                        .sectionLabel()
-                        .foregroundStyle(.primary)
-                }
-                Text(caption)
-                    .captionSecondary()
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: symbol)
+                    .foregroundStyle(tint)
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text(label)
+                    .sectionLabel()
+                    .foregroundStyle(.primary)
             }
             .textCase(nil)
         }

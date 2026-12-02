@@ -8753,6 +8753,7 @@ T = {
     "what your brain is used to": ("大脑已适应的水平", "大腦已適應的水準"),
     "the gap": ("差距", "差距"),
     "weight": ("沉重感", "沉重感"),
+    "Assumptions and limits": ("假设与局限", "假設與限制"),
 }
 
 # Widget translations
@@ -10896,6 +10897,7 @@ if __name__ == "__main__":
             "what your brain is used to",
             "the gap",
             "weight",
+            "Assumptions and limits",
         }
     )
     print("--- Piru main app catalog ---")

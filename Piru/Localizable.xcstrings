@@ -14762,6 +14762,7 @@
       }
     },
     "A busy session" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27319,6 +27320,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "假定的貯庫水平"
+          }
+        }
+      }
+    },
+    "Assumptions and limits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supuestos y límites"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supuestos y límites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hypothèses et limites"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가정과 한계"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "假设与局限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "假設與限制"
           }
         }
       }
@@ -62053,6 +62094,7 @@
       }
     },
     "Feeling and energy curves based on the entries this model supports." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -62333,6 +62375,7 @@
       }
     },
     "Feeling, energy and dopamine curves based on the entries this model supports." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -69889,6 +69932,7 @@
       }
     },
     "How activated or sedated. Below the baseline is sedation." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70130,6 +70174,7 @@
       }
     },
     "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70691,6 +70736,7 @@
       }
     },
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -87846,6 +87892,7 @@
       }
     },
     "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -88006,6 +88053,7 @@
       }
     },
     "Modeled from pharmacology" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -144256,6 +144304,7 @@
       }
     },
     "These curves are built from %@. %@ sit outside the model." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -145981,6 +146030,7 @@
       }
     },
     "This session logs %@, which sit outside the model, so these curves stay empty." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

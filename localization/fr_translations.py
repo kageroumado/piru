@@ -4043,6 +4043,7 @@ FR: dict[str, str] = {
     "what your brain is used to": "ce à quoi ton cerveau s’est habitué",
     "the gap": "l’écart",
     "weight": "poids",
+    "Assumptions and limits": "Hypothèses et limites",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Le plaisir probablement ressenti. Il revient à la ligne de base à mesure que l’effet s’estompe.",
     "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.": "Au-dessus de la ligne de base, c’est agréable. Des réserves de dopamine basses ne font pas baisser le ressenti\u00a0: elles apparaissent sur le graphique des réserves et pèsent sur l’énergie.",
     "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.": "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). L’écart au-dessus de ce niveau est ce que le modèle lit comme une récompense.",

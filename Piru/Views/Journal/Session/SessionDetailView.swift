@@ -208,7 +208,6 @@ struct SessionDetailView: View {
                             startDate: session.startDate,
                             nowHours: nowHours,
                             doseMarks: mechanisticDoseMarks(day),
-                            modeled: day.mechanisticModeled,
                             ignored: day.mechanisticIgnored,
                         )
                     }
