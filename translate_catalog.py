@@ -7096,6 +7096,10 @@ T = {
         "存储在本设备的应用内，以及你的设置为它所做的任何设备备份或 iCloud 备份中。任何能解锁这台设备的人都能读到它。",
         "儲存在本裝置的 App 內，以及你的設定為它所做的任何裝置備份或 iCloud 備份中。任何能解鎖這台裝置的人都能讀到它。",
     ),
+    "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it.": (
+        "默认关闭，由你决定是否开启。日记会先在本设备上加密，然后才上传。密钥只保存在你的 iCloud 钥匙串中，或由你的备份口令生成，因此 Apple 和 Piru 都无法读取。",
+        "預設關閉，由你決定是否開啟。日記會先在本裝置上加密，然後才上傳。金鑰只儲存在你的 iCloud 鑰匙圈中，或由你的備份通行碼產生，因此 Apple 和 Piru 都無法讀取。",
+    ),
     "Strong and fast: a repeat exposure soon after has much less effect. Resets within a few days.": (
         "又强又快：不久之后再次接触，效果会弱得多。几天内恢复。",
         "又強又快：不久之後再次接觸，效果會弱得多。幾天內恢復。",
@@ -10873,6 +10877,12 @@ if __name__ == "__main__":
         }
     )
     NEW_KEYS.update({"Receptor Search", "Substances by target and binding strength"})
+    # About ▸ Privacy: the iCloud Backup row
+    NEW_KEYS.update(
+        {
+            "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it."
+        }
+    )
     NEW_KEYS.update(
         {
             "An example: one dose of amphetamine by mouth, as the model estimates it.",

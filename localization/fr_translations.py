@@ -3168,6 +3168,7 @@ FR: dict[str, str] = {
     "Store Size": "Taille du stockage",
     "Store solutions in clearly marked, child-proof containers.": "Range les solutions dans des contenants bien étiquetés et à l’épreuve des enfants.",
     "Stored in the app on this device, and in any device or iCloud backup your settings make of it. Anyone who can unlock the device can read it.": "Conservé dans l’app sur cet appareil, et dans toute sauvegarde de l’appareil ou iCloud que tes réglages en font. Toute personne capable de déverrouiller l’appareil peut le lire.",
+    "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it.": "Désactivée tant que tu ne l’actives pas. Ton journal est chiffré sur cet appareil avant d’être envoyé. La clé reste dans ton trousseau iCloud ou vient de ta phrase secrète, donc ni Apple ni Piru ne peuvent le lire.",
     "Strength": "Dosage",
     "Strength dots": "Points d’intensité",
     "Strong": "Forte",

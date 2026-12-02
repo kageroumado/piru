@@ -99383,6 +99383,46 @@
         }
       }
     },
+    "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivada hasta que la actives. Tu diario se cifra en este dispositivo antes de subirse. La clave se guarda en tu llavero de iCloud o sale de tu frase de contraseña, así que ni Apple ni Piru pueden leerlo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivada hasta que la actives. Tu diario se cifra en este dispositivo antes de subirse. La clave se guarda en tu llavero de iCloud o sale de tu frase de contraseña, así que ni Apple ni Piru pueden leerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivée tant que tu ne l’actives pas. Ton journal est chiffré sur cet appareil avant d’être envoyé. La clé reste dans ton trousseau iCloud ou vient de ta phrase secrète, donc ni Apple ni Piru ne peuvent le lire."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 켜기 전까지는 꺼져 있습니다. 저널은 업로드되기 전에 이 기기에서 암호화됩니다. 키는 iCloud 키체인에 있거나 백업 암호 문구로 만들어지므로 Apple도 Piru도 읽을 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认关闭，由你决定是否开启。日记会先在本设备上加密，然后才上传。密钥只保存在你的 iCloud 钥匙串中，或由你的备份口令生成，因此 Apple 和 Piru 都无法读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設關閉，由你決定是否開啟。日記會先在本裝置上加密，然後才上傳。金鑰只儲存在你的 iCloud 鑰匙圈中，或由你的備份通行碼產生，因此 Apple 和 Piru 都無法讀取。"
+          }
+        }
+      }
+    },
     "Off-Target Effects" : {
       "localizations" : {
         "es" : {
@@ -118941,6 +118981,7 @@
       }
     },
     "resting" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

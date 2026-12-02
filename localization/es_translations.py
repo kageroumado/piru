@@ -2905,6 +2905,7 @@ ES = {
     "Store Size": "Tamaño del almacenamiento",
     "Store solutions in clearly marked, child-proof containers.": "Guarda las soluciones en envases bien etiquetados y a prueba de niños.",
     "Stored in the app on this device, and in any device or iCloud backup your settings make of it. Anyone who can unlock the device can read it.": "Se guarda en la app en este dispositivo, y en cualquier copia de seguridad del dispositivo o de iCloud que tu configuración haga de ella. Cualquiera que pueda desbloquear el dispositivo puede leerlo.",
+    "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it.": "Desactivada hasta que la actives. Tu diario se cifra en este dispositivo antes de subirse. La clave se guarda en tu llavero de iCloud o sale de tu frase de contraseña, así que ni Apple ni Piru pueden leerlo.",
     "Strength": "Concentración",
     "Strength dots": "Puntos de fuerza",
     "Strong": "Fuerte",

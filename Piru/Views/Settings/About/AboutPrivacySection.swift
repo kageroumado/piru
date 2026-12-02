@@ -16,6 +16,13 @@ struct AboutPrivacySection: View {
                 systemImage: "book",
                 caption: Text("Stored in the app on this device, and in any device or iCloud backup your settings make of it. Anyone who can unlock the device can read it."),
             )
+            #if !os(Android)
+                CaptionedRowLabel(
+                    title: "iCloud Backup",
+                    systemImage: "icloud",
+                    caption: Text("Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it."),
+                )
+            #endif
             CaptionedRowLabel(
                 title: "Apple Health",
                 systemImage: "heart.text.square",
