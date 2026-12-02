@@ -1,9 +1,9 @@
 // Apple's automatic grammar agreement, `^[2 dose](inflect: true)` → "2 doses", for Android,
 // where Foundation has no morphology engine. The catalogs that carry the markup are English (the
-// development language, which every untranslated key falls back to) and Spanish; Chinese is
-// translated without it. So the rules here are those two languages' regular plurals, applied to
-// the counted phrase: an approximation of Apple's engine that is exact for every phrase the app
-// counts, and close for a new one.
+// development language, which every untranslated key falls back to), Spanish, French and Brazilian
+// Portuguese; Chinese and Korean are translated without it. So the rules here are those four
+// languages' regular plurals, applied to the counted phrase: an approximation of Apple's engine
+// that is exact for every phrase the app counts, and close for a new one.
 //
 // Needs nothing past Foundation: android/Compat/Tests/InflectionTests links this file.
 
@@ -13,11 +13,11 @@ nonisolated enum AndroidInflection {
     /// `text` with each `^[run](attributes)` replaced by its run. When the attributes say
     /// `inflect: true`, the run agrees in number with the count it holds.
     ///
-    /// `language` is a BCP 47 tag or subtag of the catalog the text came from: `es…` takes the
-    /// Spanish rules, anything else the English ones.
+    /// `language` is a BCP 47 tag or subtag of the catalog the text came from: `es…`, `fr…` and
+    /// `pt…` take their own rules, anything else the English ones.
     static func resolve(_ text: String, language: String) -> String {
         guard text.contains("^[") else { return text }
-        let spanish = language.lowercased().hasPrefix("es")
+        let grammar = Grammar(language: language)
         var result = ""
         var rest = Substring(text)
         while let open = rest.range(of: "^["),
@@ -26,25 +26,76 @@ nonisolated enum AndroidInflection {
             result.append(contentsOf: rest[..<open.lowerBound])
             let run = String(rest[open.upperBound ..< close.lowerBound])
             let attributes = String(rest[close.upperBound ..< end].filter { !$0.isWhitespace }).lowercased()
-            result.append(attributes.contains("inflect:true") ? agree(run, spanish: spanish) : run)
+            result.append(attributes.contains("inflect:true") ? agree(run, grammar: grammar) : run)
             rest = rest[rest.index(after: end)...]
         }
         result.append(contentsOf: rest)
         return result
     }
 
-    /// The run with the phrase after its count made plural, unless the count is exactly one.
+    /// The number rules of one catalog language.
+    enum Grammar {
+        case english, spanish, french, portuguese
+
+        init(language: String) {
+            let tag = language.lowercased()
+            if tag.hasPrefix("es") {
+                self = .spanish
+            } else if tag.hasPrefix("fr") {
+                self = .french
+            } else if tag.hasPrefix("pt") {
+                self = .portuguese
+            } else {
+                self = .english
+            }
+        }
+
+        /// Whether a count takes the singular: one only in English and Spanish, 0 and 1 in
+        /// French and Brazilian Portuguese (CLDR "one").
+        func takesSingular(_ count: Int) -> Bool {
+            switch self {
+            case .english, .spanish: count == 1
+            case .french, .portuguese: count == 0 || count == 1
+            }
+        }
+
+        var phraseEnds: Set<String> {
+            switch self {
+            case .english: ["of", "for", "with", "in", "on", "to", "from", "at", "by", "per", "and", "or"]
+            case .spanish: ["de", "del", "a", "al", "en", "con", "por", "para", "sin", "y", "e", "o", "u", "que"]
+            case .french:
+                ["de", "du", "des", "d", "à", "au", "aux", "en", "dans", "avec", "par", "pour", "sans", "sur", "et", "ou", "que"]
+            case .portuguese:
+                [
+                    "de", "do", "da", "dos", "das", "a", "ao", "à", "em", "no", "na", "nos", "nas", "com",
+                    "por", "pelo", "pela", "para", "sem", "e", "ou", "que",
+                ]
+            }
+        }
+
+        /// The plural of one lowercased word of the phrase.
+        func plural(_ word: String) -> String {
+            switch self {
+            case .english: AndroidInflection.englishPlural(word)
+            case .spanish: AndroidInflection.spanishPlural(word)
+            case .french: AndroidInflection.frenchPlural(word)
+            case .portuguese: AndroidInflection.portuguesePlural(word)
+            }
+        }
+    }
+
+    /// The run with the phrase after its count made plural, unless the count takes the singular.
     ///
     /// The phrase ends at its first preposition or conjunction ("dose of caffeine", "dosis de
-    /// carga"). In English its last word takes the plural; in Spanish every word does, the
-    /// adjectives agreeing with the noun, except the invariable ones.
-    static func agree(_ run: String, spanish: Bool) -> String {
+    /// carga", "dose na fila"). In English its last word takes the plural; in Spanish, French and
+    /// Portuguese every word does, the adjectives agreeing with the noun.
+    static func agree(_ run: String, grammar: Grammar) -> String {
         var words = run.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
         guard let countIndex = words.firstIndex(where: { $0.first?.isNumber == true }) else { return run }
         let digits = words[countIndex].prefix { $0.isNumber }
-        guard Int(digits) != 1 else { return run }
+        if let count = Int(digits), grammar.takesSingular(count) { return run }
 
-        let stops = spanish ? spanishPhraseEnds : englishPhraseEnds
+        let stops = grammar.phraseEnds
         var phrase: [Int] = []
         for index in words.indices where index > countIndex {
             let core = letters(of: words[index]).lowercased()
@@ -52,24 +103,19 @@ nonisolated enum AndroidInflection {
             if stops.contains(core) { break }
             phrase.append(index)
         }
-        if spanish {
-            for index in phrase {
-                words[index] = pluralizing(words[index], with: spanishPlural)
+        if grammar == .english {
+            if let last = phrase.last {
+                words[last] = pluralizing(words[last], with: grammar.plural)
             }
-        } else if let last = phrase.last {
-            words[last] = pluralizing(words[last], with: englishPlural)
+        } else {
+            for index in phrase {
+                words[index] = pluralizing(words[index], with: grammar.plural)
+            }
         }
         return words.joined(separator: " ")
     }
 
     // MARK: Words
-
-    private static let englishPhraseEnds: Set<String> = [
-        "of", "for", "with", "in", "on", "to", "from", "at", "by", "per", "and", "or",
-    ]
-    private static let spanishPhraseEnds: Set<String> = [
-        "de", "del", "a", "al", "en", "con", "por", "para", "sin", "y", "e", "o", "u", "que",
-    ]
 
     /// The word's leading letters; punctuation after them is kept as it is.
     private static func letters(of word: String) -> String {
@@ -109,6 +155,49 @@ nonisolated enum AndroidInflection {
         let characters = Array(word)
         if characters.count > 1, characters[characters.count - 1] == "y", !"aeiou".contains(characters[characters.count - 2]) {
             return String(characters.dropLast()) + "ies"
+        }
+        return word + "s"
+    }
+
+    // MARK: French
+
+    private static let frenchInvariable: Set<String> = ["plus", "moins"]
+    private static let frenchAlPlurals: Set<String> = ["bal", "carnaval", "chacal", "festival", "récital", "régal"]
+
+    /// The plural of a lowercased French noun or adjective: `dose` → `doses`, `favori` →
+    /// `favoris`, `principal` → `principaux`, `niveau` → `niveaux`; `-s`, `-x` and `-z` stay.
+    static func frenchPlural(_ word: String) -> String {
+        if frenchInvariable.contains(word) { return word }
+        if ["s", "x", "z"].contains(where: { word.hasSuffix($0) }) { return word }
+        if word.hasSuffix("al"), !frenchAlPlurals.contains(word) { return String(word.dropLast(2)) + "aux" }
+        if ["eau", "au", "eu"].contains(where: { word.hasSuffix($0) }), word != "pneu", word != "bleu" {
+            return word + "x"
+        }
+        return word + "s"
+    }
+
+    // MARK: Portuguese
+
+    private static let portugueseInvariable: Set<String> = ["mais", "menos"]
+
+    /// The plural of a lowercased Brazilian Portuguese noun or adjective: `dose` → `doses`,
+    /// `combinação` → `combinações`, `cor` → `cores`, `item` → `itens`, `anual` → `anuais`.
+    /// Words in `-s` and `-x` stay (`lápis`, `tórax`); `-ão` takes `-ões`, the regular form of
+    /// the `-ção` and `-são` words the app counts.
+    static func portuguesePlural(_ word: String) -> String {
+        if portugueseInvariable.contains(word) { return word }
+        if word.hasSuffix("ão") { return String(word.dropLast(2)) + "ões" }
+        if word.hasSuffix("s") || word.hasSuffix("x") { return word }
+        if word.hasSuffix("m") { return String(word.dropLast()) + "ns" }
+        if word.hasSuffix("r") || word.hasSuffix("z") { return word + "es" }
+        if word.hasSuffix("il") {
+            // A written accent elsewhere marks an unstressed -il: fácil → fáceis, barril → barris.
+            let unstressed = word.contains { "áéíóúâêô".contains($0) }
+            return String(word.dropLast(2)) + (unstressed ? "eis" : "is")
+        }
+        let lPlurals: [(String, String)] = [("al", "ais"), ("el", "éis"), ("ol", "óis"), ("ul", "uis")]
+        if let (ending, plural) = lPlurals.first(where: { word.hasSuffix($0.0) }) {
+            return String(word.dropLast(ending.count)) + plural
         }
         return word + "s"
     }

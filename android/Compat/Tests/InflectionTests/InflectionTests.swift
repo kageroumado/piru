@@ -42,6 +42,52 @@ struct AndroidInflectionTests {
         #expect(AndroidInflection.resolve(text, language: "es-419") == expected)
     }
 
+    @Test(arguments: [
+        ("^[2 combinação](inflect: true)", "2 combinações"),
+        ("^[5 combinação a mais](inflect: true)", "5 combinações a mais"),
+        ("^[3 cor](inflect: true)", "3 cores"),
+        ("^[3 dose na fila](inflect: true)", "3 doses na fila"),
+        ("^[2 interação detectada](inflect: true)", "2 interações detectadas"),
+        ("^[4 item](inflect: true)", "4 itens"),
+        ("^[2 outra substância](inflect: true)", "2 outras substâncias"),
+        ("^[2 unidade personalizada](inflect: true)", "2 unidades personalizadas"),
+        ("^[2 experiência](inflect: true)", "2 experiências"),
+        ("^[0 etiqueta](inflect: true)", "0 etiqueta"),
+        ("^[1 registro](inflect: true)", "1 registro"),
+    ])
+    func `Portuguese phrases agree in number, and zero takes the singular`(_ text: String, _ expected: String) {
+        #expect(AndroidInflection.resolve(text, language: "pt-BR") == expected)
+    }
+
+    @Test(arguments: [
+        ("^[2 association supplémentaire](inflect: true)", "2 associations supplémentaires"),
+        ("^[3 couleur](inflect: true)", "3 couleurs"),
+        ("^[3 dose en attente](inflect: true)", "3 doses en attente"),
+        ("^[2 interaction détectée](inflect: true)", "2 interactions détectées"),
+        ("^[4 favori](inflect: true)", "4 favoris"),
+        ("^[2 autre substance](inflect: true)", "2 autres substances"),
+        ("^[2 élément](inflect: true)", "2 éléments"),
+        ("^[0 résultat](inflect: true)", "0 résultat"),
+    ])
+    func `French phrases agree in number, and zero takes the singular`(_ text: String, _ expected: String) {
+        #expect(AndroidInflection.resolve(text, language: "fr") == expected)
+    }
+
+    @Test(arguments: [
+        ("combinação", "combinações"), ("cor", "cores"), ("item", "itens"), ("anual", "anuais"),
+        ("papel", "papéis"), ("lápis", "lápis"), ("fácil", "fáceis"), ("dose", "doses"),
+    ])
+    func `Portuguese plural rules`(_ word: String, _ plural: String) {
+        #expect(AndroidInflection.portuguesePlural(word) == plural)
+    }
+
+    @Test(arguments: [
+        ("principal", "principaux"), ("niveau", "niveaux"), ("prix", "prix"), ("festival", "festivals"),
+    ])
+    func `French plural rules`(_ word: String, _ plural: String) {
+        #expect(AndroidInflection.frenchPlural(word) == plural)
+    }
+
     @Test
     func `A count of one leaves the phrase as written`() {
         #expect(AndroidInflection.resolve("^[1 dose](inflect: true)", language: "en") == "1 dose")
