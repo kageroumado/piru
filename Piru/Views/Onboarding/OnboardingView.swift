@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// First-run onboarding — a paged, progressive-commitment flow (welcome → privacy → feature
-/// tour → personalize depth → Apple Health → reminders → import → skins → done). The Apple
-/// Health step appears only where Health data is available; see ``OnboardingStep/deviceFlow``.
+/// tour → personalize depth → Apple Health → reminders → sync → import → skins → done). The Apple
+/// Health step appears only where Health data is available, and the sync step only in a build
+/// that syncs; see ``OnboardingStep/deviceFlow``.
 ///
 /// The design follows the health/wellness-app pattern: the earliest screens ask for *nothing*
 /// (value prop, privacy reassurance, a feature tour) so the user is invested before any
@@ -43,6 +44,7 @@ struct OnboardingView: View {
         case .depth: OnboardingDepthStep()
         case .health: OnboardingHealthStep()
         case .reminders: OnboardingRemindersStep()
+        case .sync: OnboardingSyncStep()
         case .importData: OnboardingImportStep()
         case .skins: OnboardingSkinsStep()
         case .done: OnboardingDoneStep()
@@ -116,18 +118,23 @@ enum OnboardingStep: Int, CaseIterable {
     case depth
     case health
     case reminders
+    case sync
     case importData
     case skins
     case done
 
     /// The steps a device walks, in order. Apple Health is offered only where Health data is
-    /// available, so an iPad without Health, a Mac, or Android goes from depth to reminders.
-    static func flow(healthAvailable: Bool) -> [OnboardingStep] {
-        allCases.filter { $0 != .health || healthAvailable }
+    /// available, so an iPad without Health, a Mac, or Android goes from depth to reminders. Sync
+    /// is offered only in a build that links somewhere, and comes before import so a second
+    /// device can bring the journal over first.
+    static func flow(healthAvailable: Bool, syncAvailable: Bool) -> [OnboardingStep] {
+        allCases.filter { ($0 != .health || healthAvailable) && ($0 != .sync || syncAvailable) }
     }
 
     /// This device's flow.
-    static let deviceFlow = flow(healthAvailable: HealthKitBodyMass.shared.isAvailable)
+    static let deviceFlow = flow(
+        healthAvailable: HealthKitBodyMass.shared.isAvailable, syncAvailable: SyncCoordinator.isConfigured,
+    )
 
     /// The step after this one in `flow`, or `nil` at the end.
     func next(in flow: [OnboardingStep] = deviceFlow) -> OnboardingStep? {

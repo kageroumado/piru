@@ -20,7 +20,7 @@ diff --git a/Piru/Views/Settings/DataStorageView.swift b/Piru/Views/Settings/Dat
 index b9ec05ef..fa018b02 100644
 --- a/Piru/Views/Settings/DataStorageView.swift
 +++ b/Piru/Views/Settings/DataStorageView.swift
-@@ -40,7 +40,11 @@ struct DataStorageView: View {
+@@ -50,7 +50,11 @@ struct DataStorageView: View {
      var body: some View {
          List {
              LocalStorageSection()
@@ -31,4 +31,4 @@ index b9ec05ef..fa018b02 100644
              ICloudBackupSection()
              FolderCopySection()
 +            #endif
-             ExportImportSection(
+             if syncOffered {

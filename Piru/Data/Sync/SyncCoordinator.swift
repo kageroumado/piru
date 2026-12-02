@@ -5,8 +5,9 @@ import SwiftData
 /// Runs the owner's journal's sync while it is on, off the main actor. ``AppLaunch`` starts it
 /// after the launch passes and after a profile switch, resumes it on every return to the
 /// foreground, and runs a pass before the background backup; a pass follows every dose change.
-/// Sync is on only for the owner's real journal, never the decoy, and only while a link exists:
-/// in development the folder ``SyncFolderTransport`` stands for (`-piruSyncFolder <dir>`).
+/// Sync runs only once the owner turns it on (``isEnabled``, off on a fresh install), only for the
+/// owner's real journal, never the decoy, and only while a link exists: in development the folder
+/// ``SyncFolderTransport`` stands for (`-piruSyncFolder <dir>`).
 ///
 /// Every error is logged and left for the next pass: the engine recovers at the start of the
 /// next call, and the transport keeps what was not acknowledged.
@@ -19,8 +20,8 @@ final class SyncCoordinator {
         /// A restore or an import replaces the journal: the sync state starts over, and the
         /// device catches up with its other devices before anything of its own goes out.
         case replace
-        /// Delete Everything: the journal goes on this device only, and this device stops syncing
-        /// rather than send the deletions to every other.
+        /// Delete Everything: the journal goes on this device only, and sync turns off here rather
+        /// than send the deletions to every other. Turning it on again joins afresh.
         case deleteEverything
     }
 
@@ -56,7 +57,7 @@ final class SyncCoordinator {
     /// Seconds between passes while the app is open, for a transport that cannot push.
     private static let pollSeconds = 30
     private nonisolated static let pendingKey = "sync.pendingReplacement"
-    private nonisolated static let leftKey = "sync.left"
+    nonisolated static let enabledKey = "sync.enabled"
 
     private static var now: Int64 {
         HybridClock.millis(Date())
@@ -91,6 +92,9 @@ final class SyncCoordinator {
     nonisolated static func journalWillBeReplaced(_ replacement: Replacement) {
         guard isConfigured else { return }
         UserDefaults.standard.set(replacement.rawValue, forKey: pendingKey)
+        if replacement == .deleteEverything {
+            UserDefaults.standard.set(false, forKey: enabledKey)
+        }
         Task(name: "Stop sync for a journal replacement") { await shared.stop() }
     }
 
@@ -98,9 +102,21 @@ final class SyncCoordinator {
         UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
     }
 
-    /// Whether this device stopped syncing after Delete Everything. Joining again clears it.
-    nonisolated static var hasLeft: Bool {
-        UserDefaults.standard.bool(forKey: leftKey)
+    /// Whether the owner turned sync on, in onboarding or in Settings ▸ Data. Off on a fresh
+    /// install: until it is on, this device makes no mailbox and nothing reaches the relay.
+    nonisolated static var isEnabled: Bool {
+        UserDefaults.standard.bool(forKey: enabledKey)
+    }
+
+    /// Brings sync in line with the switch the UI just wrote: on starts it over the journal the last
+    /// launch named (a launch still to come does that itself), off stops it at once. It reads the
+    /// switch rather than taking a value, so calls that land out of order still end on the last write.
+    func applySwitch() async {
+        if Self.isEnabled {
+            await resume()
+        } else {
+            stop()
+        }
     }
 
     // MARK: Lifecycle
@@ -110,11 +126,11 @@ final class SyncCoordinator {
     }
 
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
-    /// false. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
+    /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
     /// the other devices.
     func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
         lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
-        guard eligible, !Self.hasLeft else {
+        guard eligible, Self.isEnabled else {
             stop()
             return
         }
@@ -151,13 +167,11 @@ final class SyncCoordinator {
     /// the engine and installs it, all before anything awaits.
     private func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
         do {
-            if let replacement = Self.pendingReplacement {
+            // Either replacement starts the sync state over. After Delete Everything this runs
+            // only once the owner turns sync on again, which joins as a new device would.
+            if Self.pendingReplacement != nil {
                 try? FileManager.default.removeItem(at: stateDirectory)
                 UserDefaults.standard.removeObject(forKey: Self.pendingKey)
-                if replacement == .deleteEverything {
-                    UserDefaults.standard.set(true, forKey: Self.leftKey)
-                    return nil
-                }
             }
             guard let journal = try Self.linkedJournal() else { return nil }
             let state = try SyncStateStore(
@@ -185,7 +199,7 @@ final class SyncCoordinator {
     /// One pass: capture local edits, send what waits, take what arrived and answer it. A pass
     /// asked for while one runs makes that one go round again.
     func pass() async {
-        guard running != nil else { return }
+        guard running != nil, Self.isEnabled else { return }
         guard !passInFlight else {
             passAgain = true
             return
@@ -210,7 +224,7 @@ final class SyncCoordinator {
     /// Opens a catch-up with every device it may catch up with: all of them for an owner device,
     /// the owner's for a linked person's.
     func reconcile() async {
-        guard let running, Self.pendingReplacement == nil else { return }
+        guard let running, Self.isEnabled, Self.pendingReplacement == nil else { return }
         let token = generation
         let engine = running.engine
         let owner = engine.membership.owner
@@ -229,7 +243,7 @@ final class SyncCoordinator {
     }
 
     private func runPass() async {
-        guard let running, Self.pendingReplacement == nil else { return }
+        guard let running, Self.isEnabled, Self.pendingReplacement == nil else { return }
         let token = generation
         let engine = running.engine
         do {

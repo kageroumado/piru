@@ -42,12 +42,20 @@ struct DataStorageView: View {
     @State private var pendingRestore: RecoverableStore?
     @State private var restoreComplete = false
 
+    /// Sync is offered where it can run: a build that links somewhere, on the owner's real journal.
+    private var syncOffered: Bool {
+        SyncCoordinator.isConfigured && directory.lens == .real && directory.activeProfile.isOwner
+    }
+
     var body: some View {
         List {
             LocalStorageSection()
             DeviceBackupChoiceSection()
             ICloudBackupSection()
             FolderCopySection()
+            if syncOffered {
+                SyncSection()
+            }
             ExportImportSection(
                 isGenerating: model.isGenerating,
                 onExportPlain: exportPlain,
@@ -60,7 +68,7 @@ struct DataStorageView: View {
                 },
             )
             SubstanceDatabaseSection()
-            HowEncryptionWorksSection()
+            HowEncryptionWorksSection(includesSync: syncOffered)
             RecoverableCopiesSection(
                 stores: model.recoverable,
                 isLoading: model.loadingRecoverable,
@@ -447,6 +455,32 @@ private struct ICloudBackupSection: View {
     }
 }
 
+private struct SyncSection: View {
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+
+    var body: some View {
+        Section {
+            Toggle(isOn: binding) {
+                Label("Sync", systemImage: "arrow.triangle.2.circlepath")
+            }
+            .tint(Theme.accent)
+            .listRowBackground(CardBackground())
+        } footer: {
+            Text("Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.")
+        }
+    }
+
+    private var binding: Binding<Bool> {
+        Binding(
+            get: { syncOn },
+            set: { newValue in
+                syncOn = newValue
+                Task(name: "Turn sync on or off") { await SyncCoordinator.shared.applySwitch() }
+            },
+        )
+    }
+}
+
 private struct BackupStatusRow: View {
     let manager: BackupManager
 
@@ -674,6 +708,8 @@ private struct SubstanceDatabaseSection: View {
 // MARK: - How encryption works
 
 private struct HowEncryptionWorksSection: View {
+    var includesSync = false
+
     var body: some View {
         Section {
             HowItWorksRow(
@@ -681,6 +717,13 @@ private struct HowEncryptionWorksSection: View {
                 title: "Strong encryption",
                 detail: "Sealed with AES-256-GCM. Tampering is detected and refused.",
             )
+            if includesSync {
+                HowItWorksRow(
+                    icon: "arrow.triangle.2.circlepath",
+                    title: "Sync",
+                    detail: "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+                )
+            }
             HowItWorksRow(
                 icon: "key.horizontal",
                 title: "Passphrase backups",

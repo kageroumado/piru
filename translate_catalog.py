@@ -2138,6 +2138,54 @@ T = {
         "已从“健康”同步。请确认数值无误。",
         "已從「健康」同步。請確認數值無誤。",
     ),
+    "Sync your journal": (
+        "同步你的日记",
+        "同步你的日記",
+    ),
+    "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on.": (
+        "让日记出现在你的其他设备上，并分享给你选择的人。在你开启之前，同步一直保持关闭。",
+        "讓日記出現在你的其他裝置上，並分享給你選擇的人。在你開啟之前，同步一直保持關閉。",
+    ),
+    "Sealed on this device": (
+        "在本设备上加密封存",
+        "在本裝置上加密封存",
+    ),
+    "Each change is encrypted here and sealed to your other devices and the people you share with.": (
+        "每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。",
+        "每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。",
+    ),
+    "Deleted once delivered": (
+        "送达即删除",
+        "送達即刪除",
+    ),
+    "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.": (
+        "Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。",
+        "Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。",
+    ),
+    "You choose who": (
+        "由你决定分享给谁",
+        "由你決定分享給誰",
+    ),
+    "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.": (
+        "你的其他设备在也开启同步后加入。只有在你分享给某人之后，对方才能看到你的日记。",
+        "你的其他裝置在也開啟同步後加入。只有在你分享給某人之後，對方才能看到你的日記。",
+    ),
+    "Turn On Sync": (
+        "开启同步",
+        "開啟同步",
+    ),
+    "Sync": (
+        "同步",
+        "同步",
+    ),
+    "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.": (
+        "默认关闭，由你决定是否开启。每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。",
+        "預設關閉，由你決定是否開啟。每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。",
+    ),
+    "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.": (
+        "每项更改都用 Ed25519 签名，并用它自己的 AES-256-GCM 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。",
+        "每項更改都用 Ed25519 簽署，並用它自己的 AES-256-GCM 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。",
+    ),
     "Couldn't read a weight from Health. Set it above instead.": (
         "无法从“健康”读取体重，请在上方手动设置。",
         "無法從「健康」讀取體重，請在上方手動設定。",
@@ -11186,6 +11234,23 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
+    # Sync: the onboarding step, Settings ▸ Data and How Encryption Works
+    NEW_KEYS.update(
+        {
+            "Sync your journal",
+            "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on.",
+            "Sealed on this device",
+            "Each change is encrypted here and sealed to your other devices and the people you share with.",
+            "Deleted once delivered",
+            "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
+            "You choose who",
+            "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.",
+            "Turn On Sync",
+            "Sync",
+            "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
+            "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
         }
     )
     print("--- Piru main app catalog ---")

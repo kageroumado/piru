@@ -275,7 +275,7 @@ private let excludedSettingKeys: [String: String] = [
     "install.firstBuild": "update-notice bookkeeping",
     "journalResetDate": "reset bookkeeping",
     "journalResetGeneration": "reset bookkeeping",
-    "sync.left": "this device's sync state: whether it stopped syncing after Delete Everything",
+    "sync.enabled": "this device's sync switch",
     "sync.pendingReplacement": "this device's sync state: a journal replacement sync has yet to carry out",
     "watchSync.boundJournal": "which journal the watch logs into on this device",
     "watchSync.generationOwners": "which journal the watch logs into on this device",
