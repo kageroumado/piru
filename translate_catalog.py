@@ -7628,7 +7628,7 @@ T = {
         "部分较长的记录已被缩短或省略，以便放得下。",
         "部分較長的紀錄已被縮短或省略，以便放得下。",
     ),
-    # Settings: the Discord row (Views/Settings/DiscordSection.swift); Android's update check
+    # Settings: the community links (Views/Settings/CommunitySection.swift); Android's update check
     # (android/app/Sources/Piru/Android/Views/AppUpdate+Android.swift).
     "Discord": (
         "Discord",
@@ -8758,6 +8758,19 @@ T = {
     "the gap": ("差距", "差距"),
     "weight": ("沉重感", "沉重感"),
     "Assumptions and limits": ("假设与局限", "假設與限制"),
+    "Support Piru": ("支持 Piru", "支持 Piru"),
+    "Ko-fi, Throne, Monero or Bitcoin": (
+        "Ko-fi、Throne、门罗币或比特币",
+        "Ko-fi、Throne、門羅幣或比特幣",
+    ),
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": (
+        "Piru 免费，没有广告、账号或订阅。如果它对你有用，你可以支持它继续开发。",
+        "Piru 免費，沒有廣告、帳號或訂閱。如果它對你有用，你可以支持它繼續開發。",
+    ),
+    "GitHub": ("GitHub", "GitHub"),
+    "Source code and contributions": ("源代码与贡献", "原始碼與貢獻"),
+    "On X": ("在 X 上", "在 X 上"),
+    "Rate Piru": ("为 Piru 评分", "為 Piru 評分"),
 }
 
 # Widget translations
@@ -10908,6 +10921,14 @@ if __name__ == "__main__":
             "the gap",
             "weight",
             "Assumptions and limits",
+        }
+    )
+    NEW_KEYS.update({"GitHub", "Source code and contributions", "On X", "Rate Piru"})
+    NEW_KEYS.update(
+        {
+            "Support Piru",
+            "Ko-fi, Throne, Monero or Bitcoin",
+            "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
         }
     )
     print("--- Piru main app catalog ---")

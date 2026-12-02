@@ -66472,6 +66472,46 @@
         }
       }
     },
+    "GitHub" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub"
+          }
+        }
+      }
+    },
     "github.com/Di-lemma/SubFxOnEx · subjective-effects ontology" : {
       "localizations" : {
         "es" : {
@@ -77557,6 +77597,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任意組合的已知風險"
+          }
+        }
+      }
+    },
+    "Ko-fi, Throne, Monero or Bitcoin" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi, Throne, Monero o Bitcoin"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi, Throne, Monero o Bitcoin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi, Throne, Monero ou Bitcoin"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi, Throne, 모네로 또는 비트코인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi、Throne、门罗币或比特币"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ko-fi、Throne、門羅幣或比特幣"
           }
         }
       }
@@ -99863,6 +99944,46 @@
         }
       }
     },
+    "On X" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En X"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En X"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur X"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X 계정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 X 上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 X 上"
+          }
+        }
+      }
+    },
     "Once a day, Piru asks GitHub for the newest release. Nothing about you or your journal is sent." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -108010,6 +108131,47 @@
         }
       }
     },
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru es gratis, sin anuncios, sin cuenta y sin suscripción. Si te resulta útil, puedes ayudar a que siga adelante."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru es gratis, sin anuncios, sin cuenta y sin suscripción. Si te resulta útil, puedes ayudar a que siga adelante."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru est gratuit, sans publicité, sans compte et sans abonnement. S’il t’est utile, tu peux l’aider à continuer."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru는 광고, 계정, 구독 없이 무료입니다. 도움이 되었다면 Piru가 계속될 수 있도록 후원해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 免费，没有广告、账号或订阅。如果它对你有用，你可以支持它继续开发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 免費，沒有廣告、帳號或訂閱。如果它對你有用，你可以支持它繼續開發。"
+          }
+        }
+      }
+    },
     "Piru is not tracking any stock yet." : {
       "localizations" : {
         "es" : {
@@ -112993,6 +113155,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大鼠實驗"
+          }
+        }
+      }
+    },
+    "Rate Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valora Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valora Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter Piru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 평가하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 Piru 评分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為 Piru 評分"
           }
         }
       }
@@ -132706,6 +132908,46 @@
         }
       }
     },
+    "Source code and contributions" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código fuente y contribuciones"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código fuente y contribuciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code source et contributions"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소스 코드와 기여"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码与贡献"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始碼與貢獻"
+          }
+        }
+      }
+    },
     "Source Priority" : {
       "localizations" : {
         "es" : {
@@ -138228,6 +138470,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存量水準"
+          }
+        }
+      }
+    },
+    "Support Piru" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya a Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya a Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soutenir Piru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 후원하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持 Piru"
           }
         }
       }

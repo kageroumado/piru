@@ -143,6 +143,7 @@ enum DoseIntentLogger {
                     DoseNotificationManager.doseLogged(entry: entry, recentEntries: recents)
                 }
             },
+            fromThisScreen: false,
         )
         return entries
     }

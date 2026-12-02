@@ -130,7 +130,7 @@ enum WatchDoseReceiver {
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         // No deferredBookkeeping, as on the phone card: routine medications skip the
         // ramp-down notifications on purpose.
-        DoseLogService.shared.logBatch([(entry, matched)], colors: colors, in: context)
+        DoseLogService.shared.logBatch([(entry, matched)], colors: colors, in: context, fromThisScreen: false)
         return .inserted(payload.id)
     }
 

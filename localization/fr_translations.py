@@ -4050,4 +4050,11 @@ FR: dict[str, str] = {
     "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.": "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). L’écart au-dessus de ce niveau est ce que le modèle lit comme une récompense.",
     "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.": "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident\u00a0; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie.",
     "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.": "La dopamine s’adapte à son niveau récent. L’écart au-dessus de ce niveau est ce que le modèle lit comme une récompense.",
+    "Support Piru": "Soutenir Piru",
+    "Ko-fi, Throne, Monero or Bitcoin": "Ko-fi, Throne, Monero ou Bitcoin",
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": "Piru est gratuit, sans publicité, sans compte et sans abonnement. S’il t’est utile, tu peux l’aider à continuer.",
+    "GitHub": "GitHub",
+    "Source code and contributions": "Code source et contributions",
+    "On X": "Sur X",
+    "Rate Piru": "Noter Piru",
 }

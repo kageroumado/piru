@@ -4090,4 +4090,11 @@ KO = {
     "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.": "모델링된 도파민(실선)과 그에 적응하는 수준(점선)입니다. 그 수준보다 높은 간격을 모델은 보상으로 읽습니다.",
     "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.": "모델링된 소포 저장소가 얼마나 찼는지입니다. 방출제는 저장소를 끌어내리고, 합성은 도파민이 아직 높은 동안 더 느리게 채웁니다. 저장소가 낮으면 무기력으로 에너지를 누릅니다.",
     "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.": "도파민은 최근 수준에 맞춰 적응합니다. 그 수준보다 높은 간격을 모델은 보상으로 읽습니다.",
+    "Support Piru": "Piru 후원하기",
+    "Ko-fi, Throne, Monero or Bitcoin": "Ko-fi, Throne, 모네로 또는 비트코인",
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": "Piru는 광고, 계정, 구독 없이 무료입니다. 도움이 되었다면 Piru가 계속될 수 있도록 후원해 주세요.",
+    "GitHub": "GitHub",
+    "Source code and contributions": "소스 코드와 기여",
+    "On X": "X 계정",
+    "Rate Piru": "Piru 평가하기",
 }

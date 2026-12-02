@@ -32,6 +32,10 @@ final class DoseLogService {
     /// per commit, and no per-field Observation subscriptions on the models themselves.
     private(set) var revision = 0
 
+    /// Counts the batches logged from this device's own screens, the moments a rating may be asked.
+    /// Doses from the Watch and from Shortcuts arrive with nobody looking at the phone and are left out.
+    private(set) var dosesLogged = 0
+
     /// One continuation per live subscriber — ``changed()`` broadcasts to all of them.
     @ObservationIgnored private var changeContinuations: [UUID: AsyncStream<Void>.Continuation] = [:]
 
@@ -101,6 +105,7 @@ final class DoseLogService {
         in context: ModelContext,
         beforeSave: () -> Void = {},
         deferredBookkeeping: @escaping @MainActor () -> Void = {},
+        fromThisScreen: Bool = true,
     ) {
         guard !doses.isEmpty else { return }
         var colors = colors
@@ -126,6 +131,7 @@ final class DoseLogService {
             // them; record it loudly instead of vanishing the evidence.
             Logger.doseLog.fault("Batch dose commit save failed for \(doses.count) dose(s): \(error)")
         }
+        if fromThisScreen { dosesLogged += 1 }
         // The live session and its Live Activity are the journal on screen; a
         // dose logged for someone else stays in their store.
         if ProfileScope.isActive {

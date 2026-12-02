@@ -7,7 +7,7 @@ index 1dbd441b..fa0230c0 100644
 @@ -12,6 +12,9 @@ struct SettingsView: View {
                  }
                  ScreensSection()
-                 DiscordSection()
+                 CommunitySection()
 +                #if os(Android)
 +                    ReportProblemSection()
 +                #endif

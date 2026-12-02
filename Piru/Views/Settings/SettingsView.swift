@@ -12,7 +12,7 @@ struct SettingsView: View {
                     SubstanceNamesSection()
                 }
                 ScreensSection()
-                DiscordSection()
+                CommunitySection()
                 AboutSection()
                 AppVersionFooter()
             }

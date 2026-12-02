@@ -4082,6 +4082,13 @@ ES = {
     "the gap": "la diferencia",
     "weight": "peso",
     "Assumptions and limits": "Supuestos y límites",
+    "Support Piru": "Apoya a Piru",
+    "Ko-fi, Throne, Monero or Bitcoin": "Ko-fi, Throne, Monero o Bitcoin",
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": "Piru es gratis, sin anuncios, sin cuenta y sin suscripción. Si te resulta útil, puedes ayudar a que siga adelante.",
+    "GitHub": "GitHub",
+    "Source code and contributions": "Código fuente y contribuciones",
+    "On X": "En X",
+    "Rate Piru": "Valora Piru",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
