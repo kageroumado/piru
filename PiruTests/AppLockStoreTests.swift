@@ -310,6 +310,21 @@ struct AppLockStoreTests {
     }
 
     @Test
+    func `Turned on again, App Lock tells the decoy journal its passcode went with the last one`() async throws {
+        let fixture = try AppLockFixture()
+        let lock = fixture.launch()
+        try await lock.enable(passcode: "111111")
+        try await fixture.vault.setDecoyPasscode("000000")
+        try await lock.disable()
+
+        var decoyPasscode: [Bool] = []
+        lock.decoyPasscodeChanged = { decoyPasscode.append($0) }
+        try await lock.enable(passcode: "222222")
+        #expect(decoyPasscode == [false])
+        #expect(await fixture.vault.match("000000") == .none)
+    }
+
+    @Test
     func `A passcode item that outlived the app is removed`() async throws {
         let fixture = try AppLockFixture()
         try await fixture.vault.setPasscode("111111")

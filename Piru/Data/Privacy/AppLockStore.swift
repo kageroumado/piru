@@ -78,7 +78,8 @@ final class AppLockStore {
     /// Runs before the lock screen lifts: `lens` is the journal the code that
     /// was typed opens, `nil` when biometrics opened whichever one is showing.
     @ObservationIgnored var opening: @MainActor (JournalLens?) async -> Void = { _ in }
-    /// The decoy passcode was set or removed from the decoy's own Privacy page.
+    /// The decoy passcode was set or removed from the decoy's own Privacy
+    /// page, or App Lock started over without one.
     @ObservationIgnored var decoyPasscodeChanged: @MainActor (_ isSet: Bool) -> Void = { _ in }
 
     enum Event {
@@ -418,6 +419,8 @@ final class AppLockStore {
         } else {
             try await vault.setPasscode(passcode)
             PrivacySettings.setAppLockEnabled(true, defaults: defaults)
+            // A first passcode has no decoy passcode beside it.
+            decoyPasscodeChanged(false)
             clearFailures()
         }
         isEnabled = true
