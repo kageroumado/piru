@@ -1,30 +1,30 @@
 # Piru SQLite build report
 
-Built 2026-12-02.0 → `Piru/Data/piru-substances.sqlite` (22,237,184 bytes, sha256 `8b9c8b60d5540003240aad47a3304957d283b177243b86cc7ac85560acb0a4c4`)
+Built 2026-12-02.1 → `Piru/Data/piru-substances.sqlite` (21,733,376 bytes, sha256 `f33a953dfc2c4f1294ae53488875f82ca50f4e4c23ad165a450b7321bd2abbb4`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 1,680 |
-| aliases | 6,023 |
+| substances | 1,682 |
+| aliases | 6,036 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,774 |
-| categories | 1,583 |
-| tags | 7,077 |
+| citations | 2,784 |
+| categories | 1,585 |
+| tags | 7,084 |
 | dose_ranges | 2,732 |
 | durations | 10,487 |
 | drug_community_timelines | 755 |
-| half_lives | 707 |
-| mechanisms_summary | 1,232 |
+| half_lives | 708 |
+| mechanisms_summary | 1,234 |
 | effects | 2,952 |
 | subjective_effects | 23,653 |
 | subjective_effect_concepts | 506 |
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,460 |
+| bindings | 1,461 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -40,12 +40,12 @@ Built 2026-12-02.0 → `Piru/Data/piru-substances.sqlite` (22,237,184 bytes, sha
 | substance_classes | 680 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 964 |
+| molecule_shapes | 965 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 11 |
-| regional_names | 5 |
-| localized_names | 2,131 |
+| regional_names | 6 |
+| localized_names | 2,136 |
 | opioid_mme | 11 |
 | interaction_rules | 95 |
 | substance_interaction_classes | 213 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 447 | 656 | 2,287 |
+| piru-curated | 157 | 448 | 658 | 2,294 |
 | peer-review-primary | 0 | 1,001 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
