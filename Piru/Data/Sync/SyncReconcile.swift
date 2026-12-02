@@ -33,6 +33,8 @@ nonisolated enum SyncReconcile {
         /// older build's missing types never read as a difference.
         let types: [String]
         let buckets: [SyncFingerprint]
+        /// The one device this is for. A device refuses a step addressed to another.
+        var recipient: SyncDeviceID?
     }
 
     /// Step 2: per-record fingerprints for the buckets that differ.
@@ -42,6 +44,7 @@ nonisolated enum SyncReconcile {
         let types: [String]
         let buckets: [Int]
         let records: [RecordPrint]
+        var recipient: SyncDeviceID?
     }
 
     struct RecordPrint: Hashable, Codable, Sendable {
@@ -55,6 +58,7 @@ nonisolated enum SyncReconcile {
         let device: SyncDeviceID
         let changes: [SyncChange]
         let requested: [SyncRecordKey]
+        var recipient: SyncDeviceID?
     }
 
     /// The bucket a record falls in: the top byte of its key's FNV-1a.
@@ -98,6 +102,24 @@ nonisolated struct SyncFingerprint: Hashable, Codable, Sendable, CustomStringCon
 
     var description: String {
         String(rawValue, radix: 16)
+    }
+}
+
+nonisolated extension SyncReconcile.Message {
+    var sender: SyncDeviceID {
+        switch self {
+        case let .summary(summary): summary.device
+        case let .prints(prints): prints.device
+        case let .state(state): state.device
+        }
+    }
+
+    var recipient: SyncDeviceID? {
+        switch self {
+        case let .summary(summary): summary.recipient
+        case let .prints(prints): prints.recipient
+        case let .state(state): state.recipient
+        }
     }
 }
 
@@ -165,11 +187,11 @@ nonisolated extension SyncLedger {
 // MARK: - The exchange
 
 nonisolated extension SyncReconcile {
-    /// Step 1, from the device starting a reconciliation.
-    static func summary(of replica: SyncReplica, types: Set<String>) -> Message {
+    /// Step 1, from the device starting a reconciliation with `peer`.
+    static func summary(of replica: SyncReplica, to peer: SyncDeviceID?, types: Set<String>) -> Message {
         .summary(Summary(
             journal: replica.journal, device: replica.device, types: types.sorted(),
-            buckets: replica.ledger.bucketPrints(types: types).map(SyncFingerprint.init),
+            buckets: replica.ledger.bucketPrints(types: types).map(SyncFingerprint.init), recipient: peer,
         ))
     }
 
@@ -183,7 +205,7 @@ nonisolated extension SyncReconcile {
         guard common == Set(summary.types) else {
             return .summary(Summary(
                 journal: replica.journal, device: replica.device, types: common.sorted(),
-                buckets: replica.ledger.bucketPrints(types: common).map(SyncFingerprint.init),
+                buckets: replica.ledger.bucketPrints(types: common).map(SyncFingerprint.init), recipient: summary.device,
             ))
         }
         let mine = replica.ledger.bucketPrints(types: common)
@@ -196,6 +218,7 @@ nonisolated extension SyncReconcile {
             .sorted { $0.record < $1.record }
         return .prints(Prints(
             journal: replica.journal, device: replica.device, types: common.sorted(), buckets: differing, records: records,
+            recipient: summary.device,
         ))
     }
 
@@ -219,7 +242,7 @@ nonisolated extension SyncReconcile {
     /// on the last piece, so the peer answers once it has everything.
     static func stateMessages(
         for keys: [SyncRecordKey], requested: [SyncRecordKey], replica: SyncReplica,
-        observed: [SyncRecordKey: [String: SyncValue]?],
+        observed: [SyncRecordKey: [String: SyncValue]?], to peer: SyncDeviceID? = nil,
     ) -> [Message] {
         let changes = keys.flatMap { replica.ledger.stateChanges(of: $0, storeValues: observed[$0] ?? nil) }
         var pieces: [[SyncChange]] = stride(from: 0, to: changes.count, by: recordsPerMessage).map {
@@ -229,7 +252,7 @@ nonisolated extension SyncReconcile {
         return pieces.enumerated().map { index, piece in
             .state(State(
                 journal: replica.journal, device: replica.device, changes: piece,
-                requested: index == pieces.count - 1 ? requested : [],
+                requested: index == pieces.count - 1 ? requested : [], recipient: peer,
             ))
         }
     }

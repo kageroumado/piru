@@ -75,7 +75,7 @@ private struct Household {
     /// envelopes that crossed.
     @discardableResult
     func reconcile(_ initiator: Phone, with responder: Phone, at offset: Int64) throws -> Int {
-        var crossing = try [initiator.engine.startReconciliation(now: now + offset)]
+        var crossing = try [initiator.engine.startReconciliation(with: responder.device, now: now + offset)]
         var count = 0
         var toResponder = true
         while !crossing.isEmpty, count < 50 {
@@ -278,8 +278,10 @@ struct SyncEngineStateTests {
         #expect(try b.state.inbox().isEmpty)
 
         let impostor = SignedSyncCodec(device: a.device, signingKey: Curve25519.Signing.PrivateKey())
-        let genuine = try a.engine.startReconciliation(now: home.now + 2)
-        let forged = try impostor.seal(SyncReconcile.summary(of: a.engine.replica, types: SyncStore.syncTypes))
+        let genuine = try a.engine.startReconciliation(with: b.device, now: home.now + 2)
+        let forged = try impostor.seal(SyncReconcile.summary(of: a.engine.replica, to: b.device, types: SyncStore.syncTypes))
+        let misaddressed = try a.engine.codec.seal(SyncReconcile.summary(of: a.engine.replica, to: a.device, types: SyncStore.syncTypes))
+        #expect(try b.engine.receive(misaddressed, now: home.now + 2).isEmpty)
         #expect(try !b.engine.receive(genuine, now: home.now + 2).isEmpty)
         #expect(try b.engine.receive(forged, now: home.now + 2).isEmpty)
     }
@@ -342,8 +344,9 @@ struct SyncEngineStateTests {
             phone.engine.membership = membership
         }
         sam.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
-        #expect(try alex.engine.receive(sam.engine.startReconciliation(now: home.now), now: home.now).isEmpty)
-        #expect(try !home.phones[0].engine.receive(sam.engine.startReconciliation(now: home.now), now: home.now).isEmpty)
+        #expect(try alex.engine.receive(sam.engine.startReconciliation(with: alex.device, now: home.now), now: home.now).isEmpty)
+        let owner = home.phones[0]
+        #expect(try !owner.engine.receive(sam.engine.startReconciliation(with: owner.device, now: home.now), now: home.now).isEmpty)
     }
 
     @Test
@@ -355,7 +358,7 @@ struct SyncEngineStateTests {
         var replica = SyncReplica(journal: journal, device: device)
         _ = replica.capture([SyncRecordKey(type: "dose", id: UUID()): ["amount": .double(1)]], membership: membership, now: 1)
         try state.commit(&replica, outbox: [(sequence: 1, envelope: Data([7]))])
-        try state.enqueue(Data([9]), now: 5)
+        try state.enqueue(Data([9]), now: 5, verified: true)
 
         let copy = try state.load(journal: journal, device: SyncDeviceID())
         #expect(copy.ledger.records.isEmpty && copy.sentSequence == 0)
@@ -375,14 +378,30 @@ struct SyncEngineStateTests {
     func `The inbox keeps the newest envelopes and drops old ones`() throws {
         let state = try SyncStateStore(url: nil)
         let now: Int64 = 1_800_000_000_000
-        try state.enqueue(Data([1]), now: now - SyncStateStore.inboxMaxAgeMillis - 1)
+        try state.enqueue(Data([1]), now: now - SyncStateStore.inboxMaxAgeMillis - 1, verified: true)
         for index in 0 ..< SyncStateStore.inboxMaxCount + 5 {
-            try state.enqueue(Data([UInt8(index % 255)]), now: now)
+            try state.enqueue(Data([UInt8(index % 255)]), now: now, verified: true)
         }
         try state.pruneInbox(now: now)
         let left = try state.inbox()
         #expect(left.count == SyncStateStore.inboxMaxCount)
         #expect(left.allSatisfy { $0.received == now })
+    }
+
+    @Test
+    func `A stranger's flood of envelopes never pushes out verified ones`() throws {
+        let state = try SyncStateStore(url: nil)
+        let now: Int64 = 1_800_000_000_000
+        try state.enqueue(Data([1]), now: now, verified: true)
+        for _ in 0 ..< 1000 {
+            try state.enqueue(Data([2]), now: now, verified: false)
+        }
+        try state.enqueue(Data([3]), now: now - SyncStateStore.unverifiedMaxAgeMillis - 1, verified: false)
+        try state.pruneInbox(now: now)
+        let left = try state.inbox()
+        #expect(left.count(where: { $0.envelope == Data([1]) }) == 1)
+        #expect(left.count(where: { $0.envelope == Data([2]) }) == SyncStateStore.unverifiedMaxCount)
+        #expect(!left.contains { $0.envelope == Data([3]) })
     }
 
     @Test
@@ -416,7 +435,7 @@ struct SyncEngineStateTests {
         do {
             let state = try SyncStateStore(url: url)
             try state.commit(&replica, outbox: [(sequence: 1, envelope: Data([7]))])
-            try state.enqueue(Data([9]), now: 5)
+            try state.enqueue(Data([9]), now: 5, verified: true)
         }
         let reopened = try SyncStateStore(url: url)
         #expect(try reopened.load(journal: journal, device: device) == replica)

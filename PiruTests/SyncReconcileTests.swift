@@ -75,7 +75,7 @@ private func dose(_ number: Int) -> SyncRecordKey {
 /// crossed.
 @discardableResult
 private func reconcile(_ initiator: inout Peer, _ responder: inout Peer, now: Int64) -> Int {
-    guard case let .summary(summary) = SyncReconcile.summary(of: initiator.replica, types: types) else { return 0 }
+    guard case let .summary(summary) = SyncReconcile.summary(of: initiator.replica, to: nil, types: types) else { return 0 }
     guard case let .prints(prints)? = SyncReconcile.answer(summary, from: responder.replica, types: types) else { return 1 }
     let (send, request) = SyncReconcile.differences(prints, from: initiator.replica, types: types)
     let outgoing = SyncReconcile.stateMessages(
@@ -183,7 +183,7 @@ struct SyncReconcileTests {
         older.receive(newer.outbox[0], now: start)
         let inventory = SyncRecordKey(type: "inventory", id: UUID())
         newer.write(inventory, ["count": .int(3)], now: start + 10)
-        guard case let .summary(summary) = SyncReconcile.summary(of: newer.replica, types: types.union(["inventory"])) else {
+        guard case let .summary(summary) = SyncReconcile.summary(of: newer.replica, to: nil, types: types.union(["inventory"])) else {
             Issue.record("No summary")
             return
         }
@@ -266,7 +266,7 @@ struct SyncReconcileTests {
     @Test
     func `Two empty journals agree at once, and malformed steps change nothing`() {
         let a = Peer(ownerA), b = Peer(ownerB)
-        guard case var .summary(summary) = SyncReconcile.summary(of: a.replica, types: types) else { return }
+        guard case var .summary(summary) = SyncReconcile.summary(of: a.replica, to: nil, types: types) else { return }
         #expect(SyncReconcile.answer(summary, from: b.replica, types: types) == nil)
         summary = SyncReconcile.Summary(journal: journal, device: ownerA, types: summary.types, buckets: [])
         #expect(SyncReconcile.answer(summary, from: b.replica, types: types) == nil)

@@ -40,6 +40,10 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
     /// whatever they carried.
     static let inboxMaxAgeMillis: Int64 = 30 * 24 * 60 * 60 * 1000
     static let inboxMaxCount = 500
+    /// Envelopes from a sender not yet a member are unverified, and kept on tighter terms of their
+    /// own, so a stranger's flood never pushes out an envelope whose signature checked out.
+    static let unverifiedMaxAgeMillis: Int64 = 24 * 60 * 60 * 1000
+    static let unverifiedMaxCount = 50
 
     /// The writes a crash can fall between.
     enum Step: Sendable {
@@ -82,7 +86,9 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
             CREATE TABLE sync_header (slot INTEGER PRIMARY KEY CHECK (slot = 1), header BLOB NOT NULL);
             CREATE TABLE sync_ledger (type TEXT NOT NULL, id TEXT NOT NULL, entry BLOB NOT NULL, PRIMARY KEY (type, id)) WITHOUT ROWID;
             CREATE TABLE sync_outbox (sequence INTEGER PRIMARY KEY NOT NULL, envelope BLOB NOT NULL);
-            CREATE TABLE sync_inbox (id INTEGER PRIMARY KEY AUTOINCREMENT, received INTEGER NOT NULL, envelope BLOB NOT NULL);
+            CREATE TABLE sync_inbox (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, received INTEGER NOT NULL, verified INTEGER NOT NULL, envelope BLOB NOT NULL
+            );
             CREATE TABLE sync_applying (slot INTEGER PRIMARY KEY CHECK (slot = 1), applying BLOB NOT NULL);
             """)
         }
@@ -191,9 +197,11 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
 
     /// Keeps an envelope until it has been merged. Answers its id.
     @discardableResult
-    func enqueue(_ envelope: Data, now: Int64) throws -> Int64 {
+    func enqueue(_ envelope: Data, now: Int64, verified: Bool) throws -> Int64 {
         try queue.write { db in
-            try db.execute(sql: "INSERT INTO sync_inbox (received, envelope) VALUES (?, ?)", arguments: [now, envelope])
+            try db.execute(
+                sql: "INSERT INTO sync_inbox (received, verified, envelope) VALUES (?, ?, ?)", arguments: [now, verified, envelope],
+            )
             return db.lastInsertedRowID
         }
     }
@@ -216,20 +224,27 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
         }
     }
 
-    /// Drops envelopes past ``inboxMaxAgeMillis``, then the oldest past ``inboxMaxCount``. An
-    /// interrupted merge never needs its envelope: the marker holds what it calls for.
+    /// Drops verified envelopes past ``inboxMaxAgeMillis``, then the oldest past
+    /// ``inboxMaxCount``, and unverified ones on their own terms. An interrupted merge never needs
+    /// its envelope: the marker holds what it calls for.
     func pruneInbox(now: Int64) throws {
         try queue.write { db in
-            try db.execute(
-                sql: "DELETE FROM sync_inbox WHERE received < ?",
-                arguments: [now - Self.inboxMaxAgeMillis],
-            )
-            try db.execute(
-                sql: """
-                DELETE FROM sync_inbox WHERE id NOT IN (SELECT id FROM sync_inbox ORDER BY id DESC LIMIT ?)
-                """,
-                arguments: [Self.inboxMaxCount],
-            )
+            for (verified, maxAge, maxCount) in [
+                (true, Self.inboxMaxAgeMillis, Self.inboxMaxCount),
+                (false, Self.unverifiedMaxAgeMillis, Self.unverifiedMaxCount),
+            ] {
+                try db.execute(
+                    sql: "DELETE FROM sync_inbox WHERE verified = ? AND received < ?", arguments: [verified, now - maxAge],
+                )
+                try db.execute(
+                    sql: """
+                    DELETE FROM sync_inbox WHERE verified = ? AND id NOT IN (
+                        SELECT id FROM sync_inbox WHERE verified = ? ORDER BY id DESC LIMIT ?
+                    )
+                    """,
+                    arguments: [verified, verified, maxCount],
+                )
+            }
         }
     }
 

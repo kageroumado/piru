@@ -157,7 +157,7 @@ struct SyncEngineTests {
         }
         try deleting.save()
 
-        var crossing = try [b.engine.startReconciliation(now: now + 10)]
+        var crossing = try [b.engine.startReconciliation(with: a.device, now: now + 10)]
         var toA = true
         var rounds = 0
         while !crossing.isEmpty, rounds < 20 {
@@ -168,7 +168,7 @@ struct SyncEngineTests {
         }
         #expect(try b.doses().count == 209)
         #expect(try b.doses().allSatisfy { $0.session?.id == session.id })
-        #expect(try a.engine.receive(b.engine.startReconciliation(now: now + 20), now: now + 20).isEmpty)
+        #expect(try a.engine.receive(b.engine.startReconciliation(with: a.device, now: now + 20), now: now + 20).isEmpty)
     }
 
     @Test

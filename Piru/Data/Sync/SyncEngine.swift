@@ -45,6 +45,10 @@ final nonisolated class SyncEngine {
     private(set) var replica: SyncReplica
     private var recovered = false
 
+    /// Larger envelopes are refused unread. A state piece of ``SyncReconcile/recordsPerMessage``
+    /// records stays far below it.
+    static let maxEnvelopeBytes = 4 * 1024 * 1024
+
     init(
         container: ModelContainer, state: SyncStateStore, codec: any SyncEnvelopeCodec, membership: SyncMembership,
         journal: UUID, device: SyncDeviceID,
@@ -77,9 +81,12 @@ final nonisolated class SyncEngine {
     /// Takes an envelope from the relay or a peer, and answers the envelopes to send straight
     /// back to that peer.
     func receive(_ envelope: Data, now: Int64) throws -> [Data] {
-        try guarded(now: now) {
+        guard envelope.count <= Self.maxEnvelopeBytes else { return [] }
+        return try guarded(now: now) {
             switch codec.open(envelope, membership: membership) {
             case .refused:
+                return []
+            case let .reconcile(message, _) where message.recipient != replica.device:
                 return []
             case let .reconcile(.summary(summary), sender):
                 guard reconcilesWith(sender) else { return [] }
@@ -88,9 +95,12 @@ final nonisolated class SyncEngine {
                 guard reconcilesWith(sender) else { return [] }
                 let (send, request) = SyncReconcile.differences(prints, from: replica, types: types)
                 guard !send.isEmpty || !request.isEmpty else { return [] }
-                return try stateEnvelopes(for: send, requested: request, now: now)
-            case .deferred, .batch, .reconcile(.state, _):
-                let id = try state.enqueue(envelope, now: now)
+                return try stateEnvelopes(for: send, requested: request, to: sender, now: now)
+            case .deferred:
+                let id = try state.enqueue(envelope, now: now, verified: false)
+                return try processInboxItems(now: now, replyingTo: id)
+            case .batch, .reconcile(.state, _):
+                let id = try state.enqueue(envelope, now: now, verified: true)
                 return try processInboxItems(now: now, replyingTo: id)
             }
         }
@@ -106,10 +116,10 @@ final nonisolated class SyncEngine {
     /// The first step of catching up with one peer. One side of every exchange is an owner
     /// device: a linked person's device forwards only that person's writes, so two of them could
     /// never settle a difference in the owner's records.
-    func startReconciliation(now: Int64) throws -> Data {
+    func startReconciliation(with peer: SyncDeviceID, now: Int64) throws -> Data {
         try guarded(now: now) {
             try capture(store.observeAll(ledger: replica.ledger), now: now)
-            return try codec.seal(SyncReconcile.summary(of: replica, types: types))
+            return try codec.seal(SyncReconcile.summary(of: replica, to: peer, types: types))
         }
     }
 
@@ -194,6 +204,9 @@ final nonisolated class SyncEngine {
         case .refused, .reconcile(.summary, _), .reconcile(.prints, _):
             try state.removeInbox([item.id])
             return []
+        case let .reconcile(message, _) where message.recipient != replica.device:
+            try state.removeInbox([item.id])
+            return []
         case let .batch(batch):
             _ = try merge(item.id, touched: Set(batch.changes.map(\.record)), now: now) { next in
                 switch next.merge(batch, membership: membership, now: now) {
@@ -213,7 +226,7 @@ final nonisolated class SyncEngine {
                 return (outcome.applications, outcome.deferred == 0)
             }
             guard done, !message.requested.isEmpty else { return [] }
-            return try stateEnvelopes(for: message.requested, requested: [], now: now)
+            return try stateEnvelopes(for: message.requested, requested: [], to: sender, now: now)
         }
     }
 
@@ -258,10 +271,12 @@ final nonisolated class SyncEngine {
 
     /// This device's state of `keys`, sealed, after capturing any local edit to them so the
     /// store and the ledger agree.
-    private func stateEnvelopes(for keys: [SyncRecordKey], requested: [SyncRecordKey], now: Int64) throws -> [Data] {
+    private func stateEnvelopes(
+        for keys: [SyncRecordKey], requested: [SyncRecordKey], to peer: SyncDeviceID, now: Int64,
+    ) throws -> [Data] {
         try capture(store.observe(Set(keys)), now: now)
         let observed = try store.observe(Set(keys))
-        return try SyncReconcile.stateMessages(for: keys, requested: requested, replica: replica, observed: observed)
+        return try SyncReconcile.stateMessages(for: keys, requested: requested, replica: replica, observed: observed, to: peer)
             .map { try codec.seal($0) }
     }
 }

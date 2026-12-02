@@ -102,16 +102,6 @@ nonisolated struct SignedSyncReconcile: Hashable, Codable, Sendable {
     }
 }
 
-nonisolated extension SyncReconcile.Message {
-    var sender: SyncDeviceID {
-        switch self {
-        case let .summary(summary): summary.device
-        case let .prints(prints): prints.device
-        case let .state(state): state.device
-        }
-    }
-}
-
 /// What travels between devices: a sealed batch or a sealed reconciliation step.
 nonisolated enum SyncEnvelope: Codable, Sendable {
     case batch(SignedSyncBatch)
