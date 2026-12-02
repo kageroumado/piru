@@ -1,0 +1,14 @@
+diff --git a/Sources/SkipUI/SkipUI/Commands/Menu.swift b/Sources/SkipUI/SkipUI/Commands/Menu.swift
+index 84116f4..1cc4eb2 100644
+--- a/Sources/SkipUI/SkipUI/Commands/Menu.swift
++++ b/Sources/SkipUI/SkipUI/Commands/Menu.swift
+@@ -178,7 +178,8 @@ public final class Menu : View, Renderable {
+             let isItemEnabled = !isDisabled(renderable)
+             if let button = stripped as? Button {
+                 let isSelected: Bool?
+-                if let tagModifier = TagModifier.on(content: renderable, role: .tag) {
++                // ForEach assigns tags even to ordinary menu actions. Only a picker supplies a selection.
++                if let selection, let tagModifier = TagModifier.on(content: renderable, role: .tag) {
+                     isSelected = tagModifier.value == selection
+                 } else {
+                     isSelected = nil
