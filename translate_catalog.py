@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko and fr translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, fr and pt-BR translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py` and French in `localization/fr_translations.py`,
-each applied to every catalog key it covers by the same pass. The Korean table's
-register and glossary are in `localization/KO_STYLE.md`.
+`localization/ko_translations.py`, French in `localization/fr_translations.py` and
+Brazilian Portuguese in `localization/pt_br_translations.py`, each applied to every
+catalog key it covers by the same pass. The Korean, French and Portuguese tables'
+registers and glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md` and
+`PT_BR_STYLE.md`.
 """
 
 import json
@@ -8954,6 +8956,8 @@ def apply_translations(
                 continue
             locs = entry.setdefault("localizations", {})
             locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
+            # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
+            entry["localizations"] = dict(sorted(locs.items()))
 
     # English-only keys still lacking a translation in T (informational).
     missing = [
@@ -8966,7 +8970,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9067,12 +9071,18 @@ try:
 except ImportError:
     FR: dict[str, str] = {}
 
+try:
+    from pt_br_translations import PT_BR
+except ImportError:
+    PT_BR: dict[str, str] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR}
+# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships.
+EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent

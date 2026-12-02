@@ -71,12 +71,12 @@ private nonisolated extension Date.FormatStyle {
 extension Bundle {
     /// `preferredLocalizations` on Android: the user's languages the app ships, in the user's
     /// order, as iOS intersects the preferred languages with the bundle's localizations. The
-    /// app's localizations are English, French, Spanish, Chinese and Korean; English when none of
-    /// the user's languages is among them.
+    /// app's localizations are English, French, Spanish, Chinese, Korean and Brazilian Portuguese;
+    /// English when none of the user's languages is among them.
     nonisolated static var androidPreferredLocalizations: [String] {
         let shipped = AndroidPlatform.languageTags.filter { tag in
             let language = tag.lowercased().split(separator: "-").first.map(String.init) ?? ""
-            return ["en", "es", "fr", "ko", "zh"].contains(language)
+            return ["en", "es", "fr", "ko", "pt", "zh"].contains(language)
         }
         return shipped.isEmpty ? ["en"] : shipped
     }
