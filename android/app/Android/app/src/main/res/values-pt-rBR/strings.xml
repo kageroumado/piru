@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_shortcut_short">Relatar</string>
+    <string name="report_shortcut_long">Relatar um problema</string>
+    <string name="report_failed">Não foi possível gravar o relatório.</string>
+</resources>
