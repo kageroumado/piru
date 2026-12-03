@@ -19,7 +19,7 @@ struct DeviceBackupChoiceSection: View {
 
     private var section: some View {
         Section {
-            Picker(selection: Binding(get: { backups.deviceBackupChoice }, set: change)) {
+            Picker(selection: Binding(get: { backups.deviceBackupChoice }, set: { change($0) })) {
                 Label("Your Journal", systemImage: "book.closed").tag(BackupManager.DeviceBackupChoice.journal)
                 Label("Encrypted Backup", systemImage: "lock.doc").tag(BackupManager.DeviceBackupChoice.encryptedBackup)
                 Label("Nothing", systemImage: "externaldrive.badge.xmark").tag(BackupManager.DeviceBackupChoice.nothing)

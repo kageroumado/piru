@@ -35,7 +35,10 @@ nonisolated enum AndroidInflection {
 
     /// The number rules of one catalog language.
     enum Grammar {
-        case english, spanish, french, portuguese
+        case english
+        case spanish
+        case french
+        case portuguese
 
         init(language: String) {
             let tag = language.lowercased()
