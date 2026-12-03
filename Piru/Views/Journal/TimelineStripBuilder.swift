@@ -1069,9 +1069,11 @@ struct TimelineStripBuilder {
             let points = Self.trimmed(zip(grid, zip(values, phases)).map {
                 TimelineDayLayout.CurvePoint(y: $0.y, v: min($1.0, 1), phase: $1.1)
             })
+            let below = Self.effectValue(at: slice.bottomTime.addingTimeInterval(-60), states: relevant, weights: weights, ends: relevantEnds)
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points, isUnscaled: isUnscaled,
                 label: relevant[0].displayLabel(),
+                valueBelow: min(below, 1),
             ))
         }
         return result
@@ -1114,9 +1116,15 @@ struct TimelineStripBuilder {
             let points = Self.trimmed(zip(grid, values).map {
                 TimelineDayLayout.CurvePoint(y: $0.y, v: min($1 / scale, 1))
             })
+            let belowTime = slice.bottomTime.addingTimeInterval(-60)
+            let below = relevant.reduce(0.0) { conc, entry in
+                let elapsed = belowTime.timeIntervalSince(entry.timestamp) / 60
+                return elapsed >= 0 ? conc + doseWeight(entry) * PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka) : conc
+            }
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points,
                 label: CustomSubstanceStore.shared.displayName(for: name),
+                valueBelow: min(below / scale, 1),
             ))
         }
         return result
