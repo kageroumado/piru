@@ -89,6 +89,9 @@ inflection engine does not do it for Russian.
 | supplement | добавка |
 | tablet · capsule | таблетка · капсула |
 | tab · cap · drop · unit (after an amount) | таб. · капс. · кап. · ед. |
+| entries · substances · days (a label after a number) | зап. · вещ. · дн. |
+| Oral (the route label) | Внутрь (перорально in running text) |
+| Casual · Curious (detail level) | Простой · Подробный |
 | inventory · in stock | запасы · в наличии |
 | regimen | схема |
 | reminder | напоминание |
