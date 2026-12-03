@@ -74,6 +74,16 @@ struct AndroidInflectionTests {
     }
 
     @Test(arguments: [
+        ("Записать ^[3 элемента](inflect: true)", "Записать 3 элемента"),
+        ("^[5 доз](inflect: true)", "5 доз"),
+        ("^[21 запись](inflect: true)", "21 запись"),
+        ("обнаружено 2 взаимодействия", "обнаружено 2 взаимодействия"),
+    ])
+    func `Russian runs keep the form the catalog's plural variation chose`(_ text: String, _ expected: String) {
+        #expect(AndroidInflection.resolve(text, language: "ru-RU") == expected)
+    }
+
+    @Test(arguments: [
         ("combinação", "combinações"), ("cor", "cores"), ("item", "itens"), ("anual", "anuais"),
         ("papel", "papéis"), ("lápis", "lápis"), ("fácil", "fáceis"), ("dose", "doses"),
     ])
