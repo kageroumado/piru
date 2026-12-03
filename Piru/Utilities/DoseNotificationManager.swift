@@ -278,7 +278,7 @@ enum DoseNotificationManager {
 
     /// What one reminder slot says and where it leads, shared by its primary
     /// and its follow-ups. `anchor` is the slot's identifier fragment.
-    private struct SlotNotice {
+    struct SlotNotice {
         let anchor: String
         let title: String
         let body: String
@@ -292,7 +292,7 @@ enum DoseNotificationManager {
     }
 
     /// One planned primary reminder, snapshotted as plain values.
-    private struct PrimaryRequest {
+    struct PrimaryRequest {
         let identifier: String
         let notice: SlotNotice
         let timeMinutes: Int
@@ -328,11 +328,70 @@ enum DoseNotificationManager {
         // anything pending, schedule nothing. Per-med `remind` flags stay
         // untouched so re-enabling the type re-arms them.
         let remindersAllowed = NotificationPreferencesStore.allows(.routine)
-        let followUpsAllowed = remindersAllowed && NotificationPreferencesStore.allows(.routineFollowUp)
+        let plan = planMedRequests(
+            items: items, satisfiedSlots: satisfiedSlots, askAgainDefault: askAgainDefault, nextSites: nextSites,
+            remindersAllowed: remindersAllowed,
+            followUpsAllowed: remindersAllowed && NotificationPreferencesStore.allows(.routineFollowUp),
+        )
+        #if os(iOS)
+            if let resyncAfter = plan.resyncAfter {
+                requestReminderResync(after: resyncAfter)
+            }
+        #endif
 
+        let generation = JournalResetGeneration.current()
+        let primariesToAdd = plan.primaries
+        let followUpsToAdd = plan.followUps
+        // Sweep both grammars: the current prefixes plus the legacy sets
+        // (routine-era requests fully self-migrate here on the first sync).
+        // Read now, with the profile, so a switch before the task runs
+        // cannot point the sweep at another profile's requests.
+        let profile = ProfileScope.currentID
+        let sweepPrefixes = NotificationType.routine.identifierPrefixes
+            + NotificationType.routineFollowUp.identifierPrefixes
+            + (ProfileScope.isOwner ? ["dailyDoseReminder"] : [])
+        pendingReplacement = Task {
+            await ProfileScope.$pinned.withValue(profile) {
+                await replaceMedRequests(
+                    primaries: primariesToAdd, followUps: followUpsToAdd,
+                    sweepPrefixes: sweepPrefixes, generation: generation,
+                )
+            }
+        }
+    }
+
+    /// The latest sync's request replacement, awaited by a background resync
+    /// so its task completes only once the new requests are in.
+    static var pendingReplacement: Task<Void, Never>?
+
+    /// What one sync schedules, within ``medRequestBudget``.
+    struct MedRequestPlan {
         var primaries: [PrimaryRequest] = []
         var followUps: [FollowUpRequest] = []
-        let now = Date.now
+        /// When a resync can put back a daily slot's repeating trigger that
+        /// one-shots stand in for (``primaryFirings(timeMinutes:everyDay:isDue:satisfiedToday:now:calendar:boundaryHour:)``).
+        var resyncAfter: Date?
+
+        var count: Int {
+            primaries.count + followUps.count
+        }
+    }
+
+    /// The med reminders and re-asks for `items`, as plain values.
+    static func planMedRequests(
+        items: [DailyDoseItem],
+        satisfiedSlots: Set<String>,
+        askAgainDefault: [Int],
+        nextSites: [String: InjectionSite] = [:],
+        remindersAllowed: Bool = true,
+        followUpsAllowed: Bool = true,
+        now: Date = .now,
+    ) -> MedRequestPlan {
+        var primaries: [PrimaryRequest] = []
+        var followUps: [FollowUpRequest] = []
+        var resyncAfter: Date?
+        let calendar = Calendar.current
+        let today = calendar.journalDay(for: now)
 
         /// One slot's reminder and its re-asks: the primary (a repeating
         /// trigger, or one-shots on its due days) and the follow-ups over the
@@ -344,6 +403,16 @@ enum DoseNotificationManager {
             if let firings = primaryFirings(
                 timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
             ) {
+                // One-shots standing in for a daily slot's repeating trigger:
+                // the first sync after today's slot time (or after the first
+                // one-shot, for a med not started yet) puts the trigger back.
+                if everyDay {
+                    let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
+                    let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
+                    if let restorable {
+                        resyncAfter = min(resyncAfter ?? restorable, restorable)
+                    }
+                }
                 for firing in firings {
                     primaries.append(PrimaryRequest(
                         identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
@@ -390,12 +459,15 @@ enum DoseNotificationManager {
             /// not due. Used for regular meds and for non-daily quiet meds
             /// (which can't ride the daily repeating group).
             func schedulePerMed(_ item: DailyDoseItem) {
-                // Eager fallback, not `??`'s autoclosure — the autoclosure is
-                // MainActor-isolated (displayName is) and capturing the
-                // non-Sendable @Model in it trips strict concurrency's
-                // `sending` check under the Release compile.
-                let fallbackName = CustomSubstanceStore.shared.displayName(for: item.substance)
-                let name = item.productName ?? fallbackName
+                // An `if`, not `??`: its autoclosure is MainActor-isolated
+                // (displayName is), and capturing the non-Sendable @Model in it
+                // trips strict concurrency's `sending` check under the Release
+                // compile.
+                let name = if let productName = item.productName {
+                    productName
+                } else {
+                    CustomSubstanceStore.shared.displayName(for: item.substance)
+                }
                 let doseText = "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))"
                 let cadence = item.askAgainOverrideMinutes ?? askAgainDefault
                 let schedule = (
@@ -454,11 +526,13 @@ enum DoseNotificationManager {
             // quiet meds (a weekly B12, say) fall back to their own
             // due-day one-shots — at their cadence that's one quiet
             // notification a week, not spam.
+            // A daily quiet med that has not started yet takes its own
+            // one-shot too, so the group never reminds it early.
             let quiet = scheduled.filter(\.isQuiet)
-            for item in quiet where item.frequency != .daily {
+            let dailyQuiet = quiet.filter { $0.frequency == .daily && AdherenceCalculator.isDue($0, on: today) }
+            for item in quiet where !dailyQuiet.contains(where: { $0 === item }) {
                 schedulePerMed(item)
             }
-            let dailyQuiet = quiet.filter { $0.frequency == .daily }
             for group in MedTimeGroup.allCases {
                 let members: [(item: DailyDoseItem, time: Int)] = dailyQuiet.flatMap { item in
                     item.reminderTimesMinutes
@@ -494,36 +568,10 @@ enum DoseNotificationManager {
             }
         }
 
-        // Follow-ups are the compressible tail of the SHARED 64-pending-
-        // request budget (cumulative and inventory requests draw from the
-        // same pool). Keep only the nearest ones so
-        // primaries and the other schedulers always fit; the horizon rolls
-        // forward on every sync, so trimmed re-asks reappear as their day
-        // approaches.
-        followUps.sort { $0.fireDate < $1.fireDate }
-        if followUps.count > maxFollowUpRequests {
-            followUps = Array(followUps.prefix(maxFollowUpRequests))
-        }
-
-        let generation = JournalResetGeneration.current()
-        let primariesToAdd = primaries
-        let followUpsToAdd = followUps
-        // Sweep both grammars: the current prefixes plus the legacy sets
-        // (routine-era requests fully self-migrate here on the first sync).
-        // Read now, with the profile, so a switch before the task runs
-        // cannot point the sweep at another profile's requests.
-        let profile = ProfileScope.currentID
-        let sweepPrefixes = NotificationType.routine.identifierPrefixes
-            + NotificationType.routineFollowUp.identifierPrefixes
-            + (ProfileScope.isOwner ? ["dailyDoseReminder"] : [])
-        Task {
-            await ProfileScope.$pinned.withValue(profile) {
-                await replaceMedRequests(
-                    primaries: primariesToAdd, followUps: followUpsToAdd,
-                    sweepPrefixes: sweepPrefixes, generation: generation,
-                )
-            }
-        }
+        return trimmed(
+            MedRequestPlan(primaries: primaries, followUps: followUps, resyncAfter: resyncAfter),
+            now: now, calendar: calendar,
+        )
     }
 
     /// Swap the pending med requests for `primaries` and `followUps`, bailing
@@ -561,9 +609,8 @@ enum DoseNotificationManager {
             )
             let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
-                let interval = fireDate.timeIntervalSince(.now)
-                guard interval > 0 else { continue }
-                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, after: interval)
+                guard fireDate > .now else { continue }
+                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, atClockTimeOf: fireDate)
             } else {
                 var components = DateComponents()
                 components.hour = primary.timeMinutes / 60
@@ -583,8 +630,7 @@ enum DoseNotificationManager {
 
         for followUp in followUpsToAdd {
             guard JournalResetGeneration.current() == generation else { return }
-            let interval = followUp.fireDate.timeIntervalSince(.now)
-            guard interval > 0 else { continue }
+            guard followUp.fireDate > .now else { continue }
             let content = medReminderContent(
                 title: followUp.title,
                 body: followUp.body,
@@ -596,7 +642,7 @@ enum DoseNotificationManager {
                 quiet: followUp.quiet,
             )
             try? await center.add(NotificationDisclosure.oneShot(
-                identifier: followUp.identifier, content: content, after: interval,
+                identifier: followUp.identifier, content: content, atClockTimeOf: followUp.fireDate,
             ))
             if JournalResetGeneration.current() != generation {
                 center.removePendingNotificationRequests(withIdentifiers: [followUp.identifier])
@@ -626,23 +672,48 @@ enum DoseNotificationManager {
     nonisolated static let duePrimariesPerSlot = 2
 
     /// How many one-shots stand in for a daily slot's repeating trigger once
-    /// today's dose is logged ahead of its time. The next sync after that time
-    /// restores the repeating trigger, so these only run out when the app is
-    /// not opened for a week; iOS keeps the soonest 64 requests, so under
-    /// pressure it is the farthest of these that drop.
-    nonisolated static let skippedDayPrimaries = 7
+    /// today's dose is logged ahead of its time: tomorrow's. The first sync
+    /// after today's slot time restores the repeating trigger, and a
+    /// background refresh is requested for then (``MedRequestPlan/resyncAfter``).
+    nonisolated static let skippedDayPrimaries = 1
 
-    /// The nearest cap on materialized follow-ups (nearest-first) — see the
-    /// budget note in `syncMedReminders`.
-    private static let maxFollowUpRequests = 30
+    /// The most pending requests the med reminders take. iOS keeps 64 per
+    /// app, shared with session check-ins, cumulative-dose and inventory
+    /// requests, and does not promise which it drops past that.
+    nonisolated static let medRequestBudget = 48
+
+    /// The most re-asks within ``medRequestBudget``: they are the
+    /// compressible tail, and the rolling horizon brings a trimmed one back
+    /// as its day approaches.
+    nonisolated static let maxFollowUpRequests = 30
+
+    /// `plan` within ``medRequestBudget``, nearest first: every primary that
+    /// fits, then the nearest re-asks up to ``maxFollowUpRequests``. A
+    /// repeating primary counts once, at its next firing.
+    static func trimmed(_ plan: MedRequestPlan, now: Date, calendar: Calendar) -> MedRequestPlan {
+        func nextFiring(_ primary: PrimaryRequest) -> Date {
+            primary.fireDate ?? calendar.nextDate(
+                after: now,
+                matching: DateComponents(hour: primary.timeMinutes / 60, minute: primary.timeMinutes % 60),
+                matchingPolicy: .nextTime,
+            ) ?? .distantFuture
+        }
+        var result = plan
+        result.primaries = Array(plan.primaries.sorted { nextFiring($0) < nextFiring($1) }.prefix(medRequestBudget))
+        let room = min(maxFollowUpRequests, medRequestBudget - result.primaries.count)
+        result.followUps = Array(plan.followUps.sorted { $0.fireDate < $1.fireDate }.prefix(max(0, room)))
+        return result
+    }
 
     /// The primary reminders of one slot as one-shot firings, or `nil` for one
     /// repeating daily calendar trigger at `timeMinutes`.
     ///
     /// A repeating trigger cannot skip a day, so an `everyDay` slot keeps one
-    /// only while there is nothing to skip. Once today's occurrence is logged
-    /// or skipped before its time (`satisfiedToday`), today's firing is left
-    /// out and the next ``skippedDayPrimaries`` firings are one-shots. Every
+    /// only while there is nothing to skip: the med is due today, and today's
+    /// occurrence is still open or its time has passed. Once today's
+    /// occurrence is logged or skipped before its time (`satisfiedToday`), or
+    /// while the med's start date is still ahead, the next
+    /// ``skippedDayPrimaries`` due firings are one-shots. Every
     /// other cadence is one-shots on its next ``duePrimariesPerSlot`` due days,
     /// scanned far enough ahead to find two of the longest cadence's.
     ///
@@ -660,7 +731,7 @@ enum DoseNotificationManager {
     ) -> [(dayKey: String, fireDate: Date)]? {
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today, boundaryHour: boundaryHour)
-        if everyDay, !(satisfiedToday && todaysFiring > now) { return nil }
+        if everyDay, isDue(today), !(satisfiedToday && todaysFiring > now) { return nil }
         let limit = everyDay ? skippedDayPrimaries : duePrimariesPerSlot
         var firings: [(dayKey: String, fireDate: Date)] = []
         var day = today
@@ -727,7 +798,7 @@ enum DoseNotificationManager {
     }
 
     /// One planned follow-up notification, snapshotted as plain values.
-    private struct FollowUpRequest {
+    struct FollowUpRequest {
         let identifier: String
         let title: String
         let body: String

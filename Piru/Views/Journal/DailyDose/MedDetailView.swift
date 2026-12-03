@@ -388,14 +388,19 @@ struct MedDetailView: View {
                 case .asNeeded:
                     item.isAsNeeded = true
                 case let .frequency(freq):
-                    // A start date means nothing to a daily or weekday
-                    // schedule, so the first cadence that counts from one
-                    // counts from today, never from the day the med was saved.
+                    // The first cadence that counts from a start date counts
+                    // from today, never from the day the med was saved. A
+                    // daily or weekday schedule hides its start date, so one
+                    // still ahead comes back to today rather than hiding the
+                    // med until then.
                     let countedFromStart = !item.isAsNeeded && item.frequency.countsFromStartDate
                     item.isAsNeeded = false
                     item.frequency = freq
-                    if freq.countsFromStartDate, !countedFromStart || item.startDate == .distantPast {
-                        item.startDate = Calendar.current.journalDay(for: .now)
+                    let today = Calendar.current.journalDay(for: .now)
+                    if freq.countsFromStartDate {
+                        if !countedFromStart || item.startDate == .distantPast { item.startDate = today }
+                    } else if item.startDate > today {
+                        item.startDate = today
                     }
                 }
             },

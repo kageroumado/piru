@@ -49,6 +49,19 @@ nonisolated enum MedSchedule {
         }
     }
 
+    /// The start date a med is saved with. A cadence that counts from a start
+    /// date takes `picked`. Any other keeps `stored` (an imported med's is the
+    /// distant past, and its history stays due), brought back to `today` at
+    /// most so the med is never hidden until a later day; a new med (`stored`
+    /// `nil`) starts `today`.
+    static func startDateToSave(
+        stored: Date?, picked: Date, frequency: DoseFrequency, isAsNeeded: Bool, today: Date,
+    ) -> Date {
+        if !isAsNeeded, frequency.countsFromStartDate { return picked }
+        guard let stored else { return today }
+        return min(stored, today)
+    }
+
     /// Whether a logged dose satisfies a scheduled med: the substance identity
     /// AND the route must match (the same substance by another route is
     /// deliberately a plain journal entry, not adherence credit).

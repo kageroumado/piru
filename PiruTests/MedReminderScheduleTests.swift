@@ -162,6 +162,84 @@ struct MedReminderScheduleTests {
         #expect(firings.map(\.fireDate) == [Self.at(3, 29, 9), Self.at(3, 31, 9)])
     }
 
+    @Test
+    func `A daily med that starts later is reminded on its first day, not before`() throws {
+        let isDue = Self.dueClosure(.daily, start: Self.at(12, 7, 0))
+        let firings = try #require(Self.firings(9 * 60, everyDay: true, isDue: isDue, satisfied: false, now: Self.at(12, 3, 7)))
+        #expect(firings.map(\.fireDate) == [Self.at(12, 7, 9)])
+    }
+
+    // MARK: - Request budget
+
+    /// Daily meds at `minutes` in the device's own calendar, named so the plan
+    /// reads no substance catalog.
+    private static func dailyMeds(_ count: Int, at minutes: [Int]) -> [DailyDoseItem] {
+        (0 ..< count).map { index in
+            DailyDoseItem(
+                substance: "Budget Med \(index)", amount: 10, productName: "Budget Med \(index)",
+                reminderTimesMinutes: minutes,
+            )
+        }
+    }
+
+    private static func localTime(_ hour: Int, _ minute: Int, dayOffset: Int = 0) -> Date {
+        let day = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 3 + dayOffset))!
+        return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day)!
+    }
+
+    @Test @MainActor
+    func `Ten daily meds taken early stay within the request budget`() {
+        let meds = Self.dailyMeds(10, at: [8 * 60])
+        let satisfied = Set(meds.map {
+            RoutineOccurrenceService.slotKey(
+                substance: $0.substance, substanceUID: $0.substanceUID, route: $0.route, slotMinutes: 8 * 60,
+            )
+        })
+        let now = Self.localTime(7, 40)
+        let plan = DoseNotificationManager.planMedRequests(
+            items: meds, satisfiedSlots: satisfied, askAgainDefault: [10, 30, 60], now: now,
+        )
+        #expect(plan.count <= DoseNotificationManager.medRequestBudget)
+        #expect(plan.primaries.count == 10)
+        #expect(plan.primaries.allSatisfy { $0.fireDate == Self.localTime(8, 0, dayOffset: 1) })
+        #expect(plan.followUps.allSatisfy { $0.fireDate > Self.localTime(8, 0, dayOffset: 1) })
+        #expect(plan.resyncAfter == Self.localTime(8, 0))
+    }
+
+    @Test @MainActor
+    func `Past the budget the farthest reminders are the ones left out`() {
+        let meds = Self.dailyMeds(30, at: [8 * 60, 21 * 60])
+        let now = Self.localTime(12, 0)
+        let plan = DoseNotificationManager.planMedRequests(
+            items: meds, satisfiedSlots: [], askAgainDefault: [10], now: now,
+        )
+        #expect(plan.count == DoseNotificationManager.medRequestBudget)
+        #expect(plan.followUps.isEmpty)
+        // Every 21:00 reminder fires before any 08:00 one, so all 30 stay.
+        #expect(plan.primaries.count(where: { $0.timeMinutes == 21 * 60 }) == 30)
+        #expect(plan.resyncAfter == nil)
+    }
+
+    // MARK: - Start date on save
+
+    @Test
+    func `A schedule without a start date keeps the stored one, never later than today`() {
+        let today = Self.at(12, 3, 0)
+        let ahead = Self.at(12, 7, 0)
+        #expect(MedSchedule.startDateToSave(
+            stored: .distantPast, picked: today, frequency: .daily, isAsNeeded: false, today: today,
+        ) == .distantPast)
+        #expect(MedSchedule.startDateToSave(
+            stored: ahead, picked: ahead, frequency: .specificDays, isAsNeeded: false, today: today,
+        ) == today)
+        #expect(MedSchedule.startDateToSave(
+            stored: nil, picked: ahead, frequency: .daily, isAsNeeded: false, today: today,
+        ) == today)
+        #expect(MedSchedule.startDateToSave(
+            stored: .distantPast, picked: ahead, frequency: .everyNDays, isAsNeeded: false, today: today,
+        ) == ahead)
+    }
+
     // MARK: - Follow-ups
 
     @Test
