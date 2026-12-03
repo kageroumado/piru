@@ -107,6 +107,22 @@ struct ProfileDirectoryTests {
     }
 
     @Test
+    func `Deleting a profile removes what was kept under its id`() throws {
+        let fixture = try LensFixture()
+        let alice = try fixture.directory.addProfile(name: "Alice")
+        let bob = try fixture.directory.addProfile(name: "Bob")
+        let searched = SearchHistoryStore.storageKey
+        for key in [searched, ProfileScope.key(searched, for: alice.id), ProfileScope.key(searched, for: bob.id)] {
+            fixture.defaults.set(["Ketamine"], forKey: key)
+        }
+
+        try fixture.directory.deleteProfile(id: alice.id)
+        #expect(fixture.defaults.object(forKey: ProfileScope.key(searched, for: alice.id)) == nil)
+        #expect(fixture.defaults.object(forKey: ProfileScope.key(searched, for: bob.id)) != nil)
+        #expect(fixture.defaults.object(forKey: searched) != nil)
+    }
+
+    @Test
     func `A store an earlier build set aside is deleted at the next launch`() throws {
         let fixture = try LensFixture()
         let alice = try fixture.directory.addProfile(name: "Alice")

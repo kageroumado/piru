@@ -382,6 +382,15 @@ nonisolated enum ProfileScope {
         ProfileRegistry.isOwner(id) ? base : "\(base).\(id.uuidString.lowercased())"
     }
 
+    /// Remove every key kept for `id` from `defaults`, once its profile is
+    /// deleted. The owner's keys are unscoped, and the owner is never deleted.
+    static func removeKeys(for id: UUID, from defaults: UserDefaults) {
+        let suffix = ".\(id.uuidString.lowercased())"
+        for key in defaults.dictionaryRepresentation().keys where key.hasSuffix(suffix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     /// The segment after `piru.notif.` that keeps one profile's requests apart
     /// from another's: empty for the owner, so its identifiers stay as shipped.
     static var notificationNamespace: String {

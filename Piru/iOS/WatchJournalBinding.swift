@@ -210,6 +210,18 @@ nonisolated enum WatchJournalBinding {
         return names.filter { $0.hasPrefix(prefix(for: journal)) }.sorted().map(folder.appendingPathComponent)
     }
 
+    /// Forget `journal`, deleted with its profile: the messages held for it
+    /// are deleted, and its generations are no journal's any more, so a
+    /// message still on its way from one of its lists is refused.
+    static func forget(_ journal: UUID, in folder: URL = holdFolderURL, defaults: UserDefaults = .standard) {
+        let store = DeviceOnlyDefaults.beside(defaults)
+        let owners = store.stringMap(forKey: generationOwnersKey)
+        store.set(owners.filter { $0.value != journal.uuidString }, forKey: generationOwnersKey)
+        for file in heldFiles(for: journal, in: folder) {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     /// The messages held for `journal`, oldest first, removed from the hold.
     /// A file that cannot be read yet (the phone is locked) stays where it is.
     static func takeHeld(for journal: UUID, from folder: URL = holdFolderURL) -> [WatchMessage] {

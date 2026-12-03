@@ -393,7 +393,14 @@ final class ProfileDirectory {
         try PeopleRegistry.save(people, to: directory)
         pairedPeople = people
         try save(registry.filter { !$0.isDecoy })
-        decoys.forEach(deleteStore(of:))
+        decoys.forEach(deleteJournal(of:))
+        #if os(iOS)
+            // The watch logs into the decoy's own profile while the decoy
+            // shows: the first of them, as ``decoyProfile`` is.
+            if let decoy = decoys.first {
+                WatchJournalBinding.forget(decoy.id, in: directory, defaults: defaults)
+            }
+        #endif
     }
 
     // MARK: - Opening stores
@@ -605,20 +612,24 @@ final class ProfileDirectory {
         guard profile.id != owner.id else { throw DirectoryError.ownerCannotBeDeleted }
         precondition(id != activeProfileID, "Switch away from a profile before deleting it")
         try save(registry.filter { $0.id != id })
-        deleteStore(of: profile)
+        deleteJournal(of: profile)
         Logger.storeRecovery.notice("Deleted a profile")
     }
 
-    /// Let go of `profile`'s store and delete every file of it: the store
-    /// and whatever sits beside it under its name, its `-wal` and `-shm`
-    /// among them. A journal the user deleted is never moved aside: nothing
-    /// lists such a copy, so nothing would ever remove it.
-    private func deleteStore(of profile: PiruProfile) {
+    /// Let go of `profile`'s store and delete what this device keeps for its
+    /// journal: the store and whatever sits beside it under its name, its
+    /// `-wal` and `-shm` among them, and the keys kept under its id. A
+    /// journal the user deleted is never moved aside: nothing lists such a
+    /// copy, so nothing would ever remove it.
+    private func deleteJournal(of profile: PiruProfile) {
         for writable in [true, false] {
             openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
         }
         let store = storeURL(for: profile).lastPathComponent
         Self.deleteFiles(in: directory) { $0.hasPrefix(store) }
+        for domain in [defaults, UserDefaults.standard] {
+            ProfileScope.removeKeys(for: profile.id, from: domain)
+        }
     }
 
     /// Put a backup's profile in place as `id`. An existing profile with that
@@ -792,7 +803,7 @@ final class ProfileDirectory {
         pairedPeople = next
         SyncHelloStore.shared.forget(id)
         sweepPhotos()
-        deleteStore(of: person.profile)
+        deleteJournal(of: person.profile)
     }
 
     /// Puts `person` in place of the paired person with their id, as it stands.
