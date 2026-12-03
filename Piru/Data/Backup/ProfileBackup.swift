@@ -141,8 +141,8 @@ extension BackupManager {
         for journal in section.journals {
             guard let target = targets[journal.profileID] else { continue }
             var file = journal.file
-            // A journal's preferences are never applied: they travel once, with
-            // the top level, the one table an import is asked about.
+            // A journal's preferences are never applied: app preferences travel
+            // once, with the top level, where a picked file is asked about them.
             file.settings = nil
             journals.append((target, file))
         }

@@ -55,7 +55,7 @@ struct BackupFileImportTests {
     }
 
     /// The `settings` key of a Piru file that carries `table`.
-    private static func setting(_ table: [SubstanceStore.SourcePreference]) throws -> String {
+    private static func settingsKey(_ table: [SubstanceStore.SourcePreference]) throws -> String {
         try #", "settings": "# + #require(String(bytes: JSONEncoder().encode(settings(table)), encoding: .utf8))
     }
 
@@ -196,12 +196,12 @@ struct BackupFileImportTests {
 
     @Test
     func `A file is asked about its source priority exactly when a merge would write it`() throws {
-        let (defaults, defaultsDir) = try makeIsolatedSubstanceStore()
-        defer { tearDownIsolatedSubstanceStore(defaults, tempDir: defaultsDir) }
-        let own = defaults.sourcePreferences()
+        let (untouched, untouchedDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(untouched, tempDir: untouchedDir) }
+        let own = untouched.sourcePreferences()
         let primaries = SubstanceStore.reorderableSourceSlugs
         let tables: [[SubstanceStore.SourcePreference]] = [
-            Self.table(leavingOn: "psychonautwiki", in: defaults),
+            Self.table(leavingOn: "psychonautwiki", in: untouched),
             // Every source Source Priority lists off, the rest left on.
             own.map { .init(slug: $0.slug, priority: $0.priority, enabled: !primaries.contains($0.slug)) },
             // The same sources, in the opposite order.
@@ -214,24 +214,25 @@ struct BackupFileImportTests {
             [.init(slug: "not-a-source", priority: 1, enabled: false)],
             [],
         ]
-        for table in tables {
-            let (store, tempDir) = try makeIsolatedSubstanceStore()
-            defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
-            let asked = DataExportImport.sourcePriority(of: store, changedBy: table)
-            store.restoreSourcePreferences(table)
-            #expect(asked == (store.sourcePreferences() != own), "\(table)")
+        let suite = "piru.tests.import.sources.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        // Over an untouched table, and over one changed here, which a merge keeps.
+        for changedHere in [false, true] {
+            for table in tables {
+                let (store, tempDir) = try makeIsolatedSubstanceStore()
+                defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+                if changedHere {
+                    store.setPrimarySourcePriority(orderedPrimarySlugs: store.primarySourceStates().map(\.slug).reversed())
+                }
+                let before = store.sourcePreferences()
+                let asked = DataExportImport.sourcePriority(of: store, changedBy: table)
+                DataExportImport.applySettings(
+                    Self.settings(table), mode: .merge, to: .init(standard: defaults, appGroup: defaults, sources: store),
+                )
+                #expect(asked == (store.sourcePreferences() != before), "\(table), changed here: \(changedHere)")
+            }
         }
-    }
-
-    @Test
-    func `A source priority changed here is kept by a merge, so there is nothing to agree to`() throws {
-        let (store, tempDir) = try makeIsolatedSubstanceStore()
-        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
-        let table = Self.table(leavingOn: "psychonautwiki", in: store)
-        #expect(DataExportImport.sourcePriority(of: store, changedBy: table))
-
-        store.setPrimarySourcePriority(orderedPrimarySlugs: store.primarySourceStates().map(\.slug).reversed())
-        #expect(!DataExportImport.sourcePriority(of: store, changedBy: table))
     }
 
     @Test
@@ -310,12 +311,12 @@ struct BackupFileImportTests {
             return waiting
         }
 
-        let setsTable = try Data(#"{"piruExportVersion": 2\#(Self.dose)\#(Self.setting(table))}"#.utf8)
+        let setsTable = try Data(#"{"piruExportVersion": 2\#(Self.dose)\#(Self.settingsKey(table))}"#.utf8)
         let sources = try #require(try await waiting(setsTable), "expected the file to wait for the user")
         #expect(sources.changesSourcePriority)
         #expect(sources.substances.isEmpty)
 
-        let both = try #require(try await waiting(Self.file(personalizing: "Caffeine", extra: Self.setting(table))))
+        let both = try #require(try await waiting(Self.file(personalizing: "Caffeine", extra: Self.settingsKey(table))))
         #expect(both.changesSourcePriority)
         #expect(try await both.substances == [Self.title("Caffeine")])
         #expect(app.sourcePreferencesAreDefault())
