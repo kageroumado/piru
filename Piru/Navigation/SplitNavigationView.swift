@@ -101,13 +101,14 @@ struct RouteLink<Label: View>: View {
                 if disclosure {
                     HStack {
                         label
-                        Spacer(minLength: 0)
+                        Spacer(minLength: Spacing.lg)
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)
                     }
-                    .foregroundStyle(.primary)
+                    // `Color.primary`, never the hierarchical `.primary`: in a button that is the accent tint.
+                    .foregroundStyle(Color.primary)
                     .contentShape(.rect)
                 } else {
                     label

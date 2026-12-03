@@ -152,8 +152,7 @@ final class AppNavigator {
         apply(PendingRecordChange(tab: selectedTab, opening: route))
     }
 
-    /// Sets the levels of a split tab's list column. A record pushed there (a link the
-    /// collapsed split hosts outside the list's environment) opens beside the list.
+    /// Sets the levels of a split tab's list column. A record pushed there opens beside the list.
     func setList(_ newList: [PushRoute], in tab: TabID) {
         let split = SplitPath(path(for: tab))
         if let opened = newList.first(where: \.opensBesideList), opened == split.record {
