@@ -276,39 +276,48 @@ enum DoseNotificationManager {
     /// pull a context from.
     static var modelContainer: ModelContainer?
 
-    /// One planned primary reminder, snapshotted as plain values.
-    private struct PrimaryRequest {
-        let identifier: String
+    /// What one reminder slot says and where it leads, shared by its primary
+    /// and its follow-ups. `anchor` is the slot's identifier fragment.
+    private struct SlotNotice {
+        let anchor: String
         let title: String
         let body: String
+        let followUpBody: String
         let threadID: String
         let skipTarget: String
         let deepLink: String?
-        let timeMinutes: Int
-        /// `nil` = a repeating daily calendar trigger at ``timeMinutes``
-        /// (daily-frequency meds); a date = a one-shot materialized on a
-        /// specific due day (non-daily frequencies, which a repeating
-        /// calendar trigger cannot express).
-        let fireDate: Date?
         /// Quiet-tier request: delivered `.passive` (no sound, no buzz, no
         /// lock-screen wake) with a low `relevanceScore`.
-        var quiet = false
+        let quiet: Bool
     }
 
-    /// Reconcile the repeating med reminders:
-    /// one daily calendar notification per (med × reminder time) for regular
-    /// meds, and ONE grouped notification per time-of-day for quiet meds
-    /// ("Morning supplements (4)", firing at the group's earliest time) — the
-    /// Quiet tier's whole point, and what keeps many supplements from eating
-    /// the 64-pending-request cap. Plus their snooze-style follow-ups.
+    /// One planned primary reminder, snapshotted as plain values.
+    private struct PrimaryRequest {
+        let identifier: String
+        let notice: SlotNotice
+        let timeMinutes: Int
+        /// `nil` = a repeating daily calendar trigger at ``timeMinutes``; a
+        /// date = a one-shot on one due day (see
+        /// ``primaryFirings(timeMinutes:everyDay:isDue:satisfiedToday:now:calendar:boundaryHour:)``).
+        let fireDate: Date?
+    }
+
+    /// Reconcile the med reminders:
+    /// one notification per (med × reminder time) for regular meds, and ONE
+    /// grouped notification per time-of-day for daily quiet meds ("Morning
+    /// supplements (4)", firing at the group's earliest time) — the Quiet
+    /// tier's whole point, and what keeps many supplements from eating the
+    /// 64-pending-request cap. Plus their snooze-style follow-ups.
+    ///
+    /// A slot whose occurrence today is logged or skipped gets no reminder
+    /// and no re-ask today, however early the dose was logged
+    /// (``primaryFirings(timeMinutes:everyDay:isDue:satisfiedToday:now:calendar:boundaryHour:)``).
     ///
     /// **Follow-ups** ("still need to log?") can't be repeating triggers:
     /// cancelling today's re-ask would cancel every future day's too. So they
     /// are materialized as one-shot requests over a short rolling horizon
-    /// (``followUpHorizonDays``), re-derived on every sync — and today's are
-    /// skipped when the slot's occurrence record says it's satisfied. The
-    /// cadence is the med's Ask Again override when set, else the global
-    /// default.
+    /// (``followUpHorizonDays``), re-derived on every sync. The cadence is the
+    /// med's Ask Again override when set, else the global default.
     private static func syncMedReminders(
         items: [DailyDoseItem],
         satisfiedSlots: Set<String>,
@@ -323,58 +332,63 @@ enum DoseNotificationManager {
 
         var primaries: [PrimaryRequest] = []
         var followUps: [FollowUpRequest] = []
+        let now = Date.now
 
-        func appendFollowUps(
-            anchor: String,
-            timeMinutes: Int,
-            cadence: [Int],
-            satisfied: Bool,
-            title: String,
-            body: String,
-            threadID: String,
-            skipTarget: String,
-            deepLink: String?,
-            quiet: Bool = false,
+        /// One slot's reminder and its re-asks: the primary (a repeating
+        /// trigger, or one-shots on its due days) and the follow-ups over the
+        /// rolling horizon, both leaving out today's when `satisfied`.
+        func appendRequests(
+            for notice: SlotNotice, timeMinutes: Int, cadence: [Int],
+            everyDay: Bool, isDue: (Date) -> Bool, satisfied: Bool,
         ) {
+            if let firings = primaryFirings(
+                timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
+            ) {
+                for firing in firings {
+                    primaries.append(PrimaryRequest(
+                        identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
+                        notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate,
+                    ))
+                }
+            } else {
+                primaries.append(PrimaryRequest(
+                    identifier: NotificationType.routine.identifier(anchor: notice.anchor),
+                    notice: notice, timeMinutes: timeMinutes, fireDate: nil,
+                ))
+            }
+
             guard followUpsAllowed, !cadence.isEmpty else { return }
             let slots = followUpFireDates(
-                timeMinutes: timeMinutes,
-                offsets: cadence,
-                days: followUpHorizonDays,
-                skipToday: satisfied,
-                now: .now,
+                timeMinutes: timeMinutes, offsets: cadence, days: followUpHorizonDays,
+                skipToday: satisfied, isDue: isDue, now: now,
             )
             // Re-asks are silenced inside the quiet window (safety warnings
             // and user-timed primaries are exempt; spec §B).
             for slot in slots where !NotificationPreferencesStore.isInQuietHours(slot.fireDate) {
                 followUps.append(FollowUpRequest(
                     identifier: NotificationType.routineFollowUp.identifier(
-                        anchor: anchor,
+                        anchor: notice.anchor,
                         ordinal: "\(slot.dayKey).\(slot.ordinal)",
                     ),
-                    title: title,
-                    body: body,
-                    threadID: threadID,
-                    skipTarget: skipTarget,
-                    deepLink: deepLink,
+                    title: notice.title,
+                    body: notice.followUpBody,
+                    threadID: notice.threadID,
+                    skipTarget: notice.skipTarget,
+                    deepLink: notice.deepLink,
                     fireDate: slot.fireDate,
-                    quiet: quiet,
+                    quiet: notice.quiet,
                 ))
             }
         }
 
         if remindersAllowed {
             let scheduled = items.filter { !$0.isAsNeeded && $0.remind && !$0.reminderTimesMinutes.isEmpty }
-            let calendar = Calendar.current
-            let now = Date.now
 
-            /// Per-(med × time) scheduling, frequency-aware: daily meds get a
-            /// repeating calendar trigger; every other frequency materializes
-            /// one-shots on its next due days (a repeating trigger cannot
-            /// express weekly/every-other-day/monthly, and an ungated repeat
-            /// would nag on off-days a med isn't even due). Used for regular
-            /// meds and for non-daily quiet meds (which can't ride the daily
-            /// repeating group).
+            /// Per-(med × time) scheduling, frequency-aware: a daily med gets
+            /// a repeating calendar trigger, every other cadence one-shots on
+            /// its next due days, so a med is never reminded on a day it is
+            /// not due. Used for regular meds and for non-daily quiet meds
+            /// (which can't ride the daily repeating group).
             func schedulePerMed(_ item: DailyDoseItem) {
                 // Eager fallback, not `??`'s autoclosure — the autoclosure is
                 // MainActor-isolated (displayName is) and capturing the
@@ -384,101 +398,48 @@ enum DoseNotificationManager {
                 let name = item.productName ?? fallbackName
                 let doseText = "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))"
                 let cadence = item.askAgainOverrideMinutes ?? askAgainDefault
+                let schedule = (
+                    start: item.startDate, frequency: item.frequency,
+                    days: item.frequencyDays, interval: item.frequencyIntervalDays,
+                )
+                let isDue = { (day: Date) in
+                    MedSchedule.isDue(
+                        startDate: schedule.start, frequency: schedule.frequency,
+                        frequencyDays: schedule.days, intervalDays: schedule.interval, on: day,
+                    )
+                }
+                // An injected med names the rotation's next site, so the
+                // reminder answers "which side?" before the app is open.
+                let body = if let site = nextSites[item.substance] {
+                    String(localized: "Time to log \(name): \(doseText). Next: \(site.inlineLabel).")
+                } else {
+                    String(localized: "Time to log \(name): \(doseText).")
+                }
                 for time in item.reminderTimesMinutes.sorted() {
-                    // `sortOrder` disambiguates two meds sharing an identity
-                    // + route + time — without it their requests collide to
-                    // one identifier and the second silently wins.
-                    let anchor = "\(anchorSlug(for: item)).\(item.sortOrder).\(time)"
                     let slotKey = RoutineOccurrenceService.slotKey(
                         substance: item.substance, substanceUID: item.substanceUID,
                         route: item.route, slotMinutes: time,
                     )
-                    let satisfied = satisfiedSlots.contains(slotKey)
-                    let threadID = medThreadIdentifier(anchor: anchorSlug(for: item))
-                    let skipTarget = "slot|\(slotKey)"
-                    let deepLink = groupDeepLink(slug: MedTimeGroup.group(forMinutes: time).slug)?.absoluteString
-                    let title = name
-                    // An injected med names the rotation's next site, so the
-                    // reminder answers "which side?" before the app is open.
-                    let body = if let site = nextSites[item.substance] {
-                        String(localized: "Time to log \(name): \(doseText). Next: \(site.inlineLabel).")
-                    } else {
-                        String(localized: "Time to log \(name): \(doseText).")
-                    }
-                    // A question, deliberately — a follow-up re-asks, it
-                    // never implies the dose was taken or scolds.
-                    let followUpBody = String(localized: "Still need to log \(name)?")
-
-                    if item.frequency == .daily {
-                        primaries.append(PrimaryRequest(
-                            identifier: NotificationType.routine.identifier(anchor: anchor),
-                            title: title,
-                            body: body,
-                            threadID: threadID,
-                            skipTarget: skipTarget,
-                            deepLink: deepLink,
-                            timeMinutes: time,
-                            fireDate: nil,
-                            quiet: item.isQuiet,
-                        ))
-                        appendFollowUps(
-                            anchor: anchor,
-                            timeMinutes: time,
-                            cadence: cadence,
-                            satisfied: satisfied,
-                            title: title,
-                            body: followUpBody,
-                            threadID: threadID,
-                            skipTarget: skipTarget,
-                            deepLink: deepLink,
-                            quiet: item.isQuiet,
-                        )
-                        continue
-                    }
-
-                    // Non-daily: one-shots on the next few due days — always
-                    // scanned far enough ahead that a monthly med's next
-                    // reminder exists even if the app isn't opened between
-                    // due days. Today's are skipped once the slot is
-                    // satisfied (a luxury the repeating trigger can't offer).
-                    for day in nextDueDays(for: item, limit: duePrimariesPerSlot, now: now) {
-                        let isToday = calendar.isDate(day, inSameDayAs: now)
-                        if isToday, satisfied { continue }
-                        let parts = calendar.dateComponents([.year, .month, .day], from: day)
-                        let dayKey = String(format: "%04d%02d%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-                        if let fireDate = calendar.date(byAdding: .minute, value: time, to: day), fireDate > now {
-                            primaries.append(PrimaryRequest(
-                                identifier: NotificationType.routine.identifier(anchor: anchor, ordinal: dayKey),
-                                title: title,
-                                body: body,
-                                threadID: threadID,
-                                skipTarget: skipTarget,
-                                deepLink: deepLink,
-                                timeMinutes: time,
-                                fireDate: fireDate,
-                                quiet: item.isQuiet,
-                            ))
-                        }
-                        guard followUpsAllowed, !cadence.isEmpty else { continue }
-                        for (ordinal, offset) in cadence.enumerated() {
-                            guard let fireDate = calendar.date(byAdding: .minute, value: time + offset, to: day),
-                                  fireDate > now,
-                                  !NotificationPreferencesStore.isInQuietHours(fireDate) else { continue }
-                            followUps.append(FollowUpRequest(
-                                identifier: NotificationType.routineFollowUp.identifier(
-                                    anchor: anchor,
-                                    ordinal: "\(dayKey).\(ordinal)",
-                                ),
-                                title: title,
-                                body: followUpBody,
-                                threadID: threadID,
-                                skipTarget: skipTarget,
-                                deepLink: deepLink,
-                                fireDate: fireDate,
-                                quiet: item.isQuiet,
-                            ))
-                        }
-                    }
+                    let notice = SlotNotice(
+                        // `sortOrder` disambiguates two meds sharing an identity
+                        // + route + time — without it their requests collide to
+                        // one identifier and the second silently wins.
+                        anchor: "\(anchorSlug(for: item)).\(item.sortOrder).\(time)",
+                        title: name,
+                        body: body,
+                        // A question, deliberately — a follow-up re-asks, it
+                        // never implies the dose was taken or scolds.
+                        followUpBody: String(localized: "Still need to log \(name)?"),
+                        threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
+                        skipTarget: "slot|\(slotKey)",
+                        deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: time).slug)?.absoluteString,
+                        quiet: item.isQuiet,
+                    )
+                    appendRequests(
+                        for: notice, timeMinutes: time, cadence: cadence,
+                        everyDay: item.frequency == .daily, isDue: isDue,
+                        satisfied: satisfiedSlots.contains(slotKey),
+                    )
                 }
             }
 
@@ -510,37 +471,25 @@ enum DoseNotificationManager {
                 let groupLabel = String(localized: group.label)
                 let title = String(localized: "\(groupLabel) supplements (\(uniqueNames.count))")
                 let anchor = "group.\(group.slug)"
-                let threadID = medThreadIdentifier(anchor: anchor)
-                let skipTarget = "group|\(group.slug)"
-                let deepLink = groupDeepLink(slug: group.slug)?.absoluteString
                 let allSatisfied = members.allSatisfy { member in
                     satisfiedSlots.contains(RoutineOccurrenceService.slotKey(
                         substance: member.item.substance, substanceUID: member.item.substanceUID,
                         route: member.item.route, slotMinutes: member.time,
                     ))
                 }
-                primaries.append(PrimaryRequest(
-                    identifier: NotificationType.routine.identifier(anchor: anchor),
+                let notice = SlotNotice(
+                    anchor: anchor,
                     title: title,
                     body: uniqueNames.joined(separator: ", "),
-                    threadID: threadID,
-                    skipTarget: skipTarget,
-                    deepLink: deepLink,
-                    timeMinutes: fireTime,
-                    fireDate: nil,
+                    followUpBody: String(localized: "Still need your \(groupLabel.localizedLowercase) supplements?"),
+                    threadID: medThreadIdentifier(anchor: anchor),
+                    skipTarget: "group|\(group.slug)",
+                    deepLink: groupDeepLink(slug: group.slug)?.absoluteString,
                     quiet: true,
-                ))
-                appendFollowUps(
-                    anchor: anchor,
-                    timeMinutes: fireTime,
-                    cadence: askAgainDefault,
-                    satisfied: allSatisfied,
-                    title: title,
-                    body: String(localized: "Still need your \(groupLabel.localizedLowercase) supplements?"),
-                    threadID: threadID,
-                    skipTarget: skipTarget,
-                    deepLink: deepLink,
-                    quiet: true,
+                )
+                appendRequests(
+                    for: notice, timeMinutes: fireTime, cadence: askAgainDefault,
+                    everyDay: true, isDue: { _ in true }, satisfied: allSatisfied,
                 )
             }
         }
@@ -599,15 +548,16 @@ enum DoseNotificationManager {
         // is the honest surface for that state.
         for primary in primariesToAdd {
             guard JournalResetGeneration.current() == generation else { return }
+            let notice = primary.notice
             let content = medReminderContent(
-                title: primary.title,
-                body: primary.body,
+                title: notice.title,
+                body: notice.body,
                 type: .routine,
                 category: routineCategoryID,
-                threadID: primary.threadID,
-                skipTarget: primary.skipTarget,
-                deepLink: primary.deepLink,
-                quiet: primary.quiet,
+                threadID: notice.threadID,
+                skipTarget: notice.skipTarget,
+                deepLink: notice.deepLink,
+                quiet: notice.quiet,
             )
             let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
@@ -673,27 +623,63 @@ enum DoseNotificationManager {
     /// How many upcoming due days a non-daily med materializes one-shot
     /// primaries for. Two keeps the next reminder scheduled across even a
     /// monthly gap without opening the app, at trivial budget cost.
-    private static let duePrimariesPerSlot = 2
+    nonisolated static let duePrimariesPerSlot = 2
+
+    /// How many one-shots stand in for a daily slot's repeating trigger once
+    /// today's dose is logged ahead of its time. The next sync after that time
+    /// restores the repeating trigger, so these only run out when the app is
+    /// not opened for a week; iOS keeps the soonest 64 requests, so under
+    /// pressure it is the farthest of these that drop.
+    nonisolated static let skippedDayPrimaries = 7
 
     /// The nearest cap on materialized follow-ups (nearest-first) — see the
     /// budget note in `syncMedReminders`.
     private static let maxFollowUpRequests = 30
 
-    /// The next due days (as `startOfDay`) for a med's schedule, scanned far
-    /// enough ahead to find two occurrences of the longest cadence (every 90
-    /// days, ``DoseFrequency/intervalRange``).
-    private static func nextDueDays(for item: DailyDoseItem, limit: Int, now: Date) -> [Date] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        var result: [Date] = []
-        for offset in 0 ..< 2 * DoseFrequency.intervalRange.upperBound + 1 {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-            if AdherenceCalculator.isDue(item, on: day) {
-                result.append(day)
-                if result.count == limit { break }
-            }
+    /// The primary reminders of one slot as one-shot firings, or `nil` for one
+    /// repeating daily calendar trigger at `timeMinutes`.
+    ///
+    /// A repeating trigger cannot skip a day, so an `everyDay` slot keeps one
+    /// only while there is nothing to skip. Once today's occurrence is logged
+    /// or skipped before its time (`satisfiedToday`), today's firing is left
+    /// out and the next ``skippedDayPrimaries`` firings are one-shots. Every
+    /// other cadence is one-shots on its next ``duePrimariesPerSlot`` due days,
+    /// scanned far enough ahead to find two of the longest cadence's.
+    ///
+    /// Days are journal days, the days My Meds lists: `isDue` is asked about
+    /// the journal day, and a slot before Day Starts At fires after midnight at
+    /// the end of the day it belongs to.
+    nonisolated static func primaryFirings(
+        timeMinutes: Int,
+        everyDay: Bool,
+        isDue: (Date) -> Bool,
+        satisfiedToday: Bool,
+        now: Date,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> [(dayKey: String, fireDate: Date)]? {
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
+        let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today, boundaryHour: boundaryHour)
+        if everyDay, !(satisfiedToday && todaysFiring > now) { return nil }
+        let limit = everyDay ? skippedDayPrimaries : duePrimariesPerSlot
+        var firings: [(dayKey: String, fireDate: Date)] = []
+        var day = today
+        for _ in 0 ... 2 * DoseFrequency.intervalRange.upperBound {
+            defer { day = calendar.journalDay(after: day) }
+            guard !(satisfiedToday && day == today), isDue(day) else { continue }
+            let firing = calendar.date(ofSlot: timeMinutes, inJournalDay: day, boundaryHour: boundaryHour)
+            guard firing > now else { continue }
+            firings.append((dayKey(of: day, in: calendar), firing))
+            if firings.count == limit { break }
         }
-        return result
+        return firings
+    }
+
+    /// The `yyyyMMdd` key of a journal day, the per-day part of a one-shot's
+    /// identifier.
+    private nonisolated static func dayKey(of day: Date, in calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: day)
+        return String(format: "%04d%02d%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// A med's stable identifier fragment: its identity key plus route,
@@ -753,28 +739,32 @@ enum DoseNotificationManager {
         var quiet = false
     }
 
-    /// The one-shot fire slots for a routine's follow-ups over the rolling
-    /// horizon: `timeMinutes + offset` on each of the next `days` days,
-    /// dropping already-past times and (when `skipToday`) all of today's.
+    /// The one-shot fire slots for a slot's follow-ups over the rolling
+    /// horizon: `timeMinutes + offset` on each due one of the next `days`
+    /// journal days, dropping already-past times and (when `skipToday`) all of
+    /// the current journal day's.
     nonisolated static func followUpFireDates(
         timeMinutes: Int,
         offsets: [Int],
         days: Int,
         skipToday: Bool,
+        isDue: (Date) -> Bool = { _ in true },
         now: Date,
         calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [(dayKey: String, ordinal: Int, fireDate: Date)] {
-        let todayStart = calendar.startOfDay(for: now)
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         var slots: [(dayKey: String, ordinal: Int, fireDate: Date)] = []
-        for day in 0 ..< max(0, days) {
-            if day == 0, skipToday { continue }
-            guard let dayStart = calendar.date(byAdding: .day, value: day, to: todayStart) else { continue }
-            let parts = calendar.dateComponents([.year, .month, .day], from: dayStart)
-            let dayKey = String(format: "%04d%02d%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        var day = today
+        for _ in 0 ..< max(0, days) {
+            defer { day = calendar.journalDay(after: day) }
+            guard !(skipToday && day == today), isDue(day) else { continue }
+            let firing = calendar.date(ofSlot: timeMinutes, inJournalDay: day, boundaryHour: boundaryHour)
+            let key = dayKey(of: day, in: calendar)
             for (ordinal, offset) in offsets.enumerated() {
-                guard let fireDate = calendar.date(byAdding: .minute, value: timeMinutes + offset, to: dayStart),
-                      fireDate > now else { continue }
-                slots.append((dayKey: dayKey, ordinal: ordinal, fireDate: fireDate))
+                let fireDate = firing.addingTimeInterval(TimeInterval(offset * 60))
+                guard fireDate > now else { continue }
+                slots.append((dayKey: key, ordinal: ordinal, fireDate: fireDate))
             }
         }
         return slots

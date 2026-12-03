@@ -122,6 +122,7 @@ struct ToolsView: View {
         ScrollView {
             VStack(spacing: 14) {
                 MyMedsToolCard()
+                    .rebuildsEachJournalDay()
                 InventorySummaryCard()
                 InteractionsSummaryCard()
                 SkinsToolCard()

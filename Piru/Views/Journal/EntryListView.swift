@@ -431,6 +431,7 @@ struct EntryListView: View {
                     filterBar
                 }
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
+                    .rebuildsEachJournalDay()
                     .padding(.rowStandard)
             }
         }
@@ -460,6 +461,7 @@ struct EntryListView: View {
         // user has no meds, so a recreational-only journal never sees it.
         if !isSearchSurface, !pinsHeader {
             MyMedsCard(substanceColors: substanceColors)
+                .rebuildsEachJournalDay()
                 .listRowInsets(.rowStandard)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)

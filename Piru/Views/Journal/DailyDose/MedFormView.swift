@@ -27,7 +27,9 @@ private final class MedFormDraft {
     var schedule: MedScheduleChoice = .frequency(.daily)
     var selectedWeekdays: Set<Int> = []
     var intervalDays = DoseFrequency.defaultIntervalDays
-    var startDate: Date = .now
+    /// The first due day of a cadence that counts from it: today's journal
+    /// day until the user picks another.
+    var startDate: Date = Calendar.current.journalDay(for: .now)
     var maxPerDay: Int?
 
     // Times & reminders
@@ -301,7 +303,7 @@ struct MedFormView: View {
                 }
             }
 
-            if draft.frequency != .daily, draft.frequency != .specificDays, !draft.isAsNeeded {
+            if draft.frequency.countsFromStartDate, !draft.isAsNeeded {
                 DatePicker("Starting from", selection: $draft.startDate, displayedComponents: .date)
             }
 
@@ -403,8 +405,15 @@ struct MedFormView: View {
         Binding(
             get: { draft.schedule },
             set: { newValue in
+                // A start date means nothing to a daily or weekday schedule,
+                // so the first cadence that counts from one counts from today,
+                // never from the day the med was first saved.
+                let countedFromStart = !draft.isAsNeeded && draft.frequency.countsFromStartDate
                 draft.schedule = newValue
                 draft.scheduleTouched = true
+                if !countedFromStart, !draft.isAsNeeded, draft.frequency.countsFromStartDate {
+                    draft.startDate = Calendar.current.journalDay(for: .now)
+                }
             },
         )
     }
@@ -501,7 +510,7 @@ struct MedFormView: View {
             draft.schedule = item.isAsNeeded ? .asNeeded : .frequency(item.frequency)
             draft.selectedWeekdays = Set(item.frequencyDays)
             draft.intervalDays = item.frequencyIntervalDays
-            draft.startDate = item.startDate == .distantPast ? .now : item.startDate
+            draft.startDate = item.startDate == .distantPast ? Calendar.current.journalDay(for: .now) : item.startDate
             draft.maxPerDay = item.maxPerDay
             draft.times = item.reminderTimesMinutes.map { MedReminderTime(minutes: $0) }
             draft.remind = item.remind

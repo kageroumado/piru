@@ -29,8 +29,13 @@ struct LogMedicationsView: View {
         )
     }
 
+    /// The category's meds due today, and its as-needed ones: a med off its
+    /// schedule today is left out, as it is from My Meds.
     private var items: [DailyDoseItem] {
-        allItems.filter { $0.category == category }
+        let today = Calendar.current.journalDay(for: .now)
+        return allItems.filter {
+            $0.category == category && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today))
+        }
     }
 
     private var selectedCount: Int {

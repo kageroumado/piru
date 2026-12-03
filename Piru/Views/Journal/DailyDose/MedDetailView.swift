@@ -289,7 +289,7 @@ struct MedDetailView: View {
                 }
             } else if item.frequency == .specificDays {
                 WeekdayPicker(selection: weekdays)
-            } else if item.frequency != .daily {
+            } else if item.frequency.countsFromStartDate {
                 if item.frequency == .everyNDays {
                     Stepper(value: $item.frequencyIntervalDays, in: DoseFrequency.intervalRange) {
                         Text("Every \(item.frequencyIntervalDays) days")
@@ -411,12 +411,14 @@ struct MedDetailView: View {
                 case .asNeeded:
                     item.isAsNeeded = true
                 case let .frequency(freq):
+                    // A start date means nothing to a daily or weekday
+                    // schedule, so the first cadence that counts from one
+                    // counts from today, never from the day the med was saved.
+                    let countedFromStart = !item.isAsNeeded && item.frequency.countsFromStartDate
                     item.isAsNeeded = false
                     item.frequency = freq
-                    // A concrete start date only matters for the offset
-                    // cadences; default it forward the first time one is picked.
-                    if freq != .daily, freq != .specificDays, item.startDate == .distantPast {
-                        item.startDate = .now
+                    if freq.countsFromStartDate, !countedFromStart || item.startDate == .distantPast {
+                        item.startDate = Calendar.current.journalDay(for: .now)
                     }
                 }
             },
@@ -425,7 +427,7 @@ struct MedDetailView: View {
 
     private var startDateBinding: Binding<Date> {
         Binding(
-            get: { item.startDate == .distantPast ? .now : item.startDate },
+            get: { item.startDate == .distantPast ? Calendar.current.journalDay(for: .now) : item.startDate },
             set: { item.startDate = $0 },
         )
     }
