@@ -4100,4 +4100,5 @@ PT_BR: dict[str, str] = {
     "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.": "Os backups deste dispositivo não incluem nada do seu diário. Se você perder ou apagar este dispositivo, só o backup no iCloud ou sua pasta de backup podem recuperá-lo.",
     "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.": "Os backups deste dispositivo não incluem nada do seu diário. Se você perder ou apagar este dispositivo, nada dele será restaurado.",
     "Everything Piru stores in the app on this device.": "Tudo o que o Piru guarda no app neste dispositivo.",
+    "Unavailable": "Indisponível",
 }

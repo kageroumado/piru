@@ -8867,6 +8867,7 @@ T = {
         "Piru 在这台设备的应用里存储的一切。",
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
+    "Unavailable": ("不可用", "無法使用"),
 }
 
 # Widget translations
@@ -10160,6 +10161,7 @@ if __name__ == "__main__":
         "Nothing Open",
         "Choose something from the list to see it here.",
         "%lld entries, busiest on %@, %@ on average",
+        "Unavailable",
     }
 
     NEW_KEYS.update(

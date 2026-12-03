@@ -2526,6 +2526,42 @@ class TestAliasCasingDeterminism(unittest.TestCase):
         self.assertEqual(self._stored_aliases(["Indian Pipe", "indian pipe"]), ["Indian Pipe"])
 
 
+class TestIsomerFoldVariantOnlyTags(unittest.TestCase):
+    """A folded enantiomer's own standing stays off its racemic parent: Arketamine is
+    a research chemical, so folding it must not list Ketamine under Research Chemicals.
+    Tags that describe the shared molecule still move."""
+
+    def _tags_after_drop(self, parent_tags, variant_tags):
+        db = sqlite3.connect(":memory:")
+        db.executescript(_mod.SCHEMA_SQL)
+        build = Builder(db)
+        build.seed_sources()
+        parent = build.upsert_substance("Ketamine", source_slug="piru-curated")
+        variant = build.upsert_substance("Arketamine", source_slug="piru-curated")
+        for tag in parent_tags:
+            build.add_tag(parent, "tripsit", tag)
+        for tag in variant_tags:
+            build.add_tag(variant, "piru-curated", tag)
+        build._drop_variant_only_tags(variant)
+        build._merge_into(parent, variant, fold_aliases=True)
+        return {
+            r[0]
+            for r in db.execute("SELECT tag FROM tags WHERE substance_id=?", (parent,)).fetchall()
+        }
+
+    def test_variant_standing_stays_off_the_parent(self):
+        tags = self._tags_after_drop(
+            ["NMDA-antagonist"],
+            ["research-chemical", "arylcyclohexylamine"],
+        )
+        self.assertNotIn("research-chemical", tags)
+        self.assertIn("arylcyclohexylamine", tags)
+
+    def test_parent_keeps_its_own_research_chemical_tag(self):
+        tags = self._tags_after_drop(["research-chemical"], ["research-chemical"])
+        self.assertIn("research-chemical", tags)
+
+
 class TestBuildMisconceptionsJSON(unittest.TestCase):
     """build_misconceptions_json transforms author-shape misconceptions into the
     iOS [MythBust] Codable JSON, parsing citation ref-strings via parse_reference."""

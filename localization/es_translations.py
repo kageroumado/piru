@@ -4134,6 +4134,7 @@ ES = {
     "Everything Piru stores in the app on this device.": "Todo lo que Piru guarda en la app en este dispositivo.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Crea una copia cifrada de tu diario, con la misma clave que tu copia de iCloud, para que el atajo la guarde donde quieras.",
     "Unlock your iPhone to back up Piru.": "Desbloquea tu iPhone para hacer la copia de Piru.",
+    "Unavailable": "No disponible",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

@@ -1,7 +1,9 @@
-// The time zone and content language from Android's own settings (Skip/AndroidPlatform.kt).
-// Skip's bootstrap sets TZ to the zone's abbreviation, which Foundation resolves through its
-// abbreviation table: CST reads as America/Chicago, IST as Asia/Kolkata. The IANA identifier
-// Java reports is exact.
+// The time zone, content language and 12/24-hour clock from Android's own settings
+// (Skip/AndroidPlatform.kt). Skip's bootstrap sets TZ to the zone's abbreviation, which
+// Foundation resolves through its abbreviation table: CST reads as America/Chicago, IST as
+// Asia/Kolkata, and one the table lacks (AEDT) as GMT. Core Foundation's default zone, which
+// every `DateFormatter` without a zone of its own formats in, keeps that first reading until
+// it is set explicitly. The IANA identifier Java reports is exact.
 
 import Foundation
 import SkipBridge
@@ -16,11 +18,12 @@ nonisolated enum AndroidPlatform {
     /// before anything reads the zone, and again whenever the device's zone changes.
     static func adoptDeviceTimeZone(_ identifier: String? = nil) {
         guard let identifier = identifier ?? (try? kotlin?.timeZoneID() as String?),
-              TimeZone(identifier: identifier) != nil
+              let zone = TimeZone(identifier: identifier)
         else { return }
         setenv("TZ", identifier, 1)
         tzset()
         NSTimeZone.resetSystemTimeZone()
+        NSTimeZone.default = zone
         Logger(subsystem: "piru", category: "platform").info("time zone \(identifier, privacy: .public) → TimeZone.current \(TimeZone.current.identifier, privacy: .public)")
     }
 
@@ -30,10 +33,22 @@ nonisolated enum AndroidPlatform {
         return tags.split(separator: ",").map(String.init)
     }
 
-    /// The locale of the user's first language ("fr-FR"), read once per process, so a
-    /// region's date, time and number conventions apply. swift-foundation fixes
-    /// `Locale.current` at en_001 off Darwin.
-    static let deviceLocale: Locale = languageTags.first.map { Locale(identifier: $0) } ?? Locale(identifier: "en_US")
+    /// Whether the device shows a 24-hour clock; `nil` when Android can't be asked.
+    static var uses24HourClock: Bool? {
+        try? kotlin?.uses24HourClock() as Bool?
+    }
+
+    /// The locale of the user's first language ("fr-FR") with the device's 12/24-hour
+    /// clock, read once per process, so a region's date, time and number conventions
+    /// apply and every "j" hour follows the clock setting. swift-foundation fixes
+    /// `Locale.current` at en_001 off Darwin, and an Android locale carries no hour cycle.
+    static let deviceLocale: Locale = {
+        let language = languageTags.first.map { Locale(identifier: $0) } ?? Locale(identifier: "en_US")
+        guard let uses24HourClock else { return language }
+        var components = Locale.Components(locale: language)
+        components.hourCycle = uses24HourClock ? .zeroToTwentyThree : .oneToTwelve
+        return Locale(components: components)
+    }()
 }
 
 /// Dates formatted with no locale of their own read in the app's locale. Off Darwin

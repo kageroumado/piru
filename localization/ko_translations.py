@@ -4142,4 +4142,5 @@ KO = {
     "Everything Piru stores in the app on this device.": "Piru가 이 기기의 앱에 저장하는 모든 것.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "일지의 암호화 백업을 iCloud 백업과 같은 키로 만들어, 단축어가 원하는 곳에 저장할 수 있게 합니다.",
     "Unlock your iPhone to back up Piru.": "Piru를 백업하려면 iPhone 잠금을 해제하세요.",
+    "Unavailable": "사용할 수 없음",
 }

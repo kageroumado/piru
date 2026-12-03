@@ -4102,4 +4102,5 @@ FR: dict[str, str] = {
     "Everything Piru stores in the app on this device.": "Tout ce que Piru stocke dans l’app sur cet appareil.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Crée une sauvegarde chiffrée de ton journal, avec la même clé que ta sauvegarde iCloud, pour que le raccourci l’enregistre où tu veux.",
     "Unlock your iPhone to back up Piru.": "Déverrouille ton iPhone pour sauvegarder Piru.",
+    "Unavailable": "Indisponible",
 }
