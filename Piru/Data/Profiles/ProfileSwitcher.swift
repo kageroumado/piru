@@ -93,7 +93,7 @@ enum ProfileSwitcher {
         await AppLaunch.profileOpened(container: container)
     }
 
-    /// Delete a profile and set its journal aside (``ProfileDirectory/deleteProfile(id:)``),
+    /// Delete a profile and its journal (``ProfileDirectory/deleteProfile(id:)``),
     /// switching to the owner first when it is the one open, and withdraw
     /// every reminder still pending or shown for it and every item still shared
     /// with it.

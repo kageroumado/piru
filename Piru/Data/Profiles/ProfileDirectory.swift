@@ -149,6 +149,7 @@ final class ProfileDirectory {
         guard !registryLoaded, protectedData.isAvailable else { return }
         Self.migrateLegacyOwner(in: directory, defaults: defaults, identities: identities)
         Self.moveDeviceOnlyEntries(in: directory, defaults: defaults)
+        Self.deleteSetAsideStores(in: directory)
         registry = ProfileRegistry.loadAll(from: directory)
         pairedPeople = PeopleRegistry.load(from: directory)
         lens = PrivacySettings.lens(defaults: defaults)
@@ -196,6 +197,26 @@ final class ProfileDirectory {
             Logger.storeRecovery.error("Decoy entries not moved: \(error.localizedDescription, privacy: .public)")
         }
         ProfileRegistry.moveDeviceOnlyActiveProfile(defaults: defaults, directory: directory)
+    }
+
+    /// Deletes the stores of deleted profiles and unpaired people that a
+    /// build which moved them aside left in the folder
+    /// (`<store>.profiledelete-<time>`). They are told by that name alone,
+    /// never by which stores the registry lists: a registry that failed to
+    /// decode reads as the owner alone.
+    private static func deleteSetAsideStores(in directory: URL) {
+        deleteFiles(in: directory) { $0.contains(".store.profiledelete-") }
+    }
+
+    /// Delete every file in `directory` whose name `matches`.
+    private static func deleteFiles(in directory: URL, where matches: (String) -> Bool) {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where matches(name) {
+            do {
+                try FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+            } catch {
+                Logger.storeRecovery.error("\(name, privacy: .public) not deleted: \(error.localizedDescription, privacy: .public)")
+            }
+        }
     }
 
     // MARK: - Reading
@@ -363,28 +384,16 @@ final class ProfileDirectory {
         decoyProfile.map(writableContainer(for:))
     }
 
-    /// Remove the decoy journal and everything in its lens, deleting the
-    /// store files outright: unlike a deleted profile's, they hold nothing
-    /// worth setting aside. The user's own journal must be showing.
+    /// Remove the decoy journal and everything in its lens, with their
+    /// stores. The user's own journal must be showing.
     func removeDecoyJournal() throws {
         precondition(lens == .real, "Show the real journal before removing the decoy")
         let decoys = registry.filter(\.isDecoy) + pairedPeople.map(\.profile).filter(\.isDecoy)
-        for profile in decoys {
-            for writable in [true, false] {
-                openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
-            }
-        }
         let people = pairedPeople.filter { !$0.profile.isDecoy }
         try PeopleRegistry.save(people, to: directory)
         pairedPeople = people
         try save(registry.filter { !$0.isDecoy })
-        for profile in decoys {
-            let store = storeURL(for: profile)
-            for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-                where name.hasPrefix(store.lastPathComponent) {
-                try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
-            }
-        }
+        decoys.forEach(deleteStore(of:))
     }
 
     // MARK: - Opening stores
@@ -589,23 +598,27 @@ final class ProfileDirectory {
         ownerCardChanged(from: previous, to: updated)
     }
 
-    /// Remove a person and set their journal aside. The store file is moved to
-    /// `<file>.profiledelete-<time>`, an intentional sidecar that recovery
-    /// never brings back, so the bytes stay on the device without ever
-    /// reappearing as a profile. The active profile must be switched away
-    /// from first.
+    /// Remove a person and delete their journal. The active profile must be
+    /// switched away from first.
     func deleteProfile(id: UUID) throws {
         guard let profile = profiles.first(where: { $0.id == canonical(id) }) else { throw DirectoryError.unknownProfile }
         guard profile.id != owner.id else { throw DirectoryError.ownerCannotBeDeleted }
         precondition(id != activeProfileID, "Switch away from a profile before deleting it")
-        for writable in [true, false] {
-            if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
-                try? container.mainContext.save()
-            }
-        }
         try save(registry.filter { $0.id != id })
-        StoreRecovery.backUpStore(at: storeURL(for: profile), reason: StoreRecovery.profileDeleteReason)
-        Logger.storeRecovery.notice("Deleted a profile; its store was set aside")
+        deleteStore(of: profile)
+        Logger.storeRecovery.notice("Deleted a profile")
+    }
+
+    /// Let go of `profile`'s store and delete every file of it: the store
+    /// and whatever sits beside it under its name, its `-wal` and `-shm`
+    /// among them. A journal the user deleted is never moved aside: nothing
+    /// lists such a copy, so nothing would ever remove it.
+    private func deleteStore(of profile: PiruProfile) {
+        for writable in [true, false] {
+            openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
+        }
+        let store = storeURL(for: profile).lastPathComponent
+        Self.deleteFiles(in: directory) { $0.hasPrefix(store) }
     }
 
     /// Put a backup's profile in place as `id`. An existing profile with that
@@ -761,8 +774,7 @@ final class ProfileDirectory {
         return true
     }
 
-    /// Unpair someone and set aside what they shared, the way a deleted
-    /// profile's store is set aside. Sync first stops sharing the owner's
+    /// Unpair someone and delete what they shared. Sync first stops sharing the owner's
     /// journal with them and leaves any journal they share, while they are
     /// still paired. Their linked profile must be switched away from first
     /// (``ProfileSwitcher/leaveLinkedProfile(_:directory:)``).
@@ -773,19 +785,14 @@ final class ProfileDirectory {
         }
         guard let person = person(id: id) else { return }
         // Their journal on screen is a store in use: it is left before its person goes, never
-        // set aside under the screen.
+        // deleted under the screen.
         guard id != activeProfileID else { throw CancellationError() }
-        for writable in [true, false] {
-            if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
-                try? container.mainContext.save()
-            }
-        }
         let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
         SyncHelloStore.shared.forget(id)
         sweepPhotos()
-        StoreRecovery.backUpStore(at: storeURL(for: person.profile), reason: StoreRecovery.profileDeleteReason)
+        deleteStore(of: person.profile)
     }
 
     /// Puts `person` in place of the paired person with their id, as it stands.

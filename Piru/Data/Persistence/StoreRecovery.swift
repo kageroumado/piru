@@ -25,7 +25,7 @@ nonisolated enum StoreRecovery {
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
     static let intentionalReasons: Set<String> = [
-        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason, profileDeleteReason,
+        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason,
     ]
 
     /// The sidecar reason of the copy set aside before another journal merges into this one
@@ -35,9 +35,6 @@ nonisolated enum StoreRecovery {
     /// The sidecar reason the merged journal is moved aside under when a merge is undone: it
     /// holds what was logged since the merge.
     static let mergeUndoReason = "preundo"
-
-    /// The sidecar reason a deleted profile's store is moved aside under.
-    static let profileDeleteReason = "profiledelete"
 
     // MARK: - Schema-migration policy
 
