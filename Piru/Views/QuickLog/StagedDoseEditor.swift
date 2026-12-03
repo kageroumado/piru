@@ -79,14 +79,11 @@ struct StagedDoseEditor: View {
 
             inputBlock
 
-            // Pills wrap onto further rows as they run out of width — nine of
-            // them can be live at once (drink, route, salt, ester, brand,
+            // Pills wrap onto further rows as they run out of width — eight of
+            // them can be live at once (route, salt, ester, brand,
             // isomer, approximate, note, grapefruit), and at accessibility sizes
             // even two won't share a row without truncating each other.
             FlowLayout(spacing: Spacing.md) {
-                if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
-                    drinkTypeChip
-                }
                 StagedDoseRouteMenu(item: $item, pillHeight: pillHeight, namespace: namespace)
                 if InjectionSite.applies(to: item.route) {
                     StagedDoseInjectionSiteMenu(
@@ -227,6 +224,9 @@ struct StagedDoseEditor: View {
             .labelsHidden()
 
             if byDrinkPreferred {
+                if !isSolution {
+                    drinkTypeChip
+                }
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -262,9 +262,7 @@ struct StagedDoseEditor: View {
         }
     }
 
-    /// The drink-type chip in the Route·Note row: a native Menu — the same
-    /// affordance as the route pill beside it — listing the saved presets
-    /// (with strength/volume details) plus "Edit Drinks…" for the manager.
+    /// Saved drink presets and the shortcut to manage them above the volume fields.
     private var drinkTypeChip: some View {
         DrinkPresetMenu(
             substanceName: item.substanceName,
