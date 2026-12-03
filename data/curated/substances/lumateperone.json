@@ -57,11 +57,8 @@
         "action": "partialAgonist",
         "affinity": 3,
         "ki_nm": 32,
-        "species": "rat",
-        "tissue_or_cell": "recombinant receptor in CHO cells",
-        "radioligand": "[3H]methylspiperone",
-        "reference": "doi:10.1007/s00213-014-3704-1",
-        "notes": "partial agonism at presynaptic D2 in rodents, accepted by the FDA in 2025 (S-016 review), which is the current label's reading; postsynaptic D2 is blocked. In cell assays it is an antagonist: it blocked dopamine's inhibition of cAMP at human D2-short with an IC50 of 338 nM, and the FDA's 2019 review found no agonist activity up to 3 µM"
+        "reference": "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf",
+        "notes": "the FDA accepted partial agonism at presynaptic D2 in 2025 (S-016 review, which also gives the label's Ki of 32 nM), on in vivo tyrosine hydroxylase Ser40 phosphorylation data in rodents; postsynaptic D2 is blocked. In cell assays it is an antagonist: Snyder 2015 (doi:10.1007/s00213-014-3704-1) measured the same 32 nM Ki with [3H]methylspiperone in CHO cells and found it blocked dopamine's inhibition of cAMP at human D2-short with an IC50 of 338 nM, and the FDA's 2019 review found no agonist activity up to 3 µM"
       },
       {
         "target": "D1",
