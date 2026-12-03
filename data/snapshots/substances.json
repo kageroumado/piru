@@ -40204,14 +40204,14 @@
     "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": 1080.0,
+    "half_life_minutes": 186.0,
     "mechanism_summary": "5-HT2A-Preferring Antagonist with Weaker D2 and SERT Binding",
     "effects": [],
     "references": [
-      "DailyMed: CAPLYTA (lumateperone) label",
+      "FDA multidisciplinary review of NDA 209500 (2019), section 6.3.1, steady-state PK table (TQT study ITI-007-017, 42 mg once daily for 5 days): parent lumateperone (IC200056) T1/2 3.1 h (SD 1.5) after oral dosing. The label's 18 h is the terminal half-life after intravenous administration",
       "Functional profile of a novel modulator of serotonin, dopamine, and glutamate neurotransmission",
-      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
       "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf",
+      "CAPLYTA (lumateperone) label",
       "ITI-007 demonstrates brain occupancy at serotonin 5-HT₂A and dopamine D₂ receptors and serotonin transporters using positron emission tomography in healthy volunteers",
       "Dopamine D<sub>2</sub> receptor occupancy of lumateperone (ITI-007): a Positron Emission Tomography Study in patients with schizophrenia"
     ],

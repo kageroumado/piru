@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-03.3 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha256 `fc5e4078bfad48124dc5673343e87bd4a1bed20583e7f6a994562f06ec408361`)
+Built 2026-12-03.4 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha256 `7c3cdab43b574aa46b170e2511940a83f49f74c052745f0d9b41964a42bec6fe`)
 
 ## Row counts
 
@@ -10,7 +10,7 @@ Built 2026-12-03.3 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha
 | aliases | 6,058 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,799 |
+| citations | 2,800 |
 | categories | 1,591 |
 | tags | 7,116 |
 | dose_ranges | 2,732 |
@@ -55,10 +55,10 @@ Built 2026-12-03.3 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha
 | model_overrides | 17 |
 | model_alias | 18 |
 | tolerance_modulation | 0 |
-| enzyme_modulators | 11 |
+| enzyme_modulators | 12 |
 | combination_metabolites | 2 |
 | tag_enzyme_interactions | 285 |
-| pharmacology_matchers | 47 |
+| pharmacology_matchers | 52 |
 | withdrawal_timing_bands | 3 |
 | withdrawal_acting_class | 9 |
 | taper_interventions | 16 |
