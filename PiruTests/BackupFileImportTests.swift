@@ -133,6 +133,7 @@ struct BackupFileImportTests {
         }]}
         """.utf8)
         #expect(await Self.personalized(by: bare).isEmpty)
+        #expect(await Self.personalized(by: Data(#"{"piruExportVersion": 1\#(Self.dose)}"#.utf8)).isEmpty)
     }
 
     @Test
@@ -165,7 +166,7 @@ struct BackupFileImportTests {
     }
 
     @Test
-    func `A plain file that personalizes a library substance imports nothing and waits for the user`() async throws {
+    func `A plain file that personalizes a library substance imports nothing until the user agrees, then whole`() async throws {
         let plain = Self.file(personalizing: "Caffeine", extra: Self.dose)
         let url = try Self.picked(plain, named: "Piru.json")
         defer { try? FileManager.default.removeItem(at: url) }
@@ -177,5 +178,11 @@ struct BackupFileImportTests {
         #expect(try await waiting.substances == [Self.title("Caffeine")])
         #expect(waiting.data == plain)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
+
+        // What agreeing brings in, through the importer an agreed file ends in.
+        let customs = CustomSubstanceStore.forTesting(context: context)
+        try DataExportImport.importJSON(data: waiting.data, context: context, customStore: customs)
+        #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
+        #expect(customs.first(whereName: "Caffeine")?.doses?.common == 1_000 ... 2_000)
     }
 }
