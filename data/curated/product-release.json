@@ -130,7 +130,7 @@
       "sources": {
         "tmax_min": "SPL cbc8c074-f080-4489-a5ae-207b5fadeba3 (12.3): 'following oral administration of WELLBUTRIN SR, peak plasma concentration (C max ) of bupropion is usually achieved within 3 hours'"
       },
-      "check": "SPL cbc8c074: Tmax within 3 h; catalog half-life 21 h"
+      "check": "SPL cbc8c074: Tmax within 3 h, an upper bound the label gives as 'usually'; 180 min takes the bound as the peak; catalog half-life 21 h"
     },
     {
       "parent": "Bupropion",
