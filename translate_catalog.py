@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko, fr and pt-BR translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py`, French in `localization/fr_translations.py` and
-Brazilian Portuguese in `localization/pt_br_translations.py`, each applied to every
-catalog key it covers by the same pass. The Korean, French and Portuguese tables'
-registers and glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md` and
-`PT_BR_STYLE.md`.
+`localization/ko_translations.py`, French in `localization/fr_translations.py`,
+Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
+`localization/ru_translations.py`, each applied to every catalog key it covers by
+the same pass. The Korean, French, Portuguese and Russian tables' registers and
+glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
+`RU_STYLE.md`.
 """
 
 import json
@@ -9024,7 +9025,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9130,13 +9131,19 @@ try:
 except ImportError:
     PT_BR: dict[str, str] = {}
 
+try:
+    from ru_translations import RU
+except ImportError:
+    RU: dict[str, str] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR}
+# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
+# Russian for every region; the app ships no regional variant of it.
+EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR, "ru": RU}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent
