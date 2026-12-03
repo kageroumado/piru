@@ -81,6 +81,15 @@ nonisolated struct PairingCode: Hashable, Sendable {
             shownTo: value("p").flatMap(UUID.init(uuidString:)),
         )
     }
+
+    /// The first pairing link in `text`, such as a message the link was
+    /// pasted from: a `piru://pair` word that reads as a code.
+    static func link(in text: String) -> URL? {
+        text.split(whereSeparator: { $0.isWhitespace || $0 == "<" || $0 == ">" || $0 == "\"" })
+            .lazy
+            .compactMap { URL(string: String($0)) }
+            .first { PairingCode(url: $0) != nil }
+    }
 }
 
 nonisolated extension Data {

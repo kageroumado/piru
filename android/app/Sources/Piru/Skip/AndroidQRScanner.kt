@@ -1,14 +1,16 @@
 // The pairing scanner on Android (Android/Views/PairingScanner+Android.swift), where iOS uses
 // VisionKit's DataScannerViewController: the camera permission, and a composer showing the
 // back camera through CameraX while ZXing reads each frame for a QR code. Every code read goes
-// to Swift through the bridged AndroidCameraResults, which keeps only a pairing link. Nothing
-// here needs Google Play services.
+// to Swift through the bridged AndroidCameraResults, which keeps only a pairing link. ZXing also
+// reads a picked photo of a code (Android/Views/PairingPhotoScan+Android.swift). Nothing here needs
+// Google Play services.
 package piru.module
 
 import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
@@ -33,7 +35,9 @@ import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
+import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.multi.qrcode.QRCodeMultiReader
 import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.Executors
 import skip.ui.ComposeContext
@@ -72,6 +76,33 @@ class AndroidCamera {
             val launcher = permissionLauncher ?: return false
             launcher.launch(Manifest.permission.CAMERA)
             return true
+        }
+
+        /// The text of each QR code in the image file at `path`, one per line; empty when the
+        /// file is no image or holds no code. The image is read at no more than about 2,000
+        /// pixels a side, enough for a screenshot of a code and small enough to decode at once.
+        @JvmStatic
+        fun decodeImage(path: String): String {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2048) sample *= 2
+            val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
+                ?: return ""
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+            bitmap.recycle()
+            val hints = mapOf(
+                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                DecodeHintType.TRY_HARDER to true,
+            )
+            return try {
+                QRCodeMultiReader().decodeMultiple(BinaryBitmap(HybridBinarizer(source)), hints)
+                    .joinToString("\n") { it.text }
+            } catch (error: ReaderException) {
+                ""
+            }
         }
     }
 }
