@@ -42,6 +42,23 @@ struct SubstanceMatch: Identifiable {
     }
 }
 
+/// The user's own names for substances, as extra keys for the ranked search:
+/// every custom substance and combination product by its name and its label,
+/// and every relabel of a catalog substance by the label.
+///
+/// A name that belongs to a catalog row points at that row's id, so the hit is
+/// the catalog substance and the overlay titles it. A custom with no catalog row
+/// gets a negative id, which no catalog row uses, and carries its own
+/// `Substance`. Built by ``SubstanceLibrary/personalSearchKeys(for:)``.
+nonisolated struct PersonalSearchKeys: Sendable {
+    /// Lowercased, trimmed name → id.
+    var names: [String: Int64] = [:]
+    /// The customs with no catalog row, by their negative ids.
+    var substances: [Int64: Substance] = [:]
+
+    static let empty = PersonalSearchKeys()
+}
+
 extension SubstanceStore {
     // MARK: - Search
 
@@ -52,11 +69,11 @@ extension SubstanceStore {
     /// kept for tests and non-interactive callers; the interactive search field
     /// uses ``searchMatchesAsync(_:limit:)`` so the ranking never runs on the
     /// main thread.
-    func searchMatches(_ query: String, limit: Int = 50) -> [SubstanceMatch] {
+    func searchMatches(_ query: String, limit: Int = 50, personal: PersonalSearchKeys = .empty) -> [SubstanceMatch] {
         Self.rankedSearch(
             query, nameIndex: nameIndex, aliasIndex: aliasIndex,
             aliasDisplayIndex: aliasDisplayIndex,
-            idToSubstance: batchByIDIndex(), limit: limit,
+            idToSubstance: batchByIDIndex(), limit: limit, personal: personal,
         )
     }
 
@@ -65,7 +82,7 @@ extension SubstanceStore {
     /// instead of calling `searchMatches` directly, so neither the index scan /
     /// fuzzy pass nor result resolution stalls the keyboard. The snapshots are
     /// copy-on-write dictionaries, so handing them to the detached task is cheap.
-    func searchMatchesAsync(_ query: String, limit: Int = 50) async -> [SubstanceMatch] {
+    func searchMatchesAsync(_ query: String, limit: Int = 50, personal: PersonalSearchKeys = .empty) async -> [SubstanceMatch] {
         await ensureAllLoaded()
         let names = nameIndex
         let aliases = aliasIndex
@@ -75,6 +92,7 @@ extension SubstanceStore {
             Self.rankedSearch(
                 query, nameIndex: names, aliasIndex: aliases,
                 aliasDisplayIndex: aliasDisplay, idToSubstance: byID, limit: limit,
+                personal: personal,
             )
         }.value
     }
@@ -83,16 +101,27 @@ extension SubstanceStore {
     /// exact → prefix → contains → fuzzy, and each tier is sorted by a total order
     /// (shorter key first, then lexicographic) because the indexes are
     /// dictionaries, whose iteration order changes from launch to launch.
+    ///
+    /// `personal` names rank as names, through every tier, so a custom
+    /// substance is found by the same prefix, substring or typo as a catalog
+    /// one. A catalog name keeps its key when a personal name spells it too.
     nonisolated static func rankedSearch(
         _ query: String,
-        nameIndex: [String: Int64],
+        nameIndex catalogNames: [String: Int64],
         aliasIndex: [String: Int64],
         aliasDisplayIndex: [String: String],
-        idToSubstance: [Int64: Substance],
+        idToSubstance catalogSubstances: [Int64: Substance],
         limit: Int,
+        personal: PersonalSearchKeys = .empty,
     ) -> [SubstanceMatch] {
         let q = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
+        let nameIndex = personal.names.isEmpty
+            ? catalogNames
+            : catalogNames.merging(personal.names) { catalog, _ in catalog }
+        let idToSubstance = personal.substances.isEmpty
+            ? catalogSubstances
+            : catalogSubstances.merging(personal.substances) { catalog, _ in catalog }
         let hangulStem = HangulQuery.stem(of: q)
         func startsWithQuery(_ key: String) -> Bool {
             if key.hasPrefix(q) { return true }
