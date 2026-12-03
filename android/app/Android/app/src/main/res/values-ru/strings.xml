@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_shortcut_short">Сообщить</string>
+    <string name="report_shortcut_long">Сообщить о проблеме</string>
+    <string name="report_failed">Не удалось записать отчёт.</string>
+</resources>

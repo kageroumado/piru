@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko, fr and pt-BR translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py`, French in `localization/fr_translations.py` and
-Brazilian Portuguese in `localization/pt_br_translations.py`, each applied to every
-catalog key it covers by the same pass. The Korean, French and Portuguese tables'
-registers and glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md` and
-`PT_BR_STYLE.md`.
+`localization/ko_translations.py`, French in `localization/fr_translations.py`,
+Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
+`localization/ru_translations.py`, each applied to every catalog key it covers by
+the same pass. The Korean, French, Portuguese and Russian tables' registers and
+glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
+`RU_STYLE.md`.
 """
 
 import json
@@ -8996,15 +8997,35 @@ def serialize_catalog(data: dict) -> str:
     return text.replace('" : {}', '" : {\n\n    }')
 
 
+def plural_variations(forms: tuple[str, str, str]) -> dict:
+    """A Russian-style counted string as a String Catalog `plural` variation.
+
+    `forms` are the CLDR `one`, `few` and `many` texts ("%lld доза", "%lld дозы",
+    "%lld доз"). A fraction reads like `few` ("1,5 дозы"), so `other` repeats it.
+    Categories are written in the alphabetical order Xcode stores them in.
+    """
+    one, few, many = forms
+    values = {"few": few, "many": many, "one": one, "other": few}
+    return {
+        category: {"stringUnit": {"state": "translated", "value": value}}
+        for category, value in values.items()
+    }
+
+
 def apply_translations(
     catalog_path: Path,
     translations: dict,
     insert_keys: set | None = None,
-    extra_languages: dict[str, dict[str, str]] | None = None,
+    extra_languages: dict[str, dict[str, str | tuple[str, str, str]]] | None = None,
 ):
     """Fill zh-Hans/zh-Hant for every catalog key present in `translations`,
     then every language in `extra_languages` ({"es": {English: Spanish}}) for
     every catalog key that language covers.
+
+    A language value that is a tuple of CLDR plural forms (see
+    `plural_variations`) becomes that key's plural variation instead of a single
+    string: the form for a counted key in a language Foundation's inflection
+    engine does not agree, such as Russian.
 
     By default this only updates keys Xcode has already extracted and never
     adds new ones, so a catalog stays scoped to the strings its target
@@ -9043,7 +9064,10 @@ def apply_translations(
             if value is None:
                 continue
             locs = entry.setdefault("localizations", {})
-            locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
+            if isinstance(value, tuple):
+                locs[lang] = {"variations": {"plural": plural_variations(value)}}
+            else:
+                locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
             # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
             entry["localizations"] = dict(sorted(locs.items()))
 
@@ -9058,7 +9082,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9164,13 +9188,28 @@ try:
 except ImportError:
     PT_BR: dict[str, str] = {}
 
+try:
+    from ru_translations import RU, RU_PLURALS
+except ImportError:
+    RU: dict[str, str] = {}
+    RU_PLURALS: dict[str, tuple[str, str, str]] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR}
+# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
+# Russian for every region; the app ships no regional variant of it. Its counted
+# phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
+EXTRA_LANGUAGES = {
+    "es": ES,
+    "es-ES": {**ES, **ES_ES},
+    "ko": KO,
+    "fr": FR,
+    "pt-BR": PT_BR,
+    "ru": {**RU, **RU_PLURALS},
+}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent
