@@ -540,8 +540,12 @@ extension CustomDrinkPreset {
     /// preset (usually strength-only). Volume renders in the user's preferred unit.
     @MainActor var detailLabel: String {
         let strengthUnit = SubstanceLibrary.lookup(substanceName)?.byVolumeDosing?.strengthUnitLabel ?? "%"
+        return Self.formatDetails(volumeML: volumeML, strength: strengthABV, strengthUnit: strengthUnit)
+    }
+
+    @MainActor static func formatDetails(volumeML: Double?, strength: Double, strengthUnit: String) -> String {
         let sep = strengthUnit == "%" ? "" : " "
-        let strength = "\(ByVolumeDosing.formatTrimmed(strengthABV))\(sep)\(strengthUnit)"
+        let strength = "\(ByVolumeDosing.formatTrimmed(strength))\(sep)\(strengthUnit)"
         guard let volumeML else { return strength }
         let unit = ByVolumeDefaults.preferredVolumeUnit
         let volume = Measurement(value: volumeML, unit: UnitVolume.milliliters).converted(to: unit)

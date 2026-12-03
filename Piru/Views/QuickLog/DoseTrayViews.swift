@@ -128,12 +128,29 @@ struct TrayCommitBar: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 TrayWarningBanner(model: model, content: content)
                 TrayMetaChips(model: model, content: content)
-                commitButton
-                    .padding(.top, 14)
-            } else {
-                commitButton
             }
+            if let summary = drinkSummary {
+                Text(verbatim: summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, Spacing.sm)
+                    .padding(.bottom, Spacing.sm)
+            }
+            commitButton
+                .padding(.top, !dynamicTypeSize.isAccessibilitySize && drinkSummary == nil ? 14 : 0)
         }
+    }
+
+    private var drinkSummary: String? {
+        guard model.isCommittable, model.staged.count == 1, let dose = model.staged.first,
+              let name = dose.drinkName, !name.isEmpty,
+              let volume = dose.volumeML, volume.isFinite, volume > 0,
+              let abv = dose.abv, abv.isFinite, abv > 0,
+              dose.librarySubstance?.byVolumeDosing?.strengthUnitLabel == "%"
+        else { return nil }
+
+        let details = CustomDrinkPreset.formatDetails(volumeML: volume, strength: abv, strengthUnit: "%")
+        return "\(name) · \(details)"
     }
 
     // MARK: Commit
