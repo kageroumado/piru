@@ -1,6 +1,6 @@
 // Device settings the Swift side reads from Java (Android/Platform/Locale+Android.swift): the
-// time zone by its IANA identifier, the language list, and a listener for zone changes; and
-// which store installed the app (Android/Views/Support+Android.swift).
+// time zone by its IANA identifier, the language list, the 12/24-hour clock, and a listener for
+// zone changes; and which store installed the app (Android/Views/Support+Android.swift).
 package piru.module
 
 import android.content.BroadcastReceiver
@@ -20,6 +20,11 @@ class AndroidPlatform {
         /// The zone's IANA identifier ("Asia/Shanghai").
         @JvmStatic
         fun timeZoneID(): String = java.util.TimeZone.getDefault().id
+
+        /// Whether the device shows a 24-hour clock (Settings ▸ System ▸ Date & time).
+        @JvmStatic
+        fun uses24HourClock(): Boolean =
+            android.text.format.DateFormat.is24HourFormat(ProcessInfo.processInfo.androidContext)
 
         /// The user's languages in order, as BCP 47 tags joined by commas: the per-app
         /// language when one is set, else the device list.
