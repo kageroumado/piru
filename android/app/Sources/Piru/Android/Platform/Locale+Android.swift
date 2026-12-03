@@ -1,7 +1,9 @@
 // The time zone and content language from Android's own settings (Skip/AndroidPlatform.kt).
 // Skip's bootstrap sets TZ to the zone's abbreviation, which Foundation resolves through its
-// abbreviation table: CST reads as America/Chicago, IST as Asia/Kolkata. The IANA identifier
-// Java reports is exact.
+// abbreviation table: CST reads as America/Chicago, IST as Asia/Kolkata, and one the table
+// lacks (AEDT) as GMT. Core Foundation's default zone, which every `DateFormatter` without a
+// zone of its own formats in, keeps that first reading until it is set explicitly. The IANA
+// identifier Java reports is exact.
 
 import Foundation
 import SkipBridge
@@ -16,11 +18,12 @@ nonisolated enum AndroidPlatform {
     /// before anything reads the zone, and again whenever the device's zone changes.
     static func adoptDeviceTimeZone(_ identifier: String? = nil) {
         guard let identifier = identifier ?? (try? kotlin?.timeZoneID() as String?),
-              TimeZone(identifier: identifier) != nil
+              let zone = TimeZone(identifier: identifier)
         else { return }
         setenv("TZ", identifier, 1)
         tzset()
         NSTimeZone.resetSystemTimeZone()
+        NSTimeZone.default = zone
         Logger(subsystem: "piru", category: "platform").info("time zone \(identifier, privacy: .public) → TimeZone.current \(TimeZone.current.identifier, privacy: .public)")
     }
 
