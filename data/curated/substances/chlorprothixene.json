@@ -16,18 +16,10 @@
   "routes": [
     {
       "route": "oral",
-      "unit": "mg",
-      "doses": {},
-      "protocolDosing": {
-        "lowAmount": 15,
-        "highAmount": 100,
-        "frequency": "1–4 times daily, with food",
-        "source": "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic",
-        "notes": "Polish label (Chlorprothixen Zentiva 15 mg and 50 mg film-coated tablets, section 4.2): for neuroses usually 15 mg 1–3 times a day; for psychotic disorders usually 50–100 mg 2–4 times a day, with the larger part of the day's dose at bedtime. Taken with a meal and swallowed whole with water or milk. Not recommended under 18."
-      }
+      "unit": "mg"
     }
   ],
-  "description": "Chlorprothixene is a thioxanthene antipsychotic, close in structure to the phenothiazines. It is sold in Poland as Chlorprothixen Zentiva, in 15 mg and 50 mg tablets, and has been sold elsewhere as Truxal and Taractan. Its Polish label covers psychoses with agitation and aggression, anxiety and insomnia in neuroses and psychosomatic disorders, alcoholic psychoses, and sedation before surgery.\n\nUnlike most thioxanthenes it is strongly sedating. It is absorbed quickly, starts working within 30 minutes, is more than 99% bound to plasma proteins, and is broken down in the liver with a half-life of 8 to 12 hours.\n\nChlorprothixene prolongs the QT interval. The label contraindicates it with a QTc above 450 ms in men or 470 ms in women, and together with other drugs that markedly prolong QT: class Ia and III antiarrhythmics (quinidine, amiodarone, sotalol, dofetilide), thioridazine, erythromycin, terfenadine and astemizole, gatifloxacin and moxifloxacin, cisapride and lithium. It also warns against thiazide diuretics, which lower potassium, and against drugs that raise chlorprothixene's blood levels. CYP2D6 inhibitors such as paroxetine and fluoxetine can raise its levels. It adds to the sedation of alcohol, barbiturates and other CNS depressants, and with lithium it raises the risk of neurotoxicity. Doses of 2.5 to 4 g have killed adults.",
+  "description": "Chlorprothixene is a thioxanthene antipsychotic, close in structure to the phenothiazines. It is sold in Poland as Chlorprothixen Zentiva, in 15 mg and 50 mg tablets, and has been sold elsewhere as Truxal and Taractan. Its Polish label covers psychoses with agitation and aggression, anxiety and insomnia in neuroses and psychosomatic disorders, alcoholic psychoses, and sedation before surgery. The label doses it at 15 mg one to three times a day for neuroses and at 50 to 100 mg two to four times a day for psychotic disorders, with the larger part of the day's dose at bedtime and taken with food.\n\nUnlike most thioxanthenes it is strongly sedating. It is absorbed quickly, starts working within 30 minutes, is more than 99% bound to plasma proteins, and is broken down in the liver with a half-life of 8 to 12 hours.\n\nChlorprothixene prolongs the QT interval. The label contraindicates it with a QTc above 450 ms in men or 470 ms in women, and together with other drugs that markedly prolong QT: class Ia and III antiarrhythmics (quinidine, amiodarone, sotalol, dofetilide), thioridazine, erythromycin, terfenadine and astemizole, gatifloxacin and moxifloxacin, cisapride and lithium. It also warns against thiazide diuretics, which lower potassium, and against drugs that raise chlorprothixene's blood levels. CYP2D6 inhibitors such as paroxetine and fluoxetine can raise its levels. It adds to the sedation of alcohol, barbiturates and other CNS depressants, and with lithium it raises the risk of neurotoxicity. Doses of 2.5 to 4 g have killed adults.",
   "descriptionReferences": [
     "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic",
     "https://pubchem.ncbi.nlm.nih.gov/compound/667467"

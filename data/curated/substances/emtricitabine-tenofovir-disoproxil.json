@@ -10,13 +10,7 @@
   "routes": [
     {
       "route": "oral",
-      "unit": "mg",
-      "doses": {},
-      "protocolDosing": {
-        "frequency": "once daily",
-        "source": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=54e82b13-a037-49ed-b4b3-030b37c0ecdd",
-        "notes": "Truvada label (Gilead), sections 2.3 and 2.5: one tablet (200 mg emtricitabine and 300 mg tenofovir disoproxil fumarate) once daily, with or without food, for HIV-1 treatment and for PrEP in adults and adolescents of at least 35 kg. PrEP is started only after a negative HIV-1 test, with a repeat test at least every 3 months."
-      }
+      "unit": "mg"
     }
   ],
   "description": "Truvada is a fixed-dose tablet of two HIV-1 nucleoside reverse transcriptase inhibitors: 200 mg of emtricitabine and 300 mg of tenofovir disoproxil fumarate, a prodrug of tenofovir. It is used with other antiretrovirals to treat HIV-1, and on its own, one tablet a day, as pre-exposure prophylaxis (PrEP) to lower the risk of acquiring HIV-1 sexually.\n\nThe two components clear at different rates, so the tablet has no single half-life. Emtricitabine is 92% bioavailable and leaves the plasma with a half-life of about 10 hours. Tenofovir reaches peak serum levels about an hour after a dose, is 25% bioavailable from the disoproxil fumarate, and has a terminal half-life of about 17 hours. Both are cleared by the kidneys, and the label asks for kidney function checks before and during use.\n\nThe label carries two boxed warnings. Hepatitis B can flare severely in people with HBV who stop taking it. PrEP is prescribed only to people confirmed HIV-negative right before starting and at least every 3 months, because drug-resistant HIV-1 has emerged when it was taken during an undetected early infection.",

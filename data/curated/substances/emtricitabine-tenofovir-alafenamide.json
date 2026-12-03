@@ -9,13 +9,7 @@
   "routes": [
     {
       "route": "oral",
-      "unit": "mg",
-      "doses": {},
-      "protocolDosing": {
-        "frequency": "once daily",
-        "source": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=06f66e98-e6ee-4538-9506-6c1282cc14c1",
-        "notes": "Descovy label (Gilead), sections 2.3 and 2.5: one tablet (200 mg emtricitabine and 25 mg tenofovir alafenamide) once daily, with or without food, for HIV-1 treatment and for PrEP in adults and adolescents of at least 35 kg. PrEP is started only after a negative HIV-1 test, with a repeat test at least every 3 months."
-      }
+      "unit": "mg"
     }
   ],
   "description": "Descovy is a fixed-dose tablet of two HIV-1 nucleoside reverse transcriptase inhibitors: 200 mg of emtricitabine and 25 mg of tenofovir alafenamide, a prodrug that delivers tenofovir into cells at a far lower dose than tenofovir disoproxil. It is used with other antiretrovirals to treat HIV-1, and on its own, one tablet a day, as pre-exposure prophylaxis (PrEP). Its PrEP indication excludes people whose risk comes from receptive vaginal sex.\n\nThe components have no shared half-life. Emtricitabine peaks about 3 hours after a dose and has a plasma half-life of about 10 hours. Tenofovir alafenamide peaks at about 1 hour and leaves the plasma within hours (half-life about 0.5 hours), but its active form inside blood cells, tenofovir diphosphate, has a half-life of 150 to 180 hours.\n\nThe label carries two boxed warnings. Hepatitis B can flare severely in people with HBV who stop taking it. PrEP is prescribed only to people confirmed HIV-negative right before starting and at least every 3 months, because drug-resistant HIV-1 has emerged when it was taken during an undetected early infection.",

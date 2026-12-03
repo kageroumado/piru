@@ -10,18 +10,10 @@
   "routes": [
     {
       "route": "oral",
-      "unit": "mg",
-      "doses": {},
-      "protocolDosing": {
-        "lowAmount": 200,
-        "highAmount": 200,
-        "frequency": "once daily",
-        "source": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d6599395-3944-44f9-97f2-e0424c6b6a1f",
-        "notes": "Emtriva label (Gilead), section 2.3: one 200 mg capsule once daily, with or without food, for adults treated for HIV-1 alongside other antiretrovirals. The oral solution is dosed at 240 mg. Longer intervals apply when creatinine clearance is below 50 mL/min."
-      }
+      "unit": "mg"
     }
   ],
-  "description": "Emtricitabine (FTC) is a nucleoside reverse transcriptase inhibitor used against HIV-1. On its own it is sold as Emtriva capsules, but it is mostly taken inside fixed-dose tablets: with tenofovir disoproxil as Truvada and with tenofovir alafenamide as Descovy, both used for HIV-1 treatment and for pre-exposure prophylaxis (PrEP), and in several three- and four-drug HIV regimens.\n\nIt is absorbed quickly and almost completely, with 93% bioavailability and a peak 1 to 2 hours after a dose, binds less than 4% to plasma proteins, and is cleared mostly unchanged by the kidneys, with a plasma half-life of about 10 hours. Its label carries a boxed warning that hepatitis B can flare severely in people with HBV who stop taking it.",
+  "description": "Emtricitabine (FTC) is a nucleoside reverse transcriptase inhibitor used against HIV-1. On its own it is sold as Emtriva capsules, but it is mostly taken inside fixed-dose tablets: with tenofovir disoproxil as Truvada and with tenofovir alafenamide as Descovy, both used for HIV-1 treatment and for pre-exposure prophylaxis (PrEP), and in several three- and four-drug HIV regimens. The Emtriva label doses it at one 200 mg capsule once a day, at longer intervals when kidney function is reduced.\n\nIt is absorbed quickly and almost completely, with 93% bioavailability and a peak 1 to 2 hours after a dose, binds less than 4% to plasma proteins, and is cleared mostly unchanged by the kidneys, with a plasma half-life of about 10 hours. Its label carries a boxed warning that hepatitis B can flare severely in people with HBV who stop taking it.",
   "descriptionReferences": [
     "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d6599395-3944-44f9-97f2-e0424c6b6a1f",
     "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=54e82b13-a037-49ed-b4b3-030b37c0ecdd",
