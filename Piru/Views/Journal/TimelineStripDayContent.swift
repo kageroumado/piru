@@ -421,7 +421,7 @@ struct TimelineStripDayContent: View {
         var placed: [CGRect] = []
         let plate = Color.platformSystemBackground.opacity(0.85)
         for series in day.series where !series.label.isEmpty {
-            guard let peak = series.points.max(by: { $0.v < $1.v }) else { continue }
+            guard let peak = series.labelPeak else { continue }
             let text = context.resolve(
                 Text(verbatim: series.label)
                     .font(.caption2.weight(.semibold))
@@ -431,7 +431,9 @@ struct TimelineStripDayContent: View {
             let pad = Self.curveLabelPadding
             let width = size.width + pad * 2
             let height = size.height + pad * 2
-            let y = peak.y - height / 2
+            // Inside the slice: the row ends at its edge, and a plate running
+            // over it would be cut in two by the next day's row.
+            let y = min(max(peak.y - height / 2, 0), day.totalHeight - height)
             let besideBubble = day.cardGroups.contains { $0.topY < y + height && $0.bottomY > y }
             let limit = besideBubble ? bubbleLeft - Self.curveLabelGap : trailingEdge
             let rightX = axisX + curveWidth * CGFloat(peak.v) + Self.curveLabelGap

@@ -249,6 +249,26 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             self.label = label
         }
 
+        /// Where ``label`` is written: the highest crest of the curve in this
+        /// slice. A curve running across a day boundary is drawn in both
+        /// slices and cut at it; a cut is an end point still above zero, and
+        /// it is never a crest, since the curve goes on in the next slice.
+        /// So a dose climbing past midnight is named once, at its peak, rather
+        /// than half on each side of the day line. `nil` when the slice holds
+        /// no crest of the curve.
+        var labelPeak: CurvePoint? {
+            guard points.count > 2 else { return nil }
+            var peak: CurvePoint?
+            for i in 1 ..< points.count - 1 {
+                let point = points[i]
+                guard point.v > 0, point.v >= points[i - 1].v, point.v >= points[i + 1].v else { continue }
+                if point.v > peak?.v ?? 0 {
+                    peak = point
+                }
+            }
+            return peak
+        }
+
         private enum CodingKeys: String, CodingKey { case color, points, isUnscaled, label }
 
         /// Points travel as one flat number array — `y` to a tenth of a point,
