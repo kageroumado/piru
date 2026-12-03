@@ -7,11 +7,11 @@ import Testing
 @Suite("TimelineOpeningTarget")
 @MainActor
 struct TimelineOpeningTargetTests {
-    private func slice(day: Int, nowY: CGFloat?, height: CGFloat) -> TimelineDayLayout {
+    private func slice(day: Int, nowY: CGFloat?, height: CGFloat, showsAxis: Bool = true) -> TimelineDayLayout {
         TimelineDayLayout(
             date: Date(timeIntervalSince1970: TimeInterval(day) * 86_400),
             isToday: nowY != nil,
-            style: .init(showsAxis: true, bubbleStyle: .full, pkMode: false),
+            style: .init(showsAxis: showsAxis, bubbleStyle: .full, pkMode: false),
             showsLiveEdge: nowY != nil,
             breakAbove: 0,
             fadesAxisBelow: false,
@@ -55,6 +55,15 @@ struct TimelineOpeningTargetTests {
         #expect(split.id == days[0].id)
         // The lower row's top is at the screen's top, so Now sits nowY − y down.
         #expect(abs((1_640 - split.y) - viewport * TimelineOpeningTarget.screenFraction) < 1)
+    }
+
+    @Test
+    func `With the axis off the Now slice is drawn once, as a list`() {
+        // The list ignores the time layout, so a cut at Now's mapped height
+        // would draw the day twice: a clipped copy above, then all of it.
+        let days = [slice(day: 2, nowY: 1_640, height: 2_200, showsAxis: false), slice(day: 1, nowY: nil, height: 2_000, showsAxis: false)]
+        #expect(TimelineOpeningTarget.split(days, viewportHeight: 418) == nil)
+        #expect(TimelineOpeningTarget.resolve(days, viewportHeight: 900) == nil)
     }
 
     @Test
