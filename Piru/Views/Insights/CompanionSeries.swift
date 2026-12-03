@@ -83,12 +83,18 @@ enum CompanionMeasurement: String, Identifiable, CaseIterable {
 // MARK: - Card
 
 /// One companion series: its measured points connected over time, a plain
-/// increased/flat/decreased trend, and its framing line. Renders nothing when the
-/// user has no points for it (an empty monitoring axis needs no card).
+/// increased/flat/decreased trend, each result as a row that deletes from its
+/// context menu, and its framing line.
 struct CompanionSeriesCard: View {
     let measurement: CompanionMeasurement
-    let points: [(date: Date, value: Double)]
+    /// The series' lab results, oldest first.
+    let labs: [LabMeasurement]
     let onAdd: () -> Void
+    let onDelete: (LabMeasurement) -> Void
+
+    private var points: [(date: Date, value: Double)] {
+        labs.map { (date: $0.date, value: $0.value) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -104,6 +110,7 @@ struct CompanionSeriesCard: View {
                 }
             }
 
+            let points = points
             if points.count >= 2 {
                 Chart {
                     ForEach(Array(points.enumerated()), id: \.offset) { _, point in
@@ -121,9 +128,10 @@ struct CompanionSeriesCard: View {
                         AxisValueLabel(format: .dateTime.month(.abbreviated).day()).font(.caption2)
                     }
                 }
-            } else if let only = points.first {
-                Text("\(only.value.formatted(.number.precision(.fractionLength(1)))) \(measurement.unit) on \(only.date, format: .dateTime.year().month(.abbreviated).day())")
-                    .font(.subheadline)
+            }
+
+            ForEach(labs) { lab in
+                LabResultRow(date: lab.date, value: lab.value, unit: measurement.unit) { onDelete(lab) }
             }
 
             Text(measurement.framing)
@@ -144,6 +152,7 @@ struct CompanionSeriesCard: View {
 
     /// Plain first→last trend, the only claim that's honest off a few points.
     private var trendLabel: String? {
+        let points = points
         guard let first = points.first?.value, let last = points.last?.value, first > 0, points.count >= 2 else { return nil }
         let change = (last - first) / first
         if change > 0.05 { return String(localized: "Increased") }
