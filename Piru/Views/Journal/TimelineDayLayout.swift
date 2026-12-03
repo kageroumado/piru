@@ -438,9 +438,12 @@ nonisolated struct TimelineOpeningTarget: Equatable {
     }
 
     /// The slice holding Now and Now's height in it, when Now sits further
-    /// down the strip than ``nowClearance``.
+    /// down the strip than ``nowClearance``. A slice with the axis off stacks
+    /// its bubbles as a list whose height is unrelated to the time layout's
+    /// `nowY` and `totalHeight`, so it has no Now to open at.
     private static func now(in days: [TimelineDayLayout], viewportHeight: CGFloat) -> (index: Int, nowY: CGFloat)? {
         guard viewportHeight > 0, let index = days.firstIndex(where: { $0.nowY != nil }),
+              days[index].style.showsAxis,
               let nowY = days[index].nowY, days[index].totalHeight > 0 else { return nil }
         let precedingHeight = days[..<index].reduce(0) { $0 + $1.totalHeight }
         guard precedingHeight + nowY > nowClearance else { return nil }
