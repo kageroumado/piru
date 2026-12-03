@@ -405,14 +405,18 @@ struct MedFormView: View {
         Binding(
             get: { draft.schedule },
             set: { newValue in
-                // A start date means nothing to a daily or weekday schedule,
-                // so the first cadence that counts from one counts from today,
-                // never from the day the med was first saved.
+                // The first cadence that counts from a start date counts from
+                // today, never from the day the med was first saved. A daily
+                // or weekday schedule hides its start date, so one still ahead
+                // comes back to today rather than hiding the med until then.
                 let countedFromStart = !draft.isAsNeeded && draft.frequency.countsFromStartDate
                 draft.schedule = newValue
                 draft.scheduleTouched = true
-                if !countedFromStart, !draft.isAsNeeded, draft.frequency.countsFromStartDate {
-                    draft.startDate = Calendar.current.journalDay(for: .now)
+                let today = Calendar.current.journalDay(for: .now)
+                if !draft.isAsNeeded, draft.frequency.countsFromStartDate {
+                    if !countedFromStart { draft.startDate = today }
+                } else {
+                    draft.startDate = min(draft.startDate, today)
                 }
             },
         )
@@ -582,7 +586,10 @@ struct MedFormView: View {
         target.frequency = draft.isAsNeeded ? .daily : draft.frequency
         target.frequencyDays = Array(draft.selectedWeekdays)
         target.frequencyIntervalDays = draft.intervalDays
-        target.startDate = draft.startDate
+        target.startDate = MedSchedule.startDateToSave(
+            stored: item?.startDate, picked: draft.startDate, frequency: draft.frequency,
+            isAsNeeded: draft.isAsNeeded, today: Calendar.current.journalDay(for: .now),
+        )
         target.reminderTimesMinutes = draft.isAsNeeded ? [] : sortedTimes
         target.remind = draft.remind
         target.isAsNeeded = draft.isAsNeeded
