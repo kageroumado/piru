@@ -95,7 +95,6 @@ struct MedDetailView: View {
     @Environment(\.appNavigator) private var navigator
     @Query private var substanceColors: [SubstanceColor]
 
-    @State private var showingDeleteConfirmation = false
     @State private var showingProductEditor = false
     @State private var snapshot: MedEditSnapshot?
 
@@ -160,29 +159,7 @@ struct MedDetailView: View {
 
             quietSection
 
-            Section {
-                Button("Delete Med", role: .destructive) {
-                    showingDeleteConfirmation = true
-                }
-                .frame(maxWidth: .infinity)
-                // Attached to the button, not the List — the dialog adapts to a
-                // popover on this screen, and a List-attached popover anchors to
-                // some mid-list row instead of the control that summoned it.
-                .confirmationDialog(
-                    "Delete this med?",
-                    isPresented: $showingDeleteConfirmation,
-                    titleVisibility: .visible,
-                ) {
-                    Button("Delete Med", role: .destructive) {
-                        let identityKey = item.identityKey, sortOrder = item.sortOrder
-                        modelContext.delete(item)
-                        close(identityKey: identityKey, sortOrder: sortOrder)
-                    }
-                } message: {
-                    Text("Reminders and adherence tracking stop. Existing entries stay in your journal.")
-                }
-            }
-            .listRowBackground(CardBackground())
+            DeleteMedSection(item: item, onDeleted: close)
         }
         .sheet(isPresented: $showingProductEditor) {
             if let product = CustomSubstanceStore.shared.combination(named: item.substance) {
@@ -511,5 +488,64 @@ struct MedDetailView: View {
     private func nextSuggestedTime(after times: [Int]) -> Int {
         guard let latest = times.max() else { return 9 * 60 }
         return min(latest + 6 * 60, 22 * 60)
+    }
+}
+
+// MARK: - Delete
+
+/// Delete Med, offering to delete the product the med takes when no other med
+/// takes it, so a product made for this med does not stay behind in Your
+/// Products. Logged doses are untouched either way: a dose names its product
+/// by label only.
+private struct DeleteMedSection: View {
+    let item: DailyDoseItem
+    let onDeleted: (_ identityKey: String, _ sortOrder: Int) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var showingConfirmation = false
+    @State private var soleProduct: CustomSubstanceEntry?
+
+    var body: some View {
+        Section {
+            Button("Delete Med", role: .destructive) {
+                soleProduct = productOnlyThisMedTakes()
+                showingConfirmation = true
+            }
+            .frame(maxWidth: .infinity)
+            // Attached to the button, not the List — the dialog adapts to a
+            // popover on this screen, and a List-attached popover anchors to
+            // some mid-list row instead of the control that summoned it.
+            .confirmationDialog(
+                "Delete this med?",
+                isPresented: $showingConfirmation,
+                titleVisibility: .visible,
+            ) {
+                Button("Delete Med", role: .destructive) { delete(alsoDeleting: nil) }
+                if let product = soleProduct {
+                    Button("Delete Med and \(product.resolvedDisplayName)", role: .destructive) {
+                        delete(alsoDeleting: product)
+                    }
+                }
+            } message: {
+                Text("Reminders and adherence tracking stop. Existing entries stay in your journal.")
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+
+    /// The product this med takes, when no other med takes it.
+    private func productOnlyThisMedTakes() -> CustomSubstanceEntry? {
+        let store = CustomSubstanceStore.shared
+        guard let product = store.combination(named: item.substance) else { return nil }
+        let others = ((try? modelContext.fetch(FetchDescriptor<DailyDoseItem>())) ?? [])
+            .filter { $0.persistentModelID != item.persistentModelID }
+        return store.productNames(takenBy: others.map(\.substance)).contains(product.name) ? nil : product
+    }
+
+    private func delete(alsoDeleting product: CustomSubstanceEntry?) {
+        let identityKey = item.identityKey, sortOrder = item.sortOrder
+        modelContext.delete(item)
+        if let product { CustomSubstanceStore.shared.delete(product) }
+        onDeleted(identityKey, sortOrder)
     }
 }
