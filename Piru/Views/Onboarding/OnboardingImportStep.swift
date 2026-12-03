@@ -13,6 +13,7 @@ struct OnboardingImportStep: View {
     @State private var imported = false
     @State private var error: String?
     @State private var lockedBackup: BackupFileImport.LockedBackup?
+    @State private var libraryOverrides: BackupFileImport.LibraryOverrides?
 
     var body: some View {
         OnboardingLayout(
@@ -68,25 +69,31 @@ struct OnboardingImportStep: View {
             handlePicked(result)
         }
         .backupPassphraseAlert(for: $lockedBackup, onUnlock: restore)
+        .libraryOverridesAlert(for: $libraryOverrides) { agreed in
+            Task { await finish(BackupFileImport.importAgreed(agreed, context: modelContext)) }
+        }
     }
 
     private func handlePicked(_ result: Result<URL, Error>) {
-        Task {
-            switch await BackupFileImport.importPicked(result, context: modelContext) {
-            case .imported: succeed()
-            case let .locked(backup): lockedBackup = backup
-            case let .asksStrategy(plaintext): restore(plaintext)
-            case let .needsPeople(pending):
-                PsyLogImportRequest.present(pending) { outcome in
-                    switch outcome {
-                    case .imported: succeed()
-                    case .cancelled: break
-                    case let .failed(message): error = message
-                    }
+        Task { await finish(BackupFileImport.importPicked(result, context: modelContext)) }
+    }
+
+    private func finish(_ outcome: BackupFileImport.Outcome) {
+        switch outcome {
+        case .imported: succeed()
+        case let .locked(backup): lockedBackup = backup
+        case let .overridesLibrary(overrides): libraryOverrides = overrides
+        case let .asksStrategy(plaintext): restore(plaintext)
+        case let .needsPeople(pending):
+            PsyLogImportRequest.present(pending) { outcome in
+                switch outcome {
+                case .imported: succeed()
+                case .cancelled: break
+                case let .failed(message): error = message
                 }
-            case .cancelled: break
-            case let .failed(message): error = message
             }
+        case .cancelled: break
+        case let .failed(message): error = message
         }
     }
 

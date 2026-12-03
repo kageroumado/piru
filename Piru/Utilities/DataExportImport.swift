@@ -132,6 +132,9 @@ enum DataExportImport {
             throw ImportFileError.notJSON
         }
         guard let object = json as? [String: Any] else { throw ImportFileError.unrecognized }
+        // First, so the keys of a plain shape beside a sealed payload never
+        // send the file to an importer that would read them and skip the seal.
+        if object["sealed"] != nil, object["kind"] != nil { throw ImportFileError.encrypted }
         if object["piruExportVersion"] != nil {
             guard let version = object["piruExportVersion"] as? Int else { throw ImportFileError.unrecognized }
             let appVersion = object["appVersion"] as? String
@@ -143,7 +146,6 @@ enum DataExportImport {
         if object["experiences"] != nil { return .psyLog }
         if object["doseEntries"] != nil { return .legacy }
         if isDrugsPro(object) { return .drugsPro }
-        if object["sealed"] != nil, object["kind"] != nil { throw ImportFileError.encrypted }
         throw ImportFileError.unrecognized
     }
 
@@ -332,6 +334,36 @@ enum DataExportImport {
             }
         }
         return rendered
+    }
+
+    /// Every custom substance a Piru file carries, in each of its profiles'
+    /// journals, or an older Piru PsychonautWiki-format export does; empty for
+    /// any other file.
+    nonisolated static func customSubstances(in data: Data) -> [PiruCustomSubstanceData] {
+        switch try? classify(data) {
+        case .piruNative:
+            guard let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
+            return file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+        case .psyLog:
+            return (try? JSONDecoder().decode(PsyLogFile.self, from: data))?.piruCustomSubstances ?? []
+        default:
+            return []
+        }
+    }
+
+    /// The library substances `customs` would personalize, by title: each one
+    /// an entry names, by its name or an alias, and has a name, doses, a
+    /// duration or a half-life to show in place of the library's
+    /// (``Substance/applyingOverride(from:)``).
+    static func librarySubstances(personalizedBy customs: [PiruCustomSubstanceData]) -> [String] {
+        var titles: [String] = []
+        for custom in customs {
+            guard let row = SubstanceStore.shared.timelineRow(CustomSubstanceStore.canonicalKey(custom.name)),
+                  row.applyingOverride(from: custom.asEntry).sources.contains(CustomSubstanceEntry.userDefinedSource),
+                  !titles.contains(row.displayTitle) else { continue }
+            titles.append(row.displayTitle)
+        }
+        return titles
     }
 
     /// Merge imported custom substances into the store: add new ones, update

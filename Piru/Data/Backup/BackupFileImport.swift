@@ -5,7 +5,8 @@ import SwiftData
 /// imports at once, an encrypted backup comes back locked, a Piru export
 /// headed for a journal that holds entries comes back for the Merge or Replace
 /// question — so every import surface offers one picker rather than asking the
-/// user which kind of file they have.
+/// user which kind of file they have. A plain file that would personalize
+/// library substances comes back waiting for the user to agree to it first.
 enum BackupFileImport {
     /// An encrypted backup read from a picked file, waiting to be unlocked.
     struct LockedBackup: Identifiable {
@@ -15,12 +16,28 @@ enum BackupFileImport {
         let needsPassphrase: Bool
     }
 
+    /// A plain file read from a picked file whose custom substances would
+    /// personalize library substances, waiting for the user to agree to it.
+    /// Anyone can write a plain file, so the name, doses, duration or
+    /// half-life it would show in place of the library's are theirs to accept
+    /// first. A sealed backup is not asked; it restores through Merge or
+    /// Replace once its passphrase or this device's key has opened it.
+    struct LibraryOverrides {
+        let data: Data
+        let people: PsyLogPendingImport?
+        /// The library substances the file would personalize, by title.
+        let substances: [String]
+    }
+
     enum Outcome {
         case imported
         case locked(LockedBackup)
         /// A Piru export picked while the journal holds entries: nothing is
         /// imported until the caller has asked whether it merges or replaces.
         case asksStrategy(Data)
+        /// A plain file that would personalize library substances: nothing is
+        /// imported until the user has agreed to it (``importAgreed(_:context:)``).
+        case overridesLibrary(LibraryOverrides)
         /// A PsychonautWiki file naming other people: nothing is imported until
         /// the people sheet says whose journal each person's doses go into.
         case needsPeople(PsyLogPendingImport)
@@ -31,8 +48,9 @@ enum BackupFileImport {
     }
 
     /// Reads the picked file off the main actor and imports it, or returns it
-    /// locked when it is an encrypted backup, or pending when it is a
-    /// PsychonautWiki file that names other people.
+    /// locked when it is an encrypted backup, waiting when it would personalize
+    /// library substances, or pending when it is a PsychonautWiki file that
+    /// names other people.
     static func importPicked(_ result: Result<URL, Error>, context: ModelContext) async -> Outcome {
         let url: URL
         switch result {
@@ -44,23 +62,42 @@ enum BackupFileImport {
         }
         defer { url.stopAccessingSecurityScopedResource() }
         do {
-            let (data, people) = try await Task.detached {
+            let (data, people, customs) = try await Task.detached {
                 let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
                 guard size <= BackupCrypto.maxEnvelopeBytes else { throw BackupManager.ManagerError.fileTooLarge }
                 let data = try Data(contentsOf: url)
-                return (data, PsyLogPendingImport.inspect(data))
+                return (data, PsyLogPendingImport.inspect(data), DataExportImport.customSubstances(in: data))
             }.value
-            if let people { return .needsPeople(people) }
-            if asksStrategy(for: data, context: context) { return .asksStrategy(data) }
-            do {
-                guard try await BackupManager.shared.restore(plaintext: data, strategy: .merge, context: context) else {
-                    return .cancelled
-                }
-            } catch ImportFileError.encrypted {
-                return await locked(data)
+            // A file named as an encrypted backup opens as one or not at all.
+            if url.pathExtension.lowercased() == BackupManager.fileExtension { return await locked(data) }
+            await SubstanceStore.shared.ensureAllLoaded()
+            let personalized = DataExportImport.librarySubstances(personalizedBy: customs)
+            guard personalized.isEmpty else {
+                return .overridesLibrary(LibraryOverrides(data: data, people: people, substances: personalized))
+            }
+            return await importPlain(data, people: people, context: context)
+        } catch {
+            return .failed(DataExportImport.importErrorMessage(for: error))
+        }
+    }
+
+    /// Imports a file the user agreed to (``Outcome/overridesLibrary(_:)``),
+    /// asking about its people or Merge or Replace as any plain file would.
+    static func importAgreed(_ overrides: LibraryOverrides, context: ModelContext) async -> Outcome {
+        await importPlain(overrides.data, people: overrides.people, context: context)
+    }
+
+    private static func importPlain(_ data: Data, people: PsyLogPendingImport?, context: ModelContext) async -> Outcome {
+        if let people { return .needsPeople(people) }
+        if asksStrategy(for: data, context: context) { return .asksStrategy(data) }
+        do {
+            guard try await BackupManager.shared.restore(plaintext: data, strategy: .merge, context: context) else {
+                return .cancelled
             }
             DataExportImport.refreshLiveStores(container: context.container)
             return .imported
+        } catch ImportFileError.encrypted {
+            return await locked(data)
         } catch {
             return .failed(DataExportImport.importErrorMessage(for: error))
         }

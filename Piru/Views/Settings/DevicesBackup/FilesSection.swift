@@ -17,6 +17,9 @@ struct JournalFilesSection: View {
     @State private var showingExportPassphrase = false
     /// A picked encrypted backup, until its passphrase opens it.
     @State private var lockedBackup: BackupFileImport.LockedBackup?
+    /// A picked plain file that would personalize library substances, until
+    /// the user agrees to it.
+    @State private var libraryOverrides: BackupFileImport.LibraryOverrides?
     /// Merge-or-replace, once the payload to restore is known.
     @State private var showingStrategyDialog = false
     /// The save panel for a plain (unencrypted) export.
@@ -55,6 +58,11 @@ struct JournalFilesSection: View {
             .backupPassphraseAlert(for: $lockedBackup) { plaintext in
                 model.prepareRestore(plaintext: plaintext)
                 showingStrategyDialog = true
+            }
+            .libraryOverridesAlert(for: $libraryOverrides) { agreed in
+                Task.immediate(name: "Import an agreed file") {
+                    await follow(model.importAgreed(agreed, context: modelContext))
+                }
             }
             .sheet(item: $model.exported, onDismiss: { model.cleanupExportedFile() }) { item in
                 ShareSheet(items: [item.url])
@@ -111,17 +119,23 @@ struct JournalFilesSection: View {
 
     private func handlePickedFile(_ result: Result<URL, Error>) {
         Task.immediate(name: "Route a picked file") {
-            switch await model.route(picked: result, context: modelContext) {
-            case let .spreadsheet(url):
-                SpreadsheetImportModel.pendingFile = url
-                navigator.present(.spreadsheetImport)
-            case let .locked(backup):
-                lockedBackup = backup
-            case .asksStrategy:
-                showingStrategyDialog = true
-            case .done:
-                break
-            }
+            await follow(model.route(picked: result, context: modelContext))
+        }
+    }
+
+    private func follow(_ step: DataStorageModel.ImportStep) {
+        switch step {
+        case let .spreadsheet(url):
+            SpreadsheetImportModel.pendingFile = url
+            navigator.present(.spreadsheetImport)
+        case let .locked(backup):
+            lockedBackup = backup
+        case let .overridesLibrary(overrides):
+            libraryOverrides = overrides
+        case .asksStrategy:
+            showingStrategyDialog = true
+        case .done:
+            break
         }
     }
 }

@@ -105,6 +105,8 @@ final class DataStorageModel {
         case spreadsheet(URL)
         /// An encrypted backup this device can't open by itself: its passphrase or key first.
         case locked(BackupFileImport.LockedBackup)
+        /// A plain file that would personalize library substances: the user agrees to it first.
+        case overridesLibrary(BackupFileImport.LibraryOverrides)
         /// A backup to restore: the merge-or-replace choice comes next.
         case asksStrategy
         /// Imported, cancelled or failed; ``notice`` says which when there is anything to say.
@@ -117,7 +119,16 @@ final class DataStorageModel {
         if case let .success(url) = result, Self.isSpreadsheet(url) {
             return .spreadsheet(url)
         }
-        switch await BackupFileImport.importPicked(result, context: context) {
+        return await finishImport(BackupFileImport.importPicked(result, context: context))
+    }
+
+    /// Imports a file the user agreed may personalize library substances.
+    func importAgreed(_ overrides: BackupFileImport.LibraryOverrides, context: ModelContext) async -> ImportStep {
+        await finishImport(BackupFileImport.importAgreed(overrides, context: context))
+    }
+
+    private func finishImport(_ outcome: BackupFileImport.Outcome) -> ImportStep {
+        switch outcome {
         case .imported:
             notice = Notice(
                 title: String(localized: "Import Complete"),
@@ -125,6 +136,8 @@ final class DataStorageModel {
             )
         case let .locked(backup):
             return .locked(backup)
+        case let .overridesLibrary(overrides):
+            return .overridesLibrary(overrides)
         case let .asksStrategy(data):
             pendingRestore = data
             return .asksStrategy
