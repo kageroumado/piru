@@ -202,8 +202,8 @@ nonisolated enum DeepLink {
 
         case "entry":
             guard let tsString = pathSegments.first,
-                  let ts = TimeInterval(tsString) else { return nil }
-            let timestamp = Date(timeIntervalSince1970: ts)
+                  let ts = TimeInterval(tsString),
+                  let timestamp = inRange(Date(timeIntervalSince1970: ts)) else { return nil }
             // `id` is optional: pre-V4 URLs and the Live Activity's
             // timestamp-only links omit it, and the route's lookup falls back
             // to the ±2 s window.
@@ -340,12 +340,22 @@ nonisolated enum DeepLink {
     /// seconds (`2026-10-18T09:30:00Z`, `…09:30:00+02:00`), or Unix epoch seconds.
     private static func date(named value: String) -> Date? {
         if let date = try? Date(value, strategy: .iso8601) {
-            return date
+            return inRange(date)
         }
-        if let seconds = Double(value), seconds.isFinite, seconds > 0 {
-            return Date(timeIntervalSince1970: seconds)
+        if let seconds = Double(value), seconds > 0 {
+            return inRange(Date(timeIntervalSince1970: seconds))
         }
         return nil
+    }
+
+    /// A date a link wrote, or `nil` outside `Date.distantPast ... .distantFuture`.
+    /// Epoch seconds can name a moment the journal cannot do arithmetic on: far
+    /// enough out, a timestamp traps `Int(_:)` and `Duration`, and an hour added
+    /// to it changes nothing, so a loop stepping by hours never ends. A `nan`
+    /// is no date either: a route carrying one is unequal to itself, and the
+    /// same link opened twice stacks its sheet twice.
+    private static func inRange(_ date: Date) -> Date? {
+        date >= .distantPast && date <= .distantFuture ? date : nil
     }
 
     /// The `time=` form the encoder writes: UTC ISO 8601 to the second. A date
