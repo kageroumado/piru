@@ -560,8 +560,8 @@ final class ToleranceStore {
         guard !scheduled.isEmpty else { return [] }
         let opens = AdherenceCalculator.scheduleOpens(for: scheduled, entries: entries, now: now, calendar: calendar)
         let products = CustomSubstanceStore.shared.productMeds
-        let today = calendar.startOfDay(for: now)
-        let todayEntries = entries.filter { $0.timestamp >= today && $0.timestamp <= now }
+        let todayStart = calendar.journalDayStart(of: calendar.journalDay(for: now))
+        let todayEntries = entries.filter { $0.timestamp >= todayStart && $0.timestamp <= now }
         return scheduled.compactMap { item in
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)
             let doses = todayEntries
@@ -742,25 +742,22 @@ final class ToleranceStore {
         guard !meds.isEmpty, horizonMinutes > 0 else { return [] }
         let calendar = Calendar.current
         let end = now.addingTimeInterval(horizonMinutes * 60)
-        let today = calendar.startOfDay(for: now)
+        let today = calendar.journalDay(for: now)
         var out: [SimDose] = []
         var day = today
-        while day <= end {
+        while calendar.journalDayStart(of: day) <= end {
             for med in meds where MedSchedule.isDue(
                 startDate: med.startDate, frequency: med.frequency,
                 frequencyDays: med.frequencyDays, intervalDays: med.intervalDays, on: day,
             ) {
                 for minutes in med.slots where day != today || !med.takenTodaySlots.contains(minutes) {
-                    let timestamp = calendar.date(
-                        bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day,
-                    ) ?? day.addingTimeInterval(Double(minutes) * 60)
+                    let timestamp = calendar.date(ofSlot: minutes, inJournalDay: day)
                     if timestamp > now, timestamp <= end {
                         out.append(SimDose(substance: med.substance, amountMg: med.doseMg, timestamp: timestamp))
                     }
                 }
             }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
+            day = calendar.journalDay(after: day)
         }
         return out
     }

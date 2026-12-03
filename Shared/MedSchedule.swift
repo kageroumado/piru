@@ -17,8 +17,8 @@ nonisolated enum MedSchedule {
     /// ignore it.
     static func isDue(
         startDate: Date, frequency: DoseFrequency, frequencyDays: [Int], intervalDays: Int, on date: Date,
+        calendar: Calendar = .current,
     ) -> Bool {
-        let calendar = Calendar.current
         let day = calendar.startOfDay(for: date)
         let start = calendar.startOfDay(for: startDate)
 

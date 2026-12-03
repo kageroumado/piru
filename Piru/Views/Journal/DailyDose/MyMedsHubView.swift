@@ -397,14 +397,16 @@ private struct MedRow: View {
             return dose
         }
         let times = item.reminderTimesMinutes
-        guard !times.isEmpty else {
-            return "\(dose) · \(String(localized: "anytime"))"
-        }
-        let inGroup = times.filter { MedTimeGroup.group(forMinutes: $0) == group }
-        let others = times.filter { MedTimeGroup.group(forMinutes: $0) != group }
-        var text = "\(dose) · \(inGroup.map(MedTimeGroup.clockText).joined(separator: " · "))"
-        if !others.isEmpty {
-            text += " · \(String(localized: "also \(others.map(MedTimeGroup.clockText).joined(separator: ", "))"))"
+        var text: String
+        if times.isEmpty {
+            text = "\(dose) · \(String(localized: "anytime"))"
+        } else {
+            let inGroup = times.filter { MedTimeGroup.group(forMinutes: $0) == group }
+            let others = times.filter { MedTimeGroup.group(forMinutes: $0) != group }
+            text = "\(dose) · \(inGroup.map(MedTimeGroup.clockText).joined(separator: " · "))"
+            if !others.isEmpty {
+                text += " · \(String(localized: "also \(others.map(MedTimeGroup.clockText).joined(separator: ", "))"))"
+            }
         }
         if item.frequency != .daily {
             text += " · \(item.frequencyShortLabel)"
