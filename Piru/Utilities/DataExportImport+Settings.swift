@@ -322,6 +322,28 @@ extension DataExportImport {
         )
     }
 
+    /// The source priority a Piru file carries at its top level, where an
+    /// import reads app preferences from; empty for any other file and for one
+    /// without the table.
+    nonisolated static func sourcePreferences(in data: Data) -> [SubstanceStore.SourcePreference] {
+        guard case .piruNative = try? classify(data) else { return [] }
+        let table = (try? JSONDecoder().decode(PiruFile.self, from: data))?.settings?.sourcePreferences ?? []
+        return table.map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
+    }
+
+    /// Whether a merge of `table` would leave `sources` different: it is taken
+    /// only over an untouched table (``applySettings(_:mode:to:)``), and each
+    /// source the file does not name keeps its own rank and state
+    /// (``SubstanceStore/restoreSourcePreferences(_:)``).
+    static func sourcePriority(
+        of sources: SubstanceStore = .shared, changedBy table: [SubstanceStore.SourcePreference],
+    ) -> Bool {
+        guard sources.sourcePreferencesAreDefault() else { return false }
+        let current = sources.sourcePreferences()
+        let named = Dictionary(table.map { ($0.slug, $0) }, uniquingKeysWith: { _, last in last })
+        return current.map { named[$0.slug] ?? $0 } != current
+    }
+
     /// Applies an exported settings section. A replace restores every listed
     /// key the file carries, removing the ones it records as unset, and takes
     /// the file's source priority. A merge only fills keys this install has

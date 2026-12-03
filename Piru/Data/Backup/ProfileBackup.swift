@@ -140,7 +140,11 @@ extension BackupManager {
         var journals = [(plan.ownerTarget ?? directory.owner.id, top)]
         for journal in section.journals {
             guard let target = targets[journal.profileID] else { continue }
-            journals.append((target, journal.file))
+            var file = journal.file
+            // A journal's preferences are never applied: they travel once, with
+            // the top level, the one table an import is asked about.
+            file.settings = nil
+            journals.append((target, file))
         }
         for (target, file) in journals {
             guard let profile = directory.profile(id: target) else { continue }

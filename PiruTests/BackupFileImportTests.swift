@@ -6,7 +6,7 @@ import Testing
 /// What a picked file may do: a sealed backup opens only with its key whatever
 /// plain keys sit beside the seal, a plain file never imports under an
 /// encrypted backup's name, and one that would personalize library substances
-/// waits for the user to agree to it.
+/// or change an untouched source priority waits for the user to agree to it.
 @Suite("BackupFileImport — picked files", .serialized)
 @MainActor
 struct BackupFileImportTests {
@@ -41,6 +41,31 @@ struct BackupFileImportTests {
       "timestamp": 1764000000000, "tags": [], "isBackgroundMed": false
     }]
     """#
+
+    /// `store`'s table with every source but `slug` switched off, each at its own rank.
+    private static func table(leavingOn slug: String, in store: SubstanceStore) -> [SubstanceStore.SourcePreference] {
+        store.sourcePreferences().map { .init(slug: $0.slug, priority: $0.priority, enabled: $0.slug == slug) }
+    }
+
+    private static func settings(_ table: [SubstanceStore.SourcePreference]) -> PiruSettingsData {
+        PiruSettingsData(
+            standard: [:], appGroup: [:],
+            sourcePreferences: table.map { PiruSourcePreferenceData(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) },
+        )
+    }
+
+    /// The `settings` key of a Piru file that carries `table`.
+    private static func setting(_ table: [SubstanceStore.SourcePreference]) throws -> String {
+        try #", "settings": "# + #require(String(bytes: JSONEncoder().encode(settings(table)), encoding: .utf8))
+    }
+
+    /// Puts the app's own table back when a failing test let a file change
+    /// it, so the next run starts from the default.
+    private static func restoreAppTable() {
+        if !SubstanceStore.shared.sourcePreferencesAreDefault() {
+            SubstanceStore.shared.resetSourcePriorityToDefaults()
+        }
+    }
 
     private static func personalized(by data: Data) async -> [String] {
         await SubstanceStore.shared.ensureAllLoaded()
@@ -167,6 +192,69 @@ struct BackupFileImportTests {
         #expect(await Self.personalized(by: psyLog) == [caffeine])
     }
 
+    // MARK: - The source priority a file sets
+
+    @Test
+    func `A file is asked about its source priority exactly when a merge would write it`() throws {
+        let (defaults, defaultsDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(defaults, tempDir: defaultsDir) }
+        let own = defaults.sourcePreferences()
+        let primaries = SubstanceStore.reorderableSourceSlugs
+        let tables: [[SubstanceStore.SourcePreference]] = [
+            Self.table(leavingOn: "psychonautwiki", in: defaults),
+            // Every source Source Priority lists off, the rest left on.
+            own.map { .init(slug: $0.slug, priority: $0.priority, enabled: !primaries.contains($0.slug)) },
+            // The same sources, in the opposite order.
+            own.map { .init(slug: $0.slug, priority: own.count + 1 - $0.priority, enabled: $0.enabled) },
+            // One source named, and one named twice: the later row is the one written.
+            [.init(slug: "tripsit", priority: 6, enabled: false)],
+            [.init(slug: "tripsit", priority: 6, enabled: false), .init(slug: "tripsit", priority: 6, enabled: true)],
+            // The table as it is, a source this build does not know, and no table.
+            own,
+            [.init(slug: "not-a-source", priority: 1, enabled: false)],
+            [],
+        ]
+        for table in tables {
+            let (store, tempDir) = try makeIsolatedSubstanceStore()
+            defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+            let asked = DataExportImport.sourcePriority(of: store, changedBy: table)
+            store.restoreSourcePreferences(table)
+            #expect(asked == (store.sourcePreferences() != own), "\(table)")
+        }
+    }
+
+    @Test
+    func `A source priority changed here is kept by a merge, so there is nothing to agree to`() throws {
+        let (store, tempDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+        let table = Self.table(leavingOn: "psychonautwiki", in: store)
+        #expect(DataExportImport.sourcePriority(of: store, changedBy: table))
+
+        store.setPrimarySourcePriority(orderedPrimarySlugs: store.primarySourceStates().map(\.slug).reversed())
+        #expect(!DataExportImport.sourcePriority(of: store, changedBy: table))
+    }
+
+    @Test
+    func `A profile's journal sets no source priority: app preferences come from the top level alone`() throws {
+        let app = SubstanceStore.shared
+        try #require(app.sourcePreferencesAreDefault())
+        defer { Self.restoreAppTable() }
+        let (source, _) = try makeScratchProfileDirectory()
+        let alice = try source.addProfile(name: "Alice")
+        var file = try DataExportImport.makeBackupFile(context: source.activeContainer.mainContext, directory: source)
+        file.profiles?.journals[0].file.settings = Self.settings(Self.table(leavingOn: "psychonautwiki", in: app))
+        // The question reads the top level, which names the table as it is.
+        let data = try DataExportImport.encodeJSON(file)
+        #expect(!DataExportImport.sourcePriority(changedBy: DataExportImport.sourcePreferences(in: data)))
+
+        let (restored, _) = try makeScratchProfileDirectory()
+        try BackupManager.shared.apply(
+            plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
+        )
+        #expect(restored.profile(id: alice.id) != nil)
+        #expect(app.sourcePreferencesAreDefault())
+    }
+
     // MARK: - The picked file
 
     @Test
@@ -194,6 +282,7 @@ struct BackupFileImportTests {
             return
         }
         #expect(try await waiting.substances == [Self.title("Caffeine")])
+        #expect(!waiting.changesSourcePriority)
         #expect(waiting.data == plain)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
 
@@ -202,5 +291,47 @@ struct BackupFileImportTests {
         try DataExportImport.importJSON(data: waiting.data, context: context, customStore: customs)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
         #expect(customs.first(whereName: "Caffeine")?.doses?.common == 1_000 ... 2_000)
+    }
+
+    @Test
+    func `A plain file that would change the source priority waits too, and one question covers a file that does both`() async throws {
+        let app = SubstanceStore.shared
+        try #require(app.sourcePreferencesAreDefault())
+        defer { Self.restoreAppTable() }
+        let table = Self.table(leavingOn: "psychonautwiki", in: app)
+        let context = try makeContext()
+        func waiting(_ plain: Data) async throws -> BackupFileImport.LibraryOverrides? {
+            let url = try Self.picked(plain, named: "Piru.json")
+            defer { try? FileManager.default.removeItem(at: url) }
+            guard case let .overridesLibrary(waiting) = await BackupFileImport.importPicked(.success(url), context: context) else {
+                return nil
+            }
+            #expect(waiting.data == plain)
+            return waiting
+        }
+
+        let setsTable = try Data(#"{"piruExportVersion": 2\#(Self.dose)\#(Self.setting(table))}"#.utf8)
+        let sources = try #require(try await waiting(setsTable), "expected the file to wait for the user")
+        #expect(sources.changesSourcePriority)
+        #expect(sources.substances.isEmpty)
+
+        let both = try #require(try await waiting(Self.file(personalizing: "Caffeine", extra: Self.setting(table))))
+        #expect(both.changesSourcePriority)
+        #expect(try await both.substances == [Self.title("Caffeine")])
+        #expect(app.sourcePreferencesAreDefault())
+        #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
+
+        // What agreeing brings in, through the importer an agreed file ends in.
+        let (store, tempDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+        let suite = "piru.tests.import.sources.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { UserDefaults().removePersistentDomain(forName: suite) }
+        try DataExportImport.importJSON(
+            data: sources.data, context: context, customStore: .forTesting(context: context),
+            settings: .init(standard: defaults, appGroup: defaults, sources: store),
+        )
+        #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
+        #expect(store.sourcePreferences() == table)
     }
 }

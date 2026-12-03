@@ -6,7 +6,8 @@ import SwiftData
 /// headed for a journal that holds entries comes back for the Merge or Replace
 /// question — so every import surface offers one picker rather than asking the
 /// user which kind of file they have. A plain file that would personalize
-/// library substances comes back waiting for the user to agree to it first.
+/// library substances, or whose source priority would take the place of this
+/// install's, comes back waiting for the user to agree to it first.
 enum BackupFileImport {
     /// An encrypted backup read from a picked file, waiting to be unlocked.
     struct LockedBackup: Identifiable {
@@ -17,17 +18,24 @@ enum BackupFileImport {
     }
 
     /// A plain file read from a picked file whose custom substances would
-    /// personalize library substances, waiting for the user to agree to it.
+    /// personalize library substances, or whose source priority a merge would
+    /// write over this install's, waiting for the user to agree to it.
     /// Anyone can write a plain file, so the name, doses, duration or
-    /// half-life it would show in place of the library's, and the product it
-    /// would log under a library substance's name, are theirs to accept
-    /// first. A sealed backup is not asked; it restores through Merge or
-    /// Replace once its passphrase or this device's key has opened it.
+    /// half-life it would show in place of the library's, the product it
+    /// would log under a library substance's name, and the sources that
+    /// decide the doses, durations and classes of the whole library, and with
+    /// the classes the interactions, are theirs to accept first. A sealed
+    /// backup is not asked; it restores through Merge or Replace once its
+    /// passphrase or this device's key has opened it.
     struct LibraryOverrides {
         let data: Data
         let people: PsyLogPendingImport?
         /// The library substances the file would personalize, by title.
         let substances: [String]
+        /// A merge would write the file's source priority over this install's.
+        /// No count of sources goes with it: a file that leaves most of them
+        /// on can still switch off every one Source Priority lists.
+        let changesSourcePriority: Bool
     }
 
     enum Outcome {
@@ -50,8 +58,8 @@ enum BackupFileImport {
 
     /// Reads the picked file off the main actor and imports it, or returns it
     /// locked when it is an encrypted backup, waiting when it would personalize
-    /// library substances, or pending when it is a PsychonautWiki file that
-    /// names other people.
+    /// library substances or change the source priority, or pending when it is
+    /// a PsychonautWiki file that names other people.
     static func importPicked(_ result: Result<URL, Error>, context: ModelContext) async -> Outcome {
         let url: URL
         switch result {
@@ -63,19 +71,24 @@ enum BackupFileImport {
         }
         defer { url.stopAccessingSecurityScopedResource() }
         do {
-            let (data, people, customs) = try await Task.detached {
+            let (data, people, customs, table) = try await Task.detached {
                 let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
                 guard size <= BackupCrypto.maxEnvelopeBytes else { throw BackupManager.ManagerError.fileTooLarge }
                 let data = try Data(contentsOf: url)
-                return (data, PsyLogPendingImport.inspect(data), DataExportImport.customSubstances(in: data))
+                return (
+                    data, PsyLogPendingImport.inspect(data),
+                    DataExportImport.customSubstances(in: data), DataExportImport.sourcePreferences(in: data),
+                )
             }.value
             // A file named as an encrypted backup opens as one or not at all.
             if url.pathExtension.lowercased() == BackupManager.fileExtension { return await locked(data) }
             await SubstanceStore.shared.ensureAllLoaded()
-            let personalized = DataExportImport.librarySubstances(personalizedBy: customs)
-            guard personalized.isEmpty else {
-                return .overridesLibrary(LibraryOverrides(data: data, people: people, substances: personalized))
-            }
+            let overrides = LibraryOverrides(
+                data: data, people: people,
+                substances: DataExportImport.librarySubstances(personalizedBy: customs),
+                changesSourcePriority: DataExportImport.sourcePriority(changedBy: table),
+            )
+            guard overrides.substances.isEmpty, !overrides.changesSourcePriority else { return .overridesLibrary(overrides) }
             return await importPlain(data, people: people, context: context)
         } catch {
             return .failed(DataExportImport.importErrorMessage(for: error))

@@ -635,6 +635,7 @@ final class SubstanceStore {
         zeroOrderKineticsCache = nil
         pkInteractionsByID.removeAll(keepingCapacity: true)
         pharmacologyParamsByName.removeAll(keepingCapacity: true)
+        InteractionChecker.invalidateClassCache()
     }
 
     /// Re-resolve everything cached in the previous app language. The new batch
