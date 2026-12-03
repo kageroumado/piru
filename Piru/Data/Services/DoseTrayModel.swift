@@ -201,6 +201,7 @@ final class DoseTrayModel {
             tint: SubstancePalette.tint(for: item.substance, tintMap: colorLookup),
             librarySubstance: SubstanceLibrary.lookup(item.substance.lowercased()),
             productName: item.productName,
+            saltForm: item.saltForm,
             isFromDailySet: true,
             isBackgroundMed: item.isBackgroundMed,
         )
@@ -306,6 +307,7 @@ final class DoseTrayModel {
                 productName: med.productName,
                 librarySubstance: SubstanceLibrary.lookup(med.substance.lowercased()),
                 route: med.route,
+                saltForm: med.saltForm,
             )
             let chip = StagedChipKey(route: med.route, unit: med.unit, amountKey: displayKey(med.amount))
             return [StagedChipUnit(identity: identity, chip: chip): 1]

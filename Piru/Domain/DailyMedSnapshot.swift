@@ -13,6 +13,9 @@ import Foundation
 struct DailyMedSnapshot: Equatable {
     let substance: String
     let productName: String?
+    /// The ester or salt the med is taken as ("Valerate"), carried onto the
+    /// dose a pill stages.
+    let saltForm: String?
     let route: RouteOfAdministration
     let amount: Double
     let unit: String
@@ -25,6 +28,7 @@ struct DailyMedSnapshot: Equatable {
     init(_ item: DailyDoseItem) {
         substance = item.substance
         productName = item.productName
+        saltForm = item.saltForm
         route = item.route
         amount = item.amount
         unit = item.unit
