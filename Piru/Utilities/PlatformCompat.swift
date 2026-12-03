@@ -51,6 +51,16 @@ enum PlatformPasteboard {
         #endif
     }
 
+    /// The text on the pasteboard. On iOS, reading it asks the user first
+    /// when the text came from another app.
+    static var string: String? {
+        #if canImport(UIKit)
+            UIPasteboard.general.string
+        #elseif canImport(AppKit)
+            NSPasteboard.general.string(forType: .string)
+        #endif
+    }
+
     /// Copy a secret: it leaves the pasteboard after two minutes. On iOS it
     /// also stays on this device; a Mac shares its pasteboard with the
     /// user's other devices whatever an item asks.

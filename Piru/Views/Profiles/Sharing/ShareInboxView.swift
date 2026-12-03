@@ -101,6 +101,7 @@ private struct PairedNotice: View {
                 )
             }
             .listRowBackground(Color.clear)
+            PairingCheckSection(person: person)
             Section {
                 if !bothWays {
                     Button("Show Your Code") { navigator.present(.pairing(shownTo: person.id), replacingTop: true) }

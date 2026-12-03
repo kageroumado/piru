@@ -119,8 +119,8 @@ private struct ShareRecipientRow: View {
     }
 }
 
-/// Settings ▸ Profiles ▸ People: everyone paired from another phone, and the
-/// way to pair with someone new.
+/// Settings ▸ Profiles ▸ People: everyone paired from another phone, each
+/// opening their check code, and the way to pair with someone new.
 struct PeopleSection: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -129,15 +129,19 @@ struct PeopleSection: View {
     var body: some View {
         Section {
             ForEach(directory.people) { person in
-                HStack(spacing: Spacing.lg) {
-                    ProfileAvatarView(person.profile, diameter: 36)
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: person.profile.name)
-                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .omitted))")
-                            .captionSecondary()
+                NavigationLink {
+                    PairedPersonView(person: person)
+                } label: {
+                    HStack(spacing: Spacing.lg) {
+                        ProfileAvatarView(person.profile, diameter: 36)
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: person.profile.name)
+                            Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .omitted))")
+                                .captionSecondary()
+                        }
                     }
+                    .padding(.vertical, Spacing.xxs)
                 }
-                .padding(.vertical, Spacing.xxs)
                 .swipeActions {
                     Button("Unpair", role: .destructive) { unpairing = person }
                 }
