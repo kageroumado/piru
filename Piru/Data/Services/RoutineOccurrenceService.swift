@@ -312,27 +312,19 @@ enum RoutineOccurrenceService {
         )
     }
 
-    /// The slot keys whose reminder today needs no more re-asks: `logged` or
-    /// `skipped`. Assumes ``reconcile(in:)`` ran this pass.
+    /// The slot keys of the current journal day that need no reminder and no
+    /// re-ask: `logged` or `skipped`. Assumes ``reconcile(in:)`` ran this pass.
     ///
-    /// Reminders fire on the wall clock, so "today's" 8:00 re-ask is the one
-    /// at 8:00 on today's calendar date. Between midnight and the Day Starts
-    /// At hour that firing belongs to the next journal day, not the current
-    /// one, so the current day's ticked 8:00 must not silence it: only slots
-    /// whose calendar-today firing falls in the current journal day count.
+    /// A key names the slot's firing *in the current journal day*
+    /// (``Foundation/Calendar/date(ofSlot:inJournalDay:boundaryHour:)``): with
+    /// a 4 AM start, a ticked 00:30 slot silences tonight's 00:30, and a ticked
+    /// 8:00 read at 02:00 silences nothing still ahead. The scheduler places
+    /// the firing; this only says which slots are done.
     static func satisfiedSlotKeys(in context: ModelContext, now: Date = .now) -> Set<String> {
-        let calendar = Calendar.current
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
-        let calendarToday = calendar.startOfDay(for: now)
+        let today = Calendar.current.journalDay(for: now)
         return Set(
             todaysOccurrences(today, in: context)
                 .filter { $0.state == .logged || $0.state == .skipped }
-                .filter { occurrence in
-                    guard let minutes = occurrence.slotMinutes else { return true }
-                    let firing = AdherenceCalculator.slotDate(minutes: minutes, on: calendarToday, calendar: calendar, boundaryHour: 0)
-                    return calendar.journalDay(for: firing, boundaryHour: boundaryHour) == today
-                }
                 .map(slotKey(for:)),
         )
     }

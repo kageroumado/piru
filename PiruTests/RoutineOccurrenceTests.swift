@@ -308,4 +308,16 @@ struct RoutineOccurrenceTests {
         #expect(satisfied.contains(key(item, slot: 8 * 60)))
         #expect(!satisfied.contains(key(item, slot: 13 * 60)))
     }
+
+    @Test
+    func `A dose taken hours before its slot satisfies it`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let item = addItem("Magnesium", times: [21 * 60], in: context)
+        addEntry("Magnesium", in: context)
+
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        let satisfied = RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: suiteNow)
+        #expect(satisfied.contains(key(item, slot: 21 * 60)))
+    }
 }
