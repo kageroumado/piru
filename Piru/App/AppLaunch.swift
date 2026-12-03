@@ -65,8 +65,9 @@ enum AppLaunch {
 
         PrivacyEffects.install()
         // The journal files carry their device-backup flag and their file
-        // protection from the first open.
+        // protection from the first open, a paired person's opened later too.
         BackupManager.shared.refreshDeviceBackupExclusion()
+        ProfileDirectory.storeOpened = { BackupManager.shared.refreshDeviceBackupExclusion() }
         PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side

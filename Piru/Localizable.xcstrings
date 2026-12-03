@@ -32390,7 +32390,6 @@
       }
     },
     "Back Up Now" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -32436,8 +32435,53 @@
         }
       }
     },
+    "Back Up Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer copia de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer copia de Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarder Piru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 백업"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer backup do Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份 Piru"
+          }
+        }
+      }
+    },
     "Back Up to a Folder…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -32525,6 +32569,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 已備份到 iCloud"
+          }
+        }
+      }
+    },
+    "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer la copia aquí la reemplaza. Combínala antes para conservar las entradas que tiene y tu diario no."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer la copia aquí la reemplaza. Combínala antes para conservar las entradas que tiene y tu diario no."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarder ici la remplace. Fusionne-la d’abord pour garder les entrées qu’elle contient et que ton journal n’a pas."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 백업하면 기존 백업이 대체됩니다. 먼저 병합하면 기존 백업에만 있는 기록을 저널에 남길 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer backup aqui o substitui. Mescle-o antes para manter os registros que ele tem e que faltam no seu diário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份到这里会替换它。先合并，可以保留它有而你的日记没有的记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。"
           }
         }
       }
@@ -32714,6 +32804,98 @@
         }
       }
     },
+    "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de tu diario. Si pierdes o borras este dispositivo, no se restaurará nada de él."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de tu diario. Si pierdes o borras este dispositivo, no se restaurará nada de él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent rien de ton journal. Si tu perds ou effaces cet appareil, rien n’en sera restauré."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 저널이 전혀 들어가지 않습니다. 기기를 잃어버리거나 지우면 저널은 전혀 복원되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo não incluem nada do seu diário. Se você perder ou apagar este dispositivo, nada dele será restaurado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，日记的任何内容都不会恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，日記的任何內容都不會回復。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de tu diario. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperarlo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de tu diario. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent rien de ton journal. Si tu perds ou effaces cet appareil, seuls la sauvegarde iCloud ou ton dossier de sauvegarde peuvent le récupérer."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 저널이 전혀 들어가지 않습니다. 기기를 잃어버리거나 지우면 iCloud 백업이나 백업 폴더로만 되찾을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo não incluem nada do seu diário. Se você perder ou apagar este dispositivo, só o backup no iCloud ou sua pasta de backup podem recuperá-lo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能把它找回来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能把它找回來。"
+          }
+        }
+      }
+    },
     "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key." : {
       "localizations" : {
         "es" : {
@@ -32806,7 +32988,54 @@
         }
       }
     },
+    "Backups of this device carry your journal as it is." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo incluyen tu diario tal cual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil contiennent ton journal tel quel."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 저널이 그대로 들어갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo incluem seu diário como ele está."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份按原样包含你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份按原樣包含你的日記。"
+          }
+        }
+      }
+    },
     "Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -41874,7 +42103,6 @@
       }
     },
     "Choose Another Folder…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -55116,6 +55344,52 @@
         }
       }
     },
+    "Device Backups Carry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias del dispositivo incluyen"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias del dispositivo incluyen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de l’appareil contiennent"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기 백업에 담을 항목"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups do dispositivo incluem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备备份包含"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裝置備份包含"
+          }
+        }
+      }
+    },
     "Dextrorphan blocks NMDA receptors more strongly than DXM itself does. It's the more dissociative species, and the main reason the character shifts at higher doses rather than simply lasting longer." : {
       "localizations" : {
         "es" : {
@@ -64496,6 +64770,52 @@
         }
       }
     },
+    "Encrypted Backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia cifrada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia cifrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde chiffrée"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화된 백업"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup criptografado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密備份"
+          }
+        }
+      }
+    },
     "Encrypted Backup…" : {
       "localizations" : {
         "es" : {
@@ -69396,7 +69716,54 @@
         }
       }
     },
+    "Everything Piru stores in the app on this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Piru guarda en la app en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que Piru stocke dans l’app sur cet appareil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 이 기기의 앱에 저장하는 모든 것."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o Piru guarda no app neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在这台设备的应用里存储的一切。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 在這部裝置的 App 裡儲存的一切。"
+          }
+        }
+      }
+    },
     "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -69443,6 +69810,7 @@
       }
     },
     "Everything Piru stores in the app on this device. Backups of this device include it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -72768,7 +73136,6 @@
       }
     },
     "Folder" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -88371,6 +88738,7 @@
       }
     },
     "Keep Journal Out of Device Backups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -96356,6 +96724,52 @@
         }
       }
     },
+    "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una copia cifrada de tu diario, con la misma clave que tu copia de iCloud, para que el atajo la guarde donde quieras."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una copia cifrada de tu diario, con la misma clave que tu copia de iCloud, para que el atajo la guarde donde quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crée une sauvegarde chiffrée de ton journal, avec la même clé que ta sauvegarde iCloud, pour que le raccourci l’enregistre où tu veux."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일지의 암호화 백업을 iCloud 백업과 같은 키로 만들어, 단축어가 원하는 곳에 저장할 수 있게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gera um backup criptografado do seu diário, com a mesma chave do seu backup no iCloud, para o atalho salvar onde você quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你的日记生成一份加密备份，用与 iCloud 备份相同的密钥加密，交给快捷指令保存到你选择的地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為你的日記產生一份加密備份，用與 iCloud 備份相同的金鑰加密，交給捷徑儲存到你選擇的地方。"
+          }
+        }
+      }
+    },
     "Manage Meds…" : {
       "localizations" : {
         "es" : {
@@ -98809,6 +99223,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "合併備份"
+          }
+        }
+      }
+    },
+    "Merge It, Then Back Up Here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinarla y luego hacer la copia aquí"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinarla y luego hacer la copia aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fusionner, puis sauvegarder ici"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "병합한 뒤 여기에 백업"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesclar e depois fazer backup aqui"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先合并，再备份到这里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先合併，再備份到這裡"
           }
         }
       }
@@ -111925,6 +112385,52 @@
         }
       }
     },
+    "Nothing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
+          }
+        }
+      }
+    },
     "Nothing above baseline" : {
       "localizations" : {
         "es" : {
@@ -112428,6 +112934,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此刻體內沒有留存"
+          }
+        }
+      }
+    },
+    "Nothing Included" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada incluido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada incluido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d’inclus"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아무것도 포함 안 됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada incluído"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含任何内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含任何內容"
           }
         }
       }
@@ -114875,6 +115427,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現有量"
+          }
+        }
+      }
+    },
+    "On My iPad" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi iPad"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi iPad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon iPad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPad"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Meu iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPad"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPad"
+          }
+        }
+      }
+    },
+    "On My iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi iPhone"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon iPhone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Meu iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPhone"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPhone"
           }
         }
       }
@@ -123407,6 +124051,52 @@
         }
       }
     },
+    "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru también puede guardar la misma copia cifrada en una carpeta que elijas, en Archivos o en una app de nube como Nextcloud o Dropbox, cada vez que sales de la app. El atajo **Hacer copia de Piru** crea el mismo archivo para una automatización."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru también puede guardar la misma copia cifrada en una carpeta que elijas, en Archivos o en una app de nube como Nextcloud o Dropbox, cada vez que sales de la app. El atajo **Hacer copia de Piru** crea el mismo archivo para una automatización."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru peut aussi enregistrer la même sauvegarde chiffrée dans un dossier de ton choix, dans Fichiers ou une app de cloud comme Nextcloud ou Dropbox, chaque fois que tu quittes l’app. Le raccourci **Sauvegarder Piru** crée le même fichier pour une automatisation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 나갈 때마다 Piru가 같은 암호화 백업을 직접 고른 폴더에도 저장할 수 있습니다. 파일 앱이나 Nextcloud, Dropbox 같은 클라우드 앱의 폴더를 고를 수 있습니다. **Piru 백업** 단축어는 자동화용으로 같은 파일을 만듭니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru também pode salvar o mesmo backup criptografado em uma pasta que você escolher, no Arquivos ou em um app de nuvem como Nextcloud ou Dropbox, toda vez que você sai do app. O atalho **Fazer backup do Piru** gera o mesmo arquivo para uma automação."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 也可以在你每次离开应用时，把同一份加密备份保存到你选择的文件夹，可以在“文件”里，也可以在 Nextcloud、Dropbox 等云应用里。**备份 Piru** 快捷指令会为自动化生成同一个文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 也可以在你每次離開 App 時，把同一份加密備份儲存到你選擇的資料夾，可以在「檔案」裡，也可以在 Nextcloud、Dropbox 等雲端 App 裡。**備份 Piru** 捷徑會為自動化產生同一個檔案。"
+          }
+        }
+      }
+    },
     "Piru can keep it simple or go deep into the pharmacology. Change this anytime in Settings." : {
       "localizations" : {
         "es" : {
@@ -123454,7 +124144,6 @@
       }
     },
     "Piru can no longer reach this folder. Choose it again to keep backing up." : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -123588,6 +124277,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 無法評估你的狀況。下面這些號碼另一端的人可以。"
+          }
+        }
+      }
+    },
+    "Piru can't make a backup right now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede hacer una copia ahora."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede hacer una copia ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ne peut pas faire de sauvegarde pour l’instant."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 Piru가 백업할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru não consegue fazer um backup agora."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 现在无法备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 現在無法備份。"
           }
         }
       }
@@ -135793,6 +136528,52 @@
         }
       }
     },
+    "Replace It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazarla"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazarla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La remplacer"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대체"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substituir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取代"
+          }
+        }
+      }
+    },
     "Replacing your data on restore takes a recoverable snapshot first." : {
       "localizations" : {
         "es" : {
@@ -140903,6 +141684,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每次你離開應用程式時儲存，並以你的密碼短語加密。關閉後，最後一份備份會留在資料夾中。"
+          }
+        }
+      }
+    },
+    "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda cada vez que sales de la app, cifrada con la misma clave que tu copia de iCloud. Al desactivarla, la última copia se queda en la carpeta."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda cada vez que sales de la app, cifrada con la misma clave que tu copia de iCloud. Al desactivarla, la última copia se queda en la carpeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée chaque fois que tu quittes l’app, chiffrée avec la même clé que ta sauvegarde iCloud. Si tu désactives l’option, la dernière sauvegarde reste dans le dossier."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 나갈 때마다 저장되며, iCloud 백업과 같은 키로 암호화됩니다. 끄면 마지막 백업은 폴더에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo toda vez que você sai do app, com a mesma chave do seu backup no iCloud. Ao desativar, o último backup continua na pasta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次离开应用时保存，并用与 iCloud 备份相同的密钥加密。关闭后，最后一份备份会留在文件夹里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次離開 App 時儲存，並用與 iCloud 備份相同的金鑰加密。關閉後，最後一份備份會留在資料夾裡。"
           }
         }
       }
@@ -167303,6 +168130,52 @@
         }
       }
     },
+    "This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import…." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave de este dispositivo no la abre, y hacer la copia aquí la reemplaza. Para conservar sus entradas, impórtala antes con Importar…."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave de este dispositivo no la abre, y hacer la copia aquí la reemplaza. Para conservar sus entradas, impórtala antes con Importar…."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé de cet appareil ne l’ouvre pas, et sauvegarder ici la remplace. Pour garder ses entrées, importe-la d’abord avec Importer…."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 키로는 열 수 없으며, 여기에 백업하면 대체됩니다. 기록을 남기려면 먼저 가져오기…로 가져오세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave deste dispositivo não o abre, e fazer backup aqui o substitui. Para manter os registros dele, importe-o antes com Importar…."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的密钥打不开它，备份到这里会替换它。要保留其中的记录，请先用“导入…”导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的金鑰打不開它，備份到這裡會取代它。要保留其中的紀錄，請先用「匯入…」匯入。"
+          }
+        }
+      }
+    },
     "This device's own profile can't be deleted." : {
       "localizations" : {
         "es" : {
@@ -167806,6 +168679,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此資料夾中已有一份 Piru 備份。輸入它的密碼短語即可將其與你的日記合併；之後的備份也會使用同一密碼短語。"
+          }
+        }
+      }
+    },
+    "This Folder Holds a Piru Backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta ya tiene una copia de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta ya tiene una copia de Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier contient déjà une sauvegarde Piru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 폴더에 Piru 백업이 있습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta pasta já tem um backup do Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹已有 Piru 备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此資料夾已有 Piru 備份"
           }
         }
       }
@@ -172707,7 +173626,6 @@
       }
     },
     "Turn Off Folder Backup" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -174469,6 +175387,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解鎖後打開你的日記"
+          }
+        }
+      }
+    },
+    "Unlock your iPhone to back up Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone para hacer la copia de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone para hacer la copia de Piru."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouille ton iPhone pour sauvegarder Piru."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru를 백업하려면 iPhone 잠금을 해제하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie o iPhone para fazer backup do Piru."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请解锁 iPhone 以备份 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請解鎖 iPhone 以備份 Piru。"
           }
         }
       }
@@ -183879,6 +184843,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 저널"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu diário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記"
+          }
+        }
+      }
+    },
+    "Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널"
           }
         },
         "pt-BR" : {

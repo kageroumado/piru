@@ -5,13 +5,13 @@ import os
 /// device backup), where it would sit as plain SQLite for anyone who can
 /// read the backup.
 ///
-/// **Opt-in, and never without a restorable copy.** The journal leaves
-/// device backups only when the user asked for that, and only while Piru's
-/// own encrypted backup can bring it back: the last automatic backup
+/// **The user's choice** (``BackupManager/DeviceBackupChoice``). With the
+/// encrypted backup chosen, the journal leaves device backups only while
+/// Piru's own encrypted backup can bring it back: the last automatic backup
 /// succeeded, its file is on the device, no journal file changed after it
-/// was taken, and its key will reach the next device (``mayExclude(_:)``).
-/// In every other state the journal stays in device backups, and Settings
-/// says so.
+/// was taken, and its key will reach the next device (``mayExclude(_:)``);
+/// in every other state it stays in device backups, and Settings says so.
+/// With nothing chosen, every journal leaves them unconditionally.
 ///
 /// The flag lives on each file, and SQLite makes the `-wal` and `-shm` files
 /// again as it runs, so it is set again at every store open, on every return
@@ -19,7 +19,7 @@ import os
 nonisolated enum DeviceBackupExclusion {
     /// What decides whether the journal may leave device backups.
     struct RestorableCopy: Equatable, Sendable {
-        /// The user turned Keep Journal Out of Device Backups on.
+        /// The user chose the encrypted backup in place of the journal.
         var optedIn: Bool
         /// The last automatic encrypted backup was written.
         var lastBackupSucceeded: Bool
@@ -80,12 +80,12 @@ nonisolated enum DeviceBackupExclusion {
         let fm = FileManager.default
         for name in (try? fm.contentsOfDirectory(atPath: container.path)) ?? []
             where storeFileNames.contains(where: { name == $0 || name.hasPrefix($0 + "-") || name.hasPrefix($0 + ".") }) {
-            set(excluded, on: container.appendingPathComponent(name))
+            setExcluded(excluded, on: container.appendingPathComponent(name))
         }
         guard let caches else { return }
         for name in (try? fm.contentsOfDirectory(atPath: caches.path)) ?? []
             where JournalCacheFile.isCacheFile(name) {
-            set(true, on: caches.appendingPathComponent(name))
+            setExcluded(true, on: caches.appendingPathComponent(name))
         }
     }
 
@@ -96,7 +96,7 @@ nonisolated enum DeviceBackupExclusion {
         return (try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup) ?? false
     }
 
-    private static func set(_ excluded: Bool, on url: URL) {
+    static func setExcluded(_ excluded: Bool, on url: URL) {
         guard isExcluded(url) != excluded else { return }
         var url = url
         var values = URLResourceValues()

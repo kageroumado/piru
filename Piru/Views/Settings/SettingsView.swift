@@ -149,6 +149,11 @@ private struct ScreensSection: View {
                 Label("Privacy", systemImage: "hand.raised")
             }
             NavigationLink {
+                DataStorageView()
+            } label: {
+                Label("Data & Backup", systemImage: "externaldrive")
+            }
+            NavigationLink {
                 TabsSettingsView()
             } label: {
                 Label("Tabs", systemImage: "dock.rectangle")

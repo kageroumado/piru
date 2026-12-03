@@ -70,5 +70,14 @@ nonisolated struct PiruShortcuts: AppShortcutsProvider {
             shortTitle: "Open Screen",
             systemImageName: "rectangle.portrait.on.rectangle.portrait",
         )
+        AppShortcut(
+            intent: BackUpPiruIntent(),
+            phrases: [
+                "Back up \(.applicationName)",
+                "Make a backup in \(.applicationName)",
+            ],
+            shortTitle: "Back Up Piru",
+            systemImageName: "lock.doc",
+        )
     }
 }

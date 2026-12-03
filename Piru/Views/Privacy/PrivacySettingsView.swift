@@ -228,8 +228,7 @@ private struct FilesSection: View {
                 HStack {
                     Label("Device Backups", systemImage: "externaldrive")
                     Spacer()
-                    Text(backups.journalExcludedFromDeviceBackups ? "Journal Left Out" : "Journal Included")
-                        .foregroundStyle(Theme.secondaryLabel)
+                    DeviceBackupChoiceValue(backups: backups)
                 }
             }
         } header: {
@@ -258,3 +257,21 @@ private struct FilesSection: View {
         }
     }
 #endif
+
+/// What device backups carry now, as the Device Backups row's value.
+struct DeviceBackupChoiceValue: View {
+    let backups: BackupManager
+
+    var body: some View {
+        Group {
+            if backups.deviceBackupChoice == .nothing {
+                Text("Nothing Included")
+            } else if backups.journalExcludedFromDeviceBackups {
+                Text("Journal Left Out")
+            } else {
+                Text("Journal Included")
+            }
+        }
+        .foregroundStyle(Theme.secondaryLabel)
+    }
+}

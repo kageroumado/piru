@@ -269,10 +269,23 @@ final class ProfileDirectory {
     /// so they leave device backups when that backup can restore them
     /// (``DeviceBackupExclusion``).
     ///
-    /// What paired people share stays in device backups: Piru's own backup
-    /// carries no paired person, so a device backup is its only copy.
+    /// What paired people share stays in device backups unless the user wants
+    /// nothing there (``pairedStoreFileNames``): Piru's own backup carries no
+    /// paired person, so a device backup is its only copy.
     var backedUpStoreFileNames: [String] {
         registry.filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
+    }
+
+    /// Runs when a store of the user's own journals or a paired person's first
+    /// opens in this process, so it takes its device-backup flag at once
+    /// rather than at the next exclusion pass (``AppLaunch``).
+    static var storeOpened: (@MainActor () -> Void)?
+
+    /// The store files of the people paired with the user's own journals.
+    /// Device backups carry them unless the user leaves everything out of
+    /// those backups (``BackupManager/DeviceBackupChoice/nothing``).
+    var pairedStoreFileNames: [String] {
+        pairedPeople.map(\.profile).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }
 
     /// The store files of the decoy journal and of the people paired there,
@@ -398,7 +411,11 @@ final class ProfileDirectory {
             opener(profile, storeURL(for: profile))
         }
         openContainers[key] = container
-        if profile.isDecoy { excludeDecoyStores() }
+        if profile.isDecoy {
+            excludeDecoyStores()
+        } else {
+            Self.storeOpened?()
+        }
         return container
     }
 

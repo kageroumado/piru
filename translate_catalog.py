@@ -8780,6 +8780,60 @@ T = {
     "drop": ("滴", "滴"),
     "drops": ("滴", "滴"),
     "units": ("单位", "單位"),
+    # Backup to a folder and the Back Up Piru shortcut
+    "Piru can't make a backup right now.": ("Piru 现在无法备份。", "Piru 現在無法備份。"),
+    "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation.": (
+        "Piru 也可以在你每次离开应用时，把同一份加密备份保存到你选择的文件夹，可以在“文件”里，也可以在 Nextcloud、Dropbox 等云应用里。**备份 Piru** 快捷指令会为自动化生成同一个文件。",
+        "Piru 也可以在你每次離開 App 時，把同一份加密備份儲存到你選擇的資料夾，可以在「檔案」裡，也可以在 Nextcloud、Dropbox 等雲端 App 裡。**備份 Piru** 捷徑會為自動化產生同一個檔案。",
+    ),
+    "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder.": (
+        "每次离开应用时保存，并用与 iCloud 备份相同的密钥加密。关闭后，最后一份备份会留在文件夹里。",
+        "每次離開 App 時儲存，並用與 iCloud 備份相同的金鑰加密。關閉後，最後一份備份會留在資料夾裡。",
+    ),
+    "This Folder Holds a Piru Backup": ("此文件夹已有 Piru 备份", "此資料夾已有 Piru 備份"),
+    "Merge It, Then Back Up Here": ("先合并，再备份到这里", "先合併，再備份到這裡"),
+    "Replace It": ("替换", "取代"),
+    "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.": (
+        "备份到这里会替换它。先合并，可以保留它有而你的日记没有的记录。",
+        "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。",
+    ),
+    "This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….": (
+        "这台设备的密钥打不开它，备份到这里会替换它。要保留其中的记录，请先用“导入…”导入。",
+        "這部裝置的金鑰打不開它，備份到這裡會取代它。要保留其中的紀錄，請先用「匯入…」匯入。",
+    ),
+    "Back Up Piru": ("备份 Piru", "備份 Piru"),
+    "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": (
+        "为你的日记生成一份加密备份，用与 iCloud 备份相同的密钥加密，交给快捷指令保存到你选择的地方。",
+        "為你的日記產生一份加密備份，用與 iCloud 備份相同的金鑰加密，交給捷徑儲存到你選擇的地方。",
+    ),
+    "Unlock your iPhone to back up Piru.": (
+        "请解锁 iPhone 以备份 Piru。",
+        "請解鎖 iPhone 以備份 Piru。",
+    ),
+    "On My iPhone": ("我的 iPhone", "我的 iPhone"),
+    "On My iPad": ("我的 iPad", "我的 iPad"),
+    # What device backups carry: the journal, the encrypted backup, or nothing
+    "Device Backups Carry": ("设备备份包含", "裝置備份包含"),
+    "Your Journal": ("你的日记", "你的日記"),
+    "Encrypted Backup": ("加密备份", "加密備份"),
+    "Nothing": ("无", "無"),
+    "Nothing Included": ("不含任何内容", "不含任何內容"),
+    "Backups of this device carry your journal as it is.": (
+        "这台设备的备份按原样包含你的日记。",
+        "這部裝置的備份按原樣包含你的日記。",
+    ),
+    "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.": (
+        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能把它找回来。",
+        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能把它找回來。",
+    ),
+    "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.": (
+        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，日记的任何内容都不会恢复。",
+        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，日記的任何內容都不會回復。",
+    ),
+    "Everything Piru stores in the app on this device.": (
+        "Piru 在这台设备的应用里存储的一切。",
+        "Piru 在這部裝置的 App 裡儲存的一切。",
+    ),
 }
 
 # Widget translations
@@ -10857,6 +10911,38 @@ if __name__ == "__main__":
             "Seal When iPad Locks",
             "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
             "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
+        }
+    )
+    # Backup to a folder and the Back Up Piru shortcut
+    NEW_KEYS.update(
+        {
+            "Piru can't make a backup right now.",
+            "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation.",
+            "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder.",
+            "This Folder Holds a Piru Backup",
+            "Merge It, Then Back Up Here",
+            "Replace It",
+            "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.",
+            "This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….",
+            "Back Up Piru",
+            "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.",
+            "Unlock your iPhone to back up Piru.",
+            "On My iPhone",
+            "On My iPad",
+        }
+    )
+    # What device backups carry: the journal, the encrypted backup, or nothing
+    NEW_KEYS.update(
+        {
+            "Device Backups Carry",
+            "Your Journal",
+            "Encrypted Backup",
+            "Nothing",
+            "Nothing Included",
+            "Backups of this device carry your journal as it is.",
+            "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.",
+            "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.",
+            "Everything Piru stores in the app on this device.",
         }
     )
     # Device backups: opt-in, the backup key by hand
