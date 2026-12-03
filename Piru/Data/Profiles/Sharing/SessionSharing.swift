@@ -179,6 +179,7 @@ enum ShareReceiver {
             name: opened.share.sender.name,
             avatar: opened.share.sender.avatar,
             publicKey: opened.senderKey,
+            pairedAs: opened.recipientProfileID,
         )
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
@@ -291,9 +292,13 @@ enum ShareReceiver {
     ) throws -> PiruPerson {
         let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
         guard !own else { throw SessionSharingError.ownCode }
+        // A code shown back names the profile whose code its owner scanned.
+        let shownTo = code.shownTo.flatMap { id in
+            directory.profiles.first { identities.existingIdentity(for: $0.id)?.personID == id }?.id
+        }
         return try directory.savePerson(
             personID: code.personID, name: code.name, avatar: code.avatar, publicKey: code.publicKey,
-            replacingKey: replacingKey,
+            pairedAs: shownTo, replacingKey: replacingKey,
         )
     }
 }

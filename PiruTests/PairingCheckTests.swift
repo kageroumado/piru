@@ -9,44 +9,91 @@ import UniformTypeIdentifiers
 
 @Suite("Pairing check code")
 struct PairingCheckTests {
-    private let alice = Data(repeating: 0x01, count: 32)
-    private let bob = Data(repeating: 0x02, count: 32)
+    private let alice = PairingCheck.Party(
+        key: Data(repeating: 0x01, count: 32), id: UUID(uuidString: "00000000-0000-0000-0000-00000000000A")!,
+    )
+    private let bob = PairingCheck.Party(
+        key: Data(repeating: 0x02, count: 32), id: UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!,
+    )
 
     @Test
-    func `Both phones show the same lines, whichever key is their own`() {
-        #expect(PairingCheck.lines(alice, bob) == PairingCheck.lines(bob, alice))
+    func `Both phones show the same code, whichever key is their own`() {
+        #expect(PairingCheck.code(alice, bob) == PairingCheck.code(bob, alice))
     }
 
     @Test
-    func `Each line is three groups of four digits`() {
-        for line in PairingCheck.lines(alice, bob) {
-            #expect(line.wholeMatch(of: /\d{4} \d{4} \d{4}/) != nil)
+    func `The code is twelve groups of five digits`() {
+        let code = PairingCheck.code(alice, bob)
+        #expect(code.count == 12)
+        for group in code {
+            #expect(group.wholeMatch(of: /\d{5}/) != nil)
         }
     }
 
     @Test
-    func `A swapped key changes its line and leaves the other`() {
-        let mallory = Data(repeating: 0x03, count: 32)
-        let real = PairingCheck.lines(alice, bob)
-        let swapped = PairingCheck.lines(alice, mallory)
-        #expect(real != swapped)
-        #expect(swapped.contains(PairingCheck.fingerprint(alice)))
-        #expect(!swapped.contains(PairingCheck.fingerprint(bob)))
+    func `A swapped key changes its half and leaves the other`() {
+        let mallory = PairingCheck.Party(key: Data(repeating: 0x03, count: 32), id: bob.id)
+        let swapped = PairingCheck.code(alice, mallory)
+        let halves = [Array(swapped.prefix(6)), Array(swapped.suffix(6))]
+        #expect(swapped != PairingCheck.code(alice, bob))
+        #expect(halves.contains(PairingCheck.fingerprint(alice)))
+        #expect(!halves.contains(PairingCheck.fingerprint(bob)))
+    }
+
+    @Test
+    func `The person id is part of the fingerprint`() {
+        let renamed = PairingCheck.Party(key: alice.key, id: bob.id)
+        #expect(PairingCheck.fingerprint(renamed) != PairingCheck.fingerprint(alice))
     }
 
     @Test
     func `Real keys give distinct fingerprints`() {
-        let keys = (0 ..< 50).map { _ in Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation }
-        #expect(Set(keys.map(PairingCheck.fingerprint)).count == keys.count)
+        let parties = (0 ..< 20).map { _ in
+            PairingCheck.Party(key: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation, id: UUID())
+        }
+        #expect(Set(parties.map { PairingCheck.fingerprint($0).joined() }).count == parties.count)
     }
 
-    /// Pinned, from an independent Python reading of the derivation: a phone
-    /// on another build or platform has to show the same code.
+    /// Pinned, from an independent Python reading of the derivation (SHA-512
+    /// of version 0, key and id bytes, then 5,200 rounds over hash and key): a
+    /// phone on another build or platform has to show the same code.
     @Test
     func `The fingerprint is stable`() {
-        #expect(PairingCheck.fingerprint(alice) == "1371 1589 4992")
-        #expect(PairingCheck.fingerprint(bob) == "5667 5153 2682")
-        #expect(PairingCheck.lines(bob, alice) == ["1371 1589 4992", "5667 5153 2682"])
+        #expect(PairingCheck.fingerprint(alice) == ["31610", "38132", "71187", "71755", "45765", "18520"])
+        #expect(PairingCheck.fingerprint(bob) == ["23501", "99856", "20079", "67607", "22347", "33779"])
+        #expect(PairingCheck.code(alice, bob) == [
+            "23501", "99856", "20079", "67607", "22347", "33779",
+            "31610", "38132", "71187", "71755", "45765", "18520",
+        ])
+    }
+
+    /// A phone with two profiles checks with the key of the profile the other
+    /// person holds, whichever profile is active.
+    @Test @MainActor
+    func `The check uses the profile that paired`() throws {
+        let directory = try makeScratchProfileDirectory().0
+        let identities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+        let first = directory.activeProfileID
+        let second = try directory.addProfile(name: "Second").id
+        let shown = try identities.identity(for: second)
+        func code(for other: ShareIdentity, name: String, shownTo: UUID?) -> PairingCode {
+            PairingCode(
+                personID: other.personID, publicKey: other.publicKey.rawRepresentation, name: name,
+                avatar: .monogram(for: name), shownTo: shownTo,
+            )
+        }
+
+        let bo = try ShareReceiver.pair(
+            with: code(for: .make(), name: "Bo", shownTo: shown.personID), directory: directory, identities: identities,
+        )
+        #expect(directory.activeProfileID == first)
+        #expect(bo.pairedAs == second)
+
+        let cy = try ShareReceiver.pair(with: code(for: .make(), name: "Cy", shownTo: nil), directory: directory, identities: identities)
+        #expect(cy.pairedAs == first)
+
+        let rescanned = try directory.savePerson(personID: bo.id, name: "Bo", avatar: .monogram(for: "Bo"), publicKey: bo.publicKey)
+        #expect(rescanned.pairedAs == second)
     }
 }
 
