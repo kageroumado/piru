@@ -354,14 +354,22 @@ enum DataExportImport {
     /// The library substances `customs` would personalize, by title: each one
     /// an entry names, by its name or an alias, and has a name, doses, a
     /// duration or a half-life to show in place of the library's
-    /// (``Substance/applyingOverride(from:)``).
+    /// (``Substance/applyingOverride(from:)``), and each one a combination
+    /// product names or is labeled as, since a dose logged under that name
+    /// stages the product before the library is asked
+    /// (``CustomSubstanceStore/combination(named:in:)``).
     static func librarySubstances(personalizedBy customs: [PiruCustomSubstanceData]) -> [String] {
         var titles: [String] = []
         for custom in customs {
-            guard let row = SubstanceStore.shared.timelineRow(CustomSubstanceStore.canonicalKey(custom.name)),
-                  row.applyingOverride(from: custom.asEntry).sources.contains(CustomSubstanceEntry.userDefinedSource),
-                  !titles.contains(row.displayTitle) else { continue }
-            titles.append(row.displayTitle)
+            let entry = custom.asEntry
+            let names = entry.isCombination ? [entry.name, entry.displayName].compactMap(\.self) : [entry.name]
+            for name in names {
+                guard let row = SubstanceStore.shared.timelineRow(CustomSubstanceStore.canonicalKey(name)),
+                      entry.isCombination
+                      || row.applyingOverride(from: entry).sources.contains(CustomSubstanceEntry.userDefinedSource),
+                      !titles.contains(row.displayTitle) else { continue }
+                titles.append(row.displayTitle)
+            }
         }
         return titles
     }

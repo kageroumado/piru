@@ -19,7 +19,8 @@ enum BackupFileImport {
     /// A plain file read from a picked file whose custom substances would
     /// personalize library substances, waiting for the user to agree to it.
     /// Anyone can write a plain file, so the name, doses, duration or
-    /// half-life it would show in place of the library's are theirs to accept
+    /// half-life it would show in place of the library's, and the product it
+    /// would log under a library substance's name, are theirs to accept
     /// first. A sealed backup is not asked; it restores through Merge or
     /// Replace once its passphrase or this device's key has opened it.
     struct LibraryOverrides {

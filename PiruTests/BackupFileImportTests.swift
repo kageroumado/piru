@@ -137,6 +137,24 @@ struct BackupFileImportTests {
     }
 
     @Test
+    func `A combination product named or labeled after a library substance is listed`() async throws {
+        let caffeine = try await Self.title("Caffeine")
+        func product(named name: String, labeled label: String? = nil) -> Data {
+            let displayName = label.map { #", "displayName": "\#($0)""# } ?? ""
+            return Data("""
+            {"piruExportVersion": 1, "customSubstances": [{
+              "id": "0B6E1A52-3C1F-4E0A-9B7D-2B1C5D6E7F81", "name": "\(name)"\(displayName), "category": "Stimulant",
+              "defaultRoute": "oral", "unit": "tablet", "notes": "", "createdAt": 1764000000000,
+              "components": [{"substance": "Caffeine", "amountPerUnit": 2000, "unit": "mg", "route": "oral"}]
+            }]}
+            """.utf8)
+        }
+        #expect(await Self.personalized(by: product(named: "Caffeine")) == [caffeine])
+        #expect(await Self.personalized(by: product(named: "Piru Test Product 9", labeled: "Caffeine")) == [caffeine])
+        #expect(await Self.personalized(by: product(named: "Piru Test Product 9", labeled: "Wake-up")).isEmpty)
+    }
+
+    @Test
     func `Every profile's journal in the file is read, and an older PsychonautWiki-format export`() async throws {
         let caffeine = try await Self.title("Caffeine")
         var file = try JSONDecoder().decode(PiruFile.self, from: Data(#"{"piruExportVersion": 2}"#.utf8))
