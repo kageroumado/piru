@@ -2154,6 +2154,7 @@ nonisolated enum AppDateText {
             let formatter = formatters[key] ?? {
                 let formatter = DateFormatter()
                 formatter.locale = locale
+                                formatter.timeZone = .current
                 formatter.setLocalizedDateFormatFromTemplate(template)
                 return formatter
             }()
