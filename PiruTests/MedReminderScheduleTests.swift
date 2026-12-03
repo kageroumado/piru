@@ -200,8 +200,11 @@ struct MedReminderScheduleTests {
             items: meds, satisfiedSlots: satisfied, askAgainDefault: [10, 30, 60], now: now,
         )
         #expect(plan.count <= DoseNotificationManager.medRequestBudget)
-        #expect(plan.primaries.count == 10)
-        #expect(plan.primaries.allSatisfy { $0.fireDate == Self.localTime(8, 0, dayOffset: 1) })
+        let skipped = DoseNotificationManager.skippedDayPrimaries
+        let coveredDays = (1 ... skipped).map { Self.localTime(8, 0, dayOffset: $0) }
+        #expect(plan.primaries.count == 10 * skipped)
+        #expect(plan.primaries.allSatisfy { coveredDays.contains($0.fireDate) })
+        #expect(coveredDays.allSatisfy { day in plan.primaries.count(where: { $0.fireDate == day }) == 10 })
         #expect(plan.followUps.allSatisfy { $0.fireDate > Self.localTime(8, 0, dayOffset: 1) })
         #expect(plan.resyncAfter == Self.localTime(8, 0))
     }

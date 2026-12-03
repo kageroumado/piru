@@ -672,10 +672,13 @@ enum DoseNotificationManager {
     nonisolated static let duePrimariesPerSlot = 2
 
     /// How many one-shots stand in for a daily slot's repeating trigger once
-    /// today's dose is logged ahead of its time: tomorrow's. The first sync
-    /// after today's slot time restores the repeating trigger, and a
-    /// background refresh is requested for then (``MedRequestPlan/resyncAfter``).
-    nonisolated static let skippedDayPrimaries = 1
+    /// today's dose is logged ahead of its time: the next three days'. The
+    /// first sync after today's slot time restores the repeating trigger, and
+    /// a background refresh is requested for then (``MedRequestPlan/resyncAfter``);
+    /// three days cover someone who logs from the widget, which never syncs,
+    /// and whom iOS grants no background refresh. ``medRequestBudget`` keeps
+    /// the total inside iOS's pending-request limit.
+    nonisolated static let skippedDayPrimaries = 3
 
     /// The most pending requests the med reminders take. iOS keeps 64 per
     /// app, shared with session check-ins, cumulative-dose and inventory
