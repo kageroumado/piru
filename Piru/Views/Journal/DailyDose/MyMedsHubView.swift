@@ -292,16 +292,16 @@ struct MyMedsHubView: View {
 
 /// The combination products no med names, such as one whose med was deleted.
 /// Tapping one opens the add form on it, so it becomes an As needed med with
-/// its own pill.
+/// its own pill; Delete Product, by swipe or context menu, removes it.
 private struct UnlistedProductsSection: View {
     let items: [DailyDoseItem]
     let onAdopt: (CustomSubstanceEntry) -> Void
 
     @State private var store = CustomSubstanceStore.shared
+    @State private var deleting: CustomSubstanceEntry?
 
     private var unlisted: [CustomSubstanceEntry] {
-        let products = store.productMeds
-        let named = Set(items.compactMap { products[$0.substance.lowercased()]?.name })
+        let named = store.productNames(takenBy: items.map(\.substance))
         return store.all.filter { $0.isCombination && !named.contains($0.name) }
     }
 
@@ -333,6 +333,16 @@ private struct UnlistedProductsSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint("Adds it to My Meds")
+                    .swipeActions {
+                        Button(role: .destructive) { deleting = product } label: {
+                            Label("Delete Product", systemImage: "trash")
+                        }
+                    }
+                    .contextMenu {
+                        Button(role: .destructive) { deleting = product } label: {
+                            Label("Delete Product", systemImage: "trash")
+                        }
+                    }
                 }
             } header: {
                 Text("Your Products")
@@ -340,6 +350,16 @@ private struct UnlistedProductsSection: View {
                 Text("Products you made, ready to add as a med.")
             }
             .listRowBackground(CardBackground())
+            .confirmationDialog(
+                "Delete this product?",
+                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible,
+                presenting: deleting,
+            ) { product in
+                Button("Delete Product", role: .destructive) { store.delete(product) }
+            } message: { _ in
+                Text("Doses you logged with it stay in your journal.")
+            }
         }
     }
 }

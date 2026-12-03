@@ -5417,6 +5417,13 @@ T = {
     "Add Your Meds": ("添加你的用药", "新增你的用藥"),
     "Edit Med": ("编辑用药", "編輯用藥"),
     "Delete Med": ("删除用药", "刪除用藥"),
+    "Delete Med and %@": ("删除用药和%@", "刪除用藥和%@"),
+    "Delete Product": ("删除制剂", "刪除製劑"),
+    "Delete this product?": ("删除这个制剂？", "刪除這個製劑？"),
+    "Doses you logged with it stay in your journal.": (
+        "用它记录的剂量仍保留在日记中。",
+        "用它記錄的劑量仍保留在日記中。",
+    ),
     "Delete this med?": ("删除这项用药？", "刪除這項用藥？"),
     "Manage Meds…": ("管理用药…", "管理用藥…"),
     "Log Meds": ("记录用药", "記錄用藥"),
@@ -9145,6 +9152,10 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Delete Med and %@",
+        "Delete Product",
+        "Delete this product?",
+        "Doses you logged with it stay in your journal.",
         "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.",
         "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",

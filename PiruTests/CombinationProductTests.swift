@@ -227,4 +227,26 @@ struct CombinationProductTests {
         #expect(ByVolumeDosing.solutionUnits.contains("µg"))
         #expect(!ByVolumeDosing.solutionUnits.contains("mL"))
     }
+
+    // MARK: Products the meds take
+
+    @Test
+    func `A product is taken by a med naming it, and free once none does`() throws {
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let store = CustomSubstanceStore.forTesting(context: container.mainContext)
+        var labeled = syrup
+        labeled.displayName = "Night Syrup"
+        store.add(tablet)
+        store.add(labeled)
+
+        #expect(store.productNames(takenBy: ["ZZCodamol", "Caffeine"]) == ["ZZCodamol"])
+        // A med saved under the product's label takes the product too.
+        #expect(store.productNames(takenBy: ["night syrup"]) == ["ZZSyrup"])
+        // With its last med gone the product is taken by nothing: what Delete Med
+        // offers to delete with it, and what Your Products lists.
+        #expect(store.productNames(takenBy: ["Caffeine"]).isEmpty)
+    }
 }
