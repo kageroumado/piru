@@ -925,6 +925,13 @@
       "zh-Hant": "氯丙嗪"
     },
     {
+      "substance": "Chlorprothixene",
+      "es": "Clorprotixeno",
+      "fr": "Chlorprothixène",
+      "zh-Hans": "氯普噻吨",
+      "zh-Hant": "氯普噻噸"
+    },
+    {
       "substance": "Choline bitartrate",
       "es": "Bitartrato de colina",
       "fr": "Bitartrate de choline",
@@ -1486,6 +1493,14 @@
       "pt-BR": "Empagliflozina",
       "zh-Hans": "恩格列净",
       "zh-Hant": "恩格列淨"
+    },
+    {
+      "substance": "Emtricitabine",
+      "es": "Emtricitabina",
+      "ko": "엠트리시타빈",
+      "pt-BR": "Emtricitabina",
+      "zh-Hans": "恩曲他滨",
+      "zh-Hant": "恩曲他濱"
     },
     {
       "substance": "Emylcamate",
@@ -2493,6 +2508,13 @@
       "pt-BR": "Loxapina",
       "zh-Hans": "洛沙平",
       "zh-Hant": "洛沙平"
+    },
+    {
+      "substance": "Lumateperone",
+      "es": "Lumateperona",
+      "fr": "Lumatépérone",
+      "zh-Hans": "卢美哌隆",
+      "zh-Hant": "盧美哌隆"
     },
     {
       "substance": "Lumefantrine",
@@ -4202,6 +4224,12 @@
       "pt-BR": "Tobramicina",
       "zh-Hans": "妥布霉素",
       "zh-Hant": "妥布黴素"
+    },
+    {
+      "substance": "Tofisopam",
+      "ko": "토피소팜",
+      "zh-Hans": "托非索泮",
+      "zh-Hant": "托非索泮"
     },
     {
       "substance": "Tolcapone",

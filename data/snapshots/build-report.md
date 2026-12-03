@@ -1,30 +1,30 @@
 # Piru SQLite build report
 
-Built 2026-12-02.2 → `Piru/Data/piru-substances.sqlite` (21,753,856 bytes, sha256 `b85386cf280491b887cc787907f55d6040d50676422020c9006ab91e0d7e2216`)
+Built 2026-12-03.3 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha256 `fc5e4078bfad48124dc5673343e87bd4a1bed20583e7f6a994562f06ec408361`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 1,682 |
-| aliases | 6,036 |
+| substances | 1,688 |
+| aliases | 6,058 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,784 |
-| categories | 1,585 |
-| tags | 7,084 |
+| citations | 2,799 |
+| categories | 1,591 |
+| tags | 7,116 |
 | dose_ranges | 2,732 |
 | durations | 10,487 |
 | drug_community_timelines | 755 |
-| half_lives | 708 |
-| mechanisms_summary | 1,234 |
+| half_lives | 712 |
+| mechanisms_summary | 1,240 |
 | effects | 2,952 |
 | subjective_effects | 23,653 |
 | subjective_effect_concepts | 506 |
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,461 |
+| bindings | 1,470 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -32,7 +32,7 @@ Built 2026-12-02.2 → `Piru/Data/piru-substances.sqlite` (21,753,856 bytes, sha
 | neuroimaging | 52 |
 | pk_routes | 432 |
 | concentration_effects | 25 |
-| metabolism | 560 |
+| metabolism | 561 |
 | drug_interactions_pk | 205 |
 | pharmacogenetics | 246 |
 | off_targets | 209 |
@@ -40,12 +40,12 @@ Built 2026-12-02.2 → `Piru/Data/piru-substances.sqlite` (21,753,856 bytes, sha
 | substance_classes | 680 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 965 |
+| molecule_shapes | 969 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 11 |
 | regional_names | 6 |
-| localized_names | 2,604 |
+| localized_names | 2,620 |
 | opioid_mme | 11 |
 | interaction_rules | 95 |
 | substance_interaction_classes | 213 |
@@ -65,7 +65,7 @@ Built 2026-12-02.2 → `Piru/Data/piru-substances.sqlite` (21,753,856 bytes, sha
 | by_volume_dosing | 2 |
 | drink_presets | 4 |
 | zero_order_kinetics | 1 |
-| food_effects | 15 |
+| food_effects | 16 |
 | saturable_kinetics | 6 |
 | bioavailability_by_dose | 10 |
 | attenuation_bands | 1 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 448 | 658 | 2,294 |
+| piru-curated | 157 | 457 | 664 | 2,326 |
 | peer-review-primary | 0 | 1,001 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |

@@ -21477,6 +21477,48 @@
     ]
   },
   {
+    "name": "Chlorprothixene",
+    "display_name": "",
+    "aliases": [
+      "Chloroprotyksen",
+      "Chlorprothixen",
+      "Chlorprothixen Zentiva",
+      "Chlorprotyksen",
+      "Cloxan",
+      "Taractan",
+      "Truxal",
+      "Truxaletten"
+    ],
+    "category": "Antipsychotic",
+    "display_class": "medical_rx",
+    "tags": [
+      "D2-antagonist",
+      "alpha1-blocker",
+      "antipsychotic",
+      "prescription-only",
+      "qt-prolonging",
+      "thioxanthene",
+      "typical-antipsychotic"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 587.8775382679628,
+    "mechanism_summary": "Dopamine D2 and alpha-adrenergic receptor antagonist (thioxanthene)",
+    "effects": [],
+    "references": [
+      "Chlorprothixen Zentiva 50 mg, Polish SmPC (URPL, Zentiva), section 5.2: 'Biologiczny okres półtrwania leku wynosi od 8 do 12 godzin.'",
+      "Chlorprothixen Zentiva 15 mg tabletki powlekane, Polish SmPC"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
+    ]
+  },
+  {
     "name": "Chlorthalidone",
     "display_name": "",
     "aliases": [
@@ -28715,6 +28757,111 @@
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route"
+    ]
+  },
+  {
+    "name": "Emtricitabine",
+    "display_name": "",
+    "aliases": [
+      "Coviracil",
+      "Emtriva",
+      "FTC"
+    ],
+    "category": "Antimicrobial",
+    "display_class": "non_recreational",
+    "tags": [
+      "antiretroviral",
+      "hiv",
+      "nrti",
+      "prescription-only"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 600.0,
+    "mechanism_summary": "Nucleoside reverse transcriptase inhibitor (cytidine analog)",
+    "effects": [],
+    "references": [
+      "Descovy US prescribing information, Gilead Sciences",
+      "Truvada US prescribing information, Gilead Sciences",
+      "Emtriva (emtricitabine) US prescribing information, Gilead, section 12.3: 'The plasma FTC half-life is approximately 10 hours.'"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
+    ]
+  },
+  {
+    "name": "Emtricitabine-Tenofovir Alafenamide",
+    "display_name": "",
+    "aliases": [
+      "Descovy",
+      "FTC/TAF"
+    ],
+    "category": "Antimicrobial",
+    "display_class": "non_recreational",
+    "tags": [
+      "antiretroviral",
+      "combination",
+      "hiv",
+      "nrti",
+      "prep",
+      "prescription-only"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "Two nucleoside/nucleotide reverse transcriptase inhibitors (emtricitabine + tenofovir)",
+    "effects": [],
+    "references": [
+      "Descovy US prescribing information, Gilead Sciences"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes"
+    ]
+  },
+  {
+    "name": "Emtricitabine-Tenofovir Disoproxil",
+    "display_name": "",
+    "aliases": [
+      "FTC/TDF",
+      "Truvada"
+    ],
+    "category": "Antimicrobial",
+    "display_class": "non_recreational",
+    "tags": [
+      "antiretroviral",
+      "combination",
+      "hiv",
+      "nrti",
+      "prep",
+      "prescription-only"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "Two nucleoside/nucleotide reverse transcriptase inhibitors (emtricitabine + tenofovir)",
+    "effects": [],
+    "references": [
+      "Truvada US prescribing information, Gilead Sciences"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes"
     ]
   },
   {
@@ -40032,6 +40179,45 @@
     "data_gaps": [
       "half_life_minutes",
       "references"
+    ]
+  },
+  {
+    "name": "Lumateperone",
+    "display_name": "",
+    "aliases": [
+      "Caplyta",
+      "ITI-007",
+      "ITI-722"
+    ],
+    "category": "Antipsychotic",
+    "display_class": "medical_rx",
+    "tags": [
+      "5-HT2A-antagonist",
+      "antipsychotic",
+      "atypical-antipsychotic",
+      "bipolar-depression",
+      "prescription-only"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 1080.0,
+    "mechanism_summary": "5-HT2A-Preferring Antagonist with Weaker D2 and SERT Binding",
+    "effects": [],
+    "references": [
+      "DailyMed: CAPLYTA (lumateperone) label",
+      "Functional profile of a novel modulator of serotonin, dopamine, and glutamate neurotransmission",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/209500Orig1s000MultidisciplineR.pdf",
+      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf",
+      "ITI-007 demonstrates brain occupancy at serotonin 5-HT₂A and dopamine D₂ receptors and serotonin transporters using positron emission tomography in healthy volunteers",
+      "Dopamine D<sub>2</sub> receptor occupancy of lumateperone (ITI-007): a Positron Emission Tomography Study in patients with schizophrenia"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
     ]
   },
   {
@@ -60386,6 +60572,42 @@
       "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes"
+    ]
+  },
+  {
+    "name": "Tofisopam",
+    "display_name": "",
+    "aliases": [
+      "Emandaxin",
+      "Grandaxin",
+      "Seriel",
+      "Tofizopam"
+    ],
+    "category": "Other",
+    "display_class": "medical_rx",
+    "tags": [
+      "2,3-benzodiazepine",
+      "anxiolytic",
+      "pde-inhibitor",
+      "prescription-only"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 415.69219381653056,
+    "mechanism_summary": "Phosphodiesterase inhibitor (PDE4, PDE10, PDE3, PDE2)",
+    "effects": [],
+    "references": [
+      "Grandaxin 50 mg tablety, Slovak SmPC (ŠÚKL, Egis, revised 05/2024), section 5.2: 'Biologický polčas je 6 – 8 hodín.'",
+      "The atypical anxiolytic drug, tofisopam, selectively blocks phosphodiesterase isoenzymes and is active in the mouse model of negative symptoms of psychosis",
+      "グランダキシン錠50 (Grandaxin Tablets 50), Japanese label, Mochida, revised 2023-04"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
     ]
   },
   {
