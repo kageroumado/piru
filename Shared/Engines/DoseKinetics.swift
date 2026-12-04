@@ -122,10 +122,12 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     }
 
     /// The single `ka` when this is the plain one-compartment model, else `nil`.
-    /// Lets the closed forms in ``PKModel`` answer the common case exactly.
+    /// Lets the closed forms in ``PKModel`` answer the common case exactly. Those
+    /// closed forms assume absorption outpaces elimination, so a lone input slower
+    /// than `ke` (flip-flop) takes the general path instead.
     private var immediateKa: Double? {
         guard inputs.count == 1, let only = inputs.first, only.lagMinutes == 0,
-              case let .firstOrder(ka) = only.release else { return nil }
+              case let .firstOrder(ka) = only.release, ka > ke else { return nil }
         return ka
     }
 
@@ -188,7 +190,7 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         if let zeroOrder { return zeroOrder.peakMinutes }
         return inputs.map { input -> Double in
             switch input.release {
-            case let .firstOrder(ka): input.lagMinutes + PKModel.tmax(ke: ke, ka: ka)
+            case let .firstOrder(ka): input.lagMinutes + Self.firstOrderPeak(ke: ke, ka: ka)
             case let .zeroOrder(minutes): input.lagMinutes + minutes
             }
         }.max() ?? 0
@@ -222,10 +224,23 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     /// Minutes after the dose past which nothing worth drawing is left: `halfLives`
     /// half-lives after the last input stops rising, or for a ``zeroOrder`` dose the
     /// time its fixed-rate clearance needs, whatever `halfLives` says.
+    ///
+    /// A half-life here is the slowest terminal one: elimination's, unless a
+    /// first-order input absorbs more slowly than the drug is cleared (a prodrug
+    /// converted in the gut), when that input's absorption sets the decline.
     func tailMinutes(halfLives: Double) -> Double {
         if let zeroOrder { return zeroOrder.clearBoundMinutes }
         guard ke > 0 else { return releaseEndMinutes }
-        return log(2) / ke * halfLives + releaseEndMinutes
+        return log(2) / terminalRate * halfLives + releaseEndMinutes
+    }
+
+    /// The slowest rate the central amount falls at once every input has stopped
+    /// rising: `ke`, or a first-order input's `ka` when that is slower (flip-flop).
+    var terminalRate: Double {
+        inputs.reduce(ke) { slowest, input in
+            guard case let .firstOrder(ka) = input.release, ka > 0 else { return slowest }
+            return min(slowest, ka)
+        }
     }
 
     /// The peak central amount.
@@ -252,6 +267,15 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     }
 
     // MARK: - One input
+
+    /// Minutes after its lag at which a first-order input alone peaks:
+    /// `ln(ka/ke)/(ka−ke)`, which holds whichever rate is the faster, unlike
+    /// ``PKModel/tmax(ke:ka:)``, which answers 0 when absorption is the slower.
+    static func firstOrderPeak(ke: Double, ka: Double) -> Double {
+        guard ka > 0, ke > 0 else { return 0 }
+        if abs(ka - ke) < 1e-10 { return 1 / ke }
+        return log(ka / ke) / (ka - ke)
+    }
 
     /// Central amount per unit of an input, `t` minutes after its lag.
     private static func central(at t: Double, ke: Double, release: Input.Release) -> Double {

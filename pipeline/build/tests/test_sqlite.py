@@ -2526,6 +2526,83 @@ class TestAliasCasingDeterminism(unittest.TestCase):
         self.assertEqual(self._stored_aliases(["Indian Pipe", "indian pipe"]), ["Indian Pipe"])
 
 
+class TestProductReleaseAbsorptionHalfLife(unittest.TestCase):
+    """A first-order release input may carry `absorption_half_life_min` in place of
+    a Tmax, for an input slower than the parent's elimination (Azstarys's
+    serdexmethylphenidate, converted in the gut). The build stores it and refuses it
+    anywhere it cannot mean that."""
+
+    def _build(self, products=None):
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript(_mod.SCHEMA_SQL)
+        build = Builder(db)
+        build.seed_sources()
+        build.upsert_substance("Methylphenidate", source_slug="piru-curated")
+        if products is None:
+            build.build_product_release()
+        else:
+            original = _mod.collision_registry.product_release_registry
+            _mod.collision_registry.product_release_registry = lambda: products
+            try:
+                build.build_product_release()
+            finally:
+                _mod.collision_registry.product_release_registry = original
+        return db
+
+    @staticmethod
+    def _product(*inputs):
+        return [{"parent": "Methylphenidate", "product": "Test XR", "inputs": list(inputs)}]
+
+    def test_curated_azstarys_is_thirty_immediate_seventy_slow(self):
+        rows = list(
+            self._build().execute(
+                "select fraction, kind, tmax_min, absorption_half_life_min from product_release "
+                "where product_normalized = 'azstarys' order by input_index"
+            )
+        )
+        self.assertEqual([r["kind"] for r in rows], ["first_order", "first_order"])
+        self.assertAlmostEqual(rows[0]["fraction"], 0.3)
+        self.assertIsNone(rows[0]["tmax_min"])
+        self.assertIsNone(rows[0]["absorption_half_life_min"])
+        self.assertAlmostEqual(rows[1]["fraction"], 0.7)
+        # Slower than methylphenidate's own ~3.5 h elimination: the flip-flop the
+        # field exists for.
+        self.assertGreater(rows[1]["absorption_half_life_min"], 210)
+
+    def test_rejected_on_a_zero_order_input(self):
+        with self.assertRaises(ValueError):
+            self._build(
+                self._product(
+                    {
+                        "fraction": 1,
+                        "kind": "zero_order",
+                        "duration_min": 420,
+                        "absorption_half_life_min": 600,
+                    }
+                )
+            )
+
+    def test_rejected_beside_a_tmax(self):
+        with self.assertRaises(ValueError):
+            self._build(
+                self._product(
+                    {
+                        "fraction": 1,
+                        "kind": "first_order",
+                        "tmax_min": 240,
+                        "absorption_half_life_min": 600,
+                    }
+                )
+            )
+
+    def test_rejected_when_not_positive(self):
+        with self.assertRaises(ValueError):
+            self._build(
+                self._product({"fraction": 1, "kind": "first_order", "absorption_half_life_min": 0})
+            )
+
+
 class TestIsomerFoldVariantOnlyTags(unittest.TestCase):
     """A folded enantiomer's own standing stays off its racemic parent: Arketamine is
     a research chemical, so folding it must not list Ketamine under Research Chemicals.
