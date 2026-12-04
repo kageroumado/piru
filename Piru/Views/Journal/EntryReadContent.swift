@@ -171,7 +171,7 @@ struct EntryReadHero: View {
                                 .padding(.trailing, -6)
                         }
                     }
-                    Text(verbatim: "\(entry.timestamp.formatted(date: .abbreviated, time: .shortened)) · \(EntryDoseFormat.relativeText(from: entry.timestamp, now: context.date))")
+                    Text(verbatim: "\(entry.timestamp.formatted(JournalClockFormat.timeStyle.month(.abbreviated).day().year())) · \(EntryDoseFormat.relativeText(from: entry.timestamp, now: context.date))")
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                         .monospacedDigit()

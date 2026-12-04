@@ -39,6 +39,11 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "Time Format": "시간 형식",
+    "Automatic": "자동",
+    "12 h": "12시간",
+    "24 h": "24시간",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "이 시간 전의 기록은 전날로 계산해요. 달력 날짜를 따르려면 자정으로 설정하세요.",
     "%lld interaction%@ detected": "상호작용 %lld개 감지됨",
     # 공용 형식·라벨 (format fragments)
     "· %@ std drinks": "· 표준잔 %@잔",

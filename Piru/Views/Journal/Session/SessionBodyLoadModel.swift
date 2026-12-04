@@ -312,12 +312,12 @@ struct SessionBodyLoadModel {
     static func milestoneText(_ date: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.formatted(JournalClockFormat.timeStyle)
         }
         let daysAhead = calendar.dateComponents([.day], from: .now, to: date).day ?? 0
         guard daysAhead < 6 else {
             return date.formatted(.dateTime.month(.abbreviated).day())
         }
-        return date.formatted(.dateTime.weekday(.abbreviated).hour())
+        return date.formatted(JournalClockFormat.hourStyle.weekday(.abbreviated))
     }
 }

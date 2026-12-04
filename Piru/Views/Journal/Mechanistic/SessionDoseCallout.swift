@@ -33,7 +33,7 @@ enum SessionDoseCallout {
         guide.addLine(to: CGPoint(x: x, y: rect.maxY))
         context.stroke(guide, with: .color(mark.tint.color), lineWidth: 1.5)
 
-        let time = axis.startDate.addingTimeInterval(mark.hours * 3_600).formatted(date: .omitted, time: .shortened)
+        let time = axis.startDate.addingTimeInterval(mark.hours * 3_600).formatted(JournalClockFormat.timeStyle)
         let text = context.resolve(CanvasLabel(
             "\(mark.title) · \(time)",
             font: .style(.caption2, weight: .semibold),

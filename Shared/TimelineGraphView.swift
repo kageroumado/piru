@@ -505,7 +505,7 @@ struct TimelineGraphView: View, Equatable {
         let doses = substances.sorted { $0.doseTimestamp < $1.doseTimestamp }
         var parts: [String] = doses.prefix(spokenDoseLimit).map { dose in
             let time = { (minutes: Double) in
-                dose.doseTimestamp.addingTimeInterval(minutes * 60).formatted(date: .omitted, time: .shortened)
+                dose.doseTimestamp.addingTimeInterval(minutes * 60).formatted(JournalClockFormat.timeStyle)
             }
             let taken = time(0)
             let what = dose.amount > 0 ? "\(dose.substanceName) \(dose.amount.doseFormatted) \(dose.unit)" : dose.substanceName

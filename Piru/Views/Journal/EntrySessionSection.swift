@@ -110,7 +110,7 @@ struct EntrySiblingRow: View {
         let name = DoseTitle.resolve(for: dose)
         let time = sessionActive
             ? EntryDoseFormat.relativeText(from: dose.timestamp, now: .now)
-            : dose.timestamp.formatted(date: .omitted, time: .shortened)
+            : dose.timestamp.formatted(JournalClockFormat.timeStyle)
         let detail = "\(name) \(dose.amountDisplay) \(dose.unit.unitDisplay(for: dose.amount)) · \(time)"
         return HStack(spacing: Spacing.md) {
             Image(systemName: "circle.fill")

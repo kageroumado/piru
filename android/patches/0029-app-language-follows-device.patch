@@ -8,11 +8,11 @@ index 9b48a12f..59bdbafe 100644
              .modifier(LaunchSheetModifier())
              .modifier(StoreDiagnosticsModifier())
              .onOpenURL { handleDeepLink($0) }
--            .environment(\.locale, language.locale)
+-            .environment(\.locale, clockFormat.locale)
 +        #if !os(Android)
 +            // An empty Android branch would end the modifier chain: SkipUI keeps the device's
 +            // locale there, where AppLanguageRuntime has no choice to apply.
-+            .environment(\.locale, language.locale)
++            .environment(\.locale, clockFormat.locale)
 +        #endif
          #if DEBUG
              // `-piruRoute <piru://url>` lands on a screen at launch, for

@@ -157,9 +157,63 @@ nonisolated extension Calendar {
     /// a day behind" report; it is invisible in the US because `firstWeekday`
     /// is already 1 there.
     var orderedShortWeekdaySymbols: [String] {
-        let symbols = shortWeekdaySymbols
+        orderedShortWeekdaySymbols(locale: locale)
+    }
+
+    func orderedShortWeekdaySymbols(locale: Locale?) -> [String] {
+        var localizedCalendar = self
+        localizedCalendar.locale = locale
+        let symbols = localizedCalendar.shortWeekdaySymbols
         guard symbols.count == 7 else { return symbols }
         let offset = (firstWeekday - 1 + 7) % 7
         return Array(symbols[offset...] + symbols[..<offset])
+    }
+}
+
+/// The clock shown in the app. Scheduling and stored timestamps use the system calendar.
+nonisolated enum JournalClockFormat: String {
+    case automatic
+    case twelveHour
+    case twentyFourHour
+
+    static let defaultsKey = "journalClockFormat"
+
+    static var current: Self {
+        UserDefaults.standard.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .automatic
+    }
+
+    var locale: Locale {
+        locale(for: AppLanguageRuntime.locale)
+    }
+
+    func locale(for base: Locale) -> Locale {
+        var components = Locale.Components(locale: base)
+        switch self {
+        case .automatic:
+            guard base.language.languageCode?.identifier == "fr" else { return base }
+            components.hourCycle = .zeroToTwentyThree
+        case .twelveHour:
+            components.hourCycle = .oneToTwelve
+        case .twentyFourHour:
+            components.hourCycle = .zeroToTwentyThree
+        }
+        return Locale(components: components)
+    }
+
+    static var dateStyle: Date.FormatStyle {
+        .dateTime.locale(current.locale)
+    }
+
+    static var timeStyle: Date.FormatStyle {
+        hourStyle.minute()
+    }
+
+    static var hourStyle: Date.FormatStyle {
+        hourStyle(for: dateStyle)
+    }
+
+    static func hourStyle(for style: Date.FormatStyle) -> Date.FormatStyle {
+        let twelveHour = [.oneToTwelve, .zeroToEleven].contains(style.locale.hourCycle)
+        return style.hour(.defaultDigits(amPM: twelveHour ? .abbreviated : .omitted))
     }
 }

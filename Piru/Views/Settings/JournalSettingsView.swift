@@ -11,16 +11,24 @@ struct JournalSettingsView: View {
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
 
+    @AppStorage(JournalClockFormat.defaultsKey) private var clockFormat = JournalClockFormat.automatic
+
     var body: some View {
         List {
             Group {
                 Section {
+                    Picker("Time Format", selection: $clockFormat) {
+                        Text("Automatic").tag(JournalClockFormat.automatic)
+                        Text("12 h").tag(JournalClockFormat.twelveHour)
+                        Text("24 h").tag(JournalClockFormat.twentyFourHour)
+                    }
+
                     Stepper(value: $dayBoundaryHour, in: 0 ... 12) {
                         HStack {
                             CaptionedRowLabel(
                                 title: "Day Starts At",
                                 systemImage: "moon.stars",
-                                caption: Text("Entries before this hour count toward the previous day. Set to 12 AM for standard calendar days."),
+                                caption: Text("Entries before this hour count toward the previous day. Set to midnight for standard calendar days."),
                             )
                             Spacer()
                             Text(boundaryHourLabel)
@@ -122,6 +130,6 @@ struct JournalSettingsView: View {
         var components = DateComponents()
         components.hour = dayBoundaryHour
         let date = Calendar.current.date(from: components) ?? .now
-        return date.formatted(.dateTime.hour())
+        return date.formatted(JournalClockFormat.hourStyle)
     }
 }

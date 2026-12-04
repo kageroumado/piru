@@ -171,14 +171,15 @@ nonisolated enum ToleranceBaselineDate {
     /// `date` in the reader's locale at `precision`: "Tue 21:00", "Thu 26 Nov", "Mar 2027".
     static func text(
         for date: Date, precision: Precision,
-        locale: Locale = .current, calendar: Calendar = .current, timeZone: TimeZone = .current,
+        locale: Locale = JournalClockFormat.current.locale, calendar: Calendar = .current, timeZone: TimeZone = .current,
     ) -> String {
         let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: timeZone)
+        let timeStyle = JournalClockFormat.hourStyle(for: style).minute()
         switch precision {
         case .minute:
-            return date.formatted(style.weekday(.abbreviated).hour().minute())
+            return date.formatted(timeStyle.weekday(.abbreviated))
         case .hour:
-            return roundedToHour(date, in: timeZone).formatted(style.weekday(.abbreviated).hour().minute())
+            return roundedToHour(date, in: timeZone).formatted(timeStyle.weekday(.abbreviated))
         case .day:
             return date.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
         case .month:

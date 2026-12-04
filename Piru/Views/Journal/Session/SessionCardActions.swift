@@ -127,7 +127,7 @@ private struct MoveDosesSheet: View {
     /// Each dose's title ("Concerta"), by dose id, resolved off the row bodies.
     @State private var titles: [UUID: String] = [:]
 
-    private static let clock = Date.FormatStyle.dateTime.hour().minute()
+    private static var clock: Date.FormatStyle { JournalClockFormat.timeStyle }
 
     var body: some View {
         NavigationStack {

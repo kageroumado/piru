@@ -14,10 +14,11 @@ enum MedScheduleChoice: Hashable {
 struct WeekdayPicker: View {
     @Binding var selection: Set<Int>
 
-    private static let weekdaySymbols: [(index: Int, short: String, full: String)] = {
-        let cal = Calendar.current
-        return (1 ... 7).map { ($0, cal.shortWeekdaySymbols[$0 - 1], cal.weekdaySymbols[$0 - 1]) }
-    }()
+    private var weekdaySymbols: [(index: Int, short: String, full: String)] {
+        var calendar = Calendar.current
+        calendar.locale = AppLanguageRuntime.locale
+        return (1 ... 7).map { ($0, calendar.shortWeekdaySymbols[$0 - 1], calendar.weekdaySymbols[$0 - 1]) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
@@ -26,7 +27,7 @@ struct WeekdayPicker: View {
                 .foregroundStyle(Theme.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: Spacing.sm) {
-                ForEach(Self.weekdaySymbols, id: \.index) { day in
+                ForEach(weekdaySymbols, id: \.index) { day in
                     let isSelected = selection.contains(day.index)
                     Button {
                         if isSelected {

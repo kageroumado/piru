@@ -598,7 +598,7 @@ private struct TimelineDetailsCard: View {
                     .font(.body.weight(.semibold))
                 Spacer(minLength: 4)
                 if hasRecentEntry {
-                    Text(time.wrappedValue.formatted(date: .abbreviated, time: .shortened))
+                    Text(time.wrappedValue.formatted(JournalClockFormat.timeStyle.month(.abbreviated).day().year()))
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                 } else {
@@ -753,7 +753,7 @@ private struct TimelineAnalysisCard: View {
     }
 
     private func peakClockTime(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+        date.formatted(JournalClockFormat.timeStyle)
     }
 
     private func attenuationSection(_ a: EffectAttenuationResult) -> some View {

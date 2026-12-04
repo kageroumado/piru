@@ -294,7 +294,7 @@ private struct AdherenceWeekdayHeader: View {
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: Spacing.xs) {
-            ForEach(Array(calendar.orderedShortWeekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+            ForEach(Array(calendar.orderedShortWeekdaySymbols(locale: AppLanguageRuntime.locale).enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Theme.secondaryLabel)
@@ -536,7 +536,7 @@ struct AdherenceDayDetailSheet: View {
                     }
                 }
             }
-            .navigationTitle(day.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+            .navigationTitle(day.date.formatted(JournalClockFormat.dateStyle.weekday(.wide).month(.abbreviated).day()))
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

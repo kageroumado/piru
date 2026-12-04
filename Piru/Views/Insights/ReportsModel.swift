@@ -70,7 +70,7 @@ final class ReportsModel {
     }
 
     private func rebuildSessionSummaries(_ sessions: [Session]) {
-        let clock = Date.FormatStyle.dateTime.hour().minute()
+        let clock = JournalClockFormat.timeStyle
         sessionSummaries = sessions.prefix(15).compactMap { session in
             let doses = (session.doses ?? []).sorted { $0.timestamp < $1.timestamp }
             guard !doses.isEmpty else { return nil }

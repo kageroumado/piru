@@ -288,7 +288,7 @@ private struct SubstanceEntryRow: View {
             VStack(alignment: .trailing, spacing: Spacing.xs) {
                 Text(row.timestamp.formatted(.dateTime.month(.abbreviated).day()))
                     .font(.caption)
-                Text(row.timestamp.formatted(date: .omitted, time: .shortened))
+                Text(row.timestamp.formatted(JournalClockFormat.timeStyle))
                     .font(.caption2)
             }
             .foregroundStyle(Theme.secondaryLabel)
