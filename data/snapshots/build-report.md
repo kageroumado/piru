@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-03.4 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha256 `7c3cdab43b574aa46b170e2511940a83f49f74c052745f0d9b41964a42bec6fe`)
+Built 2026-12-04.0 → `Piru/Data/piru-substances.sqlite` (21,831,680 bytes, sha256 `8c0dd133e5172d0e33412dfce0a2330901f3f95a9c5fb09fc4c87a54f7bb4c51`)
 
 ## Row counts
 
@@ -12,7 +12,7 @@ Built 2026-12-03.4 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha
 | source_field_priority | 2 |
 | citations | 2,800 |
 | categories | 1,591 |
-| tags | 7,116 |
+| tags | 7,115 |
 | dose_ranges | 2,732 |
 | durations | 10,487 |
 | drug_community_timelines | 755 |
@@ -45,7 +45,7 @@ Built 2026-12-03.4 → `Piru/Data/piru-substances.sqlite` (21,782,528 bytes, sha
 | class_representatives | 7 |
 | substance_flags | 11 |
 | regional_names | 6 |
-| localized_names | 2,620 |
+| localized_names | 3,277 |
 | opioid_mme | 11 |
 | interaction_rules | 95 |
 | substance_interaction_classes | 213 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 457 | 664 | 2,326 |
+| piru-curated | 157 | 457 | 664 | 2,325 |
 | peer-review-primary | 0 | 1,001 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
