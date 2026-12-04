@@ -218,10 +218,13 @@ extension ByVolumeDosing {
         )
     }
 
-    /// Title for the strength field: "Concentration" for an ester, "Alcohol by volume" for
-    /// alcohol.
+    static var alcoholStrengthFieldLabel: LocalizedStringResource {
+        LocalizedStringResource("Alcohol by volume", defaultValue: "Strength")
+    }
+
+    /// Title for the strength field of an ester or an alcoholic drink.
     var strengthFieldLabel: LocalizedStringResource {
-        isMassPerVolume ? "Concentration" : "Alcohol by volume"
+        isMassPerVolume ? "Concentration" : Self.alcoholStrengthFieldLabel
     }
 
     /// Unit suffix on the strength field: "mg/mL" for an ester, "%" for alcohol.

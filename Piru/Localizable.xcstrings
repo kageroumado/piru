@@ -24061,7 +24061,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durée active : du début à la fin des effets"
+            "value" : "Durée active : du début à la phase de décroissance des effets"
           }
         },
         "ko" : {
@@ -213151,6 +213151,12 @@
     },
     "Alcohol by volume" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213203,6 +213209,12 @@
     },
     "Common substances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213249,58 +213261,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "常見物質"
-          }
-        }
-      }
-    },
-    "Light weight" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ligera"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ligera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fine"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가는 굵기"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fina"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тонкий"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "细字重"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "細字重"
           }
         }
       }

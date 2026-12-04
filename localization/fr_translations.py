@@ -399,7 +399,7 @@ FR: dict[str, str] = {
     "Active": "Active",
     "Active Now": "En cours",
     "Active dose": "Dose active",
-    "Active duration: onset to offset": "Durée active\u00a0: du début à la fin des effets",
+    "Active duration: onset to offset": "Durée active\u00a0: du début à la phase de décroissance des effets",
     "Active in micrograms, a thousandth of a milligram. Always measure volumetrically. You cannot dose this by eye.": "Actif en microgrammes, soit un millième de milligramme. Fais toujours une mesure volumétrique. Impossible de le doser à l’œil.",
     "Active together": "Actives ensemble",
     "Activity": "Activité",
@@ -4117,5 +4117,4 @@ FR: dict[str, str] = {
     "Unavailable": "Indisponible",
     "Alcohol by volume": "Degré d’alcool",
     "Common substances": "Substances courantes",
-    "Light weight": "Fine",
 }

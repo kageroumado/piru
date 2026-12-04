@@ -4157,5 +4157,4 @@ KO = {
     "Unavailable": "사용할 수 없음",
     "Alcohol by volume": "알코올 도수",
     "Common substances": "흔한 물질",
-    "Light weight": "가는 굵기",
 }

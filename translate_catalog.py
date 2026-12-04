@@ -8910,7 +8910,6 @@ T = {
     "Unavailable": ("不可用", "無法使用"),
     "Alcohol by volume": ("酒精度", "酒精濃度"),
     "Common substances": ("常见物质", "常見物質"),
-    "Light weight": ("细字重", "細字重"),
 }
 
 # Widget translations
@@ -9245,6 +9244,7 @@ except ImportError:
 # Russian for every region; the app ships no regional variant of it. Its counted
 # phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
 EXTRA_LANGUAGES = {
+    "en": {"Alcohol by volume": "Strength", "Common substances": "Common"},
     "es": ES,
     "es-ES": {**ES, **ES_ES},
     "ko": KO,
@@ -9262,7 +9262,6 @@ if __name__ == "__main__":
     NEW_KEYS: set[str] = {
         "Alcohol by volume",
         "Common substances",
-        "Light weight",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",

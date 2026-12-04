@@ -4101,7 +4101,6 @@ RU = {
     "This is from a different phone. Add it only if you know who sent it.": "Это пришло с другого телефона. Добавляй, только если знаешь, кто это отправил.",
     "Alcohol by volume": "Крепость",
     "Common substances": "Распространённые вещества",
-    "Light weight": "Тонкий",
 }
 
 

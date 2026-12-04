@@ -88,7 +88,7 @@ extension LibraryFamily {
     /// Screen title for a tag-backed substance list (the Common card).
     static func tagTitle(_ tag: String) -> LocalizedStringResource {
         switch tag {
-        case "common": "Common substances"
+        case "common": LocalizedStringResource("Common substances", defaultValue: "Common")
         case "research-chemical": "Research Chemicals"
         default: "\(tag)"
         }
@@ -174,7 +174,7 @@ extension LibraryFamily {
     static let all: [LibraryFamily] = [
         LibraryFamily(
             id: "common",
-            title: "Common substances",
+            title: LocalizedStringResource("Common substances", defaultValue: "Common"),
             icon: "flame.fill",
             // Cool cornflower blue keeps the meta-cards clear of the warm
             // Stimulants orange.

@@ -213,7 +213,7 @@ struct DrinkPresetForm: View {
                             .foregroundStyle(Theme.secondaryLabel)
                     }
                 } label: {
-                    Text(isMassPerVolume ? "Concentration" : "Alcohol by volume")
+                    Text(capability?.strengthFieldLabel ?? ByVolumeDosing.alcoholStrengthFieldLabel)
                 }
                 // A concentration (mg/mL) is the whole preset; the volume drawn
                 // varies per injection, so the fixed-serving section is alcohol-only.

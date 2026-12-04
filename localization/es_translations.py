@@ -4149,7 +4149,6 @@ ES = {
     "Unavailable": "No disponible",
     "Alcohol by volume": "Grado alcohólico",
     "Common substances": "Sustancias comunes",
-    "Light weight": "Ligera",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

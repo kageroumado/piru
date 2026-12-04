@@ -4115,5 +4115,4 @@ PT_BR: dict[str, str] = {
     "Unavailable": "Indisponível",
     "Alcohol by volume": "Teor alcoólico",
     "Common substances": "Substâncias comuns",
-    "Light weight": "Fina",
 }
