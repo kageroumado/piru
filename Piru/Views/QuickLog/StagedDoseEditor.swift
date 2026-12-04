@@ -79,11 +79,13 @@ struct StagedDoseEditor: View {
 
             inputBlock
 
-            // Pills wrap onto further rows as they run out of width — eight of
-            // them can be live at once (route, salt, ester, brand,
-            // isomer, approximate, note, grapefruit), and at accessibility sizes
-            // even two won't share a row without truncating each other.
+            // Pills wrap as needed, including at accessibility text sizes.
             FlowLayout(spacing: Spacing.md) {
+                #if !os(Android)
+                    if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
+                        drinkTypeChip
+                    }
+                #endif
                 StagedDoseRouteMenu(item: $item, pillHeight: pillHeight, namespace: namespace)
                 if InjectionSite.applies(to: item.route) {
                     StagedDoseInjectionSiteMenu(
@@ -224,9 +226,11 @@ struct StagedDoseEditor: View {
             .labelsHidden()
 
             if byDrinkPreferred {
-                if !isSolution {
-                    drinkTypeChip
-                }
+                #if os(Android)
+                    if !isSolution {
+                        drinkTypeChip
+                    }
+                #endif
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -262,7 +266,7 @@ struct StagedDoseEditor: View {
         }
     }
 
-    /// Saved drink presets and the shortcut to manage them above the volume fields.
+    /// Saved drink presets and the shortcut to manage them.
     private var drinkTypeChip: some View {
         DrinkPresetMenu(
             substanceName: item.substanceName,
@@ -508,8 +512,13 @@ private struct DrinkPresetMenu: View {
         } label: {
             HStack(spacing: 5) {
                 if !currentEmoji.isEmpty { Text(currentEmoji) }
+                #if os(Android)
+                    let drinkPlaceholder = String(localized: "Choose drink")
+                #else
+                    let drinkPlaceholder = String(localized: "Drink")
+                #endif
                 Text(currentName.isEmpty
-                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Choose drink"))
+                    ? (isMassPerVolume ? String(localized: "Concentration") : drinkPlaceholder)
                     : currentName)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")

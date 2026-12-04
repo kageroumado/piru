@@ -334,7 +334,7 @@ struct QuickLogDock: View {
 
     private var dockLayout: some View {
         VStack(spacing: 0) {
-            // The search bar keeps one identity in every dock state, pinned to
+            // On Apple platforms, the search bar keeps one identity across detents, pinned to
             // the top a fixed 16pt below the grabber. Never center the bare pill
             // with a measured top padding: that reads the live sheet height,
             // which an orphaned keyboard (left by an app switch clobbering the
@@ -343,6 +343,7 @@ struct QuickLogDock: View {
             // (``peekHeight``) so the pinned pill and the fixed ``bareFloat`` gap
             // below read as a floating bar.
             #if os(Android)
+                // The toolbar provides search while the editor is open.
                 if searchActive || tray.expandedItemIDs.isEmpty {
                     dockSearchBar
                         .task(id: searchActive) {
