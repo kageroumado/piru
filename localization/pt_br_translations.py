@@ -7,6 +7,7 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "library.common": "Comum",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "“%@” já é o nome de uma substância. Escolha outro nome para este produto.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "“Como está indo?” em momentos definidos da sessão, cada um abrindo uma nota com horário. Fica desativado até você ativar, para uma sessão ou para todas.",

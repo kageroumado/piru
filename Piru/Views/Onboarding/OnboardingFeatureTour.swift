@@ -285,7 +285,7 @@ private struct LibraryMock: View {
             color: Color(red: 0.28, green: 0.46, blue: 0.74),
             molecule: "caffeine",
             icon: "flame.fill",
-            title: "Common",
+            title: .commonSubstances,
             samples: "Caffeine · Alcohol · Nicotine",
             count: "20",
         ),

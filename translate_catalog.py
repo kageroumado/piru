@@ -20,6 +20,7 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "library.common": ("中等", "中等"),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -9121,7 +9122,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru", "tr")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9233,6 +9234,11 @@ except ImportError:
     RU: dict[str, str] = {}
     RU_PLURALS: dict[str, tuple[str, str, str]] = {}
 
+try:
+    from tr_translations import TR
+except ImportError:
+    TR: dict[str, str] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
@@ -9241,6 +9247,8 @@ except ImportError:
 # `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
 # Russian for every region; the app ships no regional variant of it. Its counted
 # phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
+# `tr` is Turkish; a noun after a number stays singular, so its counted phrases
+# are written plainly, without inflection markup.
 EXTRA_LANGUAGES = {
     "es": ES,
     "es-ES": {**ES, **ES_ES},
@@ -9248,6 +9256,7 @@ EXTRA_LANGUAGES = {
     "fr": FR,
     "pt-BR": PT_BR,
     "ru": {**RU, **RU_PLURALS},
+    "tr": TR,
 }
 
 if __name__ == "__main__":
@@ -9257,6 +9266,7 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "library.common",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",

@@ -35,4 +35,16 @@ struct InflectedStringTests {
         )
         #expect(String(text.characters) == expected)
     }
+
+    /// A Turkish noun after a number stays singular, so the catalog writes each
+    /// counted phrase plainly.
+    @Test(arguments: [(1, "1 doz"), (3, "3 doz")])
+    func `Turkish counts keep the noun singular`(count: Int, expected: String) throws {
+        let path = try #require(Bundle.main.path(forResource: "tr", ofType: "lproj"))
+        let turkish = try #require(Bundle(path: path))
+        let text = AttributedString(
+            localized: "^[\(count) dose](inflect: true)", bundle: turkish, locale: Locale(identifier: "tr_TR"),
+        )
+        #expect(String(text.characters) == expected)
+    }
 }
