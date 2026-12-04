@@ -206,7 +206,7 @@ struct MedReminderScheduleTests {
         #expect(plan.primaries.count == 10 * skipped)
         #expect(plan.primaries.allSatisfy { $0.fireDate.map(coveredDays.contains) == true })
         #expect(coveredDays.allSatisfy { day in plan.primaries.count(where: { $0.fireDate == day }) == 10 })
-        #expect(plan.followUps.allSatisfy { ($0.fireDate ?? .distantPast) > Self.localTime(8, 0, dayOffset: 1) })
+        #expect(plan.followUps.allSatisfy { $0.fireDate > Self.localTime(8, 0, dayOffset: 1) })
         #expect(plan.resyncAfter == Self.localTime(8, 0))
     }
 

@@ -135,7 +135,7 @@ exclamationmark.icloud	cloud_off	0
 exclamationmark.triangle	warning	0
 exclamationmark.triangle.fill	warning	1
 externaldrive	hard_drive	0
-externaldrive.badge.xmark	hard_drive	0
+externaldrive.badge.xmark	block	0
 eye.fill	visibility	1
 eye.slash	visibility_off	0
 eyedropper.halffull	colorize	0
