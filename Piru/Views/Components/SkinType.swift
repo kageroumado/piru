@@ -161,7 +161,7 @@ extension Font {
 
         private static func suffix(for weight: Font.Weight) -> String {
             switch weight {
-            case .ultraLight, .thin, .light: "Light"
+            case .ultraLight, .thin, .light: "Light weight"
             case .regular: "Regular"
             case .medium: "Medium"
             case .semibold: "SemiBold"

@@ -8908,6 +8908,9 @@ T = {
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
     "Unavailable": ("不可用", "無法使用"),
+    "Alcohol by volume": ("酒精度", "酒精濃度"),
+    "Common substances": ("常见物质", "常見物質"),
+    "Light weight": ("细字重", "細字重"),
 }
 
 # Widget translations
@@ -9257,6 +9260,9 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Alcohol by volume",
+        "Common substances",
+        "Light weight",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",

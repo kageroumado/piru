@@ -4147,6 +4147,9 @@ ES = {
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Crea una copia cifrada de tu diario, con la misma clave que tu copia de iCloud, para que el atajo la guarde donde quieras.",
     "Unlock your iPhone to back up Piru.": "Desbloquea tu iPhone para hacer la copia de Piru.",
     "Unavailable": "No disponible",
+    "Alcohol by volume": "Grado alcohólico",
+    "Common substances": "Sustancias comunes",
+    "Light weight": "Ligera",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
