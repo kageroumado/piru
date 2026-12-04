@@ -91,8 +91,9 @@ struct PairingPhotoButton: View {
 nonisolated enum PairingImageReader {
     /// The largest file read at all: above a ProRAW photo (~100 MB).
     static let maxBytes = 256 * 1024 * 1024
-    /// The largest picture read at all, in pixels: above any phone camera.
-    static let maxPixelCount = 100_000_000
+    /// The largest picture read at all, in pixels: above any phone camera
+    /// (200 MP on the largest).
+    static let maxPixelCount = 250_000_000
     /// The picture is read at this many pixels a side at most, enough for a
     /// screenshot or photo of a code.
     private static let maxPixels = 2048

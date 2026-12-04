@@ -122,7 +122,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// ``cleanName(_:)`` keeps, compatibility-normalized (𝐄 is E), with every
     /// invisible character dropped and every kind of space one space, the
     /// Cyrillic, Greek and Armenian letters drawn like Latin ones read as
-    /// those, then case, accents and width set aside.
+    /// those, and case, accents and width set aside.
     ///
     /// For comparing only: a stored name keeps its own spelling.
     static func foldedName(_ name: String) -> String {
@@ -133,13 +133,16 @@ nonisolated struct PairingCode: Hashable, Sendable {
                 if !lastWasSpace { skeleton.append(" ") }
                 lastWasSpace = true
             } else if !isInvisible(scalar), !isBidiControl(scalar) {
-                skeleton.append(Self.latinLookalikes[scalar] ?? scalar)
+                skeleton.append(scalar)
                 lastWasSpace = false
             }
         }
-        return String(skeleton)
+        let folded = String(skeleton)
             .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .trimmingCharacters(in: .whitespaces)
+        var latin = String.UnicodeScalarView()
+        latin.append(contentsOf: folded.unicodeScalars.map { Self.latinLookalikes[$0] ?? $0 })
+        return String(latin)
     }
 
     /// `emoji` with its presentation selectors and skin tones removed, so 🐱︎,
@@ -195,22 +198,21 @@ nonisolated struct PairingCode: Hashable, Sendable {
         }
     }
 
-    /// Letters of other scripts drawn like a Latin letter, after Unicode's
-    /// confusables table, for the scripts whose letters pass for Latin.
+    /// Lowercase letters of other scripts drawn like a Latin letter, after
+    /// Unicode's confusables table, for the scripts whose letters pass for
+    /// Latin. Lowercase only, read after case folding: each maps where its
+    /// capital is drawn (Cyrillic н and Greek η as H, ν as N), so a name
+    /// matches itself in any case.
     private static let latinLookalikes: [Unicode.Scalar: Unicode.Scalar] = [
         // Cyrillic
-        "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P",
-        "С": "C", "Т": "T", "У": "Y", "Х": "X", "Ѕ": "S", "І": "I", "Ј": "J", "Ԛ": "Q", "Ԝ": "W",
-        "Ү": "Y", "Ӏ": "I", "Һ": "H",
-        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "ѕ": "s",
-        "і": "i", "ј": "j", "һ": "h", "ԁ": "d", "ԛ": "q", "ԝ": "w", "ӏ": "l", "ү": "y", "ҽ": "e",
+        "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c",
+        "т": "t", "у": "y", "х": "x", "ѕ": "s", "і": "i", "ј": "j", "ԛ": "q", "ԝ": "w", "ү": "y",
+        "һ": "h", "ԁ": "d", "ҽ": "e", "ӏ": "l",
         // Greek
-        "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O",
-        "Ρ": "P", "Τ": "T", "Υ": "Y", "Χ": "X",
-        "α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x",
-        "γ": "y", "ω": "w",
+        "α": "a", "β": "b", "ε": "e", "ζ": "z", "η": "h", "ι": "i", "κ": "k", "μ": "m", "ν": "n",
+        "ο": "o", "ρ": "p", "τ": "t", "υ": "y", "χ": "x", "γ": "y", "ω": "w",
         // Armenian
-        "Ս": "U", "Օ": "O", "օ": "o", "ս": "u", "հ": "h", "ո": "n", "ց": "g", "զ": "q",
+        "ս": "u", "օ": "o", "հ": "h", "ո": "n", "ց": "g", "զ": "q",
         // Latin letters drawn like others
         "ı": "i", "ɡ": "g", "ɑ": "a", "ʏ": "y",
     ]

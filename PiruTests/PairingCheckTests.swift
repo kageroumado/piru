@@ -297,6 +297,11 @@ struct PairingLinkTrustTests {
         #expect(PairingCode.foldedName("Ρiru") == PairingCode.foldedName("Piru"))
     }
 
+    @Test(arguments: [("Тимур", "ТИМУР"), ("Μηνάς", "ΜΗΝΑΣ"), ("Арам", "арам"), ("Νίκος", "νικος")])
+    func `A Cyrillic or Greek name matches itself in another case`(name: String, other: String) {
+        #expect(PairingCode.foldedName(name) == PairingCode.foldedName(other))
+    }
+
     @Test
     func `A share from someone unpaired is checked like a link`() throws {
         let phone = try Phone()
