@@ -86,7 +86,9 @@ struct MedDetailRoute: View {
 /// reminders, quiet tier — and the toolbar's ✕ puts back the values the
 /// editor opened with, ✓ keeps them. The substance itself is fixed once
 /// created (to change it, delete and re-add), so its identity — and the
-/// "done today" join — never drifts out from under logged doses.
+/// "done today" join — never drifts out from under logged doses. The one
+/// identity facet the editor offers, a hormone ester, is held here and written
+/// on ✓: the route that shows this editor is keyed by the med's identity.
 struct MedDetailView: View {
     @Bindable var item: DailyDoseItem
 
@@ -97,6 +99,8 @@ struct MedDetailView: View {
 
     @State private var showingProductEditor = false
     @State private var snapshot: MedEditSnapshot?
+    /// The ester chosen in this editor, written to the med on ✓.
+    @State private var saltForm: String?
 
     private let defaultUnits = ["mg", "g", "µg", "mL", "IU", "drops", "puffs"]
 
@@ -182,13 +186,18 @@ struct MedDetailView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
-                    close(identityKey: item.identityKey, sortOrder: item.sortOrder)
+                    let identityKey = item.identityKey, sortOrder = item.sortOrder
+                    item.saltForm = saltForm
+                    close(identityKey: identityKey, sortOrder: sortOrder)
                 } label: { Image(systemName: "checkmark") }
                     .accessibilityLabel("Save")
             }
         }
         .onAppear {
-            if snapshot == nil { snapshot = MedEditSnapshot(item) }
+            if snapshot == nil {
+                snapshot = MedEditSnapshot(item)
+                saltForm = item.saltForm
+            }
         }
         .tabAccessoryClearance()
         // Every field edits the model directly; one resync on close reschedules
@@ -239,6 +248,13 @@ struct MedDetailView: View {
                     Text(route.localizedName).tag(route)
                 }
             }
+            .onChange(of: item.route) {
+                // Only an ester follows the route; an imported mineral salt stays.
+                if SubstanceStore.shared.isEster(saltForm, forParentUID: substanceUID) {
+                    EsterPicker.revalidate(&saltForm, against: esterForms)
+                }
+            }
+            EsterPicker(forms: esterForms, selection: $saltForm, style: .formRow)
         } header: {
             Text("Dosage")
         } footer: {
@@ -474,6 +490,18 @@ struct MedDetailView: View {
         guard let substance = SubstanceLibrary.lookup(item.substance),
               substance.name.lowercased() == item.substance.lowercased() else { return nil }
         return substance
+    }
+
+    /// The esters offered for this med's substance on its current route
+    /// (Estradiol → Cypionate / Valerate / Enanthate); empty elsewhere.
+    private var esterForms: [String] {
+        guard item.route == .oral || item.route == .intramuscular || item.route == .subcutaneous,
+              let uid = substanceUID else { return [] }
+        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+    }
+
+    private var substanceUID: String? {
+        item.substanceUID ?? resolvedSubstance?.substanceUID
     }
 
     private var availableRoutes: [RouteOfAdministration] {
