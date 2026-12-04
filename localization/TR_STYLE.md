@@ -73,7 +73,7 @@ The Turkish table is `localization/tr_translations.py` (English catalog key → 
 | onset | etki başlangıcı (label: Başlangıç) |
 | come-up · peak · offset | yükseliş · zirve · iniş |
 | afterglow | afterglow (a deliberate English borrowing) |
-| trip · bad trip · wired | trip · kötü trip · gergin |
+| trip · bad trip · wired | trip · kötü trip · tetikte (stimulant activation; “gergin” is tense or anxious) |
 | comedown · crash | düşüş · çöküş |
 | after-effects | artçı etkiler |
 | baseline | temel düzey |
@@ -81,7 +81,7 @@ The Turkish table is `localization/tr_translations.py` (English catalog key → 
 | dose tiers: threshold, light, common, strong, heavy | eşik, hafif, orta, güçlü, ağır |
 | Common (substances, key `library.common`) · most common | Yaygın · en sık |
 | staged (the Quick Log tray) | hazırdaki · hazırla |
-| About right (dose rating) | tam kararında |
+| About right (dose rating) | Tam kararında |
 | redose | ek doz (noun), ek doz almak (verb) |
 | route (of administration) | uygulama yolu |
 | oral · sublingual · buccal · insufflated · smoked · vaporized · inhaled | ağızdan (chip: Oral) · dil altı · yanak içi · burundan · dumanla · buhar yoluyla · solunum yoluyla |

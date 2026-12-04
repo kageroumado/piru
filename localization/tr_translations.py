@@ -3971,7 +3971,7 @@ TR: dict[str, str] = {
     "wikidata.org": "wikidata.org",
     "Wine": "Şarap",
     "Wingmen!": "Kanat desteği!",
-    "Wired": "Gergin",
+    "Wired": "Tetikte",
     "with %@": "%@ ile",
     "With %@": "Birlikte: %@",
     "with %@ · %@ ago": "%@ ile · %@ önce",
