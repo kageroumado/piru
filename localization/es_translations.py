@@ -3733,6 +3733,13 @@ ES = {
     "%@'s code has changed": "El código de %@ cambió",
     "Pair again only if %@ is with you and you scanned this from their phone. A code sent to you could be someone else's.": "Vuelve a vincularte solo si %@ está contigo y escaneaste este código desde su teléfono. Un código que te enviaron podría ser de otra persona.",
     "Pair Again": "Volver a vincular",
+    "Already paired with %@": "Ya estás vinculado con %@",
+    "Nothing changes. Their name and picture update when they next send you a session.": "No cambia nada. Su nombre y su imagen se actualizan cuando te envíe una sesión.",
+    "You already paired with %@": "Ya te vinculaste con %@",
+    "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": "Este código es de otro teléfono. Vincúlate solo si %@ está contigo y lo escaneaste desde su teléfono, y luego comparen los códigos de verificación.",
+    "Pair Anyway": "Vincular de todos modos",
+    "If %@ already scanned your code, you're paired both ways. If not, show them yours.": "Si %@ ya escaneó tu código, están vinculados en ambos sentidos. Si no, muéstrale el tuyo.",
+    "The check code shows here once %@ sends you a session.": "El código de verificación aparece aquí cuando %@ te envíe una sesión.",
     # Profiles: shared stock and your name
     "Shared with": "Compartido con",
     "Their doses come off this stock too. Only you can change who shares it or delete it.": "Sus dosis también se descuentan de este inventario. Solo tú puedes cambiar con quién se comparte o eliminarlo.",

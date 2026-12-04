@@ -70,7 +70,7 @@ struct PairingView: View {
         .sheet(isPresented: $scanning, onDismiss: {
             if let url = scanned {
                 scanned = nil
-                _ = ShareInbox.shared.handle(url)
+                _ = ShareInbox.shared.handle(url, scanned: true)
             }
         }) {
             PairingScannerSheet { url in

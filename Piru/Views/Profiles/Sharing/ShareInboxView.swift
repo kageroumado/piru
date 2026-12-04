@@ -6,10 +6,10 @@ struct ShareInboxView: View {
     var body: some View {
         Group {
             switch ShareInbox.shared.item {
-            case let .pairing(code):
-                PairPrompt(code: code)
-            case let .paired(person, bothWays):
-                PairedNotice(person: person, bothWays: bothWays)
+            case let .pairing(code, scanned):
+                PairPrompt(code: code, scanned: scanned)
+            case let .paired(person, reach):
+                PairedNotice(person: person, reach: reach)
             case let .share(opened):
                 IncomingShare(opened: opened)
             case let .received(outcome):
@@ -47,29 +47,41 @@ private struct InboxHeader: View {
     }
 }
 
+/// The yes before pairing, said as loudly as the code deserves: a link's id,
+/// name and emoji are whatever its sender wrote, so a code that changes a
+/// paired person's key or looks like someone already paired warns before it
+/// pairs.
 private struct PairPrompt: View {
     let code: PairingCode
+    let scanned: Bool
     @Environment(\.profileDirectory) private var directory
+    @Environment(\.appNavigator) private var navigator
 
     var body: some View {
-        let changesKey = ShareReceiver.changesKey(code, directory: directory)
+        let prompt = ShareReceiver.prompt(for: code, directory: directory)
         List {
             Section {
                 InboxHeader(
                     avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
-                    title: changesKey ? Text("\(code.name)'s code has changed") : Text("Pair with \(code.name)?"),
-                    detail: changesKey
-                        ? Text("Pair again only if \(code.name) is with you and you scanned this from their phone. A code sent to you could be someone else's.")
-                        : Text("You'll be able to send each other sessions. Each of you sees only what the other sends."),
+                    title: title(prompt), detail: detail(prompt),
                 )
             }
             .listRowBackground(Color.clear)
             Section {
-                if changesKey {
-                    Button("Pair Again", role: .destructive) { ShareInbox.shared.pair(code, replacingKey: true) }
+                switch prompt {
+                case .new:
+                    Button("Pair") { ShareInbox.shared.pair(code, scanned: scanned) }
                         .frame(maxWidth: .infinity)
-                } else {
-                    Button("Pair") { ShareInbox.shared.pair(code) }
+                case .alreadyPaired:
+                    Button("Done") { navigator.dismiss() }
+                        .frame(maxWidth: .infinity)
+                case .keyChanged:
+                    Button("Pair Again", role: .destructive) {
+                        ShareInbox.shared.pair(code, scanned: scanned, replacingKey: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                case .lookalike:
+                    Button("Pair Anyway", role: .destructive) { ShareInbox.shared.pair(code, scanned: scanned) }
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -77,33 +89,53 @@ private struct PairPrompt: View {
         }
         .navigationTitle("Pair")
     }
+
+    private func title(_ prompt: ShareReceiver.Prompt) -> Text {
+        switch prompt {
+        case .new: Text("Pair with \(code.name)?")
+        case let .alreadyPaired(person): Text("Already paired with \(person.profile.name)")
+        case .keyChanged: Text("\(code.name)'s code has changed")
+        case let .lookalike(person): Text("You already paired with \(person.profile.name)")
+        }
+    }
+
+    private func detail(_ prompt: ShareReceiver.Prompt) -> Text {
+        switch prompt {
+        case .new:
+            Text("You'll be able to send each other sessions. Each of you sees only what the other sends.")
+        case .alreadyPaired:
+            Text("Nothing changes. Their name and picture update when they next send you a session.")
+        case .keyChanged:
+            Text("Pair again only if \(code.name) is with you and you scanned this from their phone. A code sent to you could be someone else's.")
+        case .lookalike:
+            Text("This code is from a different phone. Pair only if \(code.name) is with you and you scanned it from their phone, then compare check codes.")
+        }
+    }
 }
 
-/// After a scan. Pairing is offline, so the scanner learns whether the other
-/// side already holds its key only from the code itself: a code shown back
-/// after its owner scanned this side's says so, and the notice closes the
-/// loop. Otherwise showing this side's code and finishing are equal choices.
+/// After pairing. Pairing is offline, so this side learns whether the other
+/// already holds its key only from the code itself: a code shown back after
+/// its owner scanned this side's says so. Believed from the camera, where the
+/// two phones are together, it closes the loop; from a link or a picture it
+/// is only a claim, so showing this side's code stays on offer.
 private struct PairedNotice: View {
     let person: PiruPerson
-    let bothWays: Bool
+    let reach: ShareReceiver.Reach
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
-        let name = person.profile.name
         List {
             Section {
                 InboxHeader(
                     avatar: person.profile.avatar, color: person.profile.color,
-                    title: Text("Paired with \(name)"),
-                    detail: bothWays
-                        ? Text("Paired both ways. You can send each other sessions.")
-                        : Text("If \(name) hasn't scanned your code yet, show it now so they can send you sessions too."),
+                    title: Text("Paired with \(person.profile.name)"),
+                    detail: detail,
                 )
             }
             .listRowBackground(Color.clear)
             PairingCheckSection(person: person)
             Section {
-                if !bothWays {
+                if reach != .bothWays {
                     Button("Show Your Code") { navigator.present(.pairing(shownTo: person.id), replacingTop: true) }
                         .frame(maxWidth: .infinity)
                 }
@@ -114,6 +146,18 @@ private struct PairedNotice: View {
         }
         .navigationTitle("Paired")
     }
+
+    private var detail: Text {
+        let name = person.profile.name
+        return switch reach {
+        case .bothWays:
+            Text("Paired both ways. You can send each other sessions.")
+        case .claimedBothWays:
+            Text("If \(name) already scanned your code, you're paired both ways. If not, show them yours.")
+        case .oneWay:
+            Text("If \(name) hasn't scanned your code yet, show it now so they can send you sessions too.")
+        }
+    }
 }
 
 private struct IncomingShare: View {
@@ -122,7 +166,7 @@ private struct IncomingShare: View {
 
     var body: some View {
         let side = opened.share.side
-        let name = opened.share.sender.name
+        let name = PairingCode.cleanName(opened.share.sender.name)
         List {
             Section {
                 InboxHeader(

@@ -592,7 +592,7 @@ final class ProfileDirectory {
         personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, pairedAs: UUID? = nil,
         replacingKey: Bool = false,
     ) throws -> PiruPerson {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = PairingCode.cleanName(name)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
         guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
             throw DirectoryError.unknownProfile

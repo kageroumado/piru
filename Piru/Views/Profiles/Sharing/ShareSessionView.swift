@@ -26,8 +26,12 @@ struct ShareSessionView: View {
                 .listRowBackground(CardBackground())
             } else {
                 Section {
+                    let shared = Self.sharedNames(directory.people)
                     ForEach(directory.people) { person in
-                        ShareRecipientRow(person: person, isChosen: chosen.contains(person.id)) {
+                        ShareRecipientRow(
+                            person: person, isChosen: chosen.contains(person.id),
+                            sharesName: shared.contains(PairingCode.foldedName(person.profile.name)),
+                        ) {
                             if chosen.contains(person.id) { chosen.remove(person.id) } else { chosen.insert(person.id) }
                         }
                     }
@@ -84,6 +88,17 @@ struct ShareSessionView: View {
         }
     }
 
+    /// The folded names more than one paired person goes by, whose rows add
+    /// when each was paired so the right one can be told apart.
+    static func sharedNames(_ people: [PiruPerson]) -> Set<String> {
+        var seen = Set<String>()
+        var shared = Set<String>()
+        for person in people where !seen.insert(PairingCode.foldedName(person.profile.name)).inserted {
+            shared.insert(PairingCode.foldedName(person.profile.name))
+        }
+        return shared
+    }
+
     private struct PrepareKey: Hashable {
         let chosen: Set<UUID>
         let name: String
@@ -99,14 +114,23 @@ struct ShareSessionView: View {
 private struct ShareRecipientRow: View {
     let person: PiruPerson
     let isChosen: Bool
+    /// Another paired person has the same name: the row adds when this one
+    /// was paired.
+    let sharesName: Bool
     let onToggle: () -> Void
 
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: Spacing.lg) {
                 ProfileAvatarView(person.profile, diameter: 32)
-                Text(verbatim: person.profile.name)
-                    .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: person.profile.name)
+                        .foregroundStyle(.primary)
+                    if sharesName {
+                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
+                            .captionSecondary()
+                    }
+                }
                 Spacer()
                 Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isChosen ? Theme.accent : Theme.secondaryLabel)
@@ -128,7 +152,9 @@ struct PeopleSection: View {
 
     var body: some View {
         Section {
+            let shared = ShareSessionView.sharedNames(directory.people)
             ForEach(directory.people) { person in
+                let time: Date.FormatStyle.TimeStyle = shared.contains(PairingCode.foldedName(person.profile.name)) ? .shortened : .omitted
                 NavigationLink {
                     PairedPersonView(person: person)
                 } label: {
@@ -136,7 +162,7 @@ struct PeopleSection: View {
                         ProfileAvatarView(person.profile, diameter: 36)
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
                             Text(verbatim: person.profile.name)
-                            Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .omitted))")
+                            Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: time))")
                                 .captionSecondary()
                         }
                     }
