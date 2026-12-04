@@ -118,14 +118,22 @@ nonisolated struct PairingCode: Hashable, Sendable {
         return name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// `name` as two names that look alike to a person compare equal: what
-    /// ``cleanName(_:)`` keeps, compatibility-normalized (𝐄 is E), with every
-    /// invisible character dropped and every kind of space one space, the
-    /// Cyrillic, Greek and Armenian letters drawn like Latin ones read as
-    /// those, and case, accents and width set aside.
+    /// Whether two names look alike to a person: they share a folded form
+    /// (``foldedNames(_:)``).
+    static func namesLookAlike(_ name: String, _ other: String) -> Bool {
+        !foldedNames(name).isDisjoint(with: foldedNames(other))
+    }
+
+    /// The forms `name` can be read as, folded so two names that look alike
+    /// share one: what ``cleanName(_:)`` keeps, compatibility-normalized
+    /// (𝐄 is E), with every invisible character dropped and every kind of
+    /// space one space, case, accents and width set aside, and the Cyrillic,
+    /// Greek and Armenian letters drawn like Latin ones read as those. A
+    /// letter drawn like one Latin letter as a capital and another in
+    /// lowercase (Greek ν like N and v) gives one form for each.
     ///
     /// For comparing only: a stored name keeps its own spelling.
-    static func foldedName(_ name: String) -> String {
+    static func foldedNames(_ name: String) -> Set<String> {
         var skeleton = String.UnicodeScalarView()
         var lastWasSpace = true
         for scalar in cleanName(name).decomposedStringWithCompatibilityMapping.unicodeScalars {
@@ -140,9 +148,11 @@ nonisolated struct PairingCode: Hashable, Sendable {
         let folded = String(skeleton)
             .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .trimmingCharacters(in: .whitespaces)
-        var latin = String.UnicodeScalarView()
-        latin.append(contentsOf: folded.unicodeScalars.map { Self.latinLookalikes[$0] ?? $0 })
-        return String(latin)
+        return Set([Self.latinLookalikes, Self.lowercaseLookalikes].map { table in
+            var latin = String.UnicodeScalarView()
+            latin.append(contentsOf: folded.unicodeScalars.map { table[$0] ?? $0 })
+            return String(latin)
+        })
     }
 
     /// `emoji` with its presentation selectors and skin tones removed, so 🐱︎,
@@ -202,7 +212,8 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// Unicode's confusables table, for the scripts whose letters pass for
     /// Latin. Lowercase only, read after case folding: each maps where its
     /// capital is drawn (Cyrillic н and Greek η as H, ν as N), so a name
-    /// matches itself in any case.
+    /// matches itself in any case. ``lowercaseLookalikes`` reads the letters
+    /// whose lowercase is drawn like another Latin letter.
     private static let latinLookalikes: [Unicode.Scalar: Unicode.Scalar] = [
         // Cyrillic
         "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c",
@@ -216,6 +227,13 @@ nonisolated struct PairingCode: Hashable, Sendable {
         // Latin letters drawn like others
         "ı": "i", "ɡ": "g", "ɑ": "a", "ʏ": "y",
     ]
+
+    /// ``latinLookalikes`` with the letters whose lowercase is drawn like a
+    /// different Latin letter than their capital: Greek ν like v, υ and μ
+    /// like u, η like n, Cyrillic п like n.
+    private static let lowercaseLookalikes: [Unicode.Scalar: Unicode.Scalar] = latinLookalikes.merging(
+        ["ν": "v", "υ": "u", "μ": "u", "η": "n", "п": "n"],
+    ) { _, lowercase in lowercase }
 
     /// The first pairing link in `text`, such as a message the link was
     /// pasted from: a `piru://pair` word that reads as a code.

@@ -293,13 +293,16 @@ struct PairingLinkTrustTests {
         for spoof in ["\u{0415}ly Kagerou", "Ely\u{00A0}Kagerou", "Ely  Kagerou", "E\u{034F}ly Kagerou", "E\u{3164}ly Kagerou", "𝐄ly Kagerou"] {
             #expect(phone.prompt(code(name: spoof)) == .lookalike(ely), "\(spoof.unicodeScalars.map { String($0.value, radix: 16) })")
         }
-        #expect(PairingCode.foldedName("李") != PairingCode.foldedName("黎"))
-        #expect(PairingCode.foldedName("Ρiru") == PairingCode.foldedName("Piru"))
+        #expect(!PairingCode.namesLookAlike("李", "黎"))
+        #expect(PairingCode.namesLookAlike("Ρiru", "Piru"))
+        #expect(PairingCode.namesLookAlike("Keνin", "Kevin"))
+        #expect(PairingCode.namesLookAlike("Lυna", "Luna"))
+        #expect(PairingCode.namesLookAlike("ΚΑΤΕ", "Kate"))
     }
 
     @Test(arguments: [("Тимур", "ТИМУР"), ("Μηνάς", "ΜΗΝΑΣ"), ("Арам", "арам"), ("Νίκος", "νικος")])
     func `A Cyrillic or Greek name matches itself in another case`(name: String, other: String) {
-        #expect(PairingCode.foldedName(name) == PairingCode.foldedName(other))
+        #expect(PairingCode.namesLookAlike(name, other))
     }
 
     @Test
@@ -374,7 +377,7 @@ struct PairingLinkTrustTests {
         let stacked = "E" + String(repeating: "\u{0301}", count: 500) + "ly"
         #expect(PairingCode.cleanName(stacked).isEmpty)
         #expect(PairingCode.cleanName(String(repeating: "é", count: 100)).utf8.count <= 120)
-        #expect(PairingCode.foldedName("Élý") == PairingCode.foldedName("ely"))
+        #expect(PairingCode.namesLookAlike("Élý", "ely"))
 
         let key = ShareIdentity.make().publicKey.rawRepresentation.base64URLEncoded
         let link = try #require(URL(string: "piru://pair?v=1&id=\(UUID().uuidString)&k=\(key)&n=E%E2%80%AEly&m=E"))

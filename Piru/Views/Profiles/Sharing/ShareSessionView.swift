@@ -30,7 +30,7 @@ struct ShareSessionView: View {
                     ForEach(directory.people) { person in
                         ShareRecipientRow(
                             person: person, isChosen: chosen.contains(person.id),
-                            sharesName: shared.contains(PairingCode.foldedName(person.profile.name)),
+                            sharesName: shared.contains(person.id),
                         ) {
                             if chosen.contains(person.id) { chosen.remove(person.id) } else { chosen.insert(person.id) }
                         }
@@ -88,15 +88,12 @@ struct ShareSessionView: View {
         }
     }
 
-    /// The folded names more than one paired person goes by, whose rows add
-    /// when each was paired so the right one can be told apart.
-    static func sharedNames(_ people: [PiruPerson]) -> Set<String> {
-        var seen = Set<String>()
-        var shared = Set<String>()
-        for person in people where !seen.insert(PairingCode.foldedName(person.profile.name)).inserted {
-            shared.insert(PairingCode.foldedName(person.profile.name))
-        }
-        return shared
+    /// The paired people whose name looks like another paired person's,
+    /// whose rows add when each was paired so the right one can be told apart.
+    static func sharedNames(_ people: [PiruPerson]) -> Set<PiruPerson.ID> {
+        Set(people.filter { person in
+            people.contains { $0.id != person.id && PairingCode.namesLookAlike($0.profile.name, person.profile.name) }
+        }.map(\.id))
     }
 
     private struct PrepareKey: Hashable {
@@ -154,7 +151,7 @@ struct PeopleSection: View {
         Section {
             let shared = ShareSessionView.sharedNames(directory.people)
             ForEach(directory.people) { person in
-                let time: Date.FormatStyle.TimeStyle = shared.contains(PairingCode.foldedName(person.profile.name)) ? .shortened : .omitted
+                let time: Date.FormatStyle.TimeStyle = shared.contains(person.id) ? .shortened : .omitted
                 NavigationLink {
                     PairedPersonView(person: person)
                 } label: {

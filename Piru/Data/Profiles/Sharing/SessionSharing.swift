@@ -331,10 +331,9 @@ enum ShareReceiver {
     static func lookalike(
         name: String, avatar: ProfileAvatar, key: Data, directory: ProfileDirectory = .shared,
     ) -> PiruPerson? {
-        let folded = PairingCode.foldedName(name)
         let emoji = avatar.kind == .emoji ? PairingCode.emojiSkeleton(avatar.text) : nil
         return directory.people.first { person in
-            PairingCode.foldedName(person.profile.name) == folded
+            PairingCode.namesLookAlike(person.profile.name, name)
                 || person.publicKey == key
                 || (person.profile.avatar.kind == .emoji && PairingCode.emojiSkeleton(person.profile.avatar.text) == emoji)
         }
