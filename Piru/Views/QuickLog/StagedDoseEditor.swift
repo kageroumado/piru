@@ -509,7 +509,7 @@ private struct DrinkPresetMenu: View {
             HStack(spacing: 5) {
                 if !currentEmoji.isEmpty { Text(currentEmoji) }
                 Text(currentName.isEmpty
-                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drink"))
+                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Choose drink"))
                     : currentName)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")

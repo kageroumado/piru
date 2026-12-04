@@ -320,6 +320,18 @@ struct QuickLogDock: View {
             .task { await content.loadBrowseFamilies() }
     }
 
+    private var dockSearchBar: some View {
+        DockSearchBar(
+            searchText: $searchText,
+            searchActive: searchActive,
+            searchFocused: $searchFocused,
+            onCancel: cancelSearch,
+        )
+        .padding(.horizontal, Spacing.xxl)
+        .padding(.top, Spacing.xxl)
+        .padding(.bottom, Spacing.sm)
+    }
+
     private var dockLayout: some View {
         VStack(spacing: 0) {
             // The search bar keeps one identity in every dock state, pinned to
@@ -330,15 +342,18 @@ struct QuickLogDock: View {
             // the pill up and cropping it. The peek detent is sized
             // (``peekHeight``) so the pinned pill and the fixed ``bareFloat`` gap
             // below read as a floating bar.
-            DockSearchBar(
-                searchText: $searchText,
-                searchActive: searchActive,
-                searchFocused: $searchFocused,
-                onCancel: cancelSearch,
-            )
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.top, Spacing.xxl)
-            .padding(.bottom, Spacing.sm)
+            #if os(Android)
+                if searchActive || tray.expandedItemIDs.isEmpty {
+                    dockSearchBar
+                        .task(id: searchActive) {
+                            if searchActive, !searchFocused {
+                                searchFocused = true
+                            }
+                        }
+                }
+            #else
+                dockSearchBar
+            #endif
 
             ScrollView {
                 DockMiddleContent(
