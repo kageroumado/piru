@@ -26,7 +26,7 @@ nonisolated enum TimelineStripCache {
         let day: Date
         let appBuild: String
         /// The day and hour labels are text in the app's language and clock.
-        var locale = AppLanguageRuntime.locale.identifier
+        var locale = JournalClockFormat.current.locale.identifier
         /// Whose store the strip was built from; generations count per profile.
         var profileID = ProfileScope.currentID
     }

@@ -365,7 +365,7 @@ struct EntryRowView: View {
     /// Clock time plus the optional "8h ago" relative phrase.
     private var timeLine: some View {
         HStack(spacing: 0) {
-            Text(display.core.timestamp.formatted(date: .omitted, time: .shortened))
+            Text(display.core.timestamp.formatted(JournalClockFormat.timeStyle))
             if showRelativeTime {
                 Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
                 Text(relativeTime)

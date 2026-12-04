@@ -277,7 +277,7 @@ struct TrayWarningBanner: View {
     }
 
     private static func clock(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+        date.formatted(JournalClockFormat.timeStyle)
     }
 
     /// Staged doses against each other and against what is already in the

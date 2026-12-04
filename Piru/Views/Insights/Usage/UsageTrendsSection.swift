@@ -301,7 +301,7 @@ private struct UsageTrendsReadout: View {
         let anyLogged = rows.contains { $0.value > 0 }
 
         VStack(alignment: .leading, spacing: 3) {
-            Text(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+            Text(date.formatted(JournalClockFormat.dateStyle.weekday(.abbreviated).day().month(.abbreviated)))
                 .font(.caption.weight(.semibold))
             ForEach(anyLogged ? rows : [], id: \.index) { row in
                 HStack(spacing: 5) {

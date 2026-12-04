@@ -329,17 +329,17 @@ struct InYourBodyView: View {
     /// A time today, a weekday and time within the week, a date beyond.
     private static func activeUntilText(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.formatted(JournalClockFormat.timeStyle)
         }
         if date.timeIntervalSinceNow < 6 * 86_400 {
-            return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            return date.formatted(JournalClockFormat.timeStyle.weekday(.abbreviated))
         }
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
     private static func doseTimestampText(_ date: Date) -> String {
         if Calendar.current.isDateInToday(date) {
-            return date.formatted(date: .omitted, time: .shortened)
+            return date.formatted(JournalClockFormat.timeStyle)
         }
         return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
     }

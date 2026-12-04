@@ -173,7 +173,7 @@ struct ActiveNowWindowGraph: View {
                 Text(mark, format: .dateTime.day().month(.abbreviated))
                     .font(.caption2.weight(.semibold))
             } else {
-                Text(mark, format: .dateTime.hour())
+                Text(mark, format: JournalClockFormat.hourStyle)
                     .font(.caption2)
             }
             let resolved = context.resolve(label.foregroundStyle(Theme.secondaryLabel))

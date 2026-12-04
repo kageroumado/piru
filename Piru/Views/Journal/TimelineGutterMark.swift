@@ -246,13 +246,7 @@ enum TimelineHourMark {
     /// The hour-only label for `date` in the current locale and the user's
     /// 12/24 h preference.
     static func label(for date: Date) -> String {
-        #if os(Android)
-            // swift-foundation reads an AM/PM request as a 12-hour clock in every locale.
-            let twelveHour = [.oneToTwelve, .zeroToEleven].contains(AppLanguageRuntime.locale.hourCycle)
-            return date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: twelveHour ? .abbreviated : .omitted)))
-        #else
-            date.formatted(Date.FormatStyle().hour(.defaultDigits(amPM: .abbreviated)))
-        #endif
+        date.formatted(JournalClockFormat.hourStyle)
     }
 
     /// Draws the pill for the hour at slice-local `y`, hanging from the
@@ -333,7 +327,7 @@ struct TimelineDayHeader: View {
 
     /// Month and day, plus the year when it isn't the current one, in the
     /// locale's own order ("Oct 11, 2028", "2028年10月11日").
-    static func dateText(_ date: Date, now: Date = .now, calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent) -> String {
+    static func dateText(_ date: Date, now: Date = .now, calendar: Calendar = .autoupdatingCurrent, locale: Locale = AppLanguageRuntime.locale) -> String {
         var style = Date.FormatStyle(locale: locale, calendar: calendar).month(.abbreviated).day()
         if calendar.component(.year, from: date) != calendar.component(.year, from: now) {
             style = style.year()
@@ -348,6 +342,6 @@ struct TimelineDayHeader: View {
         if isToday { return String(localized: "Today") }
         if calendar.isJournalDayYesterday(date) { return String(localized: "Yesterday") }
         if date == calendar.journalDay(after: calendar.journalDay(for: DebugClock.now)) { return String(localized: "Tomorrow") }
-        return date.formatted(.dateTime.weekday(.abbreviated))
+        return date.formatted(JournalClockFormat.dateStyle.weekday(.abbreviated))
     }
 }

@@ -15,6 +15,33 @@ struct CalendarSessionDayTests {
         return (cal, cal.date(from: comps)!)
     }
 
+    @Test
+    func `French weekday labels preserve the journal grid order`() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        let french = Locale(identifier: "fr_FR")
+        #expect(calendar.orderedShortWeekdaySymbols(locale: french).first?.hasPrefix("dim") == true)
+        calendar.firstWeekday = 2
+        #expect(calendar.orderedShortWeekdaySymbols(locale: french).first?.hasPrefix("lun") == true)
+    }
+
+    @Test
+    func `French automatic uses a 24-hour clock even with a US region`() {
+        let frenchUS = Locale(identifier: "fr-US-u-hc-h12")
+        #expect(JournalClockFormat.automatic.locale(for: frenchUS).hourCycle == .zeroToTwentyThree)
+        #expect(JournalClockFormat.twelveHour.locale(for: frenchUS).hourCycle == .oneToTwelve)
+        #expect(JournalClockFormat.twentyFourHour.locale(for: Locale(identifier: "en_US")).hourCycle == .zeroToTwentyThree)
+    }
+
+    @Test
+    func `French automatic displays an afternoon time without a meridiem`() {
+        let french = JournalClockFormat.automatic.locale(for: Locale(identifier: "fr-US-u-hc-h12"))
+        let instant = Date(timeIntervalSince1970: 18 * 3_600 + 30 * 60)
+        let style = Date.FormatStyle(locale: french, timeZone: .gmt)
+        #expect(instant.formatted(JournalClockFormat.hourStyle(for: style).minute()) == "18:30")
+    }
+
     /// Override the App Group UserDefaults key for the test, defer cleanup.
     private func withBoundaryHour(_ hour: Int, _ work: () -> Void) {
         let suite = UserDefaults(suiteName: AppIdentity.appGroup)

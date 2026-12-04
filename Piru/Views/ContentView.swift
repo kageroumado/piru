@@ -19,6 +19,7 @@ struct ContentView: View {
     /// computed in a body is read again in the new language; the locale reaches
     /// the sheets above it through the environment.
     @State private var language = AppLanguageModel.shared
+    @AppStorage(JournalClockFormat.defaultsKey) private var clockFormat = JournalClockFormat.automatic
     #if DEBUG
         /// Whether `-piruRoute` / `-piruRouteTour` already ran this process.
         private static var handledLaunchRoute = false
@@ -32,7 +33,11 @@ struct ContentView: View {
     /// out of the tab tree.
     var body: some View {
         rootNavigation
-            .id(RootIdentity(englishSubstanceNames: englishSubstanceNames, localization: language.localization))
+            .id(RootIdentity(
+                englishSubstanceNames: englishSubstanceNames,
+                localization: language.localization,
+                clockFormat: clockFormat,
+            ))
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
@@ -42,7 +47,7 @@ struct ContentView: View {
             .modifier(LaunchSheetModifier())
             .modifier(StoreDiagnosticsModifier())
             .onOpenURL { handleDeepLink($0) }
-            .environment(\.locale, language.locale)
+            .environment(\.locale, clockFormat.locale)
         #if DEBUG
             // `-piruRoute <piru://url>` lands on a screen at launch, for
             // simulator screenshots: `simctl openurl` is blocked by the
@@ -818,4 +823,5 @@ private struct DiagnosticsFile: Identifiable {
 private struct RootIdentity: Hashable {
     let englishSubstanceNames: Bool
     let localization: String
+    let clockFormat: JournalClockFormat
 }

@@ -24,6 +24,11 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Time Format": "Formato de hora",
+    "Automatic": "Automático",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Los registros antes de esta hora cuentan para el día anterior. Elige medianoche para usar días naturales.",
     "Times since last dose": "Tiempos desde la última dosis",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Lo agradable que probablemente se sienta. Por debajo de la línea base es un bajón.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa.",

@@ -238,7 +238,7 @@ private struct UsageHeatmapGrid: View {
                 }
             }
             .accessibilityHidden(!isSelectable)
-            .accessibilityLabel(cellData.map { Text($0.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))) } ?? Text(""))
+            .accessibilityLabel(cellData.map { Text($0.date.formatted(JournalClockFormat.dateStyle.weekday(.wide).day().month(.abbreviated))) } ?? Text(""))
             .accessibilityValue(Text(valueLabel(cellData)))
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
@@ -383,7 +383,7 @@ private struct UsageHourHistogram: View {
                         onClearDay()
                     } label: {
                         HStack(spacing: 3) {
-                            Text(selectedDay.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            Text(selectedDay.formatted(JournalClockFormat.dateStyle.weekday(.abbreviated).day().month(.abbreviated)))
                             Image(systemName: "xmark.circle.fill")
                         }
                         .font(.caption2)
@@ -440,7 +440,7 @@ private struct UsageHourHistogram: View {
     private func hourLabel(_ hour: Int) -> String {
         let components = DateComponents(hour: hour)
         guard let date = Calendar.current.date(from: components) else { return "\(hour)" }
-        return date.formatted(.dateTime.hour())
+        return date.formatted(JournalClockFormat.hourStyle)
     }
 
     private func summary(total: Double) -> String {

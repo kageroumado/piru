@@ -8,6 +8,11 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Time Format": "Format de l’heure",
+    "Automatic": "Automatique",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Les entrées avant cette heure comptent pour la veille. Choisis minuit pour suivre les jours du calendrier.",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "«\u00a0%@\u00a0» désigne déjà une substance. Choisis un autre nom pour ce produit.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "«\u00a0Comment ça va\u00a0?\u00a0» à des moments fixes d’une session, chacun ouvrant une note horodatée. Désactivé tant que tu ne l’actives pas, pour une session ou pour toutes.",

@@ -168,6 +168,6 @@ struct CheckInScheduleEditor: View {
     private func clock(_ offset: Int) -> String {
         CheckInScheduler.anchor(for: session)
             .addingTimeInterval(Double(offset) * 60)
-            .formatted(date: .omitted, time: .shortened)
+            .formatted(JournalClockFormat.timeStyle)
     }
 }
