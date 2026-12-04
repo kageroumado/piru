@@ -8879,13 +8879,29 @@ T = {
         "这台设备的备份按原样包含你的日记。",
         "這部裝置的備份按原樣包含你的日記。",
     ),
-    "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.": (
-        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能把它找回来。",
-        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能把它找回來。",
+    "Keep Settings": (
+        "保留设置",
+        "保留設定",
     ),
-    "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.": (
-        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，日记的任何内容都不会恢复。",
-        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，日記的任何內容都不會回復。",
+    "Settings Only": (
+        "仅设置",
+        "僅設定",
+    ),
+    "Backups of this device carry only Piru's settings. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.": (
+        "这台设备的备份只包含 Piru 的设置。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能找回你的日记。",
+        "這部裝置的備份只包含 Piru 的設定。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能找回你的日記。",
+    ),
+    "Backups of this device carry only Piru's settings. If you lose this device or erase it, none of your journal will be restored.": (
+        "这台设备的备份只包含 Piru 的设置。如果设备丢失或被抹掉，你日记的任何内容都不会恢复。",
+        "這部裝置的備份只包含 Piru 的設定。如果裝置遺失或被清除，你日記的任何內容都不會回復。",
+    ),
+    "Backups of this device carry nothing of Piru. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.": (
+        "这台设备的备份不含 Piru 的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能找回你的日记。",
+        "這部裝置的備份不含 Piru 的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能找回你的日記。",
+    ),
+    "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.": (
+        "这台设备的备份不含 Piru 的任何内容。如果设备丢失或被抹掉，Piru 会从空白重新开始。",
+        "這部裝置的備份不含 Piru 的任何內容。如果裝置遺失或被清除，Piru 會從空白重新開始。",
     ),
     "Everything Piru stores in the app on this device.": (
         "Piru 在这台设备的应用里存储的一切。",
@@ -11060,8 +11076,12 @@ if __name__ == "__main__":
             "Nothing",
             "Nothing Included",
             "Backups of this device carry your journal as it is.",
-            "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.",
-            "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.",
+            "Keep Settings",
+            "Settings Only",
+            "Backups of this device carry only Piru's settings. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.",
+            "Backups of this device carry only Piru's settings. If you lose this device or erase it, none of your journal will be restored.",
+            "Backups of this device carry nothing of Piru. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.",
+            "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.",
             "Everything Piru stores in the app on this device.",
         }
     )

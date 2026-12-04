@@ -222,6 +222,7 @@ private let excludedSettingKeys: [String: String] = [
     "backup.folder.lastSuccessDate": "this device's backup state",
     "backup.folder.name": "this device's backup folder",
     "backup.keepsJournalOutOfDeviceBackups": "this device's backup state",
+    "backup.keepsSettingsInDeviceBackups": "this device's backup state",
     "backup.leavesEverythingOutOfDeviceBackups": "this device's backup state",
     "backup.local.keyIdentity": "this device's backup state",
     "backup.local.lastPlaintextHash": "this device's backup state",

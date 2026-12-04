@@ -98,6 +98,9 @@ final class BackupManager {
     private let directoryOverride: ProfileDirectory?
     /// Where the sealed automatic backup is written (``localBackupURL``).
     private let localURL: URL?
+    /// The app's own `Documents` and `Library`, whose files leave device
+    /// backups with ``DeviceBackupChoice/nothing`` as the App Group's do.
+    private let appFolders: [URL]
     private let sealer: AutomaticSealer
     /// Coalesce rapid foreground/background transitions.
     private let minInterval: TimeInterval
@@ -110,6 +113,7 @@ final class BackupManager {
     private static let localKeyIdentityKey = "backup.local.keyIdentity"
     private static let keepsJournalOutKey = "backup.keepsJournalOutOfDeviceBackups"
     private static let leavesEverythingOutKey = "backup.leavesEverythingOutOfDeviceBackups"
+    private static let keepsSettingsKey = "backup.keepsSettingsInDeviceBackups"
     private static let pendingRestoreKey = "backup.local.pendingRestore"
     private static let folderBookmarkKey = "backup.folder.bookmark"
     private static let folderNameKey = "backup.folder.name"
@@ -140,12 +144,17 @@ final class BackupManager {
         /// The sealed backup in Documents, in place of the journal whenever
         /// that copy can restore it (``DeviceBackupExclusion/mayExclude(_:)``).
         case encryptedBackup
-        /// No journal, no paired person, no sealed copy: a lost or erased
-        /// device brings nothing of Piru back from its backups.
+        /// No journal, no paired person, no sealed copy, no other file of
+        /// Piru's: a lost or erased device brings nothing of Piru back from
+        /// its backups, or only its settings
+        /// (``keepsSettingsInDeviceBackups``).
         case nothing
     }
 
     private(set) var deviceBackupChoice: DeviceBackupChoice
+    /// With ``DeviceBackupChoice/nothing``, device backups still carry the
+    /// settings.
+    private(set) var keepsSettingsInDeviceBackups: Bool
     /// A change of ``deviceBackupChoice`` is under way; the next waits for it.
     private(set) var isChangingDeviceBackupChoice = false
 
@@ -198,15 +207,18 @@ final class BackupManager {
         defaults: UserDefaults = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard,
         directory: ProfileDirectory? = nil,
         localBackup: URL? = BackupManager.localBackupURL,
+        appFolders: [URL] = BackupManager.appFolders,
         sealer: AutomaticSealer = .keychain,
         minInterval: TimeInterval = 30,
     ) {
         self.defaults = defaults
         directoryOverride = directory
         localURL = localBackup
+        self.appFolders = appFolders
         self.sealer = sealer
         self.minInterval = minInterval
         deviceBackupChoice = Self.deviceBackupChoice(in: defaults)
+        keepsSettingsInDeviceBackups = defaults.bool(forKey: Self.keepsSettingsKey)
         waitingRestore = Self.pendingRestore(in: defaults)
     }
 
@@ -228,6 +240,7 @@ final class BackupManager {
     /// (``PrivacyEffects/reloadAfterLockedLaunch()``).
     func reloadAfterLockedLaunch() {
         deviceBackupChoice = Self.deviceBackupChoice(in: defaults)
+        keepsSettingsInDeviceBackups = defaults.bool(forKey: Self.keepsSettingsKey)
         waitingRestore = Self.pendingRestore(in: defaults)
     }
 
@@ -356,6 +369,12 @@ final class BackupManager {
             .appendingPathComponent(backupFilename)
     }
 
+    /// The app's own `Documents` and `Library`.
+    nonisolated static var appFolders: [URL] {
+        [FileManager.SearchPathDirectory.documentDirectory, .libraryDirectory]
+            .compactMap { FileManager.default.urls(for: $0, in: .userDomainMask).first }
+    }
+
     // MARK: - Automatic backup
 
     /// Export every profile → seal with the automatic key → write into
@@ -419,6 +438,15 @@ final class BackupManager {
             let snapshot = try BackupSnapshot(file: DataExportImport.makeBackupFile(context: context, directory: directory))
             let plaintext = try snapshot.plaintext()
             let hash = snapshot.revision
+            // A device restore under Nothing with Keep Settings brings back
+            // the settings and no journal, while iCloud Drive and the backup
+            // folder hold the journal that was lost: a run of its own accord
+            // never replaces a copy written before with an empty journal.
+            // Back Up Now does.
+            let keepsCopies = !resealing && !now && leavesEverythingOut && keepsSettingsInDeviceBackups
+                && snapshot.holdsNoEntries
+            let wantsICloud = wantsICloud && !(keepsCopies && lastBackupDate != nil)
+            let wantsFolder = wantsFolder && !(keepsCopies && lastFolderBackupDate != nil)
             let localCurrent = !wantsLocal || (hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path))
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             let folderCurrent = !wantsFolder || (hash == lastFolderHash && lastFolderBackupDate != nil)
@@ -560,6 +588,7 @@ final class BackupManager {
         let container = directory.containerURL
         let sealedFile = localURL
         let sealer = sealer
+        let ownFolders = [container, container.appendingPathComponent("Library")] + appFolders
         let previous = exclusionPass
         exclusionPass = Task(name: "Device backup exclusion") {
             await previous?.value
@@ -570,6 +599,10 @@ final class BackupManager {
             let copyTaken = lastLocalRunSucceeded ? lastLocalBackupDate : nil
             let succeeded = copyTaken != nil
             let sealedWith = lastLocalKeyIdentity
+            // Every other file first: the journals' own flags are set after it.
+            await Self.leaveOutOwnFiles(
+                everything: choice == .nothing, keepingSettings: keepsSettingsInDeviceBackups, in: ownFolders,
+            )
             let result = await Self.applyExclusion(
                 choice: choice, copyTaken: copyTaken, sealedWith: sealedWith, iCloudSignedIn: iCloudAvailable,
                 files: JournalFiles(
@@ -660,11 +693,25 @@ final class BackupManager {
         return ExclusionResult(key: key, excluded: excluded, keyIdentity: keyIdentity)
     }
 
+    @concurrent
+    private nonisolated static func leaveOutOwnFiles(everything: Bool, keepingSettings: Bool, in folders: [URL]) async {
+        DeviceBackupExclusion.leaveOut(everything: everything, keepingSettings: keepingSettings, in: folders)
+    }
+
     /// Whatever device backups are to carry: the decoy's stores
     /// are never in a device backup (``ProfileDirectory/decoyStoreFileNames``).
     @concurrent
     private nonisolated static func excludeDecoyStores(_ names: [String], in container: URL) async {
         DeviceBackupExclusion.apply(excluded: true, storeFileNames: names, container: container, caches: nil)
+    }
+
+    /// Keep the settings in device backups while they carry nothing else
+    /// of Piru.
+    func setKeepsSettingsInDeviceBackups(_ keeps: Bool) {
+        guard reachesSealedBackups, keeps != keepsSettingsInDeviceBackups else { return }
+        keepsSettingsInDeviceBackups = keeps
+        defaults.set(keeps, forKey: Self.keepsSettingsKey)
+        refreshDeviceBackupExclusion()
     }
 
     /// Change what backups of this device carry of Piru.
