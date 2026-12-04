@@ -79,30 +79,32 @@ class AndroidCamera {
         }
 
         /// The text of each QR code in the image file at `path`, one per line; empty when the
-        /// file is no image or holds no code. The image is read at no more than about 2,000
-        /// pixels a side, enough for a screenshot of a code and small enough to decode at once.
+        /// file is no image, holds no code, or can't be read. The image is read at no more than
+        /// about 2,000 pixels a side, enough for a screenshot of a code. Slow on a large photo:
+        /// the caller runs it off the main thread.
         @JvmStatic
-        fun decodeImage(path: String): String {
+        fun decodeImage(path: String): String = try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path, bounds)
             var sample = 1
             while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2048) sample *= 2
             val bitmap = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-                ?: return ""
-            val pixels = IntArray(bitmap.width * bitmap.height)
-            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
-            bitmap.recycle()
-            val hints = mapOf(
-                DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
-                DecodeHintType.TRY_HARDER to true,
-            )
-            return try {
+            if (bitmap == null) {
+                ""
+            } else {
+                val pixels = IntArray(bitmap.width * bitmap.height)
+                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+                bitmap.recycle()
+                val hints = mapOf(
+                    DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                    DecodeHintType.TRY_HARDER to true,
+                )
                 QRCodeMultiReader().decodeMultiple(BinaryBitmap(HybridBinarizer(source)), hints)
                     .joinToString("\n") { it.text }
-            } catch (error: ReaderException) {
-                ""
             }
+        } catch (error: Exception) {
+            ""
         }
     }
 }

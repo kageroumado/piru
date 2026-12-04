@@ -8157,6 +8157,25 @@ T = {
         "只有在%@就在你身邊、且你是從對方手機上掃描的情況下，才重新配對。別人傳給你的配對碼可能屬於其他人。",
     ),
     "Pair Again": ("重新配对", "重新配對"),
+    "Already paired with %@": ("已与%@配对", "已與%@配對"),
+    "Nothing changes. Their name and picture update when they next send you a session.": (
+        "不会有任何改变。对方下次给你发送场次时，名字和头像会随之更新。",
+        "不會有任何改變。對方下次傳送場次給你時，名字和頭像會隨之更新。",
+    ),
+    "You already paired with %@": ("你已经与%@配对过", "你已經與%@配對過"),
+    "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": (
+        "这个配对码来自另一部手机。只有在%@就在你身边、且你是从对方手机上扫描的情况下才配对，然后对照校验码。",
+        "這個配對碼來自另一支手機。只有在%@就在你身邊、且你是從對方手機上掃描的情況下才配對，然後對照檢查碼。",
+    ),
+    "Pair Anyway": ("仍然配对", "仍然配對"),
+    "If %@ already scanned your code, you're paired both ways. If not, show them yours.": (
+        "如果%@已经扫描过你的配对码，你们就已双向配对。如果还没有，给对方看你的配对码。",
+        "如果%@已經掃描過你的配對碼，你們就已雙向配對。如果還沒有，給對方看你的配對碼。",
+    ),
+    "The check code shows here once %@ sends you a session.": (
+        "%@给你发送场次后，校验码会显示在这里。",
+        "%@傳送場次給你後，檢查碼會顯示在這裡。",
+    ),
     # Profiles: shared stock and your name
     "Shared with": ("共享对象", "共享對象"),
     "Their doses come off this stock too. Only you can change who shares it or delete it.": (
@@ -10813,6 +10832,13 @@ if __name__ == "__main__":
             "The copied text has no Piru pairing link in it.",
             "Check Code",
             "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way.",
+            "Already paired with %@",
+            "Nothing changes. Their name and picture update when they next send you a session.",
+            "You already paired with %@",
+            "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.",
+            "Pair Anyway",
+            "If %@ already scanned your code, you're paired both ways. If not, show them yours.",
+            "The check code shows here once %@ sends you a session.",
             "Pair",
             "Piru couldn't make a pairing code: the Keychain is locked or unavailable.",
             "Scanner Unavailable",

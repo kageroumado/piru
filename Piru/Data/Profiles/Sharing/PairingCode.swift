@@ -67,7 +67,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
               let key = value("k").flatMap(Data.init(base64URLEncoded:)),
               (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)) != nil
         else { return nil }
-        let name = String((value("n") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        let name = Self.cleanName(value("n") ?? "")
         guard !name.isEmpty else { return nil }
         let avatar: ProfileAvatar = if let emoji = value("e").flatMap(ProfileAvatar.emoji) {
             emoji
@@ -80,6 +80,32 @@ nonisolated struct PairingCode: Hashable, Sendable {
             personID: id, publicKey: key, name: name, avatar: avatar,
             shownTo: value("p").flatMap(UUID.init(uuidString:)),
         )
+    }
+
+    /// A name from another phone as it is shown and stored: format
+    /// characters (bidi overrides, zero-width joiners and spaces) and control
+    /// characters removed, trimmed, then cut to 60 characters and 120 bytes
+    /// of UTF-8 at a character boundary, so stacked combining marks cannot
+    /// make one character arbitrarily long.
+    static func cleanName(_ raw: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        scalars.append(contentsOf: raw.unicodeScalars.filter {
+            $0.properties.generalCategory != .format && $0.properties.generalCategory != .control
+        })
+        var name = ""
+        var bytes = 0
+        for character in String(scalars).trimmingCharacters(in: .whitespacesAndNewlines).prefix(60) {
+            bytes += character.utf8.count
+            guard bytes <= 120 else { break }
+            name.append(character)
+        }
+        return name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// `name` folded for comparing two people's names: case, accents and
+    /// character width set aside.
+    static func foldedName(_ name: String) -> String {
+        cleanName(name).folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
     }
 
     /// The first pairing link in `text`, such as a message the link was

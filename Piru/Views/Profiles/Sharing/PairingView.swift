@@ -38,15 +38,20 @@ struct PairingView: View {
                     }
                 #endif
                 PairingPhotoButton(onFound: take) { notFound = .image }
-                Button {
-                    if let link = PlatformPasteboard.string.flatMap(PairingCode.link(in:)) {
-                        take(link)
-                    } else {
-                        notFound = .text
+                #if os(iOS)
+                    // The system's paste control reads the pasteboard without asking first.
+                    PasteButton(payloadType: String.self) { @Sendable texts in
+                        Task { @MainActor in paste(texts.first) }
                     }
-                } label: {
-                    Label("Paste Link", systemImage: "doc.on.clipboard")
-                }
+                    .labelStyle(.titleAndIcon)
+                    .buttonBorderShape(.capsule)
+                #else
+                    Button {
+                        paste(PlatformPasteboard.string)
+                    } label: {
+                        Label("Paste Link", systemImage: "doc.on.clipboard")
+                    }
+                #endif
             } footer: {
                 Text("A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.")
             }
@@ -70,7 +75,7 @@ struct PairingView: View {
         .sheet(isPresented: $scanning, onDismiss: {
             if let url = scanned {
                 scanned = nil
-                _ = ShareInbox.shared.handle(url)
+                _ = ShareInbox.shared.handle(url, scanned: true)
             }
         }) {
             PairingScannerSheet { url in
@@ -119,9 +124,18 @@ struct PairingView: View {
         .listRowBackground(CardBackground())
     }
 
-    /// A code from a photo or a paste, settled as a scanned one is.
+    /// A code from a photo or a paste. Either could come from anyone, so the
+    /// inbox treats it as a tapped link.
     private func take(_ link: URL) {
         _ = ShareInbox.shared.handle(link)
+    }
+
+    private func paste(_ text: String?) {
+        if let link = text.flatMap(PairingCode.link(in:)) {
+            take(link)
+        } else {
+            notFound = .text
+        }
     }
 
     private func makeCode() {

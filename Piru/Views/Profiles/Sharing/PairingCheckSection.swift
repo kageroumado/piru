@@ -4,19 +4,37 @@ import SwiftUI
 /// same: matching codes mean neither phone took someone else's code, as a
 /// code sent through a message could be. It is worked out with the key of the
 /// local profile they paired with, whichever profile is active.
+///
+/// When that profile isn't known (a pairing recorded before it was kept, on a
+/// phone with several profiles) or no longer exists, a code worked out with
+/// another key could never match, so the section says when it will show
+/// instead: a share they send names the profile it is sealed to.
 struct PairingCheckSection: View {
     let person: PiruPerson
     @Environment(\.profileDirectory) private var directory
-    @State private var groups: [String]?
-    @State private var unavailable = false
+    @State private var check: Check = .computing
+
+    enum Check: Equatable {
+        case computing
+        case code([String])
+        /// Which of this phone's keys they hold is unknown until they send a
+        /// session.
+        case awaitingShare
+        /// This side has no key yet: they cannot hold one.
+        case none
+    }
 
     var body: some View {
-        if !unavailable {
+        if check != .none {
             Section {
                 Group {
-                    if let groups {
+                    switch check {
+                    case let .code(groups):
                         PairingCheckGrid(groups: groups)
-                    } else {
+                    case .awaitingShare:
+                        Text("The check code shows here once \(person.profile.name) sends you a session.")
+                            .foregroundStyle(Theme.secondaryLabel)
+                    case .computing, .none:
                         ProgressView()
                     }
                 }
@@ -26,19 +44,34 @@ struct PairingCheckSection: View {
             } header: {
                 Text("Check Code")
             } footer: {
-                Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your codes on the way.")
+                if case .code = check {
+                    Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your codes on the way.")
+                }
             }
             .listRowBackground(CardBackground())
         }
     }
 
     private func compute() async {
-        let profileID = person.pairedAs ?? directory.activeProfileID
-        guard let own = ShareIdentityStore.shared.existingIdentity(for: profileID) else {
-            unavailable = true
+        guard let profileID = Self.profile(for: person, among: directory.profiles.map(\.id), active: directory.activeProfileID) else {
+            check = .awaitingShare
             return
         }
-        groups = await PairingCheck.computeCode(PairingCheck.Party(own), PairingCheck.Party(person))
+        guard let own = ShareIdentityStore.shared.existingIdentity(for: profileID) else {
+            check = .none
+            return
+        }
+        check = await .code(PairingCheck.computeCode(PairingCheck.Party(own), PairingCheck.Party(person)))
+    }
+
+    /// The local profile whose key `person` holds: the one recorded, if it
+    /// still exists; the active one for an older record on a phone with one
+    /// profile; `nil` when it can't be told.
+    static func profile(for person: PiruPerson, among profiles: [UUID], active: UUID) -> UUID? {
+        if let pairedAs = person.pairedAs {
+            return profiles.contains(pairedAs) ? pairedAs : nil
+        }
+        return profiles.count == 1 ? active : nil
     }
 }
 

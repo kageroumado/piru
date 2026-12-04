@@ -226,7 +226,8 @@ struct SessionSharingTests {
             personID: real.personID, publicKey: ShareIdentity.make().publicKey.rawRepresentation,
             name: "Bob", avatar: real.avatar,
         )
-        #expect(ShareReceiver.changesKey(impostor, directory: kiri.directory))
+        let paired = try #require(kiri.directory.people.first)
+        #expect(ShareReceiver.prompt(for: impostor, directory: kiri.directory) == .keyChanged(paired))
         #expect(throws: SessionSharingError.keyChanged(name: "Bob")) {
             try ShareReceiver.pair(with: impostor, directory: kiri.directory, identities: kiri.identities)
         }

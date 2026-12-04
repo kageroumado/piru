@@ -84,7 +84,8 @@ struct PairingCheckTests {
         }
 
         let bo = try ShareReceiver.pair(
-            with: code(for: .make(), name: "Bo", shownTo: shown.personID), directory: directory, identities: identities,
+            with: code(for: .make(), name: "Bo", shownTo: shown.personID), scanned: true, directory: directory,
+            identities: identities,
         )
         #expect(directory.activeProfileID == first)
         #expect(bo.pairedAs == second)
@@ -151,5 +152,116 @@ struct PairingImportTests {
         CGImageDestinationAddImage(destination, cgImage, nil)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data
+    }
+}
+
+@Suite("Pairing from a link anyone could have written")
+@MainActor
+struct PairingLinkTrustTests {
+    private struct Phone {
+        let directory: ProfileDirectory
+        let identities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+
+        init() throws {
+            directory = try makeScratchProfileDirectory().0
+        }
+
+        func ownID() throws -> UUID {
+            try identities.identity(for: directory.activeProfileID).personID
+        }
+
+        @discardableResult
+        func pair(_ code: PairingCode, scanned: Bool = false) throws -> PiruPerson {
+            try ShareReceiver.pair(with: code, scanned: scanned, directory: directory, identities: identities)
+        }
+
+        func prompt(_ code: PairingCode) -> ShareReceiver.Prompt {
+            ShareReceiver.prompt(for: code, directory: directory)
+        }
+
+        func reach(_ code: PairingCode, scanned: Bool) -> ShareReceiver.Reach {
+            ShareReceiver.reach(of: code, scanned: scanned, directory: directory, identities: identities)
+        }
+    }
+
+    private func code(
+        id: UUID = UUID(), key: Data = ShareIdentity.make().publicKey.rawRepresentation, name: String,
+        avatar: ProfileAvatar? = nil, shownTo: UUID? = nil,
+    ) -> PairingCode {
+        PairingCode(personID: id, publicKey: key, name: name, avatar: avatar ?? .monogram(for: name), shownTo: shownTo)
+    }
+
+    @Test
+    func `A link that looks like someone already paired is a lookalike`() throws {
+        let phone = try Phone()
+        let cat = try #require(ProfileAvatar.emoji("🐱"))
+        let ely = try phone.pair(code(name: "Ely", avatar: cat))
+
+        #expect(phone.prompt(code(name: "Zoe")) == .new)
+        #expect(phone.prompt(code(name: "ÉLY")) == .lookalike(ely))
+        #expect(phone.prompt(code(name: "Zoe", avatar: cat)) == .lookalike(ely))
+        #expect(phone.prompt(code(key: ely.publicKey, name: "Zoe")) == .lookalike(ely))
+        #expect(phone.prompt(code(id: ely.id, name: "Ely")) == .keyChanged(ely))
+        #expect(phone.prompt(code(id: ely.id, key: ely.publicKey, name: "Mallory")) == .alreadyPaired(ely))
+    }
+
+    @Test
+    func `Pairing again with the same key changes nothing`() throws {
+        let phone = try Phone()
+        let ely = try phone.pair(code(name: "Ely"))
+        let devil = try #require(ProfileAvatar.emoji("😈"))
+        let again = try phone.pair(code(id: ely.id, key: ely.publicKey, name: "Mallory", avatar: devil))
+        #expect(again == ely)
+        #expect(phone.directory.people == [ely])
+    }
+
+    @Test
+    func `Only a camera scan is believed when a code says it was shown back`() throws {
+        let phone = try Phone()
+        let shownBack = try code(name: "Ely", shownTo: phone.ownID())
+        #expect(phone.reach(shownBack, scanned: true) == .bothWays)
+        #expect(phone.reach(shownBack, scanned: false) == .claimedBothWays)
+        #expect(phone.reach(code(name: "Ely"), scanned: true) == .oneWay)
+    }
+
+    @Test
+    func `A link's shown-to names no profile`() throws {
+        let phone = try Phone()
+        let first = phone.directory.activeProfileID
+        let second = try phone.directory.addProfile(name: "Second").id
+        let secondID = try phone.identities.identity(for: second).personID
+
+        let linked = try phone.pair(code(name: "Ely", shownTo: secondID))
+        #expect(linked.pairedAs == first)
+        let scanned = try phone.pair(code(name: "Bo", shownTo: secondID), scanned: true)
+        #expect(scanned.pairedAs == second)
+    }
+
+    @Test
+    func `A check code waits for a share when the paired profile is unknown`() {
+        let one = UUID()
+        let two = UUID()
+        var person = PiruPerson.new(
+            personID: UUID(), name: "Ely", avatar: .monogram(for: "Ely"), color: .allCases[0], publicKey: Data(count: 32),
+        )
+        #expect(PairingCheckSection.profile(for: person, among: [one], active: one) == one)
+        #expect(PairingCheckSection.profile(for: person, among: [one, two], active: one) == nil)
+        person.pairedAs = two
+        #expect(PairingCheckSection.profile(for: person, among: [one, two], active: one) == two)
+        #expect(PairingCheckSection.profile(for: person, among: [one], active: one) == nil)
+    }
+
+    @Test
+    func `Names lose format characters and stay short`() throws {
+        #expect(PairingCode.cleanName("E\u{202E}ly\u{200B}") == "Ely")
+        #expect(PairingCode.cleanName("\u{200D} Ely \u{2066}") == "Ely")
+        let stacked = "E" + String(repeating: "\u{0301}", count: 500) + "ly"
+        #expect(PairingCode.cleanName(stacked).isEmpty)
+        #expect(PairingCode.cleanName(String(repeating: "é", count: 100)).utf8.count <= 120)
+        #expect(PairingCode.foldedName("Élý") == PairingCode.foldedName("ely"))
+
+        let key = ShareIdentity.make().publicKey.rawRepresentation.base64URLEncoded
+        let link = try #require(URL(string: "piru://pair?v=1&id=\(UUID().uuidString)&k=\(key)&n=E%E2%80%AEly&m=E"))
+        #expect(PairingCode(url: link)?.name == "Ely")
     }
 }

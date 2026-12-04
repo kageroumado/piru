@@ -8,12 +8,13 @@ import SkipFuse
 import SwiftUI
 
 /// Calls into Skip/AndroidQRScanner.kt.
-enum AndroidQRImage {
+nonisolated enum AndroidQRImage {
     private static var kotlin: AnyDynamicObject? {
         try? AnyDynamicObject(forStaticsOfClassName: "piru.module.AndroidCamera")
     }
 
-    /// The text of every QR code ZXing finds in the image at `path`.
+    /// The text of every QR code ZXing finds in the image at `path`. A slow
+    /// read: call it off the main thread.
     static func texts(at path: String) -> [String] {
         guard let joined = try? kotlin?.decodeImage(path) as String? else { return [] }
         return joined.split(separator: "\n").map(String.init)
@@ -25,20 +26,32 @@ struct PairingPhotoButton: View {
     let onMiss: () -> Void
 
     @State private var picking = false
+    @State private var reading = false
 
     var body: some View {
         Button {
             picking = true
         } label: {
-            Label("Scan from Photo", systemImage: "photo")
+            HStack {
+                Label("Scan from Photo", systemImage: "photo")
+                Spacer()
+                if reading { ProgressView() }
+            }
         }
+        .disabled(reading)
         .fileImporter(isPresented: $picking, allowedContentTypes: [.image]) { result in
             guard case let .success(url) = result else { return }
-            let link = AndroidQRImage.texts(at: url.path).lazy
-                .compactMap { URL(string: $0) }
-                .first { PairingCode(url: $0) != nil }
-            try? FileManager.default.removeItem(at: url)
-            if let link { onFound(link) } else { onMiss() }
+            reading = true
+            Task(name: "Read pairing code from image") {
+                // ZXing's thorough read of a large picture takes long enough to stall a frame.
+                let texts = await Task.detached(name: "Decode pairing image") {
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    return AndroidQRImage.texts(at: url.path)
+                }.value
+                reading = false
+                let link = texts.lazy.compactMap { URL(string: $0) }.first { PairingCode(url: $0) != nil }
+                if let link { onFound(link) } else { onMiss() }
+            }
         }
     }
 }

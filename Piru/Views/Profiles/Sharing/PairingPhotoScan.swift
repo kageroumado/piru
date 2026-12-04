@@ -1,4 +1,5 @@
 import CoreImage
+import ImageIO
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
@@ -55,7 +56,8 @@ struct PairingPhotoButton: View {
             reading = true
             defer { reading = false }
             let scoped = url.startAccessingSecurityScopedResource()
-            let data = try? Data(contentsOf: url)
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? .max
+            let data = size <= PairingImageReader.maxBytes ? try? Data(contentsOf: url) : nil
             if scoped { url.stopAccessingSecurityScopedResource() }
             await found(in: data)
         }
@@ -74,14 +76,26 @@ struct PairingPhotoButton: View {
 /// Core Image's detector, which also runs in the simulator, where Vision's
 /// barcode request fails to create its detector.
 nonisolated enum PairingImageReader {
+    /// The largest file read at all: far above any photo or screenshot.
+    static let maxBytes = 64 * 1024 * 1024
+    /// The picture is read at this many pixels a side at most, enough for a
+    /// screenshot or photo of a code.
+    private static let maxPixels = 2048
+
     @concurrent
     static func link(in data: Data) async -> URL? {
-        guard let image = CIImage(data: data, options: [.applyOrientationProperty: true]),
+        guard data.count <= maxBytes,
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+              ] as CFDictionary),
               let detector = CIDetector(
                   ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh],
               )
         else { return nil }
-        return detector.features(in: image).lazy
+        return detector.features(in: CIImage(cgImage: image)).lazy
             .compactMap { ($0 as? CIQRCodeFeature)?.messageString.flatMap(URL.init(string:)) }
             .first { PairingCode(url: $0) != nil }
     }
