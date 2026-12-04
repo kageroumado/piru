@@ -430,6 +430,14 @@ struct DeepLinkTests {
     }
 
     @Test
+    func `the pair link opens the pairing screen`() {
+        let expected = DeepLinkOutcome(sheet: .pairing())
+        #expect(webLink("https://kagerou.glass/piru/pair#v=1&id=x")?.outcome(substanceName: nil) == expected)
+        #expect(webLink("https://kagerou.glass/piru/pair/")?.outcome(substanceName: nil) == expected)
+        #expect(webLink("https://example.com/piru/pair") == nil)
+    }
+
+    @Test
     func `the host and path match case-insensitively`() {
         let link = webLink("https://Kagerou.Glass/Piru/Log?substance=mdma")
         #expect(link == DosewikiLink(action: .log, slug: "mdma", route: nil))

@@ -9,7 +9,7 @@ import Testing
 @Suite("QRCodeMatrix")
 nonisolated struct QRCodeTests {
     /// A pairing link as PairingCode writes one, with a name that needs percent-encoding.
-    static let pairingLink = "piru://pair?v=1&id=5c3f6a9e-1d2b-4c8a-9f0e-7b6d5a4c3b2a&k=Qm9iJ3MgcHVibGljIGtleSwgMzIgYnl0ZXMgbG9uZyE&n=Ma%C3%ADra%20%E7%A9%BA&m=MS"
+    static let pairingLink = "https://kagerou.glass/piru/pair#v=1&id=5c3f6a9e-1d2b-4c8a-9f0e-7b6d5a4c3b2a&k=Qm9iJ3MgcHVibGljIGtleSwgMzIgYnl0ZXMgbG9uZyE&n=Ma%C3%ADra%20%E7%A9%BA&m=MS"
 
     /// Black modules on white, with the four-module quiet zone, `scale` pixels a module.
     static func image(_ matrix: QRCodeMatrix, scale: Int = 6) -> CGImage {

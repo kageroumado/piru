@@ -73,6 +73,9 @@ import Foundation
 ///   `piru://quicklog?substance=<name>&route=<route>`
 /// - `/piru/open?substance=<slug>` → the same outcome as
 ///   `piru://substance/<name>`
+/// - `/piru/pair` → the Pair screen, as `.pairing` presents it. A link that
+///   carries a valid code in its fragment is taken by ``ShareInbox`` first and
+///   opens the pairing confirmation instead.
 ///
 /// The encoder always emits a single URL describing the *top* of the modal
 /// stack (or just the tab when no modal is presented). A multi-level stack has
@@ -381,6 +384,8 @@ nonisolated enum DeepLink {
         case "open":
             guard let slug = query["substance"] else { return nil }
             return DosewikiLink(action: .open, slug: slug, route: nil)
+        case "pair":
+            return DosewikiLink(action: .pair, slug: nil, route: nil)
         default:
             return nil
         }
@@ -600,6 +605,8 @@ nonisolated struct DosewikiLink: Hashable {
         case log
         /// `/piru/open`: the header chip — the substance's page.
         case open
+        /// `/piru/pair`: the pairing screen.
+        case pair
     }
 
     var action: Action
@@ -620,6 +627,8 @@ nonisolated struct DosewikiLink: Hashable {
             ))
         case .open:
             substanceName.map { DeepLinkOutcome(tab: .library, path: [.substance(name: $0)]) }
+        case .pair:
+            DeepLinkOutcome(sheet: .pairing())
         }
     }
 }
