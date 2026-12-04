@@ -192259,6 +192259,58 @@
         }
       }
     },
+    "This is from a different phone. Add it only if you know who sent it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto viene de otro teléfono. Añádelo solo si sabes quién lo envió."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto viene de otro teléfono. Añádelo solo si sabes quién lo envió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci vient d’un autre téléphone. Ne l’ajoute que si tu sais qui l’a envoyé."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 폰에서 보낸 것입니다. 누가 보냈는지 알 때만 추가하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto veio de outro celular. Adicione só se você souber quem enviou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это пришло с другого телефона. Добавляй, только если знаешь, кто это отправил."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这来自另一部手机。只有在你知道是谁发送的情况下才添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這來自另一支手機。只有在你知道是誰傳送的情況下才加入。"
+          }
+        }
+      }
+    },
     "This is the only session." : {
       "localizations" : {
         "es" : {
