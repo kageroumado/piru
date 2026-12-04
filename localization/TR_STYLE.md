@@ -58,6 +58,11 @@ The Turkish table is `localization/tr_translations.py` (English catalog key → 
 | English | Turkish |
 |---|---|
 | dose | doz |
+| active (a dose, substance, session) | aktif (“etkin” is an enabled setting or source) |
+| device | cihaz |
+| metabolizer · reuptake blocker · tachyphylaxis | metabolizör · geri alım blokeri · taşifilaksi |
+| spreadsheet · diagnostic logs | hesap tablosu · tanılama kayıtları |
+| aggregated · curated | toplanmış · elle derlenmiş |
 | log (verb) · logged | kaydet (“Doz kaydet”) · kaydedilen (adjective), Kaydedildi (state) |
 | log, entry (noun) | kayıt |
 | save · delete · remove · edit · add | kaydet · sil · kaldır · düzenle · ekle |

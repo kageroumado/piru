@@ -23910,7 +23910,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlkinden kısa süre sonra alınan ikinci dozun etkisi daha zayıftır, çünkü hızlı salınan havuz azalmıştır (taşiflaksi). Havuz bir gecede yeniden dolar; bu yönüyle aşağıdaki yavaş toleranstan farklıdır."
+            "value" : "İlkinden kısa süre sonra alınan ikinci dozun etkisi daha zayıftır, çünkü hızlı salınan havuz azalmıştır (taşifilaksi). Havuz bir gecede yeniden dolar; bu yönüyle aşağıdaki yavaş toleranstan farklıdır."
           }
         },
         "zh-Hans" : {
@@ -29519,7 +29519,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etiket ekle..."
+            "value" : "Etiket ekle…"
           }
         },
         "zh-Hans" : {
@@ -32835,7 +32835,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Derlenmiş"
+            "value" : "Toplanmış"
           }
         },
         "zh-Hans" : {
@@ -38139,7 +38139,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Herhangi"
+            "value" : "Fark etmez"
           }
         },
         "zh-Hans" : {
@@ -52756,7 +52756,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seyrederken durum kontrolü yapılsın mı?"
+            "value" : "Seans sürerken durum kontrolü yapılsın mı?"
           }
         },
         "zh-Hans" : {
@@ -61475,7 +61475,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serin mavi-gri, sakin"
+            "value" : "Soğuk mavi-gri, sakin"
           }
         },
         "zh-Hans" : {
@@ -63973,7 +63973,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kriz kaynakları, temel güvenlik bilgileri ve şu an etkin olanlar."
+            "value" : "Kriz kaynakları, temel güvenlik bilgileri ve şu an aktif olanlar."
           }
         },
         "zh-Hans" : {
@@ -64557,7 +64557,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Derlenmiş"
+            "value" : "Elle derlenmiş"
           }
         },
         "zh-Hans" : {
@@ -66126,7 +66126,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CYP2D6, %@ maddesini etkin bir metabolite dönüştürür."
+            "value" : "CYP2D6, %@ maddesini aktif bir metabolite dönüştürür."
           }
         },
         "zh-Hans" : {
@@ -70720,7 +70720,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aygıt yedekleri"
+            "value" : "Cihaz yedekleri"
           }
         },
         "zh-Hans" : {
@@ -70778,7 +70778,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aygıt yedeklerinin içeriği"
+            "value" : "Cihaz yedeklerinin içeriği"
           }
         },
         "zh-Hans" : {
@@ -85155,7 +85155,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tah. %@ %@ etkin · %@ önce"
+            "value" : "tah. %@ %@ aktif · %@ önce"
           }
         },
         "zh-Hans" : {
@@ -85271,7 +85271,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaman içindeki etkin düzeyleri tahmin et"
+            "value" : "Zaman içindeki aktif düzeyleri tahmin et"
           }
         },
         "zh-Hans" : {
@@ -85393,7 +85393,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tahmini %@ %@ etkin, son doz %@ önce"
+            "value" : "tahmini %@ %@ aktif, son doz %@ önce"
           }
         },
         "zh-Hans" : {
@@ -88940,7 +88940,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru’nun bu aygıtta uygulama içinde sakladığı her şey."
+            "value" : "Piru’nun bu cihazda uygulama içinde sakladığı her şey."
           }
         },
         "zh-Hans" : {
@@ -88999,7 +88999,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru’nun bu aygıtta uygulama içinde sakladığı her şey. Bu aygıtın yedekleri, günlüğün yerine Piru’nun şifreli yedeğini taşır."
+            "value" : "Piru’nun bu cihazda uygulama içinde sakladığı her şey. Bu cihazın yedekleri, günlüğün yerine Piru’nun şifreli yedeğini taşır."
           }
         },
         "zh-Hans" : {
@@ -89058,7 +89058,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru’nun bu aygıtta uygulama içinde sakladığı her şey. Bu aygıtın yedekleri bunu içerir."
+            "value" : "Piru’nun bu cihazda uygulama içinde sakladığı her şey. Bu cihazın yedekleri bunu içerir."
           }
         },
         "zh-Hans" : {
@@ -89117,7 +89117,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru’nun bu aygıtta uygulama içinde sakladığı her şey. Ayarlarına göre alınan aygıt ve iCloud yedekleri bunu içerir."
+            "value" : "Piru’nun bu cihazda uygulama içinde sakladığı her şey. Ayarlarına göre alınan cihaz ve iCloud yedekleri bunu içerir."
           }
         },
         "zh-Hans" : {
@@ -116224,7 +116224,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sol kalça yanı (ventrogluteal)"
+            "value" : "Sol yan kalça (ventrogluteal)"
           }
         },
         "zh-Hans" : {
@@ -124152,7 +124152,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MDA kendi başına etkin bir maddedir; MDMA’dan daha amfetamin benzeri, daha halüsinojenik ve daha uzun ömürlüdür, bu yüzden sonraki saatler zirveden niteliksel olarak farklı hissettirebilir."
+            "value" : "MDA kendi başına aktif bir maddedir; MDMA’dan daha amfetamin benzeri, daha halüsinojenik ve daha uzun ömürlüdür, bu yüzden sonraki saatler zirveden niteliksel olarak farklı hissettirebilir."
           }
         },
         "zh-Hans" : {
@@ -126783,7 +126783,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metilfenidat ve alkol birlikte etilfenidat oluşturur; bu, vücudunun yalnızca ikisi birden varken ürettiği etkin bir uyarıcıdır. Dopamine daha çok yaslanır ve metilfenidattan biraz daha uzun sürer, bu yüzden uyarıcı etki uzar."
+            "value" : "Metilfenidat ve alkol birlikte etilfenidat oluşturur; bu, vücudunun yalnızca ikisi birden varken ürettiği aktif bir uyarıcıdır. Dopamine daha çok yaslanır ve metilfenidattan biraz daha uzun sürer, bu yüzden uyarıcı etki uzar."
           }
         },
         "zh-Hans" : {
@@ -128938,7 +128938,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelde etkin"
+            "value" : "Modelde aktif"
           }
         },
         "zh-Hans" : {
@@ -128996,7 +128996,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modelde etkin"
+            "value" : "Modelde aktif"
           }
         },
         "zh-Hans" : {
@@ -137012,7 +137012,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etkin seans yok"
+            "value" : "Aktif seans yok"
           }
         },
         "zh-Hans" : {
@@ -142999,7 +142999,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an etkin bir şey yok"
+            "value" : "Şu an aktif bir şey yok"
           }
         },
         "zh-Hans" : {
@@ -143057,7 +143057,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu anda etkin bir şey yok"
+            "value" : "Şu anda aktif bir şey yok"
           }
         },
         "zh-Hans" : {
@@ -143348,7 +143348,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an etkin olanlar için işaretlenen bir şey yok"
+            "value" : "Şu an aktif olanlar için işaretlenen bir şey yok"
           }
         },
         "zh-Hans" : {
@@ -150381,7 +150381,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İsteğe bağlı. Etkin madde ve klerens tahminlerini besler."
+            "value" : "İsteğe bağlı. Aktif madde ve klerens tahminlerini besler."
           }
         },
         "zh-Hans" : {
@@ -158340,7 +158340,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru bu sefer günlüğünü açamadı, bu yüzden geçici depolamayla çalışıyor. **Hiçbir şey silinmedi.** Dozların ve seansların bu cihazda güvende; ilerideki bir güncelleme onları otomatik olarak geri getirecek.\n\nKayıt dökümlerini göndermen bu düzeltmeyi daha hızlı yayımlamamıza yardımcı olur. Dökümler yalnızca depolama sorununu anlatır, doz verilerini asla içermez."
+            "value" : "Piru bu sefer günlüğünü açamadı, bu yüzden geçici depolamayla çalışıyor. **Hiçbir şey silinmedi.** Dozların ve seansların bu cihazda güvende; ilerideki bir güncelleme onları otomatik olarak geri getirecek.\n\nTanılama kayıtlarını göndermen bu düzeltmeyi daha hızlı yayımlamamıza yardımcı olur. Bu kayıtlar yalnızca depolama sorununu anlatır, doz verilerini asla içermez."
           }
         },
         "zh-Hans" : {
@@ -166669,7 +166669,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulaşma"
+            "value" : "Ulaşma süresi"
           }
         },
         "zh-Hans" : {
@@ -174406,7 +174406,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varsayılanlara sıfırla"
+            "value" : "Varsayılanlara döndür"
           }
         },
         "zh-Hans" : {
@@ -176728,7 +176728,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri alım engelleyici"
+            "value" : "Geri alım blokeri"
           }
         },
         "zh-Hans" : {
@@ -177948,7 +177948,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Henüz taşınmamış rota:"
+            "value" : "Henüz taşınmamış uygulama yolu:"
           }
         },
         "zh-Hans" : {
@@ -181430,7 +181430,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayıtlarda ara..."
+            "value" : "Kayıtlarda ara…"
           }
         },
         "zh-Hans" : {
@@ -182012,7 +182012,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Madde ara..."
+            "value" : "Madde ara…"
           }
         },
         "zh-Hans" : {
@@ -183640,7 +183640,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kayıt dökümlerini geliştiriciye gönder"
+            "value" : "Tanılama kayıtlarını geliştiriciye gönder"
           }
         },
         "zh-Hans" : {
@@ -193183,7 +193183,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yavaş metabolize edici"
+            "value" : "Yavaş metabolizör"
           }
         },
         "zh-Hans" : {
@@ -195971,7 +195971,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elektronik tablo (CSV)"
+            "value" : "Hesap tablosu (CSV)"
           }
         },
         "zh-Hans" : {
@@ -197654,7 +197654,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilitli Ekran’da izlemek için etkin bir seanstan başlat."
+            "value" : "Kilitli Ekran’da izlemek için aktif bir seanstan başlat."
           }
         },
         "zh-Hans" : {
@@ -199048,7 +199048,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hâlâ kaydedilecek mi: %@?"
+            "value" : "Kaydetmen gerekiyor mu: %@?"
           }
         },
         "zh-Hans" : {
@@ -213123,7 +213123,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sınıf vücut sıcaklığını yükseltir. Aşırı sıcak, kafası karışık veya kaskatı hissetmek acil bir durumdur. Serinle ve yardım çağır."
+            "value" : "Bu sınıf vücut sıcaklığını yükseltir. Kendini aşırı sıcak, sersemlemiş veya kaskatı hissetmek acil bir durumdur. Serinle ve yardım çağır."
           }
         },
         "zh-Hans" : {
@@ -219580,7 +219580,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tramadol ancak CYP2D6 onu O-DSMT’ye dönüştürdükten sonra güçlü bir opioid olur, bu yüzden tavan genlerine bağlıdır: çoğu insanda plato oluşur, ultra hızlı metabolize edicilerde oluşmaz. Tekrarlanan dozlar tramadolün kendi emilimini artırır (~%75 → %90–100) ve CYP2D6 inhibitörleri (paroksetin, fluoksetin, bupropion) opioid etkisini kısarken ana maddenin serotonerjik ve nöbet riskini olduğu gibi bırakır."
+            "value" : "Tramadol ancak CYP2D6 onu O-DSMT’ye dönüştürdükten sonra güçlü bir opioid olur, bu yüzden tavan genlerine bağlıdır: çoğu insanda plato oluşur, ultra hızlı metabolizörlerde oluşmaz. Tekrarlanan dozlar tramadolün kendi emilimini artırır (~%75 → %90–100) ve CYP2D6 inhibitörleri (paroksetin, fluoksetin, bupropion) opioid etkisini kısarken ana maddenin serotonerjik ve nöbet riskini olduğu gibi bırakır."
           }
         },
         "zh-Hans" : {

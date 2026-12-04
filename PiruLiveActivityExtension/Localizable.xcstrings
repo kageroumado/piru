@@ -1870,7 +1870,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serin mavi-gri, sakin"
+            "value" : "Soğuk mavi-gri, sakin"
           }
         },
         "zh-Hans" : {
@@ -4488,7 +4488,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sol kalça yanı (ventrogluteal)"
+            "value" : "Sol yan kalça (ventrogluteal)"
           }
         },
         "zh-Hans" : {
@@ -5535,7 +5535,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şu an etkin bir şey yok"
+            "value" : "Şu an aktif bir şey yok"
           }
         },
         "zh-Hans" : {
