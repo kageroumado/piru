@@ -125,8 +125,8 @@ struct PairingImportTests {
     }
 
     @Test
-    func `A link reads back as the code that made it`() {
-        let original = code(named: "Bo", avatar: .emoji("🐱")!, shownTo: UUID())
+    func `A link reads back as the code that made it`() throws {
+        let original = try code(named: "Bo", avatar: #require(.emoji("🐱")), shownTo: UUID())
         #expect(PairingCode(url: original.url) == original)
         let plain = code
         #expect(PairingCode(url: plain.url) == plain)
@@ -167,7 +167,7 @@ struct PairingImportTests {
             "https://kagerou.glass/piru/pair#",
         ]
         for string in bad {
-            #expect(PairingCode(url: URL(string: string)!) == nil, "\(string)")
+            #expect(try PairingCode(url: #require(URL(string: string))) == nil, "\(string)")
         }
     }
 
@@ -175,8 +175,19 @@ struct PairingImportTests {
     func `The host and path match case-insensitively, with or without a trailing slash`() throws {
         let original = code
         let fragment = try #require(original.url.fragment)
-        #expect(PairingCode(url: URL(string: "https://Kagerou.Glass/piru/pair/#\(fragment)")!) == original)
-        #expect(PairingCode(url: URL(string: "HTTPS://KAGEROU.GLASS/piru/pair#\(fragment)")!) == original)
+        #expect(try PairingCode(url: #require(URL(string: "https://Kagerou.Glass/piru/pair/#\(fragment)"))) == original)
+        #expect(try PairingCode(url: #require(URL(string: "HTTPS://KAGEROU.GLASS/piru/pair#\(fragment)"))) == original)
+        #expect(try PairingCode(url: #require(URL(string: "https://kagerou.glass/Piru/Pair/#\(fragment)"))) == original)
+    }
+
+    @Test
+    func `The QR code holds the piru:// form, which reads back to the same code`() {
+        let original = code(named: "Maíra & 空=1", shownTo: UUID())
+        let qr = original.appURL
+        #expect(qr.scheme == "piru")
+        #expect(qr.host == "pair")
+        #expect(PairingCode(url: qr) == original)
+        #expect(qr.query == original.url.fragment)
     }
 
     @Test
