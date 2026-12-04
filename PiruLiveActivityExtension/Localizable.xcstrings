@@ -39,6 +39,12 @@
             "value" : "%@ em %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ при %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +97,12 @@
             "value" : "%@ a %lld por cento"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на %lld%%"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -138,6 +150,12 @@
             "value" : "%@ dias"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ дней"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ч"
           }
         },
         "zh-Hans" : {
@@ -237,6 +261,12 @@
             "value" : "%@ em %@ a %lld por cento"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ в %@ на %lld%%"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -284,6 +314,12 @@
             "value" : "%@ min"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ мин"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -328,6 +364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bpm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld уд/мин"
           }
         },
         "zh-Hans" : {
@@ -377,6 +419,12 @@
             "value" : "%lld registros"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "записей: %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldч"
           }
         },
         "zh-Hans" : {
@@ -469,6 +523,12 @@
             "value" : "%lld h %lld min"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldч %lldм"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldм"
           }
         },
         "zh-Hans" : {
@@ -562,6 +628,12 @@
             "value" : "Um céu noturno, cinco naipes, fogos de artifício"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночное небо, пять мастей, фейерверки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um céu que acompanha o dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небо, которое следует за днём"
           }
         },
         "zh-Hans" : {
@@ -655,6 +733,12 @@
             "value" : "Normal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как обычно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pós"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Послесвечение"
           }
         },
         "zh-Hans" : {
@@ -747,6 +837,12 @@
             "value" : "e mais %lld"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "и ещё %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -788,6 +884,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora"
@@ -839,6 +941,12 @@
             "value" : "Cerveja"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пиво"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quinzenal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в две недели"
           }
         },
         "zh-Hans" : {
@@ -932,6 +1046,12 @@
             "value" : "Laca preta, folha de ouro, uma cidade à noite"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёрный лак, сусальное золото, город после заката"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -977,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preto, papel e ciano de sinalização, do índice de efeitos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёрный, бумажный и сигнальный циан, из индекса эффектов"
           }
         },
         "zh-Hans" : {
@@ -1025,6 +1151,12 @@
             "value" : "Pressão arterial"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Давление"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1069,6 +1201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bucal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Буккально"
           }
         },
         "zh-Hans" : {
@@ -1117,6 +1255,12 @@
             "value" : "Por massa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По массе"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por volume"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По объёму"
           }
         },
         "zh-Hans" : {
@@ -1210,6 +1360,12 @@
             "value" : "cápsula"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "капс."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cápsulas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "капс."
           }
         },
         "zh-Hans" : {
@@ -1304,6 +1466,12 @@
             "value" : "Combinar registros repetidos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объединять повторные записи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1348,6 +1516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подъём"
           }
         },
         "zh-Hans" : {
@@ -1396,6 +1570,12 @@
             "value" : "Subindo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разгон"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1440,6 +1620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Концентрация"
           }
         },
         "zh-Hans" : {
@@ -1489,6 +1675,12 @@
             "value" : "Cinza-azulado frio, discreto"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прохладный сине-серый, тихо"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +1725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dias personalizados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свои дни"
           }
         },
         "zh-Hans" : {
@@ -1581,6 +1779,12 @@
             "value" : "Intervalo personalizado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой интервал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1627,6 +1831,12 @@
             "value" : "Diariamente"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1671,6 +1881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo escuro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёмная тема"
           }
         },
         "zh-Hans" : {
@@ -1720,6 +1936,12 @@
             "value" : "Noite de roxo profundo, uma lua adormecida"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубокая фиолетовая ночь, спящая луна"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1767,6 +1989,12 @@
             "value" : "Águas profundas, bioluminescência, águas-vivas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубокая вода, биолюминесценция, медузы"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1808,6 +2036,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -1860,6 +2094,12 @@
             "value" : "gota"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кап."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1905,6 +2145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gotas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кап."
           }
         },
         "zh-Hans" : {
@@ -1953,6 +2199,12 @@
             "value" : "efeitos acabam por volta de %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "эффекты заканчиваются около %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1999,6 +2251,12 @@
             "value" : "Decorrido"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошло"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2040,6 +2298,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ely.pink"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
@@ -2092,6 +2356,12 @@
             "value" : "Veludo esmeralda, folha de ouro, vermelho, ouro e verde"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изумрудный бархат, золотая фольга, красный, золото и зелёный"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2138,6 +2408,12 @@
             "value" : "Estômago vazio"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пустой желудок"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2182,6 +2458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец"
           }
         },
         "zh-Hans" : {
@@ -2231,6 +2513,12 @@
             "value" : "Ouro gravado, uma noite ameixa, uma roda girando"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гравированное золото, сливовая ночь, вращающееся колесо"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2276,6 +2564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи"
           }
         },
         "zh-Hans" : {
@@ -2324,6 +2618,12 @@
             "value" : "A cada %lld dias"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в %lld дн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2368,6 +2668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada 2 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждые 2 дня"
           }
         },
         "zh-Hans" : {
@@ -2416,6 +2722,12 @@
             "value" : "A cada 2 semanas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждые 2 недели"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2462,6 +2774,12 @@
             "value" : "Dia sim, dia não"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через день"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2506,6 +2824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em jejum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натощак"
           }
         },
         "zh-Hans" : {
@@ -2555,6 +2879,12 @@
             "value" : "Vaga-lumes sobre um campo escuro"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Светлячки над тёмным лугом"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +2929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir o sistema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следовать системе"
           }
         },
         "zh-Hans" : {
@@ -2647,6 +2983,12 @@
             "value" : "Refeição completa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полный приём пищи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2688,6 +3030,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatsby"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gatsby"
@@ -2739,6 +3087,12 @@
             "value" : "Grafite"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2780,6 +3134,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanabi"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanabi"
@@ -2831,6 +3191,12 @@
             "value" : "Frequência cardíaca"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульс"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2877,6 +3243,12 @@
             "value" : "muito forte"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "тяжёлая"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2918,6 +3290,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebi Arcade"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hebi Arcade"
@@ -2969,6 +3347,12 @@
             "value" : "Confiança alta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокая достоверность"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3013,6 +3397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inalação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ингаляция"
           }
         },
         "zh-Hans" : {
@@ -3061,6 +3451,12 @@
             "value" : "Intranasal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инсуффляция"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3105,6 +3501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intensidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интенсивность"
           }
         },
         "zh-Hans" : {
@@ -3153,6 +3555,12 @@
             "value" : "Intramuscular"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутримышечно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3199,6 +3607,12 @@
             "value" : "Intravenosa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутривенно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3240,6 +3654,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irie"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Irie"
@@ -3291,6 +3711,12 @@
             "value" : "Água-viva"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jellyfish"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3337,6 +3763,12 @@
             "value" : "Caleidoscópio"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калейдоскоп"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3378,6 +3810,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumo"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kumo"
@@ -3429,6 +3867,12 @@
             "value" : "Abdômen esquerdo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живот слева"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3473,6 +3917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Braço esquerdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая рука"
           }
         },
         "zh-Hans" : {
@@ -3521,6 +3971,12 @@
             "value" : "Glúteo esquerdo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая ягодица"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3565,6 +4021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quadril esquerdo (ventroglúteo)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левое бедро (вентроглютеально)"
           }
         },
         "zh-Hans" : {
@@ -3613,6 +4075,12 @@
             "value" : "Coxa esquerda"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левое бедро"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3657,6 +4125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше"
           }
         },
         "zh-Hans" : {
@@ -3705,6 +4179,12 @@
             "value" : "Menos que o habitual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше обычного"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3749,6 +4229,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo claro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Светлая тема"
           }
         },
         "zh-Hans" : {
@@ -3797,6 +4283,12 @@
             "value" : "Lanche leve"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкий перекус"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3841,6 +4333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linen"
           }
         },
         "zh-Hans" : {
@@ -3889,6 +4387,12 @@
             "value" : "Confiança baixa"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Низкая достоверность"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3933,6 +4437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я"
           }
         },
         "zh-Hans" : {
@@ -3981,6 +4491,12 @@
             "value" : "Refeição"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приём пищи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4025,6 +4541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confiança média"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя достоверность"
           }
         },
         "zh-Hans" : {
@@ -4073,6 +4595,12 @@
             "value" : "Mensal"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежемесячно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4119,6 +4647,12 @@
             "value" : "Mais"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4163,6 +4697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais que o normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше обычного"
           }
         },
         "zh-Hans" : {
@@ -4212,6 +4752,12 @@
             "value" : "Cidade de neon num CRT"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неоновый город на ЭЛТ-экране"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4257,6 +4803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cinzas neutros, nada em movimento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтральные серые, ничего не движется"
           }
         },
         "zh-Hans" : {
@@ -4306,6 +4858,12 @@
             "value" : "Noite e rosa, stickers e pixels"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночь и розовый, стикеры и пиксели"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4350,6 +4908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка"
           }
         },
         "zh-Hans" : {
@@ -4398,6 +4962,12 @@
             "value" : "Nada ativo agora"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ничего не активно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4442,6 +5012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спад"
           }
         },
         "zh-Hans" : {
@@ -4490,6 +5066,12 @@
             "value" : "Início"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало действия"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4534,6 +5116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oral"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внутрь"
           }
         },
         "zh-Hans" : {
@@ -4582,6 +5170,12 @@
             "value" : "Outro"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4628,6 +5222,12 @@
             "value" : "Jardim de papel"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper Garden"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4672,6 +5272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пик"
           }
         },
         "zh-Hans" : {
@@ -4726,6 +5332,12 @@
             "value" : "pico de %@ a %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пик с %@ до %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4771,6 +5383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azul-lilás, neve e geada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Барвинок, снег и иней"
           }
         },
         "zh-Hans" : {
@@ -4819,6 +5437,12 @@
             "value" : "Pint"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пинта"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4860,6 +5484,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -4912,6 +5542,12 @@
             "value" : "Ameixa e fúcsia, da enciclopédia aberta"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сливовый и фуксия, из открытой энциклопедии"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4959,6 +5595,12 @@
             "value" : "Adicionar %lld registros"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить записи (%lld)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5003,6 +5645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ректально"
           }
         },
         "zh-Hans" : {
@@ -5052,6 +5700,12 @@
             "value" : "Restante"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5096,6 +5750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abdome direito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живот справа"
           }
         },
         "zh-Hans" : {
@@ -5144,6 +5804,12 @@
             "value" : "Braço direito"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая рука"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5188,6 +5854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glúteo direito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая ягодица"
           }
         },
         "zh-Hans" : {
@@ -5236,6 +5908,12 @@
             "value" : "Quadril direito (ventroglúteo)"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правое бедро (вентроглютеально)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5282,6 +5960,12 @@
             "value" : "Coxa direita"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правое бедро"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5323,6 +6007,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selenia"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selenia"
@@ -5374,6 +6064,12 @@
             "value" : "Sessão concluída"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессия завершена"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5418,6 +6114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shot"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шот"
           }
         },
         "zh-Hans" : {
@@ -5466,6 +6168,12 @@
             "value" : "Ardósia"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5510,6 +6218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lanche"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перекус"
           }
         },
         "zh-Hans" : {
@@ -5559,6 +6273,12 @@
             "value" : "Rosa suave, rosa-choque, Liquid Glass"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мягкий розовый, яркий розовый, жидкое стекло"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5605,6 +6325,12 @@
             "value" : "Dias específicos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определённые дни"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5649,6 +6375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Campo de estrelas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfield"
           }
         },
         "zh-Hans" : {
@@ -5698,6 +6430,12 @@
             "value" : "Azul-aço e dourado sob mil estrelas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стальной синий и золото под тысячей звёзд"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5742,6 +6480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
           }
         },
         "zh-Hans" : {
@@ -5790,6 +6534,12 @@
             "value" : "Subcutânea"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подкожно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5836,6 +6586,12 @@
             "value" : "Sublingual"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сублингвально"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5877,6 +6633,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -5929,6 +6691,12 @@
             "value" : "comprimido"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "таб."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5974,6 +6742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "comprimidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "таб."
           }
         },
         "zh-Hans" : {
@@ -6022,6 +6796,12 @@
             "value" : "Esta curva alcança a faixa de dose muito forte"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта кривая достигает диапазона тяжёлой дозы"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6066,6 +6846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linha do tempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лента"
           }
         },
         "zh-Hans" : {
@@ -6114,6 +6900,12 @@
             "value" : "Transdérmica"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трансдермально"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6155,6 +6947,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsuki"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsuki"
@@ -6207,6 +7005,12 @@
             "value" : "unidade"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ед."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6254,6 +7058,12 @@
             "value" : "unidades"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ед."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6298,6 +7108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não verificado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подтверждено"
           }
         },
         "zh-Hans" : {
@@ -6347,6 +7163,12 @@
             "value" : "Papel cálido e carvão, sereno"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёплая бумага и уголь, тихо"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6392,6 +7214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Washi, areia rastelada, sakura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Васи, разглаженный песок, сакура"
           }
         },
         "zh-Hans" : {
@@ -6440,6 +7268,12 @@
             "value" : "Descendo"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спад"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6484,6 +7318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semanal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еженедельно"
           }
         },
         "zh-Hans" : {
@@ -6532,6 +7372,12 @@
             "value" : "Vinho"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вино"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6573,6 +7419,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuki"
+          }
+        },
+        "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yuki"
