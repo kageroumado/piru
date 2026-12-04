@@ -20762,6 +20762,12 @@
             "value" : "Uma foto do código da pessoa ou o link dela também funciona. Depois de vincular, comparem os códigos de verificação para ter certeza de que é dela."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подойдёт и фото их кода или их ссылка. После сопряжения сверьте коды проверки, чтобы убедиться, что код именно их."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31645,6 +31651,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經在記錄了？匯入 Piru 備份（加密或未加密皆可）、PsyLog 或 DrugsPRO 的匯出檔案。或者從頭開始。"
+          }
+        }
+      }
+    },
+    "Already paired with %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya estás vinculado con %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya estás vinculado con %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà associé à %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 %@와 연결됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já vinculado com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже сопряжено с %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已与%@配对"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已與%@配對"
           }
         }
       }
@@ -46785,6 +46843,12 @@
             "value" : "Mudar seu nome"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить имя"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46985,6 +47049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código de verificação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код проверки"
           }
         },
         "zh-Hans" : {
@@ -53133,6 +53203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compare com o código no celular de %@, pessoalmente ou numa ligação. Se forem iguais, ninguém trocou os códigos de vocês no caminho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сверь его с кодом на телефоне %@ — при встрече или по звонку. Если коды совпадают, никто не подменил ваши коды по пути."
           }
         },
         "zh-Hans" : {
@@ -62203,6 +62279,12 @@
             "value" : "Apagar medicamento e %@"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить препарат и %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62299,6 +62381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar produto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить продукт"
           }
         },
         "zh-Hans" : {
@@ -62553,6 +62641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar este produto?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить этот продукт?"
           }
         },
         "zh-Hans" : {
@@ -67396,6 +67490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As doses que você registrou com ele continuam no seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозы, записанные с ним, останутся в журнале."
           }
         },
         "zh-Hans" : {
@@ -94713,6 +94813,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "識別藥盒"
+          }
+        }
+      }
+    },
+    "If %@ already scanned your code, you're paired both ways. If not, show them yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si %@ ya escaneó tu código, están vinculados en ambos sentidos. Si no, muéstrale el tuyo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si %@ ya escaneó tu código, están vinculados en ambos sentidos. Si no, muéstrale el tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si %@ a déjà scanné ton code, l’association est faite dans les deux sens. Sinon, montre-lui le tien."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 이미 내 코드를 스캔했다면 양쪽에서 연결된 것입니다. 아직이라면 내 코드를 보여 주세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se %@ já escaneou seu código, vocês estão vinculados nos dois sentidos. Se não, mostre o seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если код уже отсканирован на телефоне %@, вы сопряжены в обе стороны. Если нет, покажи свой код."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果%@已经扫描过你的配对码，你们就已双向配对。如果还没有，给对方看你的配对码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果%@已經掃描過你的配對碼，你們就已雙向配對。如果還沒有，給對方看你的配對碼。"
           }
         }
       }
@@ -124557,6 +124709,12 @@
             "value" : "Nenhum código de vínculo encontrado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код сопряжения не найден"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -128010,6 +128168,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前無活性物質"
+          }
+        }
+      }
+    },
+    "Nothing changes. Their name and picture update when they next send you a session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada. Su nombre y su imagen se actualizan cuando te envíe una sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada. Su nombre y su imagen se actualizan cuando te envíe una sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne change. Son nom et son image se mettent à jour à sa prochaine session envoyée."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바뀌는 것은 없습니다. 이름과 사진은 상대가 다음에 세션을 보낼 때 업데이트됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada muda. O nome e a imagem dessa pessoa se atualizam quando ela enviar a próxima sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не меняется. Имя и картинка обновятся, когда тебе пришлют следующую сессию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不会有任何改变。对方下次给你发送场次时，名字和头像会随之更新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不會有任何改變。對方下次傳送場次給你時，名字和頭像會隨之更新。"
           }
         }
       }
@@ -136249,6 +136459,58 @@
         }
       }
     },
+    "Pair Anyway" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular de todos modos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular de todos modos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Associer quand même"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래도 연결"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular mesmo assim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё равно сопрячь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然配对"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然配對"
+          }
+        }
+      }
+    },
     "Pair with %@?" : {
       "localizations" : {
         "es" : {
@@ -137683,6 +137945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставить ссылку"
           }
         },
         "zh-Hans" : {
@@ -161361,6 +161629,12 @@
             "value" : "Escanear de uma foto"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканировать с фото"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167452,6 +167726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartilhar link"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться ссылкой"
           }
         },
         "zh-Hans" : {
@@ -186391,6 +186671,58 @@
         }
       }
     },
+    "The check code shows here once %@ sends you a session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de verificación aparece aquí cuando %@ te envíe una sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de verificación aparece aquí cuando %@ te envíe una sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code de vérification s’affiche ici dès que %@ t’envoie une session."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 세션을 보내면 여기에 확인 코드가 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O código de verificação aparece aqui quando %@ enviar uma sessão para você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код проверки появится здесь, когда от %@ придёт сессия."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@给你发送场次后，校验码会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@傳送場次給你後，檢查碼會顯示在這裡。"
+          }
+        }
+      }
+    },
     "The concentration unit these values use. Lower numbers always mean the drug works at smaller amounts." : {
       "localizations" : {
         "es" : {
@@ -186473,6 +186805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O texto copiado não tem nenhum link de vínculo do Piru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В скопированном тексте нет ссылки сопряжения Piru."
           }
         },
         "zh-Hans" : {
@@ -188719,6 +189057,12 @@
             "value" : "A outra pessoa vê este nome ao lado das suas sessões. Um nome novo chega a ela com a próxima sessão que você enviar."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой человек видит это имя рядом с твоими сессиями. Новое имя придёт вместе со следующей отправленной сессией."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190612,6 +190956,58 @@
         }
       }
     },
+    "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de otro teléfono. Vincúlate solo si %@ está contigo y lo escaneaste desde su teléfono, y luego comparen los códigos de verificación."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de otro teléfono. Vincúlate solo si %@ está contigo y lo escaneaste desde su teléfono, y luego comparen los códigos de verificación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code vient d’un autre téléphone. N’associe que si %@ est avec toi et que tu l’as scanné depuis son téléphone, puis comparez les codes de vérification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 폰의 코드입니다. %@이(가) 함께 있고 그 사람 폰에서 직접 스캔했을 때만 연결한 다음, 확인 코드를 비교하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código é de outro celular. Vincule só se %@ estiver com você e você tiver escaneado do celular dessa pessoa, e depois comparem os códigos de verificação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код с другого телефона. Сопрягай, только если %@ рядом и код отсканирован с его телефона, а затем сверьте коды проверки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个配对码来自另一部手机。只有在%@就在你身边、且你是从对方手机上扫描的情况下才配对，然后对照校验码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個配對碼來自另一支手機。只有在%@就在你身邊、且你是從對方手機上掃描的情況下才配對，然後對照檢查碼。"
+          }
+        }
+      }
+    },
     "This compound has no validated human dose data. The information below is for reference only, with primary literature in the linked sources. Do not extrapolate doses from related compounds." : {
       "localizations" : {
         "es" : {
@@ -192207,6 +192603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta imagem não tem nenhum código de vínculo do Piru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой картинке нет кода сопряжения Piru."
           }
         },
         "zh-Hans" : {
@@ -198097,6 +198499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponível"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
           }
         },
         "zh-Hans" : {
@@ -208303,6 +208711,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你"
+          }
+        }
+      }
+    },
+    "You already paired with %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya te vinculaste con %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya te vinculaste con %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu es déjà associé à %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 %@와 연결했습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já se vinculou com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сопряжение с %@ уже есть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已经与%@配对过"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已經與%@配對過"
           }
         }
       }
