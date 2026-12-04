@@ -183,15 +183,22 @@ nonisolated enum JournalClockFormat: String {
     }
 
     var locale: Locale {
-        locale(for: AppLanguageRuntime.locale)
+        locale(for: AppLanguageRuntime.locale, systemHourCycle: Self.systemHourCycle)
     }
 
-    func locale(for base: Locale) -> Locale {
+    private static var systemHourCycle: Locale.HourCycle {
+        #if os(Android)
+            Bundle.androidSystemHourCycle ?? AppLanguageRuntime.locale.hourCycle
+        #else
+            Locale.autoupdatingCurrent.hourCycle
+        #endif
+    }
+
+    func locale(for base: Locale, systemHourCycle: Locale.HourCycle) -> Locale {
         var components = Locale.Components(locale: base)
         switch self {
         case .automatic:
-            guard base.language.languageCode?.identifier == "fr" else { return base }
-            components.hourCycle = .zeroToTwentyThree
+            components.hourCycle = systemHourCycle
         case .twelveHour:
             components.hourCycle = .oneToTwelve
         case .twentyFourHour:

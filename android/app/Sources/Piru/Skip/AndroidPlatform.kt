@@ -7,8 +7,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import android.text.format.DateFormat
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import skip.foundation.ProcessInfo
@@ -32,6 +35,14 @@ class AndroidPlatform {
         fun languageTags(): String {
             val app = AppCompatDelegate.getApplicationLocales()
             return if (!app.isEmpty) app.toLanguageTags() else LocaleList.getAdjustedDefault().toLanguageTags()
+        }
+
+        @JvmStatic
+        fun uses24HourClock(): Boolean {
+            val context = ProcessInfo.processInfo.androidContext
+            val configuration = Configuration(context.resources.configuration)
+            configuration.setLocales(Resources.getSystem().configuration.locales)
+            return DateFormat.is24HourFormat(context.createConfigurationContext(configuration))
         }
 
         /// Whether the Play Store installed this copy. A failed lookup answers yes, the answer
