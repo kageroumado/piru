@@ -298,6 +298,10 @@ struct PairingLinkTrustTests {
         #expect(PairingCode.namesLookAlike("Keνin", "Kevin"))
         #expect(PairingCode.namesLookAlike("Lυna", "Luna"))
         #expect(PairingCode.namesLookAlike("ΚΑΤΕ", "Kate"))
+        for (spoof, name) in [("Ηυgo", "Hugo"), ("Μυhammad", "Muhammad"), ("Ӏgor", "Igor"), ("Ӏena", "lena")] {
+            #expect(PairingCode.namesLookAlike(spoof, name), "\(spoof)")
+        }
+        #expect(!PairingCode.namesLookAlike("Anna", "Ana"))
     }
 
     @Test(arguments: [("Тимур", "ТИМУР"), ("Μηνάς", "ΜΗΝΑΣ"), ("Арам", "арам"), ("Νίκος", "νικος")])

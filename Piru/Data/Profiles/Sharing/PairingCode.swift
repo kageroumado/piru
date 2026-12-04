@@ -118,22 +118,25 @@ nonisolated struct PairingCode: Hashable, Sendable {
         return name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Whether two names look alike to a person: they share a folded form
-    /// (``foldedNames(_:)``).
+    /// Whether two names look alike to a person: letter by letter, some
+    /// reading of each letter is the same (``foldedReadings(_:)``).
     static func namesLookAlike(_ name: String, _ other: String) -> Bool {
-        !foldedNames(name).isDisjoint(with: foldedNames(other))
+        let letters = foldedReadings(name)
+        let others = foldedReadings(other)
+        return letters.count == others.count
+            && zip(letters, others).allSatisfy { !$0.isDisjoint(with: $1) }
     }
 
-    /// The forms `name` can be read as, folded so two names that look alike
-    /// share one: what ``cleanName(_:)`` keeps, compatibility-normalized
-    /// (𝐄 is E), with every invisible character dropped and every kind of
-    /// space one space, case, accents and width set aside, and the Cyrillic,
-    /// Greek and Armenian letters drawn like Latin ones read as those. A
-    /// letter drawn like one Latin letter as a capital and another in
-    /// lowercase (Greek ν like N and v) gives one form for each.
+    /// The letters of `name`, each as every letter it can be read as, folded
+    /// so two names that look alike read the same: what ``cleanName(_:)``
+    /// keeps, compatibility-normalized (𝐄 is E), with every invisible
+    /// character dropped and every kind of space one space, case, accents and
+    /// width set aside, and the Cyrillic, Greek and Armenian letters drawn
+    /// like Latin ones read as those. A letter drawn like one Latin letter as
+    /// a capital and another in lowercase (Greek ν like N and v) reads as both.
     ///
     /// For comparing only: a stored name keeps its own spelling.
-    static func foldedNames(_ name: String) -> Set<String> {
+    static func foldedReadings(_ name: String) -> [Set<Unicode.Scalar>] {
         var skeleton = String.UnicodeScalarView()
         var lastWasSpace = true
         for scalar in cleanName(name).decomposedStringWithCompatibilityMapping.unicodeScalars {
@@ -145,14 +148,11 @@ nonisolated struct PairingCode: Hashable, Sendable {
                 lastWasSpace = false
             }
         }
-        let folded = String(skeleton)
+        return String(skeleton)
             .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .trimmingCharacters(in: .whitespaces)
-        return Set([Self.latinLookalikes, Self.lowercaseLookalikes].map { table in
-            var latin = String.UnicodeScalarView()
-            latin.append(contentsOf: folded.unicodeScalars.map { table[$0] ?? $0 })
-            return String(latin)
-        })
+            .unicodeScalars
+            .map { [Self.latinLookalikes[$0] ?? $0, Self.lowercaseLookalikes[$0] ?? $0] }
     }
 
     /// `emoji` with its presentation selectors and skin tones removed, so 🐱︎,
@@ -218,7 +218,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
         // Cyrillic
         "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c",
         "т": "t", "у": "y", "х": "x", "ѕ": "s", "і": "i", "ј": "j", "ԛ": "q", "ԝ": "w", "ү": "y",
-        "һ": "h", "ԁ": "d", "ҽ": "e", "ӏ": "l",
+        "һ": "h", "ԁ": "d", "ҽ": "e", "ӏ": "i",
         // Greek
         "α": "a", "β": "b", "ε": "e", "ζ": "z", "η": "h", "ι": "i", "κ": "k", "μ": "m", "ν": "n",
         "ο": "o", "ρ": "p", "τ": "t", "υ": "y", "χ": "x", "γ": "y", "ω": "w",
@@ -230,9 +230,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
 
     /// ``latinLookalikes`` with the letters whose lowercase is drawn like a
     /// different Latin letter than their capital: Greek ν like v, υ and μ
-    /// like u, η like n, Cyrillic п like n.
+    /// like u, η like n, Cyrillic п like n and ӏ like l.
     private static let lowercaseLookalikes: [Unicode.Scalar: Unicode.Scalar] = latinLookalikes.merging(
-        ["ν": "v", "υ": "u", "μ": "u", "η": "n", "п": "n"],
+        ["ν": "v", "υ": "u", "μ": "u", "η": "n", "п": "n", "ӏ": "l"],
     ) { _, lowercase in lowercase }
 
     /// The first pairing link in `text`, such as a message the link was
