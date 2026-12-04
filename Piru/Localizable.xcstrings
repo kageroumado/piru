@@ -37560,6 +37560,7 @@
       }
     },
     "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37612,6 +37613,7 @@
       }
     },
     "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37659,6 +37661,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能把它找回來。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry nothing of Piru. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de Piru. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperar tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de Piru. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperar tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent rien de Piru. Si tu perds ou effaces cet appareil, seuls la sauvegarde iCloud ou ton dossier de sauvegarde peuvent récupérer ton journal."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 Piru의 어떤 것도 들어가지 않습니다. 기기를 잃어버리거나 지우면 iCloud 백업이나 백업 폴더로만 저널을 되찾을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo não incluem nada do Piru. Se você perder ou apagar este dispositivo, só o backup no iCloud ou sua pasta de backup podem recuperar seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии этого устройства не содержат ничего из Piru. Если потеряешь это устройство или сотрёшь его, вернуть журнал смогут только резервная копия iCloud или твоя папка резервных копий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份不含 Piru 的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能找回你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份不含 Piru 的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能找回你的日記。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de Piru. Si pierdes o borras este dispositivo, Piru empezará de cero."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo no incluyen nada de Piru. Si pierdes o borras este dispositivo, Piru empezará de cero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent rien de Piru. Si tu perds ou effaces cet appareil, Piru repart de zéro."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 Piru의 어떤 것도 들어가지 않습니다. 기기를 잃어버리거나 지우면 Piru는 빈 상태로 다시 시작합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo não incluem nada do Piru. Se você perder ou apagar este dispositivo, o Piru recomeça do zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии этого устройства не содержат ничего из Piru. Если потеряешь это устройство или сотрёшь его, Piru начнёт с чистого листа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份不含 Piru 的任何内容。如果设备丢失或被抹掉，Piru 会从空白重新开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份不含 Piru 的任何內容。如果裝置遺失或被清除，Piru 會從空白重新開始。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry only Piru's settings. If you lose this device or erase it, none of your journal will be restored." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo solo incluyen los ajustes de Piru. Si pierdes o borras este dispositivo, no se restaurará nada de tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo solo incluyen los ajustes de Piru. Si pierdes o borras este dispositivo, no se restaurará nada de tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent que les réglages de Piru. Si tu perds ou effaces cet appareil, rien de ton journal ne sera restauré."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 Piru의 설정만 들어갑니다. 기기를 잃어버리거나 지우면 저널은 전혀 복원되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo incluem só os ajustes do Piru. Se você perder ou apagar este dispositivo, nada do seu diário será restaurado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии этого устройства содержат только настройки Piru. Если потеряешь это устройство или сотрёшь его, ничего из журнала не будет восстановлено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份只包含 Piru 的设置。如果设备丢失或被抹掉，你日记的任何内容都不会恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份只包含 Piru 的設定。如果裝置遺失或被清除，你日記的任何內容都不會回復。"
+          }
+        }
+      }
+    },
+    "Backups of this device carry only Piru's settings. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo solo incluyen los ajustes de Piru. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperar tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias de este dispositivo solo incluyen los ajustes de Piru. Si pierdes o borras este dispositivo, solo la copia en iCloud o tu carpeta de copias pueden recuperar tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes de cet appareil ne contiennent que les réglages de Piru. Si tu perds ou effaces cet appareil, seuls la sauvegarde iCloud ou ton dossier de sauvegarde peuvent récupérer ton journal."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 백업에는 Piru의 설정만 들어갑니다. 기기를 잃어버리거나 지우면 iCloud 백업이나 백업 폴더로만 저널을 되찾을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os backups deste dispositivo incluem só os ajustes do Piru. Se você perder ou apagar este dispositivo, só o backup no iCloud ou sua pasta de backup podem recuperar seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии этого устройства содержат только настройки Piru. Если потеряешь это устройство или сотрёшь его, вернуть журнал смогут только резервная копия iCloud или твоя папка резервных копий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的备份只包含 Piru 的设置。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能找回你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部裝置的備份只包含 Piru 的設定。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能找回你的日記。"
           }
         }
       }
@@ -101327,6 +101537,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保持順序"
+          }
+        }
+      }
+    },
+    "Keep Settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar ajustes"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder les réglages"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 유지"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранять настройки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留設定"
           }
         }
       }
@@ -167067,6 +167329,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        }
+      }
+    },
+    "Settings Only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo ajustes"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages seulement"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정만"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só ajustes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только настройки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅設定"
           }
         }
       }

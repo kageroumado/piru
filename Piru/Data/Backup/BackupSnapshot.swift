@@ -43,6 +43,13 @@ nonisolated struct BackupSnapshot: Sendable {
             .joined()
     }
 
+    /// No journal in the file holds a dose or a session.
+    var holdsNoEntries: Bool {
+        ([file] + (file.profiles?.journals.map(\.file) ?? [])).allSatisfy {
+            $0.sessions.isEmpty && $0.orphanDoses.isEmpty && $0.dailyDoseItems.isEmpty
+        }
+    }
+
     /// The file as written to the destination.
     func plaintext() throws -> Data {
         try DataExportImport.encodeJSON(file)

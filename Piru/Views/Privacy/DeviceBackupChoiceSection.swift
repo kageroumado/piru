@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// What backups of this device carry of Piru: the journal, Piru's encrypted
-/// backup of it, or nothing. Shown on Settings ▸ Privacy ▸ Device Backups and
+/// backup of it, or nothing, with the settings kept or not. Shown on Settings ▸ Privacy ▸ Device Backups and
 /// on Data & Backup; both read and change ``BackupManager`` directly.
 struct DeviceBackupChoiceSection: View {
     @Environment(\.modelContext) private var modelContext
@@ -31,6 +31,14 @@ struct DeviceBackupChoiceSection: View {
             // A journal waits in the sealed backup: the choice stays as it was made.
             .disabled(backups.pendingRestore != nil || backups.isChangingDeviceBackupChoice)
             .listRowBackground(CardBackground())
+            if backups.deviceBackupChoice == .nothing {
+                Toggle("Keep Settings", isOn: Binding(
+                    get: { backups.keepsSettingsInDeviceBackups },
+                    set: { backups.setKeepsSettingsInDeviceBackups($0) },
+                ))
+                .disabled(backups.isChangingDeviceBackupChoice)
+                .listRowBackground(CardBackground())
+            }
         } header: {
             Text("Device Backups Carry")
         } footer: {
@@ -38,6 +46,7 @@ struct DeviceBackupChoiceSection: View {
                 choice: backups.deviceBackupChoice,
                 excluded: backups.journalExcludedFromDeviceBackups,
                 key: backups.automaticKey,
+                keepsSettings: backups.keepsSettingsInDeviceBackups,
                 hasOtherCopy: backups.journalHasCopyOffDevice,
             )
         }
@@ -55,6 +64,7 @@ private struct DeviceBackupChoiceNote: View {
     let choice: BackupManager.DeviceBackupChoice
     let excluded: Bool
     let key: BackupCrypto.AutomaticKey
+    let keepsSettings: Bool
     /// iCloud Backup, or a backup folder off this device, holds the journal as well.
     let hasOtherCopy: Bool
 
@@ -69,10 +79,15 @@ private struct DeviceBackupChoiceNote: View {
         case (.encryptedBackup, false, _):
             Text("Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.")
         case (.nothing, _, _):
-            if hasOtherCopy {
-                Text("Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.")
-            } else {
-                Text("Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.")
+            switch (keepsSettings, hasOtherCopy) {
+            case (true, true):
+                Text("Backups of this device carry only Piru's settings. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.")
+            case (true, false):
+                Text("Backups of this device carry only Piru's settings. If you lose this device or erase it, none of your journal will be restored.")
+            case (false, true):
+                Text("Backups of this device carry nothing of Piru. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back.")
+            case (false, false):
+                Text("Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.")
             }
         }
     }

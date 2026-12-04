@@ -17,6 +17,9 @@ extension BackupFolderTests {
             let sealedFile: URL
             let store: URL
             let context: ModelContext
+            /// Stand-ins for the app's own `Documents` and `Library`.
+            let documents: URL
+            let library: URL
         }
 
         /// A passphrase-kind sealer that seals nothing, so a copy may stand in
@@ -29,14 +32,66 @@ extension BackupFolderTests {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let sealedFile = folder.appendingPathComponent(BackupManager.backupFilename)
+            let documents = folder.appendingPathComponent("Documents")
+            let library = folder.appendingPathComponent("Library")
             let sealer = BackupManager.AutomaticSealer(seal: { $0 }, identity: { "test-key" }, kind: { .passphrase })
             let manager = BackupManager(
-                defaults: fixture.defaults, directory: fixture.directory, localBackup: sealedFile, sealer: sealer, minInterval: 0,
+                defaults: fixture.defaults, directory: fixture.directory, localBackup: sealedFile,
+                appFolders: [documents, library], sealer: sealer, minInterval: 0,
             )
             return Setup(
                 fixture: fixture, manager: manager, sealedFile: sealedFile,
                 store: fixture.directory.storeURL(for: fixture.directory.owner), context: context,
+                documents: documents, library: library,
             )
+        }
+
+        /// Files of the kinds Piru keeps beside its journals.
+        private struct OwnFiles {
+            let profiles: URL
+            let groupPreferences: URL
+            let appPreferences: URL
+            let sourcePriority: URL
+            let applicationSupport: URL
+            /// A file whose owner keeps it out of device backups for good.
+            let heldNotifications: URL
+            let deviceOnly: URL
+            /// Kept out by its owner under a name the sweep knows nothing of.
+            let keptOut: URL
+
+            var settings: [URL] {
+                [groupPreferences, appPreferences, sourcePriority]
+            }
+
+            var others: [URL] {
+                [profiles, applicationSupport]
+            }
+        }
+
+        private static func makeOwnFiles(_ setup: Setup) throws -> OwnFiles {
+            let container = setup.fixture.directory.containerURL
+            let files = OwnFiles(
+                profiles: container.appendingPathComponent("profiles.json"),
+                groupPreferences: container.appendingPathComponent("Library/Preferences"),
+                appPreferences: setup.library.appendingPathComponent("Preferences"),
+                sourcePriority: setup.documents.appendingPathComponent("piru-user-prefs.sqlite"),
+                applicationSupport: setup.library.appendingPathComponent("Application Support"),
+                heldNotifications: container.appendingPathComponent("held-notifications.json"),
+                deviceOnly: container.appendingPathComponent("ThisDeviceOnly"),
+                keptOut: setup.documents.appendingPathComponent("owner-keeps-out.json"),
+            )
+            let fm = FileManager.default
+            for folder in [files.groupPreferences, files.appPreferences, files.applicationSupport, files.deviceOnly] {
+                try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            }
+            try fm.createDirectory(at: setup.documents, withIntermediateDirectories: true)
+            for file in [files.profiles, files.sourcePriority, files.heldNotifications, files.keptOut] where !fm.fileExists(atPath: file.path) {
+                try Data("{}".utf8).write(to: file)
+            }
+            DeviceBackupExclusion.setExcluded(true, on: files.heldNotifications)
+            DeviceBackupExclusion.setExcluded(true, on: files.deviceOnly)
+            DeviceBackupExclusion.setExcluded(true, on: files.keptOut)
+            return files
         }
 
         @Test
@@ -84,6 +139,92 @@ extension BackupFolderTests {
             await setup.manager.setDeviceBackupChoice(.journal, context: setup.context)
             #expect(!setup.manager.journalExcludedFromDeviceBackups)
             #expect(!DeviceBackupExclusion.isExcluded(setup.store))
+        }
+
+        @Test
+        func `Nothing leaves every file of Piru's out of device backups, settings too`() async throws {
+            let setup = try Self.setUp()
+            let files = try Self.makeOwnFiles(setup)
+            await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
+
+            for url in files.settings + files.others {
+                #expect(DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
+            }
+        }
+
+        @Test
+        func `Keep Settings leaves the settings in device backups and nothing else`() async throws {
+            let setup = try Self.setUp()
+            let files = try Self.makeOwnFiles(setup)
+            await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
+            setup.manager.setKeepsSettingsInDeviceBackups(true)
+            await setup.manager.deviceBackupExclusionSettled()
+
+            for url in files.settings {
+                #expect(!DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
+            }
+            for url in files.others {
+                #expect(DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
+            }
+            #expect(DeviceBackupExclusion.isExcluded(setup.store))
+
+            setup.manager.setKeepsSettingsInDeviceBackups(false)
+            await setup.manager.deviceBackupExclusionSettled()
+            for url in files.settings {
+                #expect(DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
+            }
+        }
+
+        @Test
+        func `Leaving nothing puts back what it took out, and only that`() async throws {
+            let setup = try Self.setUp()
+            let files = try Self.makeOwnFiles(setup)
+            await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
+            await setup.manager.setDeviceBackupChoice(.journal, context: setup.context)
+
+            for url in files.settings + files.others {
+                #expect(!DeviceBackupExclusion.isExcluded(url), "\(url.lastPathComponent)")
+            }
+            #expect(!DeviceBackupExclusion.isExcluded(setup.store))
+            #expect(DeviceBackupExclusion.isExcluded(files.heldNotifications))
+            #expect(DeviceBackupExclusion.isExcluded(files.deviceOnly))
+            #expect(DeviceBackupExclusion.isExcluded(files.keptOut))
+        }
+
+        @Test
+        func `The sweep passes over symbolic links`() async throws {
+            let setup = try Self.setUp()
+            _ = try Self.makeOwnFiles(setup)
+            let target = setup.documents.deletingLastPathComponent().appendingPathComponent("UserFonts")
+            try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(
+                at: setup.library.appendingPathComponent("Fonts"), withDestinationURL: target,
+            )
+            await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
+            #expect(!DeviceBackupExclusion.isExcluded(target))
+        }
+
+        @Test
+        func `Under Nothing with Keep Settings, a run of its own accord never replaces the folder's copy with an empty journal`() async throws {
+            let setup = try Self.setUp()
+            await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
+            setup.manager.setKeepsSettingsInDeviceBackups(true)
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("restored-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try await setup.manager.setBackupFolder(
+                bookmark: BackupManager.bookmark(for: folder), name: "Nextcloud", context: setup.context,
+            )
+            let copy = folder.appendingPathComponent(BackupManager.backupFilename)
+            let written = try Data(contentsOf: copy)
+
+            // The journal a device restore leaves when it brought back only the settings.
+            try setup.context.delete(model: DoseEntry.self)
+            try setup.context.save()
+            await setup.manager.runAutomaticBackup(context: setup.context)
+            #expect(try Data(contentsOf: copy) == written)
+
+            await setup.manager.backUpNow(context: setup.context)
+            #expect(try Data(contentsOf: copy) != written)
         }
 
         @Test

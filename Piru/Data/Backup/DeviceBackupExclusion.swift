@@ -1,3 +1,6 @@
+#if canImport(Darwin)
+    import Darwin
+#endif
 import Foundation
 import os
 
@@ -11,7 +14,9 @@ import os
 /// succeeded, its file is on the device, no journal file changed after it
 /// was taken, and its key will reach the next device (``mayExclude(_:)``);
 /// in every other state it stays in device backups, and Settings says so.
-/// With nothing chosen, every journal leaves them unconditionally.
+/// With nothing chosen, every journal leaves them unconditionally, and so
+/// does every other file of Piru's, its settings too unless the user keeps
+/// them (``leaveOut(everything:keepingSettings:in:)``).
 ///
 /// The flag lives on each file, and SQLite makes the `-wal` and `-shm` files
 /// again as it runs, so it is set again at every store open, on every return
@@ -88,6 +93,73 @@ nonisolated enum DeviceBackupExclusion {
             setExcluded(true, on: caches.appendingPathComponent(name))
         }
     }
+
+    /// Flag every item at the top of `folders` (the App Group container, its
+    /// `Library`, the app's own `Documents` and `Library`) out of device
+    /// backups when `everything` is set, the settings among them
+    /// (``isSetting(_:)``) only when `keepingSettings` is not; clear the flag
+    /// again on the items it flagged once `everything` is not set.
+    ///
+    /// Symbolic links are passed over. An item flagged here carries a marker,
+    /// so clearing it never touches a file whose owner keeps it out of device
+    /// backups for good: the device-only folder, the held shares, watch
+    /// messages and notifications, the derived caches, the decoy's stores. A
+    /// flagged folder takes what it holds out with it.
+    static func leaveOut(everything: Bool, keepingSettings: Bool, in folders: [URL]) {
+        #if canImport(Darwin)
+            let fm = FileManager.default
+            for folder in folders {
+                for name in (try? fm.contentsOfDirectory(atPath: folder.path)) ?? [] where !isKeptOutAlways(name) {
+                    let item = folder.appendingPathComponent(name)
+                    // A sandboxed Mac app's Library links to the user's own
+                    // folders (Fonts, Mail, Keychains): the flag would land
+                    // on them, and Time Machine would leave them out.
+                    guard (try? fm.destinationOfSymbolicLink(atPath: item.path)) == nil else { continue }
+                    if everything, !(keepingSettings && isSetting(name)) {
+                        guard !isExcluded(item) else { continue }
+                        setExcluded(true, on: item)
+                        setMarker(true, on: item)
+                    } else if hasMarker(item) {
+                        setExcluded(false, on: item)
+                        setMarker(false, on: item)
+                    }
+                }
+            }
+        #endif
+    }
+
+    #if canImport(Darwin)
+        /// Settings: the preference files of the app and its App Group, and the
+        /// source-priority database in Documents.
+        static func isSetting(_ name: String) -> Bool {
+            name == "Preferences" || name.hasPrefix(LegacyHandoff.userPrefsFile)
+        }
+
+        /// Items the sweep passes over: the folders it reads on their own, the
+        /// caches iOS never backs up, and files their owners keep out of device
+        /// backups whatever the user chooses.
+        private static func isKeptOutAlways(_ name: String) -> Bool {
+            name == "Library" || name == "Caches" || name == "tmp"
+                || name == ProfileRegistry.deviceOnlyFolderName || name == ShareInbox.heldFolderName
+                || name.hasPrefix("held-") || JournalCacheFile.isCacheFile(name)
+        }
+
+        /// Marks an item ``leaveOut(everything:keepingSettings:in:)`` flagged.
+        private static let marker = "glass.kagerou.piru.left-out"
+
+        private static func hasMarker(_ url: URL) -> Bool {
+            getxattr(url.path, marker, nil, 0, 0, XATTR_NOFOLLOW) >= 0
+        }
+
+        private static func setMarker(_ on: Bool, on url: URL) {
+            if on {
+                var byte: UInt8 = 1
+                _ = setxattr(url.path, marker, &byte, 1, 0, XATTR_NOFOLLOW)
+            } else {
+                _ = removexattr(url.path, marker, XATTR_NOFOLLOW)
+            }
+        }
+    #endif
 
     static func isExcluded(_ url: URL) -> Bool {
         // A URL keeps the resource values it read; ask the file each time.

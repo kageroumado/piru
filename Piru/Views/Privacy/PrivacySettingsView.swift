@@ -265,7 +265,11 @@ struct DeviceBackupChoiceValue: View {
     var body: some View {
         Group {
             if backups.deviceBackupChoice == .nothing {
-                Text("Nothing Included")
+                if backups.keepsSettingsInDeviceBackups {
+                    Text("Settings Only")
+                } else {
+                    Text("Nothing Included")
+                }
             } else if backups.journalExcludedFromDeviceBackups {
                 Text("Journal Left Out")
             } else {
