@@ -85,6 +85,60 @@ struct DoseKineticsTests {
         #expect(cleared.map { jornay.fractionRemaining(at: $0) <= 0.03 } == true)
     }
 
+    /// Azstarys as ``PKResolver`` builds it: 30% dexmethylphenidate absorbed like a
+    /// tablet, 70% serdexmethylphenidate converted in the gut with an 11.7 h
+    /// half-life, slower than methylphenidate is cleared (flip-flop).
+    private var azstarys: DoseKinetics {
+        DoseKinetics(ke: ke, inputs: [
+            .init(fraction: 0.3, lagMinutes: 0, release: .firstOrder(ka: immediateKa)),
+            .init(fraction: 0.7, lagMinutes: 0, release: .firstOrder(ka: PKModel.ke(fromHalfLifeMinutes: 702))),
+        ])
+    }
+
+    @Test
+    func `Azstarys peaks near the labeled 2 hours and declines at the conversion rate`() {
+        let kinetics = azstarys
+        let peakHours = kinetics.peakMinutes / 60
+        #expect(peakHours > 1.5 && peakHours < 2.5, "peak at \(peakHours) h")
+        // The terminal slope is the 11.7 h conversion, not methylphenidate's 3.5 h.
+        let apparent = log(2) * 480 / log(kinetics.concentration(at: 960) / kinetics.concentration(at: 1_440)) / 60
+        #expect(apparent > 10.5 && apparent < 12.5, "terminal half-life \(apparent) h")
+        #expect(kinetics.terminalRate == PKModel.ke(fromHalfLifeMinutes: 702))
+    }
+
+    @Test
+    func `A lone input slower than elimination peaks late, not at the dose`() {
+        let prodrug = DoseKinetics(ke: ke, inputs: [
+            .init(fraction: 1, lagMinutes: 0, release: .firstOrder(ka: PKModel.ke(fromHalfLifeMinutes: 702))),
+        ])
+        // The label's serdexmethylphenidate-alone Tmax is about 8 h.
+        let peakHours = prodrug.peakMinutes / 60
+        #expect(peakHours > 7.5 && peakHours < 9.5, "peak at \(peakHours) h")
+        #expect(prodrug.concentration(at: prodrug.peakMinutes) > prodrug.concentration(at: 60))
+    }
+
+    @Test
+    func `A flip-flop tail is drawn until the slow input has gone`() {
+        let kinetics = azstarys
+        let tail = kinetics.tailMinutes(halfLives: 6)
+        #expect(kinetics.concentration(at: tail) < kinetics.peakConcentration * 0.03)
+        var last = 1.0
+        for minutes in stride(from: 0.0, through: 4_320, by: 15) {
+            let value = kinetics.fractionRemaining(at: minutes)
+            #expect(value <= last + 1e-12)
+            last = value
+        }
+        let cleared = kinetics.minutesUntilRemaining(0.03)
+        #expect(cleared.map { kinetics.fractionRemaining(at: $0) <= 0.03 } == true)
+    }
+
+    @Test
+    func `Inputs faster than elimination keep elimination's tail`() {
+        let kinetics = concerta()
+        #expect(kinetics.terminalRate == ke)
+        #expect(kinetics.tailMinutes(halfLives: 6) == log(2) / ke * 6 + kinetics.releaseEndMinutes)
+    }
+
     @Test
     func `The tail is searched past the last rising input`() {
         let kinetics = concerta()

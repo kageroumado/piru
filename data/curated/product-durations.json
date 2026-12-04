@@ -1,5 +1,5 @@
 {
-  "_comment": "Curated per-product duration-of-EFFECT envelopes for extended-release stimulant formulations, so a logged brand (Concerta, Adderall XR…) draws a curve of the right LENGTH instead of the base immediate-release curve or nothing at all. The release-form code (XR) is an umbrella — Concerta (~12 h), Ritalin LA (~8 h) and Adderall XR (~11 h) are all 'XR' but last very differently — so duration cannot key on the release code; it keys on the specific PRODUCT NAME, exactly like product-strengths.json. Only EXTENDED/special forms belong here: immediate-release products already draw their parent's base curve, and a prodrug (Vyvanse) draws its parent substance's own duration (edit the parent JSON, not this file). Phases are in MINUTES (onset/comeup/peak/offset/afterglow/total), each {min,max}. These are duration-of-ACTION envelopes from FDA labels (Clinical Studies efficacy hours) or clinical convention where the label states no hour-count — NOT the plasma PK trace (for stimulants effect is dissociated from plasma; see Specs/evidence/pharmacology/adhd-formulation-kinetics.md). A single-hump envelope of the labeled length answers the user's 'how long does it work' honestly; it does not claim to reproduce the OROS-ascending or bimodal-bead plasma shape. `basis` records whether the total is a label-stated efficacy duration or clinical convention; `source` is the SPL set_id. Deferred: Jornay PM (delayed ~10 h onset — needs an onset offset, not a simple envelope) and Dexedrine Spansule (niche) stay as timestamp markers for now. Consumed by sqlite.py build_product_durations() → the `product_durations` table, read by SubstanceStore.productDuration(forProduct:). Every `product` ties to its parent for the coverage gate; a missing parent is reported, not failed.",
+  "_comment": "Curated per-product duration-of-EFFECT envelopes for extended-release stimulant formulations, so a logged brand (Concerta, Adderall XR…) draws a curve of the right LENGTH instead of the base immediate-release curve or nothing at all. The release-form code (XR) is an umbrella — Concerta (~12 h), Ritalin LA (~8 h) and Adderall XR (~11 h) are all 'XR' but last very differently — so duration cannot key on the release code; it keys on the specific PRODUCT NAME, exactly like product-strengths.json. Only EXTENDED/special forms belong here: immediate-release products already draw their parent's base curve, and a prodrug (Vyvanse) draws its parent substance's own duration (edit the parent JSON, not this file). Phases are in MINUTES (onset/comeup/peak/offset/afterglow/total), each {min,max}. These are duration-of-ACTION envelopes from FDA labels (Clinical Studies efficacy hours) or clinical convention where the label states no hour-count — NOT the plasma PK trace (for stimulants effect is dissociated from plasma; see Specs/evidence/pharmacology/adhd-formulation-kinetics.md). A single-hump envelope of the labeled length answers the user's 'how long does it work' honestly; it does not claim to reproduce the OROS-ascending or bimodal-bead plasma shape. `basis` records whether the total is a label-stated efficacy duration, a published study's (`study`, cited in `note`), or clinical convention; `source` is the SPL set_id. Deferred: Jornay PM (delayed ~10 h onset — needs an onset offset, not a simple envelope) and Dexedrine Spansule (niche) stay as timestamp markers for now. Consumed by sqlite.py build_product_durations() → the `product_durations` table, read by SubstanceStore.productDuration(forProduct:). Every `product` ties to its parent for the coverage gate; a missing parent is reported, not failed.",
   "products": [
     {
       "parent": "Methylphenidate",
@@ -104,6 +104,21 @@
         "peak": { "min": 150, "max": 240 },
         "offset": { "min": 180, "max": 240 },
         "total": { "min": 480, "max": 600 }
+      }
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Azstarys",
+      "route": "oral",
+      "basis": "study",
+      "source": "00b5e716-5564-4bbd-acaf-df2bc45a5663",
+      "note": "30% dexmethylphenidate + 70% serdexmethylphenidate prodrug converted in the lower gut. Kollins 2021 laboratory classroom study (doi:10.1089/cap.2021.0077, abstract): significant effect 'from 1 to 10 hours postdose' in the primary analysis, and 'a 0.5- to 13-hour onset and duration of efficacy' post hoc; the total spans the two. The label (14) reports only the classroom-day average. Envelope, not the plasma shape (that is product-release.json).",
+      "duration": {
+        "onset": { "min": 30, "max": 60 },
+        "comeup": { "min": 60, "max": 120 },
+        "peak": { "min": 240, "max": 360 },
+        "offset": { "min": 240, "max": 300 },
+        "total": { "min": 600, "max": 780 }
       }
     },
     {
