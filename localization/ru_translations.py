@@ -4095,6 +4095,17 @@ RU = {
     "Unavailable": "Недоступно",
     "You already paired with %@": "Сопряжение с %@ уже есть",
     "This is from a different phone. Add it only if you know who sent it.": "Это пришло с другого телефона. Добавляй, только если знаешь, кто это отправил.",
+    "Speed!": "Скорость!",
+    "Ghost!": "Призрак!",
+    "Magnet!": "Магнит!",
+    "Slow-mo!": "Замедление!",
+    "Maze!": "Лабиринт!",
+    "Rivals!": "Соперники!",
+    "Time attack!": "На время!",
+    "Paused": "Пауза",
+    "Pause the game": "Поставить игру на паузу",
+    "Resume the game": "Продолжить игру",
+    "Glyph": "Глиф",
 }
 
 
