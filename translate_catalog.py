@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko, fr and pt-BR translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py`, French in `localization/fr_translations.py` and
-Brazilian Portuguese in `localization/pt_br_translations.py`, each applied to every
-catalog key it covers by the same pass. The Korean, French and Portuguese tables'
-registers and glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md` and
-`PT_BR_STYLE.md`.
+`localization/ko_translations.py`, French in `localization/fr_translations.py`,
+Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
+`localization/ru_translations.py`, each applied to every catalog key it covers by
+the same pass. The Korean, French, Portuguese and Russian tables' registers and
+glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
+`RU_STYLE.md`.
 """
 
 import json
@@ -5417,6 +5418,13 @@ T = {
     "Add Your Meds": ("添加你的用药", "新增你的用藥"),
     "Edit Med": ("编辑用药", "編輯用藥"),
     "Delete Med": ("删除用药", "刪除用藥"),
+    "Delete Med and %@": ("删除用药和%@", "刪除用藥和%@"),
+    "Delete Product": ("删除制剂", "刪除製劑"),
+    "Delete this product?": ("删除这个制剂？", "刪除這個製劑？"),
+    "Doses you logged with it stay in your journal.": (
+        "用它记录的剂量仍保留在日记中。",
+        "用它記錄的劑量仍保留在日記中。",
+    ),
     "Delete this med?": ("删除这项用药？", "刪除這項用藥？"),
     "Manage Meds…": ("管理用药…", "管理用藥…"),
     "Log Meds": ("记录用药", "記錄用藥"),
@@ -8040,6 +8048,32 @@ T = {
         "對方掃描這個碼，你掃描對方的碼。之後你們就能互相傳送場次。在你選擇傳送之前，什麼都不會送出。",
     ),
     "Scan Their Code": ("扫描对方的配对码", "掃描對方的配對碼"),
+    "Scan from Photo": ("从照片扫描", "從照片掃描"),
+    "Paste Link": ("粘贴链接", "貼上連結"),
+    "Share Link": ("分享链接", "分享連結"),
+    "Change Your Name": ("更改你的名字", "更改你的名字"),
+    "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.": (
+        "对方配对码的照片或链接也可以。配对后，核对校验码，确认它确实是对方的。",
+        "對方配對碼的照片或連結也可以。配對後，核對檢查碼，確認它確實是對方的。",
+    ),
+    "The other person sees this name beside your sessions. A new name reaches them with the next session you send.": (
+        "对方会在你的场次旁看到这个名字。新名字会随你发送的下一个场次传给对方。",
+        "對方會在你的場次旁看到這個名字。新名字會隨你傳送的下一個場次傳給對方。",
+    ),
+    "No Pairing Code Found": ("未找到配对码", "找不到配對碼"),
+    "This picture has no Piru pairing code in it.": (
+        "这张图片里没有 Piru 配对码。",
+        "這張圖片裡沒有 Piru 配對碼。",
+    ),
+    "The copied text has no Piru pairing link in it.": (
+        "复制的文本里没有 Piru 配对链接。",
+        "拷貝的文字裡沒有 Piru 配對連結。",
+    ),
+    "Check Code": ("校验码", "檢查碼"),
+    "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way.": (
+        "当面或通话时，把它和%@手机上的校验码对照。两者一致，就说明你们的配对码在传递途中没有被调换。",
+        "當面或通話時，把它和%@手機上的檢查碼對照。兩者一致，就表示你們的配對碼在傳遞途中沒有被調換。",
+    ),
     "Pair": ("配对", "配對"),
     "Piru couldn't make a pairing code: the Keychain is locked or unavailable.": (
         "Piru 无法生成配对码：钥匙串已锁定或不可用。",
@@ -8123,6 +8157,29 @@ T = {
         "只有在%@就在你身邊、且你是從對方手機上掃描的情況下，才重新配對。別人傳給你的配對碼可能屬於其他人。",
     ),
     "Pair Again": ("重新配对", "重新配對"),
+    "Already paired with %@": ("已与%@配对", "已與%@配對"),
+    "Nothing changes. Their name and picture update when they next send you a session.": (
+        "不会有任何改变。对方下次给你发送场次时，名字和头像会随之更新。",
+        "不會有任何改變。對方下次傳送場次給你時，名字和頭像會隨之更新。",
+    ),
+    "You already paired with %@": ("你已经与%@配对过", "你已經與%@配對過"),
+    "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": (
+        "这个配对码来自另一部手机。只有在%@就在你身边、且你是从对方手机上扫描的情况下才配对，然后对照校验码。",
+        "這個配對碼來自另一支手機。只有在%@就在你身邊、且你是從對方手機上掃描的情況下才配對，然後對照檢查碼。",
+    ),
+    "Pair Anyway": ("仍然配对", "仍然配對"),
+    "This is from a different phone. Add it only if you know who sent it.": (
+        "这来自另一部手机。只有在你知道是谁发送的情况下才添加。",
+        "這來自另一支手機。只有在你知道是誰傳送的情況下才加入。",
+    ),
+    "If %@ already scanned your code, you're paired both ways. If not, show them yours.": (
+        "如果%@已经扫描过你的配对码，你们就已双向配对。如果还没有，给对方看你的配对码。",
+        "如果%@已經掃描過你的配對碼，你們就已雙向配對。如果還沒有，給對方看你的配對碼。",
+    ),
+    "The check code shows here once %@ sends you a session.": (
+        "%@给你发送场次后，校验码会显示在这里。",
+        "%@傳送場次給你後，檢查碼會顯示在這裡。",
+    ),
     # Profiles: shared stock and your name
     "Shared with": ("共享对象", "共享對象"),
     "Their doses come off this stock too. Only you can change who shares it or delete it.": (
@@ -8834,6 +8891,7 @@ T = {
         "Piru 在这台设备的应用里存储的一切。",
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
+    "Unavailable": ("不可用", "無法使用"),
 }
 
 # Widget translations
@@ -8962,15 +9020,35 @@ def serialize_catalog(data: dict) -> str:
     return text.replace('" : {}', '" : {\n\n    }')
 
 
+def plural_variations(forms: tuple[str, str, str]) -> dict:
+    """A Russian-style counted string as a String Catalog `plural` variation.
+
+    `forms` are the CLDR `one`, `few` and `many` texts ("%lld доза", "%lld дозы",
+    "%lld доз"). A fraction reads like `few` ("1,5 дозы"), so `other` repeats it.
+    Categories are written in the alphabetical order Xcode stores them in.
+    """
+    one, few, many = forms
+    values = {"few": few, "many": many, "one": one, "other": few}
+    return {
+        category: {"stringUnit": {"state": "translated", "value": value}}
+        for category, value in values.items()
+    }
+
+
 def apply_translations(
     catalog_path: Path,
     translations: dict,
     insert_keys: set | None = None,
-    extra_languages: dict[str, dict[str, str]] | None = None,
+    extra_languages: dict[str, dict[str, str | tuple[str, str, str]]] | None = None,
 ):
     """Fill zh-Hans/zh-Hant for every catalog key present in `translations`,
     then every language in `extra_languages` ({"es": {English: Spanish}}) for
     every catalog key that language covers.
+
+    A language value that is a tuple of CLDR plural forms (see
+    `plural_variations`) becomes that key's plural variation instead of a single
+    string: the form for a counted key in a language Foundation's inflection
+    engine does not agree, such as Russian.
 
     By default this only updates keys Xcode has already extracted and never
     adds new ones, so a catalog stays scoped to the strings its target
@@ -9009,7 +9087,10 @@ def apply_translations(
             if value is None:
                 continue
             locs = entry.setdefault("localizations", {})
-            locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
+            if isinstance(value, tuple):
+                locs[lang] = {"variations": {"plural": plural_variations(value)}}
+            else:
+                locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
             # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
             entry["localizations"] = dict(sorted(locs.items()))
 
@@ -9024,7 +9105,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9130,13 +9211,28 @@ try:
 except ImportError:
     PT_BR: dict[str, str] = {}
 
+try:
+    from ru_translations import RU, RU_PLURALS
+except ImportError:
+    RU: dict[str, str] = {}
+    RU_PLURALS: dict[str, tuple[str, str, str]] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR, "pt-BR": PT_BR}
+# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
+# Russian for every region; the app ships no regional variant of it. Its counted
+# phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
+EXTRA_LANGUAGES = {
+    "es": ES,
+    "es-ES": {**ES, **ES_ES},
+    "ko": KO,
+    "fr": FR,
+    "pt-BR": PT_BR,
+    "ru": {**RU, **RU_PLURALS},
+}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent
@@ -9145,6 +9241,10 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Delete Med and %@",
+        "Delete Product",
+        "Delete this product?",
+        "Doses you logged with it stay in your journal.",
         "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.",
         "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
@@ -10123,6 +10223,7 @@ if __name__ == "__main__":
         "Nothing Open",
         "Choose something from the list to see it here.",
         "%lld entries, busiest on %@, %@ on average",
+        "Unavailable",
     }
 
     NEW_KEYS.update(
@@ -10724,6 +10825,25 @@ if __name__ == "__main__":
             "Your pairing code",
             "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.",
             "Scan Their Code",
+            "Scan from Photo",
+            "Paste Link",
+            "Share Link",
+            "Change Your Name",
+            "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.",
+            "The other person sees this name beside your sessions. A new name reaches them with the next session you send.",
+            "No Pairing Code Found",
+            "This picture has no Piru pairing code in it.",
+            "The copied text has no Piru pairing link in it.",
+            "Check Code",
+            "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way.",
+            "Already paired with %@",
+            "Nothing changes. Their name and picture update when they next send you a session.",
+            "You already paired with %@",
+            "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.",
+            "Pair Anyway",
+            "This is from a different phone. Add it only if you know who sent it.",
+            "If %@ already scanned your code, you're paired both ways. If not, show them yours.",
+            "The check code shows here once %@ sends you a session.",
             "Pair",
             "Piru couldn't make a pairing code: the Keychain is locked or unavailable.",
             "Scanner Unavailable",

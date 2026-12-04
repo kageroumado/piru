@@ -86,6 +86,7 @@ LOCALES = {
     "ko": "ko_KR",
     "fr": "fr_FR",
     "pt-BR": "pt_BR",
+    "ru": "ru_RU",
 }
 TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
 # Fixed so the Mac build never races the IDE's DerivedData; the internal disk
@@ -498,7 +499,9 @@ def parse_args() -> argparse.Namespace:
         help="simulator or the native Mac app",
     )
     parser.add_argument(
-        "--locales", default="en,zh-Hans", help="comma list of en, zh-Hans, zh-Hant, es, ko, fr"
+        "--locales",
+        default="en,zh-Hans",
+        help="comma list of en, zh-Hans, zh-Hant, es, ko, fr, pt-BR, ru",
     )
     parser.add_argument("--appearance", choices=["light", "dark", "both"], default="light")
     parser.add_argument(

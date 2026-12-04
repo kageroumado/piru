@@ -49,6 +49,16 @@ nonisolated enum DoseFrequency: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// Whether the cadence counts its due days from the med's start date
+    /// (every N days, weekly, monthly), which is then the first day it is due.
+    /// Daily and specific weekdays read the calendar alone.
+    var countsFromStartDate: Bool {
+        switch self {
+        case .everyOtherDay, .everyNDays, .weekly, .biweekly, .monthly: true
+        case .daily, .specificDays: false
+        }
+    }
+
     /// The day counts the custom-interval stepper offers.
     static let intervalRange: ClosedRange<Int> = 2 ... 90
 

@@ -69,6 +69,19 @@ nonisolated enum NotificationDisclosure {
         )
     }
 
+    /// A request that fires once at `date`'s wall-clock time on its date: a
+    /// reminder set for 08:00 still fires at 08:00 after a time-zone change.
+    static func oneShot(
+        identifier: String, content: UNNotificationContent, atClockTimeOf date: Date, calendar: Calendar = .current,
+    ) -> UNNotificationRequest {
+        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        return UNNotificationRequest(
+            identifier: identifier,
+            content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false),
+        )
+    }
+
     /// `request` in the other form, firing when it would have. `nil` when it
     /// is already in that form, or is a one-shot whose moment has passed.
     static func rewritten(_ request: UNNotificationRequest, hidden: Bool, now: Date = .now) -> UNNotificationRequest? {

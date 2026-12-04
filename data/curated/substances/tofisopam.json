@@ -1,0 +1,94 @@
+{
+  "name": "Tofisopam",
+  "aliases": [
+    "Grandaxin",
+    "Tofizopam",
+    "Emandaxin",
+    "Seriel"
+  ],
+  "category": "Other",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg"
+    }
+  ],
+  "description": "Tofisopam is an anxiolytic sold as Grandaxin in Hungary, Slovakia, Russia, Japan and other countries, as 50 mg tablets. Its labels cover anxiety and tension with autonomic symptoms, fatigue and low mood, and, in Slovakia, alcohol withdrawal.\n\nChemically it is a 2,3-benzodiazepine, which leads people to expect it to act like diazepam. It does not: it does not bind the benzodiazepine site of the GABA-A receptor, and its label describes no sedative-hypnotic, muscle-relaxant or anticonvulsant effect and a mild stimulating one. In enzyme assays it inhibits several phosphodiesterases, most strongly PDE4A1, then PDE10A1, PDE3A and PDE2A3.\n\nIt is absorbed quickly, peaking in the blood 1 to 1.5 hours after a dose, and is cleared mainly by demethylation in the liver, with a half-life of 6 to 8 hours. Tofisopam inhibits CYP3A4: the Slovak label contraindicates it with tacrolimus, sirolimus and ciclosporin, and the Japanese label with lomitapide, because it can raise their blood levels. Ketoconazole and itraconazole can raise tofisopam's own levels. The Slovak label carries the warning given to benzodiazepines and related drugs that taking them with opioids can cause sedation, respiratory depression, coma and death, and says other CNS depressants can add to its effects.",
+  "descriptionReferences": [
+    "https://www.sukl.sk/grandaxin-03796",
+    "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/790005_1124026F1022_1_01",
+    "doi:10.1007/s00702-010-0507-3"
+  ],
+  "mechanismOfAction": {
+    "summary": "Phosphodiesterase inhibitor (PDE4, PDE10, PDE3, PDE2)",
+    "description": "Tofisopam's anxiolytic mechanism is not established. It does not bind the benzodiazepine site of the GABA-A receptor. Tested against ten human recombinant phosphodiesterases, it inhibited PDE4A most strongly, then PDE10A, PDE3A and PDE2A, weakly inhibited PDE1 and PDE5, and left PDE6, PDE8, PDE9 and PDE11 unaffected.",
+    "primaryTargets": [
+      "PDE4A",
+      "PDE10A"
+    ],
+    "bindings": [
+      {
+        "target": "PDE4A",
+        "action": "enzymeInhibitor",
+        "affinity": 2,
+        "ic50_nm": 420,
+        "species": "human",
+        "tissue_or_cell": "recombinant PDE-4A1",
+        "reference": "doi:10.1007/s00702-010-0507-3",
+        "notes": "the paper's highest-affinity isoenzyme, IC50 0.42 µM"
+      },
+      {
+        "target": "PDE10A",
+        "action": "enzymeInhibitor",
+        "affinity": 2,
+        "ic50_nm": 920,
+        "species": "human",
+        "tissue_or_cell": "recombinant PDE-10A1",
+        "reference": "doi:10.1007/s00702-010-0507-3"
+      },
+      {
+        "target": "PDE3A",
+        "action": "enzymeInhibitor",
+        "affinity": 1,
+        "ic50_nm": 1980,
+        "species": "human",
+        "tissue_or_cell": "recombinant PDE-3A",
+        "reference": "doi:10.1007/s00702-010-0507-3"
+      },
+      {
+        "target": "PDE2A",
+        "action": "enzymeInhibitor",
+        "affinity": 1,
+        "ic50_nm": 2110,
+        "species": "human",
+        "tissue_or_cell": "recombinant PDE-2A3",
+        "reference": "doi:10.1007/s00702-010-0507-3"
+      }
+    ],
+    "references": [
+      "doi:10.1007/s00702-010-0507-3",
+      "https://www.sukl.sk/grandaxin-03796"
+    ]
+  },
+  "halfLifeMinutesMin": 360,
+  "halfLifeMinutesMax": 480,
+  "halfLifeSource": "Grandaxin 50 mg tablety, Slovak SmPC (ŠÚKL, Egis, revised 05/2024), section 5.2: 'Biologický polčas je 6 – 8 hodín.'; https://www.sukl.sk/grandaxin-03796",
+  "inchikey": "RUJBDQSFYCKFAA-UHFFFAOYSA-N",
+  "smiles": "CCC1C(=NN=C(C2=CC(=C(C=C12)OC)OC)C3=CC(=C(C=C3)OC)OC)C",
+  "formula": "C22H26N2O4",
+  "pubchemCID": 5502,
+  "cas": "22345-47-7",
+  "sources": [
+    "Grandaxin 50 mg tablety, Slovak SmPC, Egis Pharmaceuticals, revised 05/2024; https://www.sukl.sk/grandaxin-03796",
+    "グランダキシン錠50 (Grandaxin Tablets 50), Japanese label, Mochida, revised 2023-04; https://www.pmda.go.jp/PmdaSearch/iyakuDetail/790005_1124026F1022_1_01",
+    "https://doi.org/10.1007/s00702-010-0507-3",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5502"
+  ],
+  "tags": [
+    "anxiolytic",
+    "2,3-benzodiazepine",
+    "pde-inhibitor",
+    "prescription-only"
+  ]
+}

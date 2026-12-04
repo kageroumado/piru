@@ -3,7 +3,9 @@
 // development language, which every untranslated key falls back to), Spanish, French and Brazilian
 // Portuguese; Chinese and Korean are translated without it. So the rules here are those four
 // languages' regular plurals, applied to the counted phrase: an approximation of Apple's engine
-// that is exact for every phrase the app counts, and close for a new one.
+// that is exact for every phrase the app counts, and close for a new one. Russian agrees in three
+// forms that its catalog entries carry as plural variations, which `String(localized:)` has
+// already chosen by the time the text arrives here, so a Russian run is kept as written.
 //
 // Needs nothing past Foundation: android/Compat/Tests/InflectionTests links this file.
 
@@ -13,8 +15,8 @@ nonisolated enum AndroidInflection {
     /// `text` with each `^[run](attributes)` replaced by its run. When the attributes say
     /// `inflect: true`, the run agrees in number with the count it holds.
     ///
-    /// `language` is a BCP 47 tag or subtag of the catalog the text came from: `es…`, `fr…` and
-    /// `pt…` take their own rules, anything else the English ones.
+    /// `language` is a BCP 47 tag or subtag of the catalog the text came from: `es…`, `fr…`, `pt…`
+    /// and `ru…` take their own rules, anything else the English ones.
     static func resolve(_ text: String, language: String) -> String {
         guard text.contains("^[") else { return text }
         let grammar = Grammar(language: language)
@@ -39,6 +41,7 @@ nonisolated enum AndroidInflection {
         case spanish
         case french
         case portuguese
+        case russian
 
         init(language: String) {
             let tag = language.lowercased()
@@ -48,17 +51,21 @@ nonisolated enum AndroidInflection {
                 self = .french
             } else if tag.hasPrefix("pt") {
                 self = .portuguese
+            } else if tag.hasPrefix("ru") {
+                self = .russian
             } else {
                 self = .english
             }
         }
 
         /// Whether a count takes the singular: one only in English and Spanish, 0 and 1 in
-        /// French and Brazilian Portuguese (CLDR "one").
+        /// French and Brazilian Portuguese (CLDR "one"). A Russian run is never changed, so it
+        /// reads as written for every count.
         func takesSingular(_ count: Int) -> Bool {
             switch self {
             case .english, .spanish: count == 1
             case .french, .portuguese: count == 0 || count == 1
+            case .russian: true
             }
         }
 
@@ -73,6 +80,7 @@ nonisolated enum AndroidInflection {
                     "de", "do", "da", "dos", "das", "a", "ao", "à", "em", "no", "na", "nos", "nas", "com",
                     "por", "pelo", "pela", "para", "sem", "e", "ou", "que",
                 ]
+            case .russian: []
             }
         }
 
@@ -83,6 +91,7 @@ nonisolated enum AndroidInflection {
             case .spanish: AndroidInflection.spanishPlural(word)
             case .french: AndroidInflection.frenchPlural(word)
             case .portuguese: AndroidInflection.portuguesePlural(word)
+            case .russian: word
             }
         }
     }

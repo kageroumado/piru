@@ -13,10 +13,11 @@ import Foundation
 /// Single-substance lookups (`lookup`, `lookupByNameOrAlias`) consult
 /// ``CustomSubstanceStore`` and overlay any user-defined entry on top of the
 /// library result, so the timeline and PK pipeline pick up user-corrected
-/// duration profiles where the bundled DB has none. The collection-level APIs
-/// (`all`, `substances(in:)`, `search`) stay library-only: the Library tab
-/// shows custom substances in their own section, which users expect to be
-/// the one place they appear.
+/// duration profiles where the bundled DB has none. The browse APIs (`all`,
+/// `substances(in:)`) list catalog substances only, with any override applied:
+/// the Library tab shows custom substances in their own section. Search also
+/// ranks the user's own names (``personalSearchKeys(for:)``), so a custom
+/// substance is found wherever a catalog one is.
 @MainActor
 enum SubstanceLibrary {
     static var all: [Substance] {
@@ -263,7 +264,33 @@ enum SubstanceLibrary {
     }
 
     static func search(_ query: String, limit: Int = 50) -> [Substance] {
-        overlaySearch(SubstanceStore.shared.searchMatches(query, limit: limit), query: query).map(\.substance)
+        searchMatches(query, limit: limit).map(\.substance)
+    }
+
+    /// The user's own names as search keys: each custom substance and
+    /// combination product by name and label, each relabel by its label. A name
+    /// that resolves to a catalog row keys that row; a custom-only entry keys
+    /// itself under a negative id. Free when the user has no customs.
+    static func personalSearchKeys(for customs: [CustomSubstanceEntry]) -> PersonalSearchKeys {
+        guard !customs.isEmpty else { return .empty }
+        let store = SubstanceStore.shared
+        var keys = PersonalSearchKeys()
+        for (offset, entry) in customs.enumerated() {
+            let id: Int64
+            if let row = store.timelineRow(entry.name), let catalogID = store.nameIndex[row.name.lowercased()] {
+                id = catalogID
+            } else {
+                id = -Int64(offset + 1)
+                var substance = entry.asSubstance
+                substance.customUnitAliases = CustomUnitStore.shared.aliases(forSubstanceNamed: substance.name)
+                keys.substances[id] = substance
+            }
+            for name in [entry.name, entry.displayName ?? ""] {
+                let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if !key.isEmpty, keys.names[key] == nil { keys.names[key] = id }
+            }
+        }
+        return keys
     }
 
     /// The one place search results meet the personal overlay.
@@ -273,13 +300,13 @@ enum SubstanceLibrary {
     /// 1. **Carry the personal name.** A row for a relabeled substance was
     ///    titled with the catalog name, so the Library list and Search showed
     ///    "Mephedrone" while the detail screen showed "4-MMC".
-    /// 2. **Match on the personal name.** The store's `nameIndex`/`aliasIndex`
-    ///    are built from the database, which has never heard of a name the user
-    ///    invented — so `lookup("joint")` found the THC override and
-    ///    `search("joint")` found nothing.
+    /// 2. **List a spelling only the batch projection keys.** The ranked search
+    ///    reads the search indexes, which leave out some names the batch
+    ///    projection resolves; an exact one is put first here.
     ///
-    /// Applied here rather than at each call site because there are four search
-    /// entry points and every one of them was missing it.
+    /// The personal names themselves are ranked by the store search
+    /// (``personalSearchKeys(for:)``), so "joi" finds the THC relabeled "joint"
+    /// and "tinct" finds a custom tincture.
     static func overlaySearch(_ matches: [SubstanceMatch], query: String) -> [SubstanceMatch] {
         let customs = CustomSubstanceStore.shared
         var out = matches.map { match in
@@ -289,49 +316,42 @@ enum SubstanceLibrary {
                 matchedAlias: match.matchedAlias,
             )
         }
-        // A personal name the database cannot know. Only worth the scan when the
-        // store found nothing under it — a hit means the catalog already answered.
+        // Only worth the lookup when the store found nothing under the query: a
+        // hit means the search indexes already answered. A dict hit over the batch
+        // projection, never ``lookup(_:)`` on the query, which runs on the main
+        // actor every keystroke and for any key the projection lacks (every
+        // localized title, "ketamina" in an English app) falls back to the
+        // ~21-statement per-field resolve the ranked search already holds.
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         if !trimmed.isEmpty, !out.contains(where: { $0.substance.displayTitle.localizedCaseInsensitiveContains(trimmed) }),
-           let byPersonalName = unrankedMatch(for: trimmed),
-           !out.contains(where: { $0.substance.name == byPersonalName.name }) {
-            out.insert(SubstanceMatch(substance: byPersonalName, matchedAlias: nil), at: 0)
+           let row = SubstanceStore.shared.timelineRow(trimmed),
+           let exact = overlayCustom(library: row, query: trimmed),
+           !out.contains(where: { $0.substance.name == exact.name }) {
+            out.insert(SubstanceMatch(substance: exact, matchedAlias: nil), at: 0)
         }
         return out
-    }
-
-    /// What `query` names exactly that the ranked search may not have listed:
-    /// a spelling only the batch projection keys, or the user's own name for a
-    /// substance. Resolved from in-memory indexes only.
-    ///
-    /// Never ``lookup(_:)`` on the query itself: this runs on the main actor on
-    /// every search keystroke, and for any key the batch projection lacks (every
-    /// localized title — "ketamina" in an English app) its fallback is the
-    /// ~21-statement per-field resolve, whose result the ranked search already
-    /// holds and the caller throws away.
-    private static func unrankedMatch(for query: String) -> Substance? {
-        if let row = SubstanceStore.shared.timelineRow(query) {
-            return overlayCustom(library: row, query: query)
-        }
-        let customs = CustomSubstanceStore.shared
-        guard let custom = customs.first(whereName: query) ?? customs.first(whereDisplayName: query) else { return nil }
-        // By canonical name, so an override of a shipped substance lands on the
-        // batch row; a net-new custom resolves to its own entry.
-        return lookup(custom.name)
     }
 
     /// ``search(_:limit:)``, keeping the alias each hit matched so the caller can
     /// title a row with the name the user typed ("Concerta") rather than the one
     /// the catalog resolved to ("Methylphenidate").
     static func searchMatches(_ query: String, limit: Int = 50) -> [SubstanceMatch] {
-        overlaySearch(SubstanceStore.shared.searchMatches(query, limit: limit), query: query)
+        let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
+        return overlaySearch(SubstanceStore.shared.searchMatches(query, limit: limit, personal: personal), query: query)
     }
 
     /// Off-main ranked search for the interactive search field: ranks and resolves
     /// on a background task so typing never stalls the keyboard, keeping the
     /// matched alias on each hit.
     static func searchMatchesAsync(_ query: String, limit: Int = 50) async -> [SubstanceMatch] {
-        await overlaySearch(SubstanceStore.shared.searchMatchesAsync(query, limit: limit), query: query)
+        // Warm before the keys are built: a custom keys its catalog row through
+        // the batch projection.
+        await SubstanceStore.shared.ensureAllLoaded()
+        let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
+        return await overlaySearch(
+            SubstanceStore.shared.searchMatchesAsync(query, limit: limit, personal: personal),
+            query: query,
+        )
     }
 
     /// Resolve the user-defined entry that should overlay (or replace) the

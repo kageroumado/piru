@@ -55,6 +55,10 @@ Piru/Views/Settings/FolderCopySection.swift
 Piru/Views/Profiles/ProfilePhoto*.swift
 Piru/Data/Profiles/ProfilePhotoImporter.swift
 
+# The pairing screen's Scan from Photo: PhotosPicker and Core Image's QR detector.
+# Android/Views/PairingPhotoScan+Android.swift reads a picked image with ZXing.
+Piru/Views/Profiles/Sharing/PairingPhotoScan.swift
+
 # The perf pipeline's in-app half (pipeline/perf/): Mach task and thread readings, run-loop
 # observers and UIKit scroll views. Android is measured from outside the process instead.
 Piru/Utilities/Perf/*

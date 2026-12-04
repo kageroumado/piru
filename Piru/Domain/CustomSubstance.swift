@@ -471,6 +471,13 @@ final class CustomSubstanceStore {
         return map
     }
 
+    /// The names of the combination products taken by the meds whose substances
+    /// are `medSubstances`, by the dose↔med join (``productMeds``).
+    func productNames(takenBy medSubstances: some Sequence<String>) -> Set<String> {
+        let products = productMeds
+        return Set(medSubstances.compactMap { products[$0.lowercased()]?.name })
+    }
+
     private var byLowercasedName: [String: CustomSubstanceEntry] {
         if let lowercasedNameIndex { return lowercasedNameIndex }
         let built = Dictionary(

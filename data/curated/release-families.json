@@ -67,7 +67,10 @@
     { "parent": "Naltrexone", "brand": "Vivitrol", "release": "DEP" },
     { "parent": "Buprenorphine", "brand": "Sublocade", "release": "DEP" },
     { "parent": "Aripiprazole", "brand": "Aristada", "release": "DEP", "note": "Aripiprazole lauroxil LAI." },
-    { "parent": "Aripiprazole", "brand": "Abilify Maintena", "release": "DEP" }
+    { "parent": "Aripiprazole", "brand": "Abilify Maintena", "release": "DEP" },
+    { "parent": "Bupropion", "brand": "Wellbutrin SR", "release": "XR", "note": "Sustained-release tablet, twice daily." },
+    { "parent": "Bupropion", "brand": "Wellbutrin XL", "release": "XR", "note": "Extended-release tablet, once daily." },
+    { "parent": "Bupropion", "brand": "Forfivo XL", "release": "XR", "note": "450 mg once-daily extended-release tablet." }
   ],
 
   "_excluded_comment": "Transdermal patches (Daytrana, Butrans, Duragesic, Xelstrym) are prolonged-delivery but are NOT tagged: transdermal is the ROUTE axis, and tagging them here would conflate two orthogonal axes. Prodrugs (Vyvanse, Azstarys/serdexmethylphenidate) are not release forms either — their duration comes from metabolic conversion, not a formulation. Combos (Suboxone, Contrave) and route-specific forms (Belbuca, buccal) likewise stay out. Ambiguous bare brands that ship in both IR and ER (Nucynta, Palexia, bare 'Metadate') are left untagged rather than guessed.",

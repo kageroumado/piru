@@ -1,0 +1,42 @@
+SessionShareSheet: Material buttons keep 24dp of side padding, so a half-width card's Copy and Share stack instead of cutting "Share" to "Shar".
+
+diff --git a/Piru/Views/Components/SessionShareSheet.swift b/Piru/Views/Components/SessionShareSheet.swift
+index b323550e..819244f5 100644
+--- a/Piru/Views/Components/SessionShareSheet.swift
++++ b/Piru/Views/Components/SessionShareSheet.swift
+@@ -130,8 +130,17 @@ struct SessionShareSheet: View {
+         artifactCard(icon: "doc.richtext", title: "Session Report", subtitle: "PDF", previewHeight: 120) {
+             preview(pdfThumbnail, contentMode: .fill, background: .white)
+         } actions: {
++            #if os(Android)
++                // Material buttons keep 24dp of side padding, which leaves two side by
++                // side in a half-width card no room for "Share", so they stack.
++                VStack(spacing: Spacing.md) {
++                    actionButton(copyLabel(.pdf), icon: copyIcon(.pdf), showIcon: false) { copyPDF() }.disabled(pdfData == nil)
++                    actionButton("Share", icon: "square.and.arrow.up", prominent: true, showIcon: false) { sharePDF() }.disabled(pdfData == nil)
++                }
++            #else
+             actionButton(copyLabel(.pdf), icon: copyIcon(.pdf), showIcon: false) { copyPDF() }.disabled(pdfData == nil)
+             actionButton("Share", icon: "square.and.arrow.up", prominent: true, showIcon: false) { sharePDF() }.disabled(pdfData == nil)
++            #endif
+         }
+     }
+ 
+@@ -139,8 +148,17 @@ struct SessionShareSheet: View {
+         artifactCard(icon: "curlybraces", title: "Session Data", subtitle: "Markdown", previewHeight: 120) {
+             markdownPreview(markdown)
+         } actions: {
++            #if os(Android)
++                // Material buttons keep 24dp of side padding, which leaves two side by
++                // side in a half-width card no room for "Share", so they stack.
++                VStack(spacing: Spacing.md) {
++                    actionButton(copyLabel(.markdown), icon: copyIcon(.markdown), showIcon: false) { copyMarkdown() }.disabled(markdown == nil)
++                    actionButton("Share", icon: "square.and.arrow.up", prominent: true, showIcon: false) { shareMarkdown() }.disabled(markdown == nil)
++                }
++            #else
+             actionButton(copyLabel(.markdown), icon: copyIcon(.markdown), showIcon: false) { copyMarkdown() }.disabled(markdown == nil)
+             actionButton("Share", icon: "square.and.arrow.up", prominent: true, showIcon: false) { shareMarkdown() }.disabled(markdown == nil)
++            #endif
+         }
+     }
+ 

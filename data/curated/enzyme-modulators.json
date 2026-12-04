@@ -189,6 +189,25 @@
       "notes": "'Strong' here does not mean a reversible-inhibitor AUC band, because none was measured that way. MDMA is a mechanism-based (quasi-irreversible) inactivator: de la Torre 2012 (pmid:23162568, read in full) states subjects are 'phenocopied to the poor metabolizer (PM) phenotype' regardless of genotype, and Van LM 2006 (pmid:16478752, abstract) gives k_inact 0.20-0.58 min-1 and K_I 2.2-6.4 uM in recombinant CYP2D6. Cite the same review's own counterweight rather than cherry-picking it: it concludes the fraction of MDMA clearance actually regulated by CYP2D6 is 'substantially lower than expected from in vitro studies' and that the clinical relevance of CYP2D6 polymorphism is lower than in vitro work predicts. Keep this separate from the ritonavir row -- that one is about MDMA's own non-linear kinetics, which Piru models elsewhere, and merging the two would double-count one mechanism.",
       "display_name": "MDMA",
       "user_note": "MDMA inactivates the CYP2D6 that clears it, so repeated or closely-spaced doses build up disproportionately rather than in proportion to the dose. The enzyme recovers over about 10 days."
+    },
+    {
+      "id": "tofisopam",
+      "origin": "substance",
+      "enzyme": "CYP3A4",
+      "direction": "inhibits",
+      "strength": "moderate",
+      "confidence": "medium",
+      "matchers": [
+        "tofisopam",
+        "tofizopam",
+        "grandaxin",
+        "emandaxin",
+        "seriel"
+      ],
+      "citation": "pmid:17989974",
+      "notes": "Moderate by the band arithmetic: Tóth 2008 (pmid:17989974, a letter in Eur J Clin Pharmacol) reports tofisopam raising midazolam AUCinf by 140% (2.4-fold) and Cmax by 94%, the 2- to 5-fold moderate band. The full text is paywalled; the figures were read from the NCATS Inxight Drugs curation of that letter, which is why confidence is medium. Consistent evidence: recombinant CYP3A4 IC50 0.8 µM (pmid:16711396), a smaller rise in alprazolam exposure (pmid:16791582), three clinical cases of raised immunosuppressant levels, and the Slovak SmPC (https://www.sukl.sk/grandaxin-03796), which contraindicates tofisopam with tacrolimus, sirolimus and ciclosporin because CYP3A4 substrates can rise.",
+      "display_name": "Tofisopam",
+      "user_note": "Tofisopam inhibits CYP3A4, raising the levels of drugs cleared by it."
     }
   ]
 }

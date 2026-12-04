@@ -38,6 +38,12 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
         }
       }
     },
@@ -71,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ mL"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ мл"
           }
         },
         "zh-Hans" : {
@@ -125,6 +137,12 @@
             "value" : "%@ mL · %@%%"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ мл · %@%%"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@%% vol."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% ABV"
           }
         },
         "zh-Hans" : {
@@ -217,6 +241,12 @@
             "value" : "%lld de %lld tomados"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "принято %lld из %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261,6 +291,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizando ^[%lld registro](inflect: true)"
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизируются %lld записи"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизируется %lld записей"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизируется %lld запись"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Синхронизируются %lld записи"
+                }
+              }
+            }
           }
         },
         "zh-Hans" : {
@@ -309,6 +369,12 @@
             "value" : "≈ %@ g · ≈ %@ doses"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ г · ≈ %@ порций"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quantidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Количество"
           }
         },
         "zh-Hans" : {
@@ -401,6 +473,12 @@
             "value" : "Cerveja"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пиво"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -445,6 +523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por massa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По массе"
           }
         },
         "zh-Hans" : {
@@ -493,6 +577,12 @@
             "value" : "Por volume"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По объёму"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recolhe a lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сворачивает список"
           }
         },
         "zh-Hans" : {
@@ -585,6 +681,12 @@
             "value" : "Concentração"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Концентрация"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diminuir teor alcoólico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уменьшить ABV"
           }
         },
         "zh-Hans" : {
@@ -677,6 +785,12 @@
             "value" : "Bebida"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напиток"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expande a lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разворачивает список"
           }
         },
         "zh-Hans" : {
@@ -769,6 +889,12 @@
             "value" : "Favorito"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В избранное"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marque uma substância como favorita ou faça um registro no iPhone para encontrá-la aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметь вещество в избранное или запиши запись на iPhone, чтобы найти её здесь."
           }
         },
         "zh-Hans" : {
@@ -861,6 +993,12 @@
             "value" : "Aumentar teor alcoólico"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить ABV"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать"
           }
         },
         "zh-Hans" : {
@@ -953,6 +1097,12 @@
             "value" : "Registrado"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -997,6 +1147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meus medicamentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мои препараты"
           }
         },
         "zh-Hans" : {
@@ -1045,6 +1201,12 @@
             "value" : "Sem bebidas predefinidas"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет пресетов напитков"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1089,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda sem favoritos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет избранного"
           }
         },
         "zh-Hans" : {
@@ -1137,6 +1305,12 @@
             "value" : "Sem medicamentos hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня нет препаратов"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda não tomado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не принято"
           }
         },
         "zh-Hans" : {
@@ -1229,6 +1409,12 @@
             "value" : "Pint"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пинта"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1273,6 +1459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registro rápido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая запись"
           }
         },
         "zh-Hans" : {
@@ -1321,6 +1513,12 @@
             "value" : "Adiciona este registro"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывает эту запись"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove este registro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаляет эту запись"
           }
         },
         "zh-Hans" : {
@@ -1413,6 +1617,12 @@
             "value" : "Shot"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шот"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +1667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено"
           }
         },
         "zh-Hans" : {
@@ -1505,6 +1721,12 @@
             "value" : "Pulado hoje"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущено на сегодня"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1549,6 +1771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
           }
         },
         "zh-Hans" : {
@@ -1597,6 +1825,12 @@
             "value" : "Suplementos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1641,6 +1875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizando com o iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация с iPhone"
           }
         },
         "zh-Hans" : {
@@ -1689,6 +1929,12 @@
             "value" : "Tomar todos"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принять все"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +1979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tomado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принято"
           }
         },
         "zh-Hans" : {
@@ -1781,6 +2033,12 @@
             "value" : "Volume"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объём"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +2083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vinho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вино"
           }
         },
         "zh-Hans" : {

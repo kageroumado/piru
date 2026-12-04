@@ -10,6 +10,10 @@ nonisolated struct PiruPerson: Codable, Hashable, Identifiable, Sendable {
     /// Their X25519 public key, raw.
     let publicKey: Data
     let pairedAt: Date
+    /// The local profile whose key they hold: the one whose code they were
+    /// shown back, or that their shares are sealed to. `nil` in a record
+    /// written before it was kept, read as the active profile.
+    var pairedAs: UUID?
 
     var id: UUID {
         profile.id

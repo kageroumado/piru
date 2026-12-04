@@ -194,15 +194,22 @@ struct SessionShareSheet: View {
         .background { cardShape.fill(.thickMaterial) }
     }
 
-    /// A top-cropped raster preview (image / PDF page), or a spinner while loading.
+    /// A top-cropped raster preview (image / PDF page), a spinner while loading, or
+    /// "Unavailable" once preparing ends without one: Android renders neither.
     private func preview(_ platformImage: PlatformImage?, contentMode: ContentMode, background: Color = Color.primary.opacity(0.03)) -> some View {
-        Rectangle()
-            .fill(background)
+        let unavailable = platformImage == nil && !preparing
+        return Rectangle()
+            .fill(unavailable ? Color.primary.opacity(0.03) : background)
             .overlay(alignment: .top) {
                 if let platformImage {
                     Image(platformImage: platformImage).resizable().aspectRatio(contentMode: contentMode).accessibilityHidden(true)
-                } else {
+                } else if preparing {
                     ProgressView().tint(Theme.accent)
+                }
+            }
+            .overlay {
+                if unavailable {
+                    Text("Unavailable").captionSecondary()
                 }
             }
     }
