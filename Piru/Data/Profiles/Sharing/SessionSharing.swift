@@ -266,13 +266,16 @@ enum ShareReceiver {
 
     /// Whether `code` was shown back to the active profile after its owner
     /// scanned this profile's code, so pairing with it completes both sides.
+    /// `anyProfile` accepts a code shown back to any of this phone's profiles.
     static func completesBothWays(
         _ code: PairingCode,
+        anyProfile: Bool = false,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
     ) -> Bool {
         guard let shownTo = code.shownTo else { return false }
-        return identities.existingIdentity(for: directory.activeProfileID)?.personID == shownTo
+        let profiles = anyProfile ? directory.profiles.map(\.id) : [directory.activeProfileID]
+        return profiles.contains { identities.existingIdentity(for: $0)?.personID == shownTo }
     }
 
     /// How far a pairing reached, as far as this phone can tell.
@@ -288,12 +291,14 @@ enum ShareReceiver {
     }
 
     /// The reach of pairing with `code`. Only a camera scan is believed when
-    /// it says it was shown back.
+    /// it says it was shown back, and then to whichever profile it names.
     static func reach(
         of code: PairingCode, scanned: Bool,
         directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
     ) -> Reach {
-        guard completesBothWays(code, directory: directory, identities: identities) else { return .oneWay }
+        guard completesBothWays(code, anyProfile: scanned, directory: directory, identities: identities) else {
+            return .oneWay
+        }
         return scanned ? .bothWays : .claimedBothWays
     }
 
@@ -315,20 +320,31 @@ enum ShareReceiver {
         if let person = directory.person(id: code.personID) {
             return person.publicKey == code.publicKey ? .alreadyPaired(person) : .keyChanged(person)
         }
-        let name = PairingCode.foldedName(code.name)
-        let lookalike = directory.people.first { person in
-            PairingCode.foldedName(person.profile.name) == name
-                || person.publicKey == code.publicKey
-                || (code.avatar.kind == .emoji && person.profile.avatar.kind == .emoji && person.profile.avatar.text == code.avatar.text)
+        return lookalike(name: code.name, avatar: code.avatar, key: code.publicKey, directory: directory)
+            .map(Prompt.lookalike) ?? .new
+    }
+
+    /// Someone already paired whom a newcomer could pass for: the same name
+    /// to the eye, the same emoji in any skin tone or presentation, or the
+    /// same key. A pairing link or a share from someone unpaired carries
+    /// whatever name and emoji its sender chose.
+    static func lookalike(
+        name: String, avatar: ProfileAvatar, key: Data, directory: ProfileDirectory = .shared,
+    ) -> PiruPerson? {
+        let folded = PairingCode.foldedName(name)
+        let emoji = avatar.kind == .emoji ? PairingCode.emojiSkeleton(avatar.text) : nil
+        return directory.people.first { person in
+            PairingCode.foldedName(person.profile.name) == folded
+                || person.publicKey == key
+                || (person.profile.avatar.kind == .emoji && PairingCode.emojiSkeleton(person.profile.avatar.text) == emoji)
         }
-        return lookalike.map(Prompt.lookalike) ?? .new
     }
 
     /// Pair with the person a code names. A code that gives a paired person a
     /// new key throws ``SessionSharingError/keyChanged(name:)`` unless
-    /// `replacingKey`, which only the explicit re-pair prompt passes. A code
-    /// for someone already paired with the same key changes nothing: their
-    /// name and avatar change only through a share they sealed.
+    /// `replacingKey`, which only the explicit re-pair prompt passes. A paired
+    /// person's name and avatar change only through a share they sealed, so a
+    /// code for someone already paired keeps theirs, with a new key or not.
     ///
     /// `scanned` is a camera scan in person; only then does a code shown back
     /// to one of this phone's profiles say which profile they paired with.
@@ -352,9 +368,10 @@ enum ShareReceiver {
                 publicKey: existing.publicKey, pairedAs: shownTo,
             )
         }
+        let profile = directory.person(id: code.personID)?.profile
         return try directory.savePerson(
-            personID: code.personID, name: code.name, avatar: code.avatar, publicKey: code.publicKey,
-            pairedAs: shownTo, replacingKey: replacingKey,
+            personID: code.personID, name: profile?.name ?? code.name, avatar: profile?.avatar ?? code.avatar,
+            publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey,
         )
     }
 }

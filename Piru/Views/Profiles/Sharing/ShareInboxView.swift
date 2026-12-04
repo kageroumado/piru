@@ -61,10 +61,7 @@ private struct PairPrompt: View {
         let prompt = ShareReceiver.prompt(for: code, directory: directory)
         List {
             Section {
-                InboxHeader(
-                    avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
-                    title: title(prompt), detail: detail(prompt),
-                )
+                header(prompt)
             }
             .listRowBackground(Color.clear)
             Section {
@@ -73,8 +70,15 @@ private struct PairPrompt: View {
                     Button("Pair") { ShareInbox.shared.pair(code, scanned: scanned) }
                         .frame(maxWidth: .infinity)
                 case .alreadyPaired:
-                    Button("Done") { navigator.dismiss() }
-                        .frame(maxWidth: .infinity)
+                    // A scan in person can still say which profile they hold.
+                    Button("Done") {
+                        if scanned {
+                            ShareInbox.shared.pair(code, scanned: true)
+                        } else {
+                            navigator.dismiss()
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
                 case .keyChanged:
                     Button("Pair Again", role: .destructive) {
                         ShareInbox.shared.pair(code, scanned: scanned, replacingKey: true)
@@ -90,11 +94,27 @@ private struct PairPrompt: View {
         .navigationTitle("Pair")
     }
 
+    /// Someone already paired is shown as this phone knows them: the code's
+    /// own name and picture are only what its sender wrote.
+    private func header(_ prompt: ShareReceiver.Prompt) -> InboxHeader {
+        switch prompt {
+        case let .alreadyPaired(person), let .keyChanged(person):
+            InboxHeader(
+                avatar: person.profile.avatar, color: person.profile.color, title: title(prompt), detail: detail(prompt),
+            )
+        case .new, .lookalike:
+            InboxHeader(
+                avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
+                title: title(prompt), detail: detail(prompt),
+            )
+        }
+    }
+
     private func title(_ prompt: ShareReceiver.Prompt) -> Text {
         switch prompt {
         case .new: Text("Pair with \(code.name)?")
         case let .alreadyPaired(person): Text("Already paired with \(person.profile.name)")
-        case .keyChanged: Text("\(code.name)'s code has changed")
+        case let .keyChanged(person): Text("\(person.profile.name)'s code has changed")
         case let .lookalike(person): Text("You already paired with \(person.profile.name)")
         }
     }
@@ -105,8 +125,8 @@ private struct PairPrompt: View {
             Text("You'll be able to send each other sessions. Each of you sees only what the other sends.")
         case .alreadyPaired:
             Text("Nothing changes. Their name and picture update when they next send you a session.")
-        case .keyChanged:
-            Text("Pair again only if \(code.name) is with you and you scanned this from their phone. A code sent to you could be someone else's.")
+        case let .keyChanged(person):
+            Text("Pair again only if \(person.profile.name) is with you and you scanned this from their phone. A code sent to you could be someone else's.")
         case .lookalike:
             Text("This code is from a different phone. Pair only if \(code.name) is with you and you scanned it from their phone, then compare check codes.")
         }
@@ -167,21 +187,27 @@ private struct IncomingShare: View {
     var body: some View {
         let side = opened.share.side
         let name = PairingCode.cleanName(opened.share.sender.name)
+        let lookalike = lookalike
         List {
             Section {
                 InboxHeader(
-                    avatar: opened.share.sender.avatar,
+                    avatar: PairingCode.cleanAvatar(opened.share.sender.avatar, name: name),
                     color: color,
-                    title: Text("\(name) shared a session"),
+                    title: lookalike.map { Text("You already paired with \($0.profile.name)") }
+                        ?? Text("\(name) shared a session"),
                     detail: Text(summary(side)),
                 )
             }
             .listRowBackground(Color.clear)
             Section {
-                Button("Add to Your Journal") { ShareInbox.shared.accept(opened) }
-                    .frame(maxWidth: .infinity)
+                Button("Add to Your Journal", role: lookalike == nil ? nil : .destructive) {
+                    ShareInbox.shared.accept(opened)
+                }
+                .frame(maxWidth: .infinity)
             } footer: {
-                if opened.sender == .new {
+                if lookalike != nil {
+                    Text("This is from a different phone. Add it only if you know who sent it.")
+                } else if opened.sender == .new {
                     Text("You haven't paired with \(name). Adding pairs you, so you can share back.")
                 } else {
                     Text("Shows beside your session from the same time. Their doses stay out of your own curves and stats.")
@@ -194,6 +220,14 @@ private struct IncomingShare: View {
 
     private var color: ProfileColor {
         directory.color(forNewPerson: opened.senderID)
+    }
+
+    /// Someone already paired whom an unpaired sender could pass for: a share
+    /// names its sender however its sender chose.
+    private var lookalike: PiruPerson? {
+        guard opened.sender == .new else { return nil }
+        let sender = opened.share.sender
+        return ShareReceiver.lookalike(name: sender.name, avatar: sender.avatar, key: opened.senderKey, directory: directory)
     }
 
     private func summary(_ side: SessionShare.Side) -> String {

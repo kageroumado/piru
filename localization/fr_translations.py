@@ -2403,6 +2403,7 @@ FR: dict[str, str] = {
     "You already paired with %@": "Tu es déjà associé à %@",
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": "Ce code vient d’un autre téléphone. N’associe que si %@ est avec toi et que tu l’as scanné depuis son téléphone, puis comparez les codes de vérification.",
     "Pair Anyway": "Associer quand même",
+    "This is from a different phone. Add it only if you know who sent it.": "Ceci vient d’un autre téléphone. Ne l’ajoute que si tu sais qui l’a envoyé.",
     "If %@ already scanned your code, you're paired both ways. If not, show them yours.": "Si %@ a déjà scanné ton code, l’association est faite dans les deux sens. Sinon, montre-lui le tien.",
     "The check code shows here once %@ sends you a session.": "Le code de vérification s’affiche ici dès que %@ t’envoie une session.",
     "Pair again only if %@ is with you and you scanned this from their phone. A code sent to you could be someone else's.": "N’associe à nouveau que si %@ est avec toi et que tu as scanné ce code depuis son téléphone. Un code qu’on t’a envoyé pourrait appartenir à quelqu’un d’autre.",

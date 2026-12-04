@@ -2416,6 +2416,7 @@ PT_BR: dict[str, str] = {
     "You already paired with %@": "Você já se vinculou com %@",
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": "Este código é de outro celular. Vincule só se %@ estiver com você e você tiver escaneado do celular dessa pessoa, e depois comparem os códigos de verificação.",
     "Pair Anyway": "Vincular mesmo assim",
+    "This is from a different phone. Add it only if you know who sent it.": "Isto veio de outro celular. Adicione só se você souber quem enviou.",
     "If %@ already scanned your code, you're paired both ways. If not, show them yours.": "Se %@ já escaneou seu código, vocês estão vinculados nos dois sentidos. Se não, mostre o seu.",
     "The check code shows here once %@ sends you a session.": "O código de verificação aparece aqui quando %@ enviar uma sessão para você.",
     "Pair again only if %@ is with you and you scanned this from their phone. A code sent to you could be someone else's.": "Vincule de novo só se %@ estiver com você e você tiver escaneado isto do celular dessa pessoa. Um código que chegou até você pode ser de outra pessoa.",
