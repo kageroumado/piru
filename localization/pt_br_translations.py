@@ -4113,6 +4113,6 @@ PT_BR: dict[str, str] = {
     "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.": "Os backups deste dispositivo não incluem nada do Piru. Se você perder ou apagar este dispositivo, o Piru recomeça do zero.",
     "Everything Piru stores in the app on this device.": "Tudo o que o Piru guarda no app neste dispositivo.",
     "Unavailable": "Indisponível",
-    "Alcohol by volume": "Teor alcoólico",
+    "Alcohol content": "Teor alcoólico",
     "Common substances": "Substâncias comuns",
 }

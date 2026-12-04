@@ -4099,7 +4099,7 @@ RU = {
     "Unavailable": "Недоступно",
     "You already paired with %@": "Сопряжение с %@ уже есть",
     "This is from a different phone. Add it only if you know who sent it.": "Это пришло с другого телефона. Добавляй, только если знаешь, кто это отправил.",
-    "Alcohol by volume": "Крепость",
+    "Alcohol content": "Крепость",
     "Common substances": "Распространённые вещества",
 }
 

@@ -8908,7 +8908,7 @@ T = {
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
     "Unavailable": ("不可用", "無法使用"),
-    "Alcohol by volume": ("酒精度", "酒精濃度"),
+    "Alcohol content": ("酒精度", "酒精濃度"),
     "Common substances": ("常见物质", "常見物質"),
 }
 
@@ -9244,7 +9244,6 @@ except ImportError:
 # Russian for every region; the app ships no regional variant of it. Its counted
 # phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
 EXTRA_LANGUAGES = {
-    "en": {"Alcohol by volume": "Strength", "Common substances": "Common"},
     "es": ES,
     "es-ES": {**ES, **ES_ES},
     "ko": KO,
@@ -9260,7 +9259,7 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
-        "Alcohol by volume",
+        "Alcohol content",
         "Common substances",
         "Delete Med and %@",
         "Delete Product",

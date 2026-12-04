@@ -219,7 +219,7 @@ extension ByVolumeDosing {
     }
 
     static var alcoholStrengthFieldLabel: LocalizedStringResource {
-        LocalizedStringResource("Alcohol by volume", defaultValue: "Strength")
+        "Alcohol content"
     }
 
     /// Title for the strength field of an ester or an alcoholic drink.
