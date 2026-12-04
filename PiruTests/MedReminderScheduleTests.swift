@@ -166,7 +166,8 @@ struct MedReminderScheduleTests {
     func `A daily med that starts later is reminded on its first day, not before`() throws {
         let isDue = Self.dueClosure(.daily, start: Self.at(12, 7, 0))
         let firings = try #require(Self.firings(9 * 60, everyDay: true, isDue: isDue, satisfied: false, now: Self.at(12, 3, 7)))
-        #expect(firings.map(\.fireDate) == [Self.at(12, 7, 9)])
+        let days = (0 ..< DoseNotificationManager.skippedDayPrimaries).map { Self.at(12, 7 + $0, 9) }
+        #expect(firings.map(\.fireDate) == days)
     }
 
     // MARK: - Request budget
@@ -203,9 +204,9 @@ struct MedReminderScheduleTests {
         let skipped = DoseNotificationManager.skippedDayPrimaries
         let coveredDays = (1 ... skipped).map { Self.localTime(8, 0, dayOffset: $0) }
         #expect(plan.primaries.count == 10 * skipped)
-        #expect(plan.primaries.allSatisfy { coveredDays.contains($0.fireDate) })
+        #expect(plan.primaries.allSatisfy { $0.fireDate.map(coveredDays.contains) == true })
         #expect(coveredDays.allSatisfy { day in plan.primaries.count(where: { $0.fireDate == day }) == 10 })
-        #expect(plan.followUps.allSatisfy { $0.fireDate > Self.localTime(8, 0, dayOffset: 1) })
+        #expect(plan.followUps.allSatisfy { ($0.fireDate ?? .distantPast) > Self.localTime(8, 0, dayOffset: 1) })
         #expect(plan.resyncAfter == Self.localTime(8, 0))
     }
 
