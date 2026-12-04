@@ -240,7 +240,7 @@ struct MedDetailView: View {
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
                 Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
-                    .cardTitle()
+                    .substanceTitle()
             }
         }
         .listRowBackground(CardBackground())
