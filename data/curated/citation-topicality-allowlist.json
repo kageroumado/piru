@@ -22,6 +22,8 @@
  "doi:10.1055/s-0043-116492|Pregabalin",
  "doi:10.3390/pharmaceutics15082088|Tapentadol",
  "doi:10.1097/fpc.0000000000000376|Methylphenidate",
+ "_Snyder 2015 is the functional profile of ITI-007 (lumateperone): the abstract and body name ITI-007 throughout, while the committed cache holds only the title, whose 'serotonin, dopamine' reads as other substances (full text, 2026-12-04)",
+ "doi:10.1007/s00213-014-3704-1|Lumateperone",
  "_unrelated-alias: the checker matched an alias in the paper, not the row's claim; adjudicated by the dose-gates pass 2026-10-30",
  "doi:10.1016/s0006-2952(96)00767-8|Alcohol",
  "_synonym: the paper names the substance by a name the index does not carry",
