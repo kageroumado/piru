@@ -303,6 +303,9 @@ struct QuickLogView: View {
                             navigator.dismiss()
                         }
                     }
+                    #if os(Android)
+                        QuickLogSearchToolbarItem(tray: tray, searchActive: $searchActive)
+                    #endif
                     // One standard Edit action, text-labeled per the HIG ("Edit"
                     // is the canonical hard-to-symbolize action) — one sheet for
                     // everything editable here: routines & prescriptions, the
@@ -596,3 +599,23 @@ struct QuickLogView: View {
         }
     }
 }
+
+#if os(Android)
+    private struct QuickLogSearchToolbarItem: ToolbarContent {
+        let tray: DoseTrayModel
+        @Binding var searchActive: Bool
+
+        var body: some ToolbarContent {
+            if !tray.expandedItemIDs.isEmpty, !searchActive {
+                ToolbarItem(placement: .platformTopBarTrailing) {
+                    Button {
+                        searchActive = true
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .accessibilityLabel("Search substances")
+                }
+            }
+        }
+    }
+#endif
