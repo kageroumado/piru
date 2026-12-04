@@ -39,6 +39,7 @@ arrow.up.to.line	vertical_align_top	0
 arrow.uturn.backward	undo	0
 at	alternate_email	0
 atom	science	0
+backward.end.fill	skip_previous	1
 bandage.fill	healing	1
 barcode	barcode	0
 barcode.viewfinder	barcode_scanner	0
@@ -114,6 +115,7 @@ curlybraces	data_object	0
 cylinder.split.1x2	database	0
 delete.left	backspace	0
 diamond.fill	diamond	1
+doc.on.clipboard	content_paste	0
 doc.on.doc	content_copy	0
 doc.plaintext	description	0
 doc.richtext	article	0
@@ -133,6 +135,7 @@ exclamationmark.icloud	cloud_off	0
 exclamationmark.triangle	warning	0
 exclamationmark.triangle.fill	warning	1
 externaldrive	hard_drive	0
+externaldrive.badge.xmark	hard_drive	0
 eye.fill	visibility	1
 eye.slash	visibility_off	0
 eyedropper.halffull	colorize	0
@@ -145,11 +148,13 @@ flask.fill	science	1
 folder	folder	0
 folder.badge.plus	create_new_folder	0
 fork.knife	restaurant	0
+forward.end.fill	skip_next	1
 function	function	0
 gauge.with.dots.needle.33percent	speed	0
 gauge.with.needle	speed	0
 gear	settings	0
 gearshape	settings	0
+globe	language	0
 graduationcap.fill	school	1
 hand.draw	gesture	0
 hand.raised	front_hand	0
@@ -169,6 +174,7 @@ iphone	smartphone	0
 iphone.slash	mobile_off	0
 key	key	0
 key.horizontal	key	0
+key.icloud	cloud_lock	0
 ladybug	bug_report	0
 leaf	eco	0
 leaf.fill	eco	1
@@ -253,6 +259,7 @@ shield.fill	shield	1
 shield.lefthalf.filled	security	0
 shippingbox	package_2	0
 shippingbox.fill	package_2	1
+sidebar.left	left_panel_open	0
 slider.horizontal.3	tune	0
 slider.horizontal.below.square.filled.and.square	tune	0
 snowflake	ac_unit	0
