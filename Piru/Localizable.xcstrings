@@ -62873,6 +62873,46 @@
         }
       }
     },
+    "Deleted once delivered" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra al entregarse"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra al entregarse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimé une fois livré"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전달되면 삭제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送达即删除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送達即刪除"
+          }
+        }
+      }
+    },
     "Deletes journal records, profile, schedules, inventory, custom presets and local recovery copies. Watch deletion takes effect when it reconnects." : {
       "localizations" : {
         "es" : {
@@ -69908,6 +69948,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每張卡片是該物質自身的貢獻。機制是共享的，所以你的整體水平（上方圖表或「按機制」）可能更高。"
+          }
+        }
+      }
+    },
+    "Each change is encrypted here and sealed to your other devices and the people you share with." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se cifra aquí y se sella para tus otros dispositivos y las personas con las que compartes."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se cifra aquí y se sella para tus otros dispositivos y las personas con las que compartes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque modification est chiffrée ici et scellée pour tes autres appareils et les personnes avec qui tu partages."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 변경 사항은 이 기기에서 암호화되고, 내 다른 기기와 공유한 사람만 열 수 있도록 봉인됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。"
+          }
+        }
+      }
+    },
+    "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave AES-256-GCM, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave AES-256-GCM, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque modification est signée avec Ed25519 et chiffrée avec sa propre clé AES-256-GCM, scellée pour chaque appareil destinataire avec HPKE (X25519). Les clés d’un appareil ne le quittent jamais."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 변경 사항은 Ed25519로 서명되고 고유한 AES-256-GCM 키로 암호화되며, 그 키는 HPKE(X25519)로 각 수신 기기에 맞춰 봉인됩니다. 기기의 키는 그 기기를 떠나지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每项更改都用 Ed25519 签名，并用它自己的 AES-256-GCM 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項更改都用 Ed25519 簽署，並用它自己的 AES-256-GCM 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。"
           }
         }
       }
@@ -101801,6 +101921,46 @@
         }
       }
     },
+    "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tu diario en tus otros dispositivos y compártelo con las personas que elijas. La sincronización sigue desactivada hasta que la actives."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tu diario en tus otros dispositivos y compártelo con las personas que elijas. La sincronización sigue desactivada hasta que la actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouve ton journal sur tes autres appareils et partage-le avec les personnes de ton choix. La synchronisation reste désactivée tant que tu ne l’actives pas."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서도 저널을 이어 쓰고, 원하는 사람과 공유하세요. 직접 켜기 전까지 동기화는 꺼져 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让日记出现在你的其他设备上，并分享给你选择的人。在你开启之前，同步一直保持关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓日記出現在你的其他裝置上，並分享給你選擇的人。在你開啟之前，同步一直保持關閉。"
+          }
+        }
+      }
+    },
     "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal." : {
       "localizations" : {
         "es" : {
@@ -127498,7 +127658,6 @@
       }
     },
     "Not Now" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -131196,6 +131355,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關"
+          }
+        }
+      }
+    },
+    "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivada hasta que la actives. Cada cambio se cifra en este dispositivo y se sella para tus otros dispositivos y las personas con las que compartes. El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivada hasta que la actives. Cada cambio se cifra en este dispositivo y se sella para tus otros dispositivos y las personas con las que compartes. El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivée tant que tu ne l’actives pas. Chaque modification est chiffrée sur cet appareil et scellée pour tes autres appareils et les personnes avec qui tu partages. Le relais de Piru ne fait que transmettre les modifications scellées et supprime chacune dès qu’elle est livrée, donc ni Piru ni personne entre les deux ne peut les lire ou les modifier."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 켜기 전까지는 꺼져 있습니다. 모든 변경 사항은 이 기기에서 암호화되고, 내 다른 기기와 공유한 사람만 열 수 있도록 봉인됩니다. Piru의 릴레이는 봉인된 변경 사항을 전달만 하고 전달되면 바로 삭제하므로, Piru도 중간의 누구도 읽거나 바꿀 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认关闭，由你决定是否开启。每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設關閉，由你決定是否開啟。每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。"
           }
         }
       }
@@ -143183,6 +143382,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru、PsychonautWiki、試算表或加密備份"
+          }
+        }
+      }
+    },
+    "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le relais de Piru ne fait que transmettre les modifications scellées et supprime chacune dès qu’elle est livrée, donc ni Piru ni personne entre les deux ne peut les lire ou les modifier."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru의 릴레이는 봉인된 변경 사항을 전달만 하고 전달되면 바로 삭제하므로, Piru도 중간의 누구도 읽거나 바꿀 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。"
           }
         }
       }
@@ -162531,6 +162770,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone 鎖定時封存"
+          }
+        }
+      }
+    },
+    "Sealed on this device" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellado en este dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sellado en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scellé sur cet appareil"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 봉인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本设备上加密封存"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在本裝置上加密封存"
           }
         }
       }
@@ -182811,6 +183090,86 @@
         }
       }
     },
+    "Sync" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
+          }
+        }
+      }
+    },
+    "Sync your journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronise ton journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널 동기화"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步你的日記"
+          }
+        }
+      }
+    },
     "Synced from Apple Health. Check the number looks right." : {
       "localizations" : {
         "es" : {
@@ -198262,6 +198621,46 @@
         }
       }
     },
+    "Turn On Sync" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar sincronización"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer la synchronisation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 켜기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟同步"
+          }
+        }
+      }
+    },
     "Turn this on if places land in the wrong part of the world." : {
       "localizations" : {
         "es" : {
@@ -209185,6 +209584,46 @@
         }
       }
     },
+    "You choose who" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges con quién"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges con quién"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu choisis avec qui"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유할 사람은 내가 선택"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你决定分享给谁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由你決定分享給誰"
+          }
+        }
+      }
+    },
     "You don't have to do this alone" : {
       "localizations" : {
         "es" : {
@@ -211631,6 +212070,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的備註"
+          }
+        }
+      }
+    },
+    "Your other devices join once sync is on there too. A person sees your journal only after you share it with them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus otros dispositivos se unen cuando la sincronización también está activada en ellos. Una persona ve tu diario solo después de que lo compartas con ella."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus otros dispositivos se unen cuando la sincronización también está activada en ellos. Una persona ve tu diario solo después de que lo compartas con ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes autres appareils s’ajoutent dès que la synchronisation y est activée aussi. Une personne ne voit ton journal qu’après que tu le partages avec elle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기는 그 기기에서도 동기화를 켜면 참여합니다. 다른 사람은 내가 공유한 뒤에만 내 저널을 볼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的其他设备在也开启同步后加入。只有在你分享给某人之后，对方才能看到你的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的其他裝置在也開啟同步後加入。只有在你分享給某人之後，對方才能看到你的日記。"
           }
         }
       }
