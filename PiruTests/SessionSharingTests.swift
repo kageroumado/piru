@@ -182,8 +182,11 @@ struct SessionSharingTests {
         let emoji = try PairingCode(personID: identity.personID, publicKey: code.publicKey, name: "Bo", avatar: #require(ProfileAvatar.emoji("🦊")))
         #expect(PairingCode(url: emoji.url)?.avatar.text == "🦊")
 
+        var fields = URLComponents()
+        fields.percentEncodedQuery = code.url.fragment
+        fields.queryItems = fields.queryItems?.map { $0.name == "k" ? URLQueryItem(name: "k", value: "AAAA") : $0 }
         var components = try #require(URLComponents(url: code.url, resolvingAgainstBaseURL: false))
-        components.queryItems = components.queryItems?.map { $0.name == "k" ? URLQueryItem(name: "k", value: "AAAA") : $0 }
+        components.percentEncodedFragment = fields.percentEncodedQuery
         #expect(try PairingCode(url: #require(components.url)) == nil)
         #expect(try PairingCode(url: #require(URL(string: "piru://journal"))) == nil)
     }
