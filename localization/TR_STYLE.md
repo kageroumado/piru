@@ -87,6 +87,8 @@ The Turkish table is `localization/tr_translations.py` (English catalog key → 
 | oral · sublingual · buccal · insufflated · smoked · vaporized · inhaled | ağızdan (chip: Oral) · dil altı · yanak içi · burundan · dumanla · buhar yoluyla · solunum yoluyla |
 | rectal · transdermal · subcutaneous · intramuscular · intravenous | rektal · deriden · deri altı · kas içi · damar içi |
 | tolerance · cross-tolerance | tolerans · çapraz tolerans |
+| push-back (conditioned, compensatory) | karşı tepki |
+| releaser | salıverici; after a noun, salıvericisi (“serotonin salıvericileri”) |
 | withdrawal | yoksunluk |
 | steady state | kararlı durum |
 | clearance · bioavailability | klerens · biyoyararlanım |
@@ -106,6 +108,7 @@ The Turkish table is `localization/tr_translations.py` (English catalog key → 
 | favorite · profile · tab (UI) | favori · profil · sekme |
 | tag · note | etiket · not |
 | backup · restore | yedek · geri yükle |
+| recovery copy · recovery snapshot | kurtarma kopyası |
 | passphrase (backups) · passcode (app lock) | parola · erişim kodu |
 | decoy (journal, passcode) | sahte |
 | model · modeled · estimate | model · modellenen · tahmin |

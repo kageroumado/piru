@@ -126317,7 +126317,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Birleştirme, mevcut kayıtlarını tutar ve yedektekileri ekler. Değiştirme, önce mevcut verilerini siler (otomatik olarak bir kurtarma anlık görüntüsü alınır) ve yalnızca yedeği geri yükler."
+            "value" : "Birleştirme, mevcut kayıtlarını tutar ve yedektekileri ekler. Değiştirme, önce mevcut verilerini siler (otomatik olarak bir kurtarma kopyası alınır) ve yalnızca yedeği geri yükler."
           }
         },
         "zh-Hans" : {
@@ -141368,7 +141368,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Norfenfluramin, fenfluraminin kendisinden daha güçlü bir serotonin salıvericidir. 1990’ların kilo verme döneminde kalp kapağı hasarıyla ilişkilendirilen 5-HT₂B agonizmi dahil, farmakolojik etkinin çoğunu o sürükler."
+            "value" : "Norfenfluramin, fenfluraminin kendisinden daha güçlü bir serotonin salıvericisidir. 1990’ların kilo verme döneminde kalp kapağı hasarıyla ilişkilendirilen 5-HT₂B agonizmi dahil, farmakolojik etkinin çoğunu o sürükler."
           }
         },
         "zh-Hans" : {
@@ -147186,7 +147186,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telafi yanıtı koşullandıktan sonra, ipuçlarının madde olmadan sunulması karşı itmeyi dengesiz bırakır. Sonuç maddenin ayna görüntüsü gibi hissedilir: uyarıcının tanıdık ortamı uyarıcı olmadan yorgunluk, opioidinki opioid olmadan ağrı yaratabilir. Bu, duruma bağlı yoksunluğa giden yollardan biridir."
+            "value" : "Telafi yanıtı koşullandıktan sonra, ipuçlarının madde olmadan sunulması karşı tepkiyi dengelenmeden bırakır. Sonuç, maddenin ters yansıması gibi hissedilir: uyarıcının tanıdık ortamı uyarıcı olmadan yorgunluk, opioidinki opioid olmadan ağrı yaratabilir. Bu, duruma bağlı yoksunluğa giden yollardan biridir."
           }
         },
         "zh-Hans" : {
@@ -173534,7 +173534,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri yüklerken verilerinin üzerine yazılmadan önce kurtarılabilir bir anlık kopya alınır."
+            "value" : "Geri yüklerken verilerin değiştirilmeden önce bir kurtarma kopyası alınır."
           }
         },
         "zh-Hans" : {
@@ -176321,7 +176321,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geri yüklemeler anlık kopya saklar"
+            "value" : "Geri yüklemeler kurtarma kopyası saklar"
           }
         },
         "zh-Hans" : {
@@ -184337,7 +184337,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serotonin salıvericiler"
+            "value" : "Serotonin salıvericileri"
           }
         },
         "zh-Hans" : {
@@ -184395,7 +184395,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serotonin salıvericiler (SERT)"
+            "value" : "Serotonin salıvericileri (SERT)"
           }
         },
         "zh-Hans" : {
@@ -200092,7 +200092,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depolama, dışa aktarımlar ve kurtarma anlık görüntüleri"
+            "value" : "Depolama, dışa aktarımlar ve kurtarma kopyaları"
           }
         },
         "zh-Hans" : {
@@ -209801,7 +209801,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fikir"
+            "value" : "Temel mantık"
           }
         },
         "zh-Hans" : {
@@ -209859,7 +209859,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fikir"
+            "value" : "Temel mantık"
           }
         },
         "zh-Hans" : {
@@ -215158,7 +215158,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu işlem mevcut verilerini bu kopyadaki %@ ile değiştirir. Önce mevcut verilerinin anlık görüntüsü alınır, yani geri alınabilir. Yüklemek için sonrasında Piru’yu yeniden başlat."
+            "value" : "Bu işlem mevcut verilerini bu kopyadaki %@ ile değiştirir. Önce mevcut verilerinin kurtarma kopyası alınır, yani geri alınabilir. Yüklemek için sonrasında Piru’yu yeniden başlat."
           }
         },
         "zh-Hans" : {
@@ -224539,7 +224539,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir maddeyi tekrar tekrar kullanırsan beynin etkiyi beklemeyi öğrenir, sonra onu iptal etmek için karşı iter; böylece aynı doz daha az iş görür. Bu karşı itiş toleranstır. Bırakınca gevşeyip geri döner. Maddenin “tükenmesi” değil bu; sisteminin onun çevresinde yeniden dengelenmesi."
+            "value" : "Bir maddeyi tekrar tekrar kullanırsan beynin etkiyi beklemeyi öğrenir ve onu bastırmak için karşı tepki verir; böylece aynı doz daha az iş görür. Bu karşı tepki toleranstır. Bırakınca gevşeyip geri döner. Maddenin “tükenmesi” değil bu; sisteminin ona göre yeniden dengelenmesi."
           }
         },
         "zh-Hans" : {
@@ -229843,7 +229843,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir madde aynı yerde, aynı ritüelle tekrar tekrar alındığında vücut önceden dengelemeyi öğrenir. Doz daha gelmeden karşı itmeye başlar. Bu koşullanmış tepki toleransın gerçek bir parçasıdır: daha az hissedersin, kısmen çünkü sistemin işaretleri görüp hazırlığını yapmıştır."
+            "value" : "Bir madde aynı yerde, aynı ritüelle tekrar tekrar alındığında vücut önceden dengelemeyi öğrenir. Doz daha gelmeden karşı tepki vermeye başlar. Bu koşullanmış tepki toleransın gerçek bir parçasıdır: daha az hissedersin, kısmen çünkü sistemin işaretleri görüp hazırlığını yapmıştır."
           }
         },
         "zh-Hans" : {
@@ -230307,7 +230307,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bıraktığında o karşı itiş kısa süre karşılıksız kalır; yoksunluğun veya düşüşün çoğu zaman maddenin etkilerinin aynası gibi hissettirmesi bundandır (bir uyarıcının donukluğu, bir opioidin ağrıları)."
+            "value" : "Bıraktığında o karşı tepki kısa süre dengelenmeden kalır; yoksunluğun veya düşüşün çoğu zaman maddenin etkilerinin ters yansıması gibi hissettirmesi bundandır (uyarıcıdan sonra donukluk, opioidden sonra ağrılar)."
           }
         },
         "zh-Hans" : {
@@ -236702,7 +236702,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senin"
+            "value" : "Seninkiler"
           }
         },
         "zh-Hans" : {
