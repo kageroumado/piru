@@ -607,7 +607,7 @@ final class ProfileDirectory {
             }
             var updated = next[index]
             updated.profile.name = trimmed
-            updated.profile.avatar = avatar.withPhoto(nil)
+            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed)
             person = PiruPerson(
                 profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt,
                 pairedAs: pairedAs ?? updated.pairedAs,
@@ -617,7 +617,7 @@ final class ProfileDirectory {
             var paired = PiruPerson.new(
                 personID: personID,
                 name: trimmed,
-                avatar: avatar.withPhoto(nil),
+                avatar: PairingCode.cleanAvatar(avatar, name: trimmed),
                 color: color(forNewPerson: personID),
                 publicKey: publicKey,
             )

@@ -222,6 +222,85 @@ struct PairingLinkTrustTests {
         #expect(phone.reach(shownBack, scanned: true) == .bothWays)
         #expect(phone.reach(shownBack, scanned: false) == .claimedBothWays)
         #expect(phone.reach(code(name: "Ely"), scanned: true) == .oneWay)
+
+        let second = try phone.directory.addProfile(name: "Second").id
+        let toSecond = try code(name: "Bo", shownTo: phone.identities.identity(for: second).personID)
+        #expect(phone.reach(toSecond, scanned: true) == .bothWays)
+        #expect(phone.reach(toSecond, scanned: false) == .oneWay)
+    }
+
+    @Test
+    func `A scan of a code already paired records the profile it was shown to`() throws {
+        let phone = try Phone()
+        let first = phone.directory.activeProfileID
+        let second = try phone.directory.addProfile(name: "Second").id
+        let shownBack = try code(name: "Ely", shownTo: phone.identities.identity(for: second).personID)
+
+        let linked = try phone.pair(shownBack)
+        #expect(linked.pairedAs == first)
+        #expect(phone.prompt(shownBack) == .alreadyPaired(linked))
+        let scanned = try phone.pair(shownBack, scanned: true)
+        #expect(scanned.pairedAs == second)
+        #expect(scanned.profile == linked.profile)
+    }
+
+    @Test
+    func `Pairing again with a new key keeps the name this phone knows`() throws {
+        let phone = try Phone()
+        let ely = try phone.pair(code(name: "Ely"))
+        let devil = try #require(ProfileAvatar.emoji("😈"))
+        let newKey = ShareIdentity.make().publicKey.rawRepresentation
+        let repaired = try ShareReceiver.pair(
+            with: code(id: ely.id, key: newKey, name: "Bo", avatar: devil), replacingKey: true,
+            directory: phone.directory, identities: phone.identities,
+        )
+        #expect(repaired.publicKey == newKey)
+        #expect(repaired.profile.name == "Ely")
+        #expect(repaired.profile.avatar == ely.profile.avatar)
+    }
+
+    @Test
+    func `An emoji in another skin tone or presentation is a lookalike`() throws {
+        let phone = try Phone()
+        let wave = try phone.pair(code(name: "Ely", avatar: #require(ProfileAvatar.emoji("👋"))))
+        let cat = try phone.pair(code(name: "Bo", avatar: #require(ProfileAvatar.emoji("🐱"))))
+        #expect(try phone.prompt(code(name: "Zoe", avatar: #require(ProfileAvatar.emoji("👋🏽")))) == .lookalike(wave))
+        #expect(phone.prompt(code(name: "Zoe", avatar: ProfileAvatar(kind: .emoji, text: "🐱\u{FE0F}"))) == .lookalike(cat))
+        #expect(try phone.prompt(code(name: "Zoe", avatar: #require(ProfileAvatar.emoji("🐶")))) == .new)
+    }
+
+    @Test
+    func `Names that look the same to a person are lookalikes`() throws {
+        let phone = try Phone()
+        let ely = try phone.pair(code(name: "Ely Kagerou"))
+        for spoof in ["\u{0415}ly Kagerou", "Ely\u{00A0}Kagerou", "Ely  Kagerou", "E\u{034F}ly Kagerou", "E\u{3164}ly Kagerou", "𝐄ly Kagerou"] {
+            #expect(phone.prompt(code(name: spoof)) == .lookalike(ely), "\(spoof.unicodeScalars.map { String($0.value, radix: 16) })")
+        }
+        #expect(PairingCode.foldedName("李") != PairingCode.foldedName("黎"))
+        #expect(PairingCode.foldedName("Ρiru") == PairingCode.foldedName("Piru"))
+    }
+
+    @Test
+    func `A share from someone unpaired is checked like a link`() throws {
+        let phone = try Phone()
+        let cat = try #require(ProfileAvatar.emoji("🐱"))
+        let ely = try phone.pair(code(name: "Ely", avatar: cat))
+        let stranger = ShareIdentity.make().publicKey.rawRepresentation
+        #expect(ShareReceiver.lookalike(name: "ely", avatar: .monogram(for: "E"), key: stranger, directory: phone.directory) == ely)
+        #expect(ShareReceiver.lookalike(name: "Mallory", avatar: cat, key: stranger, directory: phone.directory) == ely)
+        #expect(ShareReceiver.lookalike(name: "Mallory", avatar: .monogram(for: "M"), key: stranger, directory: phone.directory) == nil)
+    }
+
+    @Test
+    func `A paired person's avatar is one emoji or two letters, without a photo`() throws {
+        let phone = try Phone()
+        let long = ProfileAvatar(kind: .emoji, text: "🐱🐶 and a long caption", photo: "elsewhere.jpg")
+        let person = try phone.directory.savePerson(
+            personID: UUID(), name: "Ely", avatar: long, publicKey: ShareIdentity.make().publicKey.rawRepresentation,
+        )
+        #expect(person.profile.avatar == ProfileAvatar(kind: .emoji, text: "🐱"))
+        let letters = ProfileAvatar(kind: .monogram, text: "\u{202E}abcdef")
+        #expect(PairingCode.cleanAvatar(letters, name: "Ely") == ProfileAvatar(kind: .monogram, text: "AB"))
     }
 
     @Test
@@ -252,9 +331,24 @@ struct PairingLinkTrustTests {
     }
 
     @Test
+    func `Names keep their emoji and joined letters whole`() {
+        for name in ["Ely 🏳️‍🌈", "👩‍💻 Ana", "🏳️‍⚧️", "Mo 🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", "👋🏽 Kai", "1️⃣ Bo"] {
+            #expect(PairingCode.cleanName(name) == name)
+        }
+        let persian = "\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"
+        #expect(PairingCode.cleanName(persian) == persian)
+        let hindi = "\u{0915}\u{094D}\u{200D}\u{0937}"
+        #expect(PairingCode.cleanName(hindi) == hindi)
+        #expect(PairingCode.cleanName("🐱\u{202E}\u{200E}Ely") == "🐱Ely")
+        #expect(PairingCode.cleanName("\u{200D}Ely\u{200C}") == "Ely")
+    }
+
+    @Test
     func `Names lose format characters and stay short`() throws {
         #expect(PairingCode.cleanName("E\u{202E}ly\u{200B}") == "Ely")
         #expect(PairingCode.cleanName("\u{200D} Ely \u{2066}") == "Ely")
+        #expect(PairingCode.cleanName("\u{3164}\u{115F}\u{FFA0}\u{2800}").isEmpty)
+        #expect(PairingCode.cleanName("E\u{3164}l\u{034F}y") == "Ely")
         let stacked = "E" + String(repeating: "\u{0301}", count: 500) + "ly"
         #expect(PairingCode.cleanName(stacked).isEmpty)
         #expect(PairingCode.cleanName(String(repeating: "é", count: 100)).utf8.count <= 120)

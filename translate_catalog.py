@@ -8160,6 +8160,10 @@ T = {
         "這個配對碼來自另一支手機。只有在%@就在你身邊、且你是從對方手機上掃描的情況下才配對，然後對照檢查碼。",
     ),
     "Pair Anyway": ("仍然配对", "仍然配對"),
+    "This is from a different phone. Add it only if you know who sent it.": (
+        "这来自另一部手机。只有在你知道是谁发送的情况下才添加。",
+        "這來自另一支手機。只有在你知道是誰傳送的情況下才加入。",
+    ),
     "If %@ already scanned your code, you're paired both ways. If not, show them yours.": (
         "如果%@已经扫描过你的配对码，你们就已双向配对。如果还没有，给对方看你的配对码。",
         "如果%@已經掃描過你的配對碼，你們就已雙向配對。如果還沒有，給對方看你的配對碼。",
@@ -10785,6 +10789,7 @@ if __name__ == "__main__":
             "You already paired with %@",
             "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.",
             "Pair Anyway",
+            "This is from a different phone. Add it only if you know who sent it.",
             "If %@ already scanned your code, you're paired both ways. If not, show them yours.",
             "The check code shows here once %@ sends you a session.",
             "Pair",

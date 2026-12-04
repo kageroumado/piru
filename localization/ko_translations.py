@@ -2004,6 +2004,7 @@ KO = {
     "You already paired with %@": "이미 %@와 연결했습니다",
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": "다른 폰의 코드입니다. %@이(가) 함께 있고 그 사람 폰에서 직접 스캔했을 때만 연결한 다음, 확인 코드를 비교하세요.",
     "Pair Anyway": "그래도 연결",
+    "This is from a different phone. Add it only if you know who sent it.": "다른 폰에서 보낸 것입니다. 누가 보냈는지 알 때만 추가하세요.",
     "If %@ already scanned your code, you're paired both ways. If not, show them yours.": "%@이(가) 이미 내 코드를 스캔했다면 양쪽에서 연결된 것입니다. 아직이라면 내 코드를 보여 주세요.",
     "The check code shows here once %@ sends you a session.": "%@이(가) 세션을 보내면 여기에 확인 코드가 표시됩니다.",
     "Pair with %@?": "%@와 연결할까요?",

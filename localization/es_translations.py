@@ -3738,6 +3738,7 @@ ES = {
     "You already paired with %@": "Ya te vinculaste con %@",
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": "Este código es de otro teléfono. Vincúlate solo si %@ está contigo y lo escaneaste desde su teléfono, y luego comparen los códigos de verificación.",
     "Pair Anyway": "Vincular de todos modos",
+    "This is from a different phone. Add it only if you know who sent it.": "Esto viene de otro teléfono. Añádelo solo si sabes quién lo envió.",
     "If %@ already scanned your code, you're paired both ways. If not, show them yours.": "Si %@ ya escaneó tu código, están vinculados en ambos sentidos. Si no, muéstrale el tuyo.",
     "The check code shows here once %@ sends you a session.": "El código de verificación aparece aquí cuando %@ te envíe una sesión.",
     # Profiles: shared stock and your name
