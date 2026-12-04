@@ -43,7 +43,7 @@ input surface.
 - [ ] Sources cited above for every pharmacology/dose/interaction change (or marked N/A)
 - [ ] Substance data changed via the pipeline (`pipeline/build.sh`), not by hand-editing the `.sqlite`
 - [ ] Tests added/updated for changed non-UI logic; the suite passes
-- [ ] Every new user-facing string is localized (EN + zh-Hans + zh-Hant + es + ko + fr + pt-BR + ru)
+- [ ] Every new user-facing string is localized (EN + zh-Hans + zh-Hant + es + ko + fr + pt-BR + ru + tr)
 - [ ] No new network calls, telemetry, or off-device data flow (see SECURITY.md)
 - [ ] Verified on a real device/simulator for curves, interactions, or notifications
 - [ ] `swiftformat --lint .` passes

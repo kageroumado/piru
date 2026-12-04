@@ -39,6 +39,7 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "library.common": "보통",
     "%lld interaction%@ detected": "상호작용 %lld개 감지됨",
     # 공용 형식·라벨 (format fragments)
     "· %@ std drinks": "· 표준잔 %@잔",

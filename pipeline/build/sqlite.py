@@ -12659,7 +12659,7 @@ class Build:
             stats["inserted"] += 1
         return stats
 
-    LOCALIZED_NAME_LANGS = ("es", "fr", "ko", "pt-BR", "ru", "zh-Hans", "zh-Hant")
+    LOCALIZED_NAME_LANGS = ("es", "fr", "ko", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant")
 
     def populate_localized_names(self) -> dict[str, int]:
         """Fill `localized_names` from curated JSON.
@@ -12698,7 +12698,9 @@ class Build:
                 name = entry.get(lang)
                 if not name:
                     continue
-                key = normalise(name)
+                # "İ" lowercases to "i" plus a combining dot, which a typed "i"
+                # would not match.
+                key = normalise(name).replace("i\u0307", "i")
                 owner = self.substance_ids.get(key)
                 if owner is not None and owner != sid:
                     raise SystemExit(

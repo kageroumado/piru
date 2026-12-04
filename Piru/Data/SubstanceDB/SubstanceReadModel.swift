@@ -7,9 +7,10 @@ import os
 /// the resolver treats as an English-tier fallback. Carries the SQL fragments
 /// for locale-first text resolution so every text table resolves the same way.
 ///
-/// Spanish, French, Korean, Brazilian Portuguese and Russian are UI languages
-/// whose substance *text* resolves as English — the bundled DB carries no prose
-/// in them — so only their substance titles differ (see ``LocalizedSubstanceName``).
+/// Spanish, French, Korean, Brazilian Portuguese, Russian and Turkish are UI
+/// languages whose substance *text* resolves as English — the bundled DB carries
+/// no prose in them — so only their substance titles differ (see
+/// ``LocalizedSubstanceName``).
 /// Every text resolver gates on ``isChinese``, never on `!= .en`.
 nonisolated enum ContentLanguage: String {
     case en
@@ -18,6 +19,7 @@ nonisolated enum ContentLanguage: String {
     case ko
     case ptBR = "pt-BR"
     case ru
+    case tr
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
 
@@ -98,6 +100,8 @@ nonisolated enum ContentLanguage: String {
             self = .ptBR
         } else if id.hasPrefix("ru") {
             self = .ru
+        } else if id.hasPrefix("tr") {
+            self = .tr
         } else if id.hasPrefix("zh") {
             let traditional = ["hant", "tw", "hk", "mo"].contains { id.contains($0) }
             self = traditional ? .zhHant : .zhHans

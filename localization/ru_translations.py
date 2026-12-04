@@ -13,6 +13,7 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    "library.common": "Обычная",
     "Times since last dose": "Время с последней дозы",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Насколько приятно, вероятно, будет ощущаться. Ниже исходного уровня — спад.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Насколько приятно, вероятно, будет ощущаться. По мере того как эффект проходит, ощущение возвращается к исходному уровню.",

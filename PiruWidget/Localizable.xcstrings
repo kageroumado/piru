@@ -45,6 +45,12 @@
             "value" : "%@ %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ при %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
           }
         },
         "zh-Hans" : {
@@ -161,6 +173,12 @@
             "value" : "%@ на %lld%%"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: yüzde %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -214,6 +232,12 @@
             "value" : "%@ дней"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gün"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265,6 +289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ч"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sa"
           }
         },
         "zh-Hans" : {
@@ -325,6 +355,12 @@
             "value" : "%@ в %@ на %lld%%"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ evresinde, yüzde %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -378,6 +414,12 @@
             "value" : "%@ мин"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dk"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +467,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
@@ -482,6 +530,12 @@
             "value" : "активно: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld aktif"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -532,6 +586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld уд/мин"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bpm"
           }
         },
         "zh-Hans" : {
@@ -593,6 +653,12 @@
             "value" : "%lld доза%@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld doz"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -644,6 +710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "записей: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt"
           }
         },
         "zh-Hans" : {
@@ -698,6 +770,12 @@
             "value" : "элементов: %lld"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld öğe"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -750,6 +828,12 @@
             "value" : "%lld из %lld сегодня"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün %lld/%lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -800,6 +884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lldч"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sa"
           }
         },
         "zh-Hans" : {
@@ -860,6 +950,12 @@
             "value" : "%lldч %lldм"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sa %lld dk"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lldм"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
           }
         },
         "zh-Hans" : {
@@ -988,6 +1090,12 @@
             }
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1038,6 +1146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+ещё %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld tane daha"
           }
         },
         "zh-Hans" : {
@@ -1093,6 +1207,12 @@
             "value" : "Ночное небо, пять мастей, фейерверки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir gece göğü, beş kart takımı, havai fişekler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1144,6 +1264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Небо, которое следует за днём"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günü izleyen bir gökyüzü"
           }
         },
         "zh-Hans" : {
@@ -1198,6 +1324,12 @@
             "value" : "Как обычно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam kararında"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1248,6 +1380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Послесвечение"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afterglow"
           }
         },
         "zh-Hans" : {
@@ -1302,6 +1440,12 @@
             "value" : "Всё принято"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hepsi alındı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1352,6 +1496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "и ещё %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ve %lld tane daha"
           }
         },
         "zh-Hans" : {
@@ -1406,6 +1556,12 @@
             "value" : "В любое время"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herhangi bir saatte"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1453,6 +1609,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora"
@@ -1510,6 +1672,12 @@
             "value" : "Пиво"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bira"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,6 +1728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Раз в две недели"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki haftada bir"
           }
         },
         "zh-Hans" : {
@@ -1615,6 +1789,12 @@
             "value" : "Чёрный лак, сусальное золото, город после заката"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyah lake, altın varak, hava karardıktan sonra bir şehir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1666,6 +1846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чёрный, бумажный и сигнальный циан, из индекса эффектов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyah, kâğıt ve sinyal camgöbeği; etki dizininden"
           }
         },
         "zh-Hans" : {
@@ -1720,6 +1906,12 @@
             "value" : "Давление"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tansiyon"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1770,6 +1962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Буккально"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanak içi"
           }
         },
         "zh-Hans" : {
@@ -1824,6 +2022,12 @@
             "value" : "По массе"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütleye göre"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1874,6 +2078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По объёму"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacme göre"
           }
         },
         "zh-Hans" : {
@@ -1929,6 +2139,12 @@
             "value" : "капс."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kapsül"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1980,6 +2196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "капс."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kapsül"
           }
         },
         "zh-Hans" : {
@@ -2035,6 +2257,12 @@
             "value" : "Объединять повторные записи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yinelenen kayıtları birleştir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2085,6 +2313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подъём"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükseliş"
           }
         },
         "zh-Hans" : {
@@ -2139,6 +2373,12 @@
             "value" : "Разгон"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükseliyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +2429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Концентрация"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konsantrasyon"
           }
         },
         "zh-Hans" : {
@@ -2244,6 +2490,12 @@
             "value" : "Прохладный сине-серый, тихо"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soğuk mavi-gri, sakin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2294,6 +2546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обратный отсчёт до следующего препарата по расписанию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki zamanlanmış ilacına geri sayım."
           }
         },
         "zh-Hans" : {
@@ -2348,6 +2606,12 @@
             "value" : "Текущая сессия"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mevcut seans"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2398,6 +2662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Свои дни"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel günler"
           }
         },
         "zh-Hans" : {
@@ -2452,6 +2722,12 @@
             "value" : "Свой интервал"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özel aralık"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2504,6 +2780,12 @@
             "value" : "Ежедневно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2554,6 +2836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тёмная тема"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu mod"
           }
         },
         "zh-Hans" : {
@@ -2609,6 +2897,12 @@
             "value" : "Глубокая фиолетовая ночь, спящая луна"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu mor gece, uyuyan bir ay"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2662,6 +2956,12 @@
             "value" : "Глубокая вода, биолюминесценция, медузы"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derin sular, biyolüminesans, denizanaları"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2709,6 +3009,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -2767,6 +3073,12 @@
             "value" : "кап."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "damla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2818,6 +3130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "кап."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "damla"
           }
         },
         "zh-Hans" : {
@@ -2872,6 +3190,12 @@
             "value" : "Пора"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekliyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2922,6 +3246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пора · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekliyor · %@"
           }
         },
         "zh-Hans" : {
@@ -2976,6 +3306,12 @@
             "value" : "Пора сейчас"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vakti geldi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3028,6 +3364,12 @@
             "value" : "эффекты заканчиваются около %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etkiler %@ civarında biter"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3075,6 +3417,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ely.pink"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
@@ -3133,6 +3481,12 @@
             "value" : "Изумрудный бархат, золотая фольга, красный, золото и зелёный"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zümrüt kadife, altın varak, kırmızı, altın ve yeşil"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3183,6 +3537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пустой желудок"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç karnına"
           }
         },
         "zh-Hans" : {
@@ -3238,6 +3598,12 @@
             "value" : "Гравированное золото, сливовая ночь, вращающееся колесо"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşlemeli altın, erik moru bir gece, dönen bir çark"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3289,6 +3655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записи"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar"
           }
         },
         "zh-Hans" : {
@@ -3343,6 +3715,12 @@
             "value" : "Раз в %lld дн."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günde bir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3393,6 +3771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Каждые 2 дня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 günde bir"
           }
         },
         "zh-Hans" : {
@@ -3447,6 +3831,12 @@
             "value" : "Каждые 2 недели"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 haftada bir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3499,6 +3889,12 @@
             "value" : "Через день"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün aşırı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3549,6 +3945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Натощак"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
           }
         },
         "zh-Hans" : {
@@ -3604,6 +4006,12 @@
             "value" : "Светлячки над тёмным лугом"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karanlık bir çayırın üstünde ateşböcekleri"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3654,6 +4062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следовать системе"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistemi izle"
           }
         },
         "zh-Hans" : {
@@ -3708,6 +4122,12 @@
             "value" : "Полный приём пищи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam öğün"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3755,6 +4175,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatsby"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gatsby"
@@ -3812,6 +4238,12 @@
             "value" : "Graphite"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3859,6 +4291,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanabi"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanabi"
@@ -3916,6 +4354,12 @@
             "value" : "Пульс"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp atış hızı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3968,6 +4412,12 @@
             "value" : "тяжёлая"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ağır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,6 +4465,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebi Arcade"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hebi Arcade"
@@ -4072,6 +4528,12 @@
             "value" : "Высокая достоверность"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek güven"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4122,6 +4584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ингаляция"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solunum yoluyla"
           }
         },
         "zh-Hans" : {
@@ -4176,6 +4644,12 @@
             "value" : "Инсуффляция"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burundan"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4226,6 +4700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Интенсивность"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoğunluk"
           }
         },
         "zh-Hans" : {
@@ -4280,6 +4760,12 @@
             "value" : "Внутримышечно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas içi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4330,6 +4816,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Внутривенно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damar içi"
           }
         },
         "zh-Hans" : {
@@ -4384,6 +4876,12 @@
             "value" : "Запасы"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envanter"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4431,6 +4929,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irie"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Irie"
@@ -4488,6 +4992,12 @@
             "value" : "Jellyfish"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jellyfish"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4540,6 +5050,12 @@
             "value" : "Калейдоскоп"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaleidoscope"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4587,6 +5103,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumo"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kumo"
@@ -4644,6 +5166,12 @@
             "value" : "Последняя запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son kayıt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4694,6 +5222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Последняя запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son kayıt"
           }
         },
         "zh-Hans" : {
@@ -4748,6 +5282,12 @@
             "value" : "Живот слева"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol karın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4798,6 +5338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Левая рука"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol kol"
           }
         },
         "zh-Hans" : {
@@ -4852,6 +5398,12 @@
             "value" : "Левая ягодица"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol kalça"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4902,6 +5454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Левое бедро (вентроглютеально)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol yan kalça (ventrogluteal)"
           }
         },
         "zh-Hans" : {
@@ -4956,6 +5514,12 @@
             "value" : "Левое бедро"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol uyluk"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5006,6 +5570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Меньше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha az"
           }
         },
         "zh-Hans" : {
@@ -5060,6 +5630,12 @@
             "value" : "Меньше обычного"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her zamankinden az"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5110,6 +5686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Светлая тема"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık mod"
           }
         },
         "zh-Hans" : {
@@ -5164,6 +5746,12 @@
             "value" : "Лёгкий перекус"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif atıştırmalık"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5211,6 +5799,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linen"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linen"
@@ -5268,6 +5862,12 @@
             "value" : "Записывает одну дозу препарата по расписанию."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanlanmış bir ilacın tek dozunu kaydeder."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5318,6 +5918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записывает твои оставшиеся добавки на сегодня."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün kalan takviyelerini kaydeder."
           }
         },
         "zh-Hans" : {
@@ -5372,6 +5978,12 @@
             "value" : "Низкая достоверность"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşük güven"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5422,6 +6034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Я"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben"
           }
         },
         "zh-Hans" : {
@@ -5476,6 +6094,12 @@
             "value" : "Приём пищи"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğün"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5526,6 +6150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Идентификация препарата"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlaç kimliği"
           }
         },
         "zh-Hans" : {
@@ -5580,6 +6210,12 @@
             "value" : "Средняя достоверность"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta güven"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5630,6 +6266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Препараты"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlaçlar"
           }
         },
         "zh-Hans" : {
@@ -5684,6 +6326,12 @@
             "value" : "Ежемесячно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aylık"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5736,6 +6384,12 @@
             "value" : "Ещё"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5786,6 +6440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Больше обычного"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalden fazla"
           }
         },
         "zh-Hans" : {
@@ -5841,6 +6501,12 @@
             "value" : "Неоновый город на ЭЛТ-экране"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CRT ekranda neon şehir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5892,6 +6558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нейтральные серые, ничего не движется"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötr griler, hiçbir şey kıpırdamıyor"
           }
         },
         "zh-Hans" : {
@@ -5946,6 +6618,12 @@
             "value" : "Следующая доза"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki doz"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5996,6 +6674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Следующее напоминание"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki hatırlatıcı"
           }
         },
         "zh-Hans" : {
@@ -6051,6 +6735,12 @@
             "value" : "Ночь и розовый, стикеры и пиксели"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gece ve pembe, çıkartmalar ve pikseller"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6101,6 +6791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет активной сессии"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif seans yok"
           }
         },
         "zh-Hans" : {
@@ -6155,6 +6851,12 @@
             "value" : "Пока нет записей"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kayıt yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6205,6 +6907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня нет препаратов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün ilaç yok"
           }
         },
         "zh-Hans" : {
@@ -6259,6 +6967,12 @@
             "value" : "Нет недавних записей"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakın tarihli kayıt yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6309,6 +7023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not"
           }
         },
         "zh-Hans" : {
@@ -6363,6 +7083,12 @@
             "value" : "Ничего не активно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif bir şey yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6413,6 +7139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сейчас ничего не активно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an aktif bir şey yok"
           }
         },
         "zh-Hans" : {
@@ -6467,6 +7199,12 @@
             "value" : "Нечего принимать"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleyen yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6517,6 +7255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не отслеживается"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip edilen yok"
           }
         },
         "zh-Hans" : {
@@ -6571,6 +7315,12 @@
             "value" : "Спад"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İniş"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6621,6 +7371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начало действия"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç"
           }
         },
         "zh-Hans" : {
@@ -6675,6 +7431,12 @@
             "value" : "Внутрь"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oral"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6725,6 +7487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Другое"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer"
           }
         },
         "zh-Hans" : {
@@ -6779,6 +7547,12 @@
             "value" : "Закончилось"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tükendi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6826,6 +7600,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper Garden"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paper Garden"
@@ -6881,6 +7661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пик"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zirve"
           }
         },
         "zh-Hans" : {
@@ -6941,6 +7727,12 @@
             "value" : "пик с %@ до %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zirve %@ ile %@ arası"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6992,6 +7784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Барвинок, снег и иней"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cezayir menekşesi mavisi, kar ve kırağı"
           }
         },
         "zh-Hans" : {
@@ -7046,6 +7844,12 @@
             "value" : "Пинта"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pint"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7093,6 +7897,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -7151,6 +7961,12 @@
             "value" : "Сливовый и фуксия, из открытой энциклопедии"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık ansiklopediden erik moru ve fuşya"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7202,6 +8018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранить записи (%lld)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt ekle"
           }
         },
         "zh-Hans" : {
@@ -7256,6 +8078,12 @@
             "value" : "Ректально"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rektal"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7306,6 +8134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Живот справа"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ karın"
           }
         },
         "zh-Hans" : {
@@ -7360,6 +8194,12 @@
             "value" : "Правая рука"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ kol"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7410,6 +8250,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правая ягодица"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ kalça"
           }
         },
         "zh-Hans" : {
@@ -7464,6 +8310,12 @@
             "value" : "Правое бедро (вентроглютеально)"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ yan kalça (ventrogluteal)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7514,6 +8366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Правое бедро"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ uyluk"
           }
         },
         "zh-Hans" : {
@@ -7568,6 +8426,12 @@
             "value" : "Посмотри, сколько осталось от того, что отслеживаешь."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip ettiklerinden ne kadar kaldığını gör."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7618,6 +8482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Посмотри записи в текущей сессии."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mevcut seansındaki kayıtları gör."
           }
         },
         "zh-Hans" : {
@@ -7672,6 +8542,12 @@
             "value" : "Посмотри расписание препаратов на сегодня и запиши дозу с главного экрана."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün ilaç zamanlamasını gör ve Ana Ekrandan doz kaydet."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7724,6 +8600,12 @@
             "value" : "Посмотри последнюю запись и когда она была сделана."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En son kaydını ve ne zaman kaydedildiğini gör."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7771,6 +8653,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selenia"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selenia"
@@ -7828,6 +8716,12 @@
             "value" : "Сессия"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seans"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7878,6 +8772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шот"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shot"
           }
         },
         "zh-Hans" : {
@@ -7932,6 +8832,12 @@
             "value" : "С %@"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ itibarıyla"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7979,6 +8885,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slate"
@@ -8036,6 +8948,12 @@
             "value" : "Перекус"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atıştırmalık"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8087,6 +9005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мягкий розовый, яркий розовый, жидкое стекло"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumuşak pembe, canlı pembe, liquid glass"
           }
         },
         "zh-Hans" : {
@@ -8141,6 +9065,12 @@
             "value" : "Определённые дни"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belirli günler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8188,6 +9118,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfield"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfield"
@@ -8246,6 +9182,12 @@
             "value" : "Стальной синий и золото под тысячей звёзд"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bin yıldızın altında çelik mavisi ve altın"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8296,6 +9238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Крепость"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç"
           }
         },
         "zh-Hans" : {
@@ -8350,6 +9298,12 @@
             "value" : "Подкожно"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deri altı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8402,6 +9356,12 @@
             "value" : "Сублингвально"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil altı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8449,6 +9409,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -8506,6 +9472,12 @@
             "value" : "Добавки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takviyeler"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8557,6 +9529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "таб."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tablet"
           }
         },
         "zh-Hans" : {
@@ -8612,6 +9590,12 @@
             "value" : "таб."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tablet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8662,6 +9646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принять %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al: %@"
           }
         },
         "zh-Hans" : {
@@ -8716,6 +9706,12 @@
             "value" : "Принять все добавки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm takviyeleri al"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8766,6 +9762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принять препарат"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlacı al"
           }
         },
         "zh-Hans" : {
@@ -8820,6 +9822,12 @@
             "value" : "Принять добавки"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takviyeleri al"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8870,6 +9878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На сегодня всё."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünlük bu kadar."
           }
         },
         "zh-Hans" : {
@@ -8924,6 +9938,12 @@
             "value" : "Эта кривая достигает диапазона тяжёлой дозы"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu eğri ağır doz aralığına ulaşıyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8974,6 +9994,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лента"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaman çizelgesi"
           }
         },
         "zh-Hans" : {
@@ -9029,6 +10055,12 @@
             "value" : "Сегодня"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9079,6 +10111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Препараты на сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünün ilaçları"
           }
         },
         "zh-Hans" : {
@@ -9133,6 +10171,12 @@
             "value" : "Трансдермально"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriden"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9180,6 +10224,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsuki"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsuki"
@@ -9238,6 +10288,12 @@
             "value" : "ед."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ünite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9291,6 +10347,12 @@
             "value" : "ед."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ünite"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9341,6 +10403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не подтверждено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrulanmamış"
           }
         },
         "zh-Hans" : {
@@ -9396,6 +10464,12 @@
             "value" : "Тёплая бумага и уголь, тихо"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıcak kâğıt ve kömür karası, sakin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9447,6 +10521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Васи, разглаженный песок, сакура"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Washi, tırmıklanmış kum, sakura"
           }
         },
         "zh-Hans" : {
@@ -9501,6 +10581,12 @@
             "value" : "Спад"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etki geçiyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9551,6 +10637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Еженедельно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık"
           }
         },
         "zh-Hans" : {
@@ -9605,6 +10697,12 @@
             "value" : "Вино"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarap"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9652,6 +10750,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuki"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yuki"

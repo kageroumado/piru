@@ -286,7 +286,7 @@ enum SubstanceLibrary {
                 keys.substances[id] = substance
             }
             for name in [entry.name, entry.displayName ?? ""] {
-                let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                let key = SubstanceStore.searchKey(name)
                 if !key.isEmpty, keys.names[key] == nil { keys.names[key] = id }
             }
         }

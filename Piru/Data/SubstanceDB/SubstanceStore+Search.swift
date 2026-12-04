@@ -62,6 +62,14 @@ nonisolated struct PersonalSearchKeys: Sendable {
 extension SubstanceStore {
     // MARK: - Search
 
+    /// A typed or personal name as a search key. A capital "İ" lowercases to "i"
+    /// plus a combining dot, which no catalog key carries, so the dot is dropped.
+    nonisolated static func searchKey(_ text: String) -> String {
+        text.lowercased()
+            .replacingOccurrences(of: "i\u{307}", with: "i")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Ranked search: exact name → alias → prefix → contains → fuzzy, keeping
     /// the matched alias on each hit.
     ///
@@ -114,7 +122,7 @@ extension SubstanceStore {
         limit: Int,
         personal: PersonalSearchKeys = .empty,
     ) -> [SubstanceMatch] {
-        let q = query.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let q = searchKey(query)
         guard !q.isEmpty else { return [] }
         let nameIndex = personal.names.isEmpty
             ? catalogNames
