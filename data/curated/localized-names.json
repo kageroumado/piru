@@ -1,5 +1,5 @@
 {
-  "_comment": "The title a native speaker expects for a substance in each app language — the Spanish DCI (Ketamina), the French DCI (Kétamine), the Brazilian DCB (Cetamina), the Korean name (케타민), the mainland generic (氯胺酮), Taiwan's name (愷他命). One name per language, curated for recognition: never a street name, never a brand. A language is present only where its name differs from the canonical one; research chemicals and code names (2C-B, MDMA, LSD) have no entry and show as-is everywhere. Taiwan names follow TFDA/controlled-drug-list usage, which often differs from the mainland beyond script (阿普唑他, 特拉瑪竇). Display only: the app adds every name to its search index in every language, so search is identical everywhere, and the app shows the canonical name instead when the user turns on English substance names. Brazilian Portuguese titles follow ANVISA's DCB and Portaria 344 spellings (diidrocodeína, not di-hidrocodeína); a compound with no established Brazilian name has none. Korean titles follow KJournal's Korean substance list (KJournal/KJournal-iOS port/i18n/substance_names.ko.json); two that name a plant for a compound were set by hand (THC keeps 'THC', since 대마 names Cannabis).",
+  "_comment": "The title a native speaker expects for a substance in each app language — the Spanish DCI (Ketamina), the French DCI (Kétamine), the Brazilian DCB (Cetamina), the Korean name (케타민), the mainland generic (氯胺酮), Taiwan's name (愷他命). One name per language, curated for recognition: never a street name, never a brand. A language is present only where its name differs from the canonical one; research chemicals and code names (2C-B, MDMA, LSD) have no entry and show as-is everywhere. Taiwan names follow TFDA/controlled-drug-list usage, which often differs from the mainland beyond script (阿普唑他, 特拉瑪竇). Display only: the app adds every name to its search index in every language, so search is identical everywhere, and the app shows the canonical name instead when the user turns on English substance names. Brazilian Portuguese titles follow ANVISA's DCB and Portaria 344 spellings (diidrocodeína, not di-hidrocodeína); a compound with no established Brazilian name has none. Korean titles start from KJournal's Korean substance list (KJournal/KJournal-iOS port/i18n/substance_names.ko.json); a substance that list does not name takes the Ministry of Food and Drug Safety's ingredient name (포수클로랄 for chloral hydrate, 아플로쿠알론 for afloqualone), and a plant takes its Korean plant name (노루궁뎅이버섯, 영지버섯, 은행잎). Two that name a plant for a compound were set by hand (THC keeps 'THC', since 대마 names Cannabis).",
   "names": [
     {
       "substance": "1,4-Butanediol",
@@ -24,6 +24,7 @@
       "substance": "2-Methyl-2-Butanol",
       "es": "2-Metil-2-butanol",
       "fr": "2-Méthyl-2-butanol",
+      "ko": "2-메틸-2-부탄올",
       "pt-BR": "2-Metil-2-butanol",
       "ru": "2-Метил-2-бутанол",
       "zh-Hans": "2-甲基-2-丁醇",
@@ -48,6 +49,7 @@
       "substance": "4-Methylaminorex",
       "es": "4-Metilaminorex",
       "fr": "4-Méthylaminorex",
+      "ko": "4-메틸아미노렉스",
       "pt-BR": "4-Metilaminorex",
       "ru": "4-Метиламинорекс",
       "zh-Hans": "4-甲基阿米雷司"
@@ -66,6 +68,7 @@
       "substance": "6-Monoacetylmorphine",
       "es": "6-Monoacetilmorfina",
       "fr": "6-Monoacétylmorphine",
+      "ko": "6-모노아세틸모르핀",
       "pt-BR": "6-Monoacetilmorfina",
       "ru": "6-Моноацетилморфин",
       "zh-Hans": "6-单乙酰吗啡",
@@ -74,6 +77,7 @@
     {
       "substance": "7-Hydroxymitragynine",
       "es": "7-Hidroximitraginina",
+      "ko": "7-하이드록시미트라기닌",
       "pt-BR": "7-Hidroximitraginina",
       "ru": "7-Гидроксимитрагинин",
       "zh-Hans": "7-羟基帽柱木碱",
@@ -89,8 +93,13 @@
       "zh-Hant": "α-乙基色胺"
     },
     {
+      "substance": "Acalabrutinib",
+      "ko": "아칼라브루티닙"
+    },
+    {
       "substance": "Acamprosate",
       "es": "Acamprosato",
+      "ko": "아캄프로세이트",
       "pt-BR": "Acamprosato",
       "ru": "Акампросат",
       "zh-Hans": "阿坎酸",
@@ -107,15 +116,25 @@
       "substance": "Acetaminophen",
       "es": "Paracetamol",
       "fr": "Paracétamol",
+      "ko": "아세트아미노펜",
       "pt-BR": "Paracetamol",
       "ru": "Парацетамол",
       "zh-Hans": "对乙酰氨基酚",
       "zh-Hant": "乙醯胺酚"
     },
     {
+      "substance": "Acetaminophen-Codeine",
+      "ko": "아세트아미노펜-코데인"
+    },
+    {
+      "substance": "Acetildenafil",
+      "ko": "아세틸덴아필"
+    },
+    {
       "substance": "Acetyl-L-Carnitine",
       "es": "Acetil-L-carnitina",
       "fr": "Acétyl-L-carnitine",
+      "ko": "아세틸-L-카르니틴",
       "pt-BR": "Acetil-L-carnitina",
       "ru": "Ацетил-L-карнитин",
       "zh-Hans": "乙酰左卡尼汀",
@@ -125,6 +144,7 @@
       "substance": "Acetyldihydrocodeine",
       "es": "Acetildihidrocodeína",
       "fr": "Acétyldihydrocodéine",
+      "ko": "아세틸디하이드로코데인",
       "pt-BR": "Acetildiidrocodeína",
       "ru": "Ацетилдигидрокодеин",
       "zh-Hans": "乙酰二氢可待因",
@@ -141,14 +161,24 @@
       "zh-Hant": "乙醯吩坦尼"
     },
     {
+      "substance": "Aclidinium",
+      "ko": "아클리디니움"
+    },
+    {
       "substance": "Acrylfentanyl",
       "es": "Acrilfentanilo",
+      "ko": "아크릴펜타닐",
       "ru": "Акрилфентанил",
       "zh-Hans": "丙烯酰芬太尼",
       "zh-Hant": "丙烯醯吩坦尼"
     },
     {
+      "substance": "Acyclovir",
+      "ko": "아시클로비르"
+    },
+    {
       "substance": "Adinazolam",
+      "ko": "아디나졸람",
       "ru": "Адиназолам",
       "zh-Hans": "阿地唑仑",
       "zh-Hant": "阿地唑侖"
@@ -165,6 +195,7 @@
       "substance": "Afamelanotide",
       "es": "Afamelanotida",
       "fr": "Afamélanotide",
+      "ko": "아파멜라노타이드",
       "ru": "Афамеланотид",
       "zh-Hans": "阿法诺肽",
       "zh-Hant": "阿法諾肽"
@@ -172,6 +203,7 @@
     {
       "substance": "Afloqualone",
       "es": "Aflocualona",
+      "ko": "아플로쿠알론",
       "pt-BR": "Afloqualona",
       "ru": "Афлоквалон",
       "zh-Hans": "阿氟喹酮"
@@ -179,6 +211,7 @@
     {
       "substance": "Agmatine",
       "es": "Agmatina",
+      "ko": "아그마틴",
       "pt-BR": "Agmatina",
       "ru": "Агматин",
       "zh-Hans": "胍丁胺",
@@ -188,10 +221,15 @@
       "substance": "Agomelatine",
       "es": "Agomelatina",
       "fr": "Agomélatine",
+      "ko": "아고멜라틴",
       "pt-BR": "Agomelatina",
       "ru": "Агомелатин",
       "zh-Hans": "阿戈美拉汀",
       "zh-Hant": "阿戈美拉汀"
+    },
+    {
+      "substance": "Alclometasone",
+      "ko": "알클로메타손"
     },
     {
       "substance": "Alcohol",
@@ -203,16 +241,30 @@
       "zh-Hant": "酒精"
     },
     {
+      "substance": "Alendronate",
+      "ko": "알렌드로네이트"
+    },
+    {
       "substance": "Alfentanil",
       "es": "Alfentanilo",
+      "ko": "알펜타닐",
       "pt-BR": "Alfentanila",
       "ru": "Алфентанил",
       "zh-Hans": "阿芬太尼",
       "zh-Hant": "阿吩坦尼"
     },
     {
+      "substance": "Alfuzosin",
+      "ko": "알푸조신"
+    },
+    {
+      "substance": "Alirocumab",
+      "ko": "알리로쿠맙"
+    },
+    {
       "substance": "Allobarbital",
       "es": "Alobarbital",
+      "ko": "알로바르비탈",
       "pt-BR": "Alobarbital",
       "ru": "Аллобарбитал",
       "zh-Hans": "阿洛巴比妥",
@@ -221,6 +273,7 @@
     {
       "substance": "Allopurinol",
       "es": "Alopurinol",
+      "ko": "알로푸리놀",
       "pt-BR": "Alopurinol",
       "ru": "Аллопуринол",
       "zh-Hans": "别嘌醇",
@@ -234,6 +287,7 @@
     {
       "substance": "Almotriptan",
       "es": "Almotriptán",
+      "ko": "알모트립탄",
       "pt-BR": "Almotriptana",
       "ru": "Алмотриптан",
       "zh-Hans": "阿莫曲坦",
@@ -243,6 +297,7 @@
       "substance": "Alogliptin",
       "es": "Alogliptina",
       "fr": "Alogliptine",
+      "ko": "알로글립틴",
       "pt-BR": "Alogliptina",
       "ru": "Алоглиптин",
       "zh-Hans": "阿格列汀",
@@ -259,6 +314,7 @@
       "substance": "Alpha-Lipoic Acid",
       "es": "Ácido alfa-lipoico",
       "fr": "Acide alpha-lipoïque",
+      "ko": "알파리포산",
       "pt-BR": "Ácido alfa-lipoico",
       "ru": "Альфа-липоевая кислота",
       "zh-Hans": "α-硫辛酸",
@@ -272,17 +328,35 @@
       "zh-Hant": "阿普唑他"
     },
     {
+      "substance": "Aluminum hydroxide",
+      "ko": "수산화알루미늄"
+    },
+    {
       "substance": "Amanita Citrina",
+      "ko": "노란광대버섯",
       "ru": "Мухомор поганковидный",
       "zh-Hans": "橙黄鹅膏"
     },
     {
+      "substance": "Amanita Muscaria",
+      "ko": "광대버섯"
+    },
+    {
+      "substance": "Amanita Pantherina",
+      "ko": "알광대버섯"
+    },
+    {
       "substance": "Amantadine",
       "es": "Amantadina",
+      "ko": "아만타딘",
       "pt-BR": "Amantadina",
       "ru": "Амантадин",
       "zh-Hans": "金刚烷胺",
       "zh-Hant": "金剛烷胺"
+    },
+    {
+      "substance": "Amcinonide",
+      "ko": "암시노니드"
     },
     {
       "substance": "Amfecloral",
@@ -294,6 +368,7 @@
       "substance": "Amfepramone",
       "es": "Anfepramona",
       "fr": "Amfépramone",
+      "ko": "암페프라몬",
       "pt-BR": "Anfepramona",
       "ru": "Амфепрамон",
       "zh-Hans": "安非拉酮",
@@ -309,20 +384,35 @@
     {
       "substance": "Amiloride",
       "es": "Amilorida",
+      "ko": "아미로라이드",
       "pt-BR": "Amilorida",
       "ru": "Амилорид",
       "zh-Hans": "阿米洛利",
       "zh-Hant": "阿米洛利"
     },
     {
+      "substance": "Amiloride-Hydrochlorothiazide",
+      "ko": "아미로라이드-히드로클로로티아지드"
+    },
+    {
       "substance": "Aminorex",
+      "ko": "아미노렉스",
       "ru": "Аминорекс",
       "zh-Hans": "阿米雷司",
       "zh-Hant": "阿米雷司"
     },
     {
+      "substance": "Aminotadalafil",
+      "ko": "아미노타다라필"
+    },
+    {
+      "substance": "Amiodarone",
+      "ko": "아미오다론"
+    },
+    {
       "substance": "Amisulpride",
       "es": "Amisulprida",
+      "ko": "아미설프라이드",
       "pt-BR": "Amissulprida",
       "ru": "Амисульприд",
       "zh-Hans": "氨磺必利",
@@ -331,6 +421,7 @@
     {
       "substance": "Amitriptyline",
       "es": "Amitriptilina",
+      "ko": "아미트립틸린",
       "pt-BR": "Amitriptilina",
       "ru": "Амитриптилин",
       "zh-Hans": "阿米替林",
@@ -339,6 +430,7 @@
     {
       "substance": "Amlodipine",
       "es": "Amlodipino",
+      "ko": "암로디핀",
       "pt-BR": "Anlodipino",
       "ru": "Амлодипин",
       "zh-Hans": "氨氯地平",
@@ -346,6 +438,7 @@
     },
     {
       "substance": "Amobarbital",
+      "ko": "아모바르비탈",
       "ru": "Амобарбитал",
       "zh-Hans": "异戊巴比妥",
       "zh-Hant": "異戊巴比妥"
@@ -353,6 +446,7 @@
     {
       "substance": "Amoxapine",
       "es": "Amoxapina",
+      "ko": "아목사핀",
       "pt-BR": "Amoxapina",
       "ru": "Амоксапин",
       "zh-Hans": "阿莫沙平",
@@ -362,10 +456,15 @@
       "substance": "Amoxicillin",
       "es": "Amoxicilina",
       "fr": "Amoxicilline",
+      "ko": "아목시실린",
       "pt-BR": "Amoxicilina",
       "ru": "Амоксициллин",
       "zh-Hans": "阿莫西林",
       "zh-Hant": "安莫西林"
+    },
+    {
+      "substance": "Amoxicillin-Clavulanate",
+      "ko": "아목시실린-클라불란산"
     },
     {
       "substance": "Amphetamine",
@@ -380,6 +479,7 @@
     {
       "substance": "Anastrozole",
       "es": "Anastrozol",
+      "ko": "아나스트로졸",
       "pt-BR": "Anastrozol",
       "ru": "Анастрозол",
       "zh-Hans": "阿那曲唑",
@@ -396,10 +496,15 @@
       "substance": "Apigenin",
       "es": "Apigenina",
       "fr": "Apigénine",
+      "ko": "아피게닌",
       "pt-BR": "Apigenina",
       "ru": "Апигенин",
       "zh-Hans": "芹菜素",
       "zh-Hant": "芹菜素"
+    },
+    {
+      "substance": "Apixaban",
+      "ko": "아픽사반"
     },
     {
       "substance": "Apomorphine",
@@ -413,6 +518,7 @@
     {
       "substance": "Apraclonidine",
       "es": "Apraclonidina",
+      "ko": "아프라클로니딘",
       "pt-BR": "Apraclonidina",
       "ru": "Апраклонидин"
     },
@@ -420,14 +526,20 @@
       "substance": "Arecoline",
       "es": "Arecolina",
       "fr": "Arécoline",
+      "ko": "아레콜린",
       "pt-BR": "Arecolina",
       "ru": "Ареколин",
       "zh-Hans": "槟榔碱",
       "zh-Hant": "檳榔鹼"
     },
     {
+      "substance": "Arformoterol",
+      "ko": "아르포르모테롤"
+    },
+    {
       "substance": "Aripiprazole",
       "es": "Aripiprazol",
+      "ko": "아리피프라졸",
       "pt-BR": "Aripiprazol",
       "ru": "Арипипразол",
       "zh-Hans": "阿立哌唑",
@@ -437,6 +549,7 @@
       "substance": "Asenapine",
       "es": "Asenapina",
       "fr": "Asénapine",
+      "ko": "아세나핀",
       "pt-BR": "Asenapina",
       "ru": "Азенапин",
       "zh-Hans": "阿塞那平",
@@ -444,6 +557,7 @@
     },
     {
       "substance": "Ashwagandha",
+      "ko": "아슈와간다",
       "ru": "Ашваганда",
       "zh-Hans": "南非醉茄",
       "zh-Hant": "南非醉茄"
@@ -451,6 +565,7 @@
     {
       "substance": "Asparaginase",
       "es": "Asparaginasa",
+      "ko": "아스파라기나제",
       "ru": "Аспарагиназа",
       "zh-Hans": "门冬酰胺酶",
       "zh-Hant": "門冬醯胺酶"
@@ -459,6 +574,7 @@
       "substance": "Aspirin",
       "es": "Aspirina",
       "fr": "Aspirine",
+      "ko": "아스피린",
       "pt-BR": "Ácido acetilsalicílico",
       "ru": "Аспирин",
       "zh-Hans": "阿司匹林",
@@ -467,6 +583,7 @@
     {
       "substance": "Atenolol",
       "fr": "Aténolol",
+      "ko": "아테놀롤",
       "ru": "Атенолол",
       "zh-Hans": "阿替洛尔",
       "zh-Hant": "阿替洛爾"
@@ -475,21 +592,32 @@
       "substance": "Atomoxetine",
       "es": "Atomoxetina",
       "fr": "Atomoxétine",
+      "ko": "아토목세틴",
       "pt-BR": "Atomoxetina",
       "ru": "Атомоксетин",
       "zh-Hans": "托莫西汀",
       "zh-Hant": "托莫西汀"
     },
     {
+      "substance": "Atorvastatin",
+      "ko": "아토르바스타틴"
+    },
+    {
       "substance": "Atropine",
       "es": "Atropina",
+      "ko": "아트로핀",
       "pt-BR": "Atropina",
       "ru": "Атропин",
       "zh-Hans": "阿托品",
       "zh-Hant": "阿托品"
     },
     {
+      "substance": "Auranofin",
+      "ko": "아우라노핀"
+    },
+    {
       "substance": "Avanafil",
+      "ko": "아바나필",
       "ru": "Аванафил",
       "zh-Hans": "阿伐那非",
       "zh-Hant": "阿伐那非"
@@ -502,18 +630,28 @@
       "zh-Hant": "死藤水"
     },
     {
+      "substance": "Azathioprine",
+      "ko": "아자티오프린"
+    },
+    {
       "substance": "Azelastine",
       "es": "Azelastina",
       "fr": "Azélastine",
+      "ko": "아젤라스틴",
       "pt-BR": "Azelastina",
       "ru": "Азеластин",
       "zh-Hans": "氮卓斯汀",
       "zh-Hant": "氮卓斯汀"
     },
     {
+      "substance": "Azelastine-Fluticasone",
+      "ko": "아젤라스틴-플루티카손"
+    },
+    {
       "substance": "Azithromycin",
       "es": "Azitromicina",
       "fr": "Azithromycine",
+      "ko": "아지트로마이신",
       "pt-BR": "Azitromicina",
       "ru": "Азитромицин",
       "zh-Hans": "阿奇霉素",
@@ -531,25 +669,69 @@
     },
     {
       "substance": "Bacopa Monnieri",
+      "ko": "브라흐미",
       "ru": "Бакопа Монье",
       "zh-Hans": "假马齿苋",
       "zh-Hant": "假馬齒莧"
     },
     {
+      "substance": "Baloxavir",
+      "ko": "발록사비르"
+    },
+    {
+      "substance": "Balsalazide",
+      "ko": "발살라지드"
+    },
+    {
+      "substance": "Banisteriopsis Caapi",
+      "ko": "아야와스카 덩굴"
+    },
+    {
       "substance": "Barbital",
+      "ko": "바르비탈",
       "ru": "Барбитал",
       "zh-Hans": "巴比妥",
       "zh-Hant": "巴比妥"
     },
     {
+      "substance": "Barium",
+      "ko": "바륨"
+    },
+    {
+      "substance": "Becaplermin",
+      "ko": "베카플레르민"
+    },
+    {
+      "substance": "Beclomethasone",
+      "ko": "베클로메타손"
+    },
+    {
       "substance": "Belinostat",
+      "ko": "벨리노스타트",
       "ru": "Белиностат",
       "zh-Hans": "贝利司他",
       "zh-Hant": "貝利司他"
     },
     {
+      "substance": "Belladonna",
+      "ko": "벨라돈나"
+    },
+    {
+      "substance": "Benazepril",
+      "ko": "베나제프릴"
+    },
+    {
+      "substance": "Bentazepam",
+      "ko": "벤타제팜"
+    },
+    {
+      "substance": "Benzocaine",
+      "ko": "벤조카인"
+    },
+    {
       "substance": "Benzonatate",
       "es": "Benzonatato",
+      "ko": "벤조나테이트",
       "pt-BR": "Benzonatato",
       "ru": "Бензонатат",
       "zh-Hans": "苯佐那酯",
@@ -559,6 +741,7 @@
       "substance": "Benzphetamine",
       "es": "Benzfetamina",
       "fr": "Benzphétamine",
+      "ko": "벤즈페타민",
       "pt-BR": "Benzfetamina",
       "ru": "Бензфетамин",
       "zh-Hans": "苄非他明",
@@ -574,9 +757,14 @@
       "zh-Hant": "苄達明"
     },
     {
+      "substance": "Benzylpenicillin",
+      "ko": "벤질페니실린"
+    },
+    {
       "substance": "Berberine",
       "es": "Berberina",
       "fr": "Berbérine",
+      "ko": "베르베린",
       "pt-BR": "Berberina",
       "ru": "Берберин",
       "zh-Hans": "小檗碱",
@@ -586,6 +774,7 @@
       "substance": "Beta-Alanine",
       "es": "Beta-alanina",
       "fr": "Bêta-alanine",
+      "ko": "베타알라닌",
       "pt-BR": "Beta-alanina",
       "ru": "Бета-аланин",
       "zh-Hans": "β-丙氨酸",
@@ -602,6 +791,7 @@
       "substance": "Betamethasone",
       "es": "Betametasona",
       "fr": "Bétaméthasone",
+      "ko": "베타메타손",
       "pt-BR": "Betametasona",
       "ru": "Бетаметазон",
       "zh-Hans": "倍他米松",
@@ -609,6 +799,7 @@
     },
     {
       "substance": "Betrixaban",
+      "ko": "베트릭사반",
       "ru": "Бетриксабан",
       "zh-Hans": "贝曲沙班",
       "zh-Hant": "貝曲沙班"
@@ -617,6 +808,7 @@
       "substance": "Bexarotene",
       "es": "Bexaroteno",
       "fr": "Bexarotène",
+      "ko": "벡사로텐",
       "pt-BR": "Bexaroteno",
       "ru": "Бексаротен",
       "zh-Hans": "贝沙罗汀",
@@ -626,6 +818,7 @@
       "substance": "Bezitramide",
       "es": "Bezitramida",
       "fr": "Bézitramide",
+      "ko": "베지트라마이드",
       "pt-BR": "Bezitramida",
       "ru": "Безитрамид",
       "zh-Hans": "贝齐米特",
@@ -634,14 +827,20 @@
     {
       "substance": "Bicalutamide",
       "es": "Bicalutamida",
+      "ko": "비칼루타마이드",
       "pt-BR": "Bicalutamida",
       "ru": "Бикалутамид",
       "zh-Hans": "比卡鲁胺",
       "zh-Hant": "比卡魯胺"
     },
     {
+      "substance": "Bicisate",
+      "ko": "비시세이트"
+    },
+    {
       "substance": "Bilastine",
       "es": "Bilastina",
+      "ko": "빌라스틴",
       "pt-BR": "Bilastina",
       "ru": "Биластин",
       "zh-Hans": "比拉斯汀",
@@ -650,21 +849,36 @@
     {
       "substance": "Bisacodyl",
       "es": "Bisacodilo",
+      "ko": "비사코딜",
       "pt-BR": "Bisacodil",
       "ru": "Бисакодил",
       "zh-Hans": "比沙可啶",
       "zh-Hant": "比沙可啶"
     },
     {
+      "substance": "Bismuth",
+      "ko": "비스무트"
+    },
+    {
+      "substance": "Bismuth subsalicylate",
+      "ko": "차살리실산비스무트"
+    },
+    {
       "substance": "Bisoprolol",
+      "ko": "비소프롤롤",
       "ru": "Бисопролол",
       "zh-Hans": "比索洛尔",
       "zh-Hant": "比索洛爾"
     },
     {
+      "substance": "Bivalirudin",
+      "ko": "비발리루딘"
+    },
+    {
       "substance": "Bleomycin",
       "es": "Bleomicina",
       "fr": "Bléomycine",
+      "ko": "블레오마이신",
       "pt-BR": "Bleomicina",
       "ru": "Блеомицин",
       "zh-Hans": "博来霉素",
@@ -681,19 +895,26 @@
       "zh-Hant": "藍蓮花"
     },
     {
+      "substance": "Botulinum Toxin Type A",
+      "ko": "보툴리눔 톡신 A형"
+    },
+    {
       "substance": "Bretazenil",
       "fr": "Brétazénil",
+      "ko": "브레타제닐",
       "ru": "Бретазенил"
     },
     {
       "substance": "Brexanolone",
       "es": "Brexanolona",
+      "ko": "브렉사놀론",
       "pt-BR": "Brexanolona",
       "ru": "Брексанолон"
     },
     {
       "substance": "Brexpiprazole",
       "es": "Brexpiprazol",
+      "ko": "브렉스피프라졸",
       "pt-BR": "Brexpiprazol",
       "ru": "Брекспипразол",
       "zh-Hans": "依匹哌唑",
@@ -701,6 +922,7 @@
     },
     {
       "substance": "Brivaracetam",
+      "ko": "브리바라세탐",
       "ru": "Бриварацетам",
       "zh-Hans": "布瓦西坦",
       "zh-Hant": "布瓦西坦"
@@ -729,6 +951,7 @@
       "substance": "Brompheniramine",
       "es": "Bromfeniramina",
       "fr": "Bromphéniramine",
+      "ko": "브롬페니라민",
       "pt-BR": "Bronfeniramina",
       "ru": "Бромфенирамин",
       "zh-Hans": "溴苯那敏",
@@ -736,9 +959,18 @@
     },
     {
       "substance": "Brotizolam",
+      "ko": "브로티졸람",
       "ru": "Бротизолам",
       "zh-Hans": "溴替唑仑",
       "zh-Hant": "溴替唑侖"
+    },
+    {
+      "substance": "Budesonide",
+      "ko": "부데소니드"
+    },
+    {
+      "substance": "Budesonide-Formoterol",
+      "ko": "부데소니드-포르모테롤"
     },
     {
       "substance": "Bufotenin",
@@ -754,10 +986,15 @@
       "substance": "Bumetanide",
       "es": "Bumetanida",
       "fr": "Bumétanide",
+      "ko": "부메타니드",
       "pt-BR": "Bumetanida",
       "ru": "Буметанид",
       "zh-Hans": "布美他尼",
       "zh-Hant": "布美他尼"
+    },
+    {
+      "substance": "Bupivacaine",
+      "ko": "부피바카인"
     },
     {
       "substance": "Buprenorphine",
@@ -772,6 +1009,7 @@
     {
       "substance": "Bupropion",
       "es": "Bupropión",
+      "ko": "부프로피온",
       "pt-BR": "Bupropiona",
       "ru": "Бупропион",
       "zh-Hans": "安非他酮",
@@ -789,6 +1027,7 @@
     {
       "substance": "Busulfan",
       "es": "Busulfano",
+      "ko": "부설판",
       "pt-BR": "Bussulfano",
       "ru": "Бусульфан",
       "zh-Hans": "白消安",
@@ -797,6 +1036,7 @@
     {
       "substance": "Butorphanol",
       "es": "Butorfanol",
+      "ko": "부토르파놀",
       "pt-BR": "Butorfanol",
       "ru": "Буторфанол",
       "zh-Hans": "布托啡诺",
@@ -805,6 +1045,7 @@
     {
       "substance": "Butyrfentanyl",
       "es": "Butirfentanilo",
+      "ko": "부티릴펜타닐",
       "pt-BR": "Butirfentanil",
       "ru": "Бутирфентанил",
       "zh-Hans": "丁酰芬太尼"
@@ -820,10 +1061,19 @@
       "zh-Hant": "咖啡因"
     },
     {
+      "substance": "Calcium",
+      "ko": "칼슘"
+    },
+    {
       "substance": "Camazepam",
+      "ko": "카마제팜",
       "ru": "Камазепам",
       "zh-Hans": "卡马西泮",
       "zh-Hant": "卡馬西泮"
+    },
+    {
+      "substance": "Canagliflozin",
+      "ko": "카나글리플로진"
     },
     {
       "substance": "Cannabidiolic acid",
@@ -842,17 +1092,27 @@
       "zh-Hant": "大麻"
     },
     {
+      "substance": "Capreomycin",
+      "ko": "카프레오마이신"
+    },
+    {
       "substance": "Carbamazepine",
       "es": "Carbamazepina",
       "fr": "Carbamazépine",
+      "ko": "카르바마제핀",
       "pt-BR": "Carbamazepina",
       "ru": "Карбамазепин",
       "zh-Hans": "卡马西平",
       "zh-Hant": "卡馬西平"
     },
     {
+      "substance": "Carbidopa-Levodopa",
+      "ko": "카르비도파-레보도파"
+    },
+    {
       "substance": "Carfentanil",
       "es": "Carfentanilo",
+      "ko": "카르펜타닐",
       "pt-BR": "Carfentanila",
       "ru": "Карфентанил",
       "zh-Hans": "卡芬太尼",
@@ -861,6 +1121,7 @@
     {
       "substance": "Cariprazine",
       "es": "Cariprazina",
+      "ko": "카리프라진",
       "pt-BR": "Cariprazina",
       "ru": "Карипразин",
       "zh-Hans": "卡利拉嗪",
@@ -876,13 +1137,19 @@
     {
       "substance": "Carvedilol",
       "fr": "Carvédilol",
+      "ko": "카르베딜롤",
       "ru": "Карведилол",
       "zh-Hans": "卡维地洛",
       "zh-Hant": "卡維地洛"
     },
     {
+      "substance": "Castor Oil",
+      "ko": "피마자유"
+    },
+    {
       "substance": "Cathine",
       "es": "Catina",
+      "ko": "카틴",
       "pt-BR": "Catina",
       "ru": "Катин",
       "zh-Hans": "去甲伪麻黄碱",
@@ -891,6 +1158,7 @@
     {
       "substance": "Cathinone",
       "es": "Catinona",
+      "ko": "카티논",
       "pt-BR": "Catinona",
       "ru": "Катинон",
       "zh-Hans": "卡西酮",
@@ -925,6 +1193,7 @@
       "substance": "CDP-Choline",
       "es": "Citicolina",
       "fr": "Citicoline",
+      "ko": "시티콜린",
       "pt-BR": "Citicolina",
       "ru": "Цитиколин",
       "zh-Hans": "胞磷胆碱",
@@ -934,14 +1203,28 @@
       "substance": "Cefadroxil",
       "es": "Cefadroxilo",
       "fr": "Céfadroxil",
+      "ko": "세파드록실",
       "pt-BR": "Cefadroxila",
       "ru": "Цефадроксил",
       "zh-Hans": "头孢羟氨苄",
       "zh-Hant": "頭孢羥氨苄"
     },
     {
+      "substance": "Cefazolin",
+      "ko": "세파졸린"
+    },
+    {
+      "substance": "Cefdinir",
+      "ko": "세프디니르"
+    },
+    {
+      "substance": "Cefditoren",
+      "ko": "세프디토렌"
+    },
+    {
       "substance": "Cefprozil",
       "es": "Cefprozilo",
+      "ko": "세프프로질",
       "pt-BR": "Cefprozila",
       "ru": "Цефпрозил",
       "zh-Hans": "头孢丙烯",
@@ -951,6 +1234,7 @@
       "substance": "Cefuroxime",
       "es": "Cefuroxima",
       "fr": "Céfuroxime",
+      "ko": "세푸록심",
       "pt-BR": "Cefuroxima",
       "ru": "Цефуроксим",
       "zh-Hans": "头孢呋辛",
@@ -959,6 +1243,7 @@
     {
       "substance": "Celecoxib",
       "fr": "Célécoxib",
+      "ko": "셀레콕시브",
       "pt-BR": "Celecoxibe",
       "ru": "Целекоксиб",
       "zh-Hans": "塞来昔布",
@@ -968,6 +1253,7 @@
       "substance": "Centrophenoxine",
       "es": "Meclofenoxato",
       "fr": "Méclofénoxate",
+      "ko": "센트로페녹신",
       "pt-BR": "Meclofenoxato",
       "ru": "Центрофеноксин",
       "zh-Hans": "甲氯芬酯",
@@ -977,15 +1263,21 @@
       "substance": "Cephalexin",
       "es": "Cefalexina",
       "fr": "Céfalexine",
+      "ko": "세팔렉신",
       "pt-BR": "Cefalexina",
       "ru": "Цефалексин",
       "zh-Hans": "头孢氨苄",
       "zh-Hant": "頭孢氨苄"
     },
     {
+      "substance": "Cerebrolysin",
+      "ko": "세레브롤리신"
+    },
+    {
       "substance": "Cetirizine",
       "es": "Cetirizina",
       "fr": "Cétirizine",
+      "ko": "세티리진",
       "pt-BR": "Cetirizina",
       "ru": "Цетиризин",
       "zh-Hans": "西替利嗪",
@@ -995,6 +1287,7 @@
       "substance": "Chamomile",
       "es": "Manzanilla",
       "fr": "Camomille",
+      "ko": "캐모마일",
       "pt-BR": "Camomila",
       "ru": "Ромашка",
       "zh-Hans": "洋甘菊",
@@ -1004,6 +1297,7 @@
       "substance": "Chloral Hydrate",
       "es": "Hidrato de cloral",
       "fr": "Hydrate de chloral",
+      "ko": "포수클로랄",
       "pt-BR": "Hidrato de cloral",
       "ru": "Хлоралгидрат",
       "zh-Hans": "水合氯醛",
@@ -1020,9 +1314,18 @@
       "zh-Hant": "氯二氮平"
     },
     {
+      "substance": "Chlorhexidine",
+      "ko": "클로르헥시딘"
+    },
+    {
+      "substance": "Chloroform",
+      "ko": "클로로포름"
+    },
+    {
       "substance": "Chloroprocaine",
       "es": "Cloroprocaína",
       "fr": "Chloroprocaïne",
+      "ko": "클로로프로카인",
       "pt-BR": "Cloroprocaína",
       "ru": "Хлорпрокаин",
       "zh-Hans": "氯普鲁卡因",
@@ -1031,6 +1334,7 @@
     {
       "substance": "Chlorothiazide",
       "es": "Clorotiazida",
+      "ko": "클로로티아지드",
       "pt-BR": "Clorotiazida",
       "ru": "Хлоротиазид",
       "zh-Hans": "氯噻嗪",
@@ -1040,6 +1344,7 @@
       "substance": "Chlorpheniramine",
       "es": "Clorfenamina",
       "fr": "Chlorphénamine",
+      "ko": "클로르페니라민",
       "pt-BR": "Clorfeniramina",
       "ru": "Хлорфенирамин",
       "zh-Hans": "氯苯那敏",
@@ -1048,6 +1353,7 @@
     {
       "substance": "Chlorpromazine",
       "es": "Clorpromazina",
+      "ko": "클로르프로마진",
       "pt-BR": "Clorpromazina",
       "ru": "Хлорпромазин",
       "zh-Hans": "氯丙嗪",
@@ -1061,6 +1367,14 @@
       "zh-Hant": "氯普噻噸"
     },
     {
+      "substance": "Chlorthalidone",
+      "ko": "클로르탈리돈"
+    },
+    {
+      "substance": "Chlorzoxazone",
+      "ko": "클로르족사존"
+    },
+    {
       "substance": "Choline bitartrate",
       "es": "Bitartrato de colina",
       "fr": "Bitartrate de choline",
@@ -1071,7 +1385,12 @@
       "zh-Hant": "酒石酸氫膽鹼"
     },
     {
+      "substance": "Ciclesonide",
+      "ko": "시클레소니드"
+    },
+    {
       "substance": "Cidofovir",
+      "ko": "시도포비르",
       "ru": "Цидофовир",
       "zh-Hans": "西多福韦",
       "zh-Hant": "西多福韋"
@@ -1080,6 +1399,7 @@
       "substance": "Cilastatin",
       "es": "Cilastatina",
       "fr": "Cilastatine",
+      "ko": "실라스타틴",
       "pt-BR": "Cilastatina",
       "ru": "Циластатин",
       "zh-Hans": "西司他丁",
@@ -1089,6 +1409,7 @@
       "substance": "Cimetidine",
       "es": "Cimetidina",
       "fr": "Cimétidine",
+      "ko": "시메티딘",
       "pt-BR": "Cimetidina",
       "ru": "Циметидин",
       "zh-Hans": "西咪替丁",
@@ -1104,21 +1425,32 @@
       "substance": "Ciprofloxacin",
       "es": "Ciprofloxacino",
       "fr": "Ciprofloxacine",
+      "ko": "시프로플록사신",
       "pt-BR": "Ciprofloxacino",
       "ru": "Ципрофлоксацин",
       "zh-Hans": "环丙沙星",
       "zh-Hant": "環丙沙星"
     },
     {
+      "substance": "Cisatracurium",
+      "ko": "시사트라쿠리움"
+    },
+    {
       "substance": "Citalopram",
+      "ko": "시탈로프람",
       "ru": "Циталопрам",
       "zh-Hans": "西酞普兰",
       "zh-Hant": "西酞普蘭"
     },
     {
+      "substance": "Citric Acid",
+      "ko": "구연산"
+    },
+    {
       "substance": "Clarithromycin",
       "es": "Claritromicina",
       "fr": "Clarithromycine",
+      "ko": "클래리트로마이신",
       "pt-BR": "Claritromicina",
       "ru": "Кларитромицин",
       "zh-Hans": "克拉霉素",
@@ -1128,6 +1460,7 @@
       "substance": "Clemastine",
       "es": "Clemastina",
       "fr": "Clémastine",
+      "ko": "클레마스틴",
       "pt-BR": "Clemastina",
       "ru": "Клемастин",
       "zh-Hans": "氯马斯汀",
@@ -1137,6 +1470,7 @@
       "substance": "Clindamycin",
       "es": "Clindamicina",
       "fr": "Clindamycine",
+      "ko": "클린다마이신",
       "pt-BR": "Clindamicina",
       "ru": "Клиндамицин",
       "zh-Hans": "克林霉素",
@@ -1144,28 +1478,40 @@
     },
     {
       "substance": "Clobazam",
+      "ko": "클로바잠",
       "ru": "Клобазам",
       "zh-Hans": "氯巴占",
       "zh-Hant": "氯巴占"
     },
     {
       "substance": "Clobenzorex",
+      "ko": "클로벤조렉스",
       "ru": "Клобензорекс",
       "zh-Hans": "氯苄雷司",
       "zh-Hant": "氯苄雷司"
     },
     {
+      "substance": "Clobetasol",
+      "ko": "클로베타솔"
+    },
+    {
       "substance": "Clomethiazole",
       "es": "Clometiazol",
       "fr": "Clométhiazole",
+      "ko": "클로메티아졸",
       "pt-BR": "Clometiazol",
       "ru": "Клометиазол",
       "zh-Hans": "氯美噻唑",
       "zh-Hant": "氯美噻唑"
     },
     {
+      "substance": "Clomiphene",
+      "ko": "클로미펜"
+    },
+    {
       "substance": "Clomipramine",
       "es": "Clomipramina",
+      "ko": "클로미프라민",
       "pt-BR": "Clomipramina",
       "ru": "Кломипрамин",
       "zh-Hans": "氯米帕明",
@@ -1202,27 +1548,35 @@
       "substance": "Clonitazene",
       "es": "Clonitaceno",
       "fr": "Clonitazène",
+      "ko": "클로니타젠",
       "pt-BR": "Clonitazeno",
       "ru": "Клонитазен",
       "zh-Hans": "氯尼他秦",
       "zh-Hant": "氯尼他秦"
     },
     {
+      "substance": "Clopidogrel",
+      "ko": "클로피도그렐"
+    },
+    {
       "substance": "Clorazepate",
       "es": "Clorazepato",
       "fr": "Clorazépate",
+      "ko": "클로라제페이트",
       "pt-BR": "Clorazepato",
       "ru": "Клоразепат"
     },
     {
       "substance": "Clotiazepam",
       "fr": "Clotiazépam",
+      "ko": "클로티아제팜",
       "ru": "Клотиазепам",
       "zh-Hans": "氯噻西泮",
       "zh-Hant": "氯噻西泮"
     },
     {
       "substance": "Cloxazolam",
+      "ko": "클록사졸람",
       "ru": "Клоксазолам",
       "zh-Hans": "氯噁唑仑",
       "zh-Hant": "氯噁唑侖"
@@ -1230,6 +1584,7 @@
     {
       "substance": "Clozapine",
       "es": "Clozapina",
+      "ko": "클로자핀",
       "pt-BR": "Clozapina",
       "ru": "Клозапин",
       "zh-Hans": "氯氮平",
@@ -1246,6 +1601,10 @@
       "zh-Hant": "古柯鹼"
     },
     {
+      "substance": "Cocoa",
+      "ko": "코코아"
+    },
+    {
       "substance": "Codeine",
       "es": "Codeína",
       "fr": "Codéine",
@@ -1256,6 +1615,18 @@
       "zh-Hant": "可待因"
     },
     {
+      "substance": "Codeine-Guaifenesin",
+      "ko": "코데인-구아이페네신"
+    },
+    {
+      "substance": "Colchicine",
+      "ko": "콜히친"
+    },
+    {
+      "substance": "Colistimethate",
+      "ko": "콜리스티메테이트"
+    },
+    {
       "substance": "Coluracetam",
       "ko": "콜루라세탐",
       "ru": "Колурацетам",
@@ -1263,7 +1634,20 @@
       "zh-Hant": "考拉西坦"
     },
     {
+      "substance": "Combined Oral Contraceptive",
+      "ko": "복합 경구 피임제"
+    },
+    {
+      "substance": "Combined Patch Contraceptive",
+      "ko": "복합 패치 피임제"
+    },
+    {
+      "substance": "Combined Ring Contraceptive",
+      "ko": "복합 링 피임제"
+    },
+    {
       "substance": "Compound Licorice Tablets",
+      "ko": "복합감초정",
       "ru": "Таблетки солодки (комбинированные)",
       "zh-Hans": "复方甘草片"
     },
@@ -1271,6 +1655,7 @@
       "substance": "CoQ10",
       "es": "Coenzima Q10",
       "fr": "Coenzyme Q10",
+      "ko": "코엔자임 Q10",
       "pt-BR": "Coenzima Q10",
       "ru": "Коэнзим Q10",
       "zh-Hans": "辅酶Q10",
@@ -1278,14 +1663,20 @@
     },
     {
       "substance": "Cordyceps",
+      "ko": "동충하초",
       "ru": "Кордицепс",
       "zh-Hans": "虫草",
       "zh-Hant": "蟲草"
     },
     {
+      "substance": "Cortisone acetate",
+      "ko": "코르티손 아세테이트"
+    },
+    {
       "substance": "Creatine Monohydrate",
       "es": "Monohidrato de creatina",
       "fr": "Créatine monohydrate",
+      "ko": "크레아틴 모노하이드레이트",
       "pt-BR": "Creatina monoidratada",
       "ru": "Креатин моногидрат",
       "zh-Hans": "一水肌酸",
@@ -1295,6 +1686,7 @@
       "substance": "Cromolyn",
       "es": "Cromoglicato sódico",
       "fr": "Cromoglicate de sodium",
+      "ko": "크로몰린",
       "pt-BR": "Cromoglicato dissódico",
       "ru": "Кромолин",
       "zh-Hans": "色甘酸钠",
@@ -1304,6 +1696,7 @@
       "substance": "Curcumin",
       "es": "Curcumina",
       "fr": "Curcumine",
+      "ko": "커큐민",
       "pt-BR": "Curcumina",
       "ru": "Куркумин",
       "zh-Hans": "姜黄素",
@@ -1317,6 +1710,7 @@
     {
       "substance": "Cyclizine",
       "es": "Ciclizina",
+      "ko": "사이클리진",
       "pt-BR": "Ciclizina",
       "ru": "Циклизин",
       "zh-Hans": "赛克力嗪",
@@ -1325,14 +1719,20 @@
     {
       "substance": "Cyclobenzaprine",
       "es": "Ciclobenzaprina",
+      "ko": "사이클로벤자프린",
       "pt-BR": "Ciclobenzaprina",
       "ru": "Циклобензаприн",
       "zh-Hans": "环苯扎林",
       "zh-Hant": "環苯扎林"
     },
     {
+      "substance": "Cyclopentolate",
+      "ko": "사이클로펜톨레이트"
+    },
+    {
       "substance": "Cyproheptadine",
       "es": "Ciproheptadina",
+      "ko": "사이프로헵타딘",
       "pt-BR": "Ciproeptadina",
       "ru": "Ципрогептадин",
       "zh-Hans": "赛庚啶",
@@ -1341,13 +1741,35 @@
     {
       "substance": "Cytisine",
       "es": "Citisina",
+      "ko": "시티신",
       "pt-BR": "Citisina",
       "ru": "Цитизин",
       "zh-Hans": "金雀花碱",
       "zh-Hant": "金雀花鹼"
     },
     {
+      "substance": "D-glucose",
+      "ko": "D-글루코스"
+    },
+    {
+      "substance": "Dabigatran",
+      "ko": "다비가트란"
+    },
+    {
+      "substance": "Dalbavancin",
+      "ko": "달바반신"
+    },
+    {
+      "substance": "Dantrolene",
+      "ko": "단트롤렌"
+    },
+    {
+      "substance": "Dapagliflozin",
+      "ko": "다파글리플로진"
+    },
+    {
       "substance": "Daridorexant",
+      "ko": "다리도렉산트",
       "ru": "Даридорексант",
       "zh-Hans": "达利雷生",
       "zh-Hant": "達利雷生"
@@ -1356,6 +1778,7 @@
       "substance": "Darifenacin",
       "es": "Darifenacina",
       "fr": "Darifénacine",
+      "ko": "다리페나신",
       "pt-BR": "Darifenacina",
       "ru": "Дарифенацин",
       "zh-Hans": "达非那新",
@@ -1369,18 +1792,36 @@
       "zh-Hant": "曼陀羅"
     },
     {
+      "substance": "Decitabine",
+      "ko": "데시타빈"
+    },
+    {
       "substance": "Deferiprone",
       "es": "Deferiprona",
       "fr": "Défériprone",
+      "ko": "데페리프론",
       "pt-BR": "Deferiprona",
       "ru": "Деферипрон",
       "zh-Hans": "去铁酮",
       "zh-Hant": "去鐵酮"
     },
     {
+      "substance": "Deferoxamine",
+      "ko": "데페록사민"
+    },
+    {
+      "substance": "Defibrotide Sodium",
+      "ko": "데피브로타이드 나트륨"
+    },
+    {
+      "substance": "Delorazepam",
+      "ko": "델로라제팜"
+    },
+    {
       "substance": "Dermorphin",
       "es": "Dermorfina",
       "fr": "Dermorphine",
+      "ko": "더모르핀",
       "pt-BR": "Dermorfina",
       "ru": "Дерморфин",
       "zh-Hans": "皮啡肽",
@@ -1400,6 +1841,7 @@
       "substance": "Desipramine",
       "es": "Desipramina",
       "fr": "Désipramine",
+      "ko": "데시프라민",
       "pt-BR": "Desipramina",
       "ru": "Дезипрамин",
       "zh-Hans": "地昔帕明",
@@ -1409,12 +1851,14 @@
       "substance": "Desirudin",
       "es": "Desirudina",
       "fr": "Désirudine",
+      "ko": "데시루딘",
       "pt-BR": "Desirudina",
       "ru": "Дезирудин"
     },
     {
       "substance": "Desloratadine",
       "es": "Desloratadina",
+      "ko": "데스로라타딘",
       "pt-BR": "Desloratadina",
       "ru": "Дезлоратадин",
       "zh-Hans": "地氯雷他定",
@@ -1426,8 +1870,13 @@
       "ru": "Десметилфлунитразепам"
     },
     {
+      "substance": "Desmopressin",
+      "ko": "데스모프레신"
+    },
+    {
       "substance": "Desogestrel",
       "fr": "Désogestrel",
+      "ko": "데소게스트렐",
       "ru": "Дезогестрел",
       "zh-Hans": "去氧孕烯",
       "zh-Hant": "去氧孕烯"
@@ -1443,8 +1892,17 @@
       "zh-Hant": "地索嗎啡"
     },
     {
+      "substance": "Desonide",
+      "ko": "데소니드"
+    },
+    {
+      "substance": "Desoximetasone",
+      "ko": "데속시메타손"
+    },
+    {
       "substance": "Desvenlafaxine",
       "es": "Desvenlafaxina",
+      "ko": "데스벤라팍신",
       "pt-BR": "Desvenlafaxina",
       "ru": "Десвенлафаксин",
       "zh-Hans": "去甲文拉法辛",
@@ -1454,19 +1912,29 @@
       "substance": "Dexamethasone",
       "es": "Dexametasona",
       "fr": "Dexaméthasone",
+      "ko": "덱사메타손",
       "pt-BR": "Dexametasona",
       "ru": "Дексаметазон",
       "zh-Hans": "地塞米松",
       "zh-Hant": "地塞米松"
     },
     {
+      "substance": "Dexlansoprazole",
+      "ko": "덱스란소프라졸"
+    },
+    {
       "substance": "Dexmedetomidine",
       "es": "Dexmedetomidina",
       "fr": "Dexmédétomidine",
+      "ko": "덱스메데토미딘",
       "pt-BR": "Dexmedetomidina",
       "ru": "Дексмедетомидин",
       "zh-Hans": "右美托咪定",
       "zh-Hant": "右美托咪定"
+    },
+    {
+      "substance": "Dextroamphetamine-Amphetamine",
+      "ko": "덱스트로암페타민-암페타민"
     },
     {
       "substance": "Dextromethorphan",
@@ -1480,6 +1948,7 @@
     },
     {
       "substance": "Dextromethorphan-Guaifenesin",
+      "ko": "덱스트로메토르판·구아이페네신",
       "ru": "Декстрометорфан + гвайфенезин",
       "zh-Hans": "愈美片"
     },
@@ -1492,6 +1961,10 @@
       "ru": "Декстропропоксифен",
       "zh-Hans": "右丙氧芬",
       "zh-Hant": "右丙氧芬"
+    },
+    {
+      "substance": "Diatrizoate",
+      "ko": "디아트리조에이트"
     },
     {
       "substance": "Diazepam",
@@ -1511,6 +1984,7 @@
       "substance": "Diclofenac",
       "es": "Diclofenaco",
       "fr": "Diclofénac",
+      "ko": "디클로페낙",
       "pt-BR": "Diclofenaco",
       "ru": "Диклофенак",
       "zh-Hans": "双氯芬酸",
@@ -1520,6 +1994,7 @@
       "substance": "Dicloxacillin",
       "es": "Dicloxacilina",
       "fr": "Dicloxacilline",
+      "ko": "디클록사실린",
       "pt-BR": "Dicloxacilina",
       "ru": "Диклоксациллин",
       "zh-Hans": "双氯西林",
@@ -1529,10 +2004,23 @@
       "substance": "Dicyclomine",
       "es": "Dicicloverina",
       "fr": "Dicyclovérine",
+      "ko": "디사이클로민",
       "pt-BR": "Dicicloverina",
       "ru": "Дицикломин",
       "zh-Hans": "双环维林",
       "zh-Hant": "雙環維林"
+    },
+    {
+      "substance": "Diethyl-ether",
+      "ko": "디에틸에테르"
+    },
+    {
+      "substance": "Diflorasone",
+      "ko": "디플로라손"
+    },
+    {
+      "substance": "Digoxin",
+      "ko": "디곡신"
     },
     {
       "substance": "Dihydrocodeine",
@@ -1547,6 +2035,7 @@
     {
       "substance": "Dihydroergotamine",
       "es": "Dihidroergotamina",
+      "ko": "디하이드로에르고타민",
       "pt-BR": "Diidroergotamina",
       "ru": "Дигидроэрготамин",
       "zh-Hans": "双氢麦角胺",
@@ -1554,6 +2043,7 @@
     },
     {
       "substance": "Diltiazem",
+      "ko": "딜티아젬",
       "ru": "Дилтиазем",
       "zh-Hans": "地尔硫䓬",
       "zh-Hant": "地爾硫卓"
@@ -1561,10 +2051,19 @@
     {
       "substance": "Dimenhydrinate",
       "es": "Dimenhidrinato",
+      "ko": "디멘히드리네이트",
       "pt-BR": "Dimenidrinato",
       "ru": "Дименгидринат",
       "zh-Hans": "茶苯海明",
       "zh-Hant": "茶苯海明"
+    },
+    {
+      "substance": "Dimercaprol",
+      "ko": "디메르카프롤"
+    },
+    {
+      "substance": "Dimethicone",
+      "ko": "디메티콘"
     },
     {
       "substance": "Diphenhydramine",
@@ -1582,8 +2081,13 @@
       "ru": "Дифенидин"
     },
     {
+      "substance": "Dipipanone",
+      "ko": "디피파논"
+    },
+    {
       "substance": "Disulfiram",
       "fr": "Disulfirame",
+      "ko": "디설피람",
       "pt-BR": "Dissulfiram",
       "ru": "Дисульфирам",
       "zh-Hans": "双硫仑",
@@ -1592,6 +2096,7 @@
     {
       "substance": "Dizocilpine",
       "es": "Dizocilpina",
+      "ko": "디조실핀",
       "pt-BR": "Dizocilpina",
       "ru": "Дизоцилпин"
     },
@@ -1599,15 +2104,29 @@
       "substance": "DL-Phenylalanine",
       "es": "DL-fenilalanina",
       "fr": "DL-Phénylalanine",
+      "ko": "DL-페닐알라닌",
       "pt-BR": "DL-fenilalanina",
       "ru": "DL-фенилаланин",
       "zh-Hans": "DL-苯丙氨酸",
       "zh-Hant": "DL-苯丙胺酸"
     },
     {
+      "substance": "Docusate",
+      "ko": "도큐세이트"
+    },
+    {
+      "substance": "Docusate/Sennosides",
+      "ko": "도큐세이트/센노사이드"
+    },
+    {
+      "substance": "Doripenem",
+      "ko": "도리페넴"
+    },
+    {
       "substance": "Doxazosin",
       "es": "Doxazosina",
       "fr": "Doxazosine",
+      "ko": "독사조신",
       "pt-BR": "Doxazosina",
       "ru": "Доксазозин",
       "zh-Hans": "多沙唑嗪",
@@ -1617,6 +2136,7 @@
       "substance": "Doxepin",
       "es": "Doxepina",
       "fr": "Doxépine",
+      "ko": "독세핀",
       "pt-BR": "Doxepina",
       "ru": "Доксепин",
       "zh-Hans": "多塞平",
@@ -1625,6 +2145,7 @@
     {
       "substance": "Doxycycline",
       "es": "Doxiciclina",
+      "ko": "독시사이클린",
       "pt-BR": "Doxiciclina",
       "ru": "Доксициклин",
       "zh-Hans": "多西环素",
@@ -1633,6 +2154,7 @@
     {
       "substance": "Doxylamine",
       "es": "Doxilamina",
+      "ko": "독실아민",
       "pt-BR": "Doxilamina",
       "ru": "Доксиламин",
       "zh-Hans": "多西拉敏",
@@ -1641,13 +2163,19 @@
     {
       "substance": "Droperidol",
       "fr": "Dropéridol",
+      "ko": "드로페리돌",
       "ru": "Дроперидол",
       "zh-Hans": "氟哌利多",
       "zh-Hant": "氟哌利多"
     },
     {
+      "substance": "Drospirenone",
+      "ko": "드로스피레논"
+    },
+    {
       "substance": "Dulaglutide",
       "es": "Dulaglutida",
+      "ko": "둘라글루타이드",
       "pt-BR": "Dulaglutida",
       "ru": "Дулаглутид",
       "zh-Hans": "度拉糖肽",
@@ -1657,6 +2185,7 @@
       "substance": "Duloxetine",
       "es": "Duloxetina",
       "fr": "Duloxétine",
+      "ko": "둘록세틴",
       "pt-BR": "Duloxetina",
       "ru": "Дулоксетин",
       "zh-Hans": "度洛西汀",
@@ -1666,14 +2195,28 @@
       "substance": "Dutasteride",
       "es": "Dutasterida",
       "fr": "Dutastéride",
+      "ko": "두타스테리드",
       "pt-BR": "Dutasterida",
       "ru": "Дутастерид",
       "zh-Hans": "度他雄胺",
       "zh-Hant": "度他雄胺"
     },
     {
+      "substance": "Dutasteride-Tamsulosin",
+      "ko": "두타스테리드-탐스로신"
+    },
+    {
+      "substance": "Echinopsis pachanoi",
+      "ko": "산페드로 선인장"
+    },
+    {
+      "substance": "Econazole",
+      "ko": "에코나졸"
+    },
+    {
       "substance": "Edoxaban",
       "es": "Edoxabán",
+      "ko": "에독사반",
       "pt-BR": "Edoxabana",
       "ru": "Эдоксабан",
       "zh-Hans": "艾多沙班",
@@ -1691,15 +2234,33 @@
       "substance": "Eletriptan",
       "es": "Eletriptán",
       "fr": "Élétriptan",
+      "ko": "엘레트립탄",
       "pt-BR": "Eletriptana",
       "ru": "Элетриптан",
       "zh-Hans": "依来曲普坦",
       "zh-Hant": "依來曲普坦"
     },
     {
+      "substance": "Eliglustat",
+      "ko": "엘리글루스타트"
+    },
+    {
+      "substance": "Elm",
+      "ko": "느릅나무"
+    },
+    {
+      "substance": "Emergency Contraceptive - Levonorgestrel",
+      "ko": "응급 피임제 - 레보노르게스트렐"
+    },
+    {
+      "substance": "Emergency Contraceptive - Ulipristal",
+      "ko": "응급 피임제 - 울리프리스탈"
+    },
+    {
       "substance": "Empagliflozin",
       "es": "Empagliflozina",
       "fr": "Empagliflozine",
+      "ko": "엠파글리플로진",
       "pt-BR": "Empagliflozina",
       "ru": "Эмпаглифлозин",
       "zh-Hans": "恩格列净",
@@ -1720,9 +2281,14 @@
       "ru": "Эмилкамат"
     },
     {
+      "substance": "Enalapril",
+      "ko": "에날라프릴"
+    },
+    {
       "substance": "Enclomiphene",
       "es": "Enclomifeno",
       "fr": "Enclomifène",
+      "ko": "엔클로미펜",
       "pt-BR": "Enclomifeno",
       "ru": "Энкломифен",
       "zh-Hans": "恩氯米芬",
@@ -1732,6 +2298,7 @@
       "substance": "Endomorphin-1",
       "es": "Endomorfina-1",
       "fr": "Endomorphine-1",
+      "ko": "엔도모르핀-1",
       "pt-BR": "Endomorfina-1",
       "ru": "Эндоморфин-1",
       "zh-Hans": "内吗啡肽-1",
@@ -1751,32 +2318,52 @@
       "substance": "Epinephrine",
       "es": "Epinefrina",
       "fr": "Adrénaline",
+      "ko": "에피네프린",
       "pt-BR": "Epinefrina",
       "ru": "Адреналин",
       "zh-Hans": "肾上腺素",
       "zh-Hant": "腎上腺素"
     },
     {
+      "substance": "Epitalon",
+      "ko": "에피탈론"
+    },
+    {
       "substance": "Eplerenone",
       "es": "Eplerenona",
       "fr": "Éplérénone",
+      "ko": "에플레레논",
       "pt-BR": "Eplerenona",
       "ru": "Эплеренон",
       "zh-Hans": "依普利酮",
       "zh-Hant": "依普利酮"
     },
     {
+      "substance": "Epoprostenol",
+      "ko": "에포프로스테놀"
+    },
+    {
       "substance": "Eptifibatide",
       "es": "Eptifibatida",
+      "ko": "엡티피바타이드",
       "pt-BR": "Eptifibatida",
       "ru": "Эптифибатид",
       "zh-Hans": "依替巴肽",
       "zh-Hant": "依替巴肽"
     },
     {
+      "substance": "Erenumab",
+      "ko": "에레누맙"
+    },
+    {
+      "substance": "Ertugliflozin",
+      "ko": "에르투글리플로진"
+    },
+    {
       "substance": "Erythromycin",
       "es": "Eritromicina",
       "fr": "Érythromycine",
+      "ko": "에리트로마이신",
       "pt-BR": "Eritromicina",
       "ru": "Эритромицин",
       "zh-Hans": "红霉素",
@@ -1791,6 +2378,7 @@
       "substance": "Esomeprazole",
       "es": "Esomeprazol",
       "fr": "Ésoméprazole",
+      "ko": "에소메프라졸",
       "pt-BR": "Esomeprazol",
       "ru": "Эзомепразол",
       "zh-Hans": "埃索美拉唑",
@@ -1798,20 +2386,39 @@
     },
     {
       "substance": "Estazolam",
+      "ko": "에스타졸람",
       "ru": "Эстазолам",
       "zh-Hans": "艾司唑仑",
       "zh-Hant": "艾司唑侖"
     },
     {
       "substance": "Estradiol",
+      "ko": "에스트라디올",
       "ru": "Эстрадиол",
       "zh-Hans": "雌二醇",
       "zh-Hant": "雌二醇"
     },
     {
+      "substance": "Estrogens, Conjugated",
+      "ko": "결합형 에스트로겐"
+    },
+    {
+      "substance": "Ethacrynic acid",
+      "ko": "에타크린산"
+    },
+    {
+      "substance": "Ethambutol",
+      "ko": "에탐부톨"
+    },
+    {
+      "substance": "Ethaqualone",
+      "ko": "에타쿠알론"
+    },
+    {
       "substance": "Ethotoin",
       "es": "Etotoína",
       "fr": "Éthotoïne",
+      "ko": "에토토인",
       "pt-BR": "Etotoína",
       "ru": "Этотоин",
       "zh-Hans": "乙苯妥英",
@@ -1840,12 +2447,24 @@
       "ru": "Этилфенидат"
     },
     {
+      "substance": "Ethynodiol",
+      "ko": "에티노디올"
+    },
+    {
+      "substance": "Etiracetam",
+      "ko": "에티라세탐"
+    },
+    {
       "substance": "Etizolam",
       "fr": "Étizolam",
       "ko": "에티졸람",
       "ru": "Этизолам",
       "zh-Hans": "依替唑仑",
       "zh-Hant": "依替唑侖"
+    },
+    {
+      "substance": "Etodolac",
+      "ko": "에토돌락"
     },
     {
       "substance": "Etomidate",
@@ -1860,6 +2479,7 @@
     {
       "substance": "Etonitazene",
       "fr": "Étonitazène",
+      "ko": "에토니타젠",
       "pt-BR": "Etonitazeno",
       "ru": "Этонитазен"
     },
@@ -1867,6 +2487,7 @@
       "substance": "Etoposide",
       "es": "Etopósido",
       "fr": "Étoposide",
+      "ko": "에토포시드",
       "pt-BR": "Etoposídeo",
       "ru": "Этопозид",
       "zh-Hans": "依托泊苷",
@@ -1875,14 +2496,20 @@
     {
       "substance": "Everolimus",
       "fr": "Évérolimus",
+      "ko": "에베롤리무스",
       "ru": "Эверолимус",
       "zh-Hans": "依维莫司",
       "zh-Hant": "依維莫司"
     },
     {
+      "substance": "Evolocumab",
+      "ko": "에볼로쿠맙"
+    },
+    {
       "substance": "Exenatide",
       "es": "Exenatida",
       "fr": "Exénatide",
+      "ko": "엑세나타이드",
       "pt-BR": "Exenatida",
       "ru": "Эксенатид",
       "zh-Hans": "艾塞那肽",
@@ -1892,6 +2519,7 @@
       "substance": "Ezetimibe",
       "es": "Ezetimiba",
       "fr": "Ézétimibe",
+      "ko": "에제티미브",
       "pt-BR": "Ezetimiba",
       "ru": "Эзетимиб",
       "zh-Hans": "依折麦布",
@@ -1899,6 +2527,7 @@
     },
     {
       "substance": "Famciclovir",
+      "ko": "팜시클로비르",
       "ru": "Фамцикловир",
       "zh-Hans": "泛昔洛韦",
       "zh-Hant": "泛昔洛韋"
@@ -1906,13 +2535,19 @@
     {
       "substance": "Famotidine",
       "es": "Famotidina",
+      "ko": "파모티딘",
       "pt-BR": "Famotidina",
       "ru": "Фамотидин",
       "zh-Hans": "法莫替丁",
       "zh-Hant": "法莫替丁"
     },
     {
+      "substance": "Fasoracetam",
+      "ko": "파소라세탐"
+    },
+    {
       "substance": "Febuxostat",
+      "ko": "페북소스타트",
       "ru": "Фебуксостат",
       "zh-Hans": "非布司他",
       "zh-Hant": "非布司他"
@@ -1920,10 +2555,15 @@
     {
       "substance": "Felbamate",
       "es": "Felbamato",
+      "ko": "펠바메이트",
       "pt-BR": "Felbamato",
       "ru": "Фелбамат",
       "zh-Hans": "非氨酯",
       "zh-Hant": "非氨酯"
+    },
+    {
+      "substance": "Felodipine",
+      "ko": "펠로디핀"
     },
     {
       "substance": "Fenethylline",
@@ -1938,6 +2578,7 @@
     {
       "substance": "Fenfluramine",
       "es": "Fenfluramina",
+      "ko": "펜플루라민",
       "pt-BR": "Fenfluramina",
       "ru": "Фенфлурамин",
       "zh-Hans": "芬氟拉明",
@@ -1947,6 +2588,7 @@
       "substance": "Fenoprofen",
       "es": "Fenoprofeno",
       "fr": "Fénoprofène",
+      "ko": "페노프로펜",
       "pt-BR": "Fenoprofeno",
       "ru": "Фенопрофен",
       "zh-Hans": "非诺洛芬",
@@ -1965,19 +2607,33 @@
       "substance": "Fexofenadine",
       "es": "Fexofenadina",
       "fr": "Fexofénadine",
+      "ko": "펙소페나딘",
       "pt-BR": "Fexofenadina",
       "ru": "Фексофенадин",
       "zh-Hans": "非索非那定",
       "zh-Hant": "非索非那定"
     },
     {
+      "substance": "Finasteride",
+      "ko": "피나스테리드"
+    },
+    {
+      "substance": "Fladrafinil",
+      "ko": "플라드라피닐"
+    },
+    {
       "substance": "Flibanserin",
       "es": "Flibanserina",
       "fr": "Flibansérine",
+      "ko": "플리반세린",
       "pt-BR": "Flibanserina",
       "ru": "Флибансерин",
       "zh-Hans": "氟班色林",
       "zh-Hant": "氟班色林"
+    },
+    {
+      "substance": "Flmodafinil",
+      "ko": "플루모다피닐"
     },
     {
       "substance": "Flualprazolam",
@@ -1998,6 +2654,7 @@
     {
       "substance": "Fluconazole",
       "es": "Fluconazol",
+      "ko": "플루코나졸",
       "pt-BR": "Fluconazol",
       "ru": "Флуконазол",
       "zh-Hans": "氟康唑",
@@ -2006,6 +2663,7 @@
     {
       "substance": "Fludarabine",
       "es": "Fludarabina",
+      "ko": "플루다라빈",
       "pt-BR": "Fludarabina",
       "ru": "Флударабин",
       "zh-Hans": "氟达拉滨",
@@ -2014,6 +2672,7 @@
     {
       "substance": "Flumazenil",
       "fr": "Flumazénil",
+      "ko": "플루마제닐",
       "ru": "Флумазенил",
       "zh-Hans": "氟马西尼",
       "zh-Hant": "氟馬西尼"
@@ -2021,6 +2680,7 @@
     {
       "substance": "Flunisolide",
       "es": "Flunisolida",
+      "ko": "플루니솔리드",
       "pt-BR": "Flunisolida",
       "ru": "Флунизолид",
       "zh-Hans": "氟尼缩松",
@@ -2042,13 +2702,27 @@
     {
       "substance": "Fluocinolone",
       "es": "Fluocinolona",
+      "ko": "플루오시놀론",
       "pt-BR": "Fluocinolona",
       "ru": "Флуоцинолон"
+    },
+    {
+      "substance": "Fluocinolone Acetonide",
+      "ko": "플루오시놀론 아세토니드"
+    },
+    {
+      "substance": "Fluocinonide",
+      "ko": "플루오시노니드"
+    },
+    {
+      "substance": "Fluorometholone",
+      "ko": "플루오로메톨론"
     },
     {
       "substance": "Fluorouracil",
       "es": "Fluorouracilo",
       "fr": "Fluorouracile",
+      "ko": "플루오로우라실",
       "pt-BR": "Fluoruracila",
       "ru": "Фторурацил",
       "zh-Hans": "氟尿嘧啶",
@@ -2058,6 +2732,7 @@
       "substance": "Fluoxetine",
       "es": "Fluoxetina",
       "fr": "Fluoxétine",
+      "ko": "플루옥세틴",
       "pt-BR": "Fluoxetina",
       "ru": "Флуоксетин",
       "zh-Hans": "氟西汀",
@@ -2067,27 +2742,63 @@
       "substance": "Fluphenazine",
       "es": "Flufenazina",
       "fr": "Fluphénazine",
+      "ko": "플루페나진",
       "pt-BR": "Flufenazina",
       "ru": "Флуфеназин",
       "zh-Hans": "氟奋乃静",
       "zh-Hant": "氟奮乃靜"
     },
     {
+      "substance": "Flurandrenolide",
+      "ko": "플루란드레놀리드"
+    },
+    {
       "substance": "Flurazepam",
       "fr": "Flurazépam",
+      "ko": "플루라제팜",
       "ru": "Флуразепам",
       "zh-Hans": "氟西泮",
       "zh-Hant": "氟西泮"
     },
     {
+      "substance": "Flutazolam",
+      "ko": "플루타졸람"
+    },
+    {
+      "substance": "Fluticasone",
+      "ko": "플루티카손"
+    },
+    {
+      "substance": "Fluticasone furoate",
+      "ko": "플루티카손 푸로에이트"
+    },
+    {
+      "substance": "Fluticasone propionate",
+      "ko": "플루티카손 프로피오네이트"
+    },
+    {
+      "substance": "Fluticasone-Salmeterol",
+      "ko": "플루티카손-살메테롤"
+    },
+    {
+      "substance": "Fluticasone-Umeclidinium-Vilanterol",
+      "ko": "플루티카손-우메클리디니움-빌란테롤"
+    },
+    {
+      "substance": "Fluticasone-Vilanterol",
+      "ko": "플루티카손-빌란테롤"
+    },
+    {
       "substance": "Flutoprazepam",
       "fr": "Flutoprazépam",
+      "ko": "플루토프라제팜",
       "ru": "Флутопразепам"
     },
     {
       "substance": "Fluvastatin",
       "es": "Fluvastatina",
       "fr": "Fluvastatine",
+      "ko": "플루바스타틴",
       "pt-BR": "Fluvastatina",
       "ru": "Флувастатин",
       "zh-Hans": "氟伐他汀",
@@ -2096,6 +2807,7 @@
     {
       "substance": "Fluvoxamine",
       "es": "Fluvoxamina",
+      "ko": "플루복사민",
       "pt-BR": "Fluvoxamina",
       "ru": "Флувоксамин",
       "zh-Hans": "氟伏沙明",
@@ -2104,19 +2816,30 @@
     {
       "substance": "Folate",
       "es": "Folato",
+      "ko": "엽산",
       "pt-BR": "Folato",
       "ru": "Фолат",
       "zh-Hans": "叶酸",
       "zh-Hant": "葉酸"
     },
     {
+      "substance": "Folic Acid",
+      "ko": "폴산"
+    },
+    {
       "substance": "Fosazepam",
       "fr": "Fosazépam",
+      "ko": "포사제팜",
       "ru": "Фосазепам"
+    },
+    {
+      "substance": "Fremanezumab",
+      "ko": "프레마네주맙"
     },
     {
       "substance": "Frovatriptan",
       "es": "Frovatriptán",
+      "ko": "프로바트립탄",
       "pt-BR": "Frovatriptana",
       "ru": "Фроватриптан",
       "zh-Hans": "夫罗曲坦",
@@ -2126,6 +2849,7 @@
       "substance": "Furosemide",
       "es": "Furosemida",
       "fr": "Furosémide",
+      "ko": "푸로세미드",
       "pt-BR": "Furosemida",
       "ru": "Фуросемид",
       "zh-Hans": "呋塞米",
@@ -2133,6 +2857,7 @@
     },
     {
       "substance": "GABA",
+      "ko": "가바",
       "ru": "ГАМК",
       "zh-Hans": "γ-氨基丁酸",
       "zh-Hant": "γ-胺基丁酸"
@@ -2149,6 +2874,7 @@
     },
     {
       "substance": "Gaboxadol",
+      "ko": "가복사돌",
       "ru": "Габоксадол",
       "zh-Hans": "加波沙多",
       "zh-Hant": "加波沙多"
@@ -2163,15 +2889,36 @@
       "zh-Hant": "加蘭他敏"
     },
     {
+      "substance": "Galcanezumab",
+      "ko": "갈카네주맙"
+    },
+    {
+      "substance": "Galsulfase",
+      "ko": "갈술파제"
+    },
+    {
+      "substance": "Ganciclovir",
+      "ko": "간시클로비르"
+    },
+    {
       "substance": "GBL",
       "ru": "ГБЛ",
       "zh-Hans": "γ-丁内酯",
       "zh-Hant": "γ-丁內酯"
     },
     {
+      "substance": "Gemcitabine",
+      "ko": "젬시타빈"
+    },
+    {
+      "substance": "Gentamicin",
+      "ko": "젠타마이신"
+    },
+    {
       "substance": "Gepirone",
       "es": "Gepirona",
       "fr": "Gépirone",
+      "ko": "게피론",
       "pt-BR": "Gepirona",
       "ru": "Гепирон",
       "zh-Hans": "吉哌隆",
@@ -2180,10 +2927,12 @@
     {
       "substance": "Gidazepam",
       "fr": "Gidazépam",
+      "ko": "기다제팜",
       "ru": "Гидазепам"
     },
     {
       "substance": "Ginkgo Biloba",
+      "ko": "은행잎",
       "ru": "Гинкго билоба",
       "zh-Hans": "银杏",
       "zh-Hant": "銀杏"
@@ -2191,14 +2940,24 @@
     {
       "substance": "Glaucine",
       "es": "Glaucina",
+      "ko": "글라우신",
       "ru": "Глауцин",
       "zh-Hans": "海罂粟碱",
       "zh-Hant": "海罌粟鹼"
     },
     {
+      "substance": "Glimepiride",
+      "ko": "글리메피리드"
+    },
+    {
+      "substance": "Glipizide",
+      "ko": "글리피지드"
+    },
+    {
       "substance": "Glutathione",
       "es": "Glutatión",
       "fr": "Glutathion",
+      "ko": "글루타티온",
       "pt-BR": "Glutationa",
       "ru": "Глутатион",
       "zh-Hans": "谷胱甘肽",
@@ -2208,32 +2967,52 @@
       "substance": "Glutethimide",
       "es": "Glutetimida",
       "fr": "Glutéthimide",
+      "ko": "글루테티미드",
       "pt-BR": "Glutetimida",
       "ru": "Глутетимид",
       "zh-Hans": "格鲁米特",
       "zh-Hant": "格魯米特"
     },
     {
+      "substance": "Glyburide",
+      "ko": "글리부리드"
+    },
+    {
       "substance": "Glycine",
       "es": "Glicina",
+      "ko": "글리신",
       "pt-BR": "Glicina",
       "ru": "Глицин",
       "zh-Hans": "甘氨酸",
       "zh-Hant": "甘胺酸"
     },
     {
+      "substance": "Glycopyrrolate",
+      "ko": "글리코피롤레이트"
+    },
+    {
+      "substance": "Glycopyrrolate-Formoterol",
+      "ko": "글리코피롤레이트-포르모테롤"
+    },
+    {
       "substance": "Gonadorelin",
       "es": "Gonadorelina",
       "fr": "Gonadoréline",
+      "ko": "고나도렐린",
       "pt-BR": "Gonadorrelina",
       "ru": "Гонадорелин",
       "zh-Hans": "戈那瑞林",
       "zh-Hant": "戈那瑞林"
     },
     {
+      "substance": "Granisetron",
+      "ko": "그라니세트론"
+    },
+    {
       "substance": "Griseofulvin",
       "es": "Griseofulvina",
       "fr": "Griséofulvine",
+      "ko": "그리세오풀빈",
       "pt-BR": "Griseofulvina",
       "ru": "Гризеофульвин",
       "zh-Hans": "灰黄霉素",
@@ -2243,6 +3022,7 @@
       "substance": "Guaifenesin",
       "es": "Guaifenesina",
       "fr": "Guaïfénésine",
+      "ko": "구아이페네신",
       "pt-BR": "Guaifenesina",
       "ru": "Гвайфенезин",
       "zh-Hans": "愈创甘油醚",
@@ -2251,6 +3031,7 @@
     {
       "substance": "Guanfacine",
       "es": "Guanfacina",
+      "ko": "구안파신",
       "pt-BR": "Guanfacina",
       "ru": "Гуанфацин",
       "zh-Hans": "胍法辛",
@@ -2259,9 +3040,18 @@
     {
       "substance": "Halazepam",
       "fr": "Halazépam",
+      "ko": "할라제팜",
       "ru": "Галазепам",
       "zh-Hans": "哈拉西泮",
       "zh-Hant": "哈拉西泮"
+    },
+    {
+      "substance": "Halcinonide",
+      "ko": "할시노니드"
+    },
+    {
+      "substance": "Halobetasol",
+      "ko": "할로베타솔"
     },
     {
       "substance": "Haloperidol",
@@ -2272,16 +3062,30 @@
       "zh-Hant": "氟哌啶醇"
     },
     {
+      "substance": "Halothane",
+      "ko": "할로탄"
+    },
+    {
       "substance": "Harmaline",
       "es": "Harmalina",
+      "ko": "하르말린",
       "pt-BR": "Harmalina",
       "ru": "Гармалин"
     },
     {
       "substance": "Harmine",
       "es": "Harmina",
+      "ko": "하르민",
       "pt-BR": "Harmina",
       "ru": "Гармин"
+    },
+    {
+      "substance": "Hawaiian Baby Woodrose",
+      "ko": "하와이안 베이비 우드로즈"
+    },
+    {
+      "substance": "Heparin",
+      "ko": "헤파린"
     },
     {
       "substance": "Heroin",
@@ -2294,7 +3098,12 @@
       "zh-Hant": "海洛因"
     },
     {
+      "substance": "Hexarelin",
+      "ko": "헥사렐린"
+    },
+    {
       "substance": "Hexobarbital",
+      "ko": "헥소바르비탈",
       "ru": "Гексобарбитал",
       "zh-Hans": "海索比妥"
     },
@@ -2302,20 +3111,31 @@
       "substance": "Holy Basil",
       "es": "Albahaca sagrada",
       "fr": "Basilic sacré",
+      "ko": "홀리바질",
       "pt-BR": "Manjericão-sagrado",
       "ru": "Тулси (священный базилик)",
       "zh-Hans": "圣罗勒",
       "zh-Hant": "聖羅勒"
     },
     {
+      "substance": "Homosildenafil",
+      "ko": "호모실데나필"
+    },
+    {
+      "substance": "Hordenine",
+      "ko": "호르데닌"
+    },
+    {
       "substance": "Humanin",
       "es": "Humanina",
       "fr": "Humanine",
+      "ko": "휴마닌",
       "ru": "Хуманин"
     },
     {
       "substance": "Huperzine A",
       "es": "Huperzina A",
+      "ko": "후퍼진 A",
       "pt-BR": "Huperzina A",
       "ru": "Гуперзин A",
       "zh-Hans": "石杉碱甲",
@@ -2324,6 +3144,7 @@
     {
       "substance": "Hyaluronidase",
       "es": "Hialuronidasa",
+      "ko": "히알루로니다제",
       "pt-BR": "Hialuronidase",
       "ru": "Гиалуронидаза",
       "zh-Hans": "透明质酸酶",
@@ -2332,6 +3153,7 @@
     {
       "substance": "Hydrochlorothiazide",
       "es": "Hidroclorotiazida",
+      "ko": "히드로클로로티아지드",
       "pt-BR": "Hidroclorotiazida",
       "ru": "Гидрохлоротиазид",
       "zh-Hans": "氢氯噻嗪",
@@ -2347,8 +3169,13 @@
       "zh-Hant": "二氫可待因酮"
     },
     {
+      "substance": "Hydrocodone-Acetaminophen",
+      "ko": "하이드로코돈-아세트아미노펜"
+    },
+    {
       "substance": "Hydrocortisone",
       "es": "Hidrocortisona",
+      "ko": "하이드로코르티손",
       "pt-BR": "Hidrocortisona",
       "ru": "Гидрокортизон",
       "zh-Hans": "氢化可的松",
@@ -2366,15 +3193,21 @@
     {
       "substance": "Hydroxynorketamine",
       "fr": "Hydroxynorkétamine",
+      "ko": "하이드록시노르케타민",
       "ru": "Гидроксиноркетамин"
     },
     {
       "substance": "Hydroxyzine",
       "es": "Hidroxizina",
+      "ko": "하이드록시진",
       "pt-BR": "Hidroxizina",
       "ru": "Гидроксизин",
       "zh-Hans": "羟嗪",
       "zh-Hant": "羥嗪"
+    },
+    {
+      "substance": "Ibandronate",
+      "ko": "이반드로네이트"
     },
     {
       "substance": "Ibogaine",
@@ -2390,6 +3223,7 @@
       "substance": "Ibotenic acid",
       "es": "Ácido iboténico",
       "fr": "Acide iboténique",
+      "ko": "이보텐산",
       "pt-BR": "Ácido ibotênico",
       "ru": "Иботеновая кислота",
       "zh-Hans": "鹅膏蕈氨酸",
@@ -2399,6 +3233,7 @@
       "substance": "Ibuprofen",
       "es": "Ibuprofeno",
       "fr": "Ibuprofène",
+      "ko": "이부프로펜",
       "pt-BR": "Ibuprofeno",
       "ru": "Ибупрофен",
       "zh-Hans": "布洛芬",
@@ -2408,6 +3243,7 @@
       "substance": "Idarubicin",
       "es": "Idarubicina",
       "fr": "Idarubicine",
+      "ko": "이다루비신",
       "pt-BR": "Idarrubicina",
       "ru": "Идарубицин",
       "zh-Hans": "伊达比星",
@@ -2417,6 +3253,7 @@
       "substance": "Idebenone",
       "es": "Idebenona",
       "fr": "Idébénone",
+      "ko": "이데베논",
       "pt-BR": "Idebenona",
       "ru": "Идебенон",
       "zh-Hans": "艾地苯醌",
@@ -2425,6 +3262,7 @@
     {
       "substance": "Ifosfamide",
       "es": "Ifosfamida",
+      "ko": "이포스파마이드",
       "pt-BR": "Ifosfamida",
       "ru": "Ифосфамид",
       "zh-Hans": "异环磷酰胺",
@@ -2434,6 +3272,7 @@
       "substance": "Iloperidone",
       "es": "Iloperidona",
       "fr": "Ilopéridone",
+      "ko": "일로페리돈",
       "pt-BR": "Iloperidona",
       "ru": "Илоперидон",
       "zh-Hans": "伊潘立酮",
@@ -2442,21 +3281,40 @@
     {
       "substance": "Imipramine",
       "es": "Imipramina",
+      "ko": "이미프라민",
       "pt-BR": "Imipramina",
       "ru": "Имипрамин",
       "zh-Hans": "丙米嗪",
       "zh-Hant": "丙米嗪"
     },
     {
+      "substance": "Indacaterol",
+      "ko": "인다카테롤"
+    },
+    {
+      "substance": "Indacaterol-Glycopyrrolate",
+      "ko": "인다카테롤-글리코피롤레이트"
+    },
+    {
       "substance": "Indapamide",
       "es": "Indapamida",
+      "ko": "인다파미드",
       "pt-BR": "Indapamida",
       "ru": "Индапамид",
       "zh-Hans": "吲达帕胺",
       "zh-Hant": "吲達帕胺"
     },
     {
+      "substance": "Indium",
+      "ko": "인듐"
+    },
+    {
+      "substance": "Indomethacin",
+      "ko": "인도메타신"
+    },
+    {
       "substance": "Inositol",
+      "ko": "이노시톨",
       "ru": "Инозитол",
       "zh-Hans": "肌醇",
       "zh-Hant": "肌醇"
@@ -2465,50 +3323,92 @@
       "substance": "Insulin aspart",
       "es": "Insulina asparta",
       "fr": "Insuline asparte",
+      "ko": "인슐린 아스파르트",
       "pt-BR": "Insulina asparte",
       "ru": "Инсулин аспарт",
       "zh-Hans": "门冬胰岛素",
       "zh-Hant": "門冬胰島素"
     },
     {
+      "substance": "Insulin degludec",
+      "ko": "인슐린 데글루덱"
+    },
+    {
+      "substance": "Insulin detemir",
+      "ko": "인슐린 데테미르"
+    },
+    {
+      "substance": "Insulin glargine",
+      "ko": "인슐린 글라진"
+    },
+    {
       "substance": "Insulin glulisine",
       "es": "Insulina glulisina",
       "fr": "Insuline glulisine",
+      "ko": "인슐린 글루리신",
       "pt-BR": "Insulina glulisina",
       "ru": "Инсулин глулизин",
       "zh-Hans": "赖谷胰岛素",
       "zh-Hant": "賴谷胰島素"
     },
     {
+      "substance": "Insulin Human",
+      "ko": "인간 인슐린"
+    },
+    {
+      "substance": "Insulin lispro",
+      "ko": "인슐린 리스프로"
+    },
+    {
       "substance": "Iodine",
       "es": "Yodo",
       "fr": "Iode",
+      "ko": "요오드",
       "pt-BR": "Iodo",
       "ru": "Йод",
       "zh-Hans": "碘",
       "zh-Hant": "碘"
     },
     {
+      "substance": "Ipamorelin",
+      "ko": "이파모렐린"
+    },
+    {
+      "substance": "Ipomoea Tricolor",
+      "ko": "나팔꽃"
+    },
+    {
       "substance": "Ipratropium",
       "es": "Ipratropio",
+      "ko": "이프라트로피움",
       "pt-BR": "Ipratrópio",
       "ru": "Ипратропий",
       "zh-Hans": "异丙托溴铵",
       "zh-Hant": "異丙托溴銨"
     },
     {
+      "substance": "Ipratropium-Albuterol",
+      "ko": "이프라트로피움-알부테롤"
+    },
+    {
       "substance": "Irbesartan",
       "es": "Irbesartán",
       "fr": "Irbésartan",
+      "ko": "이르베사르탄",
       "pt-BR": "Irbesartana",
       "ru": "Ирбесартан",
       "zh-Hans": "厄贝沙坦",
       "zh-Hant": "厄貝沙坦"
     },
     {
+      "substance": "Irinotecan",
+      "ko": "이리노테칸"
+    },
+    {
       "substance": "Iron Bisglycinate",
       "es": "Bisglicinato de hierro",
       "fr": "Bisglycinate de fer",
+      "ko": "비스글리시네이트철",
       "pt-BR": "Bisglicinato ferroso",
       "ru": "Бисглицинат железа",
       "zh-Hans": "甘氨酸亚铁",
@@ -2518,6 +3418,7 @@
       "substance": "Isocarboxazid",
       "es": "Isocarboxazida",
       "fr": "Isocarboxazide",
+      "ko": "이소카르복사지드",
       "pt-BR": "Isocarboxazida",
       "ru": "Изокарбоксазид",
       "zh-Hans": "异卡波肼",
@@ -2527,6 +3428,7 @@
       "substance": "Isomethadone",
       "es": "Isometadona",
       "fr": "Isométhadone",
+      "ko": "이소메타돈",
       "pt-BR": "Isometadona",
       "ru": "Изометадон"
     },
@@ -2538,6 +3440,7 @@
     },
     {
       "substance": "Ivacaftor",
+      "ko": "이바카프토르",
       "ru": "Ивакафтор",
       "zh-Hans": "依伐卡托",
       "zh-Hant": "依伐卡托"
@@ -2546,13 +3449,19 @@
       "substance": "Ivermectin",
       "es": "Ivermectina",
       "fr": "Ivermectine",
+      "ko": "이버멕틴",
       "pt-BR": "Ivermectina",
       "ru": "Ивермектин",
       "zh-Hans": "伊维菌素",
       "zh-Hant": "伊維菌素"
     },
     {
+      "substance": "Kanna",
+      "ko": "칸나"
+    },
+    {
       "substance": "Kava",
+      "ko": "카바",
       "ru": "Кава",
       "zh-Hans": "卡瓦",
       "zh-Hant": "卡瓦"
@@ -2570,6 +3479,7 @@
     {
       "substance": "Ketazolam",
       "fr": "Kétazolam",
+      "ko": "케타졸람",
       "pt-BR": "Cetazolam",
       "ru": "Кетазолам"
     },
@@ -2577,15 +3487,21 @@
       "substance": "Ketobemidone",
       "es": "Cetobemidona",
       "fr": "Cétobémidone",
+      "ko": "케토베미돈",
       "pt-BR": "Cetobemidona",
       "ru": "Кетобемидон",
       "zh-Hans": "凯托米酮",
       "zh-Hant": "凱托米酮"
     },
     {
+      "substance": "Ketorolac",
+      "ko": "케토롤락"
+    },
+    {
       "substance": "Ketotifen",
       "es": "Ketotifeno",
       "fr": "Kétotifène",
+      "ko": "케토티펜",
       "pt-BR": "Cetotifeno",
       "ru": "Кетотифен",
       "zh-Hans": "酮替芬",
@@ -2593,6 +3509,7 @@
     },
     {
       "substance": "Khat",
+      "ko": "카트",
       "ru": "Кат",
       "zh-Hans": "恰特草",
       "zh-Hant": "恰特草"
@@ -2607,6 +3524,7 @@
     {
       "substance": "L-Carnitine",
       "es": "L-carnitina",
+      "ko": "L-카르니틴",
       "pt-BR": "L-carnitina",
       "ru": "L-карнитин",
       "zh-Hans": "左旋肉碱",
@@ -2616,6 +3534,7 @@
       "substance": "L-Theanine",
       "es": "L-teanina",
       "fr": "L-Théanine",
+      "ko": "L-테아닌",
       "pt-BR": "L-teanina",
       "ru": "L-теанин",
       "zh-Hans": "茶氨酸",
@@ -2625,6 +3544,7 @@
       "substance": "L-Tryptophan",
       "es": "L-triptófano",
       "fr": "L-Tryptophane",
+      "ko": "L-트립토판",
       "pt-BR": "L-triptofano",
       "ru": "L-триптофан",
       "zh-Hans": "色氨酸",
@@ -2633,6 +3553,7 @@
     {
       "substance": "L-Tyrosine",
       "es": "L-tirosina",
+      "ko": "L-티로신",
       "pt-BR": "L-tirosina",
       "ru": "L-тирозин",
       "zh-Hans": "酪氨酸",
@@ -2640,6 +3561,7 @@
     },
     {
       "substance": "Labetalol",
+      "ko": "라베탈롤",
       "ru": "Лабеталол",
       "zh-Hans": "拉贝洛尔",
       "zh-Hant": "拉貝洛爾"
@@ -2647,21 +3569,32 @@
     {
       "substance": "Lacosamide",
       "es": "Lacosamida",
+      "ko": "라코사미드",
       "pt-BR": "Lacosamida",
       "ru": "Лакосамид",
       "zh-Hans": "拉考沙胺",
       "zh-Hant": "拉考沙胺"
     },
     {
+      "substance": "Lactulose",
+      "ko": "락툴로오스"
+    },
+    {
       "substance": "Lamotrigine",
       "es": "Lamotrigina",
+      "ko": "라모트리진",
       "pt-BR": "Lamotrigina",
       "ru": "Ламотриджин",
       "zh-Hans": "拉莫三嗪",
       "zh-Hant": "拉莫三嗪"
     },
     {
+      "substance": "Lansoprazole",
+      "ko": "란소프라졸"
+    },
+    {
       "substance": "Lemborexant",
+      "ko": "렘보렉산트",
       "ru": "Лемборексант",
       "zh-Hans": "莱博雷生",
       "zh-Hant": "萊博雷生"
@@ -2670,15 +3603,21 @@
       "substance": "Lemon Balm",
       "es": "Melisa",
       "fr": "Mélisse",
+      "ko": "레몬밤",
       "pt-BR": "Melissa",
       "ru": "Мелисса",
       "zh-Hans": "香蜂草",
       "zh-Hant": "香蜂草"
     },
     {
+      "substance": "Lenalidomide",
+      "ko": "레날리도마이드"
+    },
+    {
       "substance": "Letrozole",
       "es": "Letrozol",
       "fr": "Létrozole",
+      "ko": "레트로졸",
       "pt-BR": "Letrozol",
       "ru": "Летрозол",
       "zh-Hans": "来曲唑",
@@ -2688,6 +3627,7 @@
       "substance": "Leucovorin",
       "es": "Ácido folínico",
       "fr": "Acide folinique",
+      "ko": "류코보린",
       "pt-BR": "Ácido folínico",
       "ru": "Лейковорин",
       "zh-Hans": "亚叶酸钙",
@@ -2697,6 +3637,7 @@
       "substance": "Levalbuterol",
       "es": "Levosalbutamol",
       "fr": "Lévosalbutamol",
+      "ko": "레발부테롤",
       "pt-BR": "Levossalbutamol",
       "ru": "Левальбутерол",
       "zh-Hans": "左沙丁胺醇",
@@ -2705,6 +3646,7 @@
     {
       "substance": "Levetiracetam",
       "fr": "Lévétiracétam",
+      "ko": "레베티라세탐",
       "ru": "Леветирацетам",
       "zh-Hans": "左乙拉西坦",
       "zh-Hant": "左乙拉西坦"
@@ -2713,6 +3655,7 @@
       "substance": "Levocetirizine",
       "es": "Levocetirizina",
       "fr": "Lévocétirizine",
+      "ko": "레보세티리진",
       "pt-BR": "Levocetirizina",
       "ru": "Левоцетиризин",
       "zh-Hans": "左西替利嗪",
@@ -2722,6 +3665,7 @@
       "substance": "Levofloxacin",
       "es": "Levofloxacino",
       "fr": "Lévofloxacine",
+      "ko": "레보플록사신",
       "pt-BR": "Levofloxacino",
       "ru": "Левофлоксацин",
       "zh-Hans": "左氧氟沙星",
@@ -2731,15 +3675,21 @@
       "substance": "Levomethorphan",
       "es": "Levometorfano",
       "fr": "Lévométhorphane",
+      "ko": "레보메토르판",
       "pt-BR": "Levometorfano",
       "ru": "Левометорфан",
       "zh-Hans": "左美沙芬",
       "zh-Hant": "左美沙芬"
     },
     {
+      "substance": "Levonorgestrel",
+      "ko": "레보노르게스트렐"
+    },
+    {
       "substance": "Levothyroxine",
       "es": "Levotiroxina",
       "fr": "Lévothyroxine",
+      "ko": "레보티록신",
       "pt-BR": "Levotiroxina",
       "ru": "Левотироксин",
       "zh-Hans": "左甲状腺素",
@@ -2749,6 +3699,7 @@
       "substance": "Linagliptin",
       "es": "Linagliptina",
       "fr": "Linagliptine",
+      "ko": "리나글립틴",
       "pt-BR": "Linagliptina",
       "ru": "Линаглиптин",
       "zh-Hans": "利格列汀",
@@ -2758,6 +3709,7 @@
       "substance": "Lion's Mane",
       "es": "Melena de león",
       "fr": "Crinière de lion",
+      "ko": "노루궁뎅이버섯",
       "pt-BR": "Juba-de-leão",
       "ru": "Ежовик гребенчатый",
       "zh-Hans": "猴头菇",
@@ -2766,6 +3718,7 @@
     {
       "substance": "Liothyronine",
       "es": "Liotironina",
+      "ko": "리오티로닌",
       "pt-BR": "Liotironina",
       "ru": "Лиотиронин",
       "zh-Hans": "碘塞罗宁",
@@ -2774,6 +3727,7 @@
     {
       "substance": "Liraglutide",
       "es": "Liraglutida",
+      "ko": "리라글루타이드",
       "pt-BR": "Liraglutida",
       "ru": "Лираглутид",
       "zh-Hans": "利拉鲁肽",
@@ -2788,16 +3742,26 @@
       "ru": "Лисдексамфетамин"
     },
     {
+      "substance": "Lisinopril",
+      "ko": "리시노프릴"
+    },
+    {
       "substance": "Lithium",
       "es": "Litio",
+      "ko": "리튬",
       "pt-BR": "Lítio",
       "ru": "Литий",
       "zh-Hans": "锂",
       "zh-Hant": "鋰"
     },
     {
+      "substance": "Lixisenatide",
+      "ko": "릭시세나타이드"
+    },
+    {
       "substance": "Lofentanil",
       "es": "Lofentanilo",
+      "ko": "로펜타닐",
       "pt-BR": "Lofentanila",
       "ru": "Лофентанил",
       "zh-Hans": "洛芬太尼"
@@ -2806,6 +3770,7 @@
       "substance": "Lofexidine",
       "es": "Lofexidina",
       "fr": "Loféxidine",
+      "ko": "로펙시딘",
       "pt-BR": "Lofexidina",
       "ru": "Лофексидин",
       "zh-Hans": "洛非西定",
@@ -2815,6 +3780,7 @@
       "substance": "Loperamide",
       "es": "Loperamida",
       "fr": "Lopéramide",
+      "ko": "로페라마이드",
       "pt-BR": "Loperamida",
       "ru": "Лоперамид",
       "zh-Hans": "洛哌丁胺",
@@ -2832,6 +3798,7 @@
     },
     {
       "substance": "Loprazolam",
+      "ko": "로프라졸람",
       "ru": "Лопразолам",
       "zh-Hans": "氯普唑仑",
       "zh-Hant": "氯普唑侖"
@@ -2839,6 +3806,7 @@
     {
       "substance": "Loratadine",
       "es": "Loratadina",
+      "ko": "로라타딘",
       "pt-BR": "Loratadina",
       "ru": "Лоратадин",
       "zh-Hans": "氯雷他定",
@@ -2855,13 +3823,23 @@
     {
       "substance": "Lormetazepam",
       "fr": "Lormétazépam",
+      "ko": "로르메타제팜",
       "ru": "Лорметазепам",
       "zh-Hans": "氯甲西泮",
       "zh-Hant": "氯甲西泮"
     },
     {
+      "substance": "Losartan",
+      "ko": "로사르탄"
+    },
+    {
+      "substance": "Lovastatin",
+      "ko": "로바스타틴"
+    },
+    {
       "substance": "Loxapine",
       "es": "Loxapina",
+      "ko": "록사핀",
       "pt-BR": "Loxapina",
       "ru": "Локсапин",
       "zh-Hans": "洛沙平",
@@ -2878,6 +3856,7 @@
       "substance": "Lumefantrine",
       "es": "Lumefantrina",
       "fr": "Luméfantrine",
+      "ko": "루메판트린",
       "pt-BR": "Lumefantrina",
       "ru": "Лумефантрин",
       "zh-Hans": "本芴醇",
@@ -2886,6 +3865,7 @@
     {
       "substance": "Lurasidone",
       "es": "Lurasidona",
+      "ko": "루라시돈",
       "pt-BR": "Lurasidona",
       "ru": "Луразидон",
       "zh-Hans": "鲁拉西酮",
@@ -2893,6 +3873,7 @@
     },
     {
       "substance": "Maca",
+      "ko": "마카",
       "ru": "Мака",
       "zh-Hans": "玛卡",
       "zh-Hant": "瑪卡"
@@ -2901,14 +3882,24 @@
       "substance": "Magnesium",
       "es": "Magnesio",
       "fr": "Magnésium",
+      "ko": "마그네슘",
       "pt-BR": "Magnésio",
       "ru": "Магний",
       "zh-Hans": "镁",
       "zh-Hant": "鎂"
     },
     {
+      "substance": "Magnesium/Magaldrate",
+      "ko": "마그네슘/마갈드레이트"
+    },
+    {
+      "substance": "Magnesium/Sodium",
+      "ko": "마그네슘/나트륨"
+    },
+    {
       "substance": "Maprotiline",
       "es": "Maprotilina",
+      "ko": "마프로틸린",
       "pt-BR": "Maprotilina",
       "ru": "Мапротилин",
       "zh-Hans": "马普替林",
@@ -2916,14 +3907,20 @@
     },
     {
       "substance": "Mazindol",
+      "ko": "마진돌",
       "ru": "Мазиндол",
       "zh-Hans": "马吲哚",
       "zh-Hant": "馬吲哚"
     },
     {
+      "substance": "Mecamylamine",
+      "ko": "메카밀아민"
+    },
+    {
       "substance": "Meclizine",
       "es": "Meclozina",
       "fr": "Méclozine",
+      "ko": "메클리진",
       "pt-BR": "Meclozina",
       "ru": "Меклизин",
       "zh-Hans": "美克洛嗪",
@@ -2932,14 +3929,28 @@
     {
       "substance": "Meclonazepam",
       "fr": "Méclonazépam",
+      "ko": "메클로나제팜",
       "ru": "Меклоназепам"
     },
     {
       "substance": "Medazepam",
       "fr": "Médazépam",
+      "ko": "메다제팜",
       "ru": "Медазепам",
       "zh-Hans": "美达西泮",
       "zh-Hant": "美達西泮"
+    },
+    {
+      "substance": "Medronic Acid",
+      "ko": "메드론산"
+    },
+    {
+      "substance": "Mefloquine",
+      "ko": "메플로퀸"
+    },
+    {
+      "substance": "Melanotan II",
+      "ko": "멜라노탄 II"
     },
     {
       "substance": "Melatonin",
@@ -2954,9 +3965,14 @@
     {
       "substance": "Meloxicam",
       "fr": "Méloxicam",
+      "ko": "멜록시캄",
       "ru": "Мелоксикам",
       "zh-Hans": "美洛昔康",
       "zh-Hant": "美洛昔康"
+    },
+    {
+      "substance": "Melphalan",
+      "ko": "멜팔란"
     },
     {
       "substance": "Memantine",
@@ -2967,6 +3983,10 @@
       "ru": "Мемантин",
       "zh-Hans": "美金刚",
       "zh-Hant": "美金剛"
+    },
+    {
+      "substance": "Menthol",
+      "ko": "멘톨"
     },
     {
       "substance": "Mephedrone",
@@ -2985,10 +4005,15 @@
       "substance": "Meprobamate",
       "es": "Meprobamato",
       "fr": "Méprobamate",
+      "ko": "메프로바메이트",
       "pt-BR": "Meprobamato",
       "ru": "Мепробамат",
       "zh-Hans": "甲丙氨酯",
       "zh-Hant": "甲丙氨酯"
+    },
+    {
+      "substance": "Mesalazine",
+      "ko": "메살라진"
     },
     {
       "substance": "Mescaline",
@@ -3008,6 +4033,7 @@
       "substance": "Metaxalone",
       "es": "Metaxalona",
       "fr": "Métaxalone",
+      "ko": "메탁살론",
       "pt-BR": "Metaxalona",
       "ru": "Метаксалон",
       "zh-Hans": "美他沙酮",
@@ -3017,6 +4043,7 @@
       "substance": "Metformin",
       "es": "Metformina",
       "fr": "Metformine",
+      "ko": "메트포르민",
       "pt-BR": "Metformina",
       "ru": "Метформин",
       "zh-Hans": "二甲双胍",
@@ -3080,6 +4107,7 @@
       "substance": "Methocarbamol",
       "es": "Metocarbamol",
       "fr": "Méthocarbamol",
+      "ko": "메토카르바몰",
       "pt-BR": "Metocarbamol",
       "ru": "Метокарбамол",
       "zh-Hans": "美索巴莫",
@@ -3097,9 +4125,14 @@
       "ru": "Метоксфенидин"
     },
     {
+      "substance": "Methylcellulose",
+      "ko": "메틸셀룰로오스"
+    },
+    {
       "substance": "Methyldopa",
       "es": "Metildopa",
       "fr": "Méthyldopa",
+      "ko": "메틸도파",
       "pt-BR": "Metildopa",
       "ru": "Метилдопа",
       "zh-Hans": "甲基多巴",
@@ -3109,6 +4142,7 @@
       "substance": "Methylene blue",
       "es": "Azul de metileno",
       "fr": "Bleu de méthylène",
+      "ko": "메틸렌 블루",
       "pt-BR": "Azul de metileno",
       "ru": "Метиленовый синий",
       "zh-Hans": "亚甲蓝",
@@ -3139,6 +4173,7 @@
       "substance": "Methylprednisolone",
       "es": "Metilprednisolona",
       "fr": "Méthylprednisolone",
+      "ko": "메틸프레드니솔론",
       "pt-BR": "Metilprednisolona",
       "ru": "Метилпреднизолон",
       "zh-Hans": "甲泼尼龙",
@@ -3148,6 +4183,7 @@
       "substance": "Methyprylon",
       "es": "Metiprilona",
       "fr": "Méthyprylone",
+      "ko": "메티프릴론",
       "pt-BR": "Metiprilona",
       "ru": "Метиприлон",
       "zh-Hans": "甲乙哌酮",
@@ -3162,6 +4198,7 @@
       "substance": "Metoclopramide",
       "es": "Metoclopramida",
       "fr": "Métoclopramide",
+      "ko": "메토클로프라미드",
       "pt-BR": "Metoclopramida",
       "ru": "Метоклопрамид",
       "zh-Hans": "甲氧氯普胺",
@@ -3171,6 +4208,7 @@
       "substance": "Metolazone",
       "es": "Metolazona",
       "fr": "Métolazone",
+      "ko": "메토라존",
       "pt-BR": "Metolazona",
       "ru": "Метолазон",
       "zh-Hans": "美托拉宗",
@@ -3179,12 +4217,18 @@
     {
       "substance": "Metoprolol",
       "fr": "Métoprolol",
+      "ko": "메토프롤롤",
       "ru": "Метопролол",
       "zh-Hans": "美托洛尔",
       "zh-Hant": "美托洛爾"
     },
     {
+      "substance": "Metronidazole",
+      "ko": "메트로니다졸"
+    },
+    {
       "substance": "Mexazolam",
+      "ko": "멕사졸람",
       "ru": "Мексазолам",
       "zh-Hans": "美沙唑仑",
       "zh-Hant": "美沙唑侖"
@@ -3192,6 +4236,7 @@
     {
       "substance": "Miconazole",
       "es": "Miconazol",
+      "ko": "미코나졸",
       "pt-BR": "Miconazol",
       "ru": "Миконазол",
       "zh-Hans": "咪康唑",
@@ -3207,6 +4252,7 @@
     {
       "substance": "Midodrine",
       "es": "Midodrina",
+      "ko": "미도드린",
       "pt-BR": "Midodrina",
       "ru": "Мидодрин",
       "zh-Hans": "米多君",
@@ -3214,12 +4260,14 @@
     },
     {
       "substance": "Miglitol",
+      "ko": "미글리톨",
       "ru": "Миглитол",
       "zh-Hans": "米格列醇",
       "zh-Hant": "米格列醇"
     },
     {
       "substance": "Miglustat",
+      "ko": "미글루스타트",
       "ru": "Миглустат",
       "zh-Hans": "美格鲁特",
       "zh-Hant": "美格魯特"
@@ -3227,13 +4275,27 @@
     {
       "substance": "Milnacipran",
       "es": "Milnaciprán",
+      "ko": "밀나시프란",
       "pt-BR": "Milnaciprana",
       "ru": "Милнаципран",
       "zh-Hans": "米那普仑",
       "zh-Hant": "米那普侖"
     },
     {
+      "substance": "Mimosa Hostilis",
+      "ko": "미모사 호스틸리스"
+    },
+    {
+      "substance": "Mineral Oil",
+      "ko": "광물유"
+    },
+    {
+      "substance": "Minocycline",
+      "ko": "미노사이클린"
+    },
+    {
       "substance": "Minoxidil",
+      "ko": "미녹시딜",
       "ru": "Миноксидил",
       "zh-Hans": "米诺地尔",
       "zh-Hant": "米諾地爾"
@@ -3242,6 +4304,7 @@
       "substance": "Mirabegron",
       "es": "Mirabegrón",
       "fr": "Mirabégron",
+      "ko": "미라베그론",
       "pt-BR": "Mirabegrona",
       "ru": "Мирабегрон",
       "zh-Hans": "米拉贝隆",
@@ -3251,6 +4314,7 @@
       "substance": "Mirogabalin",
       "es": "Mirogabalina",
       "fr": "Mirogabaline",
+      "ko": "미로가발린",
       "ru": "Мирогабалин"
     },
     {
@@ -3265,6 +4329,7 @@
     {
       "substance": "Mitotane",
       "es": "Mitotano",
+      "ko": "미토탄",
       "pt-BR": "Mitotano",
       "ru": "Митотан",
       "zh-Hans": "米托坦",
@@ -3273,15 +4338,21 @@
     {
       "substance": "Mitragynine",
       "es": "Mitraginina",
+      "ko": "미트라기닌",
       "pt-BR": "Mitraginina",
       "ru": "Митрагинин",
       "zh-Hans": "帽柱木碱",
       "zh-Hant": "帽柱木鹼"
     },
     {
+      "substance": "Mivacurium",
+      "ko": "미바쿠리움"
+    },
+    {
       "substance": "Moclobemide",
       "es": "Moclobemida",
       "fr": "Moclobémide",
+      "ko": "모클로베미드",
       "pt-BR": "Moclobemida",
       "ru": "Моклобемид",
       "zh-Hans": "吗氯贝胺",
@@ -3298,13 +4369,19 @@
       "substance": "Mometasone",
       "es": "Mometasona",
       "fr": "Mométasone",
+      "ko": "모메타손",
       "pt-BR": "Mometasona",
       "ru": "Мометазон",
       "zh-Hans": "莫米松",
       "zh-Hant": "莫米松"
     },
     {
+      "substance": "Mometasone-Formoterol",
+      "ko": "모메타손-포르모테롤"
+    },
+    {
       "substance": "Monotropa uniflora",
+      "ko": "수정란풀",
       "ru": "Подъельник одноцветковый",
       "zh-Hans": "水晶兰",
       "zh-Hant": "水晶蘭"
@@ -3312,6 +4389,7 @@
     {
       "substance": "Montelukast",
       "fr": "Montélukast",
+      "ko": "몬테루카스트",
       "pt-BR": "Montelucaste",
       "ru": "Монтелукаст",
       "zh-Hans": "孟鲁司特",
@@ -3330,10 +4408,15 @@
       "substance": "Mupirocin",
       "es": "Mupirocina",
       "fr": "Mupirocine",
+      "ko": "무피로신",
       "pt-BR": "Mupirocina",
       "ru": "Мупироцин",
       "zh-Hans": "莫匹罗星",
       "zh-Hant": "莫匹羅星"
+    },
+    {
+      "substance": "Mycophenolic acid",
+      "ko": "미코페놀산"
     },
     {
       "substance": "Myristicin",
@@ -3358,13 +4441,23 @@
     {
       "substance": "Nabilone",
       "es": "Nabilona",
+      "ko": "나빌론",
       "pt-BR": "Nabilona",
       "ru": "Набилон",
       "zh-Hans": "大麻隆",
       "zh-Hant": "大麻隆"
     },
     {
+      "substance": "Nabiximols",
+      "ko": "나비시몰스"
+    },
+    {
+      "substance": "Nabumetone",
+      "ko": "나부메톤"
+    },
+    {
       "substance": "Nadolol",
+      "ko": "나돌롤",
       "ru": "Надолол",
       "zh-Hans": "纳多洛尔",
       "zh-Hant": "納多洛爾"
@@ -3381,6 +4474,7 @@
     {
       "substance": "Naltrexone",
       "es": "Naltrexona",
+      "ko": "날트렉손",
       "pt-BR": "Naltrexona",
       "ru": "Налтрексон",
       "zh-Hans": "纳曲酮",
@@ -3390,6 +4484,7 @@
       "substance": "Naproxen",
       "es": "Naproxeno",
       "fr": "Naproxène",
+      "ko": "나프록센",
       "pt-BR": "Naproxeno",
       "ru": "Напроксен",
       "zh-Hans": "萘普生",
@@ -3398,6 +4493,7 @@
     {
       "substance": "Naratriptan",
       "es": "Naratriptán",
+      "ko": "나라트립탄",
       "pt-BR": "Naratriptana",
       "ru": "Наратриптан",
       "zh-Hans": "那拉曲坦",
@@ -3407,15 +4503,21 @@
       "substance": "Nateglinide",
       "es": "Nateglinida",
       "fr": "Natéglinide",
+      "ko": "나타글리니드",
       "pt-BR": "Nateglinida",
       "ru": "Натеглинид",
       "zh-Hans": "那格列奈",
       "zh-Hant": "那格列奈"
     },
     {
+      "substance": "Nebivolol",
+      "ko": "네비볼롤"
+    },
+    {
       "substance": "Nefazodone",
       "es": "Nefazodona",
       "fr": "Néfazodone",
+      "ko": "네파조돈",
       "pt-BR": "Nefazodona",
       "ru": "Нефазодон",
       "zh-Hans": "奈法唑酮",
@@ -3423,13 +4525,19 @@
     },
     {
       "substance": "Nefiracetam",
+      "ko": "네피라세탐",
       "ru": "Нефирацетам",
       "zh-Hans": "奈非西坦",
       "zh-Hant": "奈非西坦"
     },
     {
+      "substance": "Nelarabine",
+      "ko": "넬라라빈"
+    },
+    {
       "substance": "Nicomorphine",
       "es": "Nicomorfina",
+      "ko": "니코모르핀",
       "pt-BR": "Nicomorfina",
       "ru": "Никоморфин",
       "zh-Hans": "尼可吗啡",
@@ -3448,6 +4556,7 @@
       "substance": "Nifedipine",
       "es": "Nifedipino",
       "fr": "Nifédipine",
+      "ko": "니페디핀",
       "pt-BR": "Nifedipino",
       "ru": "Нифедипин",
       "zh-Hans": "硝苯地平",
@@ -3461,9 +4570,14 @@
     {
       "substance": "Nimetazepam",
       "fr": "Nimétazépam",
+      "ko": "니메타제팜",
       "ru": "Ниметазепам",
       "zh-Hans": "尼美西泮",
       "zh-Hant": "硝甲西泮"
+    },
+    {
+      "substance": "Niraparib",
+      "ko": "니라파립"
     },
     {
       "substance": "Nitemazepam",
@@ -3473,6 +4587,7 @@
     {
       "substance": "Nitrazepam",
       "fr": "Nitrazépam",
+      "ko": "니트라제팜",
       "ru": "Нитразепам",
       "zh-Hans": "硝西泮",
       "zh-Hant": "硝西泮"
@@ -3481,6 +4596,7 @@
       "substance": "Nitrofurantoin",
       "es": "Nitrofurantoína",
       "fr": "Nitrofurantoïne",
+      "ko": "니트로푸란토인",
       "pt-BR": "Nitrofurantoína",
       "ru": "Нитрофурантоин",
       "zh-Hans": "呋喃妥因",
@@ -3490,6 +4606,7 @@
       "substance": "Nitroglycerin",
       "es": "Nitroglicerina",
       "fr": "Nitroglycérine",
+      "ko": "니트로글리세린",
       "pt-BR": "Nitroglicerina",
       "ru": "Нитроглицерин",
       "zh-Hans": "硝酸甘油",
@@ -3508,6 +4625,7 @@
     {
       "substance": "Nizatidine",
       "es": "Nizatidina",
+      "ko": "니자티딘",
       "pt-BR": "Nizatidina",
       "ru": "Низатидин",
       "zh-Hans": "尼扎替丁",
@@ -3516,6 +4634,7 @@
     {
       "substance": "Nordazepam",
       "fr": "Nordazépam",
+      "ko": "노르다제팜",
       "ru": "Нордазепам",
       "zh-Hans": "去甲西泮",
       "zh-Hant": "去甲西泮"
@@ -3524,10 +4643,15 @@
       "substance": "Norethisterone",
       "es": "Noretisterona",
       "fr": "Noréthistérone",
+      "ko": "노르에티스테론",
       "pt-BR": "Noretisterona",
       "ru": "Норэтистерон",
       "zh-Hans": "炔诺酮",
       "zh-Hant": "炔諾酮"
+    },
+    {
+      "substance": "Norfenfluramine",
+      "ko": "노르펜플루라민"
     },
     {
       "substance": "Norflurazepam",
@@ -3535,9 +4659,14 @@
       "ru": "Норфлуразепам"
     },
     {
+      "substance": "Norgestimate",
+      "ko": "노르게스티메이트"
+    },
+    {
       "substance": "Norketamine",
       "es": "Norketamina",
       "fr": "Norkétamine",
+      "ko": "노르케타민",
       "pt-BR": "Norcetamina",
       "ru": "Норкетамин",
       "zh-Hans": "去甲氯胺酮",
@@ -3546,10 +4675,15 @@
     {
       "substance": "Nortriptyline",
       "es": "Nortriptilina",
+      "ko": "노르트립틸린",
       "pt-BR": "Nortriptilina",
       "ru": "Нортриптилин",
       "zh-Hans": "去甲替林",
       "zh-Hant": "去甲替林"
+    },
+    {
+      "substance": "Nystatin",
+      "ko": "니스타틴"
     },
     {
       "substance": "O-desmethyltramadol",
@@ -3561,8 +4695,13 @@
       "zh-Hans": "O-去甲曲马多"
     },
     {
+      "substance": "Octreotide",
+      "ko": "옥트레오타이드"
+    },
+    {
       "substance": "Olanzapine",
       "es": "Olanzapina",
+      "ko": "올란자핀",
       "pt-BR": "Olanzapina",
       "ru": "Оланзапин",
       "zh-Hans": "奥氮平",
@@ -3572,14 +4711,20 @@
       "substance": "Olmesartan",
       "es": "Olmesartán",
       "fr": "Olmésartan",
+      "ko": "올메사르탄",
       "pt-BR": "Olmesartana",
       "ru": "Олмесартан",
       "zh-Hans": "奥美沙坦",
       "zh-Hant": "奧美沙坦"
     },
     {
+      "substance": "Olodaterol",
+      "ko": "올로다테롤"
+    },
+    {
       "substance": "Olopatadine",
       "es": "Olopatadina",
+      "ko": "올로파타딘",
       "pt-BR": "Olopatadina",
       "ru": "Олопатадин",
       "zh-Hans": "奥洛他定",
@@ -3589,15 +4734,21 @@
       "substance": "Omega-3 Fatty Acids",
       "es": "Ácidos grasos omega-3",
       "fr": "Acides gras oméga-3",
+      "ko": "오메가-3 지방산",
       "pt-BR": "Ácidos graxos ômega-3",
       "ru": "Омега-3 жирные кислоты",
       "zh-Hans": "Omega-3脂肪酸",
       "zh-Hant": "Omega-3脂肪酸"
     },
     {
+      "substance": "Omeprazole",
+      "ko": "오메프라졸"
+    },
+    {
       "substance": "Ondansetron",
       "es": "Ondansetrón",
       "fr": "Ondansétron",
+      "ko": "온단세트론",
       "pt-BR": "Ondansetrona",
       "ru": "Ондансетрон",
       "zh-Hans": "昂丹司琼",
@@ -3606,6 +4757,7 @@
     {
       "substance": "Opium",
       "es": "Opio",
+      "ko": "아편",
       "pt-BR": "Ópio",
       "ru": "Опиум",
       "zh-Hans": "鸦片",
@@ -3615,10 +4767,15 @@
       "substance": "Orphenadrine",
       "es": "Orfenadrina",
       "fr": "Orphénadrine",
+      "ko": "오르페나드린",
       "pt-BR": "Orfenadrina",
       "ru": "Орфенадрин",
       "zh-Hans": "奥芬那君",
       "zh-Hant": "奧芬那君"
+    },
+    {
+      "substance": "Oseltamivir",
+      "ko": "오셀타미비르"
     },
     {
       "substance": "Oxazepam",
@@ -3630,6 +4787,7 @@
     },
     {
       "substance": "Oxazolam",
+      "ko": "옥사졸람",
       "ru": "Оксазолам",
       "zh-Hans": "奥沙唑仑",
       "zh-Hant": "奧沙唑侖"
@@ -3638,6 +4796,7 @@
       "substance": "Oxcarbazepine",
       "es": "Oxcarbazepina",
       "fr": "Oxcarbazépine",
+      "ko": "옥스카르바제핀",
       "pt-BR": "Oxcarbazepina",
       "ru": "Окскарбазепин",
       "zh-Hans": "奥卡西平",
@@ -3660,6 +4819,14 @@
       "zh-Hant": "羥二氫可待因酮"
     },
     {
+      "substance": "Oxycodone-Acetaminophen",
+      "ko": "옥시코돈-아세트아미노펜"
+    },
+    {
+      "substance": "Oxymetazoline",
+      "ko": "옥시메타졸린"
+    },
+    {
       "substance": "Oxymorphazone",
       "es": "Oximorfazona",
       "ru": "Оксиморфазон",
@@ -3679,15 +4846,21 @@
       "substance": "Oxytocin",
       "es": "Oxitocina",
       "fr": "Ocytocine",
+      "ko": "옥시토신",
       "pt-BR": "Ocitocina",
       "ru": "Окситоцин",
       "zh-Hans": "缩宫素",
       "zh-Hant": "催產素"
     },
     {
+      "substance": "Pagoclone",
+      "ko": "파고클론"
+    },
+    {
       "substance": "Palfium",
       "es": "Dextromoramida",
       "fr": "Dextromoramide",
+      "ko": "덱스트로모라미드",
       "pt-BR": "Dextromoramida",
       "ru": "Декстроморамид",
       "zh-Hans": "右吗拉胺",
@@ -3697,6 +4870,7 @@
       "substance": "Paliperidone",
       "es": "Paliperidona",
       "fr": "Palipéridone",
+      "ko": "팔리페리돈",
       "pt-BR": "Paliperidona",
       "ru": "Палиперидон",
       "zh-Hans": "帕利哌酮",
@@ -3706,13 +4880,19 @@
       "substance": "Panax Ginseng",
       "es": "Ginseng",
       "fr": "Ginseng",
+      "ko": "인삼",
       "pt-BR": "Ginseng",
       "ru": "Женьшень",
       "zh-Hans": "人参",
       "zh-Hant": "人參"
     },
     {
+      "substance": "Pancrelipase/Pancrelipase/Pancrelipase",
+      "ko": "판크레리파제"
+    },
+    {
       "substance": "Panitumumab",
+      "ko": "파니투무맙",
       "ru": "Панитумумаб",
       "zh-Hans": "帕尼单抗",
       "zh-Hant": "帕尼單抗"
@@ -3720,6 +4900,7 @@
     {
       "substance": "Pantoprazole",
       "es": "Pantoprazol",
+      "ko": "판토프라졸",
       "pt-BR": "Pantoprazol",
       "ru": "Пантопразол",
       "zh-Hans": "泮托拉唑",
@@ -3727,6 +4908,7 @@
     },
     {
       "substance": "Paricalcitol",
+      "ko": "파리칼시톨",
       "ru": "Парикальцитол",
       "zh-Hans": "帕立骨化醇",
       "zh-Hant": "帕立骨化醇"
@@ -3735,6 +4917,7 @@
       "substance": "Paroxetine",
       "es": "Paroxetina",
       "fr": "Paroxétine",
+      "ko": "파록세틴",
       "pt-BR": "Paroxetina",
       "ru": "Пароксетин",
       "zh-Hans": "帕罗西汀",
@@ -3744,23 +4927,38 @@
       "substance": "Passionflower",
       "es": "Pasiflora",
       "fr": "Passiflore",
+      "ko": "패션플라워",
       "pt-BR": "Passiflora",
       "ru": "Пассифлора",
       "zh-Hans": "西番莲",
       "zh-Hant": "西番蓮"
     },
     {
+      "substance": "Pectin",
+      "ko": "펙틴"
+    },
+    {
+      "substance": "Peginterferon alfa-2b",
+      "ko": "페그인터페론 알파-2b"
+    },
+    {
       "substance": "Pemoline",
       "es": "Pemolina",
       "fr": "Pémoline",
+      "ko": "페몰린",
       "pt-BR": "Pemolina",
       "ru": "Пемолин",
       "zh-Hans": "匹莫林",
       "zh-Hant": "匹莫林"
     },
     {
+      "substance": "Penicillin V Potassium",
+      "ko": "페니실린 V 칼륨"
+    },
+    {
       "substance": "Pentazocine",
       "es": "Pentazocina",
+      "ko": "펜타조신",
       "pt-BR": "Pentazocina",
       "ru": "Пентазоцин",
       "zh-Hans": "喷他佐辛",
@@ -3780,6 +4978,7 @@
     },
     {
       "substance": "Perampanel",
+      "ko": "페람파넬",
       "ru": "Перампанел",
       "zh-Hans": "吡仑帕奈",
       "zh-Hant": "吡侖帕奈"
@@ -3788,10 +4987,15 @@
       "substance": "Perphenazine",
       "es": "Perfenazina",
       "fr": "Perphénazine",
+      "ko": "페르페나진",
       "pt-BR": "Perfenazina",
       "ru": "Перфеназин",
       "zh-Hans": "奋乃静",
       "zh-Hant": "奮乃靜"
+    },
+    {
+      "substance": "Peruvian Torch",
+      "ko": "페루비안 토치"
     },
     {
       "substance": "Pethidine",
@@ -3806,10 +5010,15 @@
     {
       "substance": "Peyote",
       "fr": "Peyotl",
+      "ko": "페요테",
       "pt-BR": "Peiote",
       "ru": "Пейот",
       "zh-Hans": "乌羽玉",
       "zh-Hant": "烏羽玉"
+    },
+    {
+      "substance": "Phalaris",
+      "ko": "갈풀"
     },
     {
       "substance": "Phenazepam",
@@ -3822,9 +5031,14 @@
       "zh-Hant": "芬納西泮"
     },
     {
+      "substance": "Phenazopyridine",
+      "ko": "페나조피리딘"
+    },
+    {
       "substance": "Phendimetrazine",
       "es": "Fendimetrazina",
       "fr": "Phendimétrazine",
+      "ko": "펜디메트라진",
       "pt-BR": "Fendimetrazina",
       "ru": "Фендиметразин",
       "zh-Hans": "苯甲曲秦",
@@ -3834,6 +5048,7 @@
       "substance": "Phenelzine",
       "es": "Fenelzina",
       "fr": "Phénelzine",
+      "ko": "페넬진",
       "pt-BR": "Fenelzina",
       "ru": "Фенелзин",
       "zh-Hans": "苯乙肼",
@@ -3843,6 +5058,7 @@
       "substance": "Phenethylamine",
       "es": "Feniletilamina",
       "fr": "Phénéthylamine",
+      "ko": "페네틸아민",
       "pt-BR": "Feniletilamina",
       "ru": "Фенетиламин",
       "zh-Hans": "苯乙胺",
@@ -3862,6 +5078,7 @@
       "substance": "Phenmetrazine",
       "es": "Fenmetrazina",
       "fr": "Phenmétrazine",
+      "ko": "펜메트라진",
       "pt-BR": "Fenmetrazina",
       "ru": "Фенметразин",
       "zh-Hans": "芬美曲秦",
@@ -3877,8 +5094,13 @@
       "zh-Hant": "苯巴比妥"
     },
     {
+      "substance": "Phenol",
+      "ko": "페놀"
+    },
+    {
       "substance": "Phentermine",
       "es": "Fentermina",
+      "ko": "펜터민",
       "pt-BR": "Fentermina",
       "ru": "Фентермин",
       "zh-Hans": "芬特明",
@@ -3888,6 +5110,7 @@
       "substance": "Phentermine+Fenfluramine",
       "es": "Fentermina + fenfluramina",
       "fr": "Phentermine + fenfluramine",
+      "ko": "펜터민+펜플루라민",
       "pt-BR": "Fentermina + fenfluramina",
       "ru": "Фентермин + фенфлурамин",
       "zh-Hans": "芬特明+芬氟拉明",
@@ -3896,6 +5119,7 @@
     {
       "substance": "Phentolamine",
       "es": "Fentolamina",
+      "ko": "펜톨라민",
       "pt-BR": "Fentolamina",
       "ru": "Фентоламин",
       "zh-Hans": "酚妥拉明",
@@ -3905,6 +5129,7 @@
       "substance": "Phenylephrine",
       "es": "Fenilefrina",
       "fr": "Phényléphrine",
+      "ko": "페닐레프린",
       "pt-BR": "Fenilefrina",
       "ru": "Фенилэфрин",
       "zh-Hans": "去氧肾上腺素",
@@ -3924,6 +5149,7 @@
       "substance": "Phenytoin",
       "es": "Fenitoína",
       "fr": "Phénytoïne",
+      "ko": "페니토인",
       "pt-BR": "Fenitoína",
       "ru": "Фенитоин",
       "zh-Hans": "苯妥英",
@@ -3933,13 +5159,19 @@
       "substance": "Phosphatidylserine",
       "es": "Fosfatidilserina",
       "fr": "Phosphatidylsérine",
+      "ko": "포스파티딜세린",
       "pt-BR": "Fosfatidilserina",
       "ru": "Фосфатидилсерин",
       "zh-Hans": "磷脂酰丝氨酸",
       "zh-Hant": "磷脂絲胺酸"
     },
     {
+      "substance": "Phytonadione",
+      "ko": "피토나디온"
+    },
+    {
       "substance": "Picamilon",
+      "ko": "피카밀론",
       "ru": "Пикамилон",
       "zh-Hans": "匹卡米隆",
       "zh-Hant": "匹卡米隆"
@@ -3948,6 +5180,7 @@
       "substance": "Pimavanserin",
       "es": "Pimavanserina",
       "fr": "Pimavansérine",
+      "ko": "피마반세린",
       "pt-BR": "Pimavanserina",
       "ru": "Пимавансерин",
       "zh-Hans": "匹莫范色林",
@@ -3956,6 +5189,7 @@
     {
       "substance": "Pimozide",
       "es": "Pimozida",
+      "ko": "피모지드",
       "pt-BR": "Pimozida",
       "ru": "Пимозид",
       "zh-Hans": "匹莫齐特",
@@ -3963,12 +5197,22 @@
     },
     {
       "substance": "Pinazepam",
+      "ko": "피나제팜",
       "ru": "Пиназепам",
       "zh-Hans": "匹那西泮",
       "zh-Hant": "匹那西泮"
     },
     {
+      "substance": "Pindolol",
+      "ko": "핀돌롤"
+    },
+    {
+      "substance": "Pioglitazone",
+      "ko": "피오글리타존"
+    },
+    {
       "substance": "Pipradrol",
+      "ko": "피프라드롤",
       "ru": "Пипрадрол",
       "zh-Hans": "哌苯甲醇",
       "zh-Hant": "哌苯甲醇"
@@ -3982,21 +5226,40 @@
     },
     {
       "substance": "Piroxicam",
+      "ko": "피록시캄",
       "ru": "Пироксикам",
       "zh-Hans": "吡罗昔康",
       "zh-Hant": "吡羅昔康"
     },
     {
+      "substance": "Pitavastatin",
+      "ko": "피타바스타틴"
+    },
+    {
       "substance": "Placdyl",
       "es": "Etclorvinol",
       "fr": "Ethchlorvynol",
+      "ko": "에트클로르비놀",
       "pt-BR": "Etclorvinol",
       "ru": "Этхлорвинол",
       "zh-Hans": "乙氯维诺",
       "zh-Hant": "乙氯維諾"
     },
     {
+      "substance": "Polycarbophil",
+      "ko": "폴리카르보필"
+    },
+    {
+      "substance": "Polyethylene glycol",
+      "ko": "폴리에틸렌글리콜"
+    },
+    {
+      "substance": "Polyethylene Glycol 3350",
+      "ko": "폴리에틸렌글리콜 3350"
+    },
+    {
       "substance": "Polygala tenuifolia",
+      "ko": "원지",
       "ru": "Истод тонколистный",
       "zh-Hans": "远志",
       "zh-Hant": "遠志"
@@ -4007,13 +5270,19 @@
       "ru": "Попперсы"
     },
     {
+      "substance": "Potassium",
+      "ko": "칼륨"
+    },
+    {
       "substance": "PQQ",
+      "ko": "피롤로퀴놀린퀴논",
       "zh-Hans": "吡咯喹啉醌",
       "zh-Hant": "吡咯喹啉醌"
     },
     {
       "substance": "Pramipexole",
       "es": "Pramipexol",
+      "ko": "프라미펙솔",
       "pt-BR": "Pramipexol",
       "ru": "Прамипексол",
       "zh-Hans": "普拉克索",
@@ -4027,9 +5296,14 @@
       "zh-Hant": "普拉西坦"
     },
     {
+      "substance": "Prasugrel",
+      "ko": "프라수그렐"
+    },
+    {
       "substance": "Pravastatin",
       "es": "Pravastatina",
       "fr": "Pravastatine",
+      "ko": "프라바스타틴",
       "pt-BR": "Pravastatina",
       "ru": "Правастатин",
       "zh-Hans": "普伐他汀",
@@ -4038,6 +5312,7 @@
     {
       "substance": "Prazepam",
       "fr": "Prazépam",
+      "ko": "프라제팜",
       "ru": "Празепам",
       "zh-Hans": "普拉西泮",
       "zh-Hant": "普拉西泮"
@@ -4046,10 +5321,23 @@
       "substance": "Prazosin",
       "es": "Prazosina",
       "fr": "Prazosine",
+      "ko": "프라조신",
       "pt-BR": "Prazosina",
       "ru": "Празозин",
       "zh-Hans": "哌唑嗪",
       "zh-Hant": "哌唑嗪"
+    },
+    {
+      "substance": "Prednicarbate",
+      "ko": "프레드니카르베이트"
+    },
+    {
+      "substance": "Prednisolone",
+      "ko": "프레드니솔론"
+    },
+    {
+      "substance": "Prednisone",
+      "ko": "프레드니손"
     },
     {
       "substance": "Pregabalin",
@@ -4064,6 +5352,7 @@
     {
       "substance": "Primidone",
       "es": "Primidona",
+      "ko": "프리미돈",
       "pt-BR": "Primidona",
       "ru": "Примидон",
       "zh-Hans": "扑米酮",
@@ -4089,6 +5378,14 @@
       "zh-Hant": "黃體素"
     },
     {
+      "substance": "Progesterone Oral Contraceptive - Drospirenone",
+      "ko": "프로게스테론 경구 피임제 - 드로스피레논"
+    },
+    {
+      "substance": "Progesterone Oral Contraceptive - Norethindrone",
+      "ko": "프로게스테론 경구 피임제 - 노르에틴드론"
+    },
+    {
       "substance": "Prolintane",
       "es": "Prolintano",
       "ko": "프로린테인",
@@ -4108,13 +5405,19 @@
       "zh-Hant": "異丙嗪"
     },
     {
+      "substance": "Promethazine-Codeine",
+      "ko": "프로메타진-코데인"
+    },
+    {
       "substance": "Propofol",
+      "ko": "프로포폴",
       "ru": "Пропофол",
       "zh-Hans": "丙泊酚",
       "zh-Hant": "異丙酚"
     },
     {
       "substance": "Propranolol",
+      "ko": "프로프라놀롤",
       "ru": "Пропранолол",
       "zh-Hans": "普萘洛尔",
       "zh-Hant": "普萘洛爾"
@@ -4137,6 +5440,7 @@
     {
       "substance": "Protriptyline",
       "es": "Protriptilina",
+      "ko": "프로트립틸린",
       "pt-BR": "Protriptilina",
       "ru": "Протриптилин",
       "zh-Hans": "普罗替林",
@@ -4146,6 +5450,7 @@
       "substance": "Pseudoephedrine",
       "es": "Pseudoefedrina",
       "fr": "Pseudoéphédrine",
+      "ko": "슈도에페드린",
       "pt-BR": "Pseudoefedrina",
       "ru": "Псевдоэфедрин",
       "zh-Hans": "伪麻黄碱",
@@ -4182,15 +5487,29 @@
       "zh-Hant": "裸蓋菇"
     },
     {
+      "substance": "Psychotria Viridis",
+      "ko": "차크루나"
+    },
+    {
+      "substance": "Psyllium",
+      "ko": "차전자"
+    },
+    {
+      "substance": "Psyllium Husk",
+      "ko": "차전자피"
+    },
+    {
       "substance": "PT-141",
       "es": "Bremelanotida",
       "fr": "Brémélanotide",
+      "ko": "브레멜라노타이드",
       "ru": "Бремеланотид"
     },
     {
       "substance": "Pterostilbene",
       "es": "Pterostilbeno",
       "fr": "Ptérostilbène",
+      "ko": "프테로스틸벤",
       "pt-BR": "Pterostilbeno",
       "ru": "Птеростильбен",
       "zh-Hans": "紫檀芪",
@@ -4199,6 +5518,7 @@
     {
       "substance": "Pyrantel",
       "es": "Pirantel",
+      "ko": "피란텔",
       "pt-BR": "Pirantel",
       "ru": "Пирантел",
       "zh-Hans": "噻嘧啶",
@@ -4213,6 +5533,7 @@
       "substance": "Pyrilamine",
       "es": "Mepiramina",
       "fr": "Mépyramine",
+      "ko": "피릴아민",
       "pt-BR": "Mepiramina",
       "ru": "Пириламин",
       "zh-Hans": "美吡拉敏",
@@ -4221,6 +5542,7 @@
     {
       "substance": "Pyritinol",
       "es": "Piritinol",
+      "ko": "피리티놀",
       "pt-BR": "Piritinol",
       "ru": "Пиритинол",
       "zh-Hans": "吡硫醇",
@@ -4230,6 +5552,7 @@
       "substance": "Pyrovalerone",
       "es": "Pirovalerona",
       "fr": "Pyrovalérone",
+      "ko": "피로발레론",
       "pt-BR": "Pirovalerona",
       "ru": "Пировалерон",
       "zh-Hans": "吡咯戊酮",
@@ -4237,6 +5560,7 @@
     },
     {
       "substance": "Quazepam",
+      "ko": "쿠아제팜",
       "ru": "Квазепам",
       "zh-Hans": "夸西泮",
       "zh-Hant": "夸西泮"
@@ -4245,6 +5569,7 @@
       "substance": "Quercetin",
       "es": "Quercetina",
       "fr": "Quercétine",
+      "ko": "퀘르세틴",
       "pt-BR": "Quercetina",
       "ru": "Кверцетин",
       "zh-Hans": "槲皮素",
@@ -4261,8 +5586,13 @@
       "zh-Hant": "奎硫平"
     },
     {
+      "substance": "Quinapril",
+      "ko": "퀴나프릴"
+    },
+    {
       "substance": "Quinidine",
       "es": "Quinidina",
+      "ko": "퀴니딘",
       "pt-BR": "Quinidina",
       "ru": "Хинидин",
       "zh-Hans": "奎尼丁",
@@ -4271,6 +5601,7 @@
     {
       "substance": "Quinine",
       "es": "Quinina",
+      "ko": "퀴닌",
       "pt-BR": "Quinina",
       "ru": "Хинин",
       "zh-Hans": "奎宁",
@@ -4278,13 +5609,19 @@
     },
     {
       "substance": "Ramelteon",
+      "ko": "라멜테온",
       "ru": "Рамелтеон",
       "zh-Hans": "雷美替胺",
       "zh-Hant": "雷美替胺"
     },
     {
+      "substance": "Ramipril",
+      "ko": "라미프릴"
+    },
+    {
       "substance": "Ranitidine",
       "es": "Ranitidina",
+      "ko": "라니티딘",
       "pt-BR": "Ranitidina",
       "ru": "Ранитидин",
       "zh-Hans": "雷尼替丁",
@@ -4293,12 +5630,14 @@
     {
       "substance": "Rasburicase",
       "es": "Rasburicasa",
+      "ko": "라스부리카제",
       "ru": "Расбуриказа",
       "zh-Hans": "拉布立海",
       "zh-Hant": "拉布立海"
     },
     {
       "substance": "Reishi",
+      "ko": "영지버섯",
       "ru": "Рейши",
       "zh-Hans": "灵芝",
       "zh-Hant": "靈芝"
@@ -4306,6 +5645,7 @@
     {
       "substance": "Remifentanil",
       "fr": "Rémifentanil",
+      "ko": "레미펜타닐",
       "pt-BR": "Remifentanila",
       "ru": "Ремифентанил",
       "zh-Hans": "瑞芬太尼",
@@ -4315,6 +5655,7 @@
       "substance": "Repaglinide",
       "es": "Repaglinida",
       "fr": "Répaglinide",
+      "ko": "레파글리니드",
       "pt-BR": "Repaglinida",
       "ru": "Репаглинид",
       "zh-Hans": "瑞格列奈",
@@ -4323,19 +5664,26 @@
     {
       "substance": "Resveratrol",
       "fr": "Resvératrol",
+      "ko": "레스베라트롤",
       "ru": "Ресвератрол",
       "zh-Hans": "白藜芦醇",
       "zh-Hant": "白藜蘆醇"
     },
     {
+      "substance": "Retapamulin",
+      "ko": "레타파물린"
+    },
+    {
       "substance": "Retatrutide",
       "es": "Retatrutida",
       "fr": "Rétatrutide",
+      "ko": "레타트루타이드",
       "pt-BR": "Retatrutida",
       "ru": "Ретатрутид"
     },
     {
       "substance": "Rhodiola Rosea",
+      "ko": "홍경천",
       "ru": "Родиола розовая",
       "zh-Hans": "红景天",
       "zh-Hant": "紅景天"
@@ -4344,22 +5692,33 @@
       "substance": "Ribavirin",
       "es": "Ribavirina",
       "fr": "Ribavirine",
+      "ko": "리바비린",
       "pt-BR": "Ribavirina",
       "ru": "Рибавирин",
       "zh-Hans": "利巴韦林",
       "zh-Hant": "雷巴威林"
     },
     {
+      "substance": "Rifabutin",
+      "ko": "리파부틴"
+    },
+    {
       "substance": "Rilmazafone",
       "es": "Rilmazafona",
+      "ko": "릴마자폰",
       "pt-BR": "Rilmazafona",
       "ru": "Рилмазафон"
     },
     {
       "substance": "Rimegepant",
+      "ko": "리메게판트",
       "ru": "Римегепант",
       "zh-Hans": "瑞美吉泮",
       "zh-Hant": "瑞美吉泮"
+    },
+    {
+      "substance": "Risedronate",
+      "ko": "리세드로네이트"
     },
     {
       "substance": "Risperidone",
@@ -4372,8 +5731,13 @@
       "zh-Hant": "利培酮"
     },
     {
+      "substance": "Rivaroxaban",
+      "ko": "리바록사반"
+    },
+    {
       "substance": "Rizatriptan",
       "es": "Rizatriptán",
+      "ko": "리자트립탄",
       "pt-BR": "Rizatriptana",
       "ru": "Ризатриптан",
       "zh-Hans": "利扎曲普坦",
@@ -4392,12 +5756,14 @@
       "substance": "Ronlax",
       "es": "Loflazepato de etilo",
       "fr": "Loflazépate d’éthyle",
+      "ko": "에틸로플라제페이트",
       "pt-BR": "Loflazepato de etila",
       "ru": "Лофлазепат этил"
     },
     {
       "substance": "Ropinirole",
       "es": "Ropinirol",
+      "ko": "로피니롤",
       "pt-BR": "Ropinirol",
       "ru": "Ропинирол",
       "zh-Hans": "罗匹尼罗",
@@ -4406,6 +5772,7 @@
     {
       "substance": "Rosiglitazone",
       "es": "Rosiglitazona",
+      "ko": "로시글리타존",
       "pt-BR": "Rosiglitazona",
       "ru": "Росиглитазон",
       "zh-Hans": "罗格列酮",
@@ -4415,14 +5782,20 @@
       "substance": "Rosuvastatin",
       "es": "Rosuvastatina",
       "fr": "Rosuvastatine",
+      "ko": "로수바스타틴",
       "pt-BR": "Rosuvastatina",
       "ru": "Розувастатин",
       "zh-Hans": "瑞舒伐他汀",
       "zh-Hant": "瑞舒伐他汀"
     },
     {
+      "substance": "Rotigotine",
+      "ko": "로티고틴"
+    },
+    {
       "substance": "Rupatadine",
       "es": "Rupatadina",
+      "ko": "루파타딘",
       "pt-BR": "Rupatadina",
       "ru": "Рупатадин",
       "zh-Hans": "卢帕他定",
@@ -4432,21 +5805,32 @@
       "substance": "S4",
       "es": "Andarina",
       "fr": "Andarine",
+      "ko": "안드라린",
       "pt-BR": "Andarina",
       "ru": "Андарин"
     },
     {
       "substance": "Salbutamol",
+      "ko": "살부타몰",
       "ru": "Сальбутамол",
       "zh-Hans": "沙丁胺醇",
       "zh-Hant": "沙丁胺醇"
     },
     {
+      "substance": "Salicylic acid",
+      "ko": "살리실산"
+    },
+    {
       "substance": "Salmeterol",
       "fr": "Salmétérol",
+      "ko": "살메테롤",
       "ru": "Сальметерол",
       "zh-Hans": "沙美特罗",
       "zh-Hant": "沙美特羅"
+    },
+    {
+      "substance": "Salsalate",
+      "ko": "살살레이트"
     },
     {
       "substance": "Salvinorin A",
@@ -4460,6 +5844,7 @@
       "substance": "Salvinorin B",
       "es": "Salvinorina B",
       "fr": "Salvinorine B",
+      "ko": "살비노린 B",
       "pt-BR": "Salvinorina B",
       "ru": "Сальвинорин B",
       "zh-Hans": "鼠尾草素乙"
@@ -4468,18 +5853,32 @@
       "substance": "SAM-e",
       "es": "S-adenosilmetionina",
       "fr": "S-adénosylméthionine",
+      "ko": "S-아데노실메티오닌",
       "pt-BR": "S-adenosilmetionina",
       "ru": "S-аденозилметионин",
       "zh-Hans": "S-腺苷甲硫氨酸",
       "zh-Hant": "S-腺苷甲硫胺酸"
     },
     {
+      "substance": "Sargramostim",
+      "ko": "사르그라모스팀"
+    },
+    {
+      "substance": "Saxagliptin",
+      "ko": "삭사글립틴"
+    },
+    {
       "substance": "Scopolamine",
       "es": "Escopolamina",
+      "ko": "스코폴라민",
       "pt-BR": "Escopolamina",
       "ru": "Скополамин",
       "zh-Hans": "东莨菪碱",
       "zh-Hant": "東莨菪鹼"
+    },
+    {
+      "substance": "Sebelipase Alfa",
+      "ko": "세벨리파아제 알파"
     },
     {
       "substance": "Secobarbital",
@@ -4490,9 +5889,14 @@
       "zh-Hant": "西可巴比妥"
     },
     {
+      "substance": "Selank",
+      "ko": "셀랑크"
+    },
+    {
       "substance": "Selegiline",
       "es": "Selegilina",
       "fr": "Sélégiline",
+      "ko": "셀레길린",
       "pt-BR": "Selegilina",
       "ru": "Селегилин",
       "zh-Hans": "司来吉兰",
@@ -4502,30 +5906,58 @@
       "substance": "Selenium",
       "es": "Selenio",
       "fr": "Sélénium",
+      "ko": "셀레늄",
       "pt-BR": "Selênio",
       "ru": "Селен",
       "zh-Hans": "硒",
       "zh-Hant": "硒"
     },
     {
+      "substance": "Seletracetam",
+      "ko": "셀레트라세탐"
+    },
+    {
       "substance": "Semaglutide",
       "es": "Semaglutida",
       "fr": "Sémaglutide",
+      "ko": "세마글루타이드",
       "pt-BR": "Semaglutida",
       "ru": "Семаглутид",
       "zh-Hans": "司美格鲁肽",
       "zh-Hant": "司美格魯肽"
     },
     {
+      "substance": "Semax",
+      "ko": "세막스"
+    },
+    {
+      "substance": "Senna",
+      "ko": "센나"
+    },
+    {
+      "substance": "Senna Leaf/Docusate",
+      "ko": "센나잎/도큐세이트"
+    },
+    {
+      "substance": "Senna-Docusate",
+      "ko": "센나-도큐세이트"
+    },
+    {
+      "substance": "Sennosides",
+      "ko": "센노사이드"
+    },
+    {
       "substance": "Serdexmethylphenidate",
       "es": "Serdexmetilfenidato",
       "fr": "Serdexméthylphénidate",
+      "ko": "세르덱스메틸페니데이트",
       "ru": "Сердексметилфенидат"
     },
     {
       "substance": "Sermorelin",
       "es": "Sermorelina",
       "fr": "Sermoréline",
+      "ko": "세르모렐린",
       "pt-BR": "Sermorrelina",
       "ru": "Серморелин",
       "zh-Hans": "舍莫瑞林",
@@ -4534,6 +5966,7 @@
     {
       "substance": "Sertraline",
       "es": "Sertralina",
+      "ko": "설트랄린",
       "pt-BR": "Sertralina",
       "ru": "Сертралин",
       "zh-Hans": "舍曲林",
@@ -4542,6 +5975,7 @@
     {
       "substance": "Sibutramine",
       "es": "Sibutramina",
+      "ko": "시부트라민",
       "pt-BR": "Sibutramina",
       "ru": "Сибутрамин",
       "zh-Hans": "西布曲明",
@@ -4551,25 +5985,52 @@
       "substance": "Sildenafil",
       "es": "Sildenafilo",
       "fr": "Sildénafil",
+      "ko": "실데나필",
       "pt-BR": "Sildenafila",
       "ru": "Силденафил",
       "zh-Hans": "西地那非",
       "zh-Hant": "西地那非"
     },
     {
+      "substance": "Silodosin",
+      "ko": "실로도신"
+    },
+    {
       "substance": "Simvastatin",
       "es": "Simvastatina",
       "fr": "Simvastatine",
+      "ko": "심바스타틴",
       "pt-BR": "Sinvastatina",
       "ru": "Симвастатин",
       "zh-Hans": "辛伐他汀",
       "zh-Hant": "辛伐他汀"
     },
     {
+      "substance": "Sinecatechins",
+      "ko": "시네카테킨"
+    },
+    {
+      "substance": "Sitagliptin",
+      "ko": "시타글립틴"
+    },
+    {
+      "substance": "Sodium",
+      "ko": "나트륨"
+    },
+    {
+      "substance": "Somatropin recombinant",
+      "ko": "재조합 소마트로핀"
+    },
+    {
       "substance": "Sotalol",
+      "ko": "소탈롤",
       "ru": "Соталол",
       "zh-Hans": "索他洛尔",
       "zh-Hant": "索他洛爾"
+    },
+    {
+      "substance": "Spironolactone",
+      "ko": "스피로놀락톤"
     },
     {
       "substance": "Sufentanil",
@@ -4582,6 +6043,7 @@
     },
     {
       "substance": "Sugammadex",
+      "ko": "수가마덱스",
       "ru": "Сугаммадекс",
       "zh-Hans": "舒更葡糖",
       "zh-Hant": "舒更葡糖"
@@ -4589,12 +6051,22 @@
     {
       "substance": "Sulbutiamine",
       "es": "Sulbutiamina",
+      "ko": "설부티아민",
       "pt-BR": "Sulbutiamina",
       "ru": "Сульбутиамин"
     },
     {
+      "substance": "Sulfacetamide",
+      "ko": "설파세타미드"
+    },
+    {
+      "substance": "Sulfamethoxazole-Trimethoprim",
+      "ko": "설파메톡사졸-트리메토프림"
+    },
+    {
       "substance": "Sulfasalazine",
       "es": "Sulfasalazina",
+      "ko": "설파살라진",
       "pt-BR": "Sulfassalazina",
       "ru": "Сульфасалазин",
       "zh-Hans": "柳氮磺吡啶",
@@ -4603,14 +6075,20 @@
     {
       "substance": "Sulforaphane",
       "es": "Sulforafano",
+      "ko": "설포라판",
       "pt-BR": "Sulforafano",
       "ru": "Сульфорафан",
       "zh-Hans": "萝卜硫素",
       "zh-Hant": "蘿蔔硫素"
     },
     {
+      "substance": "Sulindac",
+      "ko": "설린닥"
+    },
+    {
       "substance": "Sumatriptan",
       "es": "Sumatriptán",
+      "ko": "수마트립탄",
       "pt-BR": "Sumatriptana",
       "ru": "Суматриптан",
       "zh-Hans": "舒马普坦",
@@ -4618,22 +6096,33 @@
     },
     {
       "substance": "Suvorexant",
+      "ko": "수보렉산트",
       "ru": "Суворексант",
       "zh-Hans": "苏沃雷生",
       "zh-Hant": "蘇沃雷生"
     },
     {
+      "substance": "Syrian Rue",
+      "ko": "시리아 루"
+    },
+    {
       "substance": "Tabernanthe Iboga",
+      "ko": "이보가",
       "ru": "Ибога (табернанте ибога)",
       "zh-Hans": "鹅花树"
     },
     {
       "substance": "Tadalafil",
       "es": "Tadalafilo",
+      "ko": "타다라필",
       "pt-BR": "Tadalafila",
       "ru": "Тадалафил",
       "zh-Hans": "他达拉非",
       "zh-Hant": "他達拉非"
+    },
+    {
+      "substance": "Tamsulosin",
+      "ko": "탐스로신"
     },
     {
       "substance": "Tapentadol",
@@ -4645,10 +6134,27 @@
     {
       "substance": "Taurine",
       "es": "Taurina",
+      "ko": "타우린",
       "pt-BR": "Taurina",
       "ru": "Таурин",
       "zh-Hans": "牛磺酸",
       "zh-Hant": "牛磺酸"
+    },
+    {
+      "substance": "Technetium Tc-99M Disofenin",
+      "ko": "테크네튬 Tc-99m 디소페닌"
+    },
+    {
+      "substance": "Technetium Tc-99M Pyrophosphate",
+      "ko": "테크네튬 Tc-99m 피로인산염"
+    },
+    {
+      "substance": "Technetium Tc-99M Sestamibi",
+      "ko": "테크네튬 Tc-99m 세스타미비"
+    },
+    {
+      "substance": "Telithromycin",
+      "ko": "텔리트로마이신"
     },
     {
       "substance": "Temazepam",
@@ -4661,6 +6167,7 @@
     {
       "substance": "Tenofovir",
       "fr": "Ténofovir",
+      "ko": "테노포비르",
       "ru": "Тенофовир",
       "zh-Hans": "替诺福韦",
       "zh-Hant": "替諾福韋"
@@ -4669,6 +6176,7 @@
       "substance": "Terazosin",
       "es": "Terazosina",
       "fr": "Térazosine",
+      "ko": "테라조신",
       "pt-BR": "Terazosina",
       "ru": "Теразозин",
       "zh-Hans": "特拉唑嗪",
@@ -4678,19 +6186,30 @@
       "substance": "Tesamorelin",
       "es": "Tesamorelina",
       "fr": "Tésamoréline",
+      "ko": "테사모렐린",
       "ru": "Тесаморелин"
     },
     {
       "substance": "Tesofensine",
       "es": "Tesofensina",
       "fr": "Tésofensine",
+      "ko": "테소펜신",
       "pt-BR": "Tesofensina",
       "ru": "Тезофензин"
+    },
+    {
+      "substance": "Testosterone",
+      "ko": "테스토스테론"
+    },
+    {
+      "substance": "Tetracosactide",
+      "ko": "테트라코사크타이드"
     },
     {
       "substance": "Tetracycline",
       "es": "Tetraciclina",
       "fr": "Tétracycline",
+      "ko": "테트라사이클린",
       "pt-BR": "Tetraciclina",
       "ru": "Тетрациклин",
       "zh-Hans": "四环素",
@@ -4700,14 +6219,20 @@
       "substance": "Tetrahydroharmine",
       "es": "Tetrahidroharmina",
       "fr": "Tétrahydroharmine",
+      "ko": "테트라하이드로하르민",
       "ru": "Тетрагидрогармин"
     },
     {
       "substance": "Tetrazepam",
       "fr": "Tétrazépam",
+      "ko": "테트라제팜",
       "ru": "Тетразепам",
       "zh-Hans": "四氢西泮",
       "zh-Hant": "四氫西泮"
+    },
+    {
+      "substance": "Tetrofosmin",
+      "ko": "테트로포스민"
     },
     {
       "substance": "THC",
@@ -4727,6 +6252,7 @@
       "substance": "Theobromine",
       "es": "Teobromina",
       "fr": "Théobromine",
+      "ko": "테오브로민",
       "pt-BR": "Teobromina",
       "ru": "Теобромин",
       "zh-Hans": "可可碱",
@@ -4735,6 +6261,7 @@
     {
       "substance": "Thiopental",
       "es": "Tiopental",
+      "ko": "티오펜탈",
       "pt-BR": "Tiopental",
       "ru": "Тиопентал",
       "zh-Hans": "硫喷妥钠",
@@ -4743,6 +6270,7 @@
     {
       "substance": "Thioridazine",
       "es": "Tioridazina",
+      "ko": "티오리다진",
       "pt-BR": "Tioridazina",
       "ru": "Тиоридазин",
       "zh-Hans": "硫利达嗪",
@@ -4752,6 +6280,7 @@
       "substance": "Thiotepa",
       "es": "Tiotepa",
       "fr": "Thiotépa",
+      "ko": "티오테파",
       "pt-BR": "Tiotepa",
       "ru": "Тиотепа",
       "zh-Hans": "塞替派",
@@ -4761,15 +6290,21 @@
       "substance": "Thiothixene",
       "es": "Tiotixeno",
       "fr": "Tiotixène",
+      "ko": "티오틱센",
       "pt-BR": "Tiotixeno",
       "ru": "Тиотиксен",
       "zh-Hans": "替沃噻吨",
       "zh-Hant": "替沃噻噸"
     },
     {
+      "substance": "Thujone",
+      "ko": "투존"
+    },
+    {
       "substance": "Thymosin alpha-1",
       "es": "Timosina alfa 1",
       "fr": "Thymosine alpha-1",
+      "ko": "티모신 알파-1",
       "pt-BR": "Timosina alfa-1",
       "ru": "Тимозин альфа-1",
       "zh-Hans": "胸腺法新"
@@ -4784,9 +6319,14 @@
       "zh-Hant": "噻奈普汀"
     },
     {
+      "substance": "Ticagrelor",
+      "ko": "티카그렐러"
+    },
+    {
       "substance": "Tiletamine",
       "es": "Tiletamina",
       "fr": "Tilétamine",
+      "ko": "티레타민",
       "pt-BR": "Tiletamina",
       "ru": "Тилетамин",
       "zh-Hans": "替来他明",
@@ -4795,15 +6335,29 @@
     {
       "substance": "Tilidine",
       "es": "Tilidina",
+      "ko": "틸리딘",
       "pt-BR": "Tilidina",
       "ru": "Тилидин",
       "zh-Hans": "替利定",
       "zh-Hant": "替利定"
     },
     {
+      "substance": "Tinidazole",
+      "ko": "티니다졸"
+    },
+    {
+      "substance": "Tiotropium",
+      "ko": "티오트로피움"
+    },
+    {
+      "substance": "Tiotropium-Olodaterol",
+      "ko": "티오트로피움-올로다테롤"
+    },
+    {
       "substance": "Tirzepatide",
       "es": "Tirzepatida",
       "fr": "Tirzépatide",
+      "ko": "티르제파타이드",
       "pt-BR": "Tirzepatida",
       "ru": "Тирзепатид",
       "zh-Hans": "替尔泊肽",
@@ -4812,19 +6366,29 @@
     {
       "substance": "Tizanidine",
       "es": "Tizanidina",
+      "ko": "티자니딘",
       "pt-BR": "Tizanidina",
       "ru": "Тизанидин",
       "zh-Hans": "替扎尼定",
       "zh-Hant": "替扎尼定"
     },
     {
+      "substance": "Tobacco",
+      "ko": "담배"
+    },
+    {
       "substance": "Tobramycin",
       "es": "Tobramicina",
       "fr": "Tobramycine",
+      "ko": "토브라마이신",
       "pt-BR": "Tobramicina",
       "ru": "Тобрамицин",
       "zh-Hans": "妥布霉素",
       "zh-Hant": "妥布黴素"
+    },
+    {
+      "substance": "Tocilizumab",
+      "ko": "토실리주맙"
     },
     {
       "substance": "Tofisopam",
@@ -4833,16 +6397,26 @@
       "zh-Hant": "托非索泮"
     },
     {
+      "substance": "Tolbutamide",
+      "ko": "톨부타미드"
+    },
+    {
       "substance": "Tolcapone",
       "es": "Tolcapona",
+      "ko": "톨카폰",
       "pt-BR": "Tolcapona",
       "ru": "Толкапон",
       "zh-Hans": "托卡朋",
       "zh-Hant": "托卡朋"
     },
     {
+      "substance": "Tolmetin",
+      "ko": "톨메틴"
+    },
+    {
       "substance": "Topiramate",
       "es": "Topiramato",
+      "ko": "토피라메이트",
       "pt-BR": "Topiramato",
       "ru": "Топирамат",
       "zh-Hans": "托吡酯",
@@ -4852,6 +6426,7 @@
       "substance": "Topotecan",
       "es": "Topotecán",
       "fr": "Topotécan",
+      "ko": "토포테칸",
       "pt-BR": "Topotecana",
       "ru": "Топотекан",
       "zh-Hans": "拓扑替康",
@@ -4861,6 +6436,7 @@
       "substance": "Torsemide",
       "es": "Torasemida",
       "fr": "Torasémide",
+      "ko": "토르세미드",
       "pt-BR": "Torasemida",
       "ru": "Торасемид",
       "zh-Hans": "托拉塞米",
@@ -4876,6 +6452,7 @@
     {
       "substance": "Tranylcypromine",
       "es": "Tranilcipromina",
+      "ko": "트라닐시프로민",
       "pt-BR": "Tranilcipromina",
       "ru": "Транилципромин",
       "zh-Hans": "反苯环丙胺",
@@ -4883,6 +6460,7 @@
     },
     {
       "substance": "Travoprost",
+      "ko": "트라보프로스트",
       "ru": "Травопрост",
       "zh-Hans": "曲伏前列素",
       "zh-Hant": "曲伏前列素"
@@ -4890,6 +6468,7 @@
     {
       "substance": "Trazodone",
       "es": "Trazodona",
+      "ko": "트라조돈",
       "pt-BR": "Trazodona",
       "ru": "Тразодон",
       "zh-Hans": "曲唑酮",
@@ -4899,10 +6478,23 @@
       "substance": "Tretinoin",
       "es": "Tretinoína",
       "fr": "Trétinoïne",
+      "ko": "트레티노인",
       "pt-BR": "Tretinoína",
       "ru": "Третиноин",
       "zh-Hans": "维A酸",
       "zh-Hant": "維A酸"
+    },
+    {
+      "substance": "Triamcinolone",
+      "ko": "트리암시놀론"
+    },
+    {
+      "substance": "Triamterene",
+      "ko": "트리암테렌"
+    },
+    {
+      "substance": "Triamterene-Hydrochlorothiazide",
+      "ko": "트리암테렌-히드로클로로티아지드"
     },
     {
       "substance": "Triazolam",
@@ -4915,6 +6507,7 @@
       "substance": "Trifluoperazine",
       "es": "Trifluoperazina",
       "fr": "Trifluopérazine",
+      "ko": "트리플루오페라진",
       "pt-BR": "Trifluoperazina",
       "ru": "Трифлуоперазин",
       "zh-Hans": "三氟拉嗪",
@@ -4924,6 +6517,7 @@
       "substance": "Trihexyphenidyl",
       "es": "Trihexifenidilo",
       "fr": "Trihexyphénidyle",
+      "ko": "트리헥시페니딜",
       "pt-BR": "Triexifenidil",
       "ru": "Тригексифенидил",
       "zh-Hans": "苯海索",
@@ -4933,6 +6527,7 @@
       "substance": "Trimethobenzamide",
       "es": "Trimetobenzamida",
       "fr": "Triméthobenzamide",
+      "ko": "트리메토벤자미드",
       "pt-BR": "Trimetobenzamida",
       "ru": "Триметобензамид",
       "zh-Hans": "曲美苄胺",
@@ -4941,6 +6536,7 @@
     {
       "substance": "Trimipramine",
       "es": "Trimipramina",
+      "ko": "트리미프라민",
       "pt-BR": "Trimipramina",
       "ru": "Тримипрамин",
       "zh-Hans": "曲米帕明",
@@ -4949,6 +6545,7 @@
     {
       "substance": "Triprolidine",
       "es": "Triprolidina",
+      "ko": "트리프롤리딘",
       "pt-BR": "Triprolidina",
       "ru": "Трипролидин",
       "zh-Hans": "曲普利啶",
@@ -4958,6 +6555,7 @@
       "substance": "Triptorelin",
       "es": "Triptorelina",
       "fr": "Triptoréline",
+      "ko": "트립토렐린",
       "pt-BR": "Triptorrelina",
       "ru": "Трипторелин",
       "zh-Hans": "曲普瑞林",
@@ -4972,11 +6570,13 @@
     {
       "substance": "Truffles",
       "fr": "Truffes",
+      "ko": "실로시빈 트러플",
       "pt-BR": "Trufas",
       "ru": "Трюфели"
     },
     {
       "substance": "Ubrogepant",
+      "ko": "우브로게판트",
       "ru": "Уброгепант",
       "zh-Hans": "乌布吉泮",
       "zh-Hant": "烏布吉泮"
@@ -4985,15 +6585,29 @@
       "substance": "Umeclidinium",
       "es": "Umeclidinio",
       "fr": "Uméclidinium",
+      "ko": "우메클리디니움",
       "pt-BR": "Umeclidínio",
       "ru": "Умеклидиний",
       "zh-Hans": "乌美溴铵",
       "zh-Hant": "烏美溴銨"
     },
     {
+      "substance": "Umeclidinium-Vilanterol",
+      "ko": "우메클리디니움-빌란테롤"
+    },
+    {
+      "substance": "Urofollitropin",
+      "ko": "우로폴리트로핀"
+    },
+    {
+      "substance": "Valacyclovir",
+      "ko": "발라시클로비르"
+    },
+    {
       "substance": "Valerian",
       "es": "Valeriana",
       "fr": "Valériane",
+      "ko": "발레리안",
       "pt-BR": "Valeriana",
       "ru": "Валериана",
       "zh-Hans": "缬草",
@@ -5002,6 +6616,7 @@
     {
       "substance": "Valproate",
       "es": "Valproato",
+      "ko": "발프로산",
       "pt-BR": "Valproato",
       "ru": "Вальпроат",
       "zh-Hans": "丙戊酸",
@@ -5010,15 +6625,21 @@
     {
       "substance": "Valsartan",
       "es": "Valsartán",
+      "ko": "발사르탄",
       "pt-BR": "Valsartana",
       "ru": "Валсартан",
       "zh-Hans": "缬沙坦",
       "zh-Hant": "纈沙坦"
     },
     {
+      "substance": "Vardenafil",
+      "ko": "바르데나필"
+    },
+    {
       "substance": "Varenicline",
       "es": "Vareniclina",
       "fr": "Varénicline",
+      "ko": "바레니클린",
       "pt-BR": "Vareniclina",
       "ru": "Варениклин",
       "zh-Hans": "伐尼克兰",
@@ -5027,14 +6648,24 @@
     {
       "substance": "Venlafaxine",
       "es": "Venlafaxina",
+      "ko": "벤라팍신",
       "pt-BR": "Venlafaxina",
       "ru": "Венлафаксин",
       "zh-Hans": "文拉法辛",
       "zh-Hant": "文拉法辛"
     },
     {
+      "substance": "Verapamil",
+      "ko": "베라파밀"
+    },
+    {
+      "substance": "Verteporfin",
+      "ko": "베르테포르핀"
+    },
+    {
       "substance": "Vilazodone",
       "es": "Vilazodona",
+      "ko": "빌라조돈",
       "pt-BR": "Vilazodona",
       "ru": "Вилазодон",
       "zh-Hans": "维拉唑酮",
@@ -5043,6 +6674,7 @@
     {
       "substance": "Viloxazine",
       "es": "Viloxazina",
+      "ko": "빌록사진",
       "pt-BR": "Viloxazina",
       "ru": "Вилоксазин",
       "zh-Hans": "维洛沙秦",
@@ -5052,6 +6684,7 @@
       "substance": "Vinpocetine",
       "es": "Vinpocetina",
       "fr": "Vinpocétine",
+      "ko": "빈포세틴",
       "pt-BR": "Vimpocetina",
       "ru": "Винпоцетин",
       "zh-Hans": "长春西汀",
@@ -5061,6 +6694,7 @@
       "substance": "VIP",
       "es": "Péptido intestinal vasoactivo",
       "fr": "Peptide vasoactif intestinal",
+      "ko": "혈관활성장펩티드",
       "pt-BR": "Peptídeo intestinal vasoativo",
       "ru": "Вазоактивный интестинальный пептид",
       "zh-Hans": "血管活性肠肽",
@@ -5070,6 +6704,7 @@
       "substance": "Vitamin A",
       "es": "Vitamina A",
       "fr": "Vitamine A",
+      "ko": "비타민 A",
       "pt-BR": "Vitamina A",
       "ru": "Витамин A",
       "zh-Hans": "维生素A",
@@ -5079,6 +6714,7 @@
       "substance": "Vitamin B1",
       "es": "Vitamina B1",
       "fr": "Vitamine B1",
+      "ko": "비타민 B1",
       "pt-BR": "Vitamina B1",
       "ru": "Витамин B1",
       "zh-Hans": "维生素B1",
@@ -5088,6 +6724,7 @@
       "substance": "Vitamin B12",
       "es": "Vitamina B12",
       "fr": "Vitamine B12",
+      "ko": "비타민 B12",
       "pt-BR": "Vitamina B12",
       "ru": "Витамин B12",
       "zh-Hans": "维生素B12",
@@ -5097,6 +6734,7 @@
       "substance": "Vitamin B3",
       "es": "Vitamina B3",
       "fr": "Vitamine B3",
+      "ko": "비타민 B3",
       "pt-BR": "Vitamina B3",
       "ru": "Витамин B3",
       "zh-Hans": "维生素B3",
@@ -5106,6 +6744,7 @@
       "substance": "Vitamin B6",
       "es": "Vitamina B6",
       "fr": "Vitamine B6",
+      "ko": "비타민 B6",
       "pt-BR": "Vitamina B6",
       "ru": "Витамин B6",
       "zh-Hans": "维生素B6",
@@ -5115,6 +6754,7 @@
       "substance": "Vitamin C",
       "es": "Vitamina C",
       "fr": "Vitamine C",
+      "ko": "비타민 C",
       "pt-BR": "Vitamina C",
       "ru": "Витамин C",
       "zh-Hans": "维生素C",
@@ -5124,6 +6764,7 @@
       "substance": "Vitamin D3",
       "es": "Vitamina D3",
       "fr": "Vitamine D3",
+      "ko": "비타민 D3",
       "pt-BR": "Vitamina D3",
       "ru": "Витамин D3",
       "zh-Hans": "维生素D3",
@@ -5133,6 +6774,7 @@
       "substance": "Vitamin E",
       "es": "Vitamina E",
       "fr": "Vitamine E",
+      "ko": "비타민 E",
       "pt-BR": "Vitamina E",
       "ru": "Витамин E",
       "zh-Hans": "维生素E",
@@ -5142,13 +6784,19 @@
       "substance": "Vitamin K2",
       "es": "Vitamina K2",
       "fr": "Vitamine K2",
+      "ko": "비타민 K2",
       "pt-BR": "Vitamina K2",
       "ru": "Витамин K2",
       "zh-Hans": "维生素K2",
       "zh-Hant": "維生素K2"
     },
     {
+      "substance": "Vorapaxar",
+      "ko": "보라팍사르"
+    },
+    {
       "substance": "Vornorexant",
+      "ko": "보르노렉산트",
       "ru": "Ворнорексант",
       "zh-Hans": "沃诺雷生",
       "zh-Hant": "沃諾雷生"
@@ -5156,6 +6804,7 @@
     {
       "substance": "Vortioxetine",
       "fr": "Vortioxétine",
+      "ko": "보르티옥세틴",
       "pt-BR": "Vortioxetina",
       "ru": "Вортиоксетин"
     },
@@ -5163,6 +6812,7 @@
       "substance": "Warfarin",
       "es": "Warfarina",
       "fr": "Warfarine",
+      "ko": "와파린",
       "pt-BR": "Varfarina",
       "ru": "Варфарин",
       "zh-Hans": "华法林",
@@ -5172,15 +6822,21 @@
       "substance": "Xanomeline",
       "es": "Xanomelina",
       "fr": "Xanoméline",
+      "ko": "자노멜린",
       "pt-BR": "Xanomelina",
       "ru": "Ксаномелин",
       "zh-Hans": "占诺美林",
       "zh-Hant": "占諾美林"
     },
     {
+      "substance": "Xylazine",
+      "ko": "자일라진"
+    },
+    {
       "substance": "Yerba-mate",
       "es": "Yerba mate",
       "fr": "Maté",
+      "ko": "예르바 마테",
       "pt-BR": "Erva-mate",
       "ru": "Мате",
       "zh-Hans": "马黛茶",
@@ -5189,6 +6845,7 @@
     {
       "substance": "Yohimbine",
       "es": "Yohimbina",
+      "ko": "요힘빈",
       "pt-BR": "Ioimbina",
       "ru": "Йохимбин",
       "zh-Hans": "育亨宾",
@@ -5196,11 +6853,13 @@
     },
     {
       "substance": "Yopo",
+      "ko": "요포",
       "ru": "Йопо",
       "zh-Hans": "大果柯拉豆"
     },
     {
       "substance": "Zafirlukast",
+      "ko": "자피를루카스트",
       "ru": "Зафирлукаст",
       "zh-Hans": "扎鲁司特",
       "zh-Hant": "扎魯司特"
@@ -5209,6 +6868,7 @@
       "substance": "Zaleplon",
       "es": "Zaleplón",
       "fr": "Zaléplone",
+      "ko": "잘레플론",
       "pt-BR": "Zaleplona",
       "ru": "Залеплон",
       "zh-Hans": "扎来普隆",
@@ -5216,14 +6876,20 @@
     },
     {
       "substance": "Zanamivir",
+      "ko": "자나미비르",
       "ru": "Занамивир",
       "zh-Hans": "扎那米韦",
       "zh-Hant": "扎那米韋"
     },
     {
+      "substance": "Zidovudine",
+      "ko": "지도부딘"
+    },
+    {
       "substance": "Zinc Picolinate",
       "es": "Picolinato de zinc",
       "fr": "Picolinate de zinc",
+      "ko": "피콜린산 아연",
       "pt-BR": "Picolinato de zinco",
       "ru": "Пиколинат цинка",
       "zh-Hans": "吡啶甲酸锌",
@@ -5232,6 +6898,7 @@
     {
       "substance": "Ziprasidone",
       "es": "Ziprasidona",
+      "ko": "지프라시돈",
       "pt-BR": "Ziprasidona",
       "ru": "Зипразидон",
       "zh-Hans": "齐拉西酮",
@@ -5240,6 +6907,7 @@
     {
       "substance": "Zolazepam",
       "fr": "Zolazépam",
+      "ko": "졸라제팜",
       "ru": "Золазепам",
       "zh-Hans": "唑拉西泮",
       "zh-Hant": "唑拉西泮"
@@ -5248,6 +6916,7 @@
       "substance": "Zoledronic acid",
       "es": "Ácido zoledrónico",
       "fr": "Acide zolédronique",
+      "ko": "졸레드론산",
       "pt-BR": "Ácido zoledrônico",
       "ru": "Золедроновая кислота",
       "zh-Hans": "唑来膦酸",
@@ -5256,6 +6925,7 @@
     {
       "substance": "Zolmitriptan",
       "es": "Zolmitriptán",
+      "ko": "졸미트립탄",
       "pt-BR": "Zolmitriptana",
       "ru": "Золмитриптан",
       "zh-Hans": "佐米曲普坦",
@@ -5271,6 +6941,7 @@
     {
       "substance": "Zonisamide",
       "es": "Zonisamida",
+      "ko": "조니사미드",
       "pt-BR": "Zonisamida",
       "ru": "Зонисамид",
       "zh-Hans": "唑尼沙胺",
