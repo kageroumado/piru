@@ -81,7 +81,7 @@ struct StagedDoseEditor: View {
 
             // Pills wrap as needed, including at accessibility text sizes.
             FlowLayout(spacing: Spacing.md) {
-                #if !os(Android)
+                #if !os(Android) && !os(iOS)
                     if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
                         drinkTypeChip
                     }
@@ -226,7 +226,7 @@ struct StagedDoseEditor: View {
             .labelsHidden()
 
             if byDrinkPreferred {
-                #if os(Android)
+                #if os(Android) || os(iOS)
                     if !isSolution {
                         drinkTypeChip
                     }
@@ -512,7 +512,7 @@ private struct DrinkPresetMenu: View {
         } label: {
             HStack(spacing: 5) {
                 if !currentEmoji.isEmpty { Text(currentEmoji) }
-                #if os(Android)
+                #if os(Android) || os(iOS)
                     let drinkPlaceholder = String(localized: "Choose drink")
                 #else
                     let drinkPlaceholder = String(localized: "Drink")
