@@ -51,15 +51,13 @@ enum PlatformPasteboard {
         #endif
     }
 
-    /// The text on the pasteboard. On iOS, reading it asks the user first
-    /// when the text came from another app.
-    static var string: String? {
-        #if canImport(UIKit)
-            UIPasteboard.general.string
-        #elseif canImport(AppKit)
+    #if os(macOS)
+        /// The text on the pasteboard. iOS asks before an app reads text another
+        /// app copied, so iOS reads it through SwiftUI's `PasteButton` instead.
+        static var string: String? {
             NSPasteboard.general.string(forType: .string)
-        #endif
-    }
+        }
+    #endif
 
     /// Copy a secret: it leaves the pasteboard after two minutes. On iOS it
     /// also stays on this device; a Mac shares its pasteboard with the
