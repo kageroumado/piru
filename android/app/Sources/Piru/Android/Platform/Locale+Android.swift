@@ -27,6 +27,11 @@ nonisolated enum AndroidPlatform {
         Logger(subsystem: "piru", category: "platform").info("time zone \(identifier, privacy: .public) → TimeZone.current \(TimeZone.current.identifier, privacy: .public)")
     }
 
+    static var systemHourCycle: Locale.HourCycle? {
+        guard let uses24Hour = try? kotlin?.uses24HourClock() as Bool? else { return nil }
+        return uses24Hour ? .zeroToTwentyThree : .oneToTwelve
+    }
+
     /// The user's languages, most preferred first.
     static var languageTags: [String] {
         let tags = (try? kotlin?.languageTags() as String?) ?? ""
@@ -84,6 +89,10 @@ private nonisolated extension Date.FormatStyle {
 }
 
 extension Bundle {
+    nonisolated static var androidSystemHourCycle: Locale.HourCycle? {
+        AndroidPlatform.systemHourCycle
+    }
+
     /// `preferredLocalizations` on Android: the user's languages the app ships, in the user's
     /// order, as iOS intersects the preferred languages with the bundle's localizations. The
     /// app's localizations are English, French, Spanish, Chinese, Korean, Brazilian Portuguese and
