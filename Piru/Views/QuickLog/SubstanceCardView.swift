@@ -96,7 +96,7 @@ struct SubstanceCardView: View, Equatable {
             // "Methylphenidate XR"); a plain card keeps the regionalized,
             // relabel-aware display name.
             Text(card.title ?? customSubstanceStore.displayName(for: card.substanceName))
-                .cardTitle()
+                .substanceTitle()
                 .fixedSize(horizontal: badgeInline, vertical: false)
                 .accessibilityAddTraits(.isHeader)
             // PK status as a glanceable badge instead of a two-line card —
