@@ -124,14 +124,31 @@ struct PairingImportTests {
     @Test
     func `A picture of a code reads as its link`() async throws {
         let url = code.url
-        let data = try #require(Self.png(qr: url.absoluteString))
-        #expect(await PairingImageReader.link(in: data) == url)
+        let file = try Self.file(#require(Self.png(qr: url.absoluteString)))
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PairingImageReader.link(at: file) == url)
     }
 
     @Test
     func `A picture of another QR code reads as nothing`() async throws {
-        let data = try #require(Self.png(qr: "https://kagerou.glass/piru"))
-        #expect(await PairingImageReader.link(in: data) == nil)
+        let file = try Self.file(#require(Self.png(qr: "https://kagerou.glass/piru")))
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PairingImageReader.link(at: file) == nil)
+    }
+
+    @Test
+    func `A picture of more pixels than the limit is not read`() async throws {
+        let url = code.url
+        let file = try Self.file(#require(Self.png(qr: url.absoluteString)))
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PairingImageReader.link(at: file, pixelLimit: 100 * 100) == nil)
+        #expect(await PairingImageReader.link(at: file, pixelLimit: 1000 * 1000) == url)
+    }
+
+    private static func file(_ data: Data) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
+        try data.write(to: url)
+        return url
     }
 
     /// A QR code for `text` drawn eight pixels a module with a white margin,

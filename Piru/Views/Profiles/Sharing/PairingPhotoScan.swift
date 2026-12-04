@@ -48,23 +48,22 @@ struct PairingPhotoButton: View {
                 reading = false
                 self.item = nil
             }
-            let data = try? await item.loadTransferable(type: Data.self)
-            await found(in: data)
+            let picture = try? await item.loadTransferable(type: PairingPicture.self)
+            found(picture?.link)
         }
     #else
         private func read(_ url: URL) async {
             reading = true
             defer { reading = false }
             let scoped = url.startAccessingSecurityScopedResource()
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? .max
-            let data = size <= PairingImageReader.maxBytes ? try? Data(contentsOf: url) : nil
+            let link = await PairingImageReader.link(at: url)
             if scoped { url.stopAccessingSecurityScopedResource() }
-            await found(in: data)
+            found(link)
         }
     #endif
 
-    private func found(in data: Data?) async {
-        if let data, let link = await PairingImageReader.link(in: data) {
+    private func found(_ link: URL?) {
+        if let link {
             onFound(link)
         } else {
             onMiss()
@@ -72,20 +71,44 @@ struct PairingPhotoButton: View {
     }
 }
 
+#if os(iOS)
+    /// A photo from the picker, read where Photos puts its file, so a large
+    /// photo is never loaded whole.
+    nonisolated struct PairingPicture: Transferable {
+        let link: URL?
+
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(importedContentType: .image) { received in
+                await PairingPicture(link: PairingImageReader.link(at: received.file))
+            }
+        }
+    }
+#endif
+
 /// Reads the QR codes in a picture and keeps the first that is a pairing link.
 /// Core Image's detector, which also runs in the simulator, where Vision's
 /// barcode request fails to create its detector.
 nonisolated enum PairingImageReader {
-    /// The largest file read at all: far above any photo or screenshot.
-    static let maxBytes = 64 * 1024 * 1024
+    /// The largest file read at all: above a ProRAW photo (~100 MB).
+    static let maxBytes = 256 * 1024 * 1024
+    /// The largest picture read at all, in pixels: above any phone camera.
+    static let maxPixelCount = 100_000_000
     /// The picture is read at this many pixels a side at most, enough for a
     /// screenshot or photo of a code.
     private static let maxPixels = 2048
 
+    /// The pairing link in the picture at `url`. The file is read in place,
+    /// and only as far as a 2048-pixel copy needs; a picture of more than
+    /// `pixelLimit` pixels is not read.
     @concurrent
-    static func link(in data: Data) async -> URL? {
-        guard data.count <= maxBytes,
-              let source = CGImageSourceCreateWithData(data as CFData, nil),
+    static func link(at url: URL, pixelLimit: Int = maxPixelCount) async -> URL? {
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? .max
+        guard size <= maxBytes,
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width <= pixelLimit, height <= pixelLimit, width * height <= pixelLimit,
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,
                   kCGImageSourceCreateThumbnailWithTransform: true,
