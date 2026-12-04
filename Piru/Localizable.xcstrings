@@ -5181,7 +5181,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ geçti · %@ kaldı"
+            "value" : "%@ · %@ kaldı"
           }
         },
         "zh-Hans" : {

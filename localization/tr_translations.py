@@ -90,7 +90,7 @@ TR: dict[str, str] = {
     "%@ g/mol": "%@ g/mol",
     "%@ h": "%@ sa",
     "%@ has no session around this time.": "%@ için bu saat civarında bir seans yok.",
-    "%@ in · %@ left": "%@ geçti · %@ kaldı",
+    "%@ in · %@ left": "%@ · %@ kaldı",
     "%@ in %@ at %lld percent": "%@: %@ evresinde, yüzde %lld",
     "%@ is": "%@ aslında",
     "%@ is already on the list.": "%@ zaten listede.",
