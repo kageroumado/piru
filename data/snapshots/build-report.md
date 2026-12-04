@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-04.0 → `Piru/Data/piru-substances.sqlite` (21,831,680 bytes, sha256 `8c0dd133e5172d0e33412dfce0a2330901f3f95a9c5fb09fc4c87a54f7bb4c51`)
+Built 2026-12-04.1 → `Piru/Data/piru-substances.sqlite` (21,893,120 bytes, sha256 `ee028ef0fde3ffcd6ef2b6416c05395e8f3db9d487c57d415daaa88bd3137bf6`)
 
 ## Row counts
 
@@ -45,7 +45,7 @@ Built 2026-12-04.0 → `Piru/Data/piru-substances.sqlite` (21,831,680 bytes, sha
 | class_representatives | 7 |
 | substance_flags | 11 |
 | regional_names | 6 |
-| localized_names | 3,277 |
+| localized_names | 4,069 |
 | opioid_mme | 11 |
 | interaction_rules | 95 |
 | substance_interaction_classes | 213 |
