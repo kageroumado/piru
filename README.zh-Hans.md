@@ -6,6 +6,7 @@ Piru 将剂量、带时间戳的笔记和药物浓度估算曲线放在同一条
 <a href="https://kagerou.glass/get/piru/mac?from=readme"><img src=".github/download-mac.zh-Hans.svg" alt="下载 Mac 版 Piru" width="270" height="60"></a>
 <a href="https://kagerou.glass/get/piru/android?from=readme"><img src=".github/download-android.zh-Hans.svg" alt="下载 Android 版 Piru" width="270" height="60"></a>
 <a href="https://discord.gg/hbpMZhPSdx"><img src=".github/discord.zh-Hans.svg" alt="加入 Discord" width="270" height="60"></a>
+<a href="https://kagerou.glass/refill/?from=piru-readme"><img src=".github/support.zh-Hans.svg" alt="支持 Piru" width="270" height="60"></a>
 
 > Piru 不是医疗建议。模型结果只是估算。
 

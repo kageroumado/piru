@@ -26,8 +26,12 @@ struct ShareSessionView: View {
                 .listRowBackground(CardBackground())
             } else {
                 Section {
+                    let shared = Self.sharedNames(directory.people)
                     ForEach(directory.people) { person in
-                        ShareRecipientRow(person: person, isChosen: chosen.contains(person.id)) {
+                        ShareRecipientRow(
+                            person: person, isChosen: chosen.contains(person.id),
+                            sharesName: shared.contains(person.id),
+                        ) {
                             if chosen.contains(person.id) { chosen.remove(person.id) } else { chosen.insert(person.id) }
                         }
                     }
@@ -84,6 +88,14 @@ struct ShareSessionView: View {
         }
     }
 
+    /// The paired people whose name looks like another paired person's,
+    /// whose rows add when each was paired so the right one can be told apart.
+    static func sharedNames(_ people: [PiruPerson]) -> Set<PiruPerson.ID> {
+        Set(people.filter { person in
+            people.contains { $0.id != person.id && PairingCode.namesLookAlike($0.profile.name, person.profile.name) }
+        }.map(\.id))
+    }
+
     private struct PrepareKey: Hashable {
         let chosen: Set<UUID>
         let name: String
@@ -99,14 +111,23 @@ struct ShareSessionView: View {
 private struct ShareRecipientRow: View {
     let person: PiruPerson
     let isChosen: Bool
+    /// Another paired person has the same name: the row adds when this one
+    /// was paired.
+    let sharesName: Bool
     let onToggle: () -> Void
 
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: Spacing.lg) {
                 ProfileAvatarView(person.profile, diameter: 32)
-                Text(verbatim: person.profile.name)
-                    .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: person.profile.name)
+                        .foregroundStyle(.primary)
+                    if sharesName {
+                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
+                            .captionSecondary()
+                    }
+                }
                 Spacer()
                 Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isChosen ? Theme.accent : Theme.secondaryLabel)
@@ -119,8 +140,8 @@ private struct ShareRecipientRow: View {
     }
 }
 
-/// Settings ▸ Profiles ▸ People: everyone paired from another phone, and the
-/// way to pair with someone new.
+/// Settings ▸ Profiles ▸ People: everyone paired from another phone, each
+/// opening their check code, and the way to pair with someone new.
 struct PeopleSection: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -128,16 +149,22 @@ struct PeopleSection: View {
 
     var body: some View {
         Section {
+            let shared = ShareSessionView.sharedNames(directory.people)
             ForEach(directory.people) { person in
-                HStack(spacing: Spacing.lg) {
-                    ProfileAvatarView(person.profile, diameter: 36)
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: person.profile.name)
-                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .omitted))")
-                            .captionSecondary()
+                let time: Date.FormatStyle.TimeStyle = shared.contains(person.id) ? .shortened : .omitted
+                NavigationLink {
+                    PairedPersonView(person: person)
+                } label: {
+                    HStack(spacing: Spacing.lg) {
+                        ProfileAvatarView(person.profile, diameter: 36)
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: person.profile.name)
+                            Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: time))")
+                                .captionSecondary()
+                        }
                     }
+                    .padding(.vertical, Spacing.xxs)
                 }
-                .padding(.vertical, Spacing.xxs)
                 .swipeActions {
                     Button("Unpair", role: .destructive) { unpairing = person }
                 }

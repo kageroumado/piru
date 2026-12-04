@@ -19,6 +19,12 @@ struct ModeledDopamineSections: View {
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
+    /// The dose a tap has picked out, shared with the lens charts.
+    let selectedDose: Binding<MechanisticSessionModel.DoseMark?>
+
+    private enum Metric {
+        static let chartHeight: CGFloat = 170
+    }
 
     private var firstDose: Double {
         SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours)).start
@@ -29,7 +35,6 @@ struct ModeledDopamineSections: View {
             symbol: "waveform.path",
             tint: DopaminePalette.dopamine,
             label: "Dopamine",
-            caption: "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         ) {
             ModeledLevelChart(
                 t: t,
@@ -37,23 +42,25 @@ struct ModeledDopamineSections: View {
                 adapted: adapted,
                 axis: 1 ... max(1.1, extent.peak + (extent.peak - 1) * 0.06),
                 baseline: 1,
-                baselineLabel: "resting",
+                baselineLabel: "baseline",
                 span: span,
                 startDate: startDate,
                 nowHours: nowHours,
                 doseMarks: doseMarks,
+                selectedDose: selectedDose,
                 tint: DopaminePalette.dopamine,
             )
+            .frame(height: Metric.chartHeight)
             .accessibilityElement()
             .accessibilityLabel(Text("Dopamine"))
             .accessibilityValue(dopamineSummary)
+            DopamineLegend(tint: DopaminePalette.dopamine)
         }
         if extent.storeDips {
             ModeledChartSection(
                 symbol: "drop.halffull",
                 tint: DopaminePalette.store,
                 label: "Dopamine stores",
-                caption: "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
             ) {
                 ModeledLevelChart(
                     t: t,
@@ -66,8 +73,10 @@ struct ModeledDopamineSections: View {
                     startDate: startDate,
                     nowHours: nowHours,
                     doseMarks: doseMarks,
+                    selectedDose: selectedDose,
                     tint: DopaminePalette.store,
                 )
+                .frame(height: Metric.chartHeight)
                 .accessibilityElement()
                 .accessibilityLabel(Text("Dopamine stores"))
                 .accessibilityValue(storeSummary)
@@ -97,41 +106,73 @@ struct ModeledDopamineSections: View {
     }
 }
 
-private enum DopaminePalette {
+/// The dopamine and store tints, shared with the story on "How this works".
+enum DopaminePalette {
     static let dopamine = Oklch(l: 0.66, c: 0.17, h: 300).displayP3.color
     static let store = Oklch(l: 0.68, c: 0.12, h: 215).displayP3.color
 }
 
+/// What the dopamine chart's dashed line and shading stand for, under the plot.
+private struct DopamineLegend: View {
+    let tint: Color
+
+    private nonisolated struct Dash: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            return path
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: Spacing.xxl) {
+            HStack(spacing: Spacing.sm) {
+                Dash()
+                    .stroke(Theme.secondaryLabel, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    .frame(width: 20, height: 10)
+                Text("what your brain is used to")
+            }
+            HStack(spacing: Spacing.sm) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(tint.opacity(0.3))
+                    .frame(width: 14, height: 10)
+                Text("the gap")
+            }
+        }
+        .captionSecondary()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, SessionHourAxis.edge)
+        .padding(.bottom, Spacing.md)
+        .accessibilityHidden(true)
+    }
+}
+
 /// One card on Effect Estimates styled like the lens cards: a header with a
-/// symbol, label and caption, and the chart as the row.
+/// symbol and label, and the chart, with anything under it, as the row.
 private struct ModeledChartSection<Chart: View>: View {
     let symbol: String
     let tint: Color
     let label: LocalizedStringKey
-    let caption: LocalizedStringKey
     @ViewBuilder let chart: Chart
 
     var body: some View {
         Section {
-            chart
-                .frame(height: 170)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0.5, bottom: 4, trailing: 0.5))
-                .listRowSeparator(.hidden)
-                .listRowBackground(CardBackground())
+            VStack(spacing: 0) {
+                chart
+            }
+            .listRowInsets(EdgeInsets(top: 4, leading: 0.5, bottom: 4, trailing: 0.5))
+            .listRowSeparator(.hidden)
+            .listRowBackground(CardBackground())
         } header: {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(spacing: Spacing.sm) {
-                    Image(systemName: symbol)
-                        .foregroundStyle(tint)
-                        .imageScale(.small)
-                        .accessibilityHidden(true)
-                    Text(label)
-                        .sectionLabel()
-                        .foregroundStyle(.primary)
-                }
-                Text(caption)
-                    .captionSecondary()
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: symbol)
+                    .foregroundStyle(tint)
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text(label)
+                    .sectionLabel()
+                    .foregroundStyle(.primary)
             }
             .textCase(nil)
         }
@@ -157,30 +198,47 @@ struct ModeledLevelChart: View {
     let startDate: Date
     let nowHours: Double
     let doseMarks: [MechanisticSessionModel.DoseMark]
+    /// The dose a tap has picked out, shared by the charts on one screen.
+    let selectedDose: Binding<MechanisticSessionModel.DoseMark?>
     let tint: Color
+
+    /// The canvas's measured size, for placing a tap on the time axis.
+    @State private var canvasSize = CGSize(width: 320, height: 170)
 
     private enum Metric {
         static let top: CGFloat = 12
         static let doseDot: CGFloat = 7
     }
 
+    /// The time axis for a canvas of `size`: the session framed whole.
+    private func hourAxis(for size: CGSize) -> SessionHourAxis {
+        let content = SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours))
+        let window = SessionHourAxis.framedWindow(contentStart: content.start, contentLength: content.length, chartWidth: size.width)
+        return SessionHourAxis(
+            rect: CGRect(
+                x: SessionHourAxis.edge, y: Metric.top,
+                width: max(1, size.width - SessionHourAxis.edge * 2),
+                height: max(1, size.height - Metric.top - SessionHourAxis.labelBand),
+            ),
+            start: window.start,
+            width: window.width,
+            startDate: startDate,
+        )
+    }
+
     var body: some View {
+        canvas
+            .contentShape(.rect)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { canvasSize = $0 }
+            .onTapGesture { location in
+                let hit = SessionDoseCallout.mark(at: location.x, in: doseMarks, axis: hourAxis(for: canvasSize))
+                selectedDose.wrappedValue = hit == selectedDose.wrappedValue ? nil : hit
+            }
+    }
+
+    private var canvas: some View {
         Canvas { context, size in
-            let content = SessionHourAxis.content(span: span, doseHours: doseMarks.map(\.hours))
-            let window = SessionHourAxis.framedWindow(contentStart: content.start, contentLength: content.length, chartWidth: size.width)
-            let frame = Frame(
-                hours: SessionHourAxis(
-                    rect: CGRect(
-                        x: SessionHourAxis.edge, y: Metric.top,
-                        width: max(1, size.width - SessionHourAxis.edge * 2),
-                        height: max(1, size.height - Metric.top - SessionHourAxis.labelBand),
-                    ),
-                    start: window.start,
-                    width: window.width,
-                    startDate: startDate,
-                ),
-                axis: axis,
-            )
+            let frame = Frame(hours: hourAxis(for: size), axis: axis)
             guard t.count > 1, level.count == t.count else { return }
             let (first, last) = indexRange(frame.hours)
             guard last > first else { return }
@@ -198,6 +256,9 @@ struct ModeledLevelChart: View {
             context.stroke(line(level, frame, first: first, last: last), with: .color(tint), style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
             drawDoses(&context, frame)
             drawNow(&context, frame)
+            if let selected = selectedDose.wrappedValue, doseMarks.contains(selected) {
+                SessionDoseCallout.draw(selected, axis: frame.hours, in: &context)
+            }
         }
     }
 

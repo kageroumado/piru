@@ -59,7 +59,7 @@ struct DoseLevelIndicator: View {
 
     private var accessibilitySummary: Text {
         guard let level, let currentDose else { return Text(verbatim: "") }
-        let amount = "\(currentDose.doseFormatted) \(ladder.unit)"
+        let amount = "\(currentDose.doseFormatted) \(ladder.unit.unitDisplay(for: currentDose))"
         return Text("\(level.displayName) range, \(amount)")
     }
 

@@ -1,10 +1,10 @@
 SkipFuseUI's TabContentBuilder composes neither ForEach nor a bare if: choose the user's tab bar by count
 
 diff --git a/Piru/Views/ContentView.swift b/Piru/Views/ContentView.swift
-index fec3638c..69f0de1d 100644
+index 6f43fcaa..a253a03a 100644
 --- a/Piru/Views/ContentView.swift
 +++ b/Piru/Views/ContentView.swift
-@@ -223,6 +223,9 @@ private struct MainTabView: View {
+@@ -235,6 +235,9 @@ private struct MainTabView: View {
          @Bindable var navigator = navigator
          let layout = TabLayoutStore.shared.layout
          return TabView(selection: $navigator.selectedTab) {
@@ -14,15 +14,22 @@ index fec3638c..69f0de1d 100644
              ForEach(layout.tabs) { tab in
                  Tab(value: tab) {
                      SplitNavigationView(tab: tab) {
-@@ -256,6 +259,7 @@ private struct MainTabView: View {
+@@ -268,7 +271,14 @@ private struct MainTabView: View {
                      }
                  }
              }
 +            #endif
          }
++        #if os(Android)
++        // SkipUI keys each tab's composed content and back stack by its position, so a tab
++        // removed or moved leaves the remaining slots showing the screens that stood there
++        // before. A new bar is a new TabView; the paths live in the navigator by tab.
++        .id(layout.storageKeys.joined(separator: ","))
++        #endif
          // Apple-Music-style fold: scrolling down minimizes the tab bar and slides
          // the session accessory into its inline placement, which
-@@ -284,6 +288,45 @@ private struct MainTabView: View {
+         // `BottomAccessoryContent` adapts to.
+@@ -296,6 +306,45 @@ private struct MainTabView: View {
                  navigator.reconcile(visible: visible)
              }
      }
@@ -58,7 +65,7 @@ index fec3638c..69f0de1d 100644
 +                }
 +            } label: {
 +                Label {
-+                    Text(tab.title)
++                    TabLayoutStore.shared.label(for: tab)
 +                } icon: {
 +                    Image(systemName: tab.systemImage)
 +                }

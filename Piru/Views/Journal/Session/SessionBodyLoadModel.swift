@@ -252,22 +252,26 @@ struct SessionBodyLoadModel {
         of meds: [DailyDoseItem], before date: Date, now: Date, loggedToday: Int = 0, calendar: Calendar = .current,
     ) -> Bool {
         guard !meds.isEmpty else { return false }
-        let today = calendar.startOfDay(for: now)
+        let today = calendar.journalDay(for: now)
+        /// When a med's slot falls on `day`, or the day's start for a med with no set time.
+        func firing(_ minutes: Int?, on day: Date) -> Date {
+            guard let minutes else { return calendar.journalDayStart(of: day) }
+            return calendar.date(ofSlot: minutes, inJournalDay: day)
+        }
         let todaySlots = meds
             .filter { AdherenceCalculator.isDue($0, on: today) }
-            .flatMap { med in med.reminderTimesMinutes.isEmpty ? [0] : med.reminderTimesMinutes }
+            .flatMap { med in med.reminderTimesMinutes.isEmpty ? [nil] : med.reminderTimesMinutes.map(Optional.some) }
+            .map { firing($0, on: today) }
             .sorted()
             .dropFirst(max(0, loggedToday))
-            .map { today.addingTimeInterval(Double($0) * 60) }
         if todaySlots.contains(where: { $0 > now && $0 < date }) { return true }
-        guard var day = calendar.date(byAdding: .day, value: 1, to: today) else { return false }
-        while day < date {
+        var day = calendar.journalDay(after: today)
+        while calendar.journalDayStart(of: day) < date {
             for med in meds where AdherenceCalculator.isDue(med, on: day) {
-                let minutes = med.reminderTimesMinutes.min() ?? 0
-                if day.addingTimeInterval(Double(minutes) * 60) < date { return true }
+                let earliest = med.reminderTimesMinutes.min { Calendar.journalMinutes(ofSlot: $0) < Calendar.journalMinutes(ofSlot: $1) }
+                if firing(earliest, on: day) < date { return true }
             }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
+            day = calendar.journalDay(after: day)
         }
         return false
     }

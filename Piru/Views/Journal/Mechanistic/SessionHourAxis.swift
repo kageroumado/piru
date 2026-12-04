@@ -67,7 +67,7 @@ struct SessionHourAxis {
             // A label whose text would spill past the plot's margin into the
             // card's corner zone is skipped; its line and ticks still draw.
             if lineX >= rect.minX + 8, lineX <= rect.maxX - 8 {
-                var label = context.resolve(Text(Self.hourFormatter.string(from: startDate.addingTimeInterval(hour * 3_600))).font(.system(size: 10)))
+                var label = context.resolve(Text(AppDateText.string(from: startDate.addingTimeInterval(hour * 3_600), template: "j")).font(.system(size: 10)))
                 label.shading = .color(.secondary)
                 context.draw(label, at: CGPoint(x: lineX, y: rect.maxY + 10))
             }
@@ -82,10 +82,4 @@ struct SessionHourAxis {
             hour += step
         }
     }
-
-    private static let hourFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.setLocalizedDateFormatFromTemplate("j")
-        return formatter
-    }()
 }

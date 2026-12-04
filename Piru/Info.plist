@@ -5,6 +5,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.piru.app.live-activity-refresh</string>
+		<string>com.piru.app.med-reminder-resync</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>

@@ -106,7 +106,7 @@ struct ActiveNowCard: View {
 
         // Big dose amount + route badge, mirroring the dose-detail hero.
         HStack(alignment: .center, spacing: Spacing.md) {
-            Text(verbatim: "\(state.amount.doseFormatted) \(state.unit)")
+            Text(verbatim: "\(state.amount.doseFormatted) \(state.unit.unitDisplay(for: state.amount))")
                 .font(.piru(.title, design: .rounded, weight: .bold))
                 .lineLimit(1)
             Spacer(minLength: 8)

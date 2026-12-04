@@ -10,11 +10,12 @@ final class ShareInbox {
     static let shared = ShareInbox()
 
     enum Item: Equatable {
-        /// A scanned or tapped pairing code, waiting for a yes.
-        case pairing(PairingCode)
-        /// Paired with `person`; `bothWays` when their code says they already
-        /// hold this side's key, so neither needs to scan again.
-        case paired(PiruPerson, bothWays: Bool)
+        /// A pairing code waiting for a yes; `scanned` when it came from the
+        /// in-app camera, in person.
+        case pairing(PairingCode, scanned: Bool)
+        /// Paired with `person`, and how far: whether they already hold this
+        /// side's key, so neither needs to scan again.
+        case paired(PiruPerson, reach: ShareReceiver.Reach)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
         case received(ShareReceiver.Outcome)
@@ -25,17 +26,19 @@ final class ShareInbox {
 
     /// Take `url` when it is a pairing link or a `.pirushare` file: open it,
     /// switch to the journal it was sent to, and present the inbox. `false`
-    /// for any other link.
+    /// for any other link. `scanned` is a code read by the in-app camera; a
+    /// tapped, pasted or pictured link could come from anyone.
     ///
     /// While the decoy journal shows, a share that is not for someone the
     /// decoy paired with is held unopened (``hold(_:in:)``): it is most
     /// likely for the journal behind it, and opening it there waits for the
     /// way back.
     func handle(
-        _ url: URL, directory: ProfileDirectory = .shared, heldFolder: URL = ShareInbox.heldFolderURL,
+        _ url: URL, scanned: Bool = false, directory: ProfileDirectory = .shared,
+        heldFolder: URL = ShareInbox.heldFolderURL,
     ) -> Bool {
         if let code = PairingCode(url: url) {
-            show(.pairing(code))
+            show(.pairing(code, scanned: scanned))
             return true
         }
         guard url.isFileURL, url.pathExtension.lowercased() == UTType.piruShare.preferredFilenameExtension else {
@@ -73,10 +76,10 @@ final class ShareInbox {
         }
     }
 
-    func pair(_ code: PairingCode, replacingKey: Bool = false) {
+    func pair(_ code: PairingCode, scanned: Bool, replacingKey: Bool = false) {
         do {
-            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey)
-            item = .paired(person, bothWays: ShareReceiver.completesBothWays(code))
+            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey, scanned: scanned)
+            item = .paired(person, reach: ShareReceiver.reach(of: code, scanned: scanned))
         } catch {
             item = .failed(error.localizedDescription)
         }

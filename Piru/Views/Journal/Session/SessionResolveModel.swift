@@ -29,9 +29,8 @@ struct ResolvedDay {
     /// params (`ke`/`ka`/transporter weights/`releaser`) are data-driven. The off-main
     /// simulation and the support gate both read this.
     var mechanisticPharmacology: [String: PharmacologyParameters] = [:]
-    /// The doses the effect engine models and the ones it drops, by dose title
+    /// The doses the effect engine drops, by dose title
     /// (``SessionResolveModel/mechanisticPartition(entries:titles:pharmacology:)``).
-    var mechanisticModeled: [String] = []
     var mechanisticIgnored: [String] = []
 }
 
@@ -93,7 +92,6 @@ enum SessionResolveModel {
             mechanisticDoses: mechanisticDoses,
             mechanisticSupported: MechanisticSessionModel.supportsMechanisticView(mechanisticDoses, pharmacology: mechanisticPharmacology),
             mechanisticPharmacology: mechanisticPharmacology,
-            mechanisticModeled: partition.modeled,
             mechanisticIgnored: partition.ignored,
         )
     }

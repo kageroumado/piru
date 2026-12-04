@@ -47,6 +47,7 @@
     { "parent": "Methylphenidate", "brand": "Biphentin", "release": "XR", "note": "40/60 IR/ER multi-layer beads, Canada. Tokenless — needs this entry." },
     { "parent": "Methylphenidate", "brand": "Foquest", "release": "XR", "note": "20/80 IR/ER ascending, ~16 h, Canada. Tokenless — needs this entry." },
     { "parent": "Methylphenidate", "brand": "Inspiral SR", "release": "XR", "note": "Film-coated prolonged-release tablet (Ipca, India); release design unpublished. Token 'SR' auto-tags." },
+    { "parent": "Alprazolam", "brand": "Xanax XR", "release": "XR", "note": "Extended-release tablet (Viatris; DailyMed setid c8990714-c2f5-4b0c-9f1c-91d77156d962); the generic sells as Alprazolam XR. Token 'XR' auto-tags." },
     { "parent": "Amphetamine", "brand": "Dexedrine Spansule", "release": "XR", "note": "SR bead capsule. 'Spansule' not in token list." },
     { "parent": "Amphetamine", "brand": "Adderall XR", "release": "XR", "note": "Token 'XR' auto-tags; the entry names Amphetamine its only parent, so the Pyrls stub Dextroamphetamine-Amphetamine does not carry it too." },
     { "parent": "Clonidine", "brand": "Kapvay", "release": "XR" },
@@ -66,7 +67,10 @@
     { "parent": "Naltrexone", "brand": "Vivitrol", "release": "DEP" },
     { "parent": "Buprenorphine", "brand": "Sublocade", "release": "DEP" },
     { "parent": "Aripiprazole", "brand": "Aristada", "release": "DEP", "note": "Aripiprazole lauroxil LAI." },
-    { "parent": "Aripiprazole", "brand": "Abilify Maintena", "release": "DEP" }
+    { "parent": "Aripiprazole", "brand": "Abilify Maintena", "release": "DEP" },
+    { "parent": "Bupropion", "brand": "Wellbutrin SR", "release": "XR", "note": "Sustained-release tablet, twice daily." },
+    { "parent": "Bupropion", "brand": "Wellbutrin XL", "release": "XR", "note": "Extended-release tablet, once daily." },
+    { "parent": "Bupropion", "brand": "Forfivo XL", "release": "XR", "note": "450 mg once-daily extended-release tablet." }
   ],
 
   "_excluded_comment": "Transdermal patches (Daytrana, Butrans, Duragesic, Xelstrym) are prolonged-delivery but are NOT tagged: transdermal is the ROUTE axis, and tagging them here would conflate two orthogonal axes. Prodrugs (Vyvanse, Azstarys/serdexmethylphenidate) are not release forms either — their duration comes from metabolic conversion, not a formulation. Combos (Suboxone, Contrave) and route-specific forms (Belbuca, buccal) likewise stay out. Ambiguous bare brands that ship in both IR and ER (Nucynta, Palexia, bare 'Metadate') are left untagged rather than guessed.",

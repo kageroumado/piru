@@ -1,14 +1,17 @@
 // Device settings the Swift side reads from Java (Android/Platform/Locale+Android.swift): the
-// time zone by its IANA identifier, the language list, and a listener for zone changes.
+// time zone by its IANA identifier, the language list, the 12/24-hour clock, and a listener for
+// zone changes; and which store installed the app (Android/Views/Support+Android.swift).
 package piru.module
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import skip.foundation.ProcessInfo
 
 class AndroidPlatform {
     companion object {
@@ -18,12 +21,33 @@ class AndroidPlatform {
         @JvmStatic
         fun timeZoneID(): String = java.util.TimeZone.getDefault().id
 
+        /// Whether the device shows a 24-hour clock (Settings ▸ System ▸ Date & time).
+        @JvmStatic
+        fun uses24HourClock(): Boolean =
+            android.text.format.DateFormat.is24HourFormat(ProcessInfo.processInfo.androidContext)
+
         /// The user's languages in order, as BCP 47 tags joined by commas: the per-app
         /// language when one is set, else the device list.
         @JvmStatic
         fun languageTags(): String {
             val app = AppCompatDelegate.getApplicationLocales()
             return if (!app.isEmpty) app.toLanguageTags() else LocaleList.getAdjustedDefault().toLanguageTags()
+        }
+
+        /// Whether the Play Store installed this copy. A failed lookup answers yes, the answer
+        /// that hides donation links.
+        @JvmStatic
+        fun installedFromGooglePlay(): Boolean {
+            val context = ProcessInfo.processInfo.androidContext
+            val installer = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getInstallerPackageName(context.packageName)
+                }
+            }.getOrElse { return true }
+            return installer == "com.android.vending"
         }
 
         /// Tells the app delegate whenever the device's time zone changes.

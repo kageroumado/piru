@@ -84,12 +84,16 @@ struct SessionDetailView: View {
     /// ones (one per dose) plus the duration-less markers. Built at the render site
     /// so a recolor updates the tick colors without invalidating the simulation cache.
     private func mechanisticDoseMarks(_ day: ResolvedDay) -> [MechanisticSessionModel.DoseMark] {
-        let curveDoses = day.states.map { (timestamp: $0.doseTimestamp, tint: $0.tint) }
-        let markerDoses = day.markers.map { (timestamp: $0.timestamp, tint: $0.tint) }
+        func title(_ name: String, _ amount: Double, _ unit: String) -> String {
+            amount > 0 ? "\(name) \(amount.doseFormatted) \(unit)" : name
+        }
+        let curveDoses = day.states.map { (timestamp: $0.doseTimestamp, tint: $0.tint, title: title($0.substanceName, $0.amount, $0.unit)) }
+        let markerDoses = day.markers.map { (timestamp: $0.timestamp, tint: $0.tint, title: title($0.substanceName, $0.amount, $0.unit)) }
         return (curveDoses + markerDoses).map {
             MechanisticSessionModel.DoseMark(
                 hours: $0.timestamp.timeIntervalSince(session.startDate) / 3_600,
                 tint: $0.tint,
+                title: $0.title,
             )
         }
     }
@@ -208,7 +212,6 @@ struct SessionDetailView: View {
                             startDate: session.startDate,
                             nowHours: nowHours,
                             doseMarks: mechanisticDoseMarks(day),
-                            modeled: day.mechanisticModeled,
                             ignored: day.mechanisticIgnored,
                         )
                     }

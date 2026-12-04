@@ -19,6 +19,10 @@ enum PlatformPasteboard {
         UIPasteboard.general.string = string
     }
 
+    static var string: String? {
+        UIPasteboard.general.string
+    }
+
     /// SkipFuseUI's pasteboard carries text only; an image or a file has no clipboard path here.
     static func copy(image _: UIImage) {}
 

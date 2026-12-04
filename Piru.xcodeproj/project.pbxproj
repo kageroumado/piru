@@ -452,6 +452,8 @@
 				"es-ES",
 				fr,
 				ko,
+				"pt-BR",
+				ru,
 			);
 			mainGroup = 0B793EF22F55434700FB3EE1;
 			minimizedProjectReferenceProxies = 1;
@@ -862,6 +864,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"*+macOS.swift",
@@ -930,6 +933,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = (
 					"$(inherited)",
 					"*+macOS.swift",

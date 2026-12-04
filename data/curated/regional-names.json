@@ -54,6 +54,16 @@
       "alternate": "Oestradiol",
       "alternateRegions": "britishSpellings",
       "_note": "INN is estradiol (the US and most of the world); only the UK and Commonwealth keep oestradiol."
+    },
+    {
+      "substance": "Methimazole",
+      "base": "Thiamazole",
+      "alternate": "Methimazole",
+      "alternateRegions": [
+        "US",
+        "CA"
+      ],
+      "_note": "Methimazole is the USAN; Japan uses the INN Thiamazole (JAN)."
     }
   ]
 }

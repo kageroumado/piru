@@ -96,7 +96,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-ui.git",
       "state" : {
-        "revision" : "41a3da1c981a317cbb57e03e2a9e10d7fc7aa3ef",
+        "revision" : "1ae3203fd0d2ccacd97f138ef657bc3462b4c489",
         "version" : "1.66.4"
       }
     },

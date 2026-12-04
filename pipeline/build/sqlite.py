@@ -11776,6 +11776,12 @@ class Build:
     # data) for zero dose-ladder benefit. Kept as distinct, co-familied rows.
     _ISOMER_FOLD_SKIP: frozenset[str] = frozenset({"Etiracetam"})
 
+    # Tags that state one enantiomer's own standing, which the racemate does not
+    # share: Arketamine is a research chemical, Ketamine an approved anesthetic that
+    # the "Research Chemicals" browse group must not list. Dropped from a variant
+    # before it folds into its parent.
+    _ISOMER_VARIANT_ONLY_TAGS: tuple[str, ...] = ("research-chemical",)
+
     def fold_isomer_families(self) -> dict[str, int]:
         """Fold curated stereoisomer variants (Esketamine→Ketamine, Dexmethylphenidate
         →Methylphenidate, Armodafinil→Modafinil, …) into their racemic parent,
@@ -11853,6 +11859,7 @@ class Build:
                 for nm in (v["name"], *(v.get("brands") or [])):
                     self.isomer_alias_protect.add(normalise(nm))
                 dropped_half_lives += self._drop_variant_half_lives(vid)
+                self._drop_variant_only_tags(vid)
                 self._merge_into(parent_id, vid, fold_aliases=True)
                 # Brands may not already be aliases on the variant row — add them.
                 for brand in v.get("brands") or []:
@@ -11879,6 +11886,17 @@ class Build:
             "folded": folded,
             "half_lives_dropped": dropped_half_lives,
         }
+
+    def _drop_variant_only_tags(self, variant_id: int) -> None:
+        """Delete a stereoisomer variant's ``_ISOMER_VARIANT_ONLY_TAGS`` before it
+        folds, so `_merge_into` does not hand them to the racemic parent. A parent
+        that carries such a tag in its own right keeps it."""
+        marks = ",".join("?" * len(self._ISOMER_VARIANT_ONLY_TAGS))
+        self.cur.execute(
+            f"DELETE FROM tags WHERE substance_id=? AND tag IN ({marks})",
+            (variant_id, *self._ISOMER_VARIANT_ONLY_TAGS),
+        )
+        self.substance_tags[variant_id] -= set(self._ISOMER_VARIANT_ONLY_TAGS)
 
     def _drop_variant_half_lives(self, variant_id: int) -> int:
         """Discard a stereoisomer variant's half-life before it folds into its
@@ -12641,7 +12659,7 @@ class Build:
             stats["inserted"] += 1
         return stats
 
-    LOCALIZED_NAME_LANGS = ("es", "fr", "ko", "zh-Hans", "zh-Hant")
+    LOCALIZED_NAME_LANGS = ("es", "fr", "ko", "pt-BR", "ru", "zh-Hans", "zh-Hant")
 
     def populate_localized_names(self) -> dict[str, int]:
         """Fill `localized_names` from curated JSON.

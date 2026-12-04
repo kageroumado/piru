@@ -1,0 +1,61 @@
+{
+  "name": "KPV",
+  "aliases": [
+    "Lys-Pro-Val",
+    "Lysyl-prolyl-valine",
+    "α-MSH (11-13)",
+    "alpha-MSH 11-13"
+  ],
+  "category": "Peptide",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "µg",
+      "doses": {}
+    }
+  ],
+  "description": "KPV is the tripeptide lysine–proline–valine, the last three amino acids of α-melanocyte-stimulating hormone (α-MSH 11–13).\n\nEverything known about it comes from cells and mice. In human intestinal epithelial cells and T cells, nanomolar concentrations inhibited NF-κB and MAP kinase signaling and reduced pro-inflammatory cytokine secretion, and the peptide entered cells through PepT1, the di/tripeptide transporter that the colon expresses during inflammatory bowel disease. Given in drinking water, it reduced chemically induced colitis in mice. A second group found the same in two mouse colitis models, including mice with a nonfunctional melanocortin-1 receptor, so the effect seems at least partly independent of MC1R. Later work has packaged it in nanoparticles for oral delivery to the colon, again in mice.\n\nNo human trial or human pharmacokinetic study has been published, so there is no known human dose, half-life or duration.",
+  "descriptionReferences": [
+    "doi:10.1053/j.gastro.2007.10.026",
+    "doi:10.1002/ibd.20334",
+    "doi:10.1016/j.ymthe.2016.11.020"
+  ],
+  "mechanismOfAction": {
+    "summary": "PepT1-Transported Anti-Inflammatory Tripeptide",
+    "description": "Taken up into intestinal epithelial and immune cells by the PepT1 transporter, where it inhibits NF-κB and MAP kinase inflammatory signaling (cell and mouse data). Its anti-colitis effect persists in MC1R-deficient mice, so it does not depend solely on the melanocortin-1 receptor that its parent hormone acts on.",
+    "primaryTargets": [
+      "PepT1 (SLC15A1)",
+      "NF-κB signaling"
+    ],
+    "references": [
+      "doi:10.1053/j.gastro.2007.10.026",
+      "doi:10.1002/ibd.20334"
+    ]
+  },
+  "effects": [
+    "C-terminal tripeptide of α-MSH (residues 11–13)",
+    "Anti-inflammatory in human cell lines and mouse colitis models",
+    "No published human trials, pharmacokinetics or dosing"
+  ],
+  "sources": [
+    "Dalmasso G et al. PepT1-mediated tripeptide KPV uptake reduces intestinal inflammation. Gastroenterology 2008;134(1):166-178; doi:10.1053/j.gastro.2007.10.026",
+    "Kannengiesser K et al. Melanocortin-derived tripeptide KPV has anti-inflammatory potential in murine models of inflammatory bowel disease. Inflamm Bowel Dis 2008;14(3):324-331; doi:10.1002/ibd.20334",
+    "Xiao B et al. Orally targeted delivery of tripeptide KPV via hyaluronic acid-functionalized nanoparticles efficiently alleviates ulcerative colitis. Mol Ther 2017;25(7):1628-1640; doi:10.1016/j.ymthe.2016.11.020",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/125672"
+  ],
+  "tags": [
+    "peptide",
+    "anti-inflammatory",
+    "melanocortin-derived",
+    "research-chemical",
+    "no-human-data"
+  ],
+  "formula": "C16H30N4O4",
+  "inchikey": "YSPZCHGIWAQVKQ-AVGNSLFASA-N",
+  "pubchemCID": 125672,
+  "molarMass": 342.43,
+  "peptideProfile": {
+    "sequence": "H-Lys-Pro-Val-OH (KPV)"
+  }
+}

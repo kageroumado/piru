@@ -15,6 +15,10 @@ import SwiftData
 /// - **Back**: the real passcode at the lock screen, and nothing else. Face
 ///   ID opens whichever journal is showing.
 ///
+/// Each way in needs the real passcode set: it is the only way back. App
+/// Lock turned off from the user's own journal forgets it, and a launch that
+/// finds the decoy showing then opens the user's own journal.
+///
 /// Its choices are kept on this device alone (``DeviceOnlyDefaults``), as its
 /// profile is (``ProfileRegistry``): a device backup says nothing of it.
 @Observable
@@ -48,6 +52,7 @@ final class DecoyJournal {
 
     @ObservationIgnored private let directory: ProfileDirectory
     @ObservationIgnored private let vault: PasscodeVault
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let choices: DeviceOnlyDefaults
     @ObservationIgnored private let switchTo: @MainActor (UUID, ProfileDirectory) async -> Void
     /// Ends every Live Activity, the first step of a profile switch. A launch
@@ -65,6 +70,7 @@ final class DecoyJournal {
     ) {
         self.directory = directory
         self.vault = vault
+        self.defaults = defaults
         choices = DeviceOnlyDefaults.beside(defaults)
         self.switchTo = switchTo
         self.endLiveActivities = endLiveActivities
@@ -87,6 +93,13 @@ final class DecoyJournal {
     /// The decoy journal is the one showing.
     var isShowing: Bool {
         directory.lens == .decoy
+    }
+
+    /// The real passcode is set, so the lock screen can bring the user's own
+    /// journal back: App Lock is on, or was turned off from the decoy, which
+    /// keeps it.
+    private var hasWayBack: Bool {
+        PrivacySettings.appLockEnabled(defaults: defaults)
     }
 
     /// The profiles behind the decoy journal while it shows; none otherwise.
@@ -159,7 +172,7 @@ final class DecoyJournal {
     }
 
     /// The decoy passcode was set or removed, here or from the decoy's own
-    /// Privacy page.
+    /// Privacy page, or App Lock started over without one.
     func passcodeChanged(isSet: Bool) {
         usesPasscode = isSet
         choices.set(isSet, forKey: Self.passcodeKey)
@@ -183,16 +196,27 @@ final class DecoyJournal {
     /// still showing the user's own journal ends with it, or the launch's
     /// session recovery would adopt that journal's doses into the decoy.
     func prepareLaunch() {
-        guard isEnabled, showsEveryLaunch, !isShowing else { return }
+        guard isEnabled, showsEveryLaunch, hasWayBack, !isShowing else { return }
         rememberReturnProfile()
         endLiveActivities()
         directory.setLens(.decoy)
     }
 
     /// After the launch passes: the decoy journal a launch opened is brought
-    /// up to now, and what the lens cannot cover is put in order.
+    /// up to now, and what the lens cannot cover is put in order. With the
+    /// real passcode gone from the Keychain there is no way back from it, and
+    /// the user's own journal comes back instead. Only the Keychain says it is
+    /// gone, never the App Lock setting: ``AppLockStore/reconcile()`` leaves
+    /// that as it was when the Keychain can't be read.
     func finishLaunch() async {
+        guard isShowing else { return }
+        let passcode = await vault.presence()
+        // A code typed at the lock screen during the read may have opened the user's own journal.
         guard isShowing, let profile = directory.decoyProfile else { return }
+        guard passcode != .absent else {
+            await showReal()
+            return
+        }
         fillRoutine(in: directory.activeContainer, profile: profile)
         await entered(directory.hiddenProfiles)
     }
@@ -205,7 +229,7 @@ final class DecoyJournal {
 
     /// The Switch Journal shortcut ran.
     func shortcutRan() async {
-        guard allowsShortcut else { return }
+        guard allowsShortcut, hasWayBack else { return }
         await show()
     }
 

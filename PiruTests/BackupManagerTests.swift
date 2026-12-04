@@ -213,7 +213,7 @@ struct BackupManagerSealedCopyTests {
         try Self.log("Ketamine", in: fixture.directory)
         let sealedFile = try Self.sealedFileURL()
         let device = Self.manager(fixture, sealedFile: sealedFile)
-        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await device.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
         let sealed = try Data(contentsOf: sealedFile)
 
         // The restored device lacks the key that sealed the file.
@@ -256,7 +256,7 @@ struct BackupManagerSealedCopyTests {
         let sealedFile = try Self.sealedFileURL()
         let stored = try BackupCrypto.makePassphraseKey("correct horse battery staple", rounds: 100_000)
         let device = Self.manager(fixture, sealedFile: sealedFile) { try BackupCrypto.encrypt($0, with: stored) }
-        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await device.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
 
         let restored = try Self.restoredDevice(from: fixture)
         let container = try #require(restored.openedActiveContainer)
@@ -282,7 +282,7 @@ struct BackupManagerSealedCopyTests {
         let store = fixture.directory.storeURL(for: fixture.directory.owner)
         let log = SealLog()
         let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
-        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await manager.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
         #expect(manager.journalExcludedFromDeviceBackups)
         #expect(DeviceBackupExclusion.isExcluded(store))
 
@@ -308,7 +308,7 @@ struct BackupManagerSealedCopyTests {
         try Self.log("Ketamine", in: fixture.directory)
         let store = fixture.directory.storeURL(for: fixture.directory.owner)
         let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL())
-        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await manager.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
         #expect(DeviceBackupExclusion.isExcluded(store))
 
         // A checkpoint writes the store with the rows it already held.
@@ -340,7 +340,7 @@ struct BackupManagerSealedCopyTests {
         let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
         let context = try Self.context(fixture.directory)
 
-        let first = Task { await manager.setKeepsJournalOutOfDeviceBackups(true, context: context) }
+        let first = Task { await manager.setDeviceBackupChoice(.encryptedBackup, context: context) }
         for await _ in sealing.stream {
             break
         }
@@ -373,7 +373,7 @@ struct BackupManagerSealedCopyTests {
         let store = fixture.directory.storeURL(for: fixture.directory.owner)
         let log = SealLog()
         let manager = try Self.manager(fixture, sealedFile: Self.sealedFileURL(), log: log)
-        try await manager.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await manager.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
 
         // A checkpoint writes the store with the rows it already held, so
         // the journal is read again and found as the copy holds it.
@@ -394,7 +394,7 @@ struct BackupManagerSealedCopyTests {
             Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8), passphrase: "correct horse battery staple",
         )
         let device = Self.manager(fixture, sealedFile: sealedFile) { _ in unreadable }
-        try await device.setKeepsJournalOutOfDeviceBackups(true, context: Self.context(fixture.directory))
+        try await device.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
         let sealed = try Data(contentsOf: sealedFile)
 
         let restored = try Self.restoredDevice(from: fixture)

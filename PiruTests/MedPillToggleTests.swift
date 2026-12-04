@@ -109,4 +109,16 @@ struct MedPillToggleTests {
         #expect(units(tray, "Sertraline") == 1)
         #expect(tray.isPillStaged("morning"))
     }
+
+    @Test
+    func `A med's ester rides onto the dose its pill stages`() {
+        let tray = DoseTrayModel()
+        let estradiol = DailyMedSnapshot(DailyDoseItem(
+            substance: "Estradiol", amount: 5, unit: "mg", route: .intramuscular,
+            saltForm: "Valerate", reminderTimesMinutes: [480],
+        ))
+        tray.togglePill(pill, meds: [estradiol], colorLookup: [:])
+        #expect(tray.staged.map(\.saltForm) == ["Valerate"])
+        #expect(tray.isPillStaged(pill))
+    }
 }

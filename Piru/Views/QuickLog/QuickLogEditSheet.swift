@@ -125,7 +125,7 @@ struct QuickLogEditSheet: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(item.productName ?? customStore.displayName(for: item.substance))
             HStack(spacing: Spacing.xs) {
-                Text(verbatim: "\(item.amount.doseFormatted) \(item.unit)")
+                Text(verbatim: "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))")
                 if let first = item.reminderTimesMinutes.sorted().first,
                    let time = Calendar.current.date(
                        bySettingHour: first / 60, minute: first % 60, second: 0, of: .now,

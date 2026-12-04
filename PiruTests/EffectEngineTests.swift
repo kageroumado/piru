@@ -78,6 +78,31 @@ struct EffectEngineTests {
     }
 
     @Test
+    func `A SERT-selective reuptake blocker neither sedates nor reads as pleasant`() throws {
+        let blocker = SubstanceModelParams(ke: Self.LN2 / 26.0, ka: 0.6, refDoseMg: 100, wDAT: 0.01, wNET: 0.01, wSERT: 1.0, releaser: false)
+        let alone = EffectEngine.simulate(params, agents: [EffectAgent(params: blocker, doseMg: 100)], tMax: 24)
+        #expect(trough(alone.drive) > -0.05)
+        #expect(peak(alone.eu) < 0.1)
+        #expect(alone.htSed.allSatisfy { $0 == 0 })
+
+        // Beside a stimulant it leaves the stimulant's Energy standing.
+        let mph = try #require(Self.drug["mph"])
+        let stimulant = EffectEngine.simulate(params, agents: [EffectAgent(params: mph, doseMg: 20)], tMax: 24)
+        let both = EffectEngine.simulate(params, agents: [EffectAgent(params: mph, doseMg: 20), EffectAgent(params: blocker, doseMg: 100)], tMax: 24)
+        #expect(trough(both.drive) > -0.05)
+        #expect(peak(both.drive) > 0.9 * peak(stimulant.drive))
+    }
+
+    @Test
+    func `Released serotonin takes the edge off Energy and stops at the baseline`() {
+        let o = sim("mdma", 110, tMax: 24)
+        // The pull is there while activation is: Energy peaks well under the serotonin-free drive.
+        #expect(peak(o.htSed) > 0.3)
+        // Past the peak, only lethargy from the stores sits below the baseline.
+        #expect(trough(o.drive) > -0.3)
+    }
+
+    @Test
     func `Kratom beside amphetamine leaves the depletion pressure in place`() throws {
         let amp = try EffectAgent(params: #require(Self.drug["amp"]), doseMg: 30, at: [0, 3.5])
         let kratom = try EffectAgent(params: #require(Self.drug["kratom"]), doseMg: 3, at: [0, 4])
@@ -105,10 +130,10 @@ struct EffectEngineTests {
     }
 
     @Test
-    func `MDMA — moderate euphoria, sedated (5-HT) drive`() {
+    func `MDMA — moderate euphoria, drive used up by serotonin`() {
         let o = sim("mdma", 110)
         #expect(isClose(peak(o.eu), 1.77))
-        #expect(trough(o.drive) < 0) // 5-HT sedation outlasts the catecholamine drive
+        #expect(trough(o.drive) < 0) // the stores' lethargy, once serotonin has used up the drive
     }
 
     @Test

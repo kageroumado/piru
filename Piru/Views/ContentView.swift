@@ -36,6 +36,9 @@ struct ContentView: View {
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
+        #if !os(Android)
+            .modifier(ReviewPromptModifier())
+        #endif
             .modifier(LaunchSheetModifier())
             .modifier(StoreDiagnosticsModifier())
             .onOpenURL { handleDeepLink($0) }

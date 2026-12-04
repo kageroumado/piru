@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko and fr translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py` and French in `localization/fr_translations.py`,
-each applied to every catalog key it covers by the same pass. The Korean table's
-register and glossary are in `localization/KO_STYLE.md`.
+`localization/ko_translations.py`, French in `localization/fr_translations.py`,
+Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
+`localization/ru_translations.py`, each applied to every catalog key it covers by
+the same pass. The Korean, French, Portuguese and Russian tables' registers and
+glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
+`RU_STYLE.md`.
 """
 
 import json
@@ -5426,6 +5429,13 @@ T = {
     "Add Your Meds": ("添加你的用药", "新增你的用藥"),
     "Edit Med": ("编辑用药", "編輯用藥"),
     "Delete Med": ("删除用药", "刪除用藥"),
+    "Delete Med and %@": ("删除用药和%@", "刪除用藥和%@"),
+    "Delete Product": ("删除制剂", "刪除製劑"),
+    "Delete this product?": ("删除这个制剂？", "刪除這個製劑？"),
+    "Doses you logged with it stay in your journal.": (
+        "用它记录的剂量仍保留在日记中。",
+        "用它記錄的劑量仍保留在日記中。",
+    ),
     "Delete this med?": ("删除这项用药？", "刪除這項用藥？"),
     "Manage Meds…": ("管理用药…", "管理用藥…"),
     "Log Meds": ("记录用药", "記錄用藥"),
@@ -7107,6 +7117,10 @@ T = {
         "存储在本设备的应用内，以及你的设置为它所做的任何设备备份或 iCloud 备份中。任何能解锁这台设备的人都能读到它。",
         "儲存在本裝置的 App 內，以及你的設定為它所做的任何裝置備份或 iCloud 備份中。任何能解鎖這台裝置的人都能讀到它。",
     ),
+    "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it.": (
+        "默认关闭，由你决定是否开启。日记会先在本设备上加密，然后才上传。密钥只保存在你的 iCloud 钥匙串中，或由你的备份口令生成，因此 Apple 和 Piru 都无法读取。",
+        "預設關閉，由你決定是否開啟。日記會先在本裝置上加密，然後才上傳。金鑰只儲存在你的 iCloud 鑰匙圈中，或由你的備份通行碼產生，因此 Apple 和 Piru 都無法讀取。",
+    ),
     "Strong and fast: a repeat exposure soon after has much less effect. Resets within a few days.": (
         "又强又快：不久之后再次接触，效果会弱得多。几天内恢复。",
         "又強又快：不久之後再次接觸，效果會弱得多。幾天內恢復。",
@@ -7635,7 +7649,7 @@ T = {
         "部分较长的记录已被缩短或省略，以便放得下。",
         "部分較長的紀錄已被縮短或省略，以便放得下。",
     ),
-    # Settings: the Discord row (Views/Settings/DiscordSection.swift); Android's update check
+    # Settings: the community links (Views/Settings/CommunitySection.swift); Android's update check
     # (android/app/Sources/Piru/Android/Views/AppUpdate+Android.swift).
     "Discord": (
         "Discord",
@@ -8045,6 +8059,32 @@ T = {
         "對方掃描這個碼，你掃描對方的碼。之後你們就能互相傳送場次。在你選擇傳送之前，什麼都不會送出。",
     ),
     "Scan Their Code": ("扫描对方的配对码", "掃描對方的配對碼"),
+    "Scan from Photo": ("从照片扫描", "從照片掃描"),
+    "Paste Link": ("粘贴链接", "貼上連結"),
+    "Share Link": ("分享链接", "分享連結"),
+    "Change Your Name": ("更改你的名字", "更改你的名字"),
+    "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.": (
+        "对方配对码的照片或链接也可以。配对后，核对校验码，确认它确实是对方的。",
+        "對方配對碼的照片或連結也可以。配對後，核對檢查碼，確認它確實是對方的。",
+    ),
+    "The other person sees this name beside your sessions. A new name reaches them with the next session you send.": (
+        "对方会在你的场次旁看到这个名字。新名字会随你发送的下一个场次传给对方。",
+        "對方會在你的場次旁看到這個名字。新名字會隨你傳送的下一個場次傳給對方。",
+    ),
+    "No Pairing Code Found": ("未找到配对码", "找不到配對碼"),
+    "This picture has no Piru pairing code in it.": (
+        "这张图片里没有 Piru 配对码。",
+        "這張圖片裡沒有 Piru 配對碼。",
+    ),
+    "The copied text has no Piru pairing link in it.": (
+        "复制的文本里没有 Piru 配对链接。",
+        "拷貝的文字裡沒有 Piru 配對連結。",
+    ),
+    "Check Code": ("校验码", "檢查碼"),
+    "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way.": (
+        "当面或通话时，把它和%@手机上的校验码对照。两者一致，就说明你们的配对码在传递途中没有被调换。",
+        "當面或通話時，把它和%@手機上的檢查碼對照。兩者一致，就表示你們的配對碼在傳遞途中沒有被調換。",
+    ),
     "Pair": ("配对", "配對"),
     "Piru couldn't make a pairing code: the Keychain is locked or unavailable.": (
         "Piru 无法生成配对码：钥匙串已锁定或不可用。",
@@ -8128,6 +8168,29 @@ T = {
         "只有在%@就在你身邊、且你是從對方手機上掃描的情況下，才重新配對。別人傳給你的配對碼可能屬於其他人。",
     ),
     "Pair Again": ("重新配对", "重新配對"),
+    "Already paired with %@": ("已与%@配对", "已與%@配對"),
+    "Nothing changes. Their name and picture update when they next send you a session.": (
+        "不会有任何改变。对方下次给你发送场次时，名字和头像会随之更新。",
+        "不會有任何改變。對方下次傳送場次給你時，名字和頭像會隨之更新。",
+    ),
+    "You already paired with %@": ("你已经与%@配对过", "你已經與%@配對過"),
+    "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.": (
+        "这个配对码来自另一部手机。只有在%@就在你身边、且你是从对方手机上扫描的情况下才配对，然后对照校验码。",
+        "這個配對碼來自另一支手機。只有在%@就在你身邊、且你是從對方手機上掃描的情況下才配對，然後對照檢查碼。",
+    ),
+    "Pair Anyway": ("仍然配对", "仍然配對"),
+    "This is from a different phone. Add it only if you know who sent it.": (
+        "这来自另一部手机。只有在你知道是谁发送的情况下才添加。",
+        "這來自另一支手機。只有在你知道是誰傳送的情況下才加入。",
+    ),
+    "If %@ already scanned your code, you're paired both ways. If not, show them yours.": (
+        "如果%@已经扫描过你的配对码，你们就已双向配对。如果还没有，给对方看你的配对码。",
+        "如果%@已經掃描過你的配對碼，你們就已雙向配對。如果還沒有，給對方看你的配對碼。",
+    ),
+    "The check code shows here once %@ sends you a session.": (
+        "%@给你发送场次后，校验码会显示在这里。",
+        "%@傳送場次給你後，檢查碼會顯示在這裡。",
+    ),
     # Profiles: shared stock and your name
     "Shared with": ("共享对象", "共享對象"),
     "Their doses come off this stock too. Only you can change who shares it or delete it.": (
@@ -8708,6 +8771,138 @@ T = {
     ),
     # App Lock: the pad's short biometric label
     "Biometrics": ("生物识别", "生物辨識"),
+    # The drawn story on "How this works".
+    "An example: one dose of amphetamine by mouth, as the model estimates it.": (
+        "示例：口服一剂苯丙胺，按模型的估计绘制。",
+        "範例：口服一劑安非他命，依模型的估計繪製。",
+    ),
+    "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld.": (
+        "模型绘出的一剂。愉悦感约在第 %lld 小时最强，沉重感约在第 %lld 小时最强。",
+        "模型繪出的一劑。愉悅感約在第 %lld 小時最強，沉重感約在第 %lld 小時最強。",
+    ),
+    "You take a dose. Dopamine goes up and stays up for hours.": (
+        "你服下一剂。多巴胺升高，并持续数小时。",
+        "你服下一劑。多巴胺升高，並持續數小時。",
+    ),
+    "Your brain gets used to it.": ("你的大脑会逐渐适应。", "你的大腦會逐漸適應。"),
+    "What feels good is the gap between the two.": (
+        "让你感觉好的，是两者之间的差距。",
+        "讓你感覺好的，是兩者之間的差距。",
+    ),
+    "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@.": (
+        "所以上升阶段感觉最好。峰值过后两小时，多巴胺下降 %@，愉悦感下降 %@。",
+        "所以上升階段感覺最好。峰值過後兩小時，多巴胺下降 %@，愉悅感下降 %@。",
+    ),
+    "The dose also uses up dopamine stores. They take hours to refill.": (
+        "这一剂还会消耗多巴胺储存，需要数小时才能补回。",
+        "這一劑還會消耗多巴胺儲存，需要數小時才能補回。",
+    ),
+    "While the stores are low you feel a weight: tense and restless.": (
+        "储存偏低时，你会感到一种沉重感：紧绷、坐立不安。",
+        "儲存偏低時，你會感到一種沉重感：緊繃、坐立不安。",
+    ),
+    "Energy comes first. It dips while the stores are low, then outlasts the good feeling.": (
+        "精力最先出现。储存偏低时它会回落，之后比愉悦感持续得更久。",
+        "精力最先出現。儲存偏低時它會回落，之後比愉悅感持續得更久。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次好 %@，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次好 %@，沉重感是原來的 %@ 倍。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉比第一次差 %@，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺比第一次差 %@，沉重感是原來的 %@ 倍。",
+    ),
+    "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier.": (
+        "在第 %lld 小时再服同样一剂：多巴胺再高出 %@，感觉并不比第一次更好，沉重感是原来的 %@ 倍。",
+        "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺並不比第一次更好，沉重感是原來的 %@ 倍。",
+    ),
+    "Previous step": ("上一步", "上一步"),
+    "Next step": ("下一步", "下一步"),
+    "Pause": ("暂停", "暫停"),
+    "Play the explanation · %@": ("播放讲解 · %@", "播放講解 · %@"),
+    "Replay": ("重播", "重播"),
+    "Play": ("播放", "播放"),
+    "Step": ("步骤", "步驟"),
+    "what your brain is used to": ("大脑已适应的水平", "大腦已適應的水準"),
+    "the gap": ("差距", "差距"),
+    "weight": ("沉重感", "沉重感"),
+    "Assumptions and limits": ("假设与局限", "假設與限制"),
+    "Support Piru": ("支持 Piru", "支持 Piru"),
+    "Ko-fi, Throne, Monero or Bitcoin": (
+        "Ko-fi、Throne、门罗币或比特币",
+        "Ko-fi、Throne、門羅幣或比特幣",
+    ),
+    "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.": (
+        "Piru 免费，没有广告、账号或订阅。如果它对你有用，你可以支持它继续开发。",
+        "Piru 免費，沒有廣告、帳號或訂閱。如果它對你有用，你可以支持它繼續開發。",
+    ),
+    "GitHub": ("GitHub", "GitHub"),
+    "Source code and contributions": ("源代码与贡献", "原始碼與貢獻"),
+    "On X": ("在 X 上", "在 X 上"),
+    "Rate Piru": ("为 Piru 评分", "為 Piru 評分"),
+    "tab": ("片", "錠"),
+    "tabs": ("片", "錠"),
+    "cap": ("粒", "粒"),
+    "caps": ("粒", "粒"),
+    "drop": ("滴", "滴"),
+    "drops": ("滴", "滴"),
+    "units": ("单位", "單位"),
+    # Backup to a folder and the Back Up Piru shortcut
+    "Piru can't make a backup right now.": ("Piru 现在无法备份。", "Piru 現在無法備份。"),
+    "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation.": (
+        "Piru 也可以在你每次离开应用时，把同一份加密备份保存到你选择的文件夹，可以在“文件”里，也可以在 Nextcloud、Dropbox 等云应用里。**备份 Piru** 快捷指令会为自动化生成同一个文件。",
+        "Piru 也可以在你每次離開 App 時，把同一份加密備份儲存到你選擇的資料夾，可以在「檔案」裡，也可以在 Nextcloud、Dropbox 等雲端 App 裡。**備份 Piru** 捷徑會為自動化產生同一個檔案。",
+    ),
+    "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder.": (
+        "每次离开应用时保存，并用与 iCloud 备份相同的密钥加密。关闭后，最后一份备份会留在文件夹里。",
+        "每次離開 App 時儲存，並用與 iCloud 備份相同的金鑰加密。關閉後，最後一份備份會留在資料夾裡。",
+    ),
+    "This Folder Holds a Piru Backup": ("此文件夹已有 Piru 备份", "此資料夾已有 Piru 備份"),
+    "Merge It, Then Back Up Here": ("先合并，再备份到这里", "先合併，再備份到這裡"),
+    "Replace It": ("替换", "取代"),
+    "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.": (
+        "备份到这里会替换它。先合并，可以保留它有而你的日记没有的记录。",
+        "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。",
+    ),
+    "This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….": (
+        "这台设备的密钥打不开它，备份到这里会替换它。要保留其中的记录，请先用“导入…”导入。",
+        "這部裝置的金鑰打不開它，備份到這裡會取代它。要保留其中的紀錄，請先用「匯入…」匯入。",
+    ),
+    "Back Up Piru": ("备份 Piru", "備份 Piru"),
+    "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": (
+        "为你的日记生成一份加密备份，用与 iCloud 备份相同的密钥加密，交给快捷指令保存到你选择的地方。",
+        "為你的日記產生一份加密備份，用與 iCloud 備份相同的金鑰加密，交給捷徑儲存到你選擇的地方。",
+    ),
+    "Unlock your iPhone to back up Piru.": (
+        "请解锁 iPhone 以备份 Piru。",
+        "請解鎖 iPhone 以備份 Piru。",
+    ),
+    "On My iPhone": ("我的 iPhone", "我的 iPhone"),
+    "On My iPad": ("我的 iPad", "我的 iPad"),
+    # What device backups carry: the journal, the encrypted backup, or nothing
+    "Device Backups Carry": ("设备备份包含", "裝置備份包含"),
+    "Your Journal": ("你的日记", "你的日記"),
+    "Encrypted Backup": ("加密备份", "加密備份"),
+    "Nothing": ("无", "無"),
+    "Nothing Included": ("不含任何内容", "不含任何內容"),
+    "Backups of this device carry your journal as it is.": (
+        "这台设备的备份按原样包含你的日记。",
+        "這部裝置的備份按原樣包含你的日記。",
+    ),
+    "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.": (
+        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，只有 iCloud 备份或你的备份文件夹能把它找回来。",
+        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，只有 iCloud 備份或你的備份資料夾能把它找回來。",
+    ),
+    "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.": (
+        "这台设备的备份不含你日记的任何内容。如果设备丢失或被抹掉，日记的任何内容都不会恢复。",
+        "這部裝置的備份不含你日記的任何內容。如果裝置遺失或被清除，日記的任何內容都不會回復。",
+    ),
+    "Everything Piru stores in the app on this device.": (
+        "Piru 在这台设备的应用里存储的一切。",
+        "Piru 在這部裝置的 App 裡儲存的一切。",
+    ),
+    "Unavailable": ("不可用", "無法使用"),
 }
 
 # Widget translations
@@ -8836,15 +9031,35 @@ def serialize_catalog(data: dict) -> str:
     return text.replace('" : {}', '" : {\n\n    }')
 
 
+def plural_variations(forms: tuple[str, str, str]) -> dict:
+    """A Russian-style counted string as a String Catalog `plural` variation.
+
+    `forms` are the CLDR `one`, `few` and `many` texts ("%lld доза", "%lld дозы",
+    "%lld доз"). A fraction reads like `few` ("1,5 дозы"), so `other` repeats it.
+    Categories are written in the alphabetical order Xcode stores them in.
+    """
+    one, few, many = forms
+    values = {"few": few, "many": many, "one": one, "other": few}
+    return {
+        category: {"stringUnit": {"state": "translated", "value": value}}
+        for category, value in values.items()
+    }
+
+
 def apply_translations(
     catalog_path: Path,
     translations: dict,
     insert_keys: set | None = None,
-    extra_languages: dict[str, dict[str, str]] | None = None,
+    extra_languages: dict[str, dict[str, str | tuple[str, str, str]]] | None = None,
 ):
     """Fill zh-Hans/zh-Hant for every catalog key present in `translations`,
     then every language in `extra_languages` ({"es": {English: Spanish}}) for
     every catalog key that language covers.
+
+    A language value that is a tuple of CLDR plural forms (see
+    `plural_variations`) becomes that key's plural variation instead of a single
+    string: the form for a counted key in a language Foundation's inflection
+    engine does not agree, such as Russian.
 
     By default this only updates keys Xcode has already extracted and never
     adds new ones, so a catalog stays scoped to the strings its target
@@ -8883,7 +9098,12 @@ def apply_translations(
             if value is None:
                 continue
             locs = entry.setdefault("localizations", {})
-            locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
+            if isinstance(value, tuple):
+                locs[lang] = {"variations": {"plural": plural_variations(value)}}
+            else:
+                locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
+            # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
+            entry["localizations"] = dict(sorted(locs.items()))
 
     # English-only keys still lacking a translation in T (informational).
     missing = [
@@ -8896,7 +9116,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -8997,12 +9217,33 @@ try:
 except ImportError:
     FR: dict[str, str] = {}
 
+try:
+    from pt_br_translations import PT_BR
+except ImportError:
+    PT_BR: dict[str, str] = {}
+
+try:
+    from ru_translations import RU, RU_PLURALS
+except ImportError:
+    RU: dict[str, str] = {}
+    RU_PLURALS: dict[str, tuple[str, str, str]] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
 # key missing from the es-ES table shows in English on a Spain iPhone. `ko` and `fr`
 # are Korean and French for every region; the app ships no regional variant of either.
-EXTRA_LANGUAGES = {"es": ES, "es-ES": {**ES, **ES_ES}, "ko": KO, "fr": FR}
+# `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
+# Russian for every region; the app ships no regional variant of it. Its counted
+# phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
+EXTRA_LANGUAGES = {
+    "es": ES,
+    "es-ES": {**ES, **ES_ES},
+    "ko": KO,
+    "fr": FR,
+    "pt-BR": PT_BR,
+    "ru": {**RU, **RU_PLURALS},
+}
 
 if __name__ == "__main__":
     project_root = Path(__file__).resolve().parent
@@ -9011,6 +9252,10 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Delete Med and %@",
+        "Delete Product",
+        "Delete this product?",
+        "Doses you logged with it stay in your journal.",
         "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.",
         "Modeled dopamine (solid) and the level it adapts to (dashed). The gap above that level is what the model reads as reward.",
         "How full the modeled vesicle stores are. Releasers draw them down; synthesis refills them, slower while dopamine is still high. Low stores weigh on Energy as lethargy.",
@@ -10000,6 +10245,7 @@ if __name__ == "__main__":
         "Nothing Open",
         "Choose something from the list to see it here.",
         "%lld entries, busiest on %@, %@ on average",
+        "Unavailable",
     }
 
     NEW_KEYS.update(
@@ -10601,6 +10847,25 @@ if __name__ == "__main__":
             "Your pairing code",
             "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.",
             "Scan Their Code",
+            "Scan from Photo",
+            "Paste Link",
+            "Share Link",
+            "Change Your Name",
+            "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.",
+            "The other person sees this name beside your sessions. A new name reaches them with the next session you send.",
+            "No Pairing Code Found",
+            "This picture has no Piru pairing code in it.",
+            "The copied text has no Piru pairing link in it.",
+            "Check Code",
+            "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way.",
+            "Already paired with %@",
+            "Nothing changes. Their name and picture update when they next send you a session.",
+            "You already paired with %@",
+            "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes.",
+            "Pair Anyway",
+            "This is from a different phone. Add it only if you know who sent it.",
+            "If %@ already scanned your code, you're paired both ways. If not, show them yours.",
+            "The check code shows here once %@ sends you a session.",
             "Pair",
             "Piru couldn't make a pairing code: the Keychain is locked or unavailable.",
             "Scanner Unavailable",
@@ -10790,6 +11055,38 @@ if __name__ == "__main__":
             "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock.",
         }
     )
+    # Backup to a folder and the Back Up Piru shortcut
+    NEW_KEYS.update(
+        {
+            "Piru can't make a backup right now.",
+            "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation.",
+            "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder.",
+            "This Folder Holds a Piru Backup",
+            "Merge It, Then Back Up Here",
+            "Replace It",
+            "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.",
+            "This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….",
+            "Back Up Piru",
+            "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.",
+            "Unlock your iPhone to back up Piru.",
+            "On My iPhone",
+            "On My iPad",
+        }
+    )
+    # What device backups carry: the journal, the encrypted backup, or nothing
+    NEW_KEYS.update(
+        {
+            "Device Backups Carry",
+            "Your Journal",
+            "Encrypted Backup",
+            "Nothing",
+            "Nothing Included",
+            "Backups of this device carry your journal as it is.",
+            "Backups of this device carry none of your journal. If you lose this device or erase it, only iCloud Backup or your backup folder can bring it back.",
+            "Backups of this device carry none of your journal. If you lose this device or erase it, none of it will be restored.",
+            "Everything Piru stores in the app on this device.",
+        }
+    )
     # Device backups: opt-in, the backup key by hand
     NEW_KEYS.update(
         {
@@ -10838,6 +11135,61 @@ if __name__ == "__main__":
         }
     )
     NEW_KEYS.update({"Receptor Search", "Substances by target and binding strength"})
+    # About ▸ Privacy: the iCloud Backup row
+    NEW_KEYS.update(
+        {
+            "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it."
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "An example: one dose of amphetamine by mouth, as the model estimates it.",
+            "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld.",
+            "You take a dose. Dopamine goes up and stays up for hours.",
+            "Your brain gets used to it.",
+            "What feels good is the gap between the two.",
+            "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@.",
+            "The dose also uses up dopamine stores. They take hours to refill.",
+            "While the stores are low you feel a weight: tense and restless.",
+            "Energy comes first. It dips while the stores are low, then outlasts the good feeling.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier.",
+            "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier.",
+            "Previous step",
+            "Next step",
+            "Pause",
+            "Play the explanation · %@",
+            "Replay",
+            "Play",
+            "Step",
+            "what your brain is used to",
+            "the gap",
+            "weight",
+            "Assumptions and limits",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "GitHub",
+            "Source code and contributions",
+            "On X",
+            "Rate Piru",
+            "tab",
+            "tabs",
+            "cap",
+            "caps",
+            "drop",
+            "drops",
+            "units",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Support Piru",
+            "Ko-fi, Throne, Monero or Bitcoin",
+            "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",

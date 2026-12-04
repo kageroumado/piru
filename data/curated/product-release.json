@@ -1,5 +1,5 @@
 {
-  "_comment": "Curated per-product DRUG-RELEASE profiles for extended-release stimulant formulations: how a dose of the product enters the blood, as a sum of inputs on the parent's own elimination half-life. This is the PLASMA side; product-durations.json holds the separate duration-of-EFFECT envelope, and the two are never conflated (for stimulants effect is dissociated from plasma; Specs/evidence/pharmacology/adhd-formulation-kinetics.md). The app reads a release profile for every body-load figure of a dose logged under the product: the In Your Body curve, the mg still in the body, the clear time and the Insights body-load trail. A product without a row here keeps the single absorption rate fitted to its effect envelope. Each input: `fraction` of the dose (fractions sum to 1; the app rescales a 1:1:1 split written as thirds), `lag_min` minutes after the dose before it starts, and `kind` — `first_order` (absorbed like the parent's immediate-release tablet; `tmax_min` is the plasma Tmax that input reaches on its own, or null for the parent's own immediate-release absorption, so a crushed tablet and the immediate part of a bead capsule draw the same rise) or `zero_order` (released at a constant rate across `duration_min`). Every number cites a primary source in `sources`: an FDA SPL set_id, an EMC SmPC id, or a DOI read through the papers cache. `check` holds the reported plasma Tmax the inputs were checked against with the parent's catalog half-life. Unsourced and left on the envelope fit: Dexedrine Spansule (no IR/SR split stated), Aptensio XR, Biphentin, Adhansia XR and Foquest (no timing for the extended part), Relexxii (OROS like Concerta but its label states no overcoat fraction), Medikinet retard (identity with Medikinet XL not verified). Consumed by sqlite.py build_product_release() → the `product_release` table, read by SubstanceStore.productRelease(forProduct:).",
+  "_comment": "Curated per-product DRUG-RELEASE profiles for extended-release formulations: how a dose of the product enters the blood, as a sum of inputs on the parent's own elimination half-life. This is the PLASMA side; product-durations.json holds the separate duration-of-EFFECT envelope, and the two are never conflated (for stimulants effect is dissociated from plasma; Specs/evidence/pharmacology/adhd-formulation-kinetics.md). The app reads a release profile for every body-load figure of a dose logged under the product: the In Your Body curve, the mg still in the body, the clear time and the Insights body-load trail. A product without a row here keeps the single absorption rate fitted to its effect envelope. Each input: `fraction` of the dose (fractions sum to 1; the app rescales a 1:1:1 split written as thirds), `lag_min` minutes after the dose before it starts, and `kind` — `first_order` (absorbed like the parent's immediate-release tablet; `tmax_min` is the plasma Tmax that input reaches on its own, or null for the parent's own immediate-release absorption, so a crushed tablet and the immediate part of a bead capsule draw the same rise) or `zero_order` (released at a constant rate across `duration_min`). Every number cites a primary source in `sources`: an FDA SPL set_id, an EMC SmPC id, or a DOI read through the papers cache. `check` holds the reported plasma Tmax the inputs were checked against with the parent's catalog half-life. Unsourced and left on the envelope fit: Dexedrine Spansule (no IR/SR split stated), Aptensio XR, Biphentin, Adhansia XR and Foquest (no timing for the extended part), Relexxii (OROS like Concerta but its label states no overcoat fraction), Medikinet retard (identity with Medikinet XL not verified), Aplenzin (bupropion hydrobromide, dosed in salt mg) and Zyban (no current US label). Consumed by sqlite.py build_product_release() → the `product_release` table, read by SubstanceStore.productRelease(forProduct:).",
   "products": [
     {
       "parent": "Methylphenidate",
@@ -120,6 +120,39 @@
         "lag_min": "SPL 141a7970-3f06-44ea-9ab7-aeece2c085fc (12.3): 37.5 mg 'provided comparable plasma concentration profiles … to mixed amphetamine salts extended release (MAS-ER) 25 mg followed by 12.5 mg immediate release amphetamine administered 8 hours later'; MAS-ER is itself 50:50 at 0 and ~4 h (doi:10.1592/phco.22.16.1405.33687), so the equivalent schedule is a third at 0, 4 and 8 h"
       },
       "check": "SPL 141a7970: peak about 8 h (adults); 50 mg fasted 7.0 h (d), 7.5 h (l)"
+    },
+    {
+      "parent": "Bupropion",
+      "product": "Wellbutrin SR",
+      "inputs": [
+        { "fraction": 1, "kind": "first_order", "lag_min": 0, "tmax_min": 180 }
+      ],
+      "sources": {
+        "tmax_min": "SPL cbc8c074-f080-4489-a5ae-207b5fadeba3 (12.3): 'following oral administration of WELLBUTRIN SR, peak plasma concentration (C max ) of bupropion is usually achieved within 3 hours'"
+      },
+      "check": "SPL cbc8c074: Tmax within 3 h, an upper bound the label gives as 'usually'; 180 min takes the bound as the peak; catalog half-life 21 h"
+    },
+    {
+      "parent": "Bupropion",
+      "product": "Wellbutrin XL",
+      "inputs": [
+        { "fraction": 1, "kind": "first_order", "lag_min": 0, "tmax_min": 300 }
+      ],
+      "sources": {
+        "tmax_min": "SPL a435da9d-f6e8-4ddc-897d-8cd2bf777b21 (12.3): 'the median time to peak plasma concentrations for bupropion was approximately 5 hours'"
+      },
+      "check": "SPL a435da9d: median Tmax about 5 h; elimination half-life 21 (±9) h"
+    },
+    {
+      "parent": "Bupropion",
+      "product": "Forfivo XL",
+      "inputs": [
+        { "fraction": 1, "kind": "first_order", "lag_min": 0, "tmax_min": 300 }
+      ],
+      "sources": {
+        "tmax_min": "SPL 80b01182-dc94-4990-8ebb-55c306d7e536 (12.3): 'the median time to peak plasma concentrations for bupropion was approximately 5 hours under fasted conditions, and 12 hours under fed conditions'"
+      },
+      "check": "SPL 80b01182: median Tmax about 5 h fasted, 12 h fed; the fasted value is authored, and food leaves Cmax unchanged"
     }
   ]
 }

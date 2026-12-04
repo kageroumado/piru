@@ -5,8 +5,11 @@ import SwiftUI
 /// take a slot of its own, and any of them can be renamed.
 struct TabsSettingsView: View {
     @State private var showsPicker = false
-    /// The tab being renamed, and the name being typed.
+    /// The tab being renamed, and the name being typed. Kept apart from the
+    /// alert's presentation: SkipUI dismisses an alert before it runs the
+    /// tapped button's action, so a tab cleared on dismissal is gone by Save.
     @State private var renaming: TabID?
+    @State private var showsRename = false
     @State private var draft = ""
     @State private var store = TabLayoutStore.shared
 
@@ -32,7 +35,7 @@ struct TabsSettingsView: View {
                 }
             }
         }
-        .alert("Rename Tab", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+        .alert("Rename Tab", isPresented: $showsRename) {
             TextField("Tab name", text: $draft)
             Button("Save") {
                 if let renaming { store.rename(renaming, to: draft) }
@@ -49,6 +52,7 @@ struct TabsSettingsView: View {
     private func startRenaming(_ tab: TabID) {
         draft = store.name(for: tab) ?? String(localized: tab.title)
         renaming = tab
+        showsRename = true
     }
 }
 

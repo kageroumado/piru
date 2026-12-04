@@ -335,7 +335,10 @@ extension DataExportImport {
             let fileValues = setting.domain == .standard ? settings.standard : settings.appGroup
             guard let entry = fileValues[setting.key] else { continue }
             if mode == .merge, defaults.object(forKey: setting.storedKey) != nil { continue }
-            if let value = entry, value.matches(setting.kind) {
+            if case let .strings(strings)? = entry, setting.kind == .strings {
+                // Typed, so Android's `set(_: [String], forKey:)` stores it; as `Any` it is dropped.
+                defaults.set(strings, forKey: setting.storedKey)
+            } else if let value = entry, value.matches(setting.kind) {
                 defaults.set(value.object, forKey: setting.storedKey)
             } else if entry == nil, mode == .replace {
                 defaults.removeObject(forKey: setting.storedKey)

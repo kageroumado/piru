@@ -395,9 +395,9 @@ struct InventoryStepperRow: View {
                         onUnitChange(choice)
                     } label: {
                         if choice == unit {
-                            Label(choice, systemImage: "checkmark")
+                            Label(choice.unitChoiceLabel, systemImage: "checkmark")
                         } else {
-                            Text(choice)
+                            Text(choice.unitChoiceLabel)
                         }
                     }
                 }

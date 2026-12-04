@@ -12,7 +12,7 @@ struct SettingsView: View {
                     SubstanceNamesSection()
                 }
                 ScreensSection()
-                DiscordSection()
+                CommunitySection()
                 AboutSection()
                 AppVersionFooter()
             }
@@ -147,6 +147,11 @@ private struct ScreensSection: View {
                 PrivacySettingsView()
             } label: {
                 Label("Privacy", systemImage: "hand.raised")
+            }
+            NavigationLink {
+                DataStorageView()
+            } label: {
+                Label("Data & Backup", systemImage: "externaldrive")
             }
             NavigationLink {
                 TabsSettingsView()

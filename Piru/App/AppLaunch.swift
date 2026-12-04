@@ -65,8 +65,9 @@ enum AppLaunch {
 
         PrivacyEffects.install()
         // The journal files carry their device-backup flag and their file
-        // protection from the first open.
+        // protection from the first open, a paired person's opened later too.
         BackupManager.shared.refreshDeviceBackupExclusion()
+        ProfileDirectory.storeOpened = { BackupManager.shared.refreshDeviceBackupExclusion() }
         PrivacyEffects.applySeal()
 
         // Register every notification category once, here — not as a side
@@ -144,6 +145,9 @@ enum AppLaunch {
         // the Discord invite only surface once the user is genuinely engaged.
         let launches = UserDefaults.standard.integer(forKey: "appLaunchCount") + 1
         UserDefaults.standard.set(launches, forKey: "appLaunchCount")
+        #if !os(Android)
+            ReviewPrompt.recordFirstLaunch()
+        #endif
         let hasDose = ((try? container.mainContext.fetchCount(FetchDescriptor<DoseEntry>())) ?? 0) > 0
         hooks.engagementKnown(hasDose)
         // Warm the search-history store (opens its App Group suite + decodes the

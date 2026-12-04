@@ -80,6 +80,7 @@ struct PiruApp: App {
                 guard let task = task as? BGAppRefreshTask else { return }
                 LiveActivityManager.shared.handleBackgroundRefresh(task)
             }
+            DoseNotificationManager.registerReminderResync()
         #endif
     }
 

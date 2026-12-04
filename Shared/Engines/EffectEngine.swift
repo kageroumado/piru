@@ -377,7 +377,7 @@ nonisolated enum EffectEngine {
             if Ofree < 0 { Ofree = 0 }; if Oblock > 1 { Oblock = 1 }
             let effGate = max(0, 1 - Oblock)
 
-            var elevDrug = 0.0, cvRelease = 0.0, sumNET = 0.0, sumSERT = 0.0, sumDAT = 0.0, drain = 0.0, effluxPh = 0.0
+            var elevDrug = 0.0, cvRelease = 0.0, sumNET = 0.0, sumSERT = 0.0, sumSERTrel = 0.0, sumDAT = 0.0, drain = 0.0, effluxPh = 0.0
             var sumMu = 0.0, sumGaba = 0.0, muEff = 0.0, sumCae = 0.0, OH1 = 0.0, Oa2 = 0.0, O2C = 0.0, O2A = 0.0, sumResp = 0.0
             for k in A.indices {
                 let a = A[k]
@@ -387,6 +387,7 @@ nonisolated enum EffectEngine {
                 A[k].Odat = od
                 elevDrug += P.Emax * od * (a.dg.releaser ? storeAvail * effGate : 1)
                 cvRelease += a.dg.wNET * c; sumNET += a.dg.wNET * c; sumSERT += a.dg.wSERT * c; sumDAT += a.dg.wDAT * c
+                if a.dg.releaser { sumSERTrel += a.dg.wSERT * c }
                 drain += a.dg.deplete * P.drainGain * c * storeAvail * (a.dg.releaser ? effGate : 1)
                 effluxPh += (a.dg.releaser ? 1 : 0) * P.kPhEff * c * effGate
                 if a.dg.mu != 0 { sumMu += a.dg.mu * c; if a.dg.muEff > muEff { muEff = a.dg.muEff } }
@@ -407,7 +408,9 @@ nonisolated enum EffectEngine {
             let Gdis = 1 + P.gMu * Omu + P.gGaba * Ogaba + P.g2C * O2C + P.g2A * O2A
             let Ocae = sumCae / (sumCae + P.kCae), Gcae = 1 + P.gCae * Ocae
             let elevNE = hill(sumNET + P.a2NE * Oa2)
-            let s = hill(sumSERT)
+            // `s` is every agent's SERT action and brakes the rush; `sRel` is the releasers' share, which
+            // alone carries contentment and the pull on Energy.
+            let s = hill(sumSERT), sRel = hill(sumSERTrel)
 
             Dyn += (P.kDynDA * relu(elevDrug + P.kFire * (Gdis - 1) - P.dynTh) + P.kDynOp * Omu - Dyn / P.tauDyn) * dt
             let elev = (elevDrug + P.kFire * (Gdis - 1) * storeAvail * (1 + P.kBlockSyn * Oblock)) / (1 + P.kKORda * Dyn)
@@ -427,7 +430,7 @@ nonisolated enum EffectEngine {
             mood += (prec - mood) / P.tauMood * dt
             let anxRPE = relu(mood - prec)
             sTrace += (s - sTrace) / P.tauSTrace * dt
-            Csert += (s - Csert) / (s > Csert ? P.tauSertB : P.tauSertR) * dt
+            Csert += (sRel - Csert) / (sRel > Csert ? P.tauSertB : P.tauSertR) * dt
 
             let brake = 1 / (1 + P.kappaSERT * s * (1 - O2C))
             let rushV = (elev - Cf) * brake
@@ -447,7 +450,7 @@ nonisolated enum EffectEngine {
             // Lk), and dividing as well let a long-acting opioid beside a stimulant
             // erase the comedown entirely (amphetamine + kratom read as no crash).
             let crashMag = P.wDep * (Dep + overComp + P.wAnx * anxRPE) * collapse * crashSoft / (1 + P.anxio * (Ogaba + O2A))
-            let contentV = P.lambdaCont * relu(s - Csert) + P.opWarm * Omu
+            let contentV = P.lambdaCont * relu(sRel - Csert) + P.opWarm * Omu
             // Feeling carries no depletion term. Every published single-dose course returns to
             // baseline with the drug still on board (Dolder 2017, Stoops 2004, Ramaekers 2025), and
             // a crash summed in here read "Comedown" while the dopamine chart showed reward above
@@ -456,7 +459,11 @@ nonisolated enum EffectEngine {
             let euV = rewardPos + P.kEuCont * contentV + P.kLike * Lk
             let cortex = elevNE + P.wCortDA * elev
             Cd += (cortex - Cd) / P.tauDrive * dt
-            let driveV = invU(relu(cortex - P.adaptDrive * Cd)) - P.sigmaSed * s - P.wLeth * Dep - P.sedOp * Omu - P.sedBz * Ogaba - P.sedH1 * OH1
+            // Serotonin takes the edge off activation and stops at the baseline; what goes below it is
+            // lethargy, opioid, GABA and H1.
+            let driveU = invU(relu(cortex - P.adaptDrive * Cd))
+            let htSedV = min(P.sigmaSed * sRel, max(0, driveU))
+            let driveV = driveU - htSedV - P.wLeth * Dep - P.sedOp * Omu - P.sedBz * Ogaba - P.sedH1 * OH1
             let cvEff = cvRelease * Apool
             let dangerCV = P.dangerMax * cvEff / (cvEff + P.cvKd)
             let dangerResp = P.respMax * sumResp / (sumResp + P.respKd)
@@ -464,7 +471,6 @@ nonisolated enum EffectEngine {
             let comp = P.cReward * relu(euV) + P.cDrive * driveV - P.cCrash * crashMag
             let tonicDA = elev
             let phasicDA = Gcae * Gdis * (P.phBase + P.phRate * relu(rate)) * (1 + P.phSharp * Oblock) / (1 + P.phFlat * effluxPh)
-            let htSedV = P.sigmaSed * s
 
             if i % 2 == 0 {
                 out.t.append(tt); out.D.append(1 + elev); out.adaptedD.append(1 + Cs); out.store.append(storeAvail); out.Dne.append(1 + elevNE); out.S5.append(s)

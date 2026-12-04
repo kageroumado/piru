@@ -45,7 +45,9 @@ struct DataStorageView: View {
     var body: some View {
         List {
             LocalStorageSection()
+            DeviceBackupChoiceSection()
             ICloudBackupSection()
+            FolderCopySection()
             ExportImportSection(
                 isGenerating: model.isGenerating,
                 onExportPlain: exportPlain,
@@ -276,10 +278,8 @@ private struct LocalStorageSection: View {
         } footer: {
             if StoreLaunchState.shared.storeUnavailable {
                 Text("Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.")
-            } else if BackupManager.shared.journalExcludedFromDeviceBackups {
-                Text("Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.")
             } else {
-                Text("Everything Piru stores in the app on this device. Backups of this device include it.")
+                Text("Everything Piru stores in the app on this device.")
             }
         }
         .task(id: DoseLogService.shared.revision) {

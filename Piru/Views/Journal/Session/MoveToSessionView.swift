@@ -75,7 +75,7 @@ struct MoveToSessionView: View {
                                 Text(doseName)
                                     .substanceTitle()
                                 Spacer()
-                                Text("\(dose.amountDisplay) \(dose.unit)")
+                                Text("\(dose.amountDisplay) \(dose.unit.unitDisplay(for: dose.amount))")
                                     .font(.subheadline)
                                     .foregroundStyle(Theme.secondaryLabel)
                             }

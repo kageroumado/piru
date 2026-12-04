@@ -1,0 +1,41 @@
+{
+  "name": "Emtricitabine-Tenofovir Disoproxil",
+  "aliases": [
+    "Truvada",
+    "FTC/TDF",
+    "Emtricitabine/Tenofovir Disoproxil Fumarate"
+  ],
+  "category": "Antimicrobial",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg"
+    }
+  ],
+  "description": "Truvada is a fixed-dose tablet of two HIV-1 nucleoside reverse transcriptase inhibitors: 200 mg of emtricitabine and 300 mg of tenofovir disoproxil fumarate, a prodrug of tenofovir. It is used with other antiretrovirals to treat HIV-1, and on its own, one tablet a day, as pre-exposure prophylaxis (PrEP) to lower the risk of acquiring HIV-1 sexually.\n\nThe two components clear at different rates, so the tablet has no single half-life. Emtricitabine is 92% bioavailable and leaves the plasma with a half-life of about 10 hours. Tenofovir reaches peak serum levels about an hour after a dose, is 25% bioavailable from the disoproxil fumarate, and has a terminal half-life of about 17 hours. Both are cleared by the kidneys, and the label asks for kidney function checks before and during use.\n\nThe label carries two boxed warnings. Hepatitis B can flare severely in people with HBV who stop taking it. PrEP is prescribed only to people confirmed HIV-negative right before starting and at least every 3 months, because drug-resistant HIV-1 has emerged when it was taken during an undetected early infection.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=54e82b13-a037-49ed-b4b3-030b37c0ecdd"
+  ],
+  "mechanismOfAction": {
+    "summary": "Two nucleoside/nucleotide reverse transcriptase inhibitors (emtricitabine + tenofovir)",
+    "description": "Emtricitabine, a cytidine analog, and tenofovir, an adenosine monophosphate analog, are phosphorylated inside cells to their active forms, emtricitabine 5'-triphosphate and tenofovir diphosphate. Both compete with natural nucleotides for HIV-1 reverse transcriptase and end the viral DNA chain once incorporated.",
+    "primaryTargets": [
+      "HIV-1 reverse transcriptase"
+    ],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=54e82b13-a037-49ed-b4b3-030b37c0ecdd"
+    ]
+  },
+  "sources": [
+    "Truvada US prescribing information, Gilead Sciences; https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=54e82b13-a037-49ed-b4b3-030b37c0ecdd"
+  ],
+  "tags": [
+    "antiretroviral",
+    "nrti",
+    "hiv",
+    "prep",
+    "combination",
+    "prescription-only"
+  ]
+}

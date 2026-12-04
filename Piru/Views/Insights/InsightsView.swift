@@ -257,7 +257,7 @@ struct InsightsView: View {
                 VStack(spacing: Spacing.lg) {
                     ForEach(model.active.prefix(3)) { sub in
                         GlanceRow(dotColor: sub.color, title: Text(sub.displayName)) {
-                            Text("\(sub.totalRemaining.doseFormatted) \(sub.unit)")
+                            Text("\(sub.totalRemaining.doseFormatted) \(sub.unit.unitDisplay(for: sub.totalRemaining))")
                                 .sectionLabel()
                                 .foregroundStyle(sub.color)
                         }

@@ -281,7 +281,7 @@ private struct SubstanceEntryRow: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(row.title)
                     .sectionLabel()
-                Text("\(row.amountDisplay) \(row.unit) · \(String(localized: row.route.localizedName))")
+                Text("\(row.amountDisplay) \(row.unit.unitDisplay(for: row.amount)) · \(String(localized: row.route.localizedName))")
                     .captionSecondary()
             }
             Spacer(minLength: Spacing.md)

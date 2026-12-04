@@ -1,7 +1,9 @@
-// The time zone and content language from Android's own settings (Skip/AndroidPlatform.kt).
-// Skip's bootstrap sets TZ to the zone's abbreviation, which Foundation resolves through its
-// abbreviation table: CST reads as America/Chicago, IST as Asia/Kolkata. The IANA identifier
-// Java reports is exact.
+// The time zone, content language and 12/24-hour clock from Android's own settings
+// (Skip/AndroidPlatform.kt). Skip's bootstrap sets TZ to the zone's abbreviation, which
+// Foundation resolves through its abbreviation table: CST reads as America/Chicago, IST as
+// Asia/Kolkata, and one the table lacks (AEDT) as GMT. Core Foundation's default zone, which
+// every `DateFormatter` without a zone of its own formats in, keeps that first reading until
+// it is set explicitly. The IANA identifier Java reports is exact.
 
 import Foundation
 import SkipBridge
@@ -16,11 +18,12 @@ nonisolated enum AndroidPlatform {
     /// before anything reads the zone, and again whenever the device's zone changes.
     static func adoptDeviceTimeZone(_ identifier: String? = nil) {
         guard let identifier = identifier ?? (try? kotlin?.timeZoneID() as String?),
-              TimeZone(identifier: identifier) != nil
+              let zone = TimeZone(identifier: identifier)
         else { return }
         setenv("TZ", identifier, 1)
         tzset()
         NSTimeZone.resetSystemTimeZone()
+        NSTimeZone.default = zone
         Logger(subsystem: "piru", category: "platform").info("time zone \(identifier, privacy: .public) → TimeZone.current \(TimeZone.current.identifier, privacy: .public)")
     }
 
@@ -29,17 +32,66 @@ nonisolated enum AndroidPlatform {
         let tags = (try? kotlin?.languageTags() as String?) ?? ""
         return tags.split(separator: ",").map(String.init)
     }
+
+    /// Whether the device shows a 24-hour clock; `nil` when Android can't be asked.
+    static var uses24HourClock: Bool? {
+        try? kotlin?.uses24HourClock() as Bool?
+    }
+
+    /// The locale of the user's first language ("fr-FR") with the device's 12/24-hour
+    /// clock, read once per process, so a region's date, time and number conventions
+    /// apply and every "j" hour follows the clock setting. swift-foundation fixes
+    /// `Locale.current` at en_001 off Darwin, and an Android locale carries no hour cycle.
+    static let deviceLocale: Locale = {
+        let language = languageTags.first.map { Locale(identifier: $0) } ?? Locale(identifier: "en_US")
+        guard let uses24HourClock else { return language }
+        var components = Locale.Components(locale: language)
+        components.hourCycle = uses24HourClock ? .zeroToTwentyThree : .oneToTwelve
+        return Locale(components: components)
+    }()
+}
+
+/// Dates formatted with no locale of their own read in the app's locale. Off Darwin
+/// `Locale.current` is en_001, so Foundation's own `formatted` writes every date in
+/// international English ("Sat 10 Oct") whatever the device's language. Module code
+/// resolves these before Foundation's generic ones; a style that names a locale keeps it.
+nonisolated extension Date {
+    func formatted(_ style: Date.FormatStyle) -> String {
+        style.inAppLocale.format(self)
+    }
+
+    func formatted(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
+        Date.FormatStyle(date: date, time: time).inAppLocale.format(self)
+    }
+
+    func formatted() -> String {
+        formatted(date: .numeric, time: .shortened)
+    }
+
+    func formatted(_ style: Date.RelativeFormatStyle) -> String {
+        var style = style
+        if style.locale.identifier == Locale.current.identifier {
+            style.locale = AppLanguageRuntime.locale
+        }
+        return style.format(self)
+    }
+}
+
+private nonisolated extension Date.FormatStyle {
+    var inAppLocale: Date.FormatStyle {
+        locale.identifier == Locale.current.identifier ? locale(AppLanguageRuntime.locale) : self
+    }
 }
 
 extension Bundle {
     /// `preferredLocalizations` on Android: the user's languages the app ships, in the user's
     /// order, as iOS intersects the preferred languages with the bundle's localizations. The
-    /// app's localizations are English, French, Spanish, Chinese and Korean; English when none of
-    /// the user's languages is among them.
+    /// app's localizations are English, French, Spanish, Chinese, Korean, Brazilian Portuguese and
+    /// Russian; English when none of the user's languages is among them.
     nonisolated static var androidPreferredLocalizations: [String] {
         let shipped = AndroidPlatform.languageTags.filter { tag in
             let language = tag.lowercased().split(separator: "-").first.map(String.init) ?? ""
-            return ["en", "es", "fr", "ko", "zh"].contains(language)
+            return ["en", "es", "fr", "ko", "pt", "ru", "zh"].contains(language)
         }
         return shipped.isEmpty ? ["en"] : shipped
     }

@@ -21,6 +21,8 @@ final class LaunchPick {
     static let shared = LaunchPick()
 
     private(set) var isTaken = false
+    /// Whether this launch raised something, so the rating prompt stays off a launch that already asked.
+    var raisedSheet = false
 
     /// True the first time it is asked, false every time after.
     func claim() -> Bool {
@@ -86,7 +88,9 @@ struct LaunchSheetModifier: ViewModifier {
                 // The root is re-created by a skin, language or profile change, which runs this
                 // task again; the pick itself happens once per process.
                 guard LaunchPick.shared.claim() else { return }
-                switch nextCandidate() {
+                let candidate = nextCandidate()
+                LaunchPick.shared.raisedSheet = candidate != nil
+                switch candidate {
                 case let .sheet(next): sheet = next
                 case .skinsPicker: navigator.present(.skins)
                 case nil: break

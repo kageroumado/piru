@@ -2,8 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// Settings ▸ Privacy ▸ Device Backups: whether device backups carry the
-/// journal or Piru's encrypted backup of it, and the key that backup is
-/// sealed with.
+/// journal, Piru's encrypted backup of it or nothing, and the key that
+/// backup is sealed with.
 struct DeviceBackupsView: View {
     /// What can be done to the backup key. With App Lock on, each one asks
     /// for the Piru passcode first: whoever sees the key, or swaps in a key
@@ -44,16 +44,7 @@ struct DeviceBackupsView: View {
     var body: some View {
         List {
             Group {
-                KeepOutSection(
-                    asked: backups.keepsJournalOutOfDeviceBackups,
-                    excluded: backups.journalExcludedFromDeviceBackups,
-                    key: backups.automaticKey,
-                    isWaiting: backups.pendingRestore != nil,
-                ) { keepsOut in
-                    Task(name: "Keep journal out of device backups") {
-                        await backups.setKeepsJournalOutOfDeviceBackups(keepsOut, context: modelContext)
-                    }
-                }
+                DeviceBackupChoiceSection()
 
                 if let pending = backups.pendingRestore {
                     PendingRestoreSection(
@@ -165,40 +156,6 @@ struct DeviceBackupsView: View {
             try await change()
         } catch {
             failure = error.localizedDescription
-        }
-    }
-}
-
-/// The switch, and under it what device backups carry now.
-private struct KeepOutSection: View {
-    let asked: Bool
-    let excluded: Bool
-    let key: BackupCrypto.AutomaticKey
-    /// A journal waits in the sealed backup: the choice stays as it was made.
-    let isWaiting: Bool
-    let change: (Bool) -> Void
-
-    var body: some View {
-        Section {
-            AskingToggle(isOn: asked, isAsking: false, change: change) {
-                Label("Keep Journal Out of Device Backups", systemImage: "externaldrive.badge.xmark")
-            }
-            .disabled(isWaiting)
-        } footer: {
-            note
-        }
-    }
-
-    private var note: Text {
-        switch (asked, excluded, key) {
-        case (false, _, _):
-            Text("Backups of this device carry your journal as it is. With this on, they carry Piru's encrypted backup of it instead.")
-        case (true, true, .deviceKey):
-            Text("Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key.")
-        case (true, true, .passphrase):
-            Text("Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it.")
-        case (true, false, _):
-            Text("Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.")
         }
     }
 }

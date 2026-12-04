@@ -9,12 +9,19 @@ nonisolated protocol ChoiceStore {
     func bool(forKey key: String) -> Bool
     func integer(forKey key: String) -> Int
     func double(forKey key: String) -> Double
+    func string(forKey key: String) -> String?
     func set(_ value: Bool, forKey key: String)
     func set(_ value: Int, forKey key: String)
     func set(_ value: Double, forKey key: String)
+    func set(_ value: String, forKey key: String)
+    func removeObject(forKey key: String)
 }
 
-nonisolated extension UserDefaults: ChoiceStore {}
+nonisolated extension UserDefaults: ChoiceStore {
+    func set(_ value: String, forKey key: String) {
+        set(value as Any?, forKey: key)
+    }
+}
 
 /// Choices kept on this device alone: a file in the App Group container's
 /// device-only folder (``ProfileRegistry/deviceOnlyFolderName``), which device

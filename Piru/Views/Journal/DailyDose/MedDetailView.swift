@@ -86,7 +86,9 @@ struct MedDetailRoute: View {
 /// reminders, quiet tier — and the toolbar's ✕ puts back the values the
 /// editor opened with, ✓ keeps them. The substance itself is fixed once
 /// created (to change it, delete and re-add), so its identity — and the
-/// "done today" join — never drifts out from under logged doses.
+/// "done today" join — never drifts out from under logged doses. The one
+/// identity facet the editor offers, a hormone ester, is held here and written
+/// on ✓: the route that shows this editor is keyed by the med's identity.
 struct MedDetailView: View {
     @Bindable var item: DailyDoseItem
 
@@ -95,9 +97,10 @@ struct MedDetailView: View {
     @Environment(\.appNavigator) private var navigator
     @Query private var substanceColors: [SubstanceColor]
 
-    @State private var showingDeleteConfirmation = false
     @State private var showingProductEditor = false
     @State private var snapshot: MedEditSnapshot?
+    /// The ester chosen in this editor, written to the med on ✓.
+    @State private var saltForm: String?
 
     private let defaultUnits = ["mg", "g", "µg", "mL", "IU", "drops", "puffs"]
 
@@ -160,29 +163,7 @@ struct MedDetailView: View {
 
             quietSection
 
-            Section {
-                Button("Delete Med", role: .destructive) {
-                    showingDeleteConfirmation = true
-                }
-                .frame(maxWidth: .infinity)
-                // Attached to the button, not the List — the dialog adapts to a
-                // popover on this screen, and a List-attached popover anchors to
-                // some mid-list row instead of the control that summoned it.
-                .confirmationDialog(
-                    "Delete this med?",
-                    isPresented: $showingDeleteConfirmation,
-                    titleVisibility: .visible,
-                ) {
-                    Button("Delete Med", role: .destructive) {
-                        let identityKey = item.identityKey, sortOrder = item.sortOrder
-                        modelContext.delete(item)
-                        close(identityKey: identityKey, sortOrder: sortOrder)
-                    }
-                } message: {
-                    Text("Reminders and adherence tracking stop. Existing entries stay in your journal.")
-                }
-            }
-            .listRowBackground(CardBackground())
+            DeleteMedSection(item: item, onDeleted: close)
         }
         .sheet(isPresented: $showingProductEditor) {
             if let product = CustomSubstanceStore.shared.combination(named: item.substance) {
@@ -205,13 +186,18 @@ struct MedDetailView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
-                    close(identityKey: item.identityKey, sortOrder: item.sortOrder)
+                    let identityKey = item.identityKey, sortOrder = item.sortOrder
+                    item.saltForm = saltForm
+                    close(identityKey: identityKey, sortOrder: sortOrder)
                 } label: { Image(systemName: "checkmark") }
                     .accessibilityLabel("Save")
             }
         }
         .onAppear {
-            if snapshot == nil { snapshot = MedEditSnapshot(item) }
+            if snapshot == nil {
+                snapshot = MedEditSnapshot(item)
+                saltForm = item.saltForm
+            }
         }
         .tabAccessoryClearance()
         // Every field edits the model directly; one resync on close reschedules
@@ -253,7 +239,7 @@ struct MedDetailView: View {
                     .accessibilityLabel(Text("Amount"))
                     .decimalKeyboard()
                 Picker("Unit", selection: $item.unit) {
-                    ForEach(unitOptions, id: \.self) { Text($0) }
+                    ForEach(unitOptions, id: \.self) { Text($0.unitChoiceLabel) }
                 }
                 .labelsHidden()
             }
@@ -262,6 +248,13 @@ struct MedDetailView: View {
                     Text(route.localizedName).tag(route)
                 }
             }
+            .onChange(of: item.route) {
+                // Only an ester follows the route; an imported mineral salt stays.
+                if SubstanceStore.shared.isEster(saltForm, forParentUID: substanceUID) {
+                    EsterPicker.revalidate(&saltForm, against: esterForms)
+                }
+            }
+            EsterPicker(forms: esterForms, selection: $saltForm, style: .formRow)
         } header: {
             Text("Dosage")
         } footer: {
@@ -289,7 +282,7 @@ struct MedDetailView: View {
                 }
             } else if item.frequency == .specificDays {
                 WeekdayPicker(selection: weekdays)
-            } else if item.frequency != .daily {
+            } else if item.frequency.countsFromStartDate {
                 if item.frequency == .everyNDays {
                     Stepper(value: $item.frequencyIntervalDays, in: DoseFrequency.intervalRange) {
                         Text("Every \(item.frequencyIntervalDays) days")
@@ -411,12 +404,19 @@ struct MedDetailView: View {
                 case .asNeeded:
                     item.isAsNeeded = true
                 case let .frequency(freq):
+                    // The first cadence that counts from a start date counts
+                    // from today, never from the day the med was saved. A
+                    // daily or weekday schedule hides its start date, so one
+                    // still ahead comes back to today rather than hiding the
+                    // med until then.
+                    let countedFromStart = !item.isAsNeeded && item.frequency.countsFromStartDate
                     item.isAsNeeded = false
                     item.frequency = freq
-                    // A concrete start date only matters for the offset
-                    // cadences; default it forward the first time one is picked.
-                    if freq != .daily, freq != .specificDays, item.startDate == .distantPast {
-                        item.startDate = .now
+                    let today = Calendar.current.journalDay(for: .now)
+                    if freq.countsFromStartDate {
+                        if !countedFromStart || item.startDate == .distantPast { item.startDate = today }
+                    } else if item.startDate > today {
+                        item.startDate = today
                     }
                 }
             },
@@ -425,7 +425,7 @@ struct MedDetailView: View {
 
     private var startDateBinding: Binding<Date> {
         Binding(
-            get: { item.startDate == .distantPast ? .now : item.startDate },
+            get: { item.startDate == .distantPast ? Calendar.current.journalDay(for: .now) : item.startDate },
             set: { item.startDate = $0 },
         )
     }
@@ -492,6 +492,18 @@ struct MedDetailView: View {
         return substance
     }
 
+    /// The esters offered for this med's substance on its current route
+    /// (Estradiol → Cypionate / Valerate / Enanthate); empty elsewhere.
+    private var esterForms: [String] {
+        guard item.route == .oral || item.route == .intramuscular || item.route == .subcutaneous,
+              let uid = substanceUID else { return [] }
+        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+    }
+
+    private var substanceUID: String? {
+        item.substanceUID ?? resolvedSubstance?.substanceUID
+    }
+
     private var availableRoutes: [RouteOfAdministration] {
         resolvedSubstance?.orderedRoutes ?? RouteOfAdministration.allCases
     }
@@ -509,5 +521,64 @@ struct MedDetailView: View {
     private func nextSuggestedTime(after times: [Int]) -> Int {
         guard let latest = times.max() else { return 9 * 60 }
         return min(latest + 6 * 60, 22 * 60)
+    }
+}
+
+// MARK: - Delete
+
+/// Delete Med, offering to delete the product the med takes when no other med
+/// takes it, so a product made for this med does not stay behind in Your
+/// Products. Logged doses are untouched either way: a dose names its product
+/// by label only.
+private struct DeleteMedSection: View {
+    let item: DailyDoseItem
+    let onDeleted: (_ identityKey: String, _ sortOrder: Int) -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var showingConfirmation = false
+    @State private var soleProduct: CustomSubstanceEntry?
+
+    var body: some View {
+        Section {
+            Button("Delete Med", role: .destructive) {
+                soleProduct = productOnlyThisMedTakes()
+                showingConfirmation = true
+            }
+            .frame(maxWidth: .infinity)
+            // Attached to the button, not the List — the dialog adapts to a
+            // popover on this screen, and a List-attached popover anchors to
+            // some mid-list row instead of the control that summoned it.
+            .confirmationDialog(
+                "Delete this med?",
+                isPresented: $showingConfirmation,
+                titleVisibility: .visible,
+            ) {
+                Button("Delete Med", role: .destructive) { delete(alsoDeleting: nil) }
+                if let product = soleProduct {
+                    Button("Delete Med and \(product.resolvedDisplayName)", role: .destructive) {
+                        delete(alsoDeleting: product)
+                    }
+                }
+            } message: {
+                Text("Reminders and adherence tracking stop. Existing entries stay in your journal.")
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+
+    /// The product this med takes, when no other med takes it.
+    private func productOnlyThisMedTakes() -> CustomSubstanceEntry? {
+        let store = CustomSubstanceStore.shared
+        guard let product = store.combination(named: item.substance) else { return nil }
+        let others = ((try? modelContext.fetch(FetchDescriptor<DailyDoseItem>())) ?? [])
+            .filter { $0.persistentModelID != item.persistentModelID }
+        return store.productNames(takenBy: others.map(\.substance)).contains(product.name) ? nil : product
+    }
+
+    private func delete(alsoDeleting product: CustomSubstanceEntry?) {
+        let identityKey = item.identityKey, sortOrder = item.sortOrder
+        modelContext.delete(item)
+        if let product { CustomSubstanceStore.shared.delete(product) }
+        onDeleted(identityKey, sortOrder)
     }
 }

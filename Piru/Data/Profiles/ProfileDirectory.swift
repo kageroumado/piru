@@ -269,10 +269,23 @@ final class ProfileDirectory {
     /// so they leave device backups when that backup can restore them
     /// (``DeviceBackupExclusion``).
     ///
-    /// What paired people share stays in device backups: Piru's own backup
-    /// carries no paired person, so a device backup is its only copy.
+    /// What paired people share stays in device backups unless the user wants
+    /// nothing there (``pairedStoreFileNames``): Piru's own backup carries no
+    /// paired person, so a device backup is its only copy.
     var backedUpStoreFileNames: [String] {
         registry.filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
+    }
+
+    /// Runs when a store of the user's own journals or a paired person's first
+    /// opens in this process, so it takes its device-backup flag at once
+    /// rather than at the next exclusion pass (``AppLaunch``).
+    static var storeOpened: (@MainActor () -> Void)?
+
+    /// The store files of the people paired with the user's own journals.
+    /// Device backups carry them unless the user leaves everything out of
+    /// those backups (``BackupManager/DeviceBackupChoice/nothing``).
+    var pairedStoreFileNames: [String] {
+        pairedPeople.map(\.profile).filter { !$0.isDecoy }.map { storeURL(for: $0).lastPathComponent }
     }
 
     /// The store files of the decoy journal and of the people paired there,
@@ -398,7 +411,11 @@ final class ProfileDirectory {
             opener(profile, storeURL(for: profile))
         }
         openContainers[key] = container
-        if profile.isDecoy { excludeDecoyStores() }
+        if profile.isDecoy {
+            excludeDecoyStores()
+        } else {
+            Self.storeOpened?()
+        }
         return container
     }
 
@@ -566,11 +583,16 @@ final class ProfileDirectory {
     /// A paired person's key changes only with `replacingKey`: anyone can make
     /// a code or a share that claims someone's person id, so a new key for a
     /// known person needs the user's explicit yes, never a silent overwrite.
+    ///
+    /// `pairedAs` is the local profile known to hold the key they have for
+    /// this phone; `nil` keeps the one already recorded, or for someone new,
+    /// takes the active profile, whose code is the one shown back to them.
     @discardableResult
     func savePerson(
-        personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, replacingKey: Bool = false,
+        personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, pairedAs: UUID? = nil,
+        replacingKey: Bool = false,
     ) throws -> PiruPerson {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = PairingCode.cleanName(name)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
         guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
             throw DirectoryError.unknownProfile
@@ -585,19 +607,23 @@ final class ProfileDirectory {
             }
             var updated = next[index]
             updated.profile.name = trimmed
-            updated.profile.avatar = avatar.withPhoto(nil)
-            person = PiruPerson(profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt)
+            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed)
+            person = PiruPerson(
+                profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt,
+                pairedAs: pairedAs ?? updated.pairedAs,
+            )
             next[index] = person
         } else {
             var paired = PiruPerson.new(
                 personID: personID,
                 name: trimmed,
-                avatar: avatar.withPhoto(nil),
+                avatar: PairingCode.cleanAvatar(avatar, name: trimmed),
                 color: color(forNewPerson: personID),
                 publicKey: publicKey,
             )
             // A person belongs to the journal they were paired in.
             paired.profile.role = owner.role
+            paired.pairedAs = pairedAs ?? activeProfileID
             person = paired
             next.append(person)
         }

@@ -189,8 +189,8 @@ struct SubstanceEliminationCurve: View {
                 .foregroundStyle(color.legibleOpacity(Theme.Opacity.strong))
 
             HStack(spacing: 0) {
-                stat("Plateau", "\(proj.result.averageAmount.doseFormatted) \(proj.unit)")
-                stat("Peak", "\(proj.result.peakAmount.doseFormatted) \(proj.unit)")
+                stat("Plateau", "\(proj.result.averageAmount.doseFormatted) \(proj.unit.unitDisplay(for: proj.result.averageAmount))")
+                stat("Peak", "\(proj.result.peakAmount.doseFormatted) \(proj.unit.unitDisplay(for: proj.result.peakAmount))")
                 stat("Buildup", "\(proj.result.accumulationRatio.formatted(.number.precision(.fractionLength(1))))×")
                 stat("Reaches", Self.daysToSteadyText(proj.daysToSteady))
             }

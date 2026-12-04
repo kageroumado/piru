@@ -1,0 +1,70 @@
+{
+  "name": "Methimazole",
+  "aliases": [
+    "Thiamazole",
+    "Thiamazol",
+    "Tiamazol",
+    "Thyrozol",
+    "Tapazole",
+    "Northyx",
+    "Strumazol",
+    "Favistan",
+    "Mercazole"
+  ],
+  "category": "Endocrine",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg"
+    }
+  ],
+  "description": "An antithyroid drug, prescribed for hyperthyroidism from Graves' disease or toxic multinodular goiter when surgery or radioactive iodine is not an option, and to control symptoms before either. It stops the thyroid from making new hormone by inhibiting thyroid peroxidase, the enzyme that iodinates thyroglobulin; hormone already stored in the gland or circulating in the blood is left intact. It is taken by mouth, is metabolized in the liver and excreted in the urine. Carbimazole is converted completely to methimazole after it is absorbed. The label's main warning is agranulocytosis, which can be life-threatening.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067",
+    "https://doi.org/10.1210/endo-112-1-86",
+    "https://doi.org/10.1056/NEJM198411223112106",
+    "PMID 6642787"
+  ],
+  "mechanismOfAction": {
+    "summary": "Thyroid peroxidase inhibitor: blocks the synthesis of new thyroid hormone.",
+    "description": "Inhibits thyroid peroxidase (TPO)-catalyzed iodination, the step that builds thyroxine and triiodothyronine on thyroglobulin. Depending on the iodide-to-drug ratio the inhibition is transient, while the drug is oxidized, or irreversible, when the enzyme is inactivated. It does not inactivate thyroxine or triiodothyronine already stored in the thyroid or circulating in the blood, and it does not block thyroid hormone taken by mouth or by injection.",
+    "primaryTargets": [
+      "Thyroid peroxidase (TPO)"
+    ],
+    "bindings": [
+      {
+        "target": "Thyroid peroxidase (TPO)",
+        "action": "enzymeInhibitor",
+        "affinity": 3,
+        "species": "porcine",
+        "reference": "https://doi.org/10.1210/endo-112-1-86"
+      }
+    ],
+    "references": [
+      "https://doi.org/10.1210/endo-112-1-86",
+      "https://doi.org/10.1056/NEJM198411223112106",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067"
+    ]
+  },
+  "halfLifeMinutesMin": 294,
+  "halfLifeMinutesMax": 342,
+  "halfLifeSource": "Jansson R, Lindström B, Dahlberg PA. Pharmacokinetic properties and bioavailability of methimazole. Clin Pharmacokinet 1985;10(5):443-50 (PMID 4042519): elimination t½β 4.9 to 5.7 h after 10 mg IV in healthy subjects; https://doi.org/10.2165/00003088-198510050-00006",
+  "cas": "60-56-0",
+  "inchikey": "PMRYVIKBURPHAH-UHFFFAOYSA-N",
+  "smiles": "CN1C=CNC1=S",
+  "formula": "C4H6N2S",
+  "pubchemCID": 1349907,
+  "molarMass": 114.17,
+  "sources": [
+    "Tapazole (methimazole) label, Pfizer, rev. 9/2024; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/1349907",
+    "Thyrozol (Thiamazol) Fachinformation; https://www.fachinfo.de/fi/pdf/006438/thyrozol-r-5-10-20-mg-filmtabletten",
+    "https://my.clevelandclinic.org/health/drugs/19402-methimazole-tablets"
+  ],
+  "tags": [
+    "antithyroid",
+    "prescription-only",
+    "agranulocytosis-risk"
+  ]
+}

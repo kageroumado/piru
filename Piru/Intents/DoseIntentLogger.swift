@@ -143,6 +143,7 @@ enum DoseIntentLogger {
                     DoseNotificationManager.doseLogged(entry: entry, recentEntries: recents)
                 }
             },
+            fromThisScreen: false,
         )
         return entries
     }
@@ -211,7 +212,7 @@ enum DoseIntentLogger {
         let doses = entries.map { entry in
             entry.isUnknownDose
                 ? DoseTitle.resolve(for: entry)
-                : "\(entry.amount.doseFormatted) \(entry.unit) \(DoseTitle.resolve(for: entry))"
+                : "\(entry.amount.doseFormatted) \(entry.unit.unitDisplay(for: entry.amount)) \(DoseTitle.resolve(for: entry))"
         }.joined(separator: ", ")
         let routes = Set(entries.map(\.route))
         var parts = [first.combinationName.map { "\($0): \(doses)" } ?? doses]
@@ -227,7 +228,7 @@ enum DoseIntentLogger {
     static func summary(for entry: DoseEntry) -> String {
         let amount = entry.isUnknownDose
             ? String(localized: "unknown amount")
-            : "\(entry.amount.doseFormatted) \(entry.unit)"
+            : "\(entry.amount.doseFormatted) \(entry.unit.unitDisplay(for: entry.amount))"
         let route = String(localized: entry.route.localizedName)
         return [
             entry.isUnknownDose ? "\(DoseTitle.resolve(for: entry)) (\(amount))" : "\(amount) \(DoseTitle.resolve(for: entry))",

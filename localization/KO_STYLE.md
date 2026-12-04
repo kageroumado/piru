@@ -123,8 +123,16 @@ unchanged.
   디펜히드라민, 카페인, 케타민, 알프라졸람. The titles are the `ko` fields of
   `data/curated/localized-names.json`, built into the bundled database's
   `localized_names`.
+- A substance KJournal's list does not name takes the name the Ministry of Food
+  and Drug Safety gives its ingredient, which is not always a plain
+  transliteration: 포수클로랄 (chloral hydrate), 아플로쿠알론 (afloqualone),
+  아미로라이드 (amiloride), 에트클로르비놀 (ethchlorvynol).
+- A plant is named as Korean names the plant, not the compound: 노루궁뎅이버섯
+  (Lion's Mane), 영지버섯 (Reishi), 은행잎 (Ginkgo), 원지 (Polygala tenuifolia).
 - Research chemicals and code names with no established Korean spelling (2C-B,
-  MDMA, LSD, 1cP-LSD) keep their Latin spelling, as KJournal does.
+  MDMA, LSD, 1cP-LSD) keep their Latin spelling, as KJournal does. So do the
+  cannabinoid abbreviations (THC, CBD, CBG, CBN, CBC, CBDV) and a research
+  chemical Korean drug scheduling has no Hangul name for.
 - A plant and its compound are told apart: Cannabis is 대마, THC stays THC,
   Psilocybin is 실로시빈, Psilocybin mushrooms are 실로시빈 버섯.
 - The app's substance prose and dose tables are still English. That is untranslated,
