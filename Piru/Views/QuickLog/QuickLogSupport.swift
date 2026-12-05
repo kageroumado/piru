@@ -281,11 +281,11 @@ struct QuickLogCardList: View {
         let medAmounts = productMedAmounts
 
         if content.cachedCards.isEmpty, content.cachedDailyGroups.isEmpty, products.isEmpty {
-            ContentUnavailableView(
-                "No Previous Substances",
-                systemImage: "magnifyingglass",
-                description: Text("Search for a substance to log your first entry."),
-            )
+            ContentUnavailableView {
+                Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
+            } description: {
+                Text("Search for a substance to log your first entry.")
+            }
         }
 
         // One run of substance cards under no header: favorites first in their

@@ -2157,7 +2157,7 @@ FR: dict[str, str] = {
     "No Logged Entries": "Aucune entrée notée",
     "No Matching Items": "Aucun élément correspondant",
     "No Meds Yet": "Pas encore de médicaments",
-    "No Previous Substances": "Aucune substance précédente",
+    "No Previous Substances": "Aucune substance enregistrée",
     "No Results": "Aucun résultat",
     "No Sessions": "Aucune session",
     "No Site": "Aucun site",
