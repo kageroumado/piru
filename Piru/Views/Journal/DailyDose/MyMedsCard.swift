@@ -380,7 +380,7 @@ struct MyMedsCard: View {
         let date = Calendar.current.date(
             bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
         ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
+        return date.formatted(JournalClockFormat.timeStyle)
     }
 
     // MARK: Info lines

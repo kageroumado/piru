@@ -7,6 +7,11 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "Time Format": "Formato de hora",
+    "Automatic": "Automático",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Os registros antes desse horário contam para o dia anterior. Escolha meia-noite para usar os dias do calendário.",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "“%@” já é o nome de uma substância. Escolha outro nome para este produto.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "“Como está indo?” em momentos definidos da sessão, cada um abrindo uma nota com horário. Fica desativado até você ativar, para uma sessão ou para todas.",
@@ -4113,4 +4118,6 @@ PT_BR: dict[str, str] = {
     "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.": "Os backups deste dispositivo não incluem nada do Piru. Se você perder ou apagar este dispositivo, o Piru recomeça do zero.",
     "Everything Piru stores in the app on this device.": "Tudo o que o Piru guarda no app neste dispositivo.",
     "Unavailable": "Indisponível",
+    "Alcohol content": "Teor alcoólico",
+    "Common substances": "Substâncias comuns",
 }

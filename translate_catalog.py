@@ -20,6 +20,14 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "Time Format": ("时间格式", "時間格式"),
+    "Automatic": ("自动", "自動"),
+    "12 h": ("12 小时", "12 小時"),
+    "24 h": ("24 小时", "24 小時"),
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": (
+        "此时间之前的记录归入前一天。设为午夜即可按自然日分组。",
+        "此時間之前的記錄歸入前一天。設為午夜即可按自然日分組。",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -8908,6 +8916,8 @@ T = {
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
     "Unavailable": ("不可用", "無法使用"),
+    "Alcohol content": ("酒精度", "酒精濃度"),
+    "Common substances": ("常见物质", "常見物質"),
 }
 
 # Widget translations
@@ -9257,6 +9267,8 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Alcohol content",
+        "Common substances",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",
@@ -11186,6 +11198,15 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Time Format",
+            "Automatic",
+            "12 h",
+            "24 h",
+            "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.",
         }
     )
     print("--- Piru main app catalog ---")

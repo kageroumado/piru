@@ -336,10 +336,9 @@ private struct SessionPickerSheet: View {
     let sessions: [ReportsModel.SessionSummary]
     @Environment(\.dismiss) private var dismiss
 
-    private static let dayFormat = Date.FormatStyle.dateTime
-        .weekday(.abbreviated)
-        .month(.abbreviated)
-        .day()
+    private static var dayFormat: Date.FormatStyle {
+        JournalClockFormat.dateStyle.weekday(.abbreviated).month(.abbreviated).day()
+    }
 
     var body: some View {
         NavigationStack {

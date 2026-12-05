@@ -133,7 +133,7 @@ struct DoseSleepClause: View {
     var body: some View {
         if affectsSleep, MedTimeConsequence.isNight(effectsEnd) {
             Label {
-                Text("Modeled effects end ~\(effectsEnd.formatted(date: .omitted, time: .shortened))")
+                Text("Modeled effects end ~\(effectsEnd.formatted(JournalClockFormat.timeStyle))")
             } icon: {
                 Image(systemName: DosePhaseGlyph.sleep)
                     .accessibilityHidden(true)
@@ -202,6 +202,6 @@ struct MedTimeConsequenceLine: View {
     }
 
     private static func clock(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+        date.formatted(JournalClockFormat.timeStyle)
     }
 }

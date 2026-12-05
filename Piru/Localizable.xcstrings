@@ -3774,7 +3774,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante"
+            "value" : "%@ équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -3832,7 +3832,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante sur %lld entrées"
+            "value" : "%@ équivalents de dose habituelle sur %lld entrées"
           }
         },
         "ko" : {
@@ -3890,7 +3890,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante, surtout vers %@"
+            "value" : "%@ équivalents de dose habituelle, surtout vers %@"
           }
         },
         "ko" : {
@@ -8171,7 +8171,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le journal de %@ part avec le profil : chaque dose, session, note et médicament noté pour cette personne."
+            "value" : "Le journal de %@ sera lui aussi supprimé : chaque dose, session, note et médicament noté pour cette personne."
           }
         },
         "ko" : {
@@ -11878,7 +11878,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pour cent des %lld doses classées étaient courantes ou au-delà, %lld très fortes"
+            "value" : "%lld pour cent des %lld doses classées étaient dans la plage habituelle ou au-dessus, %lld très fortes"
           }
         },
         "ko" : {
@@ -20069,7 +20069,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une alerte si le total quotidien d’une substance atteint la plage très forte, ou si un stock suivi s’épuise."
+            "value" : "Une alerte si le total quotidien d’une substance atteint la plage très forte, ou si le stock d’un produit suivi devient faible."
           }
         },
         "ko" : {
@@ -20121,7 +20121,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une alerte quand un produit que tu suis s’épuise ou est épuisé, avant que le flacon vide ne te surprenne."
+            "value" : "Une alerte quand le stock d’un produit suivi devient faible ou tombe à zéro, avant que le flacon vide ne te surprenne."
           }
         },
         "ko" : {
@@ -24061,7 +24061,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durée active : du début à la descente"
+            "value" : "Durée active : du début à la phase de décroissance des effets"
           }
         },
         "ko" : {
@@ -24113,7 +24113,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actif en microgrammes, soit un millième de milligramme. Mesure toujours par dilution volumétrique. Impossible de le doser à l’œil."
+            "value" : "Actif en microgrammes, soit un millième de milligramme. Fais toujours une mesure volumétrique. Impossible de le doser à l’œil."
           }
         },
         "ko" : {
@@ -35960,7 +35960,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à dose courante ou plus"
+            "value" : "à dose habituelle ou plus"
           }
         },
         "ko" : {
@@ -36013,7 +36013,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à dose courante ou plus · %lld très fortes"
+            "value" : "à dose habituelle ou plus · %lld très fortes"
           }
         },
         "ko" : {
@@ -38360,7 +38360,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Barre : plage des participants ; point : moyenne."
+            "value" : "Barre : valeurs minimale et maximale observées ; point : moyenne."
           }
         },
         "ko" : {
@@ -38782,7 +38782,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D’après %lld des %lld entrées avec une dose courante"
+            "value" : "D’après %lld entrées sur %lld pour lesquelles la dose habituelle de la substance est connue"
           }
         },
         "ko" : {
@@ -44427,7 +44427,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caféine dans l’heure"
+            "value" : "Caféine dans l’heure précédente"
           }
         },
         "ko" : {
@@ -50894,7 +50894,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réduit l’estimation du modèle"
+            "value" : "Replie les détails de l’estimation"
           }
         },
         "ko" : {
@@ -52039,7 +52039,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courante"
+            "value" : "Habituelle"
           }
         },
         "ko" : {
@@ -52091,7 +52091,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courante %@–%@ %@"
+            "value" : "Habituelle %@–%@ %@"
           }
         },
         "ko" : {
@@ -52143,7 +52143,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "doses courantes"
+            "value" : "équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -52195,7 +52195,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes"
+            "value" : "Équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -52247,7 +52247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par jour"
+            "value" : "Équivalents de dose habituelle par jour"
           }
         },
         "ko" : {
@@ -52299,7 +52299,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par semaine, moyenne glissante sur 4 semaines"
+            "value" : "Équivalents de dose habituelle par semaine, moyenne glissante sur 4 semaines"
           }
         },
         "ko" : {
@@ -52351,7 +52351,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par semaine, moyenne glissante sur 7 jours"
+            "value" : "Équivalents de dose habituelle par semaine, moyenne glissante sur 7 jours"
           }
         },
         "ko" : {
@@ -52455,7 +52455,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "courante ou plus"
+            "value" : "habituelle ou plus"
           }
         },
         "ko" : {
@@ -52507,7 +52507,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unités de dose courante par jour de la semaine, surtout le %@"
+            "value" : "Équivalents de dose habituelle par jour de la semaine, surtout le %@"
           }
         },
         "ko" : {
@@ -52565,7 +52565,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les unités de dose courante comptent chaque dose comme un multiple de sa dose courante. %lld substances sur %lld en ont une."
+            "value" : "Les équivalents de dose habituelle comptent chaque dose comme un multiple de sa dose habituelle. %lld substances sur %lld en ont une."
           }
         },
         "ko" : {
@@ -52877,7 +52877,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Souvent rapporté avec cette classe. Un tremblement sévère, ou accompagné de confusion ou d’une forte fièvre, est une raison de chercher de l’aide tout de suite."
+            "value" : "Souvent rapporté avec cette classe. Un tremblement sévère, ou accompagné de confusion ou d’une température corporelle élevée, est une raison de chercher de l’aide tout de suite."
           }
         },
         "ko" : {
@@ -56731,7 +56731,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre × concentration"
+            "value" : "Nombre × quantité par unité"
           }
         },
         "ko" : {
@@ -56939,7 +56939,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La couverture est incomplète. L’absence d’une interaction ne signifie pas l’absence de risque."
+            "value" : "La couverture est incomplète. Même si une interaction n’est pas répertoriée, un risque reste possible."
           }
         },
         "ko" : {
@@ -57726,7 +57726,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrasé (pris comme libération immédiate)"
+            "value" : "Écrasé (considéré comme à libération immédiate)"
           }
         },
         "ko" : {
@@ -92749,7 +92749,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée."
+            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs réduisent ces réserves ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée."
           }
         },
         "ko" : {
@@ -92802,7 +92802,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie."
+            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs réduisent ces réserves ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie."
           }
         },
         "ko" : {
@@ -97230,7 +97230,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans le modèle, les agents libérateurs vident les réserves et les inhibiteurs de la recapture les laissent pleines. La synthèse les remplit, plus lentement tant que la dopamine est élevée et d’autant plus vite qu’elles sont basses depuis longtemps. Un agent libérateur élève moins la dopamine à mesure que les réserves se vident : une nouvelle dose prise quand elles sont basses l’élève donc moins que la première."
+            "value" : "Dans le modèle, les agents libérateurs puisent dans les réserves et les inhibiteurs de la recapture les laissent pleines. La synthèse les remplit, plus lentement tant que la dopamine est élevée et d’autant plus vite qu’elles sont basses depuis longtemps. Un agent libérateur élève moins la dopamine à mesure que les réserves se vident : une nouvelle dose prise quand elles sont basses l’élève donc moins que la première."
           }
         },
         "ko" : {
@@ -101662,7 +101662,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde un œil sur ce que tu as sous la main et sois prévenu quand ça s’épuise."
+            "value" : "Suis ton stock et reçois une alerte quand il devient faible."
           }
         },
         "ko" : {
@@ -104690,7 +104690,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stable"
+            "value" : "Niveau"
           }
         },
         "ko" : {
@@ -111074,7 +111074,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markdown, notes avec décalages T+"
+            "value" : "Markdown, notes avec le temps écoulé depuis la prise (T+)"
           }
         },
         "ko" : {
@@ -116045,7 +116045,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). Au-dessus de ce niveau, le modèle y voit une récompense ; en dessous, une descente une fois les réserves épuisées."
+            "value" : "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). Au-dessus de ce niveau, le modèle y voit une récompense ; en dessous, une descente quand les réserves deviennent faibles."
           }
         },
         "ko" : {
@@ -123290,7 +123290,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune dose courante définie"
+            "value" : "Aucune dose habituelle définie"
           }
         },
         "ko" : {
@@ -123342,7 +123342,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune dose courante définie pour ces substances"
+            "value" : "Aucune dose habituelle définie pour ces substances"
           }
         },
         "ko" : {
@@ -125060,7 +125060,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune substance précédente"
+            "value" : "Aucune substance enregistrée"
           }
         },
         "ko" : {
@@ -127983,7 +127983,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. %lld sessions avec notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. %lld sessions avec notes"
           }
         },
         "ko" : {
@@ -128035,7 +128035,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. 1 session avec notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. 1 session avec notes"
           }
         },
         "ko" : {
@@ -128087,7 +128087,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. Aucune des sessions sélectionnées n’a encore de notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. Aucune des sessions sélectionnées n’a encore de notes"
           }
         },
         "ko" : {
@@ -133199,7 +133199,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Niveaux d’injection"
+            "value" : "Ouvrir les niveaux après injection"
           }
         },
         "ko" : {
@@ -136060,7 +136060,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les effets sur la recapture de la sérotonine se cumulent. Le risque de syndrome sérotoninergique augmente."
+            "value" : "Les effets inhibiteurs sur la recapture de la sérotonine s’additionnent. Le risque de syndrome sérotoninergique augmente."
           }
         },
         "ko" : {
@@ -137726,7 +137726,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plage entre participants"
+            "value" : "Valeurs min. et max. observées"
           }
         },
         "ko" : {
@@ -140070,7 +140070,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tableau des médicaments"
+            "value" : "Tableau pharmacologique"
           }
         },
         "ko" : {
@@ -141375,7 +141375,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers Piru et PsychonautWiki sont du JSON brut. Les importations s’ajoutent à ton journal (doublons ignorés). Les restaurations chiffrées peuvent fusionner ou remplacer. Le stock est inclus dans les sauvegardes Piru et chiffrées, mais pas dans les fichiers PsychonautWiki."
+            "value" : "Les fichiers Piru et PsychonautWiki sont du JSON brut. Les importations s’ajoutent à ton journal (doublons ignorés). Les restaurations chiffrées peuvent fusionner ou remplacer. Le stock est inclus dans les fichiers Piru et dans les sauvegardes chiffrées, mais pas dans les fichiers PsychonautWiki."
           }
         },
         "ko" : {
@@ -141895,7 +141895,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru ne peut pas distinguer une confusion passagère d’un symptôme grave. Une confusion qui s’aggrave, ou qui s’accompagne d’une forte fièvre, est une raison de demander de l’aide maintenant."
+            "value" : "Piru ne peut pas distinguer une confusion passagère d’un symptôme grave. Une confusion qui s’aggrave, ou qui s’accompagne d’une température corporelle élevée, est une raison de demander de l’aide maintenant."
           }
         },
         "ko" : {
@@ -150722,7 +150722,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les récepteurs et les enzymes s’adaptent, et ta ligne de base baisse. C’est la tolérance dont parlent la plupart des gens, et ce que montre la barre de chaque carte. Elle revient après l’arrêt, à un rythme fixé par le récepteur."
+            "value" : "Les récepteurs et les enzymes s’adaptent, et ta ligne de base baisse. C’est la tolérance dont parlent la plupart des gens, et ce que montre la barre de chaque carte. Après l’arrêt, le niveau de base remonte à un rythme qui dépend du récepteur."
           }
         },
         "ko" : {
@@ -152285,7 +152285,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échanger un code"
+            "value" : "Utiliser un code"
           }
         },
         "ko" : {
@@ -159326,7 +159326,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risque de dépression respiratoire, d’inhalation de vomissures et de perte de connaissance."
+            "value" : "Risque de dépression respiratoire, de fausse route et de perte de connaissance."
           }
         },
         "ko" : {
@@ -160471,7 +160471,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sécurité et provisions"
+            "value" : "Sécurité et stock"
           }
         },
         "ko" : {
@@ -176165,7 +176165,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empiler les sessions chargées"
+            "value" : "Séparer les courbes par substance"
           }
         },
         "ko" : {
@@ -176217,7 +176217,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empiler à partir de"
+            "value" : "Séparer à partir de"
           }
         },
         "ko" : {
@@ -178664,7 +178664,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il te reste des compléments à prendre (%@) ?"
+            "value" : "Il te reste des compléments à prendre pour le créneau « %@ » ?"
           }
         },
         "ko" : {
@@ -190767,7 +190767,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces courbes illustrent les hypothèses du modèle. Elles ne mesurent ni tes ressentis, ni ton énergie, ni ton altération, ni ta sécurité physique. Les réponses individuelles et les associations peuvent être très différentes."
+            "value" : "Ces courbes illustrent les hypothèses du modèle. Elles ne mesurent ni tes ressentis, ni ton énergie, ni l’altération de tes capacités, ni ta sécurité physique. Les réponses individuelles et les associations peuvent être très différentes."
           }
         },
         "ko" : {
@@ -191079,7 +191079,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela peut ancrer un changement plus profond qui met des mois à se relâcher. Il n’apparaît que bien au-delà des doses courantes ou thérapeutiques."
+            "value" : "Cela peut ancrer un changement plus profond qui met des mois à se relâcher. Il n’apparaît que bien au-delà des doses habituelles ou thérapeutiques."
           }
         },
         "ko" : {
@@ -196141,7 +196141,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total pris sur cette période, dans l’unité de dose courante de chaque substance"
+            "value" : "Total pris sur cette période, dans l’unité de dose habituelle de chaque substance"
           }
         },
         "ko" : {
@@ -200532,7 +200532,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non sûr"
+            "value" : "Risqué"
           }
         },
         "ko" : {
@@ -209774,7 +209774,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu es debout depuis plus de %lld heures. Essaie de ralentir : baisse les lumières, pose ton téléphone et laisse-toi dormir."
+            "value" : "Ta session dure depuis plus de %lld heures. Essaie de ralentir : baisse les lumières, pose ton téléphone et laisse-toi dormir."
           }
         },
         "ko" : {
@@ -213145,6 +213145,340 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
+          }
+        }
+      }
+    },
+    "Common substances" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustancias comunes"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustancias comunes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substances courantes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "흔한 물질"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substâncias comuns"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распространённые вещества"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常见物质"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常見物質"
+          }
+        }
+      }
+    },
+    "Alcohol content" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grado alcohólico"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grado alcohólico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degré d’alcool"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알코올 도수"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teor alcoólico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精濃度"
+          }
+        }
+      }
+    },
+    "Time Format" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de hora"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format de l’heure"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 형식"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de hora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间格式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間格式"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        }
+      }
+    },
+    "12 h" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 h"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 h"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12시간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 h"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 小時"
+          }
+        }
+      }
+    },
+    "24 h" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 h"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 h"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24시간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 h"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 小时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 小時"
+          }
+        }
+      }
+    },
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros antes de esta hora cuentan para el día anterior. Elige medianoche para usar días naturales."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros antes de esta hora cuentan para el día anterior. Elige medianoche para usar días naturales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées avant cette heure comptent pour la veille. Choisis minuit pour suivre les jours du calendrier."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 시간 전의 기록은 전날로 계산해요. 달력 날짜를 따르려면 자정으로 설정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros antes desse horário contam para o dia anterior. Escolha meia-noite para usar os dias do calendário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此时间之前的记录归入前一天。设为午夜即可按自然日分组。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此時間之前的記錄歸入前一天。設為午夜即可按自然日分組。"
           }
         }
       }

@@ -38,7 +38,7 @@ struct JournalCalendarView: View {
                 }
                 .accessibilityLabel(Text("Previous month"))
                 Spacer()
-                Text(selectedMonth.formatted(.dateTime.month(.wide).year()))
+                Text(selectedMonth.formatted(JournalClockFormat.dateStyle.month(.wide).year()))
                     .cardTitle()
                 Spacer()
                 Button {
@@ -54,7 +54,7 @@ struct JournalCalendarView: View {
 
             // Day-of-week header. Rotated to `firstWeekday` so it agrees with the
             // leading-blank math below — see `orderedShortWeekdaySymbols`.
-            let weekdays = calendar.orderedShortWeekdaySymbols
+            let weekdays = calendar.orderedShortWeekdaySymbols(locale: AppLanguageRuntime.locale)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: Spacing.md) {
                 ForEach(Array(weekdays.enumerated()), id: \.offset) { _, day in
                     Text(day)
@@ -109,7 +109,7 @@ struct JournalCalendarView: View {
 
     /// "July 15" — plus "Today", the accent halo's only spoken equivalent.
     private func dayAccessibilityLabel(for date: Date) -> Text {
-        let name = date.formatted(.dateTime.month(.wide).day())
+        let name = date.formatted(JournalClockFormat.dateStyle.month(.wide).day())
         return calendar.isDateInToday(date) ? Text("\(name), Today") : Text(verbatim: name)
     }
 

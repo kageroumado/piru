@@ -85,7 +85,7 @@ struct SessionCheckInSection: View {
         } else if plan.isEmpty {
             Text("No times on this schedule yet.")
         } else {
-            Text("Counted from your \(CheckInScheduler.anchor(for: session), format: .dateTime.hour().minute()) dose")
+            Text("Counted from your \(CheckInScheduler.anchor(for: session), format: JournalClockFormat.timeStyle) dose")
         }
     }
 }
@@ -101,7 +101,7 @@ private struct PlannedCheckInRow: View {
             Text(verbatim: CheckInOffsets.label(planned.offsetMinutes))
                 .font(.body.monospacedDigit())
             Spacer()
-            Text(planned.date, format: .dateTime.hour().minute())
+            Text(planned.date, format: JournalClockFormat.timeStyle)
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
             if let note = stateNote {

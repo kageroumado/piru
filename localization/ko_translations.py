@@ -39,6 +39,11 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "Time Format": "시간 형식",
+    "Automatic": "자동",
+    "12 h": "12시간",
+    "24 h": "24시간",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "이 시간 전의 기록은 전날로 계산해요. 달력 날짜를 따르려면 자정으로 설정하세요.",
     "%lld interaction%@ detected": "상호작용 %lld개 감지됨",
     # 공용 형식·라벨 (format fragments)
     "· %@ std drinks": "· 표준잔 %@잔",
@@ -4155,4 +4160,6 @@ KO = {
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "일지의 암호화 백업을 iCloud 백업과 같은 키로 만들어, 단축어가 원하는 곳에 저장할 수 있게 합니다.",
     "Unlock your iPhone to back up Piru.": "Piru를 백업하려면 iPhone 잠금을 해제하세요.",
     "Unavailable": "사용할 수 없음",
+    "Alcohol content": "알코올 도수",
+    "Common substances": "흔한 물질",
 }

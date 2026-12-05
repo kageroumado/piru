@@ -231,7 +231,7 @@ private struct IncomingShare: View {
     }
 
     private func summary(_ side: SessionShare.Side) -> String {
-        let when = side.startDate.formatted(.dateTime.weekday(.wide).hour().minute())
+        let when = side.startDate.formatted(JournalClockFormat.timeStyle.weekday(.wide))
         let entries = String(localized: "\(side.doses.count) entries")
         if let title = side.title, !title.isEmpty {
             return "\(title) · \(when) · \(entries)"

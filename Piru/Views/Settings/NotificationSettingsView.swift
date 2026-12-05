@@ -479,7 +479,7 @@ private struct NotificationTypeRow: View {
                 .captionSecondary()
                 .accessibilityHidden(true)
             if let nextFireDate, prefs.isEffectivelyEnabled(type) {
-                Text("Next: \(nextFireDate, format: .dateTime.weekday(.wide).hour().minute())")
+                Text("Next: \(nextFireDate, format: JournalClockFormat.timeStyle.weekday(.wide))")
                     .font(.caption2)
                     .foregroundStyle(Theme.accent)
             }

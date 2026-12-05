@@ -211,7 +211,7 @@ struct ToleranceDoseRow: View {
                     .foregroundStyle(Theme.secondaryLabel)
             }
             Spacer()
-            Text(entry.timestamp.formatted(date: .abbreviated, time: .shortened))
+            Text(entry.timestamp.formatted(JournalClockFormat.timeStyle.month(.abbreviated).day().year()))
                 .captionSecondary()
         }
     }

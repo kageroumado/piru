@@ -84,7 +84,7 @@ private struct SharedSessionPeekContent: View {
     }
 
     private var dateText: String {
-        snapshot.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        snapshot.startDate.formatted(JournalClockFormat.dateStyle.weekday(.wide).day().month(.wide))
     }
 
     var body: some View {
@@ -133,7 +133,7 @@ private struct SharedSessionPeekContent: View {
                     }
                     ForEach(snapshot.notes) { note in
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(note.timestamp, format: .dateTime.hour().minute())
+                            Text(note.timestamp, format: JournalClockFormat.timeStyle)
                                 .font(.caption)
                                 .foregroundStyle(Theme.secondaryLabel)
                             Text(verbatim: note.text)

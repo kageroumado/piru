@@ -205,7 +205,7 @@ struct BodyLoadReadout: View {
         let rows = Self.rows(series, at: date)
 
         ChartScrubReadout(
-            title: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour()),
+            title: date.formatted(JournalClockFormat.hourStyle.weekday(.abbreviated).day().month(.abbreviated)),
             items: rows, id: \.series.id,
             emptyText: Text("Nothing in your body at this time"),
             name: { $0.series.displayName },
