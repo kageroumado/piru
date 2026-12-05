@@ -23,17 +23,19 @@ struct JournalSettingsView: View {
                         Text("24 h").tag(JournalClockFormat.twentyFourHour)
                     }
 
-                    Stepper(value: $dayBoundaryHour, in: 0 ... 12) {
-                        HStack {
-                            CaptionedRowLabel(
-                                title: "Day Starts At",
-                                systemImage: "moon.stars",
-                                caption: Text("Entries before this hour count toward the previous day. Set to midnight for standard calendar days."),
-                            )
-                            Spacer()
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        CaptionedRowLabel(
+                            title: "Day Starts At",
+                            systemImage: "moon.stars",
+                            caption: Text("Entries before this hour count toward the previous day. Set to midnight for standard calendar days."),
+                        )
+                        Stepper(value: $dayBoundaryHour, in: 0 ... 12) {
                             Text(boundaryHourLabel)
+                                .lineLimit(1)
                                 .foregroundStyle(Theme.secondaryLabel)
                         }
+                        .accessibilityLabel(Text("Day Starts At"))
+                        .accessibilityValue(Text(boundaryHourLabel))
                     }
                 }
 
