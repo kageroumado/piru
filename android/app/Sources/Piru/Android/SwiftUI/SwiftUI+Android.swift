@@ -702,14 +702,19 @@ extension View {
     /// which shrinks the view by the content's height as the inset would. The flexible frame
     /// becomes a Compose weight, so a view that fills (a NavigationStack) leaves the inset room.
     func androidSafeAreaInset(
-        edge: VerticalEdge, spacing: CGFloat? = nil, @ViewBuilder content: () -> some View,
+        edge: VerticalEdge, spacing: CGFloat? = nil, fillsAvailableHeight: Bool = false,
+        @ViewBuilder content: () -> some View,
     ) -> some View {
         VStack(spacing: spacing ?? 0) {
             if edge == .top {
                 content()
-                frame(maxHeight: .infinity)
+                if !fillsAvailableHeight {
+                    frame(maxHeight: .infinity)
+                }
             } else {
-                frame(maxHeight: .infinity)
+                if !fillsAvailableHeight {
+                    frame(maxHeight: .infinity)
+                }
                 content()
             }
         }
