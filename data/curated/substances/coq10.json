@@ -35,7 +35,7 @@
   ],
   "mechanismOfAction": {
     "summary": "Mitochondrial Electron Carrier and Membrane Antioxidant (Endogenous Role)",
-    "description": "The body makes coenzyme Q10 itself. In mitochondria it carries electrons from complexes I and II to complex III of the respiratory chain that produces ATP; in its reduced form, ubiquinol, it acts as an antioxidant in cell membranes, directly and by regenerating vitamin E (tocopherol). Taken by mouth it raises the amount in blood: in volunteers, 300 mg a day enriched ubiquinol about fourfold in plasma and LDL, and that LDL resisted oxidation longer in the test tube. Whether it reaches other tissues is less settled: 120 mg a day raised plasma but not skeletal-muscle levels in young men, 300 mg a day for two weeks raised levels in heart tissue removed during cardiac surgery, and in rats fed it only liver and plasma rose. Most of these measure levels in blood or tissue; none of the cited work shows that a supplement changes energy production in a healthy person.",
+    "description": "The body makes coenzyme Q10 itself. In mitochondria it carries electrons from complexes I and II to complex III of the respiratory chain that produces ATP; in its reduced form, ubiquinol, it acts as an antioxidant in cell membranes, directly and by regenerating vitamin E (tocopherol). Taken by mouth it raises the amount in blood: in volunteers, 300 mg a day enriched ubiquinol about fourfold in plasma and LDL, and that LDL resisted oxidation longer in the test tube. Whether it reaches other tissues is less settled: 120 mg a day raised plasma but not skeletal-muscle levels in young men, 300 mg a day for two weeks raised levels in heart tissue removed during cardiac surgery and made its mitochondria respire more efficiently, though hemodynamics and troponin I release after surgery did not differ, and in rats fed it only liver and plasma rose. Most of these measure levels in blood or tissue; none of the cited work shows that a supplement changes energy production in a healthy person.",
     "references": [
       "doi:10.2147/ndt.s5212",
       "doi:10.1080/07315724.2001.10719063",
@@ -45,8 +45,9 @@
       "doi:10.1093/jn/126.9.2089"
     ]
   },
-  "description": "Coenzyme Q10 is a fat-soluble quinone the body makes itself. It is sold as the oxidized form, ubiquinone, or the reduced form, ubiquinol; about 80% of the coenzyme in blood is ubiquinol, and that ratio did not change with ubiquinone supplementation. After a single 100 mg oral dose of deuterium-labeled CoQ10, plasma levels peaked at about 6.5 hours and the terminal half-life was about 33 hours. How much reaches the blood varies with the formulation, and the best-absorbed products in one crossover comparison were soft-gel capsules of either form. Trials in neurological disease have used up to 2,400 mg a day (early Parkinson disease, with vitamin E) and 3,000 mg a day in a pilot, with good tolerability and, in the phase III trial, no evidence of clinical benefit. No study describes a felt effect from a single dose.",
+  "description": "Coenzyme Q10 is a fat-soluble quinone the body makes itself. It is sold as the oxidized form, ubiquinone, or the reduced form, ubiquinol; about 80% of the coenzyme in blood is ubiquinol, and that ratio did not change with ubiquinone supplementation. After a single 100 mg oral dose of deuterium-labeled CoQ10, plasma levels peaked at about 6.5 hours and the terminal half-life was about 33 hours. How much reaches the blood varies with the formulation, and the best-absorbed products in one crossover comparison were soft-gel capsules of either form. Trials in Parkinson disease have used up to 2,400 mg a day with vitamin E (early disease, phase III, no evidence of clinical benefit) and 3,000 mg a day, also with vitamin E, in a 17-patient open-label pilot where 13 reached the top dose. None of the cited studies describes a felt effect from a single dose.",
   "descriptionReferences": [
+    "doi:10.2147/ndt.s5212",
     "doi:10.1016/0005-2760(92)90237-p",
     "pmid:3781673",
     "doi:10.1016/j.nut.2018.05.020",
@@ -80,8 +81,10 @@
   ],
   "halfLifeSource": "pmid:3781673",
   "halfLifeNotes": "Terminal t½ 33.19 ± 5.32 h after a single 100 mg oral dose of deuterium-labeled d5-CoQ10 in 16 healthy males; the stable label is what separates exogenous dose from the large endogenous pool, and unlabeled-supplement estimates range ~22-92 h depending on formulation and baseline handling.",
+  "cas": "303-98-0",
   "pubchemCID": 5281915,
   "inchikey": "ACTIUHUUMQJHFO-UPTCCGCDSA-N",
   "formula": "C59H90O4",
+  "molarMass": 863.3,
   "smiles": "CC1=C(C(=O)C(=C(C1=O)OC)OC)C/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CCC=C(C)C"
 }
