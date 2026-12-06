@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("InflectedString")
-struct InflectedStringTests {
+nonisolated struct InflectedStringTests {
     private let english = Locale(identifier: "en_US")
 
     @Test
