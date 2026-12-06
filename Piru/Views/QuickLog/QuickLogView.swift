@@ -219,6 +219,9 @@ struct QuickLogView: View {
                 // routine signature over every My Meds item, and the dock sheet's
                 // presentation update.
                 .background(QuickLogLibrarySearch(searchText: $searchText, content: content))
+                #if os(Android)
+                    .background(QuickLogCombinationObserver(content: content))
+                #endif
         }
         #if os(iOS)
         // The staging dock: a native detented sheet over this cover, mounted
@@ -596,3 +599,16 @@ struct QuickLogView: View {
         }
     }
 }
+
+#if os(Android)
+    private struct QuickLogCombinationObserver: View {
+        let content: QuickLogContentModel
+
+        var body: some View {
+            Color.clear
+                .onChange(of: CustomSubstanceStore.shared.all.contains(where: \.isCombination)) {
+                    content.refreshJournalEmptiness()
+                }
+        }
+    }
+#endif

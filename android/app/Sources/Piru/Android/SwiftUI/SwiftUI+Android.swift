@@ -705,12 +705,13 @@ extension View {
         edge: VerticalEdge, spacing: CGFloat? = nil, @ViewBuilder content: () -> some View,
     ) -> some View {
         VStack(spacing: spacing ?? 0) {
+            if edge == .bottom {
+                frame(maxHeight: .infinity)
+            }
+            // Keep the inset content in one slot when the edge changes.
+            content()
             if edge == .top {
-                content()
                 frame(maxHeight: .infinity)
-            } else {
-                frame(maxHeight: .infinity)
-                content()
             }
         }
     }

@@ -87,18 +87,13 @@ index 0891a67b..abf62256 100644
              #if canImport(UIKit)
                  .background(CoverAccessibilityUnmasker())
              #endif
-@@ -376,6 +413,25 @@ struct QuickLogView: View {
+@@ -376,6 +413,20 @@ struct QuickLogView: View {
          #endif
      }
  
 +    #if os(Android)
 +        private var androidDockEdge: VerticalEdge {
-+            let hasEmptyJournal = content.hasLoaded
-+                && content.cachedCards.isEmpty
-+                && content.cachedDailyGroups.isEmpty
-+                && content.cachedFavoriteLibrarySubstances.isEmpty
-+                && !CustomSubstanceStore.shared.all.contains(where: \.isCombination)
-+            return hasEmptyJournal ? .top : .bottom
++            content.isJournalEmpty ? .top : .bottom
 +        }
 +
 +        /// The height the dock's detent gives it on iOS: the search pill alone, room for the
