@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -938,7 +939,7 @@ struct SyncJoinScanTests {
         let journal = UUID()
         var guest = SyncJoinGuest(me: guestParty, nonce: nonce, secret: secret)
         var host = SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, secret: secret)
-        let commit = SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: try guest.commit)
+        let commit = try SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit)
         _ = guest.receive(commit)
         guard case let .post(offerBody) = host.receive(commit) else { Issue.record("No offer"); return }
         let offer = SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offerBody)
@@ -962,7 +963,7 @@ struct SyncJoinScanTests {
 /// Strips the proof from every reveal this device posts, as a relay downgrading a scanned code
 /// would, and shows this device its own reveal as it posted it, so only the other side sees the change.
 private struct StrippingRendezvous: SyncJoinRendezvous {
-    private actor Originals {
+    actor Originals {
         var byStripped: [Data: Data] = [:]
 
         func record(_ original: Data, as stripped: Data) {
@@ -971,11 +972,7 @@ private struct StrippingRendezvous: SyncJoinRendezvous {
     }
 
     let inner: FakeRendezvous
-    private let originals = Originals()
-
-    init(inner: FakeRendezvous) {
-        self.inner = inner
-    }
+    let originals = Originals()
 
     func post(_ body: Data, to slot: String) async throws {
         guard case let .reveal(party, nonce, proof) = SyncJoinMessage.decode(body), proof != nil else {
@@ -1058,5 +1055,50 @@ struct SyncJoinDowngradeTests {
         join.match()
         try await until { join.phase == .joined }
         #expect(installs.journals == [journal])
+    }
+}
+
+@MainActor
+@Suite("Sync join: what counts as records before a camera join")
+struct SyncJoinLocalDataTests {
+    private func makeContext() throws -> ModelContext {
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        return ModelContext(container)
+    }
+
+    @Test
+    func `An empty store holds no records, so a camera join may skip the last question`() throws {
+        #expect(try !SyncJoinLocalData.hasRecords(in: makeContext()))
+    }
+
+    /// A session with no doses in it goes to the joined journal like any dose, so the device asks.
+    @Test
+    func `A device holding only a session is asked before it joins`() throws {
+        let context = try makeContext()
+        context.insert(Session(startDate: .now))
+        try context.save()
+        #expect(try SyncJoinLocalData.hasRecords(in: context))
+    }
+
+    @Test
+    func `A note, a My Meds item, a routine dose or a stock item each count as records`() throws {
+        let note = try makeContext()
+        note.insert(SessionNote(text: "Note"))
+        #expect(try SyncJoinLocalData.hasRecords(in: note))
+
+        let meds = try makeContext()
+        meds.insert(DailyDoseItem(substance: "Caffeine", amount: 200))
+        #expect(try SyncJoinLocalData.hasRecords(in: meds))
+
+        let routine = try makeContext()
+        routine.insert(RoutineOccurrence(substance: "Caffeine", route: .oral, dueDay: .now))
+        #expect(try SyncJoinLocalData.hasRecords(in: routine))
+
+        let stock = try makeContext()
+        stock.insert(InventoryItem(substance: "Caffeine"))
+        #expect(try SyncJoinLocalData.hasRecords(in: stock))
     }
 }

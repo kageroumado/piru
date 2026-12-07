@@ -13,7 +13,8 @@ struct SyncJoinView: View {
     /// The invite a link or the scanner filled the field with; its secret counts only while the
     /// field still holds its code.
     @State private var scanned: SyncJoinInvite?
-    @State private var hasEntries = false
+    /// Any record on this device; assumed until counted, so a join asks rather than not.
+    @State private var hasEntries = true
     #if os(iOS)
         @State private var scanning = false
     #endif
@@ -63,7 +64,8 @@ struct SyncJoinView: View {
                 }
             }
         }
-        .task { hasEntries = ((try? modelContext.fetchCount(FetchDescriptor<DoseEntry>())) ?? 0) > 0 }
+        // A store that cannot be counted is treated as holding records, so the join asks.
+        .task { hasEntries = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true }
         .onDisappear { model.cancel() }
         #if os(iOS)
             .sheet(isPresented: $scanning) {

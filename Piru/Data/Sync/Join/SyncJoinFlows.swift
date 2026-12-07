@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import os
+import SwiftData
 
 /// Why a join screen stopped, in the terms its copy needs.
 nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
@@ -202,6 +203,26 @@ final class SyncAddDeviceModel {
         phase = .declined
         guard let link, let code else { return }
         Task(name: "Spend a join code") { try? await link.rendezvous.spend(code.slot) }
+    }
+}
+
+/// What this device holds that a join must ask about before it goes ahead.
+enum SyncJoinLocalData {
+    /// Whether the store holds any record: one of every kind the journal syncs (doses, sessions,
+    /// session notes, and any kind added to ``SyncStore/recordTypes``), or a My Meds item, a
+    /// scheduled routine dose or a stock item. Only a device with none of them joins a camera-scanned
+    /// code without a last question.
+    static func hasRecords(in context: ModelContext) throws -> Bool {
+        for type in SyncStore.recordTypes where try count(type, in: context) > 0 {
+            return true
+        }
+        return try context.fetchCount(FetchDescriptor<DailyDoseItem>()) > 0
+            || context.fetchCount(FetchDescriptor<RoutineOccurrence>()) > 0
+            || context.fetchCount(FetchDescriptor<InventoryItem>()) > 0
+    }
+
+    private static func count<Record: SyncRecord>(_: Record.Type, in context: ModelContext) throws -> Int {
+        try context.fetchCount(FetchDescriptor<Record>())
     }
 }
 
