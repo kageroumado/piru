@@ -1,0 +1,54 @@
+{
+  "description": "Relay request authentication, relay protocol v1. Signatures are RFC 8032 Ed25519, which is deterministic; CryptoKit randomizes its signatures, so the app's test matches signing_string_hex byte for byte and verifies Piru-Signature rather than reproducing it.",
+  "context": "glass.kagerou.piru.relay.auth.v1",
+  "ed25519_seed_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "ed25519_public_key_base64url": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+  "mailbox": "ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+  "vectors": [
+    {
+      "method": "POST",
+      "target": "/v1/send",
+      "body_base64url": "eyJ0byI6WyI0N0RFUXBqOEhCU2EtX1RJbVctNUpDZXVRZVJrbTVOTXBKV1pHM2hTdUZVIl0sImJsb2IiOiJBQUVDIn0",
+      "time": 1765000000,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "20416a6ddc4c1b60321b4ac0018a2546a11aec1c69878e8ac1ed1c71ebfab2e6",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76310a504f53540a2f76312f73656e640a313736353030303030300a6f4b47696f36536c7071656f71617172724b327572770a32303431366136646463346331623630333231623461633030313861323534366131316165633163363938373865386163316564316337316562666162326536",
+      "headers": {
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Time": "1765000000",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "how_iY4yazy9RWRrzhAHdKEZab7IPD2NS3eRWA0DZvToW25kehiEC8Vg7OhcI-c3ZjuSFQ4EdEeRLbESUqjSBQ"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/v1/inbox?wait=25",
+      "body_base64url": "",
+      "time": 1765000001,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76310a4745540a2f76312f696e626f783f776169743d32350a313736353030303030310a6f4b47696f36536c7071656f71617172724b327572770a65336230633434323938666331633134396166626634633839393666623932343237616534316534363439623933346361343935393931623738353262383535",
+      "headers": {
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Time": "1765000001",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "peO48uFenvaMk91qHE2-0RKsCsKbbh9oIpeEOfI_0VdGm-YIIqVaCjoRRlFiFTPqT9OBdnayM8N-o-laY4--DQ"
+      }
+    },
+    {
+      "method": "DELETE",
+      "target": "/v1/mailbox",
+      "body_base64url": "",
+      "time": 1765000002,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76310a44454c4554450a2f76312f6d61696c626f780a313736353030303030320a6f4b47696f36536c7071656f71617172724b327572770a65336230633434323938666331633134396166626634633839393666623932343237616534316534363439623933346361343935393931623738353262383535",
+      "headers": {
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Time": "1765000002",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "RSWwnqHtsi6yB-x1qUPOKgLgNFa7rct_NGA6OlX3NFeQ3s5ubx_3ZxUlYMMTz-TsdXMnL_Z4MlrepB_mx4HqAg"
+      }
+    }
+  ]
+}

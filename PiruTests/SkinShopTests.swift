@@ -174,7 +174,7 @@ struct SkinShopTests {
     @Test
     func `Onboarding offers skins last, just before it ends`() {
         for healthAvailable in [true, false] {
-            let flow = OnboardingStep.flow(healthAvailable: healthAvailable)
+            let flow = OnboardingStep.flow(healthAvailable: healthAvailable, syncAvailable: true)
             #expect(OnboardingStep.skins.next(in: flow) == .done)
             #expect(OnboardingStep.progressSteps(in: flow).last == .skins)
         }

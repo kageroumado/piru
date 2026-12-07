@@ -1,0 +1,272 @@
+import CryptoKit
+import Foundation
+
+/// A journal's admission key: what lets a device signed into the same Apple Account admit itself
+/// with no code. The founding statement names it, every removal retires it, and Turn On Automatic
+/// Joining names a fresh one (``SyncMembershipRecord/resolve()``, rule 6). Its private half travels
+/// only in iCloud Keychain (``SyncSameAccount``); its public half is in the membership record.
+nonisolated struct SyncAdmissionKey: Sendable {
+    /// Signs the admissions the key makes, under the membership context, and the requests its
+    /// courier makes to the relay, under the relay's.
+    let signingKey: Curve25519.Signing.PrivateKey
+    /// Seals a joining device's admission to the journal's devices before they know its own keys.
+    let agreementKey: Curve25519.KeyAgreement.PrivateKey
+
+    /// The halves a statement names.
+    struct Public: Hashable, Sendable {
+        let signingKey: Data
+        let agreementKey: Data
+
+        var signer: SyncDeviceID {
+            .admission(signingKey)
+        }
+    }
+
+    static func random() -> Self {
+        Self(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
+    }
+
+    var publicKeys: Public {
+        Public(signingKey: signingKey.publicKey.rawRepresentation, agreementKey: agreementKey.publicKey.rawRepresentation)
+    }
+
+    /// The identity a joining device sends its admission under: the key's signer id and keys. To
+    /// the relay it is one more mailbox; the journal's devices open what it seals because the
+    /// record names its keys.
+    var courier: SyncIdentity {
+        SyncIdentity(device: publicKeys.signer, signingKey: signingKey, agreementKey: agreementKey)
+    }
+
+    /// The journal's devices' view of the courier: whom they accept a sealed admission from.
+    static func courier(_ key: SyncMembershipRecord.AdmissionKey, owner: UUID) -> SyncMembership.Device {
+        SyncMembership.Device(person: owner, signingKey: key.signingKey, agreementKey: key.agreementKey)
+    }
+}
+
+extension SyncDeviceID {
+    /// The id an admission key signs under: the first 16 bytes of
+    /// `SHA-256("glass.kagerou.piru.sync.admission.v1\n" ‖ key)` as a version 8 UUID. A device
+    /// makes its own id with `UUID()`, version 4, so the two never meet.
+    nonisolated static func admission(_ signingKey: Data) -> Self {
+        var bytes = Array(SHA256.hash(data: Data("glass.kagerou.piru.sync.admission.v1\n".utf8) + signingKey).prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x80
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        let uuid = UUID(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
+        ))
+        return Self(uuid)
+    }
+
+    /// Whether this id is an admission key's rather than a device's.
+    nonisolated var isAdmissionKey: Bool {
+        rawValue.uuid.6 >> 4 == 8
+    }
+}
+
+extension SyncMembershipStatement {
+    /// The signer ids this statement names a signing key for: the device it founds or admits,
+    /// and the admission key a founding statement or rekey makes current.
+    nonisolated var namedSigners: [SyncDeviceID] {
+        var signers = [device]
+        if kind == .found || kind == .rekey, let admissionKey {
+            signers.append(.admission(admissionKey))
+        }
+        return signers
+    }
+}
+
+/// What iCloud Keychain carries to the account's other Apple devices: the journal, its admission
+/// key, and its membership record, which names the journal's devices and their public keys.
+/// Nothing in it is secret beyond the key.
+nonisolated struct SyncAccountJournal: Codable, Sendable {
+    let journal: UUID
+    let signingKey: Data
+    let agreementKey: Data
+    let record: SyncMembershipRecord
+}
+
+/// Joining on one Apple Account (relay protocol, "Joining", same account). The device that founds
+/// a journal makes its admission key and leaves it in iCloud Keychain beside the record. A device
+/// that turns sync on with no journal of its own and finds that item signs its own admission with
+/// the key, sends the record to the journal's devices sealed from the key's courier, and waits:
+/// each device that merges the admission sends it a welcome, and catch-up runs as after a code.
+nonisolated enum SyncSameAccount {
+    /// The item every device of the account shares: synchronizable, readable after first unlock.
+    static let storage: any SecretStorage = {
+        #if os(Android)
+            // Android's stand-in Keychain keeps items on the device; Block Store is not wired up.
+            NoSecretStorage()
+        #else
+            SynchronizableKeychainStorage(service: "glass.kagerou.piru.sync-account", account: "journal")
+        #endif
+    }()
+
+    /// The account's journal when its key still admits: the item decodes, its record resolves,
+    /// and the key is one of the record's current admission keys.
+    struct Usable: Sendable {
+        let account: SyncAccountJournal
+        let key: SyncAdmissionKey
+        let resolved: SyncMembershipRecord.Resolved
+    }
+
+    enum ReadError: Error {
+        /// The Keychain is locked: the item may be there. Neither join nor found until it opens.
+        case locked
+    }
+
+    /// Whether this platform has an account-wide Keychain to leave the key in.
+    static var isAvailable: Bool {
+        !(storage is NoSecretStorage)
+    }
+
+    /// The usable item, or `nil` when there is none, it does not decode, or its key no longer
+    /// admits. Any Keychain failure other than a lock reads as no item, so sync falls back to codes.
+    static func usable(in storage: any SecretStorage = storage) throws(ReadError) -> Usable? {
+        let data: Data?
+        do {
+            data = try storage.read()
+        } catch .deviceLocked {
+            throw .locked
+        } catch {
+            return nil
+        }
+        guard let data, let account = try? JSONDecoder().decode(SyncAccountJournal.self, from: data),
+              account.record.journal == account.journal,
+              let signingKey = try? Curve25519.Signing.PrivateKey(rawRepresentation: account.signingKey),
+              let agreementKey = try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: account.agreementKey),
+              let resolved = try? account.record.resolve()
+        else { return nil }
+        let key = SyncAdmissionKey(signingKey: signingKey, agreementKey: agreementKey)
+        let current = key.publicKeys
+        guard let named = resolved.admissionKeys[current.signer], named.signingKey == current.signingKey,
+              named.agreementKey == current.agreementKey
+        else { return nil }
+        return Usable(account: account, key: key, resolved: resolved)
+    }
+
+    /// How many active devices the account's journal has besides `device`: what Turn On Sync
+    /// joins. Zero when there is no usable item.
+    static func otherDevices(in storage: any SecretStorage = storage, except device: SyncDeviceID?) -> Int {
+        guard let usable = try? usable(in: storage) else { return 0 }
+        return usable.resolved.active.count(where: { $0.device != device })
+    }
+
+    /// Leaves `key` and `record` for the account's other devices: after founding a journal, and
+    /// after Turn On Automatic Joining named `key`. Writes over an item for the same journal, an unusable
+    /// one, or none; an item naming another journal whose key still admits stays, since that is
+    /// the journal the account's devices join.
+    static func publish(_ record: SyncMembershipRecord, key: SyncAdmissionKey, to storage: any SecretStorage = storage) {
+        do {
+            if let existing = try usable(in: storage), existing.account.journal != record.journal { return }
+        } catch {
+            return
+        }
+        write(SyncAccountJournal(
+            journal: record.journal, signingKey: key.signingKey.rawRepresentation,
+            agreementKey: key.agreementKey.rawRepresentation, record: record,
+        ), to: storage)
+    }
+
+    /// Merges `record` into the item when it names the same journal, so a device joining later
+    /// starts from the devices as they stand. The key in the item stays.
+    static func refresh(_ record: SyncMembershipRecord, in storage: any SecretStorage = storage) {
+        guard let data = try? storage.read(), let account = try? JSONDecoder().decode(SyncAccountJournal.self, from: data),
+              account.journal == record.journal
+        else { return }
+        var merged = account.record
+        guard merged.merge(record) else { return }
+        write(SyncAccountJournal(
+            journal: account.journal, signingKey: account.signingKey, agreementKey: account.agreementKey, record: merged,
+        ), to: storage)
+    }
+
+    /// Reset Sync: the journal this device leaves stops being the account's, so the next one it
+    /// founds is.
+    static func forget(_ journal: UUID, in storage: any SecretStorage = storage) {
+        guard let data = try? storage.read(), let account = try? JSONDecoder().decode(SyncAccountJournal.self, from: data),
+              account.journal == journal
+        else { return }
+        try? storage.delete()
+    }
+
+    /// The journal's record, founded by `identity` with a fresh admission key when there is none
+    /// yet, and the key left for the account's other devices.
+    static func foundIfNeeded(
+        in members: SyncMembershipStore, journal: UUID, owner: UUID, identity: SyncIdentity, name: String,
+        platform: String, now: Int64, storage: any SecretStorage = storage,
+    ) throws -> SyncMembershipRecord {
+        let key = SyncAdmissionKey.random()
+        let (record, founded) = try members.foundIfNeeded(
+            journal: journal, owner: owner, identity: identity, name: name, platform: platform,
+            admission: key.publicKeys, now: now,
+        )
+        if founded {
+            publish(record, key: key, to: storage)
+        }
+        return record
+    }
+
+    /// Removes `device` and pauses automatic joining: the removal retires every admission key
+    /// before it and names none, and the item takes the record with its key now retired. A
+    /// removed device still signed into the account finds no key that admits, until someone
+    /// turns automatic joining on again (``resumeJoining(journal:in:by:now:storage:)``).
+    static func remove(
+        _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
+        storage: any SecretStorage = storage,
+    ) throws {
+        let record = try members.remove(device, journal: journal, by: identity, now: now)
+        refresh(record, in: storage)
+    }
+
+    /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
+    /// leaves it, with the record, for the account's other devices.
+    static func resumeJoining(
+        journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
+        storage: any SecretStorage = storage,
+    ) throws {
+        let key = SyncAdmissionKey.random()
+        let record = try members.rekey(journal: journal, to: key.publicKeys, by: identity, now: now)
+        publish(record, key: key, to: storage)
+    }
+
+    /// Whether automatic joining is paused in `resolved`: a removal retired the journal's
+    /// admission key and no key is current.
+    static func isPaused(_ resolved: SyncMembershipRecord.Resolved) -> Bool {
+        resolved.admissionKeys.isEmpty && !resolved.retiredKeys.isEmpty
+    }
+
+    /// Signs `identity` into the account's journal with its key: the record this device joins with.
+    static func admit(
+        _ identity: SyncIdentity, into usable: Usable, name: String, platform: String, now: Int64,
+    ) throws -> SyncMembershipRecord {
+        var record = usable.account.record
+        try record.admit(identity, name: name, platform: platform, with: usable.key, now: now)
+        return record
+    }
+
+    /// The id of the statement that admitted `device` on an admission key's signature: what that
+    /// device's welcome is bound to.
+    static func admission(of device: SyncDeviceID, in record: SyncMembershipRecord) -> String? {
+        record.statements.first { _, signed in
+            guard let statement = signed.statement else { return false }
+            return statement.kind == .admit && statement.device == device && statement.signer.isAdmissionKey
+        }?.key
+    }
+
+    private static func write(_ account: SyncAccountJournal, to storage: any SecretStorage) {
+        guard let data = try? JSONEncoder().encode(account) else { return }
+        try? storage.write(data)
+    }
+}
+
+/// Stores nothing: where no account-wide Keychain exists, every read finds no item.
+nonisolated struct NoSecretStorage: SecretStorage {
+    func read() throws(SecretStorageError) -> Data? {
+        nil
+    }
+
+    func write(_: Data) throws(SecretStorageError) {}
+
+    func delete() throws(SecretStorageError) {}
+}

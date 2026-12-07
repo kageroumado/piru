@@ -125,6 +125,17 @@ let package = Package(
                 .enableUpcomingFeature("MemberImportVisibility"),
             ],
         ),
+        // The launch-arguments file a debug build reads: the app's own file, linked in from
+        // app/Sources/Piru/Android/Platform, which needs only Foundation.
+        .testTarget(
+            name: "LaunchArgumentsTests",
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+                .enableUpcomingFeature("InferIsolatedConformances"),
+                .enableUpcomingFeature("MemberImportVisibility"),
+            ],
+        ),
         .plugin(name: "StageSources", capability: .buildTool()),
     ],
 )

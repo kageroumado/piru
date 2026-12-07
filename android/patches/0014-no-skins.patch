@@ -73,14 +73,18 @@ diff --git a/Piru/Views/Onboarding/OnboardingView.swift b/Piru/Views/Onboarding/
 index ed17b0ec..3a5affd6 100644
 --- a/Piru/Views/Onboarding/OnboardingView.swift
 +++ b/Piru/Views/Onboarding/OnboardingView.swift
-@@ -127,7 +127,11 @@ enum OnboardingStep: Int, CaseIterable {
+@@ -132,8 +132,14 @@ enum OnboardingStep: Int, CaseIterable {
      }
  
      /// This device's flow.
 +    #if os(Android)
-+        static let deviceFlow = flow(healthAvailable: HealthKitBodyMass.shared.isAvailable).filter { $0 != .skins }
++        static let deviceFlow = flow(
++            healthAvailable: HealthKitBodyMass.shared.isAvailable, syncAvailable: SyncCoordinator.isConfigured,
++        ).filter { $0 != .skins }
 +    #else
-     static let deviceFlow = flow(healthAvailable: HealthKitBodyMass.shared.isAvailable)
+     static let deviceFlow = flow(
+         healthAvailable: HealthKitBodyMass.shared.isAvailable, syncAvailable: SyncCoordinator.isConfigured,
+     )
 +    #endif
  
      /// The step after this one in `flow`, or `nil` at the end.

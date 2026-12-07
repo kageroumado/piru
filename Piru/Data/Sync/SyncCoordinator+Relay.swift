@@ -1,0 +1,152 @@
+import Foundation
+import os
+
+/// How the coordinator links through the Piru relay.
+///
+/// - No `-piruSyncFolder`: the relay carries sync and the membership is this device alone, under a
+///   journal and owner id kept in `UserDefaults`, until joining adds the others.
+/// - `-piruSyncFolder <dir> -piruRelayURL <url>` (DEBUG): the folder still says who the members
+///   are, and the relay carries the envelopes, so two simulators can sync through a local relay.
+/// - `-piruSyncFolder <dir>` alone: the folder carries both.
+extension SyncCoordinator {
+    /// Whether a build without a DEBUG launch argument syncs through the relay. Turning this on
+    /// ships sync: the switch appears in onboarding and Settings ▸ Sharing.
+    nonisolated static let relayShips = false
+
+    /// The relay this build talks to, or `nil` while it links through no relay.
+    nonisolated static var relayURL: URL? {
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if let index = arguments.firstIndex(of: "-piruRelayURL"), arguments.indices.contains(index + 1),
+               let url = URL(string: arguments[index + 1]), url.scheme == "https" || url.scheme == "http" {
+                return url
+            }
+        #endif
+        return relayShips ? SyncRelayTransport.defaultBaseURL : nil
+    }
+
+    private nonisolated static let relayJournalKey = "sync.relay.journal"
+    private nonisolated static let relayOwnerKey = "sync.relay.owner"
+
+    /// The journal and owner this device syncs through the relay, made on first use.
+    nonisolated static func relayJournal() -> (journal: UUID, owner: UUID) {
+        func stored(_ key: String) -> UUID {
+            if let text = UserDefaults.standard.string(forKey: key), let id = UUID(uuidString: text) { return id }
+            let id = UUID()
+            UserDefaults.standard.set(id.uuidString, forKey: key)
+            return id
+        }
+        return (stored(relayJournalKey), stored(relayOwnerKey))
+    }
+
+    /// The relay link with this device as the only member.
+    nonisolated static func relayLink(identity: SyncIdentity, base: URL) -> SyncLink {
+        let (journal, owner) = relayJournal()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[identity.device] = identity.member(person: owner)
+        return SyncLink(
+            journal: journal, membership: membership,
+            transport: SyncRelayTransport(base: base, identity: identity, membership: membership),
+        )
+    }
+
+    /// `transport`, sealing to and opening from `membership` when it is the relay's, and also
+    /// opening what `couriers` seal: the admission keys' couriers, which no batch is ever sent to.
+    /// `held` is the set of items it cannot open yet, kept in the sync state.
+    nonisolated static func transport(
+        _ transport: any SyncTransport, membership: SyncMembership,
+        couriers: [SyncDeviceID: SyncMembership.Device] = [:], held: SyncRelayHeldItems? = nil,
+    ) -> any SyncTransport {
+        guard var relay = transport as? SyncRelayTransport else { return transport }
+        var accepted = membership
+        for (device, courier) in couriers where accepted.devices[device] == nil {
+            accepted.devices[device] = courier
+        }
+        relay.membership = accepted
+        if let held {
+            relay.held = held
+        }
+        return relay
+    }
+
+    /// The file in `journal`'s sync state that `name` is kept in: never in `UserDefaults`, which
+    /// device and iCloud backups hold, since these files name peers' mailboxes.
+    nonisolated static func stateFile(_ name: String, journal: UUID, in stateDirectory: URL) -> URL {
+        stateDirectory.appending(path: journal.uuidString).appending(path: name)
+    }
+
+    nonisolated static func heldItems(journal: UUID, in stateDirectory: URL) -> SyncRelayHeldItems {
+        SyncRelayHeldItems.stored(in: stateFile("relay-held.json", journal: journal, in: stateDirectory))
+    }
+
+    /// `link` with its envelopes carried by the relay at `base` instead.
+    nonisolated static func overRelay(_ link: SyncLink, identity: SyncIdentity, base: URL) -> SyncLink {
+        SyncLink(
+            journal: link.journal, membership: link.membership,
+            transport: SyncRelayTransport(base: base, identity: identity, membership: link.membership),
+        )
+    }
+
+    /// Sync was turned off on this device: stop, then delete its mailbox on the relay, with what
+    /// waits there and its push token. A failure leaves the mailbox to the relay's 90-day expiry.
+    func turnedOff() async {
+        let relay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
+        stop()
+        SyncActivity.clear()
+        // Deleting the mailbox deletes its push token too.
+        SyncPushRegistration.shared.forget()
+        clearSameAccountWait()
+        guard let relay else { return }
+        do {
+            try await relay.deleteMailbox()
+        } catch {
+            log.error("Mailbox not deleted: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// A transport for this device's saved identity while sync is not running, or `nil` when no
+    /// relay is in use or the device never made an identity.
+    private nonisolated static func idleRelay() -> SyncRelayTransport? {
+        guard let base = relayURL, (try? SyncIdentity.storage.read()) != nil,
+              let identity = try? SyncIdentity.load()
+        else { return nil }
+        return SyncRelayTransport(base: base, identity: identity, membership: SyncMembership(owner: UUID()))
+    }
+
+    // MARK: Listening
+
+    /// Keeps one long-poll inbox read open on the relay and runs a pass whenever something new
+    /// arrives, so changes land within seconds while the app is in the foreground. ``start`` and
+    /// ``resume`` open it; going to the background and ``stop()`` close it.
+    func listen() {
+        guard listener == nil, running?.transport is SyncRelayTransport else { return }
+        listener = Task(name: "Sync relay listener") { await self.listenUntilStopped() }
+    }
+
+    func stopListening() {
+        listener?.cancel()
+        listener = nil
+    }
+
+    /// The listener's loop. It waits for items newer than the newest it has seen, so an item a
+    /// pass leaves behind (held, or failing) is retried by the regular pass, never in a spin. A
+    /// failed read waits ``SyncRelayTransport/listenerBackoff(failures:after:)`` before the next.
+    private func listenUntilStopped() async {
+        var newest: String?
+        var failures = 0
+        while !Task.isCancelled, var relay = running?.transport as? SyncRelayTransport {
+            relay.wait = 25
+            do {
+                if let seen = try await relay.waitForItems(after: newest) {
+                    newest = seen
+                    await pass()
+                }
+                failures = 0
+            } catch {
+                guard !Task.isCancelled else { return }
+                failures += 1
+                try? await Task.sleep(for: SyncRelayTransport.listenerBackoff(failures: failures, after: error))
+            }
+        }
+    }
+}

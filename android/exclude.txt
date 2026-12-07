@@ -5,6 +5,10 @@
 # The iOS entry point; app/Sources/Piru/Android/PiruAndroidApp.swift replaces it.
 Piru/PiruApp.swift
 
+# The APNs app delegate behind sync's push; only PiruApp.swift installs it. Android leaves
+# SyncPushHost.requestToken unset, so sync polls until FCM is wired.
+Piru/App/RemoteWake.swift
+
 # macOS-only companions (the iOS target excludes these the same way).
 *+macOS.swift
 

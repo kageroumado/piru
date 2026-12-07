@@ -120,10 +120,12 @@ private struct PairingCheckGrid: View {
     }
 }
 
-/// Settings ▸ People ▸ someone: who they are and the check code for the
-/// pairing, to compare again at any time.
+/// Settings ▸ People ▸ someone: who they are, the check code for the
+/// pairing, to compare again at any time, and the way to Sharing, where who
+/// has the owner's journal is listed.
 struct PairedPersonView: View {
     let person: PiruPerson
+    @Environment(\.profileDirectory) private var directory
 
     var body: some View {
         List {
@@ -140,6 +142,16 @@ struct PairedPersonView: View {
             }
             .listRowBackground(Color.clear)
             PairingCheckSection(person: person)
+            if directory.offersSync {
+                Section {
+                    NavigationLink {
+                        SharingView()
+                    } label: {
+                        Label("Sharing", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                }
+                .listRowBackground(CardBackground())
+            }
         }
         .themedPage()
         .navigationTitle(Text(verbatim: person.profile.name))

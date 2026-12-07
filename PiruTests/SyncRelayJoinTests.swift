@@ -1,0 +1,479 @@
+import CryptoKit
+import Foundation
+import Testing
+@testable import Piru
+
+/// One device of a journal on the fake relay: its identity, the membership record it keeps, and
+/// the relay it joins and syncs through.
+private final class RelayDevice: @unchecked Sendable {
+    let identity: SyncIdentity
+    let name: String
+    let directory: URL
+    let members: SyncMembershipStore
+    let relay: FakeRelay
+    let held = SyncRelayHeldItems()
+    /// The statement this device admitted itself with on the account's key, until a welcome answers.
+    var awaiting: String?
+
+    init(_ name: String, relay: FakeRelay) {
+        identity = SyncIdentity(
+            device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(),
+            agreementKey: Curve25519.KeyAgreement.PrivateKey(),
+        )
+        self.name = name
+        directory = FileManager.default.temporaryDirectory.appending(path: "relay-join-\(UUID().uuidString)")
+        members = SyncMembershipStore(stateDirectory: directory)
+        self.relay = relay
+    }
+
+    deinit {
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    var party: SyncJoinParty {
+        SyncJoinParty(identity, name: name, platform: "iOS")
+    }
+
+    var mailbox: String {
+        party.mailbox
+    }
+
+    /// The membership this device syncs under for `journal`: its record's, or itself alone.
+    func membership(_ journal: UUID) throws -> SyncMembership {
+        var alone = SyncMembership(owner: UUID())
+        alone.devices[identity.device] = identity.member(person: alone.owner)
+        return try members.membership(for: journal, link: alone)
+    }
+
+    /// As the coordinator makes it: sealing to the members, and opening from them and from the
+    /// couriers of the journal's admission keys.
+    func transport(_ journal: UUID) throws -> SyncRelayTransport {
+        let made = try SyncCoordinator.transport(
+            SyncRelayTransport(base: relay.base, identity: identity, membership: membership(journal)),
+            membership: membership(journal), couriers: members.couriers(for: journal),
+        )
+        var transport = try #require(made as? SyncRelayTransport)
+        transport.session = RelayStub.session()
+        transport.held = held
+        return transport
+    }
+
+    var join: SyncRelayJoin {
+        var transport = SyncRelayTransport(base: relay.base, identity: identity, membership: SyncMembership(owner: UUID()))
+        transport.session = RelayStub.session()
+        transport.held = held
+        return SyncRelayJoin(relay: transport)
+    }
+
+    /// The membership part of a coordinator pass: share the record if it changed, then take what
+    /// arrived. Answers whether the record changed.
+    @discardableResult
+    func pass(_ journal: UUID) async throws -> Bool {
+        let transport = try transport(journal)
+        try await SyncMembershipGossip.share(journal: journal, members: members, identity: identity, transport: transport)
+        let arrived = try await transport.incoming()
+        var changed = false
+        var taken: [String] = []
+        for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
+            let outcome = try SyncMembershipGossip.take(
+                SyncControlEnvelope.peek(item.envelope), journal: journal, members: members, identity: identity,
+                awaiting: awaiting,
+            )
+            changed = outcome.changed || changed
+            if outcome.answered {
+                awaiting = nil
+            }
+            taken.append(item.id)
+        }
+        try await transport.acknowledge(taken)
+        return changed
+    }
+
+    /// What the coordinator's outbox sends to: every other device that is not retired.
+    func peers(_ journal: UUID) throws -> [SyncDeviceID] {
+        try membership(journal).devices.filter { $0.key != identity.device && !$0.value.retired }.map(\.key).sorted()
+    }
+
+    func active(_ journal: UUID) throws -> Set<SyncDeviceID> {
+        try Set(#require(try members.record(for: journal)).resolve().active.map(\.device))
+    }
+}
+
+/// A transport whose sends to one device fail with an error the relay never throws.
+private struct FailingTo: SyncTransport {
+    let base: SyncRelayTransport
+    let device: SyncDeviceID
+
+    func send(_ envelope: Data, to devices: [SyncDeviceID]) async throws {
+        if devices.contains(device) {
+            throw URLError(.timedOut)
+        }
+        try await base.send(envelope, to: devices)
+    }
+
+    func incoming() async throws -> [SyncIncoming] {
+        try await base.incoming()
+    }
+
+    func acknowledge(_ ids: [String]) async throws {
+        try await base.acknowledge(ids)
+    }
+}
+
+@Suite("Sync relay: joining by code and the membership record")
+struct SyncRelayJoinTests {
+    let relay = FakeRelay()
+    let journal = UUID()
+    let owner = UUID()
+
+    private func found(_ device: RelayDevice) throws {
+        _ = try device.members.foundIfNeeded(
+            journal: journal, owner: owner, identity: device.identity, name: device.name, platform: "iOS", now: 1,
+        )
+    }
+
+    /// The whole join: both sides meet at the code's slot, the host admits the guest and sends
+    /// the welcome, and the guest takes it, checks it against the words and installs it.
+    private func join(_ guest: RelayDevice, via host: RelayDevice) async throws {
+        let code = SyncJoinCode.random()
+        let deadline = ContinuousClock.now + .seconds(30)
+        async let hostSide = SyncJoinExchange.host(
+            code: code, me: host.party, journal: journal, rendezvous: host.join, until: deadline,
+        )
+        async let guestSide = SyncJoinExchange.guest(
+            code: code, machine: SyncJoinGuest(me: guest.party), rendezvous: guest.join, until: deadline,
+        )
+        let (hosted, joined) = try await (hostSide, guestSide)
+        #expect(hosted.words == joined.words)
+        #expect(hosted.transcript == joined.transcript)
+
+        var record = try #require(try host.members.record(for: journal))
+        let welcome = try SyncJoinAdmission.admit(hosted, into: &record, identity: host.identity, now: 2)
+        try host.members.save(record)
+        try await host.join.deliver(welcome, to: hosted.guest)
+        try await host.join.spend(code.slot)
+        await #expect(throws: SyncRelayError.refused(status: 409)) {
+            try await guest.join.post(Data("again".utf8), to: code.slot)
+        }
+
+        let taken = try await #require(try await guest.join.takeWelcome(for: joined))
+        try guest.members.install(taken.open(joined), device: guest.identity.device, stateDirectory: guest.directory)
+    }
+
+    @Test
+    func `A new device joins over the relay and installs the record its host signed`() async throws {
+        let host = RelayDevice("Mac", relay: relay), guest = RelayDevice("Pixel", relay: relay)
+        try found(host)
+        try await join(guest, via: host)
+
+        #expect(guest.members.joinedJournal == journal)
+        #expect(try guest.active(journal) == [host.identity.device, guest.identity.device])
+        #expect(try host.active(journal) == [host.identity.device, guest.identity.device])
+        // The welcome was taken off the relay.
+        #expect(relay.items(in: guest.mailbox).isEmpty)
+    }
+
+    @Test
+    func `A third mailbox cannot take a seat in a slot both sides hold`() async throws {
+        let host = RelayDevice("Mac", relay: relay), guest = RelayDevice("Pixel", relay: relay)
+        let mallory = RelayDevice("Mallory", relay: relay)
+        let slot = SyncJoinCode.random().slot
+        _ = try await host.join.messages(in: slot, after: 0, wait: 0)
+        try await guest.join.post(Data("commit".utf8), to: slot)
+        await #expect(throws: SyncRelayError.refused(status: 409)) {
+            try await mallory.join.post(Data("commit".utf8), to: slot)
+        }
+        let read = try await host.join.messages(in: slot, after: 0, wait: 0)
+        #expect(read.map(\.from) == [guest.mailbox])
+        #expect(read.map(\.body) == [Data("commit".utf8)])
+    }
+
+    @Test
+    func `The welcome is picked out of the inbox, and other items stay for the sync pass`() async throws {
+        let host = RelayDevice("Mac", relay: relay), guest = RelayDevice("Pixel", relay: relay)
+        let mallory = RelayDevice("Mallory", relay: relay)
+        try found(host)
+        let journalRecord = try #require(try host.members.record(for: journal))
+        let confirmation = SyncJoinConfirmation(
+            host: host.party, guest: guest.party, journal: journal, hostNonce: Data(count: 32), guestNonce: Data(count: 32),
+        )
+        var record = journalRecord
+        let welcome = try SyncJoinAdmission.admit(confirmation, into: &record, identity: host.identity, now: 2)
+
+        // Someone else's item, and a welcome Mallory seals in the host's name, arrive first.
+        relay.deliver(Data("not for the join".utf8), to: guest.mailbox, from: mallory.mailbox)
+        try await mallory.join.deliver(welcome, to: guest.party)
+        #expect(try await guest.join.takeWelcome(for: confirmation) == nil)
+
+        try await host.join.deliver(welcome, to: guest.party)
+        let taken = try await #require(try await guest.join.takeWelcome(for: confirmation))
+        #expect(taken == welcome)
+        _ = try taken.open(confirmation)
+        #expect(relay.items(in: guest.mailbox).map(\.from) == [mallory.mailbox, mallory.mailbox])
+        #expect(try await guest.join.takeWelcome(for: confirmation) == nil)
+    }
+
+    @Test
+    func `A device that joined earlier learns of the next one from the relay`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        #expect(try phone.active(journal) == [mac.identity.device, phone.identity.device])
+
+        try await mac.pass(journal)
+        #expect(try await phone.pass(journal))
+        try await tablet.pass(journal)
+        let all: Set = [mac.identity.device, phone.identity.device, tablet.identity.device]
+        #expect(try phone.active(journal) == all)
+        #expect(try tablet.active(journal) == all)
+        #expect(try phone.peers(journal) == [mac.identity.device, tablet.identity.device].sorted())
+
+        // Converged: after the forwarding settles, a round changes and sends nothing.
+        for _ in 0 ..< 2 {
+            for device in [mac, phone, tablet] {
+                try await device.pass(journal)
+            }
+        }
+        for device in [mac, phone, tablet] {
+            #expect(try await !device.pass(journal))
+        }
+        #expect([mac, phone, tablet].allSatisfy { relay.items(in: $0.mailbox).isEmpty })
+    }
+
+    @Test
+    func `A removal reaches the removed device's peers, and they stop sending to it`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+        #expect(try tablet.peers(journal).contains(phone.identity.device))
+
+        var record = try #require(try mac.members.record(for: journal))
+        try record.remove(phone.identity.device, by: mac.identity, now: 5)
+        try mac.members.save(record)
+        let waiting = relay.items(in: phone.mailbox).count
+        try await mac.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == waiting)
+        #expect(try await tablet.pass(journal))
+        #expect(try tablet.active(journal) == [mac.identity.device, tablet.identity.device])
+        #expect(try tablet.peers(journal) == [mac.identity.device])
+
+        // What the tablet sends next reaches the Mac alone.
+        let before = (phone: relay.items(in: phone.mailbox).count, mac: relay.items(in: mac.mailbox).count)
+        let transport = try tablet.transport(journal)
+        try await transport.send(Data("change".utf8), to: tablet.peers(journal))
+        #expect(relay.items(in: phone.mailbox).count == before.phone)
+        #expect(relay.items(in: mac.mailbox).count == before.mac + 1)
+    }
+
+    @Test
+    func `The removed device is sent the record that removes it once, and learns who removed it`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members) == nil)
+
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+        let waiting = relay.items(in: phone.mailbox).count
+        try await mac.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == waiting + 1)
+        #expect(mac.members.removalNotices(journal).isEmpty)
+
+        #expect(try await phone.pass(journal))
+        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members) == "Mac")
+        #expect(try await tablet.pass(journal))
+        #expect(SyncMembershipGossip.removal(of: tablet.identity, journal: journal, members: tablet.members) == nil)
+
+        // Told once: the next passes seal nothing more to it.
+        let told = relay.items(in: phone.mailbox).count
+        try await mac.pass(journal)
+        try await tablet.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == told)
+    }
+
+    @Test
+    func `A failed removal notice still lets the record reach the other devices`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+        let failing = try FailingTo(base: mac.transport(journal), device: phone.identity.device)
+        await #expect(throws: URLError.self) {
+            try await SyncMembershipGossip.share(journal: journal, members: mac.members, identity: mac.identity, transport: failing)
+        }
+        // The notice is still owed, and the record went to the tablet all the same.
+        #expect(mac.members.removalNotices(journal) == [phone.identity.device])
+        #expect(try await tablet.pass(journal))
+        #expect(try tablet.active(journal) == [mac.identity.device, tablet.identity.device])
+    }
+
+    @Test
+    func `Adding a removed device again says it was removed rather than that the code failed`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+
+        let code = SyncJoinCode.random()
+        let deadline = ContinuousClock.now + .seconds(30)
+        async let hostSide = SyncJoinExchange.host(
+            code: code, me: mac.party, journal: journal, rendezvous: mac.join, until: deadline,
+        )
+        async let guestSide = SyncJoinExchange.guest(
+            code: code, machine: SyncJoinGuest(me: phone.party), rendezvous: phone.join, until: deadline,
+        )
+        let (hosted, _) = try await (hostSide, guestSide)
+        var record = try #require(try mac.members.record(for: journal))
+        let error = #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
+            try SyncJoinAdmission.admit(hosted, into: &record, identity: mac.identity, now: 6)
+        }
+        #expect(try SyncJoinProblem.admitting(#require(error), guest: hosted.guest.name) == .removedBefore(name: "Phone"))
+        #expect(SyncJoinProblem.admitting(SyncJoinFailure.malformed, guest: "Phone") == .failed)
+    }
+
+    // MARK: The same Apple Account
+
+    /// The account's iCloud Keychain, shared by every device in the test: a simulator cannot sync
+    /// a real one between devices.
+    private func foundForAccount(_ device: RelayDevice, account: InMemorySecretStorage) throws {
+        _ = try SyncSameAccount.foundIfNeeded(
+            in: device.members, journal: journal, owner: owner, identity: device.identity, name: device.name,
+            platform: "iOS", now: 1, storage: account,
+        )
+    }
+
+    /// What the coordinator does for a device that turns sync on alone and finds the account's
+    /// journal: signs itself in with the key, installs the record, and sends it from the courier.
+    private func joinByAccount(_ device: RelayDevice, account: InMemorySecretStorage) async throws {
+        let usable = try #require(try SyncSameAccount.usable(in: account))
+        let record = try SyncSameAccount.admit(device.identity, into: usable, name: device.name, platform: "iOS", now: 3)
+        let admission: String = try #require(SyncSameAccount.admission(of: device.identity.device, in: record))
+        device.awaiting = admission
+        try device.members.install(record, device: device.identity.device, stateDirectory: device.directory)
+        let resolved = try record.resolve()
+        var courier = SyncRelayTransport(
+            base: relay.base, identity: usable.key.courier, membership: SyncMembership(owner: resolved.owner),
+        )
+        courier.session = RelayStub.session()
+        try await courier.send(
+            SyncControlEnvelope.membership(record).encoded,
+            sealedFor: resolved.active.filter { $0.device != device.identity.device }.map {
+                SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
+            },
+        )
+    }
+
+    @Test
+    func `A device on the same account joins with no code, and the journal's device welcomes it`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        #expect(SyncSameAccount.otherDevices(in: account, except: phone.identity.device) == 1)
+
+        try await joinByAccount(phone, account: account)
+        #expect(phone.members.joinedJournal == journal)
+        #expect(phone.awaiting != nil)
+
+        // The Mac opens what the courier sealed, merges the admission, and owes the phone a welcome.
+        #expect(try await mac.pass(journal))
+        #expect(try mac.active(journal) == [mac.identity.device, phone.identity.device])
+        #expect(mac.members.welcomesOwed(journal) == [phone.identity.device])
+        try await mac.pass(journal)
+        #expect(mac.members.welcomesOwed(journal).isEmpty)
+
+        try await phone.pass(journal)
+        #expect(phone.awaiting == nil)
+        #expect(try phone.active(journal) == [mac.identity.device, phone.identity.device])
+        #expect(try phone.peers(journal) == [mac.identity.device])
+    }
+
+    @Test
+    func `A welcome for another device's admission, or from no member, answers nothing`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let mallory = RelayDevice("Mallory", relay: relay)
+        try foundForAccount(mac, account: account)
+        try await joinByAccount(phone, account: account)
+        let record = try #require(try phone.members.record(for: journal))
+        let admission = try #require(phone.awaiting)
+
+        let forged = try SyncJoinAdmission.welcome(
+            phone.identity.device, admission: admission, record: record, identity: mallory.identity,
+        )
+        #expect(throws: SignedSyncJoinWelcome.OpenError.badSignature) {
+            try forged.openSameAccount(record: record, identity: phone.identity, admission: admission)
+        }
+        let other = try SyncJoinAdmission.welcome(
+            mallory.identity.device, admission: admission, record: record, identity: mac.identity,
+        )
+        #expect(throws: SignedSyncJoinWelcome.OpenError.notThisExchange) {
+            try other.openSameAccount(record: record, identity: phone.identity, admission: admission)
+        }
+        let genuine = try SyncJoinAdmission.welcome(
+            phone.identity.device, admission: admission, record: record, identity: mac.identity,
+        )
+        #expect(try genuine.openSameAccount(record: record, identity: phone.identity, admission: admission) == record)
+    }
+
+    @Test
+    func `A removal pauses joining by account until a device turns it back on`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        let kept = try #require(try SyncSameAccount.usable(in: account))
+        try await joinByAccount(phone, account: account)
+        try await mac.pass(journal)
+
+        // Removing retires the key and names none: the item stays, and nothing on it admits.
+        try SyncSameAccount.remove(
+            phone.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
+        )
+        var current = try #require(try mac.members.record(for: journal))
+        let paused = try current.resolve()
+        #expect(paused.admissionKeys.isEmpty)
+        #expect(SyncSameAccount.isPaused(paused))
+        #expect(account.stored != nil)
+        #expect(try SyncSameAccount.usable(in: account) == nil)
+
+        // The phone kept the item and tries again as a new device: against the record as it
+        // stands now the key admits nothing...
+        let again = RelayDevice("Phone again", relay: relay)
+        let now = current
+        #expect(throws: SyncMembershipRecord.SignError.notAMember) {
+            var copy = now
+            try copy.admit(again.identity, name: again.name, platform: "iOS", with: kept.key, now: 6)
+        }
+        // ...and signed against the record it kept, from before the removal, it is left out.
+        var stale = kept.account.record
+        try stale.admit(again.identity, name: again.name, platform: "iOS", with: kept.key, now: 6)
+        current.merge(stale)
+        #expect(try !current.resolve().isActive(again.identity.device))
+
+        // Turn On Automatic Joining names a fresh key, and a device on the account joins with it.
+        try SyncSameAccount.resumeJoining(journal: journal, in: mac.members, by: mac.identity, now: 7, storage: account)
+        let resumed = try #require(try SyncSameAccount.usable(in: account))
+        #expect(resumed.key.publicKeys != kept.key.publicKeys)
+        #expect(!SyncSameAccount.isPaused(resumed.resolved))
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try await joinByAccount(tablet, account: account)
+        try await mac.pass(journal)
+        #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+    }
+}

@@ -60,7 +60,7 @@ struct DataStorageView: View {
                 },
             )
             SubstanceDatabaseSection()
-            HowEncryptionWorksSection()
+            HowEncryptionWorksSection(includesSync: directory.offersSync)
             RecoverableCopiesSection(
                 stores: model.recoverable,
                 isLoading: model.loadingRecoverable,
@@ -674,6 +674,8 @@ private struct SubstanceDatabaseSection: View {
 // MARK: - How encryption works
 
 private struct HowEncryptionWorksSection: View {
+    var includesSync = false
+
     var body: some View {
         Section {
             HowItWorksRow(
@@ -681,6 +683,13 @@ private struct HowEncryptionWorksSection: View {
                 title: "Strong encryption",
                 detail: "Sealed with AES-256-GCM. Tampering is detected and refused.",
             )
+            if includesSync {
+                HowItWorksRow(
+                    icon: "arrow.triangle.2.circlepath",
+                    title: "Sync",
+                    detail: "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+                )
+            }
             HowItWorksRow(
                 icon: "key.horizontal",
                 title: "Passphrase backups",

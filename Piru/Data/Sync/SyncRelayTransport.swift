@@ -1,0 +1,421 @@
+import CryptoKit
+import Foundation
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// What a relay request can end in, without the mailbox ids, blobs or URLs it carried: errors
+/// reach the sync log.
+nonisolated enum SyncRelayError: Error, Equatable {
+    /// 413: the blob is larger than the relay takes.
+    case tooLarge
+    /// 429: this device or its network sent too much: in the last minute, today's stored bytes,
+    /// or new mailboxes this hour.
+    case rateLimited
+    /// 507: no recipient's mailbox had room, and the relay stored nothing.
+    case mailboxFull
+    /// The relay stored the envelope for every recipient but these, whose mailboxes had no room.
+    /// They are sent it again later, and only they.
+    case undelivered([SyncDeviceID])
+    /// 5xx: the relay could not answer. A 503 comes with `Retry-After`, carried as `retryAfter`:
+    /// storage full, busy, or a request signed before the relay restarted.
+    case unavailable(status: Int, retryAfter: Duration? = nil)
+    /// Any other refusal, such as 401 for a bad signature, or for a clock still too far off after
+    /// one re-signed try with the relay's time.
+    case refused(status: Int)
+    /// The request never got an answer (`URLError.Code` raw value).
+    case network(code: Int)
+    /// An answer this build cannot read.
+    case badAnswer
+    /// A recipient the membership holds no keys for.
+    case unknownRecipient
+
+    var isUndelivered: Bool {
+        if case .undelivered = self { true } else { false }
+    }
+
+    /// How long the relay asked this device to wait before asking again.
+    var retryAfter: Duration? {
+        if case let .unavailable(_, retryAfter) = self { retryAfter } else { nil }
+    }
+
+    /// Whether the same request may succeed if sent again shortly.
+    var isTransient: Bool {
+        switch self {
+        case .rateLimited, .unavailable: true
+        case let .network(code): code != URLError.cancelled.rawValue
+        default: false
+        }
+    }
+}
+
+/// What the logs show, which they show publicly: how many devices a send missed, never their ids.
+nonisolated extension SyncRelayError: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .tooLarge: "tooLarge"
+        case .rateLimited: "rateLimited"
+        case .mailboxFull: "mailboxFull"
+        case let .undelivered(devices): "undelivered(\(devices.count) devices)"
+        case let .unavailable(status, retryAfter): "unavailable(status: \(status), retryAfter: \(retryAfter.map { "\($0)" } ?? "nil"))"
+        case let .refused(status): "refused(status: \(status))"
+        case let .network(code): "network(code: \(code))"
+        case .badAnswer: "badAnswer"
+        case .unknownRecipient: "unknownRecipient"
+        }
+    }
+}
+
+/// Carries envelopes through the Piru relay (relay protocol v1, `Specs/sync-relay-protocol.md`).
+///
+/// The transport seals: the engine hands it a signed payload and the devices it is for, and it
+/// seals one ``SyncSealedEnvelope`` per 32 recipients and sends it to their mailboxes. Incoming
+/// blobs are opened here and handed on as the payload inside, which the engine still verifies
+/// against the membership. A blob from a device the membership does not know yet stays on the
+/// relay for a later pass, paged past (``incoming()``); a blob that fails to open, or comes from a
+/// device the membership has removed, is acknowledged and dropped.
+///
+/// Every request is signed afresh, retries included, since the relay refuses a nonce twice.
+nonisolated struct SyncRelayTransport: SyncTransport {
+    static let defaultBaseURL = URL(string: "https://relay.kagerou.glass")!
+
+    /// How transient failures are retried: `attempts` tries in all, waiting `delay`, then twice
+    /// that, and so on, capped at `maxDelay`. A `Retry-After` answer sets the wait; one past
+    /// `maxDelay` ends the request, and the next pass tries again.
+    struct RetryPolicy: Sendable {
+        var attempts = 3
+        var delay: Duration = .seconds(1)
+        var maxDelay: Duration = .seconds(30)
+    }
+
+    enum PushPlatform: String, Sendable {
+        case apns
+        case fcm
+    }
+
+    let base: URL
+    let identity: SyncIdentity
+    /// Who this device sends to and accepts from: their X25519 keys seal and open envelopes, and
+    /// their Ed25519 keys name their mailboxes.
+    var membership: SyncMembership
+    var session: URLSession = Self.makeSession()
+    var retry = RetryPolicy()
+    /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
+    var wait = 0
+    var clock: @Sendable () -> Date = { Date() }
+    /// The relay's clock minus this device's, added to every signed time.
+    var clockOffset = SyncRelayClockOffset.shared
+    /// Items this device cannot open yet; the running sync passes the set kept in its state.
+    var held = SyncRelayHeldItems()
+
+    /// This device's mailbox id.
+    var mailbox: String {
+        RelayRequestSigner.mailbox(of: identity.signingKey.publicKey.rawRepresentation)
+    }
+
+    static func makeSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.timeoutIntervalForRequest = 45
+        return URLSession(configuration: configuration)
+    }
+
+    // MARK: SyncTransport
+
+    func send(_ envelope: Data, to devices: [SyncDeviceID]) async throws {
+        let recipients = try devices.map { device in
+            guard let member = membership.devices[device] else { throw SyncRelayError.unknownRecipient }
+            return Recipient(device: device, signingKey: member.signingKey, agreementKey: member.agreementKey)
+        }
+        try await send(envelope, sealedFor: recipients)
+    }
+
+    /// A device an envelope is sealed for, named by its keys: a new device a welcome goes to is
+    /// in no membership this device syncs under yet.
+    struct Recipient: Sendable {
+        let device: SyncDeviceID
+        let signingKey: Data
+        let agreementKey: Data
+    }
+
+    /// Seals `payload` for `recipients`, one envelope per 32 of them, and sends each to their
+    /// mailboxes. Throws ``SyncRelayError/undelivered(_:)`` naming the recipients whose mailboxes
+    /// had no room when the rest got it, and ``SyncRelayError/mailboxFull`` when none had room.
+    func send(_ payload: Data, sealedFor devices: [Recipient]) async throws {
+        let recipients = try devices.map { recipient in
+            guard let key = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: recipient.agreementKey) else {
+                throw SyncRelayError.unknownRecipient
+            }
+            return (device: recipient.device, key: key, mailbox: RelayRequestSigner.mailbox(of: recipient.signingKey))
+        }
+        var undelivered: [SyncDeviceID] = []
+        var start = 0
+        while start < recipients.count {
+            let chunk = Array(recipients[start ..< min(start + SyncSealedEnvelope.maxRecipients, recipients.count)])
+            start += chunk.count
+            let blob = try SyncSealedEnvelope.seal(payload, from: identity, to: chunk.map { ($0.device, $0.key) })
+            let body = try JSONEncoder().encode(SendRequest(to: chunk.map(\.mailbox), blob: blob.base64URLEncoded))
+            let answer: Data
+            do {
+                answer = try await request("POST", "/v1/send", body: body)
+            } catch SyncRelayError.mailboxFull {
+                undelivered += chunk.map(\.device)
+                continue
+            }
+            guard let sent = try? JSONDecoder().decode(SendAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+            let full = Set(sent.full ?? [])
+            undelivered += chunk.filter { full.contains($0.mailbox) }.map(\.device)
+        }
+        guard undelivered.isEmpty else {
+            throw undelivered.count == recipients.count ? SyncRelayError.mailboxFull : SyncRelayError.undelivered(undelivered)
+        }
+    }
+
+    /// What waits in the mailbox, opened. Items from senders this device does not know yet are
+    /// held (``held``) and paged past with `after`, so they never hold back newer ones; a held item
+    /// is dropped after a week, or when its sender or all senders hold too many.
+    func incoming() async throws -> [SyncIncoming] {
+        let now = clock()
+        var opened: [SyncIncoming] = []
+        var dropped: [String] = []
+        var cursor: String?
+        for page in 0 ..< Self.maxPages {
+            let items = try await inbox(after: cursor, wait: page == 0 ? wait : 0)
+            var progressed = false
+            for item in items {
+                switch open(item) {
+                case let .opened(payload):
+                    opened.append(SyncIncoming(id: item.id, envelope: payload))
+                    progressed = true
+                case .waiting:
+                    if !held.hold(item.id, from: item.from, now: now) { dropped.append(item.id) }
+                case .dropped:
+                    dropped.append(item.id)
+                }
+            }
+            held.release(opened.map(\.id) + dropped)
+            // A page of held items alone is read past; one that gave something stops here, since
+            // the pass acknowledges it and the next read starts after what is still held.
+            guard !progressed, let last = items.last else { break }
+            cursor = last.id
+        }
+        dropped += held.expired(now: now)
+        if !dropped.isEmpty {
+            try? await acknowledge(dropped)
+        }
+        return opened
+    }
+
+    /// Waits up to ``wait`` seconds for an item newer than `after` and answers the newest item id
+    /// the relay returned, or `nil` when nothing arrived. Nothing is opened or acknowledged: the
+    /// caller runs a pass.
+    func waitForItems(after: String?) async throws -> String? {
+        try await inbox(after: after, wait: wait).last?.id
+    }
+
+    /// The wait after the listener's `failures`-th failed long-poll in a row: 2, 4, … 60 s, and
+    /// never less than the `Retry-After` the relay answered, since a 503 to a long-poll comes back
+    /// at once.
+    static func listenerBackoff(failures: Int, after error: any Error) -> Duration {
+        let backoff = Duration.seconds(min(60, 1 << min(max(failures, 1), 6)))
+        guard let asked = (error as? SyncRelayError)?.retryAfter else { return backoff }
+        return max(backoff, asked)
+    }
+
+    /// Pages an inbox read may take: enough to read past every held item.
+    static let maxPages = SyncRelayHeldItems.maxCount / 64 + 2
+
+    /// One page of the mailbox: items newer than `after`, oldest first.
+    func inbox(after: String?, wait: Int) async throws -> [InboxItem] {
+        let wait = min(max(wait, 0), 25)
+        var target = "/v1/inbox?wait=\(wait)"
+        if let after {
+            target += "&after=" + (after.addingPercentEncoding(withAllowedCharacters: Self.queryValue) ?? "")
+        }
+        let answer = try await request("GET", target, timeout: TimeInterval(wait + 20))
+        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        return inbox.items
+    }
+
+    private static let queryValue = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
+
+    func acknowledge(_ ids: [String]) async throws {
+        guard !ids.isEmpty else { return }
+        try await request("POST", "/v1/ack", body: JSONEncoder().encode(AckRequest(ids: ids)))
+    }
+
+    // MARK: Mailbox and push
+
+    /// Deletes this device's mailbox, what waits in it and its push token: sync was turned off here.
+    func deleteMailbox() async throws {
+        try await request("DELETE", "/v1/mailbox")
+        held.removeAll()
+    }
+
+    /// Asks the relay to wake this device through `platform` when something arrives. An APNs
+    /// `token` is the device token in lowercase hex; `sandbox` marks a development APNs token.
+    func registerPush(token: String, platform: PushPlatform, sandbox: Bool) async throws {
+        let body = try JSONEncoder().encode(PushRequest(platform: platform.rawValue, token: token, sandbox: sandbox))
+        try await request("PUT", "/v1/push", body: body)
+    }
+
+    func unregisterPush() async throws {
+        try await request("DELETE", "/v1/push")
+    }
+
+    // MARK: Opening
+
+    private enum Opened {
+        case opened(Data)
+        case waiting
+        case dropped
+    }
+
+    /// One inbox item opened. `from` is the mailbox the relay authenticated as sender, so it must
+    /// be the mailbox of the device whose X25519 key opened the seal. A sender the membership
+    /// holds as retired is dropped: control envelopes merge before the engine checks a batch, so
+    /// opening one would let a removed device deliver membership statements.
+    private func open(_ item: InboxItem) -> Opened {
+        guard let blob = Data(base64URLEncoded: item.blob) else { return .dropped }
+        do {
+            let (payload, sender) = try SyncSealedEnvelope.open(blob, with: identity) { device in
+                membership.devices[device].flatMap { try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0.agreementKey) }
+            }
+            guard let member = membership.devices[sender], !member.retired,
+                  RelayRequestSigner.mailbox(of: member.signingKey) == item.from
+            else { return .dropped }
+            return .opened(payload)
+        } catch SyncSealedEnvelope.OpenError.unknownSender {
+            return .waiting
+        } catch {
+            return .dropped
+        }
+    }
+
+    // MARK: Requests
+
+    /// Sends one signed request, retrying transient failures by ``retry``, and answers the body of a
+    /// 2xx. Each try is signed afresh, with the current time and a new nonce, so a request signed
+    /// before a relay restart goes through on the next. A `Retry-After` within the policy's
+    /// `maxDelay` is waited out; a longer one ends the request. A request sent `once` is retried
+    /// only after an answer that says it took no effect (429, 5xx), never after no answer.
+    ///
+    /// A 401 `"clock"` answer carries the relay's time in `Piru-Server-Time`: the request learns
+    /// ``clockOffset`` from it and is re-signed and sent once more, outside the retry count; a
+    /// second `"clock"` answer fails as ``SyncRelayError/refused(status:)``. A 503 without
+    /// `Retry-After` waits ``defaultRetryAfter``.
+    @discardableResult
+    func request(
+        _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, once: Bool = false,
+    ) async throws -> Data {
+        let signer = RelayRequestSigner(key: identity.signingKey)
+        guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
+        var attempt = 1
+        var delay = retry.delay
+        var clockRetried = false
+        while true {
+            var request = URLRequest(url: url, timeoutInterval: timeout)
+            request.httpMethod = method
+            let time = Int64(clock().timeIntervalSince1970) + clockOffset.seconds
+            let headers = try signer.headers(
+                method: method, target: target, body: body, time: time, nonce: RelayRequestSigner.freshNonce(),
+            )
+            for (name, value) in headers {
+                request.setValue(value, forHTTPHeaderField: name)
+            }
+            if !body.isEmpty {
+                request.httpBody = body
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            }
+            let failure: SyncRelayError
+            var retryAfter: Duration?
+            do {
+                let (data, response) = try await session.data(for: request)
+                guard let http = response as? HTTPURLResponse else { throw SyncRelayError.badAnswer }
+                if (200 ..< 300).contains(http.statusCode) { return data }
+                if http.statusCode == 401, !clockRetried, Self.isClockRefusal(data),
+                   let server = http.value(forHTTPHeaderField: "Piru-Server-Time").flatMap(Int64.init) {
+                    clockRetried = true
+                    clockOffset.learn(server: server, local: Int64(clock().timeIntervalSince1970))
+                    continue
+                }
+                retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init).map { .seconds($0) }
+                if http.statusCode == 503, retryAfter == nil { retryAfter = Self.defaultRetryAfter }
+                failure = Self.error(status: http.statusCode, retryAfter: retryAfter)
+            } catch let error as SyncRelayError {
+                failure = error
+            } catch let error as URLError {
+                failure = .network(code: error.code.rawValue)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                failure = .network(code: URLError.unknown.rawValue)
+            }
+            guard failure.isTransient, attempt < retry.attempts else { throw failure }
+            // An unanswered request may have taken effect; a 429 or 5xx answer says it did not.
+            if once, case .network = failure { throw failure }
+            // A wait longer than the policy allows (storage full: 300 s) is left to a later pass.
+            if let retryAfter, retryAfter > retry.maxDelay { throw failure }
+            try await Task.sleep(for: max(retryAfter ?? delay, delay))
+            attempt += 1
+            delay = min(delay * 2, retry.maxDelay)
+        }
+    }
+
+    /// The wait a 503 asks for when it names none.
+    static let defaultRetryAfter: Duration = .seconds(5)
+
+    static func error(status: Int, retryAfter: Duration? = nil) -> SyncRelayError {
+        switch status {
+        case 413: .tooLarge
+        case 429: .rateLimited
+        case 507: .mailboxFull
+        case 500 ..< 600: .unavailable(status: status, retryAfter: retryAfter)
+        default: .refused(status: status)
+        }
+    }
+
+    /// Whether a 401 body is the relay's `{"error":"clock"}`: the signed time was outside its window.
+    private static func isClockRefusal(_ body: Data) -> Bool {
+        (try? JSONDecoder().decode(ErrorAnswer.self, from: body))?.error == "clock"
+    }
+
+    // MARK: Wire
+
+    private struct SendRequest: Encodable {
+        let to: [String]
+        let blob: String
+    }
+
+    /// `{}`, or `{"full":[mailbox…]}` naming the recipients that had no room.
+    private struct SendAnswer: Decodable {
+        let full: [String]?
+    }
+
+    struct InboxItem: Decodable {
+        let id: String
+        let blob: String
+        let from: String
+    }
+
+    private struct InboxAnswer: Decodable {
+        let items: [InboxItem]
+    }
+
+    private struct ErrorAnswer: Decodable {
+        let error: String
+    }
+
+    private struct AckRequest: Encodable {
+        let ids: [String]
+    }
+
+    private struct PushRequest: Encodable {
+        let platform: String
+        let token: String
+        let sandbox: Bool
+    }
+}

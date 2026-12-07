@@ -88,6 +88,16 @@ struct SheetRouteView: View {
             }
             .presentationDetents([.medium, .large])
 
+        case .syncAddDevice:
+            NavigationStack {
+                SyncAddDeviceView()
+            }
+
+        case let .syncJoin(code, secret):
+            NavigationStack {
+                SyncJoinView(invite: code.flatMap(SyncJoinCode.init(parsing:)).map { SyncJoinInvite(code: $0, secret: secret) })
+            }
+
         case let .entryDetail(timestamp, id):
             EntryLookupView(id: id, timestamp: timestamp) { entry in
                 NavigationStack(path: navigator.sheetPathBinding(atDepth: depth)) {

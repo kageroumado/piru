@@ -1,25 +1,26 @@
 Android backs up to a folder the user picks (Android/Backup/FolderBackup+Android.swift), since it has no iCloud: the section takes the iCloud section's place, and leaving the app runs it
 
 diff --git a/Piru/App/AppLaunch.swift b/Piru/App/AppLaunch.swift
-index 76e65a5e..1d908c05 100644
+index 0b5d8a15..c85a7c8f 100644
 --- a/Piru/App/AppLaunch.swift
 +++ b/Piru/App/AppLaunch.swift
-@@ -350,6 +350,10 @@ enum AppLaunch {
-         PrivacyEffects.applySeal()
-         // A journal sealed shut has nothing to back up from.
-         guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
+@@ -367,7 +367,11 @@ enum AppLaunch {
+         if SyncCoordinator.isConfigured {
+             await SyncCoordinator.shared.passBeforeBackground()
+         }
 +        #if os(Android)
 +            await FolderBackupManager.shared.run(context: container.mainContext)
 +        #else
          await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
 +        #endif
      }
- }
+ 
+     // MARK: - Sync
 diff --git a/Piru/Views/Settings/DataStorageView.swift b/Piru/Views/Settings/DataStorageView.swift
 index b9ec05ef..fa018b02 100644
 --- a/Piru/Views/Settings/DataStorageView.swift
 +++ b/Piru/Views/Settings/DataStorageView.swift
-@@ -40,7 +40,11 @@ struct DataStorageView: View {
+@@ -45,7 +45,11 @@ struct DataStorageView: View {
      var body: some View {
          List {
              LocalStorageSection()

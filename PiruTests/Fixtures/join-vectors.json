@@ -1,0 +1,94 @@
+{
+  "comment": "Join code, slot, commit, mailbox and check-word vectors over the canonical party bytes (Specs/sync-relay-protocol.md, Joining), computed with hashlib independently of the Swift code.",
+  "wordListSHA256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
+  "codes": [
+    {
+      "text": "4 orange tiger lemon",
+      "number": 4,
+      "words": [
+        1246,
+        1807,
+        1022
+      ],
+      "slot": "wji3T43J1DDfajrh_4Z8mYFgPav9ZOq7cA5tL2QJcXw"
+    },
+    {
+      "text": "0 abandon abandon abandon",
+      "number": 0,
+      "words": [
+        0,
+        0,
+        0
+      ],
+      "slot": "XdqYAWF-j9MF4U6uuj6_qSBSjXGTeVIizc3H2KI-XgY"
+    },
+    {
+      "text": "99 zoo zoo zoo",
+      "number": 99,
+      "words": [
+        2047,
+        2047,
+        2047
+      ],
+      "slot": "l4o9aY5oqwCFgQWGVQh_RNVLsN9Lvc6waWQD7lWZ8G8"
+    },
+    {
+      "text": "42 piano wrist echo",
+      "number": 42,
+      "words": [
+        1312,
+        2035,
+        559
+      ],
+      "slot": "lBAFtdwEVbcX-jNLZpDqAvHLvN_TfVamxvycR_utE5c"
+    }
+  ],
+  "checks": [
+    {
+      "oldSigningKey": "0101010101010101010101010101010101010101010101010101010101010101",
+      "oldAgreementKey": "0202020202020202020202020202020202020202020202020202020202020202",
+      "newSigningKey": "0303030303030303030303030303030303030303030303030303030303030303",
+      "newAgreementKey": "0404040404040404040404040404040404040404040404040404040404040404",
+      "oldNonce": "0606060606060606060606060606060606060606060606060606060606060606",
+      "nonce": "0505050505050505050505050505050505050505050505050505050505050505",
+      "transcript": "00e591f41d2bc368467b473b423f3d9bd9dc7c8ed3cf3788680bd1468f350889",
+      "words": [
+        "abstract",
+        "clutch",
+        "laptop"
+      ],
+      "commit": "6f0bd996127fc33ba780466ad897d45f4a723866a67c7235c4d86f4d64d14be0",
+      "newMailbox": "ZIqlxXn7MPOK90TZfW7IQMepEnekmaDXgPPnMU7KCQs",
+      "oldDevice": "6F3A1C2E-0000-4000-8000-000000000001",
+      "oldName": "Mac",
+      "oldPlatform": "macOS",
+      "newDevice": "8B1D7E44-0000-4000-8000-000000000002",
+      "newName": "Pixel",
+      "newPlatform": "Android",
+      "journal": "1C0FFEE0-0000-4000-8000-0000000000AA"
+    },
+    {
+      "oldSigningKey": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "oldAgreementKey": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "newSigningKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "newAgreementKey": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "oldNonce": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+      "nonce": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "transcript": "52edc2eee20c89c3edb682cd3d934b2b0ffebdda4c1cd738ebb6cda637fd8141",
+      "words": [
+        "fancy",
+        "host",
+        "roof"
+      ],
+      "commit": "1a1ea6ca6fdd6d65e37d3a5c226e95511b9e85aee928cf6c2b9feed587cd9271",
+      "newMailbox": "yipP5yf6rs8W7NEwqG4IhcVUDAU3U0BEUHHAZXVV_UI",
+      "oldDevice": "00000000-0000-4000-8000-0000000000F1",
+      "oldName": "Ada's iPhone",
+      "oldPlatform": "iOS",
+      "newDevice": "00000000-0000-4000-8000-0000000000F2",
+      "newName": "空のiPad",
+      "newPlatform": "iPadOS",
+      "journal": "00000000-0000-4000-8000-0000000000F3"
+    }
+  ]
+}

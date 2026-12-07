@@ -13,6 +13,11 @@ enum AllDataDeletion {
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
     static func deleteJournal(context: ModelContext) throws {
+        // Only the owner's real journal syncs, so only its deletion turns sync off.
+        let directory = ProfileDirectory.shared
+        if directory.lens == .real, directory.activeProfile.isOwner {
+            SyncCoordinator.journalWillBeReplaced(.deleteEverything)
+        }
         DoseLogService.shared.cancelPendingBookkeeping()
         try DataExportImport.deleteAll(context: context)
     }
