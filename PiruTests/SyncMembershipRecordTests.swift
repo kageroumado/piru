@@ -341,7 +341,7 @@ struct SyncMembershipRecordTests {
         let a = makeIdentity(), b = makeIdentity()
         let record = try founded(by: a)
         let other = try SyncMembershipRecord.found(journal: journal, person: owner, identity: b, name: "", platform: "", now: 1)
-        let swapped = SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: other.statements)
+        let swapped = try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: other.statements)
         #expect(throws: SyncMembershipRecord.ResolveError.noAnchor) { try swapped.resolve() }
         var merged = record
         let changed = merged.merge(other)
@@ -464,6 +464,59 @@ struct SyncMembershipRecordTests {
         #expect(record.statements.count == count + 1)
         // Quadratic work would make the second half about three times the first.
         #expect(second < first * 2)
+    }
+
+    @Test
+    func `Decoding a chain of admissions stays linear whatever order its keys come in`() throws {
+        let a = makeIdentity()
+        let founding = try founded(by: a)
+        let anchor = founding.anchor
+        let count = 10000
+        // Each device admits the next, so every key but A's arrives in an admission sorted by id.
+        let devices = [a] + (0 ..< count).map { _ in makeIdentity() }
+        let chain = try (0 ..< count).map { index in
+            try founding.forged(.admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: [anchor])
+        }
+        func decode(_ statements: ArraySlice<SignedSyncMembershipStatement>) throws -> (Duration, Int) {
+            let all = founding.statements.merging(statements.map { ($0.id, $0) }) { first, _ in first }
+            var record: SyncMembershipRecord?
+            let time = try ContinuousClock().measure {
+                record = try SyncMembershipRecord(journal: journal, anchor: anchor, statements: all)
+            }
+            return (time, record?.statements.count ?? 0)
+        }
+        let (half, halfCount) = try decode(chain[..<(count / 2)])
+        let (full, fullCount) = try decode(chain[...])
+        #expect(halfCount == count / 2 + 1)
+        #expect(fullCount == count + 1)
+        // Linear work doubles; quadratic work would quadruple.
+        #expect(full < half * 3)
+    }
+
+    @Test
+    func `A record over a size limit is refused before any signature is checked`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        var held = record.statements
+        for index in 0 ... SyncMembershipRecord.maxHeldPerKey {
+            let statement = try record.forged(
+                .admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor, "missing-\(index)"],
+            )
+            held[statement.id] = statement
+        }
+        #expect(throws: SyncMembershipRecord.RecordError.tooLarge) {
+            try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: held)
+        }
+        let longSeen = Array(repeating: record.anchor, count: SyncMembershipRecord.maxSeen / 2 + 1)
+        var wide = record.statements
+        for target in [a.device, b.device] {
+            let statement = try record.forged(.remove, about: target, keys: nil, signer: a, seen: longSeen)
+            wide[statement.id] = statement
+        }
+        #expect(throws: SyncMembershipRecord.RecordError.tooLarge) {
+            try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: wide)
+        }
     }
 }
 

@@ -195,11 +195,17 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 forKey: .statements, in: container, debugDescription: "More than \(Self.maxStored) statements",
             )
         }
-        try self.init(
-            journal: container.decode(UUID.self, forKey: .journal),
-            anchor: container.decode(String.self, forKey: .anchor),
-            statements: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-        )
+        do {
+            try self.init(
+                journal: container.decode(UUID.self, forKey: .journal),
+                anchor: container.decode(String.self, forKey: .anchor),
+                statements: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+            )
+        } catch is RecordError {
+            throw DecodingError.dataCorruptedError(
+                forKey: .statements, in: container, debugDescription: "Over a record limit",
+            )
+        }
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -220,29 +226,66 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             name: name, platform: platform, at: now, seen: [],
         )
         let signed = try SignedSyncMembershipStatement.sign(statement, with: identity.signingKey)
-        return Self(journal: journal, anchor: signed.id, statements: [signed.id: signed])
+        return try Self(journal: journal, anchor: signed.id, statements: [signed.id: signed])
+    }
+
+    enum RecordError: Error, Equatable {
+        /// Over ``maxStored`` statements, over ``maxSeen`` ids across their `seen` lists, or over
+        /// ``maxHeldPerKey`` statements by one signer that wait on predecessors the record lacks.
+        case tooLarge
+    }
+
+    /// The most ids a record's statements list in `seen`, all together.
+    static let maxSeen = 200_000
+
+    private struct Pending {
+        let id: String
+        let signed: SignedSyncMembershipStatement
+        let statement: SyncMembershipStatement
     }
 
     /// The record of those of `statements` that ``insert(_:)`` takes in from `anchor`, with no
-    /// cap but ``maxStored``.
-    init(journal: UUID, anchor: String, statements: [String: SignedSyncMembershipStatement]) {
+    /// cap on unsettled statements. Throws ``RecordError/tooLarge`` before verifying any
+    /// signature when the statements pass a size limit. Each statement is verified once its
+    /// signer's key is known, and retried only when an admission names a new key for its signer.
+    init(journal: UUID, anchor: String, statements: [String: SignedSyncMembershipStatement]) throws {
         self.journal = journal
         self.anchor = anchor
+        guard statements.count <= Self.maxStored else { throw RecordError.tooLarge }
+        var pending: [Pending] = []
+        var seenTotal = 0
+        var heldBySigner: [SyncDeviceID: Int] = [:]
+        for (id, signed) in statements where id != anchor {
+            guard signed.id == id, let statement = signed.statement else { continue }
+            seenTotal += statement.seen.count
+            guard seenTotal <= Self.maxSeen else { throw RecordError.tooLarge }
+            if statement.seen.contains(where: { statements[$0] == nil }) {
+                heldBySigner[statement.signer, default: 0] += 1
+                guard heldBySigner[statement.signer, default: 0] <= Self.maxHeldPerKey else {
+                    throw RecordError.tooLarge
+                }
+            }
+            pending.append(Pending(id: id, signed: signed, statement: statement))
+        }
         if let founding = statements[anchor] {
             storeAnchor(founding)
         }
-        var pending = statements.values.filter { $0.id != anchor }
-            .map { (signed: $0, seen: $0.statement?.seen.count ?? .max) }
-            .sorted { ($0.seen, $0.signed.id) < ($1.seen, $1.signed.id) }
-            .map(\.signed)
-        // A signer's key comes from an admission that can sort after the signer's statements.
-        while !pending.isEmpty {
-            var refused: [SignedSyncMembershipStatement] = []
-            for statement in pending where !insert(statement, capped: false) {
-                refused.append(statement)
+        var waiting: [SyncDeviceID: [Pending]] = [:]
+        // Popped from the end: predecessors first.
+        var ready = pending.sorted { ($0.statement.seen.count, $0.id) > ($1.statement.seen.count, $1.id) }
+        while let next = ready.popLast() {
+            let device = next.statement.device
+            let keysBefore = index.keys[device]?.count ?? 0
+            switch insert(next.signed, id: next.id, next.statement, capped: false) {
+            case .stored:
+                if index.keys[device]?.count ?? 0 > keysBefore {
+                    ready += waiting.removeValue(forKey: device) ?? []
+                }
+            case .unknownKey:
+                waiting[next.statement.signer, default: []].append(next)
+            case .refused:
+                break
             }
-            guard refused.count < pending.count else { break }
-            pending = refused
         }
         refresh()
     }
@@ -293,25 +336,36 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// The record never drops what it stores. The caller resolves after its inserts.
     @discardableResult
     mutating func insert(_ statement: SignedSyncMembershipStatement) -> Bool {
-        insert(statement, capped: true)
+        guard let decoded = statement.statement else { return false }
+        return insert(statement, id: statement.id, decoded, capped: true) == .stored
     }
 
-    private mutating func insert(_ statement: SignedSyncMembershipStatement, capped: Bool) -> Bool {
-        let id = statement.id
+    private enum InsertOutcome {
+        case stored
+        /// No key the record names for the signer verifies the signature.
+        case unknownKey
+        case refused
+    }
+
+    private mutating func insert(
+        _ statement: SignedSyncMembershipStatement, id: String, _ decoded: SyncMembershipStatement, capped: Bool,
+    ) -> InsertOutcome {
         guard statements.count < Self.maxStored, statements[id] == nil,
-              let decoded = statement.statement, decoded.journal == journal, decoded.kind != .found,
-              decoded.seen.count < Self.maxStored, decoded.seen.contains(anchor),
-              let key = index.keys[decoded.signer]?.first(where: { statement.isSigned(by: $0) })
-        else { return false }
+              decoded.journal == journal, decoded.kind != .found,
+              decoded.seen.count < Self.maxStored, decoded.seen.contains(anchor)
+        else { return .refused }
+        guard let key = index.keys[decoded.signer]?.first(where: { statement.isSigned(by: $0) }) else {
+            return .unknownKey
+        }
         let absent = Set(decoded.seen).filter { statements[$0] == nil }
         let counts = absent.isEmpty && index.active[decoded.signer] == key
         if capped, !counts {
             guard statements.count - index.settled.count < Self.maxUnsettled,
                   absent.isEmpty || index.heldPerKey[key, default: 0] < Self.maxHeldPerKey
-            else { return false }
+            else { return .refused }
         }
         store(statement, id: id, decoded, key: key, absent: absent, counts: counts)
-        return true
+        return .stored
     }
 
     private mutating func store(
