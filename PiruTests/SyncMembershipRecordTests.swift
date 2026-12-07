@@ -527,15 +527,38 @@ struct SyncMembershipRecordTests {
         let second = try record.forge(.admit, about: b.device, keys: makeIdentity(), signer: a)
         #expect(!second)
 
-        // A hostile record that names many keys for B's id is refused whole.
+        // A record naming many keys for B's id decodes, and B still holds one key.
         var hostile = record.statements
         for _ in 0 ..< 20 {
             let statement = try record.forged(.admit, about: b.device, keys: makeIdentity(), signer: a, seen: [record.anchor])
             hostile[statement.id] = statement
         }
-        #expect(throws: SyncMembershipRecord.RecordError.tooLarge) {
-            try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: hostile)
-        }
+        let decoded = try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: hostile)
+        let keys = decoded.statements.values.compactMap(\.statement).filter { $0.kind == .admit && $0.device == b.device }
+        #expect(Set(keys.compactMap(\.signingKey)).count == 1)
+        #expect(try decoded.resolve().isActive(b.device))
+    }
+
+    @Test
+    func `A forged statement naming another key for a member decodes and leaves the honest key`() throws {
+        let a = makeIdentity(), b = makeIdentity(), stranger = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        let honestID = try #require(record.id(admitting: b.device))
+        let honest = try #require(record.statements[honestID])
+
+        // One signed by a key no admission names, one claiming A's signature over other bytes.
+        var statements = record.statements
+        let unsigned = try record.forged(.admit, about: b.device, keys: stranger, signer: stranger, seen: [record.anchor])
+        let claimed = try record.forged(.admit, about: b.device, keys: stranger, signer: a, seen: [record.anchor])
+        let tampered = SignedSyncMembershipStatement(payload: claimed.payload, signature: honest.signature)
+        statements[unsigned.id] = unsigned
+        statements[tampered.id] = tampered
+
+        let decoded = try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: statements)
+        let member = try #require(decoded.resolve().members[b.device])
+        #expect(member.signingKey == b.signingKey.publicKey.rawRepresentation)
+        #expect(!member.removed)
     }
 
     @Test

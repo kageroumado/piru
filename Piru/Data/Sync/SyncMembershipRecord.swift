@@ -234,8 +234,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     enum RecordError: Error, Equatable {
         /// Over ``maxStored`` statements, over ``maxSeen`` ids across their `seen` lists, over
         /// ``maxHeldPerSigner`` statements by one signer that wait on predecessors the record
-        /// lacks, or two signing keys for one device. Insert keeps every one of these limits, so a
-        /// record this device saved always decodes again.
+        /// lacks. Insert keeps every one of these limits, so a record this device saved always
+        /// decodes again.
         case tooLarge
     }
 
@@ -252,6 +252,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// cap on unsettled statements. Throws ``RecordError/tooLarge`` before verifying any
     /// signature when the statements pass a size limit. Each statement is verified once its
     /// signer's key is known, and waits at most once, until an admission names its signer's key.
+    /// A statement naming a second key for a device is refused on its own, as insert refuses it,
+    /// and only a verified statement ever names a device's key.
     init(journal: UUID, anchor: String, statements: [String: SignedSyncMembershipStatement]) throws {
         self.journal = journal
         self.anchor = anchor
@@ -259,15 +261,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         var pending: [Pending] = []
         var seenTotal = 0
         var heldBySigner: [SyncDeviceID: Int] = [:]
-        var keyOf: [SyncDeviceID: Data] = [:]
         for (id, signed) in statements {
             guard signed.id == id, let statement = signed.statement else { continue }
             seenTotal += statement.seen.count
             guard seenTotal <= Self.maxSeen else { throw RecordError.tooLarge }
-            if statement.kind != .remove, let named = statement.signingKey {
-                guard keyOf[statement.device, default: named] == named else { throw RecordError.tooLarge }
-                keyOf[statement.device] = named
-            }
             if statement.seen.contains(where: { statements[$0] == nil }) {
                 heldBySigner[statement.signer, default: 0] += 1
                 guard heldBySigner[statement.signer, default: 0] <= Self.maxHeldPerSigner else {
