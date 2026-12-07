@@ -6,7 +6,8 @@ import SwiftData
 /// after the launch passes and after a profile switch, resumes it on every return to the
 /// foreground, and runs a pass before the background backup; a pass follows every dose change.
 /// Sync runs only once the owner turns it on (``isEnabled``, off on a fresh install), only for the
-/// owner's real journal, never the decoy, and only while a link exists: in development the folder
+/// owner's real journal, never the decoy, and only while a link exists: the relay
+/// (``SyncRelayTransport``, see `SyncCoordinator+Relay.swift`), or in development the folder
 /// ``SyncFolderTransport`` stands for (`-piruSyncFolder <dir>`).
 ///
 /// Every error is logged and left for the next pass: the engine recovers at the start of the
@@ -25,9 +26,9 @@ final class SyncCoordinator {
         case deleteEverything
     }
 
-    private struct Running {
+    struct Running {
         let engine: SyncEngine
-        let transport: any SyncTransport
+        var transport: any SyncTransport
         let identity: SyncIdentity
         let container: ObjectIdentifier
     }
@@ -38,7 +39,7 @@ final class SyncCoordinator {
         let stateDirectory: URL
     }
 
-    private var running: Running?
+    private(set) var running: Running?
     /// Moves on every stop. A pass or a start that finds it moved across an await has been
     /// overtaken (a profile switch, a stop) and goes no further.
     private var generation = 0
@@ -46,12 +47,12 @@ final class SyncCoordinator {
     private var passInFlight = false
     private var passAgain = false
     private var watchers: [Task<Void, Never>] = []
-    private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+    let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Whether this build syncs at all, read without hopping to ``DatabaseActor``: a release build
     /// links nowhere, and its lifecycle hooks skip sync entirely.
     nonisolated static var isConfigured: Bool {
-        folder != nil
+        folder != nil || relayURL != nil
     }
 
     /// Seconds between passes while the app is open, for a transport that cannot push.
@@ -66,13 +67,21 @@ final class SyncCoordinator {
     // MARK: Linking
 
     /// Where this build links the journal to its other devices, or `nil` while it links nowhere.
+    /// The relay carries envelopes whenever this build has one (``relayURL``).
     nonisolated static func link(identity: SyncIdentity) throws -> SyncLink? {
-        try folder.map { try SyncFolderTransport.link(root: $0, identity: identity) }
+        if let folder {
+            let link = try SyncFolderTransport.link(root: folder, identity: identity)
+            return relayURL.map { overRelay(link, identity: identity, base: $0) } ?? link
+        }
+        return relayURL.map { relayLink(identity: identity, base: $0) }
     }
 
     /// The journal this build syncs, without registering this device anywhere.
     nonisolated static func linkedJournal() throws -> UUID? {
-        try folder.map { try SyncFolderTransport.journal(root: $0) }
+        if let folder {
+            return try SyncFolderTransport.journal(root: folder)
+        }
+        return relayURL.map { _ in relayJournal().journal }
     }
 
     private nonisolated static var folder: URL? {
@@ -94,8 +103,10 @@ final class SyncCoordinator {
         UserDefaults.standard.set(replacement.rawValue, forKey: pendingKey)
         if replacement == .deleteEverything {
             UserDefaults.standard.set(false, forKey: enabledKey)
+            Task(name: "Turn sync off for Delete Everything") { await shared.turnedOff() }
+        } else {
+            Task(name: "Stop sync for a journal replacement") { await shared.stop() }
         }
-        Task(name: "Stop sync for a journal replacement") { await shared.stop() }
     }
 
     private nonisolated static var pendingReplacement: Replacement? {
@@ -115,7 +126,7 @@ final class SyncCoordinator {
         if Self.isEnabled {
             await resume()
         } else {
-            stop()
+            await turnedOff()
         }
     }
 
@@ -243,12 +254,15 @@ final class SyncCoordinator {
     }
 
     private func runPass() async {
-        guard let running, Self.isEnabled, Self.pendingReplacement == nil else { return }
+        guard var running, Self.isEnabled, Self.pendingReplacement == nil else { return }
         let token = generation
         let engine = running.engine
         do {
             if let link = try Self.link(identity: running.identity) {
                 engine.membership = link.membership
+                // The relay transport seals to and opens from the membership it was made with.
+                running.transport = link.transport
+                self.running = running
             }
             try engine.captureLocalChanges(now: Self.now)
             await announce(engine)
