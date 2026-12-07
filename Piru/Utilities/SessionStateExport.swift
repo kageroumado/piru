@@ -214,7 +214,7 @@ extension SessionStateExport {
                 )
             }
 
-        let start = states.map(\.doseTimestamp).min() ?? now
+        let start = (states.map(\.doseTimestamp) + eliminations.map(\.groupStart)).min() ?? now
         let ontology = SubjectiveEffectOntology.shared
         let noteLines = notes
             .filter { $0.kind != .summary && $0.hasContent }

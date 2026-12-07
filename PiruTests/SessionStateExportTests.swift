@@ -103,6 +103,7 @@ struct SessionStateExportTests {
         let active = try #require(ActiveSubstanceCalculator.compute(from: entries, colorMap: [:], now: now).first)
         let export = try #require(SessionStateExport.build(from: entries, colors: [], now: now))
         #expect(export.isLive)
+        #expect(export.sessionStart == entries.first?.timestamp)
         let alcohol = try #require(export.eliminations.first)
         #expect(alcohol.doseCount == 5)
         guard case let .zeroOrder(remaining, _, _, _, _) = alcohol.model else {
