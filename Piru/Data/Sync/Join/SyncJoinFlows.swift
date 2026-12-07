@@ -262,13 +262,16 @@ final class SyncJoinModel {
 
     /// The person tapped Join: meets the other device at the code's slot. `scanned` is the invite
     /// a QR code or link filled the field with; its secret counts only while the field still holds
-    /// its code. `asksFirst` keeps the confirmation for a scanned code too.
-    func join(_ text: String, scanned: SyncJoinInvite? = nil, asksFirst: Bool = false) {
+    /// its code. A scanned code joins without a last question only when this device's camera read
+    /// it and the device holds no entries: a link could have come from anyone, so it always ends at
+    /// the host's name.
+    func join(_ text: String, scanned: SyncJoinInvite? = nil, hasEntries: Bool = false) {
         guard let code = SyncJoinCode(parsing: text) else {
             invalidCode = true
             return
         }
         let invite = SyncJoinInvite(code: code, secret: scanned?.code == code ? scanned?.secret : nil)
+        let asksFirst = hasEntries || scanned?.source != .camera
         invalidCode = false
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime

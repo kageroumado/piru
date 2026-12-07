@@ -214,9 +214,20 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
     let code: SyncJoinCode
     /// ``SyncJoinScanProof/secretLength`` bytes, or `nil` for a typed code.
     let secret: Data?
+    let source: Source
 
-    init(code: SyncJoinCode, secret: Data?) {
+    /// Where an invite reached this device. Only the in-app camera reading the other device's
+    /// screen shows that the person is standing at that device; an opened link may have been sent
+    /// by anyone.
+    enum Source: Hashable, Sendable {
+        case camera
+        /// A deep link, universal link or paste.
+        case link
+    }
+
+    init(code: SyncJoinCode, secret: Data?, source: Source = .link) {
         self.code = code
+        self.source = source
         self.secret = secret.flatMap { $0.count == SyncJoinScanProof.secretLength ? $0 : nil }
     }
 
@@ -227,11 +238,11 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
 
     /// A typed code, or a scanned link with its secret. A link whose fragment holds anything but
     /// a well-formed secret reads as its code alone, which falls back to the three words.
-    init?(parsing input: String) {
+    init?(parsing input: String, source: Source = .link) {
         guard let code = SyncJoinCode(parsing: input) else { return nil }
         let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines))
         let fragment = url.flatMap { $0.scheme == DeepLink.scheme ? $0.fragment : nil }
-        self.init(code: code, secret: fragment.flatMap(Self.secret(inFragment:)))
+        self.init(code: code, secret: fragment.flatMap(Self.secret(inFragment:)), source: source)
     }
 
     private static func secret(inFragment fragment: String) -> Data? {

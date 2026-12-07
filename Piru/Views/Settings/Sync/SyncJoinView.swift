@@ -29,7 +29,9 @@ struct SyncJoinView: View {
             case .entering, .connecting:
                 entry
             case let .confirming(confirmation):
-                SyncGuestConfirmSection(confirmation: confirmation, hasEntries: hasEntries, model: model)
+                SyncGuestConfirmSection(
+                    confirmation: confirmation, hasEntries: hasEntries, fromLink: scanned?.source != .camera, model: model,
+                )
             case let .joining(confirmation):
                 SyncGuestWaitingSection(confirmation: confirmation)
             case .joined:
@@ -67,7 +69,7 @@ struct SyncJoinView: View {
             .sheet(isPresented: $scanning) {
                 PairingScannerSheet(accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil }) { url in
                     scanning = false
-                    if let invite = SyncJoinInvite(parsing: url.absoluteString) {
+                    if let invite = SyncJoinInvite(parsing: url.absoluteString, source: .camera) {
                         scanned = invite
                         text = invite.code.text
                     }
@@ -77,7 +79,7 @@ struct SyncJoinView: View {
     }
 
     private func join() {
-        model.join(text, scanned: scanned, asksFirst: hasEntries)
+        model.join(text, scanned: scanned, hasEntries: hasEntries)
     }
 
     private var entry: some View {
@@ -118,15 +120,20 @@ struct SyncJoinView: View {
 }
 
 /// The new device's own check. A typed code shows the words and the other device's name, and
-/// nothing joins until the person taps They Match. A scanned code reaches here only on a device
-/// that already holds entries, to say where they go before they go.
+/// nothing joins until the person taps They Match. A scanned code reaches here when it came from a
+/// link, which anyone could have sent, or on a device that already holds entries: either way the
+/// person sees whose journal it is and where this device's entries go before they go.
 private struct SyncGuestConfirmSection: View {
     let confirmation: SyncJoinConfirmation
     let hasEntries: Bool
+    let fromLink: Bool
     let model: SyncJoinModel
 
     private var note: LocalizedStringKey? {
-        hasEntries
+        if fromLink, confirmation.scanned {
+            return "This device's entries, and everything you log here from now on, go to \(confirmation.host.name)'s journal and its devices."
+        }
+        return hasEntries
             ? "This device already has entries. Joining adds them, and everything else in Piru here, to \(confirmation.host.name)'s journal, and its devices get them."
             : nil
     }

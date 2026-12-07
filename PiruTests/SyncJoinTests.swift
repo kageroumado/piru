@@ -614,10 +614,10 @@ struct SyncJoinGuestFlowTests {
     }
 
     @Test
-    func `A scanned code joins without the words once the old device adds it`() async throws {
+    func `A code this device's camera scanned joins without the words once the old device adds it`() async throws {
         let installs = Installs()
         let join = model(installs)
-        let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16))
+        let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16), source: .camera)
         let journal = UUID()
         async let hostSide: Void = hostAdmits(journal: journal, secret: invite.secret)
         join.join(code.text, scanned: invite)
@@ -627,12 +627,34 @@ struct SyncJoinGuestFlowTests {
     }
 
     @Test
-    func `A scanned code on a device with entries asks before joining`() async throws {
+    func `A link with a secret, opened on an empty device, still asks whose journal before joining`() async throws {
         let installs = Installs()
         let join = model(installs)
         let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16))
+        let journal = UUID()
+        async let hostSide: Void = hostAdmits(journal: journal, secret: invite.secret)
+        join.join(code.text, scanned: invite, hasEntries: false)
+        try await hostSide
+        try await until { isConfirming(join) }
+        guard case let .confirming(confirmation) = join.phase else { return }
+        #expect(confirmation.scanned)
+        #expect(confirmation.host.name == "Mac")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(installs.journals.isEmpty)
+        #expect(isConfirming(join))
+
+        join.match()
+        try await until { join.phase == .joined }
+        #expect(installs.journals == [journal])
+    }
+
+    @Test
+    func `A scanned code on a device with entries asks before joining`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16), source: .camera)
         async let hostSide: Void = hostAdmits(journal: UUID(), secret: invite.secret)
-        join.join(code.text, scanned: invite, asksFirst: true)
+        join.join(code.text, scanned: invite, hasEntries: true)
         try await hostSide
         try await until { isConfirming(join) }
         guard case let .confirming(confirmation) = join.phase else { return }
