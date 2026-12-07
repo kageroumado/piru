@@ -947,22 +947,22 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `A device id takes one signing key, on insert and on decode`() throws {
+    func `A device signs with the key its standing admission names, on insert and on decode`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
         try record.admit(b, by: a, person: owner, now: 2)
-        let second = try record.forge(.admit, about: b.device, keys: makeIdentity(), signer: a)
-        #expect(!second)
+        // A later admission of B's id under another key, which saw B's, admits nothing.
+        let other = makeIdentity()
+        let second = try record.forge(.admit, about: b.device, keys: other, signer: a)
+        #expect(second)
+        #expect(try record.resolve().members[b.device]?.signingKey == b.signingKey.publicKey.rawRepresentation)
+        let impostor = SyncIdentity(device: b.device, signingKey: other.signingKey, agreementKey: other.agreementKey)
+        try record.forge(.remove, about: a.device, keys: nil, signer: impostor)
+        #expect(try record.resolve().isActive(a.device))
 
-        // A record naming many keys for B's id decodes, and B still holds one key.
-        var hostile = record.statements
-        for _ in 0 ..< 20 {
-            let statement = try record.forged(.admit, about: b.device, keys: makeIdentity(), signer: a, seen: [record.anchor])
-            hostile[statement.id] = statement
-        }
-        let decoded = try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: hostile)
-        let keys = decoded.statements.values.compactMap(\.statement).filter { $0.kind == .admit && $0.device == b.device }
-        #expect(Set(keys.compactMap(\.signingKey)).count == 1)
+        // A record naming many keys for B's id decodes the same way.
+        let decoded = try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: record.statements)
+        #expect(try decoded.resolve() == record.resolve())
         #expect(try decoded.resolve().isActive(b.device))
     }
 

@@ -174,19 +174,19 @@ nonisolated enum SyncMembershipGossip {
         let mutual: Bool
     }
 
-    /// How this device was removed from `journal`, when a removal of this device stands in the
-    /// record kept here: one that arrived from the remover, or from any member, after the
-    /// removal.
+    /// How this device is out of `journal`, by the record kept here: a removal of it stands
+    /// (arrived from the remover, or from any member, after the removal), its own admission
+    /// fell in a fight (``SyncMembershipRecord/removal(of:)``), or the record admits it no more.
+    /// A device's record holds its own admission from the moment it joins, so the last case is an
+    /// admission that fell with its signer's and was dropped with that signer's statements.
     static func removal(
         of identity: SyncIdentity, journal: UUID, members: SyncMembershipStore,
     ) -> Removal? {
-        guard let record = try? members.record(for: journal), let resolved = try? record.resolve(),
-              let me = resolved.members[identity.device], me.removed
-        else { return nil }
-        return Removal(
-            remover: me.removedBy.flatMap { resolved.members[$0]?.name } ?? "",
-            mutual: record.isRemovedMutually(identity.device),
-        )
+        guard let record = try? members.record(for: journal), let resolved = try? record.resolve() else { return nil }
+        guard let out = record.removal(of: identity.device) else {
+            return resolved.members[identity.device] == nil ? Removal(remover: "", mutual: false) : nil
+        }
+        return Removal(remover: out.remover.flatMap { resolved.members[$0]?.name } ?? "", mutual: out.mutual)
     }
 
     /// What taking a control envelope did.
