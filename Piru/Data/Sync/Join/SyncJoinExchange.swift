@@ -60,7 +60,9 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
         self.guest = guest
         self.journal = journal
         self.scanned = scanned
-        transcript = SyncJoinCheck.transcript(old: host, new: guest, oldNonce: hostNonce, nonce: guestNonce)
+        transcript = SyncJoinCheck.transcript(
+            old: host, new: guest, journal: journal, oldNonce: hostNonce, nonce: guestNonce,
+        )
     }
 
     private init(_ confirmation: Self, scanned: Bool) {
@@ -80,6 +82,9 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
 nonisolated enum SyncJoinStep: Hashable, Sendable {
     case wait
     case post(Data)
+    /// The words are known and the person may compare them while this side waits for more: a
+    /// new device that scanned the code, waiting for the old device's proof.
+    case show(SyncJoinConfirmation)
     case confirm(SyncJoinConfirmation)
     case fail(SyncJoinFailure)
 }
@@ -152,9 +157,7 @@ nonisolated struct SyncJoinHost: Sendable {
                 return fail(.malformed)
             }
             guard party.mailbox == guest else { return fail(.wrongSender) }
-            guard SyncJoinMessage.commitment(signingKey: party.signingKey, agreementKey: party.agreementKey, nonce: nonce)
-                == commit
-            else { return fail(.commitMismatch) }
+            guard SyncJoinMessage.commitment(party, nonce: nonce) == commit else { return fail(.commitMismatch) }
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
             let confirmation = SyncJoinConfirmation(
                 host: me, guest: party, journal: journal, hostNonce: self.nonce, guestNonce: nonce,
@@ -222,9 +225,7 @@ nonisolated struct SyncJoinGuest: Sendable {
     /// The first message: posted before reading anything.
     var commit: Data {
         get throws {
-            try SyncJoinMessage.commit(SyncJoinMessage.commitment(
-                signingKey: me.signingKey, agreementKey: me.agreementKey, nonce: nonce,
-            )).encoded
+            try SyncJoinMessage.commit(SyncJoinMessage.commitment(me, nonce: nonce)).encoded
         }
     }
 
@@ -253,7 +254,10 @@ nonisolated struct SyncJoinGuest: Sendable {
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
             let proof = secret.map { secret in
                 SyncJoinScanProof.proof(
-                    .guest, transcript: SyncJoinCheck.transcript(old: party, new: me, oldNonce: hostNonce, nonce: nonce),
+                    .guest,
+                    transcript: SyncJoinCheck.transcript(
+                        old: party, new: me, journal: journal, oldNonce: hostNonce, nonce: nonce,
+                    ),
                     secret: secret,
                 )
             }
@@ -273,8 +277,10 @@ nonisolated struct SyncJoinGuest: Sendable {
                 state = .confirming(confirmation)
                 return .confirm(confirmation)
             }
+            // The old device cannot tell a reveal whose proof the relay stripped from a typed
+            // code's, and then shows the words; so this side has the same words ready to show.
             state = .waitingForProof(confirmation, mailbox: mailbox)
-            return .wait
+            return .show(confirmation)
         case let .waitingForProof(confirmation, mailbox):
             guard message.from == mailbox else { return fail(message.from == me.mailbox ? .outOfOrder : .thirdSender) }
             guard case let .proof(proof) = SyncJoinMessage.decode(message.body) else { return fail(.malformed) }
@@ -305,16 +311,23 @@ nonisolated enum SyncJoinExchange {
         until deadline: ContinuousClock.Instant,
     ) async throws -> SyncJoinConfirmation {
         var machine = SyncJoinHost(me: me, journal: journal, secret: secret)
-        return try await run(slot: code.slot, rendezvous: rendezvous, deadline: deadline, seen: { machine.seen }) {
+        return try await run(
+            slot: code.slot, rendezvous: rendezvous, deadline: deadline, seen: { machine.seen }, show: { _ in },
+        ) {
             machine.receive($0)
         }
     }
 
     /// The new device: commits, reads the offer, reveals, and returns the confirmation to show.
     /// The old device spends the slot once the person answers; the welcome follows by mailbox.
+    ///
+    /// A device that scanned the code calls `showWords` with the words confirmation as soon as
+    /// its reveal is in the slot, then keeps waiting for the old device's proof and returns the
+    /// proved confirmation. The old device shows words whenever the reveal it reads has no proof,
+    /// which the relay can arrange, so the person must be able to compare them here too.
     static func guest(
         code: SyncJoinCode, machine: SyncJoinGuest, rendezvous: some SyncJoinRendezvous,
-        until deadline: ContinuousClock.Instant,
+        until deadline: ContinuousClock.Instant, showWords: (SyncJoinConfirmation) -> Void = { _ in },
     ) async throws -> SyncJoinConfirmation {
         var machine = machine
         do {
@@ -323,14 +336,16 @@ nonisolated enum SyncJoinExchange {
             try? await rendezvous.spend(code.slot)
             throw error
         }
-        return try await run(slot: code.slot, rendezvous: rendezvous, deadline: deadline, seen: { machine.seen }) {
+        return try await run(
+            slot: code.slot, rendezvous: rendezvous, deadline: deadline, seen: { machine.seen }, show: showWords,
+        ) {
             machine.receive($0)
         }
     }
 
     private static func run(
         slot: String, rendezvous: some SyncJoinRendezvous, deadline: ContinuousClock.Instant,
-        seen: () -> Int, receive: (SyncJoinSlotMessage) -> SyncJoinStep,
+        seen: () -> Int, show: (SyncJoinConfirmation) -> Void, receive: (SyncJoinSlotMessage) -> SyncJoinStep,
     ) async throws -> SyncJoinConfirmation {
         do {
             while true {
@@ -342,6 +357,7 @@ nonisolated enum SyncJoinExchange {
                     switch receive(message) {
                     case .wait: continue
                     case let .post(body): try await rendezvous.post(body, to: slot)
+                    case let .show(confirmation): show(confirmation)
                     case let .confirm(confirmation): return confirmation
                     case let .fail(failure): throw failure
                     }

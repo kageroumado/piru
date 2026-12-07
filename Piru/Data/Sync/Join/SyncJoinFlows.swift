@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import os
+import SwiftData
 
 /// Why a join screen stopped, in the terms its copy needs.
 nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
@@ -205,6 +206,26 @@ final class SyncAddDeviceModel {
     }
 }
 
+/// What this device holds that a join must ask about before it goes ahead.
+enum SyncJoinLocalData {
+    /// Whether the store holds any record: one of every kind the journal syncs (doses, sessions,
+    /// session notes, and any kind added to ``SyncStore/recordTypes``), or a My Meds item, a
+    /// scheduled routine dose or a stock item. Only a device with none of them joins a camera-scanned
+    /// code without a last question.
+    static func hasRecords(in context: ModelContext) throws -> Bool {
+        for type in SyncStore.recordTypes where try count(type, in: context) > 0 {
+            return true
+        }
+        return try context.fetchCount(FetchDescriptor<DailyDoseItem>()) > 0
+            || context.fetchCount(FetchDescriptor<RoutineOccurrence>()) > 0
+            || context.fetchCount(FetchDescriptor<InventoryItem>()) > 0
+    }
+
+    private static func count<Record: SyncRecord>(_: Record.Type, in context: ModelContext) throws -> Int {
+        try context.fetchCount(FetchDescriptor<Record>())
+    }
+}
+
 /// What a join on this device runs over: the link to the other device, this device as the code
 /// exchange names it, and what installs the welcome once the person confirms.
 struct SyncJoinSetup {
@@ -232,8 +253,10 @@ struct SyncJoinSetup {
 /// Join with a Code, on the new device. A code, typed, scanned or from a link, only fills the
 /// field: the exchange starts when the person taps Join. For a typed code both devices then show
 /// the three words and the other's name, and nothing is installed, turned on or sent until the
-/// person taps They Match here, whatever the other device does. For a scanned code whose proofs
-/// checked out there is nothing to compare: the join goes on to wait for the welcome, unless this
+/// person taps They Match here, whatever the other device does. A scanned code shows the same
+/// words from the moment its reveal is posted until the other device's proof arrives, because
+/// the other device shows words whenever the reveal it reads carries no proof. Once the proofs
+/// check out there is nothing to compare: the join goes on to wait for the welcome, unless this
 /// device already holds entries, which the person confirms first.
 @Observable
 final class SyncJoinModel {
@@ -252,7 +275,11 @@ final class SyncJoinModel {
 
     private(set) var phase = Phase.entering
     private(set) var invalidCode = false
+    /// The exchange with the other device. For a scanned code it outlives the words, which show
+    /// while it waits for the other device's proof.
     private var task: Task<Void, Never>?
+    /// Taking the welcome and installing it, after the person confirmed.
+    private var joinTask: Task<Void, Never>?
     private var deadline = ContinuousClock.now
     private var setup: SyncJoinSetup?
     private let makeSetup: () async -> SyncJoinSetup?
@@ -291,17 +318,18 @@ final class SyncJoinModel {
     func match() {
         guard case let .confirming(confirmation) = phase, let setup else { return }
         phase = .joining(confirmation)
-        task = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
+        joinTask = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
     }
 
     /// The person tapped They Don't Match: nothing is installed, and a welcome that arrives is left unread.
     func decline() {
-        task?.cancel()
+        cancel()
         phase = .declined
     }
 
     func cancel() {
         task?.cancel()
+        joinTask?.cancel()
     }
 
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
@@ -311,13 +339,46 @@ final class SyncJoinModel {
             let confirmation = try await SyncJoinExchange.guest(
                 code: invite.code, machine: SyncJoinGuest(me: setup.me, secret: invite.secret),
                 rendezvous: setup.link.rendezvous, until: deadline,
+                showWords: { words in
+                    if case .connecting = phase { phase = .confirming(words) }
+                },
             )
-            phase = .confirming(confirmation)
-            if confirmation.scanned, !asksFirst {
-                match()
-            }
+            proved(confirmation, asksFirst: asksFirst)
         } catch {
+            exchangeStopped(error)
+        }
+    }
+
+    /// The exchange ended with `confirmation`. For a scanned code the words may be up already:
+    /// the proof replaces them unless the person has answered them.
+    private func proved(_ confirmation: SyncJoinConfirmation, asksFirst: Bool) {
+        switch phase {
+        case .connecting:
+            break
+        case let .confirming(shown) where !shown.scanned && shown.transcript == confirmation.transcript:
+            break
+        default:
+            return
+        }
+        phase = .confirming(confirmation)
+        if confirmation.scanned, !asksFirst {
+            match()
+        }
+    }
+
+    /// The exchange failed. Once the words are up, they decide: the old device spends the slot
+    /// when its person answers them, which ends this side's wait for a proof. Only a proof that
+    /// does not check out still ends the join, since the old device then saw other keys.
+    private func exchangeStopped(_ error: any Error) {
+        switch phase {
+        case .connecting:
             stop(error)
+        case .confirming, .joining:
+            guard case SyncJoinFailure.proofMismatch = error else { return }
+            joinTask?.cancel()
+            phase = .declined
+        case .entering, .joined, .declined, .stopped:
+            return
         }
     }
 
@@ -326,6 +387,7 @@ final class SyncJoinModel {
             let verified = try await welcome(for: confirmation, from: setup.link.inbox)
             try Task.checkCancellation()
             try await setup.install(verified)
+            task?.cancel()
             phase = .joined
         } catch {
             stop(error)
