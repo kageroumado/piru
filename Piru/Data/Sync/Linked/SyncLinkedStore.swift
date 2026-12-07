@@ -147,47 +147,87 @@ nonisolated extension SyncMembershipStore {
     // MARK: Followed records
 
     /// Where the own records of the people the owner's journal is shared with are kept, each by
-    /// its journal, with what was sent of each to the owner's other devices.
-    private var followed: SyncMembershipStore {
-        SyncMembershipStore(directory: directory.appending(path: "followed"))
+    /// its journal and anchor (`<journal>.<anchor>.record`) beside the digest last sent of it to
+    /// the owner's other devices (`.shared`), and the person each anchor is bound to
+    /// (`bindings.json`): the one whose accept, or whose admission in the owner's record, brought it.
+    private var followedDirectory: URL {
+        directory.appending(path: "followed")
     }
 
-    /// The people's own records this device holds (``SyncLinkedFollow``).
-    var followedRecords: [SyncMembershipRecord] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: followed.directory, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }.compactMap { file in
-            (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(SyncMembershipRecord.self, from: $0) }
+    private var bindingsFile: URL {
+        followedDirectory.appending(path: "bindings.json")
+    }
+
+    private func followedFile(_ record: SyncMembershipRecord, _ suffix: String) -> URL {
+        followedDirectory.appending(path: "\(record.journal.uuidString).\(record.anchor).\(suffix)")
+    }
+
+    /// The person each followed anchor is bound to.
+    private var followedBindings: [String: UUID] {
+        (try? Data(contentsOf: bindingsFile)).flatMap { try? JSONDecoder().decode([String: UUID].self, from: $0) } ?? [:]
+    }
+
+    /// The people's own records this device holds (``SyncLinkedFollow``), each with the person it
+    /// is bound to.
+    var followedRecords: [(person: UUID, record: SyncMembershipRecord)] {
+        let bindings = followedBindings
+        let files = (try? FileManager.default.contentsOfDirectory(at: followedDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "record" }.sorted { $0.path < $1.path }.compactMap { file in
+            guard let record = (try? Data(contentsOf: file)).flatMap({ try? JSONDecoder().decode(SyncMembershipRecord.self, from: $0) }),
+                  let person = bindings[record.anchor]
+            else { return nil }
+            return (person, record)
         }
     }
 
-    /// Takes in a person's own record: merged into the one kept for its journal, or kept when
-    /// there is none. Answers whether it brought anything new. A record for that journal from
-    /// another anchor is refused.
+    /// The own records bound to `person`.
+    func followedRecords(of person: UUID) -> [SyncMembershipRecord] {
+        followedRecords.filter { $0.person == person }.map(\.record)
+    }
+
+    /// Takes in `person`'s own record: merged into the one kept for its journal and anchor, or
+    /// kept and its anchor bound to them when there is none. Answers whether it brought anything
+    /// new. A record whose anchor is bound to another person is refused; a kept file that does not
+    /// decode to that journal and anchor throws ``SyncMembershipStore/Unreadable``.
     @discardableResult
-    func takeFollowed(_ incoming: SyncMembershipRecord) throws -> Bool {
-        let store = followed
-        if var record = try? store.record(for: incoming.journal) {
-            guard record.anchor == incoming.anchor, record.merge(incoming) else { return false }
-            try store.save(record)
+    func takeFollowed(_ incoming: SyncMembershipRecord, person: UUID) throws -> Bool {
+        var bindings = followedBindings
+        guard bindings[incoming.anchor].map({ $0 == person }) ?? true else { return false }
+        let file = followedFile(incoming, "record")
+        if FileManager.default.fileExists(atPath: file.path) {
+            guard let data = try? Data(contentsOf: file),
+                  var record = try? JSONDecoder().decode(SyncMembershipRecord.self, from: data),
+                  record.journal == incoming.journal, record.anchor == incoming.anchor
+            else { throw SyncMembershipStore.Unreadable() }
+            guard record.merge(incoming) else { return false }
+            try writeJSON(record, to: file)
             return true
         }
         guard (try? incoming.resolve()) != nil else { return false }
-        try store.save(incoming)
+        if bindings[incoming.anchor] == nil {
+            bindings[incoming.anchor] = person
+            try writeJSON(bindings, to: bindingsFile)
+        }
+        try writeJSON(incoming, to: file)
         return true
     }
 
     /// Whether `record` holds anything this device has not sent the owner's other devices.
     func followedNeedsSharing(_ record: SyncMembershipRecord) -> Bool {
-        followed.needsSharing(record)
+        (try? Data(contentsOf: followedFile(record, "shared"))) != SyncMembershipStore.digest(record)
     }
 
     func followedShared(_ record: SyncMembershipRecord) throws {
-        try followed.markShared(record)
+        try writeData(SyncMembershipStore.digest(record), to: followedFile(record, "shared"))
     }
 
     private func writeJSON(_ value: some Encodable, to file: URL) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try JSONEncoder().encode(value).write(to: file, options: .atomic)
+        try writeData(JSONEncoder().encode(value), to: file)
+    }
+
+    private func writeData(_ data: Data, to file: URL) throws {
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
     }
 }
 

@@ -195,23 +195,56 @@ struct SyncLinkedMembershipTests {
         #expect(try !onMac.resolve().isActive(home.samPhone.device))
     }
 
-    /// Two owner devices admit one id concurrently, under Sam and under Alex: neither person takes
-    /// it, for good, and no owner device admits it again.
+    /// Two owner devices admit one id concurrently, under Sam and under Alex: the admission
+    /// first by id takes it, on every replica, and the other person's owner device cannot admit
+    /// it for them.
     @Test
-    func `An id two people's admissions name is taken by neither`() throws {
+    func `An id two people's admissions name goes to the admission first by id`() throws {
         var home = try SharedJournal()
         let alex = UUID(), contested = makeIdentity()
         try home.record.share(with: alex, scope: .everything, by: home.mac, now: 5)
         var onMac = home.record, onPhone = home.record
         try onMac.admitLinked(contested, person: home.sam, by: home.mac, now: 6)
         try onPhone.admitLinked(contested, person: alex, by: home.phone, now: 6)
-        onMac.merge(onPhone)
-        let resolved = try onMac.resolve()
-        #expect(resolved.members[contested.device]?.removed == true)
-        #expect(resolved.members[contested.device]?.removedBy == nil)
+        let forSam = try #require(onMac.resolve().members[contested.device]?.admission)
+        let forAlex = try #require(onPhone.resolve().members[contested.device]?.admission)
+        let (winner, loser) = forSam < forAlex ? (home.sam, alex) : (alex, home.sam)
+        var merged = onMac, other = onPhone
+        merged.merge(onPhone)
+        other.merge(onMac)
+        let resolved = try merged.resolve()
+        #expect(try other.resolve().members == resolved.members)
+        #expect(resolved.isActive(contested.device))
+        #expect(resolved.members[contested.device]?.person == winner)
         #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
-            try onMac.admitLinked(contested, person: home.sam, by: home.mac, now: 7)
+            try merged.admitLinked(contested, person: loser, by: home.mac, now: 7)
         }
+    }
+
+    /// Kiri shares with Alex, whose tablet is admitted and whose phone was admitted and removed.
+    /// Sam's own record names both ids as his: following it admits neither under Sam, and both
+    /// stay Alex's.
+    @Test(arguments: [false, true])
+    func `The follower never admits an id the owner's record names under another person`(copied: Bool) throws {
+        var home = try FollowedJournal()
+        let alex = UUID(), alexPhone = makeIdentity(), alexTablet = makeIdentity()
+        try home.kiris.share(with: alex, scope: .everything, by: home.mac, now: 5)
+        try home.kiris.admitLinked(alexPhone, person: alex, follows: "alex", by: home.mac, now: 6)
+        try home.kiris.admitLinked(alexTablet, person: alex, follows: "alex", by: home.mac, now: 7)
+        try home.kiris.remove(alexPhone.device, by: home.mac, now: 8)
+        for device in [alexPhone, alexTablet] {
+            let claim = copied ? device : SyncIdentity(device: device.device, signingKey: makeIdentity().signingKey, agreementKey: device.agreementKey)
+            try home.sams.admit(claim, person: home.samOwner, by: home.samPhone, now: 9)
+        }
+        let before = try home.kiris.resolve()
+        let changed = home.follow()
+        #expect(!changed)
+        let resolved = try home.kiris.resolve()
+        #expect(resolved.members[alexPhone.device] == before.members[alexPhone.device])
+        #expect(resolved.members[alexTablet.device] == before.members[alexTablet.device])
+        #expect(resolved.members[alexPhone.device]?.person == alex)
+        #expect(resolved.isActive(alexTablet.device))
+        #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
     }
 
     /// An owner device admits, as Sam's, a device with the id of Kiri's phone (with its keys or
@@ -297,23 +330,45 @@ struct SyncLinkedFollowTests {
         #expect(!again)
     }
 
-    /// Kiri's phone admits Sam's laptop from a newer copy of Sam's record. Kiri's Mac, whose copy
-    /// does not hold the laptop, removes it, and admits it again once its copy catches up.
+    /// Kiri's phone follows a newer copy of Sam's record, which admits a laptop and removes the
+    /// tablet. Kiri's Mac, whose copy is older, neither removes the laptop nor admits the tablet
+    /// again, however often it follows, and spends no admission; once its copy catches up it is
+    /// in step.
     @Test
-    func `A device the followed copy does not hold goes, and comes back with a newer copy`() throws {
+    func `A copy older than another owner device's undoes nothing that one followed`() throws {
         var home = try FollowedJournal()
         let laptop = makeIdentity()
         var newer = home.sams
         try newer.admit(laptop, person: home.samOwner, by: home.samPhone, now: 3)
-        SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [newer], by: home.phone, now: 5)
-        #expect(try home.active().contains(laptop.device))
-        let changed = home.follow()
-        #expect(changed)
-        #expect(try !home.active().contains(laptop.device))
+        try newer.remove(home.samTablet.device, by: home.samPhone, now: 4)
+        let followed = SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [newer], by: home.phone, now: 5)
+        #expect(followed)
+        #expect(try home.active() == [home.samPhone.device, laptop.device])
+        let admissions = home.kiris.linkedAdmissionsSinceShare(of: home.sam)
+        for now in Int64(10) ..< 13 {
+            let changed = home.follow(now: now)
+            #expect(!changed)
+        }
+        #expect(try home.active() == [home.samPhone.device, laptop.device])
+        #expect(home.kiris.linkedAdmissionsSinceShare(of: home.sam) == admissions)
         home.sams = newer
-        let again = home.follow(now: 11)
+        let caughtUp = home.follow(now: 13)
+        #expect(!caughtUp)
+    }
+
+    /// Kiri removes Sam's tablet by hand: following keeps it out, though Sam's record holds it,
+    /// until Kiri shares with Sam again.
+    @Test
+    func `A device the owner removed by hand stays out until the next share`() throws {
+        var home = try FollowedJournal()
+        try home.kiris.remove(home.samTablet.device, by: home.phone, now: 5)
+        let changed = home.follow()
+        #expect(!changed)
+        #expect(try home.active() == [home.samPhone.device])
+        try home.kiris.share(with: home.sam, scope: .everything, by: home.mac, now: 11)
+        let again = home.follow(now: 12)
         #expect(again)
-        #expect(try home.active() == [home.samPhone.device, home.samTablet.device, laptop.device])
+        #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
     }
 
     /// A thief on Sam's tablet removes his phone in Sam's record, and Kiri's Mac follows. Sam's

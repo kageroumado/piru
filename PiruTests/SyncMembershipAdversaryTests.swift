@@ -805,8 +805,8 @@ nonisolated struct SyncMembershipAdversaryTests {
     /// R7-3. F shares with L and Q, and admitted L's phone. Q's own record admits a device with
     /// the phone's id, under the phone's keys or its own; F follows Q, and Q's device signs a
     /// removal of the phone into F's record. The phone stays L's and active. Two of F's devices
-    /// that admit the id concurrently, one for L and one for Q, leave it to neither, for good,
-    /// and touch no other device.
+    /// that admit the id concurrently, one for L and one for Q, leave it to the admission first
+    /// by id on every replica, touch no other device, and sign nothing more.
     @Test(arguments: [false, true])
     func `R7-3 Another reader never claims or removes a reader's device`(copied: Bool) throws {
         var mix = Mix(state: copied ? 0xE73C : 0xE73)
@@ -837,11 +837,15 @@ nonisolated struct SyncMembershipAdversaryTests {
         var onF = before, onM = before
         SyncLinkedFollow.follow(l, in: &onF, own: [lOwn], pins: [lOwn.anchor], by: f, now: 5)
         SyncLinkedFollow.follow(q, in: &onM, own: [qOwn], pins: [qOwn.anchor], by: m, now: 5)
+        let forL = try #require(onF.resolve().members[lPhone.device]?.admission)
+        let forQ = try #require(onM.resolve().members[lPhone.device]?.admission)
+        var other = onM
+        other.merge(onF)
         onF.merge(onM)
         let contested = try onF.resolve()
-        #expect(contested.members[lPhone.device]?.removed == true)
-        #expect(contested.members[lPhone.device]?.removedBy == nil)
-        #expect(Set(contested.active.map(\.device)) == [f.device, m.device, qPhone.device])
+        #expect(try other.resolve().members == contested.members)
+        #expect(contested.members[lPhone.device]?.person == (forL < forQ ? l : q))
+        #expect(Set(contested.active.map(\.device)) == [f.device, m.device, lPhone.device, qPhone.device])
         #expect(!SyncLinkedFollow.follow(l, in: &onF, own: [lOwn], by: f, now: 7))
         #expect(!SyncLinkedFollow.follow(q, in: &onF, own: [qOwn], by: m, now: 7))
     }

@@ -131,9 +131,9 @@ extension SyncCoordinator {
                     return try running.members.merge(record, identity: running.identity)
                 }
                 guard let own = try running.members.record(for: running.engine.replica.journal),
-                      own.followedAnchors.contains(record.anchor)
+                      let person = own.person(following: record.anchor)
                 else { return false }
-                return try running.members.takeFollowed(record)
+                return try running.members.takeFollowed(record, person: person)
             } catch {
                 log.error("Linked record not merged: \(String(describing: error), privacy: .public)")
                 return false
@@ -205,7 +205,8 @@ extension SyncCoordinator {
         let followed = running.members.followedRecords
         var changed = false
         for person in own.shares.filter({ $0.value.scope != nil }).keys.sorted(by: { $0.uuidString < $1.uuidString }) {
-            changed = SyncLinkedFollow.follow(person, in: &record, own: followed, by: running.identity, now: Self.now) || changed
+            let theirs = followed.filter { $0.person == person }.map(\.record)
+            changed = SyncLinkedFollow.follow(person, in: &record, own: theirs, by: running.identity, now: Self.now) || changed
         }
         if changed {
             do {
@@ -220,12 +221,13 @@ extension SyncCoordinator {
         }
         let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
         let anchors = record.followedAnchors
-        for person in followed where anchors.contains(person.anchor) && running.members.followedNeedsSharing(person) {
+        for (_, followedRecord) in followed
+            where anchors.contains(followedRecord.anchor) && running.members.followedNeedsSharing(followedRecord) {
             do {
                 if !others.isEmpty {
-                    try await running.transport.send(SyncControlEnvelope.membership(person).encoded, to: others)
+                    try await running.transport.send(SyncControlEnvelope.membership(followedRecord).encoded, to: others)
                 }
-                try running.members.followedShared(person)
+                try running.members.followedShared(followedRecord)
             } catch {
                 log.error("Followed record not shared: \(String(describing: error), privacy: .public)")
             }
@@ -358,9 +360,11 @@ extension SyncCoordinator {
             do {
                 // The accept came through the pairing mailbox, so its record is the person's own
                 // journal's: the anchor every admission of theirs follows from now on.
-                try running.members.takeFollowed(accept.record)
+                guard try running.members.takeFollowed(accept.record, person: peer.person)
+                    || running.members.followedRecords(of: peer.person).contains(where: { $0.anchor == accept.record.anchor })
+                else { return }
                 SyncLinkedFollow.follow(
-                    peer.person, in: &record, own: running.members.followedRecords, pins: [accept.record.anchor],
+                    peer.person, in: &record, own: running.members.followedRecords(of: peer.person), pins: [accept.record.anchor],
                     by: running.identity, now: Self.now,
                 )
                 try running.members.save(record)
