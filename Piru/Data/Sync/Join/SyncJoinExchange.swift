@@ -48,11 +48,11 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
         SyncJoinCheck.wordNumbers(transcript: transcript).map { SyncJoinWords.all[$0] }
     }
 
-    init(host: SyncJoinParty, guest: SyncJoinParty, journal: UUID, nonce: Data) {
+    init(host: SyncJoinParty, guest: SyncJoinParty, journal: UUID, hostNonce: Data, guestNonce: Data) {
         self.host = host
         self.guest = guest
         self.journal = journal
-        transcript = SyncJoinCheck.transcript(old: host, new: guest, nonce: nonce)
+        transcript = SyncJoinCheck.transcript(old: host, new: guest, oldNonce: hostNonce, nonce: guestNonce)
     }
 }
 
@@ -77,14 +77,21 @@ nonisolated struct SyncJoinHost: Sendable {
 
     let me: SyncJoinParty
     let journal: UUID
+    /// Sent in the offer, after the new device's commit has fixed its own nonce.
+    private let nonce: Data
     private(set) var state = State.waitingForCommit
     /// The number of the last message taken.
     private(set) var seen = 0
     private var offer: Data?
 
-    init(me: SyncJoinParty, journal: UUID) {
+    init(me: SyncJoinParty, journal: UUID, nonce: Data) {
         self.me = me
         self.journal = journal
+        self.nonce = nonce
+    }
+
+    init(me: SyncJoinParty, journal: UUID) {
+        self.init(me: me, journal: journal, nonce: SyncJoinMessage.freshNonce())
     }
 
     var isDone: Bool {
@@ -102,7 +109,9 @@ nonisolated struct SyncJoinHost: Sendable {
         case .waitingForCommit:
             guard message.from != me.mailbox else { return fail(.outOfOrder) }
             guard case let .commit(commit) = SyncJoinMessage.decode(message.body) else { return fail(.malformed) }
-            guard let offer = try? SyncJoinMessage.offer(me, journal: journal).encoded else { return fail(.malformed) }
+            guard let offer = try? SyncJoinMessage.offer(me, journal: journal, nonce: nonce).encoded else {
+                return fail(.malformed)
+            }
             self.offer = offer
             state = .waitingForOwnOffer(commit: commit, guest: message.from)
             return .post(offer)
@@ -119,7 +128,9 @@ nonisolated struct SyncJoinHost: Sendable {
                 == commit
             else { return fail(.commitMismatch) }
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
-            let confirmation = SyncJoinConfirmation(host: me, guest: party, journal: journal, nonce: nonce)
+            let confirmation = SyncJoinConfirmation(
+                host: me, guest: party, journal: journal, hostNonce: self.nonce, guestNonce: nonce,
+            )
             state = .confirming(confirmation)
             return .confirm(confirmation)
         case .confirming, .failed:
@@ -139,7 +150,7 @@ nonisolated struct SyncJoinGuest: Sendable {
     enum State: Hashable, Sendable {
         case waitingForOwnCommit
         case waitingForOffer
-        case waitingForOwnReveal(host: SyncJoinParty, journal: UUID, mailbox: String)
+        case waitingForOwnReveal(host: SyncJoinParty, journal: UUID, hostNonce: Data, mailbox: String)
         case confirming(SyncJoinConfirmation)
         case failed(SyncJoinFailure)
     }
@@ -156,7 +167,7 @@ nonisolated struct SyncJoinGuest: Sendable {
     }
 
     init(me: SyncJoinParty) {
-        self.init(me: me, nonce: Data(SymmetricKey(size: .bits256).withUnsafeBytes { Array($0) }))
+        self.init(me: me, nonce: SyncJoinMessage.freshNonce())
     }
 
     /// The first message: posted before reading anything.
@@ -186,17 +197,21 @@ nonisolated struct SyncJoinGuest: Sendable {
             return .wait
         case .waitingForOffer:
             guard message.from != me.mailbox else { return fail(.outOfOrder) }
-            guard case let .offer(party, journal) = SyncJoinMessage.decode(message.body) else { return fail(.malformed) }
+            guard case let .offer(party, journal, hostNonce) = SyncJoinMessage.decode(message.body) else {
+                return fail(.malformed)
+            }
             guard party.mailbox == message.from else { return fail(.wrongSender) }
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
             guard let reveal = try? SyncJoinMessage.reveal(me, nonce: nonce).encoded else { return fail(.malformed) }
             self.reveal = reveal
-            state = .waitingForOwnReveal(host: party, journal: journal, mailbox: message.from)
+            state = .waitingForOwnReveal(host: party, journal: journal, hostNonce: hostNonce, mailbox: message.from)
             return .post(reveal)
-        case let .waitingForOwnReveal(party, journal, mailbox):
+        case let .waitingForOwnReveal(party, journal, hostNonce, mailbox):
             guard message.from == me.mailbox else { return fail(message.from == mailbox ? .outOfOrder : .thirdSender) }
             guard message.body == reveal else { return fail(.malformed) }
-            let confirmation = SyncJoinConfirmation(host: party, guest: me, journal: journal, nonce: nonce)
+            let confirmation = SyncJoinConfirmation(
+                host: party, guest: me, journal: journal, hostNonce: hostNonce, guestNonce: nonce,
+            )
             state = .confirming(confirmation)
             return .confirm(confirmation)
         case .confirming, .failed:

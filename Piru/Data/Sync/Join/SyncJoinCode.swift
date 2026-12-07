@@ -123,14 +123,19 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
 nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// 1, new device: `SHA-256(signing key ‖ agreement key ‖ nonce)`.
     case commit(Data)
-    /// 2, old device: its keys and the journal.
-    case offer(SyncJoinParty, journal: UUID)
+    /// 2, old device: its keys, the journal and a fresh nonce, sent after the commit fixes the
+    /// new device's nonce, so neither side can choose the check words.
+    case offer(SyncJoinParty, journal: UUID, nonce: Data)
     /// 3, new device: its keys and the nonce, opening the commit.
     case reveal(SyncJoinParty, nonce: Data)
 
     static let nonceLength = 32
     /// Names, the longest field a device chooses, are cut to this many characters.
     static let maxNameLength = 64
+
+    static func freshNonce() -> Data {
+        SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+    }
 
     static func commitment(signingKey: Data, agreementKey: Data, nonce: Data) -> Data {
         Data(SHA256.hash(data: signingKey + agreementKey + nonce))
@@ -150,8 +155,8 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
         switch message {
         case let .commit(commitment):
             return commitment.count == 32 ? message : nil
-        case let .offer(party, _):
-            return party.hasValidKeys && party.name.count <= maxNameLength ? message : nil
+        case let .offer(party, _, nonce):
+            return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
         case let .reveal(party, nonce):
             return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
         }
@@ -163,10 +168,10 @@ nonisolated enum SyncJoinCheck {
     private static let context = Data("glass.kagerou.piru.sync.join.sas.v1\n".utf8)
 
     /// What the check words are drawn from, and what binds the welcome to this exchange:
-    /// `SHA-256(context ‖ old keys ‖ new keys ‖ nonce)`.
-    static func transcript(old: SyncJoinParty, new: SyncJoinParty, nonce: Data) -> Data {
+    /// `SHA-256(context ‖ old keys ‖ new keys ‖ old nonce ‖ new nonce)`.
+    static func transcript(old: SyncJoinParty, new: SyncJoinParty, oldNonce: Data, nonce: Data) -> Data {
         Data(SHA256.hash(
-            data: context + old.signingKey + old.agreementKey + new.signingKey + new.agreementKey + nonce,
+            data: context + old.signingKey + old.agreementKey + new.signingKey + new.agreementKey + oldNonce + nonce,
         ))
     }
 
@@ -177,7 +182,8 @@ nonisolated enum SyncJoinCheck {
         return [Int(bits >> 22 & 0x7FF), Int(bits >> 11 & 0x7FF), Int(bits & 0x7FF)]
     }
 
-    static func words(old: SyncJoinParty, new: SyncJoinParty, nonce: Data) -> [String] {
-        wordNumbers(transcript: transcript(old: old, new: new, nonce: nonce)).map { SyncJoinWords.all[$0] }
+    static func words(old: SyncJoinParty, new: SyncJoinParty, oldNonce: Data, nonce: Data) -> [String] {
+        wordNumbers(transcript: transcript(old: old, new: new, oldNonce: oldNonce, nonce: nonce))
+            .map { SyncJoinWords.all[$0] }
     }
 }

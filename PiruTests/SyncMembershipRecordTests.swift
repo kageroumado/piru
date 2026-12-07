@@ -214,6 +214,135 @@ struct SyncMembershipRecordTests {
         let changed = merged.merge(other)
         #expect(!changed)
     }
+
+    // MARK: Causal order
+
+    @Test
+    func `A statement waits until everything it saw has arrived`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var full = try founded(by: a)
+        try full.admit(b, by: a, person: owner, now: 2)
+        let admitB = try #require(full.statements.keys.first { $0 != full.anchor })
+        try full.admit(c, by: b, person: owner, now: 3)
+        let admitC = try #require(full.statements.keys.first { $0 != full.anchor && $0 != admitB })
+
+        var partial = try founded(by: a)
+        try partial.insert(#require(full.statements[admitC]))
+        #expect(try partial.resolve().active.map(\.device) == [a.device])
+        try partial.insert(#require(full.statements[admitB]))
+        #expect(try Set(partial.resolve().active.map(\.device)) == [a.device, b.device, c.device])
+    }
+
+    @Test
+    func `A statement citing a predecessor that does not exist never takes effect`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        try record.forge(.admit, about: b.device, keys: b, signer: a, seen: record.statements.keys.sorted() + ["fabricated"])
+        #expect(try record.resolve().members[b.device] == nil)
+    }
+
+    @Test
+    func `A statement whose past leaves out what its predecessors saw never takes effect`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        let admitB = try #require(record.statements.keys.first { $0 != record.anchor })
+        try record.admit(c, by: a, person: owner, now: 3)
+        let gapped = record.statements.keys.filter { $0 != admitB }.sorted()
+        try record.forge(.admit, about: d.device, keys: d, signer: a, seen: gapped)
+        #expect(try record.resolve().members[d.device] == nil)
+    }
+
+    @Test
+    func `A removed device's backdated statements have no effect wherever they sort`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        let before = record.statements.keys.sorted()
+        try record.remove(b.device, by: a, now: 3)
+        let newcomers = (0 ..< 12).map { _ in makeIdentity() }
+        for newcomer in newcomers {
+            try record.forge(.admit, about: newcomer.device, keys: newcomer, signer: b, seen: before, person: owner)
+        }
+        let resolved = try record.resolve()
+        #expect(resolved.active.map(\.device) == [a.device])
+        #expect(newcomers.allSatisfy { resolved.members[$0.device] == nil })
+    }
+
+    @Test
+    func `A removed device's backdated counter-removal keeps it removed and gains it nothing`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        let e = makeIdentity(), f = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(d, by: a, person: owner, now: 4)
+        let bSaw = record
+        try record.remove(b.device, by: a, now: 5)
+        try record.admit(e, by: a, person: owner, now: 6)
+
+        var onB = bSaw
+        try onB.remove(a.device, by: b, now: 7)
+        try onB.forge(.admit, about: f.device, keys: f, signer: b, person: owner)
+        record.merge(onB)
+
+        let resolved = try record.resolve()
+        #expect(resolved.members[b.device]?.removed == true)
+        #expect(resolved.members[f.device] == nil)
+        #expect(resolved.isActive(c.device))
+        #expect(resolved.isActive(d.device))
+        // Fail closed: the pair is removed, and what the remover signed unseen by the counter-removal waits on re-admission.
+        #expect(resolved.members[a.device]?.removed == true)
+        #expect(resolved.members[e.device] == nil)
+        var recovered = record
+        try recovered.admit(e, by: c, person: owner, now: 8)
+        #expect(try recovered.resolve().isActive(e.device))
+    }
+
+    @Test
+    func `Two devices that remove each other concurrently are both removed`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        var onB = record, onC = record
+        try onB.remove(c.device, by: b, now: 4)
+        try onC.remove(b.device, by: c, now: 4)
+        onB.merge(onC)
+        onC.merge(onB)
+        #expect(try onB.resolve() == onC.resolve())
+        #expect(try onB.resolve().active.map(\.device) == [a.device])
+    }
+
+    @Test
+    func `The founder is removed by another device only while a third device of the owner stays`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        var alone = record
+        try alone.remove(a.device, by: b, now: 3)
+        #expect(try alone.resolve().isActive(a.device))
+
+        try record.admit(c, by: a, person: owner, now: 4)
+        try record.remove(a.device, by: b, now: 5)
+        let resolved = try record.resolve()
+        #expect(!resolved.isActive(a.device))
+        #expect(Set(resolved.active.map(\.device)) == [b.device, c.device])
+    }
+
+    @Test
+    func `A statement that saw one later set aside still takes effect`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        var onB = record
+        try onB.admit(c, by: b, person: owner, now: 3)
+        try record.remove(b.device, by: a, now: 4)
+        record.merge(onB)
+        #expect(try record.resolve().members[c.device] == nil)
+        try record.admit(d, by: a, person: owner, now: 5)
+        #expect(try record.resolve().isActive(d.device))
+    }
 }
 
 /// SplitMix64, so a failing shuffle replays from its seed.

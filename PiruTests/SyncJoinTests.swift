@@ -78,6 +78,7 @@ private struct Vectors: Decodable {
         let oldAgreementKey: String
         let newSigningKey: String
         let newAgreementKey: String
+        let oldNonce: String
         let nonce: String
         let transcript: String
         let words: [String]
@@ -146,7 +147,7 @@ struct SyncJoinCodeTests {
     }
 
     @Test(arguments: [
-        "", "4 orange tiger", "4 orange tiger lemon apple", "100 orange tiger lemon", "-1 orange tiger lemon",
+        "", "4 orange tiger", "4 orange tiger lemon apple", "100 orange tiger lemon", "4.5 orange tiger lemon",
         "+4 orange tiger lemon", "4 orange tiger amber", "orange tiger lemon 4", "piru://pair?code=4%20orange%20tiger%20lemon",
         "piru://sync-join", "٤ orange tiger lemon",
     ])
@@ -174,9 +175,9 @@ struct SyncJoinCodeTests {
                 device: SyncDeviceID(), signingKey: Data(hex: vector.newSigningKey),
                 agreementKey: Data(hex: vector.newAgreementKey), name: "", platform: "",
             )
-            let nonce = Data(hex: vector.nonce)
-            #expect(SyncJoinCheck.transcript(old: old, new: new, nonce: nonce).hex == vector.transcript)
-            #expect(SyncJoinCheck.words(old: old, new: new, nonce: nonce) == vector.words)
+            let oldNonce = Data(hex: vector.oldNonce), nonce = Data(hex: vector.nonce)
+            #expect(SyncJoinCheck.transcript(old: old, new: new, oldNonce: oldNonce, nonce: nonce).hex == vector.transcript)
+            #expect(SyncJoinCheck.words(old: old, new: new, oldNonce: oldNonce, nonce: nonce) == vector.words)
             #expect(SyncJoinMessage.commitment(signingKey: new.signingKey, agreementKey: new.agreementKey, nonce: nonce).hex
                 == vector.commit)
             #expect(new.mailbox == vector.newMailbox)
@@ -266,10 +267,12 @@ struct SyncJoinExchangeTests {
         )
         let nonce = Data(repeating: 7, count: 32)
         let hostSaw = SyncJoinConfirmation(
-            host: party(host, "Mac"), guest: party(mallory, "Pixel"), journal: record.journal, nonce: nonce,
+            host: party(host, "Mac"), guest: party(mallory, "Pixel"), journal: record.journal,
+            hostNonce: nonce, guestNonce: nonce,
         )
         let guestSaw = SyncJoinConfirmation(
-            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: nonce,
+            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal,
+            hostNonce: nonce, guestNonce: nonce,
         )
         let welcome = try SyncJoinAdmission.admit(hostSaw, into: &record, identity: host, now: 2)
         #expect(throws: SignedSyncJoinWelcome.OpenError.notThisExchange) { try welcome.open(guestSaw) }
@@ -282,10 +285,12 @@ struct SyncJoinExchangeTests {
             journal: UUID(), person: UUID(), identity: mallory, name: "Mac", platform: "macOS", now: 1,
         )
         let confirmation = SyncJoinConfirmation(
-            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: Data(count: 32),
+            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal,
+            hostNonce: Data(count: 32), guestNonce: Data(count: 32),
         )
         let forged = SyncJoinConfirmation(
-            host: party(mallory, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: Data(count: 32),
+            host: party(mallory, "Mac"), guest: party(guest, "Pixel"), journal: record.journal,
+            hostNonce: Data(count: 32), guestNonce: Data(count: 32),
         )
         let welcome = try SyncJoinAdmission.admit(forged, into: &record, identity: mallory, now: 2)
         #expect(throws: SignedSyncJoinWelcome.OpenError.badSignature) { try welcome.open(confirmation) }
@@ -342,6 +347,7 @@ struct SyncJoinMachineTests {
     private let hostParty = party(identity(), "Mac")
     private let guestParty = party(identity(), "Pixel")
     private let nonce = Data(repeating: 9, count: 32)
+    private let hostNonce = Data(repeating: 8, count: 32)
 
     private func message(_ number: Int, _ from: SyncJoinParty, _ body: SyncJoinMessage) throws -> SyncJoinSlotMessage {
         try SyncJoinSlotMessage(number: number, from: from.mailbox, body: body.encoded)
@@ -353,7 +359,7 @@ struct SyncJoinMachineTests {
 
     /// A host that has taken the commit and seen its own offer.
     private func hostAwaitingReveal() throws -> (SyncJoinHost, offer: Data) {
-        var host = SyncJoinHost(me: hostParty, journal: UUID())
+        var host = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         guard case let .post(offer) = try host.receive(message(1, guestParty, commit)) else { throw SyncJoinFailure.malformed }
         #expect(host.receive(SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offer)) == .wait)
         return (host, offer)
@@ -364,7 +370,7 @@ struct SyncJoinMachineTests {
         var (host, _) = try hostAwaitingReveal()
         let step = try host.receive(message(3, guestParty, .reveal(guestParty, nonce: nonce)))
         guard case let .confirm(confirmation) = step else { Issue.record("Expected words, got \(step)"); return }
-        #expect(confirmation.words == SyncJoinCheck.words(old: hostParty, new: guestParty, nonce: nonce))
+        #expect(confirmation.words == SyncJoinCheck.words(old: hostParty, new: guestParty, oldNonce: hostNonce, nonce: nonce))
     }
 
     @Test
@@ -391,20 +397,20 @@ struct SyncJoinMachineTests {
         #expect(try host.receive(message(3, stranger, .reveal(stranger, nonce: nonce))) == .fail(.thirdSender))
         var guest = SyncJoinGuest(me: guestParty, nonce: nonce)
         _ = try guest.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit))
-        _ = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID())))
+        _ = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID(), nonce: hostNonce)))
         #expect(try guest.receive(message(3, stranger, .commit(Data(count: 32)))) == .fail(.thirdSender))
     }
 
     @Test
     func `A reveal before the host's offer, a gap or a repeat fails`() throws {
-        var early = SyncJoinHost(me: hostParty, journal: UUID())
+        var early = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         _ = try early.receive(message(1, guestParty, commit))
         #expect(try early.receive(message(2, guestParty, .reveal(guestParty, nonce: nonce))) == .fail(.outOfOrder))
 
-        var gap = SyncJoinHost(me: hostParty, journal: UUID())
+        var gap = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         #expect(try gap.receive(message(2, guestParty, commit)) == .fail(.outOfOrder))
 
-        var replay = SyncJoinHost(me: hostParty, journal: UUID())
+        var replay = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         _ = try replay.receive(message(1, guestParty, commit))
         #expect(try replay.receive(message(1, guestParty, commit)) == .fail(.outOfOrder))
 
@@ -421,7 +427,7 @@ struct SyncJoinMachineTests {
         for guest in [first, second] {
             var guest = guest
             _ = try guest.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit))
-            guard case let .post(reveal) = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID()))) else {
+            guard case let .post(reveal) = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID(), nonce: hostNonce))) else {
                 Issue.record("No reveal"); return
             }
             guard case let .confirm(confirmation) = guest.receive(
@@ -437,22 +443,49 @@ struct SyncJoinMachineTests {
         var mirror = SyncJoinGuest(me: guestParty, nonce: nonce)
         _ = try mirror.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: mirror.commit))
         #expect(try mirror.receive(SyncJoinSlotMessage(
-            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(guestParty, journal: UUID()).encoded,
+            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(guestParty, journal: UUID(), nonce: hostNonce).encoded,
         )) == .fail(.wrongSender))
 
         var spoofed = SyncJoinGuest(me: guestParty, nonce: nonce)
         _ = try spoofed.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: spoofed.commit))
         #expect(try spoofed.receive(SyncJoinSlotMessage(
-            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(hostParty, journal: UUID()).encoded,
+            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(hostParty, journal: UUID(), nonce: hostNonce).encoded,
         )) == .fail(.wrongSender))
     }
 
     @Test
     func `Malformed messages fail`() throws {
-        var host = SyncJoinHost(me: hostParty, journal: UUID())
+        var host = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         #expect(host.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: Data("{}".utf8)))
             == .fail(.malformed))
-        var short = SyncJoinHost(me: hostParty, journal: UUID())
+        var short = SyncJoinHost(me: hostParty, journal: UUID(), nonce: hostNonce)
         #expect(try short.receive(message(1, guestParty, .commit(Data(count: 31)))) == .fail(.malformed))
+    }
+
+    /// A man in the middle holds every key and nonce but the two honest nonces. It finishes the
+    /// new device's side first, so it knows the words that side shows, then grinds the nonce it
+    /// commits to the old device until the first word matches under a guess of the old device's
+    /// nonce. The old device's fresh nonce, sent after that commit, leaves the grind worth chance.
+    @Test
+    func `A man in the middle who grinds its committed nonce matches only by chance`() {
+        let host = party(identity(), "Mac"), fakeGuest = party(identity(), "Pixel")
+        let target = SyncJoinCheck.wordNumbers(transcript: Data(SHA256.hash(data: Data("words the new device shows".utf8))))
+        let guess = Data(count: 32)
+        var ground: [Data] = []
+        var candidate = 0
+        while ground.count < 16 {
+            candidate += 1
+            let nonce = Data(SHA256.hash(data: Data("mallory \(candidate)".utf8)))
+            let transcript = SyncJoinCheck.transcript(old: host, new: fakeGuest, oldNonce: guess, nonce: nonce)
+            if SyncJoinCheck.wordNumbers(transcript: transcript)[0] == target[0] { ground.append(nonce) }
+        }
+        var matches = 0
+        for (index, nonce) in ground.enumerated() {
+            let fresh = Data(SHA256.hash(data: Data("honest old device \(index)".utf8)))
+            let transcript = SyncJoinCheck.transcript(old: host, new: fakeGuest, oldNonce: fresh, nonce: nonce)
+            if SyncJoinCheck.wordNumbers(transcript: transcript)[0] == target[0] { matches += 1 }
+        }
+        // Chance is 16 in 2048 for one word, under one in 10^9 for three of them.
+        #expect(matches <= 2)
     }
 }
