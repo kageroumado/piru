@@ -195,7 +195,10 @@ struct SyncJoinCodeTests {
 
 @Suite("Sync join: the exchange")
 struct SyncJoinExchangeTests {
-    private let soon = ContinuousClock.now + .seconds(5)
+    /// Long enough that a loaded test host never reads as an expiry.
+    private var soon: ContinuousClock.Instant {
+        .now + .seconds(30)
+    }
 
     @Test
     func `Old and new device show the same words, and the welcome admits the new one`() async throws {
@@ -487,5 +490,115 @@ struct SyncJoinMachineTests {
         }
         // Chance is 16 in 2048 for one word, under one in 10^9 for three of them.
         #expect(matches <= 2)
+    }
+}
+
+/// Welcomes held by device, as the relay's mailboxes would.
+private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
+    private(set) var held: [SyncDeviceID: SignedSyncJoinWelcome] = [:]
+
+    func deliver(_ welcome: SignedSyncJoinWelcome, to guest: SyncJoinParty) {
+        held[guest.device] = welcome
+    }
+
+    func takeWelcome(for device: SyncDeviceID) -> SignedSyncJoinWelcome? {
+        held.removeValue(forKey: device)
+    }
+}
+
+@MainActor
+@Suite("Sync join: the new device's confirmation")
+struct SyncJoinGuestFlowTests {
+    private let slots = FakeSlots()
+    private let mail = FakeMail()
+    private let host = identity(), guest = identity()
+    private let code = SyncJoinCode.random()
+
+    private final class Installs {
+        var journals: [UUID] = []
+        var setups = 0
+    }
+
+    private func model(_ installs: Installs) -> SyncJoinModel {
+        let link = SyncJoinLink(
+            rendezvous: FakeRendezvous(slots: slots, mailbox: party(guest, "Pixel").mailbox), delivery: mail, inbox: mail,
+        )
+        return SyncJoinModel {
+            installs.setups += 1
+            return SyncJoinSetup(link: link, me: party(guest, "Pixel")) { installs.journals.append($0.welcome.journal) }
+        }
+    }
+
+    private func until(_ condition: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(20)
+        while !condition() {
+            guard ContinuousClock.now < end else { throw SyncJoinFailure.expired }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    /// Runs the old device's side through the words, admits the new device and sends the welcome.
+    private func hostAdmits(journal: UUID) async throws {
+        var record = try SyncMembershipRecord.found(
+            journal: journal, person: UUID(), identity: host, name: "Mac", platform: "macOS", now: 1,
+        )
+        let confirmation = try await SyncJoinExchange.host(
+            code: code, me: party(host, "Mac"), journal: journal,
+            rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox),
+            until: .now + .seconds(30),
+        )
+        let welcome = try SyncJoinAdmission.admit(confirmation, into: &record, identity: host, now: 2)
+        try await mail.deliver(welcome, to: confirmation.guest)
+    }
+
+    private var isConfirming: (SyncJoinModel) -> Bool {
+        { if case .confirming = $0.phase { true } else { false } }
+    }
+
+    @Test
+    func `A code from a link starts nothing until Join`() async throws {
+        let installs = Installs()
+        let link = try #require(DeepLink.decode(code.url))
+        #expect(link.sheet == .syncJoin(code: code.text))
+        let join = model(installs)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(join.phase == .entering)
+        #expect(installs.setups == 0)
+        #expect(try await slots.messages(in: code.slot, after: 0).isEmpty)
+    }
+
+    @Test
+    func `The new device shows the host's name and words, and installs nothing before They Match`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        let journal = UUID()
+        async let hostSide: Void = hostAdmits(journal: journal)
+        join.join(code.text)
+        try await hostSide
+        try await until { isConfirming(join) }
+        guard case let .confirming(confirmation) = join.phase else { return }
+        #expect(confirmation.host.name == "Mac")
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(installs.journals.isEmpty)
+        #expect(isConfirming(join))
+
+        join.match()
+        try await until { join.phase == .joined }
+        #expect(installs.journals == [journal])
+    }
+
+    @Test
+    func `They Don't Match installs nothing and leaves the welcome unread`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        async let hostSide: Void = hostAdmits(journal: UUID())
+        join.join(code.text)
+        try await hostSide
+        try await until { isConfirming(join) }
+        join.decline()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(join.phase == .declined)
+        #expect(installs.journals.isEmpty)
+        #expect(await mail.held[guest.device] != nil)
     }
 }

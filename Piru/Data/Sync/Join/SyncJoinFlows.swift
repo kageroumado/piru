@@ -56,6 +56,16 @@ final class SyncDevicesModel {
         await load()
         await SyncCoordinator.shared.pass()
     }
+
+    /// Reset Sync: a fresh journal from this device's data, which the other devices join again.
+    func reset() async {
+        do {
+            try await SyncCoordinator.shared.resetSync()
+        } catch {
+            log.error("Sync not reset: \(String(describing: error), privacy: .public)")
+        }
+        await load()
+    }
 }
 
 /// Add a Device, on the device that has the journal: shows a code, waits for the new device,
@@ -160,30 +170,67 @@ final class SyncAddDeviceModel {
     }
 }
 
-/// Join with a Code, on the new device: turns sync on, meets the other device at the code's
-/// slot, shows the words, then waits for the welcome and joins the journal it names.
+/// What a join on this device runs over: the link to the other device, this device as the code
+/// exchange names it, and what installs the welcome once the person confirms.
+struct SyncJoinSetup {
+    let link: SyncJoinLink
+    let me: SyncJoinParty
+    /// Saves the joined journal's record and sync state, turns sync on and starts it.
+    let install: (VerifiedSyncJoinWelcome) async throws -> Void
+
+    /// This device's setup, with sync off or on. Turns nothing on.
+    static func current() async -> Self? {
+        guard let (identity, stateDirectory) = try? await SyncCoordinator.shared.joinSetup(),
+              let link = SyncJoinLink.current(identity: identity)
+        else { return nil }
+        let me = SyncJoinParty(identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
+        return Self(link: link, me: me) { verified in
+            try SyncMembershipStore(stateDirectory: stateDirectory)
+                .install(verified, device: identity.device, stateDirectory: stateDirectory)
+            UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
+            await SyncCoordinator.shared.restart()
+        }
+    }
+}
+
+/// Join with a Code, on the new device. A code, typed, scanned or from a link, only fills the
+/// field: the exchange starts when the person taps Join. Both devices then show the three words
+/// and the other's name, and nothing is installed, turned on or sent until the person taps
+/// They Match here, whatever the other device does.
 @Observable
 final class SyncJoinModel {
     enum Phase: Hashable {
         case entering
         case connecting
+        /// The words are up; the person compares them and the other device's name.
         case confirming(SyncJoinConfirmation)
+        /// They Match: waiting for the other device's welcome, then joining.
+        case joining(SyncJoinConfirmation)
         case joined
+        case declined
         case stopped(SyncJoinProblem)
     }
 
     private(set) var phase = Phase.entering
     private(set) var invalidCode = false
-    private var exchange: Task<Void, Never>?
+    private var task: Task<Void, Never>?
+    private var deadline = ContinuousClock.now
+    private var setup: SyncJoinSetup?
+    private let makeSetup: () async -> SyncJoinSetup?
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+
+    init(setup: @escaping () async -> SyncJoinSetup? = { await SyncJoinSetup.current() }) {
+        makeSetup = setup
+    }
 
     var isWorking: Bool {
         switch phase {
-        case .connecting, .confirming: true
+        case .connecting, .joining: true
         default: false
         }
     }
 
+    /// The person tapped Join: meets the other device at the code's slot and shows the words.
     func join(_ text: String) {
         guard let code = SyncJoinCode(parsing: text) else {
             invalidCode = true
@@ -191,37 +238,60 @@ final class SyncJoinModel {
         }
         invalidCode = false
         phase = .connecting
-        exchange = Task(name: "Join with a code") { await run(code) }
+        deadline = ContinuousClock.now + SyncJoinCode.lifetime
+        task = Task(name: "Join with a code") { await exchange(code) }
+    }
+
+    /// The person tapped They Match: takes the welcome, checks it against the words, and joins.
+    func match() {
+        guard case let .confirming(confirmation) = phase, let setup else { return }
+        phase = .joining(confirmation)
+        task = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
+    }
+
+    /// The person tapped They Don't Match: nothing is installed, and a welcome that arrives is left unread.
+    func decline() {
+        task?.cancel()
+        phase = .declined
     }
 
     func cancel() {
-        exchange?.cancel()
+        task?.cancel()
     }
 
-    private func run(_ code: SyncJoinCode) async {
-        UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
-        await SyncCoordinator.shared.applySwitch()
-        guard let context = await SyncCoordinator.shared.joinContext,
-              let link = SyncJoinLink.current(identity: context.identity)
-        else { return phase = .stopped(.unavailable) }
-        let me = SyncJoinParty(context.identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
-        let deadline = ContinuousClock.now + SyncJoinCode.lifetime
+    private func exchange(_ code: SyncJoinCode) async {
+        guard let setup = await makeSetup() else { return phase = .stopped(.unavailable) }
+        self.setup = setup
         do {
             let confirmation = try await SyncJoinExchange.guest(
-                code: code, machine: SyncJoinGuest(me: me), rendezvous: link.rendezvous, until: deadline,
+                code: code, machine: SyncJoinGuest(me: setup.me), rendezvous: setup.link.rendezvous, until: deadline,
             )
             phase = .confirming(confirmation)
-            let verified = try await welcome(for: confirmation, from: link.inbox, until: deadline)
-            try context.members.install(verified, device: context.identity.device, stateDirectory: context.stateDirectory)
-            await SyncCoordinator.shared.restart()
-            phase = .joined
-        } catch is CancellationError {
-            return
-        } catch SyncJoinFailure.expired {
-            phase = .stopped(.expired)
-        } catch is SignedSyncJoinWelcome.OpenError {
-            phase = .stopped(.notAdmitted)
         } catch {
+            stop(error)
+        }
+    }
+
+    private func accept(_ confirmation: SyncJoinConfirmation, setup: SyncJoinSetup) async {
+        do {
+            let verified = try await welcome(for: confirmation, from: setup.link.inbox)
+            try Task.checkCancellation()
+            try await setup.install(verified)
+            phase = .joined
+        } catch {
+            stop(error)
+        }
+    }
+
+    private func stop(_ error: any Error) {
+        switch error {
+        case is CancellationError:
+            return
+        case SyncJoinFailure.expired:
+            phase = .stopped(.expired)
+        case is SignedSyncJoinWelcome.OpenError:
+            phase = .stopped(.notAdmitted)
+        default:
             log.error("Join stopped: \(String(describing: error), privacy: .public)")
             phase = .stopped(.failed)
         }
@@ -230,7 +300,7 @@ final class SyncJoinModel {
     /// Waits for the other device's welcome and checks it against the words both showed. A
     /// welcome that fails the check ends the join; the code is spent by then.
     private func welcome(
-        for confirmation: SyncJoinConfirmation, from inbox: any SyncJoinWelcomeInbox, until deadline: ContinuousClock.Instant,
+        for confirmation: SyncJoinConfirmation, from inbox: any SyncJoinWelcomeInbox,
     ) async throws -> VerifiedSyncJoinWelcome {
         while ContinuousClock.now < deadline {
             if let signed = try await inbox.takeWelcome(for: confirmation.guest.device) {

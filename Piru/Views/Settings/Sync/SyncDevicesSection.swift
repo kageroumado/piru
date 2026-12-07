@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// Settings ▸ Data & Backup ▸ Sync, while sync is on: this journal's devices, with Remove on each
-/// other one, and the two ways to bring in another device.
+/// other one, the two ways to bring in another device, and Reset Sync.
 struct SyncDevicesSection: View {
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncDevicesModel.shared
     @State private var removing: SyncMembershipRecord.Member?
+    @State private var resetting = false
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
@@ -39,6 +40,11 @@ struct SyncDevicesSection: View {
             } label: {
                 Label("Join with a Code", systemImage: "keyboard")
             }
+            Button(role: .destructive) {
+                resetting = true
+            } label: {
+                Label("Reset Sync", systemImage: "arrow.counterclockwise")
+            }
         } header: {
             Text("Devices")
         } footer: {
@@ -57,6 +63,15 @@ struct SyncDevicesSection: View {
             }
         } message: { _ in
             Text("It stops getting changes from this journal. What's already on it stays there.")
+        }
+        .confirmationDialog("Reset Sync?", isPresented: $resetting, titleVisibility: .visible) {
+            Button("Reset Sync", role: .destructive) {
+                Task(name: "Reset sync") { await model.reset() }
+            }
+        } message: {
+            Text(
+                "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.",
+            )
         }
     }
 }

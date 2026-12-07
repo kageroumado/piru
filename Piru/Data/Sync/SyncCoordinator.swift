@@ -175,6 +175,26 @@ final class SyncCoordinator {
         )
     }
 
+    /// What a device joining by code works from, with sync off or on: its identity and where its
+    /// sync state lives. Starts nothing.
+    func joinSetup() throws -> (identity: SyncIdentity, stateDirectory: URL)? {
+        guard let stateDirectory = lastStart?.stateDirectory else { return nil }
+        return try (running?.identity ?? SyncIdentity.load(), stateDirectory)
+    }
+
+    /// Reset Sync: leaves this device's journal membership and sync state behind and starts a
+    /// fresh journal that this device founds under a new identity, from the data it holds. No
+    /// record on the device is touched; the other devices join the new journal with a code.
+    func resetSync() async throws {
+        guard let stateDirectory = lastStart?.stateDirectory else { return }
+        stop()
+        if FileManager.default.fileExists(atPath: stateDirectory.path) {
+            try FileManager.default.removeItem(at: stateDirectory)
+        }
+        try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
+        await resume()
+    }
+
     /// Starts again from what is saved: after this device joined a journal by code.
     func restart() async {
         stop()

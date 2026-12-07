@@ -95,6 +95,13 @@ nonisolated struct SyncMembershipStore: Sendable {
         try JSONEncoder().encode(Joined(journal: journal)).write(to: joinedFile, options: .atomic)
     }
 
+    /// Names a fresh journal for the next start, which this device founds. Call on an emptied
+    /// state directory.
+    func startFresh() throws {
+        try prepareDirectory()
+        try JSONEncoder().encode(Joined(journal: UUID())).write(to: joinedFile, options: .atomic)
+    }
+
     private func prepareDirectory() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         #if canImport(Darwin)
