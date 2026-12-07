@@ -39,6 +39,8 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": "기기가 제거되어 자동 참여가 일시 정지되었습니다. 그 기기가 Apple 계정에서 로그아웃되었는지 확인한 다음 다시 켜세요.",
+    "Turn On Automatic Joining": "자동 참여 켜기",
     "Your journal is on one other device.": "저널이 다른 기기 1대에 있습니다.",
     "Your journal is on %lld other devices.": "저널이 다른 기기 %lld대에 있습니다.",
     "Waiting for your other device. Open Piru there.": "다른 기기를 기다리는 중입니다. 그 기기에서 Piru를 여세요.",

@@ -24,6 +24,8 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": "La unión automática está en pausa porque se quitó un dispositivo. Asegúrate de que haya cerrado sesión en tu cuenta de Apple y vuelve a activarla.",
+    "Turn On Automatic Joining": "Activar unión automática",
     "Your journal is on one other device.": "Tu diario está en otro dispositivo.",
     "Your journal is on %lld other devices.": "Tu diario está en otros %lld dispositivos.",
     "Waiting for your other device. Open Piru there.": "Esperando a tu otro dispositivo. Abre Piru en él.",

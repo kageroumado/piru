@@ -36831,6 +36831,58 @@
         }
       }
     },
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La unión automática está en pausa porque se quitó un dispositivo. Asegúrate de que haya cerrado sesión en tu cuenta de Apple y vuelve a activarla."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La unión automática está en pausa porque se quitó un dispositivo. Asegúrate de que haya cerrado sesión en tu cuenta de Apple y vuelve a activarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ajout automatique est en pause car un appareil a été retiré. Vérifie qu’il est déconnecté de ton compte Apple, puis réactive-le."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기가 제거되어 자동 참여가 일시 정지되었습니다. 그 기기가 Apple 계정에서 로그아웃되었는지 확인한 다음 다시 켜세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada automática está pausada porque um dispositivo foi removido. Confira se ele saiu da sua Conta Apple e ative de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматическое подключение приостановлено, потому что устройство было удалено. Убедись, что на нём выполнен выход из учётной записи Apple, затем включи его снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有设备被移除，自动加入已暂停。请确认它已退出你的 Apple 账户，然后重新开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有裝置被移除，自動加入已暫停。請確認它已登出你的 Apple 帳號，然後重新開啟。"
+          }
+        }
+      }
+    },
     "Automatic Live Activity" : {
       "localizations" : {
         "es" : {
@@ -201694,6 +201746,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟「健康」"
+          }
+        }
+      }
+    },
+    "Turn On Automatic Joining" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar unión automática"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar unión automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer l’ajout automatique"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동 참여 켜기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar entrada automática"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить автоподключение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启自动加入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟自動加入"
           }
         }
       }

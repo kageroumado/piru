@@ -13,6 +13,8 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": "Автоматическое подключение приостановлено, потому что устройство было удалено. Убедись, что на нём выполнен выход из учётной записи Apple, затем включи его снова.",
+    "Turn On Automatic Joining": "Включить автоподключение",
     "Your journal is on one other device.": "Твой журнал есть ещё на одном устройстве.",
     "Your journal is on %lld other devices.": "Твой журнал есть ещё на других устройствах: %lld.",
     "Waiting for your other device. Open Piru there.": "Ждём другое твоё устройство. Открой на нём Piru.",
