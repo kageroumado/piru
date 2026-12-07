@@ -73,49 +73,49 @@ struct ContentView: View {
             }
         #endif
         #if DEBUG
-            // `-piruRoute <piru://url>` lands on a screen at launch, for
-            // simulator screenshots: `simctl openurl` is blocked by the
-            // untappable "Open in Piru?" sheet. `-piruRouteTour` walks a list
-            // of them in one session, for profiling (see `RouteTour`).
-            .task {
-                // Once per process: a profile switch rebuilds this view.
-                guard !Self.handledLaunchRoute else { return }
-                Self.handledLaunchRoute = true
-                let args = ProcessInfo.processInfo.arguments
-                if args.contains(ShareDemo.argument) {
-                    await ShareDemo.run()
-                    return
-                }
-                // A substance route resolves in the pushed view's body; a
-                // cold `SubstanceStore.all` asserts in DEBUG.
-                if let i = args.firstIndex(of: "-piruRoute"), args.indices.contains(i + 1),
-                   let url = URL(string: args[i + 1]) {
-                    await SubstanceStore.shared.ensureAllLoaded()
-                    handleDeepLink(url)
-                } else if let tour = RouteTour(arguments: args) {
-                    await SubstanceStore.shared.ensureAllLoaded()
-                    await tour.run(navigator: navigator) { url in
-                        handleDeepLink(url.resolvingLatestSession(in: modelContext))
-                    }
+        // `-piruRoute <piru://url>` lands on a screen at launch, for
+        // simulator screenshots: `simctl openurl` is blocked by the
+        // untappable "Open in Piru?" sheet. `-piruRouteTour` walks a list
+        // of them in one session, for profiling (see `RouteTour`).
+        .task {
+            // Once per process: a profile switch rebuilds this view.
+            guard !Self.handledLaunchRoute else { return }
+            Self.handledLaunchRoute = true
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains(ShareDemo.argument) {
+                await ShareDemo.run()
+                return
+            }
+            // A substance route resolves in the pushed view's body; a
+            // cold `SubstanceStore.all` asserts in DEBUG.
+            if let i = args.firstIndex(of: "-piruRoute"), args.indices.contains(i + 1),
+               let url = URL(string: args[i + 1]) {
+                await SubstanceStore.shared.ensureAllLoaded()
+                handleDeepLink(url)
+            } else if let tour = RouteTour(arguments: args) {
+                await SubstanceStore.shared.ensureAllLoaded()
+                await tour.run(navigator: navigator) { url in
+                    handleDeepLink(url.resolvingLatestSession(in: modelContext))
                 }
             }
+        }
         #endif
-            .onChange(of: scenePhase) {
-                if scenePhase == .active {
-                    let cycle = JournalClockFormat.systemHourCycle
-                    if cycle != systemHourCycle {
-                        systemHourCycle = cycle
-                        #if !os(Android)
-                            JournalClockObservation.shared.refresh(clockFormat)
-                            WidgetCenter.shared.reloadAllTimelines()
-                        #endif
-                    }
-                    ActiveSessionManager.shared.refresh()
-                    // The foreground tick died with the suspension; the Lock
-                    // Screen widget gets a current push and a re-armed tick.
-                    LiveActivityManager.shared.resumeIfRunning()
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                let cycle = JournalClockFormat.systemHourCycle
+                if cycle != systemHourCycle {
+                    systemHourCycle = cycle
+                    #if !os(Android)
+                        JournalClockObservation.shared.refresh(clockFormat)
+                        WidgetCenter.shared.reloadAllTimelines()
+                    #endif
                 }
+                ActiveSessionManager.shared.refresh()
+                // The foreground tick died with the suspension; the Lock
+                // Screen widget gets a current push and a re-armed tick.
+                LiveActivityManager.shared.resumeIfRunning()
             }
+        }
     }
 
     /// The tab bar: floating at the top on iPad, at the bottom on iPhone, in the

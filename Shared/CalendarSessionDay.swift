@@ -177,7 +177,9 @@ nonisolated enum JournalClockFormat: String {
 
     static let defaultsKey = "journalClockFormat"
 
-    static let store = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
+    static var store: UserDefaults {
+        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
+    }
 
     static var current: Self {
         #if !os(Android)
@@ -240,7 +242,7 @@ nonisolated enum JournalClockFormat: String {
 
 #if !os(Android)
     /// Tracks clock reads in open SwiftUI views, including sheets outside the tab tree.
-    nonisolated final class JournalClockObservation: Observable, Sendable {
+    final nonisolated class JournalClockObservation: Observable, Sendable {
         static let shared = JournalClockObservation()
         private let registrar = ObservationRegistrar()
 
