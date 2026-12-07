@@ -103,29 +103,45 @@ final class SessionDetailModel {
         return await HealthKitVitals.shared.vitals(from: start, to: end)
     }
 
-    /// Resolve + simulate the session off the main actor, memoized. Runs on any
-    /// change to the dose signature.
+    /// Resolve + simulate the session off the main actor, memoized. Connects `ToleranceStore`
+    /// slow layers (`sAdaptive + sDeep`, never `sAcute`) and builds a `SleepHorizon.Profile`
+    /// anchored to `startDate`.
     func computeMechanistic(
         supported: Bool,
         doses: [MechanisticSessionModel.DoseInput],
         pharmacology: [String: PharmacologyParameters],
+        startDate: Date,
         signature: Int,
     ) async {
         guard supported else {
             mechanisticResult = nil
             return
         }
-        if let cached = MechanisticModelCache.shared.cached(signature) {
+        let tolerance = MechanisticSessionModel.toleranceInput(from: ToleranceStore.shared.states)
+        let sleepProfile = SleepHorizon.Profile(sessionStart: startDate)
+        var hasher = Hasher()
+        hasher.combine(signature)
+        hasher.combine(tolerance)
+        hasher.combine(sleepProfile)
+        let cacheKey = hasher.finalize()
+
+        if let cached = MechanisticModelCache.shared.cached(cacheKey) {
             mechanisticResult = cached
             return
         }
         let last = doses.map(\.hours).max() ?? 0
-        let tMax = min(48, max(12, last + 12))
-        let result = await Task.detached { MechanisticSessionModel.compute(doses: doses, pharmacology: pharmacology, tMax: tMax) }.value
-        // `.task(id:)` cancels this on a signature change — don't let a stale
-        // simulation land after the newer task has already assigned its result.
+        let tMax = min(48, max(16, last + 16))
+        let result = await Task.detached {
+            MechanisticSessionModel.compute(
+                doses: doses,
+                pharmacology: pharmacology,
+                tMax: tMax,
+                tolerance: tolerance,
+                sleepProfile: sleepProfile,
+            )
+        }.value
         guard !Task.isCancelled else { return }
-        if let result { MechanisticModelCache.shared.insert(signature, result) }
+        if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result
     }
 }

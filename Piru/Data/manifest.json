@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-08.5",
-  "generated_at": "2026-12-08T21:16:40.725009+00:00",
+  "content_version": "2026-12-08.6",
+  "generated_at": "2026-12-08T23:48:58.217906+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 6,
   "sources": {
@@ -96,7 +96,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "4db9d626eb5816c04873b36c81ad9b7837155195627e7d925a76c772cf0ca916",
-  "sqlite_size_bytes": 22044672,
+  "sqlite_sha256": "1591d67a14590db62d1c5dba25ff9a7b92b674f0566297163d05f25802ce5008",
+  "sqlite_size_bytes": 22573056,
   "substance_count": 1691
 }

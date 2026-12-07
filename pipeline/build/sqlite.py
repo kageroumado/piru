@@ -2436,6 +2436,23 @@ CREATE TABLE model_overrides (
     rec_a2                 REAL,
     rec_2c                 REAL,
     rec_2a                 REAL,
+    active_mw              REAL,   -- PopPK active moiety molar mass (NULL ⇒ substances.molecular_weight)
+    freebase_fraction      REAL,   -- salt/prodrug active freebase mass fraction
+    fu                     REAL,   -- plasma unbound fraction
+    vdf_l                  REAL,   -- apparent volume of distribution Vd/F (L)
+    t_lag_hours            REAL,   -- baseline oral absorption lag (h)
+    meal_lag_scale         REAL,   -- fraction of fed-state gastric lag applied
+    is_prodrug             INTEGER, -- 1 when enzymatic conversion precedes active pool
+    prodrug_lag_hours      REAL,   -- prodrug enzymatic cleavage lag (h)
+    k_conv_per_hour        REAL,   -- prodrug conversion rate constant (h⁻¹)
+    c50_da_nm              REAL,   -- unbound plasma C50 for 50% striatal DAT occupancy (nM)
+    w_dat                  REAL,   -- optional coherent human-assay DAT weight override
+    w_net                  REAL,   -- optional coherent human-assay NET weight override
+    w_sert                 REAL,   -- optional coherent human-assay SERT weight override
+    releaser               INTEGER, -- optional releaser(1)/blocker(0) override for prodrugs/coherent panels
+    omega_cl               REAL,   -- PopPK IIV log-SD for clearance
+    omega_lag              REAL,   -- PopPK IIV log-SD for absorption lag
+    omega_ec50             REAL,   -- PopPK IIV log-SD for PD potency
     note                   TEXT
 );
 
@@ -12976,12 +12993,18 @@ class Build:
             if sid is None:
                 stats["orphan_overrides"] += 1
             rec = ov.get("receptor_affinities") or {}
+            is_prodrug = ov.get("is_prodrug")
+            releaser = ov.get("releaser")
             self.cur.execute(
                 "INSERT OR REPLACE INTO model_overrides"
                 "(model_key, substance_id, felt_half_life_minutes, ka_per_hour,"
                 " reference_dose_mg, deplete, koff, mu, mu_eff, gaba, cae, resp,"
-                " rec_h1, rec_a2, rec_2c, rec_2a, note)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " rec_h1, rec_a2, rec_2c, rec_2a,"
+                " active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,"
+                " is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,"
+                " w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50, note)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+                "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     key,
                     sid,
@@ -12999,6 +13022,23 @@ class Build:
                     to_float(rec.get("a2")),
                     to_float(rec.get("c2C")),
                     to_float(rec.get("c2A")),
+                    to_float(ov.get("active_mw")),
+                    to_float(ov.get("freebase_fraction")),
+                    to_float(ov.get("fu")),
+                    to_float(ov.get("vdf_l")),
+                    to_float(ov.get("t_lag_hours")),
+                    to_float(ov.get("meal_lag_scale")),
+                    None if is_prodrug is None else int(bool(is_prodrug)),
+                    to_float(ov.get("prodrug_lag_hours")),
+                    to_float(ov.get("k_conv_per_hour")),
+                    to_float(ov.get("c50_da_nm")),
+                    to_float(ov.get("w_dat")),
+                    to_float(ov.get("w_net")),
+                    to_float(ov.get("w_sert")),
+                    None if releaser is None else int(bool(releaser)),
+                    to_float(ov.get("omega_cl")),
+                    to_float(ov.get("omega_lag")),
+                    to_float(ov.get("omega_ec50")),
                     ov.get("note"),
                 ),
             )

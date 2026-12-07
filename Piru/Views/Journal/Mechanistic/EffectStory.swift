@@ -1,22 +1,23 @@
 import Foundation
 
 /// The worked example the "How this works" story draws: one reference dose of
-/// amphetamine by mouth, and the same dose taken again ``repeatHour`` hours in.
-/// Both are ``EffectEngine`` runs, reduced to the series the story draws and
-/// the figures its sentences quote.
+/// oral amphetamine (40 mg at 08:00), and the same dose taken again at hour 4.
+/// Both runs come directly from the live ``EffectEngine`` and ``SleepHorizon``,
+/// so every curve and every number quoted in prose reflects the real implementation.
 nonisolated struct EffectStory {
-    /// One engine run as the six series the story draws, evenly sampled over
-    /// ``EffectStory/hours``.
-    struct Run {
+    /// One engine run as the five series the story draws, evenly sampled over ``EffectStory/hours``.
+    struct Run: Equatable, Sendable {
         /// Dopamine above its resting level (0 = resting).
         var dopamine: [Double]
-        /// The level dopamine has adapted to, on the same scale.
+        /// Acute hedonic adaptation set-point `Cs` on the same scale.
         var adapted: [Double]
+        /// Feeling (hedonic reward; non-negative on single stimulants).
         var feeling: [Double]
-        /// The engine's depletion pressure (``EffectTimeline/anx``).
-        var weight: [Double]
+        /// Energy / Focus (cortical activation; declines steadily without mid-peak rebound).
         var energy: [Double]
-        /// How full the vesicle store is (1 = full).
+        /// Non-tolerizing autonomic wakefulness drive (0…1; powers Sleep Horizon).
+        var wakefulness: [Double]
+        /// Vesicular dopamine store remaining (1 = full).
         var store: [Double]
         var doseHours: [Double]
 
@@ -24,7 +25,7 @@ nonisolated struct EffectStory {
             dopamine.count
         }
 
-        /// The run `k` of the way from this one to `other`, sample by sample. It keeps this run's doses.
+        /// The run `k` of the way from this one to `other`, sample by sample. Keeps this run's dose times.
         func blended(toward other: Run, by k: Double) -> Run {
             func mix(_ a: [Double], _ b: [Double]) -> [Double] {
                 zip(a, b).map { $0 + ($1 - $0) * k }
@@ -33,41 +34,44 @@ nonisolated struct EffectStory {
                 dopamine: mix(dopamine, other.dopamine),
                 adapted: mix(adapted, other.adapted),
                 feeling: mix(feeling, other.feeling),
-                weight: mix(weight, other.weight),
                 energy: mix(energy, other.energy),
+                wakefulness: mix(wakefulness, other.wakefulness),
                 store: mix(store, other.store),
                 doseHours: doseHours,
             )
         }
     }
 
-    /// The top of each lane's value axis, shared by both runs so the picture
-    /// keeps its scale while one morphs into the other.
-    struct Scale {
+    /// Top of each lane's value axis, shared by both runs so morphing preserves scale.
+    struct Scale: Equatable, Sendable {
         let dopamine: Double
         let feeling: Double
-        let weight: Double
         let energy: Double
+        let wakefulness: Double
     }
 
     let single: Run
     let repeated: Run
     let scale: Scale
 
-    /// The sample where Feeling peaks after one dose, and the one ``climbHours`` later.
+    /// Sample where Feeling peaks after one dose, and ``climbHours`` later.
     let feelingPeak: Int
     let afterPeak: Int
-    /// The sample where the weight peaks after one dose.
-    let weightPeak: Int
+    /// Sample where Energy peaks after one dose.
+    let energyPeak: Int
+    /// Sleep Horizon estimates for the single and repeated 08:00 schedules.
+    let singleSleep: SleepHorizon.Estimate
+    let repeatedSleep: SleepHorizon.Estimate
 
-    /// The hours the example covers.
-    static let hours = 16.0
-    /// When the second run takes its second dose.
+    /// Hours covered by the worked example canvas.
+    static let hours = 18.0
+    /// Hour at which the repeated schedule takes a second dose.
     static let repeatHour = 4.0
-    /// How long after the Feeling peak the story compares the two curves.
-    /// The sentence for ``EffectStoryStep/climb`` says "two hours".
+    /// Offset after Feeling peak used in the clockwise-hysteresis comparison.
     static let climbHours = 2.0
     static let substance = "Amphetamine"
+    static let exampleDoseMg = 40.0
+    static let sleepProfile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 8.0)
 
     func hour(at index: Int) -> Double {
         Double(index) / Double(max(1, single.count - 1)) * Self.hours
@@ -77,39 +81,41 @@ nonisolated struct EffectStory {
         min(max(0, Int((hour / Self.hours * Double(single.count - 1)).rounded())), single.count - 1)
     }
 
-    // MARK: Figures the sentences quote
+    // MARK: Figures quoted in story captions
 
-    /// How far dopamine has fallen from its value at the Feeling peak, `sample` later (0…1).
+    /// Fractional fall in dopamine from the Feeling peak to `sample` (0…1).
     func dopamineFall(at sample: Int) -> Double {
-        1 - single.dopamine[sample] / single.dopamine[feelingPeak]
+        guard single.dopamine[feelingPeak] > 1e-9 else { return 0 }
+        return max(0, 1 - single.dopamine[sample] / single.dopamine[feelingPeak])
     }
 
-    /// How far Feeling has fallen from its peak at `sample` (0…1).
+    /// Fractional fall in Feeling from its peak to `sample` (0…1).
     func feelingFall(at sample: Int) -> Double {
-        1 - single.feeling[sample] / single.feeling[feelingPeak]
+        guard single.feeling[feelingPeak] > 1e-9 else { return 0 }
+        return max(0, 1 - single.feeling[sample] / single.feeling[feelingPeak])
     }
 
-    /// How much higher dopamine peaks with the second dose (0.2 = 20% higher).
+    /// How much higher dopamine peaks with the second dose (e.g. 0.20 = 20% higher).
     var repeatDopamineRise: Double {
-        (repeated.dopamine.max() ?? 0) / (single.dopamine.max() ?? 1) - 1
+        let base = max(single.dopamine.max() ?? 1, 1e-9)
+        return max(0, (repeated.dopamine.max() ?? 0) / base - 1)
     }
 
-    /// The second dose's Feeling peak over the first dose's. The window
-    /// opens half an hour after the second dose, past the first one's tail.
+    /// Ratio of the second dose's Feeling peak (after `repeatHour + 0.5h`) to the first dose's peak.
     var repeatFeelingRatio: Double {
-        let from = index(atHour: Self.repeatHour + 0.5), to = index(atHour: Self.repeatHour * 2)
+        let from = index(atHour: Self.repeatHour + 0.5)
+        let to = index(atHour: min(Self.hours, Self.repeatHour * 2.5))
+        guard from <= to, single.feeling[feelingPeak] > 1e-9 else { return 0 }
         return (repeated.feeling[from ... to].max() ?? 0) / single.feeling[feelingPeak]
     }
 
-    /// The weight's peak with the second dose over its peak with one.
-    var repeatWeightRatio: Double {
-        (repeated.weight.max() ?? 0) / single.weight[weightPeak]
+    /// Additional hours of sleep delay added by the second dose at hour 4.
+    var repeatSleepExtraHours: Double {
+        max(0, repeatedSleep.delayHours - singleSleep.delayHours)
     }
 
     // MARK: Build
 
-    /// Runs the engine for both schedules. `nil` when the example lacks a
-    /// part of the story: a Feeling peak, a weight, or a store that empties.
     @concurrent
     static func make(params: SubstanceModelParams) async -> EffectStory? {
         build(params: params)
@@ -117,75 +123,95 @@ nonisolated struct EffectStory {
 
     static func build(params: SubstanceModelParams) -> EffectStory? {
         guard params.refDoseMg > 0 else { return nil }
-        func run(_ doseHours: [Double]) -> Run {
-            let agent = EffectAgent(params: params, doses: doseHours.map { (t: $0, amt: 1) })
-            let timeline = EffectEngine.simulate(EffectParams(), agents: [agent], tMax: hours)
+        func simulate(_ doseHours: [Double]) -> (run: Run, sleep: SleepHorizon.Estimate) {
+            let agent = EffectAgent(params: params, doseMg: exampleDoseMg, at: doseHours)
+            let fullTimeline = EffectEngine.simulate(
+                EffectParams(),
+                agents: [agent],
+                options: EffectSimulationOptions(tMax: 30.0),
+            )
+            let sleep = SleepHorizon.compute(timeline: fullTimeline, profile: sleepProfile)
+            let lastIdx = fullTimeline.t.lastIndex(where: { $0 <= hours + 1e-6 }) ?? (fullTimeline.t.count - 1)
             func sampled(_ series: [Double], offset: Double = 0) -> [Double] {
-                stride(from: 0, to: series.count, by: 2).map { series[$0] - offset }
+                stride(from: 0, through: lastIdx, by: 2).map { series[$0] - offset }
             }
-            return Run(
-                dopamine: sampled(timeline.D, offset: 1),
-                adapted: sampled(timeline.adaptedD, offset: 1),
-                feeling: sampled(timeline.eu).map { max(0, $0) },
-                weight: sampled(timeline.anx).map { max(0, $0) },
-                energy: sampled(timeline.drive),
-                store: sampled(timeline.store),
+            let run = Run(
+                dopamine: sampled(fullTimeline.D, offset: 1),
+                adapted: sampled(fullTimeline.adaptedD, offset: 1),
+                feeling: sampled(fullTimeline.eu).map { max(0, $0) },
+                energy: sampled(fullTimeline.drive).map { max(0, $0) },
+                wakefulness: sampled(fullTimeline.autonomic),
+                store: sampled(fullTimeline.store),
                 doseHours: doseHours,
             )
+            return (run, sleep)
         }
-        let single = run([0]), repeated = run([0, repeatHour])
+
+        let singleSim = simulate([0])
+        let repeatedSim = simulate([0, repeatHour])
+        let single = singleSim.run
+        let repeated = repeatedSim.run
+
         guard single.count > 2, repeated.count == single.count,
               let feelingPeak = single.feeling.indices.max(by: { single.feeling[$0] < single.feeling[$1] }),
-              let weightPeak = single.weight.indices.max(by: { single.weight[$0] < single.weight[$1] }),
-              single.feeling[feelingPeak] > 0.05, single.weight[weightPeak] > 0.05,
-              single.dopamine[feelingPeak] > 0.05, (single.store.min() ?? 1) < 0.98
+              let energyPeak = single.energy.indices.max(by: { single.energy[$0] < single.energy[$1] }),
+              single.feeling[feelingPeak] > 0.05,
+              single.dopamine[feelingPeak] > 0.05,
+              single.energy[energyPeak] > 0.05
         else { return nil }
+
         let afterPeak = feelingPeak + Int((climbHours / hours * Double(single.count - 1)).rounded())
-        // The climb sentence says both have fallen by then.
-        guard afterPeak < single.count, single.dopamine[afterPeak] < single.dopamine[feelingPeak],
+        guard afterPeak < single.count,
               single.feeling[afterPeak] < single.feeling[feelingPeak]
         else { return nil }
+
         func top(_ series: KeyPath<Run, [Double]>) -> Double {
             max(single[keyPath: series].max() ?? 0, repeated[keyPath: series].max() ?? 0, 0.0001)
         }
+
         return EffectStory(
             single: single,
             repeated: repeated,
-            scale: Scale(dopamine: top(\.dopamine) * 1.06, feeling: top(\.feeling) * 1.06, weight: top(\.weight) * 1.06, energy: top(\.energy) * 1.06),
+            scale: Scale(
+                dopamine: top(\.dopamine) * 1.06,
+                feeling: top(\.feeling) * 1.06,
+                energy: top(\.energy) * 1.06,
+                wakefulness: max(top(\.wakefulness) * 1.12, 0.6),
+            ),
             feelingPeak: feelingPeak,
             afterPeak: afterPeak,
-            weightPeak: weightPeak,
+            energyPeak: energyPeak,
+            singleSleep: singleSim.sleep,
+            repeatedSleep: repeatedSim.sleep,
         )
     }
 }
 
-// MARK: - Steps
+// MARK: - Steps & lanes
 
-/// A horizontal band of the story's picture, each with its own value axis.
+/// Horizontal bands of the story's stage, each on its own value axis.
 nonisolated enum EffectStoryLane: CaseIterable {
     case dopamine
     case feeling
-    case stores
     case energy
+    case wakefulness
 }
 
-/// The story's steps, in the order they play. Each draws one thing.
+/// The v2 story steps, in order. Every step reflects a verified mechanism in ``EffectEngine`` & ``SleepHorizon``.
 nonisolated enum EffectStoryStep: Int, CaseIterable, Comparable {
-    /// Dopamine rises.
+    /// Dopamine rises and stays up for hours.
     case dose
-    /// The adapted level chases it.
+    /// Acute adaptation (`Cs`) chases it.
     case adapts
-    /// The gap between them lifts off and lands as Feeling.
+    /// The positive gap lifts off and lands as Feeling.
     case gap
-    /// A marker rides past the Feeling peak; both curves report their fall.
+    /// A marker rides two hours past the Feeling peak: clockwise acute tolerance.
     case climb
-    /// The store drains and refills.
-    case stores
-    /// The emptied part of the store lands under Feeling as the weight.
-    case weight
-    /// Energy rises, sags and holds.
+    /// Energy / Focus follows a slower cortical clock and declines steadily without dipping.
     case energy
-    /// The picture morphs to the same dose taken again.
+    /// Autonomic wakefulness adapts least of all and sets the Sleep Horizon.
+    case sleepTail
+    /// Morphs to a repeat dose at hour 4: blunted second Feeling peak, later Sleep Horizon.
     case again
 
     static func < (lhs: Self, rhs: Self) -> Bool {
@@ -200,77 +226,60 @@ nonisolated enum EffectStoryStep: Int, CaseIterable, Comparable {
         EffectStoryStep(rawValue: rawValue - 1)
     }
 
-    /// How long the step takes to draw.
     var drawSeconds: Double {
         switch self {
-        case .gap, .weight: 2.2
+        case .gap: 2.2
         case .climb, .again: 1.6
-        case .dose, .adapts, .stores, .energy: 1.4
+        case .dose, .adapts, .energy, .sleepTail: 1.4
         }
     }
 
-    /// How long the finished step stays up before the next one plays: the
-    /// time its sentence takes to read.
     var holdSeconds: Double {
         switch self {
-        case .adapts: 1.2
-        case .gap: 1.4
-        case .dose, .stores: 2
-        case .weight: 2.2
-        case .energy: 2.6
-        case .climb: 3.2
+        case .adapts: 1.4
+        case .gap: 1.6
+        case .dose: 2.0
+        case .energy: 2.4
+        case .sleepTail: 2.6
+        case .climb: 3.0
         case .again: 0
         }
     }
 
-    /// The lanes the step is about; the others fade back.
     var focus: Set<EffectStoryLane> {
         switch self {
         case .dose, .adapts: [.dopamine]
         case .gap, .climb: [.dopamine, .feeling]
-        case .stores: [.dopamine, .stores]
-        case .weight: [.stores, .feeling]
-        case .energy: [.stores, .energy]
+        case .energy: [.feeling, .energy]
+        case .sleepTail: [.feeling, .wakefulness]
         case .again: Set(EffectStoryLane.allCases)
         }
     }
 
-    /// The whole story played through, in seconds.
     static var totalSeconds: Double {
         allCases.reduce(0) { $0 + $1.drawSeconds + $1.holdSeconds }
     }
 }
 
-// MARK: - Reveal
+// MARK: - Reveal state
 
-/// How much of each part of the picture is drawn at one moment of one step.
-/// Every value runs 0…1; a part an earlier step drew is 1, a later step's 0.
+/// Reveal progress (0…1) of each visual element at one instant in one step.
 nonisolated struct EffectStoryReveal: Equatable {
-    /// How far along the time axis each curve has been drawn.
     var dopamine = 1.0
     var adapted = 1.0
     var gap = 1.0
-    var storeFill = 1.0
-    var emptied = 1.0
     var energy = 1.0
-    /// How far the gap has traveled from the dopamine lane to its place as
-    /// Feeling: 0 has not left, 1 has landed.
+    var wakefulness = 1.0
+    /// 0 = still on dopamine lane, 1 = landed as Feeling.
     var feelingFlight = 1.0
-    /// How far the store's emptied part has traveled to its place as the weight.
-    var weightFlight = 1.0
-    /// How far the climb marker has ridden past the Feeling peak; `nil`
-    /// outside ``EffectStoryStep/climb``.
+    /// Progress of the clockwise-hysteresis marker; `nil` outside `.climb`.
     var climb: Double?
-    /// How far the picture has morphed from one dose to the repeated dose.
+    /// Blend from single dose (0) to repeat dose (1).
     var blend = 0.0
-    /// The lanes that have been introduced.
     var lanes = Set(EffectStoryLane.allCases)
 
-    /// The finished picture of one dose.
     init() {}
 
-    /// The picture `progress` (0…1) of the way through drawing `step`; a
-    /// `nil` step is the finished picture.
     init(step: EffectStoryStep?, progress: Double) {
         guard let step else { return }
         let p = min(max(progress, 0), 1)
@@ -282,20 +291,17 @@ nonisolated struct EffectStoryReveal: Equatable {
         gap = part(.gap, p / 0.45)
         feelingFlight = part(.gap, Self.ease((p - 0.5) / 0.5))
         climb = step == .climb ? Self.ease(p) : nil
-        storeFill = part(.stores, p)
-        emptied = part(.weight, p / 0.4)
-        weightFlight = part(.weight, Self.ease((p - 0.5) / 0.5))
         energy = part(.energy, p)
+        wakefulness = part(.sleepTail, p)
         blend = step == .again ? Self.ease(p) : 0
         lanes = [.dopamine]
         if feelingFlight > 0 { lanes.insert(.feeling) }
-        if step >= .stores { lanes.insert(.stores) }
         if step >= .energy { lanes.insert(.energy) }
+        if step >= .sleepTail { lanes.insert(.wakefulness) }
     }
 
-    /// Cubic ease in and out over 0…1.
     static func ease(_ t: Double) -> Double {
-        let t = min(max(t, 0), 1)
-        return t < 0.5 ? 4 * t * t * t : 1 - pow(-2 * t + 2, 3) / 2
+        let clamped = min(max(t, 0), 1)
+        return clamped < 0.5 ? 4 * clamped * clamped * clamped : 1 - pow(-2 * clamped + 2, 3) / 2
     }
 }

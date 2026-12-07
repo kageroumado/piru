@@ -734,6 +734,23 @@ extension SubstanceReadModel {
         let recA2: Double?
         let rec2C: Double?
         let rec2A: Double?
+        let activeMW: Double?
+        let freebaseFraction: Double?
+        let fu: Double?
+        let vdF_L: Double?
+        let tLagHours: Double?
+        let mealLagScale: Double?
+        let isProdrug: Bool?
+        let prodrugLagHours: Double?
+        let kConvPerHour: Double?
+        let c50DaNm: Double?
+        let wDAT: Double?
+        let wNET: Double?
+        let wSERT: Double?
+        let releaser: Bool?
+        let omegaCL: Double?
+        let omegaLag: Double?
+        let omegaEC50: Double?
     }
 
     /// The whole `model_overrides` table, keyed by the engine's folded lookup name. Read once at index
@@ -743,13 +760,18 @@ extension SubstanceReadModel {
         let rows = (try? queue.read { db in
             try Row.fetchAll(db, sql: """
                 SELECT model_key, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
-                       mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a
+                       mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a,
+                       active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,
+                       is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,
+                       w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50
                   FROM model_overrides
             """)
         }) ?? []
         var out: [String: ModelOverrideRow] = [:]
         for row in rows {
             guard let key: String = row["model_key"] else { continue }
+            let isProdrugInt: Int? = row["is_prodrug"]
+            let releaserInt: Int? = row["releaser"]
             out[key] = ModelOverrideRow(
                 modelKey: key,
                 feltHalfLifeMinutes: row["felt_half_life_minutes"],
@@ -766,6 +788,23 @@ extension SubstanceReadModel {
                 recA2: row["rec_a2"],
                 rec2C: row["rec_2c"],
                 rec2A: row["rec_2a"],
+                activeMW: row["active_mw"],
+                freebaseFraction: row["freebase_fraction"],
+                fu: row["fu"],
+                vdF_L: row["vdf_l"],
+                tLagHours: row["t_lag_hours"],
+                mealLagScale: row["meal_lag_scale"],
+                isProdrug: isProdrugInt.map { $0 != 0 },
+                prodrugLagHours: row["prodrug_lag_hours"],
+                kConvPerHour: row["k_conv_per_hour"],
+                c50DaNm: row["c50_da_nm"],
+                wDAT: row["w_dat"],
+                wNET: row["w_net"],
+                wSERT: row["w_sert"],
+                releaser: releaserInt.map { $0 != 0 },
+                omegaCL: row["omega_cl"],
+                omegaLag: row["omega_lag"],
+                omegaEC50: row["omega_ec50"],
             )
         }
         return out

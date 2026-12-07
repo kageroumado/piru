@@ -183,9 +183,8 @@ private struct ModeledChartSection<Chart: View>: View {
 
 /// A modeled level over the session on a fixed axis, framed whole on the
 /// lens charts' ``SessionHourAxis``: one solid line, an optional dashed level
-/// it is compared against with the gap between them shaded (the tint where the
-/// level runs above, the crash red where it falls below), a labeled baseline,
-/// clock hours and the doses.
+/// it is compared against with the positive reward gap shaded in the channel
+/// tint, a labeled baseline, clock hours and the doses.
 struct ModeledLevelChart: View {
     let t: [Double]
     let level: [Double]
@@ -313,24 +312,22 @@ struct ModeledLevelChart: View {
         ))
     }
 
-    /// Shades each sample step between the level and `adapted`, gathered into
-    /// one path per side so the canvas fills twice.
+    /// Shades only the positive reward gap where dopamine runs above its adapted
+    /// set-point (`level > adapted`). Normal return to baseline below `adapted`
+    /// is unshaded so single-dose curves never paint a false red crash.
     private func drawGap(_ context: inout GraphicsContext, _ frame: Frame, adapted: [Double], first: Int, last: Int) {
-        var above = Path(), below = Path()
+        var above = Path()
         for i in first ..< last {
             let x0 = frame.x(t[i]), x1 = frame.x(t[i + 1])
             let gap = (level[i] - adapted[i]) + (level[i + 1] - adapted[i + 1])
-            func addStep(to path: inout Path) {
-                path.move(to: CGPoint(x: x0, y: frame.y(level[i])))
-                path.addLine(to: CGPoint(x: x1, y: frame.y(level[i + 1])))
-                path.addLine(to: CGPoint(x: x1, y: frame.y(adapted[i + 1])))
-                path.addLine(to: CGPoint(x: x0, y: frame.y(adapted[i])))
-                path.closeSubpath()
-            }
-            if gap >= 0 { addStep(to: &above) } else { addStep(to: &below) }
+            guard gap > 0 else { continue }
+            above.move(to: CGPoint(x: x0, y: frame.y(max(level[i], adapted[i]))))
+            above.addLine(to: CGPoint(x: x1, y: frame.y(max(level[i + 1], adapted[i + 1]))))
+            above.addLine(to: CGPoint(x: x1, y: frame.y(adapted[i + 1])))
+            above.addLine(to: CGPoint(x: x0, y: frame.y(adapted[i])))
+            above.closeSubpath()
         }
-        context.fill(above, with: .color(tint.opacity(0.3)))
-        context.fill(below, with: .color(EffectLens.crash.opacity(0.25)))
+        context.fill(above, with: .color(tint.opacity(0.28)))
     }
 
     private func drawGrid(_ context: inout GraphicsContext, _ frame: Frame) {

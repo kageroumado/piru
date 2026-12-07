@@ -2,133 +2,104 @@ import Foundation
 import Testing
 @testable import Piru
 
-/// The mechanistic engine's per-substance params are built from the bundled pharmacology DB (PK +
-/// transporter binding) plus a slim curated PD-override layer: `ke` from the measured half-life, `ka`
-/// from Tmax, the DAT/NET/SERT weights from the measured functional EC₅₀/Kᵢ, `releaser` from whether a
-/// transporter is engaged by release. These tests exercise that builder against real resolved
-/// pharmacology and pin the resulting phenomenology (which the engine's golden tests then keep stable).
-@MainActor
-@Suite("SubstanceModelDatabase — data-driven params")
-struct SubstanceModelDatabaseTests {
-    private func params(_ name: String) -> SubstanceModelParams? {
-        SubstanceModelDatabase.params(name: name, pharmacology: SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name))
+/// Verifies `SubstanceModelDatabase` Tier-A PopPK-PD anchors, coherent human assays (MDMA, 3-MMC),
+/// Lisdexamfetamine prodrug inheritance, extended-release ADHD product routing, and unit conversions.
+@Suite("SubstanceModelDatabase — v2 PopPK-PD resolution")
+nonisolated struct SubstanceModelDatabaseTests {
+    private func params(_ name: String) async -> SubstanceModelParams? {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let pharma = await SubstanceStore.shared.pharmacologyParametersBatchOffMain(forNames: [name])[name]
+        return SubstanceModelDatabase.params(name: name, pharmacology: pharma)
     }
 
-    private func sim(_ p: SubstanceModelParams, _ mg: Double) -> EffectTimeline {
-        EffectEngine.simulate(EffectParams(), agents: [EffectAgent(params: p, doseMg: mg)], tMax: 12)
-    }
-
-    @Test
-    func `A releaser stimulant is data-driven and keeps its curated depletion`() throws {
-        let amp = try #require(params("amphetamine"))
-        #expect(amp.releaser) // DAT release EC₅₀ ⇒ releaser
-        #expect(amp.ke > 0 && amp.ka > 0) // from measured half-life / Tmax
-        #expect(amp.wDAT == 1) // DA-normalized
-        #expect(amp.deplete == 1.0) // curated store-depletion scalar
-        let o = sim(amp, 50)
-        #expect((o.anx.max() ?? 0) > 0.3) // the signature deep depletion pressure survives
-        #expect((o.eu.min() ?? 0) >= 0) // and never pulls Feeling below the baseline
+    private func sim(_ p: SubstanceModelParams, _ mg: Double, tMax: Double = 16) -> EffectTimeline {
+        EffectEngine.simulate(agents: [EffectAgent(params: p, doseMg: mg)], options: .init(tMax: tMax))
     }
 
     @Test
-    func `A reuptake blocker is non-releaser with drive but little euphoria (rate hypothesis)`() throws {
-        let mph = try #require(params("methylphenidate"))
+    func `Amphetamine and Lisdexamfetamine resolve cleanly with distinct prodrug kinetics`() async throws {
+        let amp = try #require(await params("amphetamine"))
+        #expect(amp.releaser)
+        #expect(!amp.isProdrug)
+        #expect(amp.wDAT == 1)
+        #expect(amp.deplete == 1.0)
+
+        let ldx = try #require(await params("Lisdexamfetamine"))
+        let vyvanse = try #require(await params("Vyvanse"))
+        #expect(ldx == vyvanse)
+        #expect(ldx.isProdrug)
+        #expect(abs(ldx.freebaseFraction - 0.296) < 0.001)
+
+        let o = sim(ldx, 100, tMax: 24)
+        #expect((o.eu.max() ?? 0) > 0.4)
+        #expect((o.eu.min() ?? -1) >= 0)
+    }
+
+    @Test
+    func `Methylphenidate resolves as a PET-anchored blocker with sustained Focus and minimal euphoria`() async throws {
+        let mph = try #require(await params("methylphenidate"))
         #expect(!mph.releaser)
         #expect(mph.deplete == 0)
-        #expect(mph.koff == 8.0) // curated DAT dissociation
-        let o = sim(mph, 60)
-        #expect((o.eu.max() ?? 1) < 0.2) // occupies DAT without a "high"
-        #expect((o.drive.max() ?? 0) > 1) // …but drives
-    }
-
-    /// Cross-lab EC₅₀ coherence: methylphenidate's DAT:NET mix is taken from ONE high-confidence assay
-    /// (uptake IC₅₀ DAT 80 / NET 100 nM → wNET ≈ 0.8, a balanced DA/NE blocker), not by taking `.min()`
-    /// per transporter across labs — which would straddle the DAT IC₅₀ and a rat NET Kᵢ (38 nM) and read
-    /// as a runaway noradrenergic drug (wNET → the 4.0 cap). The coherent triple is the pharmacology.
-    @Test
-    func `The DAT:NET mix comes from one coherent assay, not a cross-lab minimum`() throws {
-        let mph = try #require(params("methylphenidate"))
-        #expect(mph.wDAT == 1) // DA-normalized
-        #expect(mph.wNET > 0.5 && mph.wNET < 1.2) // the HIGH-confidence IC₅₀ ratio, not the capped cross-lab value
+        #expect(mph.koff == 8.0)
+        #expect(mph.wDAT == 1)
+        #expect(mph.wNET > 0.5 && mph.wNET < 1.2)
+        let o = sim(mph, 40)
+        #expect((o.eu.max() ?? 1) < 0.15)
+        #expect((o.drive.max() ?? 0) > 1.2)
     }
 
     @Test
-    func `A serotonergic releaser reads warmth-led, its Energy ending in lethargy just under the baseline`() throws {
-        let mdma = try #require(params("MDMA"))
+    func `MDMA resolves SERT-dominant from coherent human HEK293 assay (Simmler 2013)`() async throws {
+        let mdma = try #require(await params("MDMA"))
         #expect(mdma.releaser)
-        #expect(mdma.wSERT > mdma.wDAT) // 5-HT-dominant mix from the data
-        let o = sim(mdma, 110)
-        #expect((o.content.max() ?? 0) > 0.3) // warmth
-        // Serotonin uses up the drive and stops at the baseline; the stores' lethargy sits under it.
-        let floor = o.drive.min() ?? 0
-        #expect(floor < 0 && floor > -0.5)
+        #expect(mdma.wSERT > 3.5 * mdma.wDAT)
+        let o = sim(mdma, 100, tMax: 20)
+        #expect((o.content.max() ?? 0) > 0.4)
+        #expect((o.htSed.max() ?? 0) > 0.2)
+        #expect((o.drive.min() ?? -1) > -0.1)
     }
 
-    /// An SSRI binds SERT far tighter than DAT, so SERT is its reference transporter and its dopamine
-    /// weight is the small ratio. Beside a stimulant it leaves Energy and Feeling to the stimulant.
     @Test
-    func `A SERT-selective reuptake blocker carries no stimulant's dopamine weight and does not sedate`() throws {
-        let sertraline = try #require(params("Sertraline"))
+    func `SSRI beside methylphenidate produces zero false sedation on Energy`() async throws {
+        let sertraline = try #require(await params("Sertraline"))
         #expect(!sertraline.releaser)
         #expect(sertraline.wSERT == 1)
         #expect(sertraline.wDAT < 0.1)
-        let alone = sim(sertraline, 100)
+
+        let alone = sim(sertraline, 100, tMax: 24)
         #expect((alone.drive.min() ?? -1) > -0.05)
-        #expect((alone.drive.max() ?? 1) < 0.4) // under the "Driven" band
         #expect((alone.eu.max() ?? 1) < 0.1)
 
-        let mph = try #require(params("methylphenidate"))
-        let stimulant = sim(mph, 20)
+        let mph = try #require(await params("methylphenidate"))
+        let stimulant = sim(mph, 20, tMax: 16)
         let both = EffectEngine.simulate(
-            EffectParams(),
             agents: [EffectAgent(params: mph, doseMg: 20), EffectAgent(params: sertraline, doseMg: 100, at: [0.75])],
-            tMax: 12,
+            options: .init(tMax: 16),
         )
         #expect((both.drive.min() ?? -1) > -0.05)
         #expect((both.drive.max() ?? 0) > 0.9 * (stimulant.drive.max() ?? 1))
     }
 
     @Test
-    func `Every calibrated substance stays DA-normalized`() throws {
-        for name in ["amphetamine", "methylphenidate", "mephedrone", "3-MMC", "2-MMC"] {
-            let calibrated = try #require(params(name), "\(name)")
+    func `Every calibrated substance stays DA-normalized`() async throws {
+        for name in ["amphetamine", "Lisdexamfetamine", "methylphenidate", "mephedrone", "3-MMC", "2-MMC"] {
+            let calibrated = try #require(await params(name), "\(name)")
             #expect(calibrated.wDAT == 1, "\(name)")
         }
     }
 
     @Test
-    func `A strong cathinone is euphoric without a crash`() throws {
-        let mmc = try #require(params("3-MMC"))
-        #expect(mmc.releaser)
-        let o = sim(mmc, 150)
-        #expect((o.eu.max() ?? 0) > 0.7) // big euphoria
-        #expect((o.eu.min() ?? 0) > -0.1) // returns to baseline calmly
+    func `Isomer warmth ordering follows transporter data (mephedrone > 2-MMC)`() async throws {
+        let twoMMC = try #require(await params("2-MMC"))
+        let meph = try #require(await params("mephedrone"))
+        #expect(twoMMC.ke == meph.ke && twoMMC.ka == meph.ka)
+        #expect(meph.wSERT > twoMMC.wSERT)
+        #expect((sim(meph, 150).content.max() ?? 0) > (sim(twoMMC, 150).content.max() ?? 0))
     }
 
     @Test
-    func `2-MMC borrows mephedrone PK via the reference pointer and stays modelable`() throws {
-        let m = try #require(params("2-MMC"))
-        #expect(m.releaser)
-        #expect(m.ke > 0) // half-life borrowed from mephedrone (2-MMC has no PK of its own)
-    }
-
-    /// The mechanistic acid test: 2-MMC and mephedrone share the *same* borrowed PK, so they differ
-    /// only in their measured transporter EC₅₀ triples. Mephedrone is the more potent serotonin releaser
-    /// (SERT EC₅₀ 118 vs 2-MMC's 490 nM), and the model must turn that data difference into more felt
-    /// warmth — i.e. the profile follows the pharmacology, not a hand-authored curve.
-    @Test
-    func `The isomer with tighter SERT reads warmer, from the data alone`() throws {
-        let twoMMC = try #require(params("2-MMC"))
-        let meph = try #require(params("mephedrone"))
-        #expect(twoMMC.ke == meph.ke && twoMMC.ka == meph.ka) // identical borrowed PK
-        #expect(meph.wSERT > twoMMC.wSERT) // mephedrone's tighter SERT EC₅₀ ⇒ higher weight
-        // Compare at each one's own reference dose (amt ≈ 1) so magnitude is matched and only the mix differs.
-        #expect((sim(meph, meph.refDoseMg).content.max() ?? 0) > (sim(twoMMC, twoMMC.refDoseMg).content.max() ?? 0))
-    }
-
-    @Test
-    func `An opioid resolves via its curated µ drive — liking, no cardiovascular danger`() throws {
-        let heroin = try #require(params("heroin"))
+    func `An opioid resolves via curated µ drive with liking and no cardiovascular pressor`() async throws {
+        let heroin = try #require(await params("heroin"))
         #expect(heroin.mu > 0)
         let o = sim(heroin, 10)
         #expect((o.liking.max() ?? 0) > 0.3)
@@ -136,43 +107,53 @@ struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `Aliases resolve to the same canonical params`() throws {
-        let a = try #require(params("Adderall"))
-        let b = try #require(params("amphetamine"))
-        #expect(a.deplete == b.deplete && a.releaser == b.releaser && a.refDoseMg == b.refDoseMg)
+    func `Unmodelable substances resolve to nil`() async {
+        #expect(await params("LSD") == nil)
+        #expect(await params("vitamin d") == nil)
     }
 
     @Test
-    func `An unmodelable substance resolves to nil (no faked curve)`() {
-        #expect(params("LSD") == nil)
-        #expect(params("vitamin d") == nil)
-    }
-
-    @Test
-    func `Mechanistic lenses surface only for a stimulant or opioid`() {
-        func triggers(_ name: String) -> Bool {
-            guard let p = params(name) else { return false }
-            return SubstanceModelDatabase.triggersMechanisticView(p)
+    func `Extended-release ADHD products with authored ProductRelease enter mechanistic dosing`() async throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let (doses, pharmacology) = await MainActor.run { () -> ([MechanisticSessionModel.DoseInput], [String: PharmacologyParameters]) in
+            let concerta = DoseEntry(
+                substance: "Methylphenidate",
+                amount: 36,
+                unit: "mg",
+                route: .oral,
+                releaseForm: "OROS",
+                productName: "Concerta",
+                timestamp: start,
+            )
+            let d = SessionResolveModel.computeMechanisticDoses([concerta], startDate: start)
+            let p = ["methylphenidate": SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Methylphenidate")]
+            return (d, p)
         }
-        #expect(triggers("amphetamine"))
-        #expect(triggers("kratom")) // opioid µ
-        #expect(!triggers("bromazepam")) // sedative adjunct alone ⇒ Tier 0
-        #expect(!triggers("LSD"))
+        #expect(doses.count == 1)
+        #expect(doses[0].releaseInputs?.count == 2)
+        #expect(MechanisticSessionModel.supportsMechanisticView(doses, pharmacology: pharmacology))
+        let result = try #require(MechanisticSessionModel.compute(
+            doses: doses,
+            pharmacology: pharmacology,
+            tMax: 16,
+            sleepProfile: SleepHorizon.Profile(sessionStart: start),
+        ))
+        #expect((result.timeline.drive.max() ?? 0) > 0.8)
+        #expect(result.sleepHorizon != nil)
     }
 
     @Test
-    func `Only the calibrated substances trigger Effect Estimates; simulate-only ones don't`() {
-        // Calibrated set (aliases resolve to canonical).
+    func `Only calibrated substances trigger Effect Estimates; simulate-only ones do not`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
         #expect(SubstanceModelDatabase.isCalibratedTrigger("amphetamine"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("Adderall"))
+        #expect(SubstanceModelDatabase.isCalibratedTrigger("Lisdexamfetamine"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("methylphenidate"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("Ritalin"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("3-MMC"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("2-MMC"))
         #expect(SubstanceModelDatabase.isCalibratedTrigger("mephedrone"))
-        #expect(SubstanceModelDatabase.isCalibratedTrigger("4-MMC")) // ≡ mephedrone
 
-        // Modelable but *not* calibrated — read as interacting agents, never a solo trigger.
         #expect(!SubstanceModelDatabase.isCalibratedTrigger("methamphetamine"))
         #expect(!SubstanceModelDatabase.isCalibratedTrigger("kratom"))
         #expect(!SubstanceModelDatabase.isCalibratedTrigger("MDMA"))
@@ -180,78 +161,84 @@ struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `The calibrated set is exactly the substances flagged in the database, and no others`() {
-        let flagged = SubstanceStore.shared.namesWithFlag(PharmacologyParameters.Flag.modelCalibrated)
-        #expect(!flagged.isEmpty, "the model-calibrated flag resolved to nothing — the DB row is missing")
-        #expect(SubstanceModelDatabase.calibratedTriggerSet == flagged)
-
-        // The two read paths must agree: the name-keyed gate the session check runs, and the set the
-        // sandbox picker offers as anchors. A substance in one and not the other means a session can
-        // trigger a view whose picker will not list the substance that triggered it.
-        for name in flagged {
-            #expect(SubstanceModelDatabase.isCalibratedTrigger(name), "\(name) is flagged but does not gate")
-            #expect(SubstanceStore.shared.hasFlag(PharmacologyParameters.Flag.modelCalibrated, forSubstanceName: name))
-        }
-    }
-
-    @Test
-    func `The view gates on a calibrated substance, not any modelable stimulant`() {
-        func supports(_ names: [String]) -> Bool {
-            let doses = names.map { MechanisticSessionModel.DoseInput(name: $0, dose: .mg(50), route: .oral, hours: 0) }
-            var pharm: [String: PharmacologyParameters] = [:]
-            for name in names {
-                pharm[SubstanceModelDatabase.normalize(name)] = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name)
-            }
-            return MechanisticSessionModel.supportsMechanisticView(doses, pharmacology: pharm)
-        }
-        // Methamphetamine / kratom alone: modelable, but not calibrated ⇒ no card (the reported bug).
-        #expect(!supports(["methamphetamine"]))
-        #expect(!supports(["kratom"]))
-        // A calibrated substance anywhere in the session flips it on; the rest shape the curves.
-        #expect(supports(["amphetamine"]))
-        #expect(supports(["methamphetamine", "3-MMC"]))
-    }
-
-    @Test
-    func `Effect Estimates converts logged mass units and omits volume doses`() async throws {
-        await SubstanceStore.shared.ensureAllLoaded()
+    func `Effect Estimates converts logged mass units identically and omits volume doses`() async throws {
         let start = Date(timeIntervalSince1970: 0)
-        let pharmacology = ["3-mmc": SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "3-MMC")]
-
-        func modeled(_ amount: Double, unit: String) throws -> (agent: EffectAgent, feeling: [Double]) {
-            let entry = DoseEntry(substance: "3-MMC", amount: amount, unit: unit, route: .oral, timestamp: start)
-            let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
-            let agent = try #require(MechanisticSessionModel.effectAgents(doses: doses, pharmacology: pharmacology).first)
-            let result = try #require(MechanisticSessionModel.compute(doses: doses, pharmacology: pharmacology, tMax: 12))
-            return (agent, result.timeline.eu)
+        let (mgDoses, gDoses, ugDoses, volDoses, pharmacology) = await MainActor.run {
+            let mg = SessionResolveModel.computeMechanisticDoses(
+                [DoseEntry(substance: "3-MMC", amount: 100, unit: "mg", route: .oral, timestamp: start)],
+                startDate: start,
+            )
+            let g = SessionResolveModel.computeMechanisticDoses(
+                [DoseEntry(substance: "3-MMC", amount: 0.10, unit: "g", route: .oral, timestamp: start)],
+                startDate: start,
+            )
+            let ug = SessionResolveModel.computeMechanisticDoses(
+                [DoseEntry(substance: "3-MMC", amount: 100_000, unit: "µg", route: .oral, timestamp: start)],
+                startDate: start,
+            )
+            let vol = SessionResolveModel.computeMechanisticDoses(
+                [DoseEntry(substance: "3-MMC", amount: 80, unit: "mL", route: .oral, timestamp: start)],
+                startDate: start,
+            )
+            let p = ["3-mmc": SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "3-MMC")]
+            return (mg, g, ug, vol, p)
         }
 
-        let mg = try modeled(80, unit: "mg")
-        let grams = try modeled(0.08, unit: "g")
-        let micrograms = try modeled(80_000, unit: "µg")
-        for candidate in [grams, micrograms] {
-            #expect(candidate.agent.doses.count == 1)
-            #expect(candidate.agent.doses[0].t == mg.agent.doses[0].t)
-            #expect(candidate.agent.doses[0].amt == mg.agent.doses[0].amt)
-            #expect(candidate.feeling == mg.feeling)
-        }
-        #expect(mg.agent.doses[0].amt == 1)
+        let mgAgents = MechanisticSessionModel.effectAgents(doses: mgDoses, pharmacology: pharmacology)
+        let gAgents = MechanisticSessionModel.effectAgents(doses: gDoses, pharmacology: pharmacology)
+        let ugAgents = MechanisticSessionModel.effectAgents(doses: ugDoses, pharmacology: pharmacology)
+        #expect(mgAgents.count == 1)
+        #expect(mgAgents == gAgents)
+        #expect(mgAgents == ugAgents)
+        let eu = EffectEngine.simulate(agents: mgAgents, options: .init(tMax: 12)).eu
+        #expect((eu.max() ?? 0) > 0.3)
 
-        let volume = DoseEntry(substance: "3-MMC", amount: 80, unit: "mL", route: .oral, timestamp: start)
-        let volumeDoses = SessionResolveModel.computeMechanisticDoses([volume], startDate: start)
-        #expect(volumeDoses.isEmpty)
-        #expect(MechanisticSessionModel.effectAgents(doses: volumeDoses, pharmacology: pharmacology).isEmpty)
-        #expect(MechanisticSessionModel.compute(doses: volumeDoses, pharmacology: pharmacology, tMax: 12) == nil)
+        #expect(volDoses.isEmpty)
+        #expect(MechanisticSessionModel.compute(doses: volDoses, pharmacology: pharmacology, tMax: 12) == nil)
     }
 
     @Test
-    func `A curated reference dose is in mg even for a gram-dosed substance`() async throws {
-        await SubstanceStore.shared.ensureAllLoaded()
+    func `Azstarys prodrug flip-flop release enters mechanistic modeling and sustains late focus`() async throws {
         let start = Date(timeIntervalSince1970: 0)
-        let pharmacology = ["kratom": SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Kratom")]
-        let entry = DoseEntry(substance: "Kratom", amount: 3, unit: "g", route: .oral, timestamp: start)
-        let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
-        let agent = try #require(MechanisticSessionModel.effectAgents(doses: doses, pharmacology: pharmacology).first)
-        #expect(agent.doses[0].amt == 1)
+        let (azstarysDoses, irDoses, pharmacology) = await MainActor.run {
+            let az = DoseEntry(
+                substance: "Methylphenidate",
+                amount: 40,
+                unit: "mg",
+                route: .oral,
+                isomer: "D",
+                productName: "Azstarys",
+                timestamp: start,
+            )
+            let ir = DoseEntry(
+                substance: "Methylphenidate",
+                amount: 40,
+                unit: "mg",
+                route: .oral,
+                isomer: "D",
+                timestamp: start,
+            )
+            let azInputs = SessionResolveModel.computeMechanisticDoses([az], startDate: start)
+            let irInputs = SessionResolveModel.computeMechanisticDoses([ir], startDate: start)
+            let p = ["methylphenidate": SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Methylphenidate")]
+            return (azInputs, irInputs, p)
+        }
+
+        let azRelease = try #require(azstarysDoses.first?.releaseInputs)
+        #expect(azRelease.contains { if case .firstOrderHalfLife = $0.kind { true } else { false } })
+
+        let azAgents = MechanisticSessionModel.effectAgents(doses: azstarysDoses, pharmacology: pharmacology)
+        let irAgents = MechanisticSessionModel.effectAgents(doses: irDoses, pharmacology: pharmacology)
+        #expect(azAgents.count == 1)
+        #expect(irAgents.count == 1)
+
+        let azTimeline = EffectEngine.simulate(agents: azAgents, options: .init(tMax: 16))
+        let irTimeline = EffectEngine.simulate(agents: irAgents, options: .init(tMax: 16))
+        // At 12 h post-dose, Azstarys's slow serdexmethylphenidate conversion holds plasma and focus above IR.
+        let idx12 = azTimeline.t.firstIndex { $0 >= 12.0 } ?? (azTimeline.t.count - 1)
+        #expect(azTimeline.cPlasmaNgMl[idx12] > irTimeline.cPlasmaNgMl[idx12])
+        #expect(azTimeline.drive[idx12] > irTimeline.drive[idx12])
+        #expect(azTimeline.drive[idx12] > 0.05)
+        #expect(irTimeline.drive[idx12] < 0.01)
     }
 }

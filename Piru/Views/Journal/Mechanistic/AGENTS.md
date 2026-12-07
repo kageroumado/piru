@@ -1,0 +1,50 @@
+# Mechanistic Effect Estimates — Maintenance & Explanation Contract
+
+Everything in this folder (`Piru/Views/Journal/Mechanistic/`) renders outputs from
+`Shared/Engines/EffectEngine.swift`, `Shared/Engines/SleepHorizon.swift`,
+`Shared/Engines/PersonalPKUpdater.swift`, and `Piru/Data/Pharmacology/SubstanceModelDatabase.swift`.
+The reference model and held-out clinical VPCs live in `~/Developer/piru-effect-model/v2/`.
+
+## Core Rule: Explanations Must Never Drift From the Engine
+
+Whenever you change **any equation, constant, formulation release profile, tolerance handshake,
+or readout band** in `EffectEngine`, `SleepHorizon`, `SubstanceModelDatabase`, or `EffectLens`:
+
+1. **Update `EffectStory.swift` and `EffectStoryView.swift`** ("How this works") so every visual
+   lane and sentence matches the real engine behavior. Never draw a channel that `EffectEstimatesView`
+   does not show, and never narrate an artifact (such as an Energy dip/rebound or a single-dose
+   crash below baseline) that the engine does not produce.
+2. **Update `EffectModelAssumptionsView`** in `EffectEstimatesView.swift` so every claim about
+   calibrated substances, formulations, uncertainty bands, stores, and Sleep Horizon matches code.
+3. **Keep `PiruTests/EffectStoryTests.swift` green as a mechanism contract.** That suite asserts
+   live-engine invariants directly against every story step (clockwise acute tolerance, monotonic
+   Energy decline with zero rebound, single-dose store sparing `>= 90%`, autonomic wakefulness
+   outlasting Feeling, and redose Sleep Horizon shift). If a mechanism changes intentionally,
+   update the story prose AND the contract test in the same commit.
+4. **Update localization tables** whenever any user-facing string in this folder changes
+   (`translate_catalog.py` + `localization/{es,ko,fr,pt_br,ru}_translations.py`, then run
+   `python3 translate_catalog.py`).
+5. **Preserve JS ↔ Swift parity** against `~/Developer/piru-effect-model/v2/`: check
+   `PiruTests/EffectEngineTests.swift` golden values and run `node v2/validate.mjs` in the model
+   repo after any parameter change.
+
+## Architectural Rules in This Folder
+
+- **No red crash shading on `D < adaptedD`:** `ModeledDopamineCharts.swift` shades only the
+  positive reward gap (`level > adapted`). Normal return to baseline below `adapted` stays unshaded.
+- **No `sAcute` from `ToleranceStore`:** `MechanisticSessionModel.toleranceInput(from:)` reads
+  only `sAdaptive + sDeep` (+ `sSynthesis` for SERT). Intra-session acute tolerance belongs solely
+  to `EffectEngine` (`Cs` / `Ce`) to avoid double-counting.
+- **Mass-conserving XR inputs:** Extended-release products with an authored `ProductRelease`
+  (`Concerta`, `Adderall XR`, `Metadate CD`, `Equasym XL`, `Medikinet XL`, `Ritalin LA`,
+  `Focalin XR`, `Mydayis`, `Jornay PM`) enter `SessionResolveModel.computeMechanisticDoses` as
+  `EffectReleaseInput` arrays; `Lisdexamfetamine` uses explicit enzymatic prodrug kinetics
+  (`freebaseFraction = 0.296`, `isProdrug = true`).
+- **Baseline reads "Baseline":** `EffectLens.readout(0)` must return `"Baseline"`, never `"Mild"`
+  or `"Flat"`.
+- **No hardcoded pharma tables in Swift:** Per-substance PopPK-PD parameters (`active_mw`,
+  `freebase_fraction`, `fu`, `vdf_l`, `c50_da_nm`, coherent human assay weights, prodrug kinetics,
+  IIV SDs) live in `data/curated/model-overrides.json` and build into `model_overrides` via
+  `pipeline/build.sh fast`, read at launch by `SubstanceModelDatabase`.
+- **Censored Sleep Horizon tails:** `SleepHorizonCard.clockText` caps continuous hours `>= 30.0`
+  (past 06:00 next morning) as `06:00+` so slow-metabolizer censored runs never display midday.

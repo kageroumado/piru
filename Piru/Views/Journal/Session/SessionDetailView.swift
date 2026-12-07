@@ -299,6 +299,7 @@ struct SessionDetailView: View {
                     supported: resolved.mechanisticSupported,
                     doses: resolved.mechanisticDoses,
                     pharmacology: resolved.mechanisticPharmacology,
+                    startDate: session.startDate,
                     signature: mechanisticSignature,
                 )
             }
