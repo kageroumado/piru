@@ -1,0 +1,458 @@
+import CryptoKit
+import Foundation
+import Testing
+@testable import Piru
+
+/// The relay's join slots in memory: numbered from 1, at most two senders and eight messages,
+/// and gone once spent. Each device reaches it through a ``FakeRendezvous`` naming its mailbox.
+private actor FakeSlots {
+    private var slots: [String: [SyncJoinSlotMessage]] = [:]
+    private(set) var spent: Set<String> = []
+
+    enum SlotError: Error {
+        case closed
+    }
+
+    func post(_ body: Data, to slot: String, from mailbox: String) throws {
+        guard !spent.contains(slot) else { throw SlotError.closed }
+        var messages = slots[slot, default: []]
+        let senders = Set(messages.map(\.from))
+        guard messages.count < 8, senders.count < 2 || senders.contains(mailbox) else { throw SlotError.closed }
+        messages.append(SyncJoinSlotMessage(number: messages.count + 1, from: mailbox, body: body))
+        slots[slot] = messages
+    }
+
+    func messages(in slot: String, after: Int) throws -> [SyncJoinSlotMessage] {
+        guard !spent.contains(slot) else { throw SlotError.closed }
+        return slots[slot, default: []].filter { $0.number > after }
+    }
+
+    func spend(_ slot: String) {
+        spent.insert(slot)
+    }
+}
+
+private struct FakeRendezvous: SyncJoinRendezvous {
+    let slots: FakeSlots
+    let mailbox: String
+
+    func post(_ body: Data, to slot: String) async throws {
+        try await slots.post(body, to: slot, from: mailbox)
+    }
+
+    func messages(in slot: String, after: Int, wait: Int) async throws -> [SyncJoinSlotMessage] {
+        let deadline = ContinuousClock.now + .seconds(wait)
+        repeat {
+            let found = try await slots.messages(in: slot, after: after)
+            if !found.isEmpty { return found }
+            try await Task.sleep(for: .milliseconds(2))
+        } while ContinuousClock.now < deadline
+        return []
+    }
+
+    func spend(_ slot: String) async throws {
+        await slots.spend(slot)
+    }
+}
+
+private func identity() -> SyncIdentity {
+    SyncIdentity(
+        device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey(),
+    )
+}
+
+private func party(_ identity: SyncIdentity, _ name: String) -> SyncJoinParty {
+    SyncJoinParty(identity, name: name, platform: "iOS")
+}
+
+private struct Vectors: Decodable {
+    struct Code: Decodable {
+        let text: String
+        let number: Int
+        let words: [Int]
+        let slot: String
+    }
+
+    struct Check: Decodable {
+        let oldSigningKey: String
+        let oldAgreementKey: String
+        let newSigningKey: String
+        let newAgreementKey: String
+        let nonce: String
+        let transcript: String
+        let words: [String]
+        let commit: String
+        let newMailbox: String
+    }
+
+    let wordListSHA256: String
+    let codes: [Code]
+    let checks: [Check]
+
+    static func load() throws -> Self {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appending(path: "Fixtures").appending(path: "join-vectors.json")
+        return try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+    }
+}
+
+private extension Data {
+    init(hex: String) {
+        var bytes: [UInt8] = []
+        var index = hex.startIndex
+        while index < hex.endIndex {
+            let next = hex.index(index, offsetBy: 2)
+            bytes.append(UInt8(hex[index ..< next], radix: 16)!)
+            index = next
+        }
+        self.init(bytes)
+    }
+
+    var hex: String {
+        map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+@Suite("Sync join: code, slot and check words")
+struct SyncJoinCodeTests {
+    @Test
+    func `The word list is BIP-39 English: 2,048 words, each told apart by its first four letters`() throws {
+        let vectors = try Vectors.load()
+        #expect(SyncJoinWords.all.count == 2048)
+        let file = Data((SyncJoinWords.all.joined(separator: "\n") + "\n").utf8)
+        #expect(Data(SHA256.hash(data: file)).hex == vectors.wordListSHA256)
+        #expect(Set(SyncJoinWords.all.map { $0.prefix(4) }).count == 2048)
+    }
+
+    @Test
+    func `Codes spell, parse and give their slot as the pinned vectors say`() throws {
+        for vector in try Vectors.load().codes {
+            let code = try #require(SyncJoinCode(number: vector.number, words: vector.words))
+            #expect(code.text == vector.text)
+            #expect(code.slot == vector.slot)
+            #expect(code.slot.count == 43)
+            #expect(SyncJoinCode(parsing: vector.text) == code)
+            #expect(SyncJoinCode(parsing: code.url.absoluteString) == code)
+        }
+    }
+
+    @Test(arguments: [
+        "4 orange tiger lemon", "  4   Orange TIGER lemon ", "4-orange-tiger-lemon", "04 orange tiger lemon",
+        "4 orange\ttiger\nlemon", "piru://sync-join?code=4%20orange%20tiger%20lemon",
+    ])
+    func `A typed code may differ in case, spacing and hyphens`(_ input: String) throws {
+        let code = try #require(SyncJoinCode(parsing: input))
+        #expect(code.text == "4 orange tiger lemon")
+    }
+
+    @Test(arguments: [
+        "", "4 orange tiger", "4 orange tiger lemon apple", "100 orange tiger lemon", "-1 orange tiger lemon",
+        "+4 orange tiger lemon", "4 orange tiger amber", "orange tiger lemon 4", "piru://pair?code=4%20orange%20tiger%20lemon",
+        "piru://sync-join", "٤ orange tiger lemon",
+    ])
+    func `Anything else is not a code`(_ input: String) {
+        #expect(SyncJoinCode(parsing: input) == nil)
+    }
+
+    @Test
+    func `Random codes round-trip through their text and link`() {
+        for _ in 0 ..< 200 {
+            let code = SyncJoinCode.random()
+            #expect(SyncJoinCode(parsing: code.text) == code)
+            #expect(SyncJoinCode(parsing: code.url.absoluteString) == code)
+        }
+    }
+
+    @Test
+    func `Check words, commit and mailbox match the pinned vectors`() throws {
+        for vector in try Vectors.load().checks {
+            let old = SyncJoinParty(
+                device: SyncDeviceID(), signingKey: Data(hex: vector.oldSigningKey),
+                agreementKey: Data(hex: vector.oldAgreementKey), name: "", platform: "",
+            )
+            let new = SyncJoinParty(
+                device: SyncDeviceID(), signingKey: Data(hex: vector.newSigningKey),
+                agreementKey: Data(hex: vector.newAgreementKey), name: "", platform: "",
+            )
+            let nonce = Data(hex: vector.nonce)
+            #expect(SyncJoinCheck.transcript(old: old, new: new, nonce: nonce).hex == vector.transcript)
+            #expect(SyncJoinCheck.words(old: old, new: new, nonce: nonce) == vector.words)
+            #expect(SyncJoinMessage.commitment(signingKey: new.signingKey, agreementKey: new.agreementKey, nonce: nonce).hex
+                == vector.commit)
+            #expect(new.mailbox == vector.newMailbox)
+        }
+    }
+
+    @Test
+    func `A sync-join link opens Join with a Code with the code filled in`() throws {
+        let code = try #require(SyncJoinCode(parsing: "42 piano wrist echo"))
+        let outcome = try #require(DeepLink.decode(code.url))
+        #expect(outcome.sheet == .syncJoin(code: "42 piano wrist echo"))
+        #expect(try DeepLink.decode(#require(URL(string: "piru://sync-join?code=nonsense")))?.sheet == .syncJoin(code: nil))
+    }
+}
+
+@Suite("Sync join: the exchange")
+struct SyncJoinExchangeTests {
+    private let soon = ContinuousClock.now + .seconds(5)
+
+    @Test
+    func `Old and new device show the same words, and the welcome admits the new one`() async throws {
+        let slots = FakeSlots()
+        let host = identity(), guest = identity()
+        let journal = UUID(), owner = UUID()
+        var record = try SyncMembershipRecord.found(
+            journal: journal, person: owner, identity: host, name: "Mac", platform: "macOS", now: 1,
+        )
+        let code = SyncJoinCode.random()
+        let hostParty = party(host, "Mac"), guestParty = party(guest, "Pixel")
+
+        async let hostSide = SyncJoinExchange.host(
+            code: code, me: hostParty, journal: journal,
+            rendezvous: FakeRendezvous(slots: slots, mailbox: hostParty.mailbox), until: soon,
+        )
+        async let guestSide = SyncJoinExchange.guest(
+            code: code, machine: SyncJoinGuest(me: guestParty),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: guestParty.mailbox), until: soon,
+        )
+        let (seenByHost, seenByGuest) = try await (hostSide, guestSide)
+        #expect(seenByHost == seenByGuest)
+        #expect(seenByHost.words.count == 3)
+        #expect(seenByHost.guest.name == "Pixel")
+
+        let welcome = try SyncJoinAdmission.admit(seenByHost, into: &record, identity: host, now: 2)
+        let verified = try welcome.open(seenByGuest)
+        #expect(verified.welcome.journal == journal)
+        #expect(verified.resolved.owner == owner)
+        #expect(verified.resolved.isActive(guest.device))
+        #expect(verified.resolved.membership.devices[guest.device]?.person == owner)
+        #expect(verified.resolved.membership.devices[guest.device]?.signingKey == guestParty.signingKey)
+    }
+
+    @Test
+    func `A man in the middle who swaps both sides' keys leaves the two devices showing different words`() async throws {
+        let slots = FakeSlots()
+        let host = party(identity(), "Mac"), guest = party(identity(), "Pixel")
+        let mallory = party(identity(), "Mac"), mallory2 = party(identity(), "Pixel")
+        // The relay sends each side to its own slot, where the attacker plays the other side.
+        let hostCode = SyncJoinCode.random(), guestCode = SyncJoinCode.random()
+        async let hostSide = SyncJoinExchange.host(
+            code: hostCode, me: host, journal: UUID(),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: host.mailbox), until: soon,
+        )
+        async let fakeGuest = SyncJoinExchange.guest(
+            code: hostCode, machine: SyncJoinGuest(me: mallory2),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: mallory2.mailbox), until: soon,
+        )
+        async let fakeHost = SyncJoinExchange.host(
+            code: guestCode, me: mallory, journal: UUID(),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: mallory.mailbox), until: soon,
+        )
+        async let guestSide = SyncJoinExchange.guest(
+            code: guestCode, machine: SyncJoinGuest(me: guest),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), until: soon,
+        )
+        let (byHost, byGuest, _, _) = try await (hostSide, guestSide, fakeGuest, fakeHost)
+        #expect(byHost.guest.signingKey == mallory2.signingKey)
+        #expect(byGuest.host.signingKey == mallory.signingKey)
+        #expect(byHost.words != byGuest.words)
+    }
+
+    @Test
+    func `A welcome signed after a man in the middle never opens on the new device`() throws {
+        let host = identity(), guest = identity(), mallory = identity()
+        var record = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: host, name: "Mac", platform: "macOS", now: 1,
+        )
+        let nonce = Data(repeating: 7, count: 32)
+        let hostSaw = SyncJoinConfirmation(
+            host: party(host, "Mac"), guest: party(mallory, "Pixel"), journal: record.journal, nonce: nonce,
+        )
+        let guestSaw = SyncJoinConfirmation(
+            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: nonce,
+        )
+        let welcome = try SyncJoinAdmission.admit(hostSaw, into: &record, identity: host, now: 2)
+        #expect(throws: SignedSyncJoinWelcome.OpenError.notThisExchange) { try welcome.open(guestSaw) }
+    }
+
+    @Test
+    func `A welcome signed by any key but the old device's from the slot is refused`() throws {
+        let host = identity(), guest = identity(), mallory = identity()
+        var record = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: mallory, name: "Mac", platform: "macOS", now: 1,
+        )
+        let confirmation = SyncJoinConfirmation(
+            host: party(host, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: Data(count: 32),
+        )
+        let forged = SyncJoinConfirmation(
+            host: party(mallory, "Mac"), guest: party(guest, "Pixel"), journal: record.journal, nonce: Data(count: 32),
+        )
+        let welcome = try SyncJoinAdmission.admit(forged, into: &record, identity: mallory, now: 2)
+        #expect(throws: SignedSyncJoinWelcome.OpenError.badSignature) { try welcome.open(confirmation) }
+    }
+
+    @Test
+    func `A failure on either side spends the slot`() async throws {
+        let slots = FakeSlots()
+        let host = party(identity(), "Mac")
+        let code = SyncJoinCode.random()
+        // Someone posts junk as the first message.
+        try await slots.post(Data("hello".utf8), to: code.slot, from: "intruder")
+        await #expect(throws: SyncJoinFailure.malformed) {
+            try await SyncJoinExchange.host(
+                code: code, me: host, journal: UUID(),
+                rendezvous: FakeRendezvous(slots: slots, mailbox: host.mailbox), until: soon,
+            )
+        }
+        #expect(await slots.spent.contains(code.slot))
+    }
+
+    @Test
+    func `A guest whose commit is not first in the slot stops and spends it`() async throws {
+        let slots = FakeSlots()
+        let guest = party(identity(), "Pixel")
+        let code = SyncJoinCode.random()
+        try await slots.post(SyncJoinMessage.commit(Data(count: 32)).encoded, to: code.slot, from: "attacker")
+        await #expect(throws: SyncJoinFailure.slotTaken) {
+            try await SyncJoinExchange.guest(
+                code: code, machine: SyncJoinGuest(me: guest),
+                rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), until: soon,
+            )
+        }
+        #expect(await slots.spent.contains(code.slot))
+    }
+
+    @Test
+    func `An exchange nobody answers expires and spends the slot`() async throws {
+        let slots = FakeSlots()
+        let host = party(identity(), "Mac")
+        let code = SyncJoinCode.random()
+        await #expect(throws: SyncJoinFailure.expired) {
+            try await SyncJoinExchange.host(
+                code: code, me: host, journal: UUID(), rendezvous: FakeRendezvous(slots: slots, mailbox: host.mailbox),
+                until: .now + .milliseconds(50),
+            )
+        }
+        #expect(await slots.spent.contains(code.slot))
+    }
+}
+
+@Suite("Sync join: each side's state machine")
+struct SyncJoinMachineTests {
+    private let hostParty = party(identity(), "Mac")
+    private let guestParty = party(identity(), "Pixel")
+    private let nonce = Data(repeating: 9, count: 32)
+
+    private func message(_ number: Int, _ from: SyncJoinParty, _ body: SyncJoinMessage) throws -> SyncJoinSlotMessage {
+        try SyncJoinSlotMessage(number: number, from: from.mailbox, body: body.encoded)
+    }
+
+    private var commit: SyncJoinMessage {
+        .commit(SyncJoinMessage.commitment(signingKey: guestParty.signingKey, agreementKey: guestParty.agreementKey, nonce: nonce))
+    }
+
+    /// A host that has taken the commit and seen its own offer.
+    private func hostAwaitingReveal() throws -> (SyncJoinHost, offer: Data) {
+        var host = SyncJoinHost(me: hostParty, journal: UUID())
+        guard case let .post(offer) = try host.receive(message(1, guestParty, commit)) else { throw SyncJoinFailure.malformed }
+        #expect(host.receive(SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offer)) == .wait)
+        return (host, offer)
+    }
+
+    @Test
+    func `The host goes from commit to the words`() throws {
+        var (host, _) = try hostAwaitingReveal()
+        let step = try host.receive(message(3, guestParty, .reveal(guestParty, nonce: nonce)))
+        guard case let .confirm(confirmation) = step else { Issue.record("Expected words, got \(step)"); return }
+        #expect(confirmation.words == SyncJoinCheck.words(old: hostParty, new: guestParty, nonce: nonce))
+    }
+
+    @Test
+    func `A reveal that does not open the commit fails`() throws {
+        var (host, _) = try hostAwaitingReveal()
+        let step = try host.receive(message(3, guestParty, .reveal(guestParty, nonce: Data(repeating: 1, count: 32))))
+        #expect(step == .fail(.commitMismatch))
+    }
+
+    @Test
+    func `Keys revealed from another mailbox than the commit's fail`() throws {
+        var (host, _) = try hostAwaitingReveal()
+        let other = party(identity(), "Pixel")
+        let step = try host.receive(SyncJoinSlotMessage(
+            number: 3, from: guestParty.mailbox, body: SyncJoinMessage.reveal(other, nonce: nonce).encoded,
+        ))
+        #expect(step == .fail(.wrongSender))
+    }
+
+    @Test
+    func `A third sender is refused`() throws {
+        var (host, _) = try hostAwaitingReveal()
+        let stranger = party(identity(), "Stranger")
+        #expect(try host.receive(message(3, stranger, .reveal(stranger, nonce: nonce))) == .fail(.thirdSender))
+        var guest = SyncJoinGuest(me: guestParty, nonce: nonce)
+        _ = try guest.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit))
+        _ = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID())))
+        #expect(try guest.receive(message(3, stranger, .commit(Data(count: 32)))) == .fail(.thirdSender))
+    }
+
+    @Test
+    func `A reveal before the host's offer, a gap or a repeat fails`() throws {
+        var early = SyncJoinHost(me: hostParty, journal: UUID())
+        _ = try early.receive(message(1, guestParty, commit))
+        #expect(try early.receive(message(2, guestParty, .reveal(guestParty, nonce: nonce))) == .fail(.outOfOrder))
+
+        var gap = SyncJoinHost(me: hostParty, journal: UUID())
+        #expect(try gap.receive(message(2, guestParty, commit)) == .fail(.outOfOrder))
+
+        var replay = SyncJoinHost(me: hostParty, journal: UUID())
+        _ = try replay.receive(message(1, guestParty, commit))
+        #expect(try replay.receive(message(1, guestParty, commit)) == .fail(.outOfOrder))
+
+        var (done, _) = try hostAwaitingReveal()
+        _ = try done.receive(message(3, guestParty, .reveal(guestParty, nonce: nonce)))
+        #expect(try done.receive(message(4, guestParty, .reveal(guestParty, nonce: nonce))) == .fail(.outOfOrder))
+    }
+
+    @Test
+    func `A replayed offer from an earlier exchange gives other words`() throws {
+        let first = SyncJoinGuest(me: guestParty, nonce: nonce)
+        let second = SyncJoinGuest(me: guestParty, nonce: Data(repeating: 3, count: 32))
+        var words: [[String]] = []
+        for guest in [first, second] {
+            var guest = guest
+            _ = try guest.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit))
+            guard case let .post(reveal) = try guest.receive(message(2, hostParty, .offer(hostParty, journal: UUID()))) else {
+                Issue.record("No reveal"); return
+            }
+            guard case let .confirm(confirmation) = guest.receive(
+                SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: reveal),
+            ) else { Issue.record("No words"); return }
+            words.append(confirmation.words)
+        }
+        #expect(words[0] != words[1])
+    }
+
+    @Test
+    func `The guest refuses an offer of its own keys or from a mailbox the keys do not hash to`() throws {
+        var mirror = SyncJoinGuest(me: guestParty, nonce: nonce)
+        _ = try mirror.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: mirror.commit))
+        #expect(try mirror.receive(SyncJoinSlotMessage(
+            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(guestParty, journal: UUID()).encoded,
+        )) == .fail(.wrongSender))
+
+        var spoofed = SyncJoinGuest(me: guestParty, nonce: nonce)
+        _ = try spoofed.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: spoofed.commit))
+        #expect(try spoofed.receive(SyncJoinSlotMessage(
+            number: 2, from: "elsewhere", body: SyncJoinMessage.offer(hostParty, journal: UUID()).encoded,
+        )) == .fail(.wrongSender))
+    }
+
+    @Test
+    func `Malformed messages fail`() throws {
+        var host = SyncJoinHost(me: hostParty, journal: UUID())
+        #expect(host.receive(SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: Data("{}".utf8)))
+            == .fail(.malformed))
+        var short = SyncJoinHost(me: hostParty, journal: UUID())
+        #expect(try short.receive(message(1, guestParty, .commit(Data(count: 31)))) == .fail(.malformed))
+    }
+}
