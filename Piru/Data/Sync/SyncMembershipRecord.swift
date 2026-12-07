@@ -86,8 +86,6 @@ nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
 nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     enum ResolveError: Error, Equatable {
         case noAnchor
-        /// More than ``maxStatements``.
-        case tooLarge
     }
 
     enum SignError: Error, Equatable {
@@ -146,10 +144,42 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         }
     }
 
+    /// What every stored statement was found to be when it was inserted, so neither inserting
+    /// nor resolving decodes or verifies a statement twice, and an insert reads only its own
+    /// statement's entries.
+    private struct Index: Sendable {
+        var decoded: [String: SyncMembershipStatement] = [:]
+        /// The key each statement's signature verified with.
+        var signedWith: [String: Data] = [:]
+        /// The signing keys that stored admissions, and the anchor, name for each device.
+        var keys: [SyncDeviceID: Set<Data>] = [:]
+        /// For each held statement, how many ids in its `seen` are absent.
+        var missing: [String: Int] = [:]
+        /// For each absent id, the held statements that list it.
+        var waiters: [String: [String]] = [:]
+        var heldPerKey: [Data: Int] = [:]
+        /// The active members' keys in the last resolution.
+        var active: [SyncDeviceID: Data] = [:]
+        /// The statements that count in the last resolution, or were inserted signed by an active
+        /// member with their whole past present. Every other stored statement is unsettled.
+        var settled: Set<String> = []
+    }
+
     let journal: UUID
     /// The id of the founding statement this record trusts.
     let anchor: String
-    private(set) var statements: [String: SignedSyncMembershipStatement]
+    private(set) var statements: [String: SignedSyncMembershipStatement] = [:]
+    private var index = Index()
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.journal == rhs.journal && lhs.anchor == rhs.anchor && lhs.statements == rhs.statements
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(journal)
+        hasher.combine(anchor)
+        hasher.combine(statements)
+    }
 
     private enum CodingKeys: String, CodingKey {
         case journal
@@ -159,15 +189,17 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        journal = try container.decode(UUID.self, forKey: .journal)
-        anchor = try container.decode(String.self, forKey: .anchor)
         let list = try container.decode([SignedSyncMembershipStatement].self, forKey: .statements)
-        guard list.count <= Self.maxStatements else {
+        guard list.count <= Self.maxStored else {
             throw DecodingError.dataCorruptedError(
-                forKey: .statements, in: container, debugDescription: "More than \(Self.maxStatements) statements",
+                forKey: .statements, in: container, debugDescription: "More than \(Self.maxStored) statements",
             )
         }
-        statements = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        try self.init(
+            journal: container.decode(UUID.self, forKey: .journal),
+            anchor: container.decode(String.self, forKey: .anchor),
+            statements: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+        )
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -191,69 +223,140 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         return Self(journal: journal, anchor: signed.id, statements: [signed.id: signed])
     }
 
+    /// The record of those of `statements` that ``insert(_:)`` takes in from `anchor`, with no
+    /// cap but ``maxStored``.
     init(journal: UUID, anchor: String, statements: [String: SignedSyncMembershipStatement]) {
         self.journal = journal
         self.anchor = anchor
-        self.statements = statements
+        if let founding = statements[anchor] {
+            storeAnchor(founding)
+        }
+        var pending = statements.values.filter { $0.id != anchor }
+            .map { (signed: $0, seen: $0.statement?.seen.count ?? .max) }
+            .sorted { ($0.seen, $0.signed.id) < ($1.seen, $1.signed.id) }
+            .map(\.signed)
+        // A signer's key comes from an admission that can sort after the signer's statements.
+        while !pending.isEmpty {
+            var refused: [SignedSyncMembershipStatement] = []
+            for statement in pending where !insert(statement, capped: false) {
+                refused.append(statement)
+            }
+            guard refused.count < pending.count else { break }
+            pending = refused
+        }
+        refresh()
+    }
+
+    private mutating func storeAnchor(_ founding: SignedSyncMembershipStatement) {
+        guard founding.id == anchor, let statement = founding.statement, statement.kind == .found,
+              statement.journal == journal, statement.seen.isEmpty, statement.signer == statement.device,
+              let key = statement.signingKey, founding.isSigned(by: key)
+        else { return }
+        store(founding, id: anchor, statement, key: key, absent: [], counts: true)
     }
 
     // MARK: Merging
 
-    /// The most statements a record stores; at this many it refuses new ones.
-    static let maxStatements = 10000
+    /// The most unsettled statements a record stores: held ones, and ones whose signer is not
+    /// active. At this many it refuses another, and statements by active members still go in.
+    static let maxUnsettled = 10000
+    /// The most statements a record stores of every kind; at this many it refuses all.
+    static let maxStored = 50000
     /// The most statements one signer key may have held, waiting on predecessors; at this many
     /// it refuses that key's next held statement.
     static let maxHeldPerKey = 64
 
     /// Takes in every statement of `other` for the same journal and anchor that ``insert(_:)``
-    /// accepts, predecessors first. Answers whether any was new.
+    /// accepts, predecessors first, then resolves once. Answers whether any was new.
     @discardableResult
     mutating func merge(_ other: Self) -> Bool {
         guard other.journal == journal, other.anchor == anchor else { return false }
         let incoming = other.statements.filter { statements[$0.key] == nil }
-            .map { (id: $0.key, signed: $0.value, seen: $0.value.statement?.seen.count ?? .max) }
+            .map { (id: $0.key, signed: $0.value, seen: other.index.decoded[$0.key]?.seen.count ?? .max) }
             .sorted { ($0.seen, $0.id) < ($1.seen, $1.id) }
         var changed = false
         for statement in incoming where insert(statement.signed) {
             changed = true
+        }
+        if changed {
+            refresh()
         }
         return changed
     }
 
     /// Stores one statement as it arrived, keyed by its own hash, when it could count: it
     /// decodes, names this journal, admits or removes, its `seen` holds the anchor, and it is
-    /// signed by a key that an admission in the record already names for its signer. One that
-    /// waits on predecessors is held, up to ``maxHeldPerKey`` per key. At either cap the record
-    /// refuses; it never drops what it stores.
+    /// signed by a key that an admission in the record already names for its signer. A statement
+    /// by a member active in the last resolution, with its whole past present, goes in until
+    /// ``maxStored``. Any other is unsettled and goes in while fewer than ``maxUnsettled`` are
+    /// stored, and, when it waits on predecessors, fewer than ``maxHeldPerKey`` of its key's.
+    /// The record never drops what it stores. The caller resolves after its inserts.
     @discardableResult
     mutating func insert(_ statement: SignedSyncMembershipStatement) -> Bool {
-        guard statements.count < Self.maxStatements, statements[statement.id] == nil,
+        insert(statement, capped: true)
+    }
+
+    private mutating func insert(_ statement: SignedSyncMembershipStatement, capped: Bool) -> Bool {
+        let id = statement.id
+        guard statements.count < Self.maxStored, statements[id] == nil,
               let decoded = statement.statement, decoded.journal == journal, decoded.kind != .found,
-              decoded.seen.contains(anchor), decoded.seen.count < Self.maxStatements,
-              let key = knownKey(of: decoded.signer, for: statement)
+              decoded.seen.count < Self.maxStored, decoded.seen.contains(anchor),
+              let key = index.keys[decoded.signer]?.first(where: { statement.isSigned(by: $0) })
         else { return false }
-        if !isGrounded(decoded) {
-            let held = statements.values.count {
-                guard let other = $0.statement else { return false }
-                return other.signer == decoded.signer && !isGrounded(other) && $0.isSigned(by: key)
-            }
-            guard held < Self.maxHeldPerKey else { return false }
+        let absent = Set(decoded.seen).filter { statements[$0] == nil }
+        let counts = absent.isEmpty && index.active[decoded.signer] == key
+        if capped, !counts {
+            guard statements.count - index.settled.count < Self.maxUnsettled,
+                  absent.isEmpty || index.heldPerKey[key, default: 0] < Self.maxHeldPerKey
+            else { return false }
         }
-        statements[statement.id] = statement
+        store(statement, id: id, decoded, key: key, absent: absent, counts: counts)
         return true
     }
 
-    /// The key an admission in the record names for `signer` that signed `statement`.
-    private func knownKey(of signer: SyncDeviceID, for statement: SignedSyncMembershipStatement) -> Data? {
-        statements.values.lazy
-            .compactMap(\.statement)
-            .filter { $0.kind != .remove && $0.device == signer }
-            .compactMap(\.signingKey)
-            .first { statement.isSigned(by: $0) }
+    private mutating func store(
+        _ signed: SignedSyncMembershipStatement, id: String, _ statement: SyncMembershipStatement, key: Data,
+        absent: Set<String>, counts: Bool,
+    ) {
+        statements[id] = signed
+        index.decoded[id] = statement
+        index.signedWith[id] = key
+        if statement.kind != .remove, let named = statement.signingKey {
+            index.keys[statement.device, default: []].insert(named)
+        }
+        if counts {
+            index.settled.insert(id)
+        }
+        if !absent.isEmpty {
+            index.missing[id] = absent.count
+            for predecessor in absent {
+                index.waiters[predecessor, default: []].append(id)
+            }
+            index.heldPerKey[key, default: 0] += 1
+        }
+        for waiter in index.waiters.removeValue(forKey: id) ?? [] {
+            index.missing[waiter, default: 1] -= 1
+            guard index.missing[waiter] == 0 else { continue }
+            index.missing[waiter] = nil
+            if let waiterKey = index.signedWith[waiter] {
+                index.heldPerKey[waiterKey, default: 1] -= 1
+            }
+        }
     }
 
-    private func isGrounded(_ statement: SyncMembershipStatement) -> Bool {
-        statement.seen.allSatisfy { statements[$0] != nil }
+    /// Settles the statements that count in a fresh resolution, by the members it leaves active.
+    private mutating func refresh() {
+        guard let resolved = try? resolve() else {
+            index.active = [:]
+            index.settled = []
+            return
+        }
+        let active = Dictionary(uniqueKeysWithValues: resolved.active.map { ($0.device, $0.signingKey) })
+        let index = index
+        self.index.settled = resolved.verified.filter { id in
+            id == anchor || index.decoded[id].map { active[$0.signer] == index.signedWith[id] } == true
+        }
+        self.index.active = active
     }
 
     // MARK: Signing
@@ -297,14 +400,16 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         guard try insert(SignedSyncMembershipStatement.sign(statement, with: identity.signingKey)) else {
             throw SignError.refused
         }
+        refresh()
     }
 
     // MARK: Resolution
 
     private struct Entry {
         let id: String
-        let signed: SignedSyncMembershipStatement
         let statement: SyncMembershipStatement
+        /// The key the signature verified with on insert.
+        let key: Data
         let seen: Set<String>
     }
 
@@ -314,7 +419,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// 1. **Grounding.** A statement takes part only once every id in its `seen` is present and
     ///    verified, and its `seen` holds the anchor and everything each of those statements saw,
     ///    so `seen` is its whole causal past. Until then it waits. Statements are taken in causal
-    ///    order, ties broken by id.
+    ///    order, layer by layer, each layer by id.
     /// 2. **Verified.** A statement is verified when its signer is admitted in the state its past
     ///    builds (rule 5) and its signature verifies with the key the signer was admitted under.
     /// 3. **Admission.** A verified admission counts when its signer is active in that state and
@@ -336,18 +441,14 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// journal. Should a fight leave no device standing, Reset Sync on any device starts a fresh
     /// journal from that device's data, under a new identity, and the others join it with a code.
     func resolve() throws -> Resolved {
-        guard statements.count <= Self.maxStatements else { throw ResolveError.tooLarge }
-        var entries: [String: Entry] = [:]
-        for (id, signed) in statements {
-            guard let statement = signed.statement, statement.journal == journal else { continue }
-            entries[id] = Entry(id: id, signed: signed, statement: statement, seen: Set(statement.seen))
-        }
-        guard let founding = entries[anchor], founding.statement.kind == .found, founding.seen.isEmpty,
-              founding.statement.signer == founding.statement.device,
-              let founderKey = founding.statement.signingKey, founding.signed.isSigned(by: founderKey),
-              let owner = founding.statement.person,
-              SyncMembershipRecord.member(from: founding.statement) != nil
+        guard let founding = index.decoded[anchor], founding.kind == .found, index.signedWith[anchor] != nil,
+              let owner = founding.person, SyncMembershipRecord.member(from: founding) != nil
         else { throw ResolveError.noAnchor }
+        var entries: [String: Entry] = [:]
+        for (id, statement) in index.decoded {
+            guard let key = index.signedWith[id] else { continue }
+            entries[id] = Entry(id: id, statement: statement, key: key, seen: Set(statement.seen))
+        }
 
         let order = causalOrder(entries)
         var judge = Judge(
@@ -362,7 +463,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         )
     }
 
-    /// The grounded statements in causal order, ties broken by id.
+    /// The grounded statements in causal order: each layer holds the statements whose whole past
+    /// is in earlier layers, taken by id.
     private func causalOrder(_ entries: [String: Entry]) -> [Entry] {
         var grounded: [String: Bool] = [anchor: true]
         func isGrounded(_ id: String, depth: Int) -> Bool {
@@ -378,13 +480,32 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             grounded[id] = result
             return result
         }
-        var waiting = entries.keys.filter { isGrounded($0, depth: 0) }.sorted()
-        var placed: Set<String> = []
+        let ids = entries.keys.filter { isGrounded($0, depth: 0) }
+        var waitingOn: [String: Int] = [:]
+        var dependents: [String: [String]] = [:]
+        for id in ids {
+            let seen = entries[id]?.seen ?? []
+            waitingOn[id] = seen.count
+            for predecessor in seen {
+                dependents[predecessor, default: []].append(id)
+            }
+        }
+        var layer = ids.filter { waitingOn[$0] == 0 }.sorted()
         var order: [Entry] = []
-        while let next = waiting.firstIndex(where: { entries[$0]?.seen.isSubset(of: placed) == true }) {
-            guard let entry = entries[waiting.remove(at: next)] else { continue }
-            placed.insert(entry.id)
-            order.append(entry)
+        while !layer.isEmpty {
+            var next: [String] = []
+            for id in layer {
+                if let entry = entries[id] {
+                    order.append(entry)
+                }
+                for dependent in dependents[id] ?? [] {
+                    waitingOn[dependent, default: 1] -= 1
+                    if waitingOn[dependent] == 0 {
+                        next.append(dependent)
+                    }
+                }
+            }
+            layer = next.sorted()
         }
         return order
     }
@@ -408,7 +529,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             guard entry.seen.isSubset(of: verified) else { return }
             let past = state(of: entry.seen)
             let statement = entry.statement
-            guard let signer = past[statement.signer], entry.signed.isSigned(by: signer.signingKey) else { return }
+            guard let signer = past[statement.signer], entry.key == signer.signingKey else { return }
             verified.insert(entry.id)
             guard !signer.removed else { return }
             let counts = switch statement.kind {

@@ -400,21 +400,70 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `Signing into a full record throws`() throws {
+    func `A flood to the unsettled cap never stops an active member`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        try record.remove(b.device, by: a, now: 4)
+
+        // Removed B's key is still known, so its statements go in, unsettled, up to the cap.
+        var stored = 0
+        for _ in 0 ..< SyncMembershipRecord.maxUnsettled + 10 {
+            if try record.forge(.admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor]) {
+                stored += 1
+            }
+        }
+        #expect(stored == SyncMembershipRecord.maxUnsettled)
+
+        try record.remove(c.device, by: a, now: 5)
+        let resolved = try record.resolve()
+        #expect(resolved.members[c.device]?.removed == true)
+        #expect(resolved.isActive(a.device))
+        let refused = try record.forge(.admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor])
+        #expect(!refused)
+    }
+
+    @Test
+    func `Signing into a record at its ceiling throws`() throws {
         let a = makeIdentity(), b = makeIdentity()
-        let record = try founded(by: a)
-        let anchor = try #require(record.statements[record.anchor])
-        var padded = record.statements
-        for index in 0 ..< SyncMembershipRecord.maxStatements - 1 {
-            padded["padding-\(index)"] = anchor
+        var record = try founded(by: a)
+        let anchor = record.anchor
+        var stored = 1
+        while stored < SyncMembershipRecord.maxStored {
+            let taken = try record.forge(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: [anchor])
+            #expect(taken)
+            stored += 1
         }
-        var full = SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: padded)
         #expect(throws: SyncMembershipRecord.SignError.refused) {
-            try full.admit(b, by: a, person: owner, now: 2)
+            try record.admit(b, by: a, person: owner, now: 2)
         }
-        padded["one-more"] = anchor
-        let oversized = SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: padded)
-        #expect(throws: SyncMembershipRecord.ResolveError.tooLarge) { try oversized.resolve() }
+    }
+
+    @Test
+    func `Inserting stays linear in the record's size`() throws {
+        let a = makeIdentity()
+        let founding = try founded(by: a)
+        let anchor = founding.anchor
+        let count = 10000
+        let signed = try (0 ..< count).map { _ in
+            try founding.forged(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: [anchor])
+        }
+        var record = founding
+        let clock = ContinuousClock()
+        let first = clock.measure {
+            for statement in signed[..<(count / 2)] {
+                record.insert(statement)
+            }
+        }
+        let second = clock.measure {
+            for statement in signed[(count / 2)...] {
+                record.insert(statement)
+            }
+        }
+        #expect(record.statements.count == count + 1)
+        // Quadratic work would make the second half about three times the first.
+        #expect(second < first * 2)
     }
 }
 
