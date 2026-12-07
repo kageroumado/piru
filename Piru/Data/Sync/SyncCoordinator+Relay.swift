@@ -104,7 +104,8 @@ extension SyncCoordinator {
     }
 
     /// The listener's loop. It waits for items newer than the newest it has seen, so an item a
-    /// pass leaves behind (held, or failing) is retried by the regular pass, never in a spin.
+    /// pass leaves behind (held, or failing) is retried by the regular pass, never in a spin. A
+    /// failed read waits ``SyncRelayTransport/listenerBackoff(failures:after:)`` before the next.
     private func listenUntilStopped() async {
         var newest: String?
         var failures = 0
@@ -119,7 +120,7 @@ extension SyncCoordinator {
             } catch {
                 guard !Task.isCancelled else { return }
                 failures += 1
-                try? await Task.sleep(for: .seconds(min(60, 1 << min(failures, 6))))
+                try? await Task.sleep(for: SyncRelayTransport.listenerBackoff(failures: failures, after: error))
             }
         }
     }

@@ -332,7 +332,7 @@ struct SyncRelayTransportTests {
         (507, SyncRelayError.mailboxFull, 1),
         (401, SyncRelayError.refused(status: 401), 1),
         (429, SyncRelayError.rateLimited, 3),
-        (503, SyncRelayError.unavailable(status: 503), 3),
+        (503, SyncRelayError.unavailable(status: 503, retryAfter: .zero), 3),
     ])
     func `Refusals map to typed errors and only transient ones are retried`(
         status: Int, expected: SyncRelayError, tries: Int,
@@ -380,7 +380,7 @@ struct SyncRelayTransportTests {
     func `A Retry-After past the policy's longest wait ends the request at once`() async throws {
         let me = try identity()
         let transport = makeTransport(me, others: []) { _ in (503, Data(), ["Retry-After": "300"]) }
-        await #expect(throws: SyncRelayError.unavailable(status: 503)) { try await transport.deleteMailbox() }
+        await #expect(throws: SyncRelayError.unavailable(status: 503, retryAfter: .seconds(300))) { try await transport.deleteMailbox() }
         #expect(RelayStub.requests(for: transport.base).count == 1)
     }
 

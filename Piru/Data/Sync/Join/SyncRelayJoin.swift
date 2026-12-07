@@ -28,11 +28,19 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
         try await relay.request("POST", "/v1/join/\(slot)", body: request, once: true)
     }
 
+    /// A 503 (the relay had no long-poll to spare) waits out its `Retry-After` and answers no
+    /// messages, so the exchange asks again then, within its deadline, instead of failing the join.
     func messages(in slot: String, after: Int, wait: Int) async throws -> [SyncJoinSlotMessage] {
         let wait = min(max(wait, 0), 25)
-        let answer = try await relay.request(
-            "GET", "/v1/join/\(slot)?after=\(after)&wait=\(wait)", timeout: TimeInterval(wait + 20),
-        )
+        let answer: Data
+        do {
+            answer = try await relay.request(
+                "GET", "/v1/join/\(slot)?after=\(after)&wait=\(wait)", timeout: TimeInterval(wait + 20),
+            )
+        } catch let SyncRelayError.unavailable(_, retryAfter) {
+            try await Task.sleep(for: min(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(25)))
+            return []
+        }
         guard let read = try? JSONDecoder().decode(ReadAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
         return try read.msgs.map { message in
             guard let body = Data(base64URLEncoded: message.msg) else { throw SyncRelayError.badAnswer }

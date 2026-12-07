@@ -96,6 +96,8 @@ struct SyncRelayInboxTests {
         transport.session = RelayStub.session()
         transport.held = SyncRelayHeldItems()
         transport.clock = { now }
+        transport.clockOffset = SyncRelayClockOffset()
+        relay.clock = { now }
         return transport
     }
 
@@ -152,6 +154,7 @@ struct SyncRelayInboxTests {
         #expect(relay.items(in: Self.mailbox(me)).count == 256)
 
         transport.clock = { start.addingTimeInterval(SyncRelayHeldItems.maxAge + 1) }
+        relay.clock = transport.clock
         #expect(try await transport.incoming().isEmpty)
         #expect(held.count == 0)
         #expect(relay.items(in: Self.mailbox(me)).isEmpty)

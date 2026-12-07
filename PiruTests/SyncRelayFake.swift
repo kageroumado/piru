@@ -5,6 +5,12 @@ import Foundation
 /// A relay in memory, answering through ``RelayStub``: it checks each request's signature, keeps
 /// one inbox per mailbox with ids that sort by arrival, pages with `after`, and refuses a blob
 /// whose length is not a bucket. Long polls answer at once.
+///
+/// Its clock is ``clock``, this machine's unless a test sets it, and it refuses a signed time as the Go relay does
+/// (`internal/relay/server.go`, `authed`): more than 300 s behind or 2 s ahead answers 401
+/// `{"error":"clock"}` with `Piru-Server-Time`; a bad signature answers 401
+/// `{"error":"unauthorized"}`. ``refusePolls(_:retryAfter:)`` makes long-polls that find nothing
+/// answer 503 `{"error":"busy"}` with `Retry-After`, as the relay does when it has no poll slot.
 final nonisolated class FakeRelay: @unchecked Sendable {
     struct Item {
         let id: String
@@ -26,6 +32,38 @@ final nonisolated class FakeRelay: @unchecked Sendable {
     }
 
     private var full: Set<String> = []
+    private var now: @Sendable () -> Date = { Date() }
+    private var pollRefusals = 0
+    private var pollRetryAfter = 5
+    private(set) var clockRefusals = 0
+
+    /// The relay's clock, which signed times are checked against.
+    var clock: @Sendable () -> Date {
+        get { lock.withLock { now } }
+        set { lock.withLock { now = newValue } }
+    }
+
+    /// The next `count` long-polls (inbox or join slot, `wait` > 0) that find nothing answer 503
+    /// with `Retry-After: retryAfter`.
+    func refusePolls(_ count: Int, retryAfter: Int = 5) {
+        lock.withLock {
+            pollRefusals = count
+            pollRetryAfter = retryAfter
+        }
+    }
+
+    /// A 503 for a long-poll with nothing to answer, or `nil` when it may wait.
+    private func refusedPoll(wait: Int, empty: Bool) -> (status: Int, body: Data, headers: [String: String])? {
+        guard wait > 0, empty else { return nil }
+        return lock.withLock {
+            guard pollRefusals > 0 else { return nil }
+            pollRefusals -= 1
+            return (503, Self.json(["error": "busy"]), ["Retry-After": String(pollRetryAfter)])
+        }
+    }
+
+    private static let clockSkewBehind: Int64 = 300
+    private static let futureMargin: Int64 = 2
 
     /// Makes `mailbox` have no room (or room again), as the relay's caps would.
     func setFull(_ mailbox: String, _ isFull: Bool = true) {
@@ -84,6 +122,7 @@ final nonisolated class FakeRelay: @unchecked Sendable {
             return posted ? (204, Data(), [:]) : (409, Data(), [:])
         case "GET":
             let after = Int(query["after"] ?? "0") ?? 0
+            let wait = Int(query["wait"] ?? "0") ?? 0
             for attempt in 0 ..< 20 {
                 let read: [[String: Any]]? = lock.withLock {
                     var slot = slots[id] ?? Slot()
@@ -92,6 +131,7 @@ final nonisolated class FakeRelay: @unchecked Sendable {
                     return slot.messages.filter { $0.number > after }.map { ["n": $0.number, "from": $0.from, "msg": $0.body] }
                 }
                 guard let read else { return (409, Data(), [:]) }
+                if attempt == 0, let refused = refusedPoll(wait: wait, empty: read.isEmpty) { return refused }
                 if !read.isEmpty || attempt == 19 { return (200, Self.json(["msgs": read]), [:]) }
                 Thread.sleep(forTimeInterval: 0.01)
             }
@@ -122,7 +162,12 @@ final nonisolated class FakeRelay: @unchecked Sendable {
               publicKey.isValidSignature(signature, for: RelayRequestSigner.signingString(
                   method: request.method, target: request.target, time: time, nonce: nonce, body: request.body,
               ))
-        else { return (401, Data(), [:]) }
+        else { return (401, Self.json(["error": "unauthorized"]), [:]) }
+        let now = Int64(clock().timeIntervalSince1970)
+        if now - time > Self.clockSkewBehind || time - now > Self.futureMargin {
+            lock.withLock { clockRefusals += 1 }
+            return (401, Self.json(["error": "clock"]), ["Piru-Server-Time": String(now)])
+        }
         let mailbox = RelayRequestSigner.mailbox(of: key)
         let components = URLComponents(string: request.target)
         let query = Dictionary((components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { $1 }
@@ -154,6 +199,7 @@ final nonisolated class FakeRelay: @unchecked Sendable {
             let page = lock.withLock {
                 (mailboxes[mailbox] ?? []).filter { after == nil || $0.id > after! }.prefix(pageSize)
             }
+            if let refused = refusedPoll(wait: Int(query["wait"] ?? "0") ?? 0, empty: page.isEmpty) { return refused }
             let items = page.map { ["id": $0.id, "blob": $0.blob, "from": $0.from, "at": 0] as [String: Any] }
             return (200, Self.json(["items": items]), [:])
         case ("POST", "/v1/ack"):
