@@ -30,6 +30,7 @@ final class SyncCoordinator {
         let transport: any SyncTransport
         let identity: SyncIdentity
         let container: ObjectIdentifier
+        let members: SyncMembershipStore
     }
 
     private struct StartRequest {
@@ -75,7 +76,7 @@ final class SyncCoordinator {
         try folder.map { try SyncFolderTransport.journal(root: $0) }
     }
 
-    private nonisolated static var folder: URL? {
+    nonisolated static var folder: URL? {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if let index = arguments.firstIndex(of: "-piruSyncFolder"), arguments.indices.contains(index + 1) {
@@ -157,6 +158,29 @@ final class SyncCoordinator {
         }
     }
 
+    /// What the device list and joining work from while sync runs.
+    nonisolated struct JoinContext: Sendable {
+        let journal: UUID
+        let owner: UUID
+        let identity: SyncIdentity
+        let members: SyncMembershipStore
+        let stateDirectory: URL
+    }
+
+    var joinContext: JoinContext? {
+        guard let running, let stateDirectory = lastStart?.stateDirectory else { return nil }
+        return JoinContext(
+            journal: running.engine.replica.journal, owner: running.engine.membership.owner,
+            identity: running.identity, members: running.members, stateDirectory: stateDirectory,
+        )
+    }
+
+    /// Starts again from what is saved: after this device joined a journal by code.
+    func restart() async {
+        stop()
+        await resume()
+    }
+
     func stop() {
         generation += 1
         stopWatching()
@@ -173,19 +197,22 @@ final class SyncCoordinator {
                 try? FileManager.default.removeItem(at: stateDirectory)
                 UserDefaults.standard.removeObject(forKey: Self.pendingKey)
             }
-            guard let journal = try Self.linkedJournal() else { return nil }
+            let members = SyncMembershipStore(stateDirectory: stateDirectory)
+            guard let journal = try members.joinedJournal ?? Self.linkedJournal() else { return nil }
             let state = try SyncStateStore(
                 url: stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite"),
             )
             let identity = try SyncIdentity.load(renew: state.isEmpty)
             guard let link = try Self.link(identity: identity) else { return nil }
             let engine = SyncEngine(
-                container: container, state: state, codec: identity.codec, membership: link.membership,
-                journal: link.journal, device: identity.device,
+                container: container, state: state, codec: identity.codec,
+                membership: members.membership(for: journal, link: link.membership),
+                journal: journal, device: identity.device,
             )
             try engine.recover(now: Self.now)
             running = Running(
                 engine: engine, transport: link.transport, identity: identity, container: ObjectIdentifier(container),
+                members: members,
             )
             return engine
         } catch {
@@ -248,7 +275,7 @@ final class SyncCoordinator {
         let engine = running.engine
         do {
             if let link = try Self.link(identity: running.identity) {
-                engine.membership = link.membership
+                engine.membership = running.members.membership(for: engine.replica.journal, link: link.membership)
             }
             try engine.captureLocalChanges(now: Self.now)
             await announce(engine)

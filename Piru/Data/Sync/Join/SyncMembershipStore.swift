@@ -1,0 +1,131 @@
+import Foundation
+#if os(iOS)
+    import UIKit
+#endif
+
+/// Where this device keeps its journal's membership record: `<sync state>/membership/`, beside
+/// the sync state and wiped with it, since a device whose state starts over takes a new identity
+/// and joins again. It also names the journal this device joined by code, which outranks the one
+/// a development link names.
+nonisolated struct SyncMembershipStore: Sendable {
+    let directory: URL
+
+    init(stateDirectory: URL) {
+        directory = stateDirectory.appending(path: "membership")
+    }
+
+    private struct Joined: Codable {
+        let journal: UUID
+    }
+
+    private var joinedFile: URL {
+        directory.appending(path: "joined.json")
+    }
+
+    private func recordFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).json")
+    }
+
+    /// The journal this device joined with a code, if it joined one.
+    var joinedJournal: UUID? {
+        (try? Data(contentsOf: joinedFile)).flatMap { try? JSONDecoder().decode(Joined.self, from: $0) }?.journal
+    }
+
+    func record(for journal: UUID) -> SyncMembershipRecord? {
+        guard let data = try? Data(contentsOf: recordFile(journal)),
+              let record = try? JSONDecoder().decode(SyncMembershipRecord.self, from: data),
+              record.journal == journal
+        else { return nil }
+        return record
+    }
+
+    func save(_ record: SyncMembershipRecord) throws {
+        try prepareDirectory()
+        try JSONEncoder().encode(record).write(to: recordFile(record.journal), options: .atomic)
+    }
+
+    /// Takes in a record that arrived from another device of the journal. Answers whether it
+    /// brought anything new.
+    @discardableResult
+    func merge(_ incoming: SyncMembershipRecord) throws -> Bool {
+        guard var record = record(for: incoming.journal), record.merge(incoming) else { return false }
+        try save(record)
+        return true
+    }
+
+    /// The journal's record, founded by `identity` when there is none yet: the first device of a
+    /// journal admits itself.
+    func foundIfNeeded(
+        journal: UUID, owner: UUID, identity: SyncIdentity, name: String, platform: String, now: Int64,
+    ) throws -> SyncMembershipRecord {
+        if let record = record(for: journal) { return record }
+        let record = try SyncMembershipRecord.found(
+            journal: journal, person: owner, identity: identity, name: name, platform: platform, now: now,
+        )
+        try save(record)
+        return record
+    }
+
+    /// What the engine merges under: the record's members, plus any device `link` lists that the
+    /// record has never heard of (the development folder registers devices without joining).
+    func membership(for journal: UUID, link: SyncMembership) -> SyncMembership {
+        guard let resolved = try? record(for: journal)?.resolve() else { return link }
+        var membership = resolved.membership
+        for (device, entry) in link.devices where membership.devices[device] == nil {
+            membership.devices[device] = entry
+        }
+        return membership
+    }
+
+    /// Installs a verified welcome on the new device: the record, the journal it joined, and a
+    /// fresh sync state that waits for a catch-up with the journal's devices before anything of
+    /// its own goes out. The state is saved now, so the next start keeps this device's identity.
+    func install(_ verified: VerifiedSyncJoinWelcome, device: SyncDeviceID, stateDirectory: URL) throws {
+        let journal = verified.welcome.journal
+        if var existing = record(for: journal) {
+            existing.merge(verified.welcome.record)
+            try save(existing)
+        } else {
+            try save(verified.welcome.record)
+        }
+        let state = try SyncStateStore(url: stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite"))
+        var replica = try state.load(journal: journal, device: device)
+        replica.awaitingCatchUp = true
+        try state.commit(&replica)
+        try JSONEncoder().encode(Joined(journal: journal)).write(to: joinedFile, options: .atomic)
+    }
+
+    private func prepareDirectory() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        #if canImport(Darwin)
+            var folder = directory
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try folder.setResourceValues(values)
+        #endif
+    }
+}
+
+/// How this device names itself in the journal's device list.
+@MainActor
+enum SyncDeviceInfo {
+    static var name: String {
+        #if os(iOS)
+            UIDevice.current.name
+        #elseif os(macOS)
+            Host.current().localizedName ?? "Mac"
+        #else
+            "Android"
+        #endif
+    }
+
+    nonisolated static var platform: String {
+        #if os(iOS)
+            "iOS"
+        #elseif os(macOS)
+            "macOS"
+        #else
+            "Android"
+        #endif
+    }
+}
