@@ -55,7 +55,8 @@ nonisolated enum SyncRelayError: Error, Equatable {
 /// seals one ``SyncSealedEnvelope`` per 32 recipients and sends it to their mailboxes. Incoming
 /// blobs are opened here and handed on as the payload inside, which the engine still verifies
 /// against the membership. A blob from a device the membership does not know yet stays on the
-/// relay for a later pass, paged past (``incoming()``); a blob that fails to open is acknowledged.
+/// relay for a later pass, paged past (``incoming()``); a blob that fails to open, or comes from a
+/// device the membership has removed, is acknowledged and dropped.
 ///
 /// Every request is signed afresh, retries included, since the relay refuses a nonce twice.
 nonisolated struct SyncRelayTransport: SyncTransport {
@@ -257,14 +258,16 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     }
 
     /// One inbox item opened. `from` is the mailbox the relay authenticated as sender, so it must
-    /// be the mailbox of the device whose X25519 key opened the seal.
+    /// be the mailbox of the device whose X25519 key opened the seal. A sender the membership
+    /// holds as retired is dropped: control envelopes merge before the engine checks a batch, so
+    /// opening one would let a removed device deliver membership statements.
     private func open(_ item: InboxItem) -> Opened {
         guard let blob = Data(base64URLEncoded: item.blob) else { return .dropped }
         do {
             let (payload, sender) = try SyncSealedEnvelope.open(blob, with: identity) { device in
                 membership.devices[device].flatMap { try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0.agreementKey) }
             }
-            guard let member = membership.devices[sender],
+            guard let member = membership.devices[sender], !member.retired,
                   RelayRequestSigner.mailbox(of: member.signingKey) == item.from
             else { return .dropped }
             return .opened(payload)

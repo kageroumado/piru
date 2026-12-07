@@ -295,6 +295,30 @@ struct SyncRelayTransportTests {
     }
 
     @Test
+    func `An envelope from a removed device is acknowledged and dropped, and an active one's opens`() async throws {
+        let me = try identity(), friend = try identity(), removed = try identity()
+        let good = try SyncSealedEnvelope.seal(Data("hello".utf8), from: friend, to: [(me.device, me.agreementKey.publicKey)])
+        let statement = try SyncSealedEnvelope.seal(Data("membership".utf8), from: removed, to: [(me.device, me.agreementKey.publicKey)])
+        let items: [[String: Any]] = [
+            ["id": "1", "blob": statement.base64URLEncoded, "from": Self.mailbox(removed), "at": 1],
+            ["id": "2", "blob": good.base64URLEncoded, "from": Self.mailbox(friend), "at": 2],
+        ]
+        let inbox = Self.json(["items": items])
+        var transport = makeTransport(me, others: [friend, removed]) { request in
+            request.target.hasPrefix("/v1/inbox") ? (200, inbox, [:]) : (204, Data(), [:])
+        }
+        transport.membership.devices[removed.device]?.retired = true
+        let arrived = try await transport.incoming()
+        #expect(arrived == [SyncIncoming(id: "2", envelope: Data("hello".utf8))])
+        #expect(!transport.held.contains("1"))
+
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.map(\.target) == ["/v1/inbox?wait=0", "/v1/ack"])
+        let acked = try #require(JSONSerialization.jsonObject(with: requests[1].body) as? [String: [String]])
+        #expect(acked["ids"] == ["1"])
+    }
+
+    @Test
     func `The long-poll wait is clamped to what the relay allows`() async throws {
         let me = try identity()
         var transport = makeTransport(me, others: []) { _ in (200, Self.json(["items": []]), [:]) }
