@@ -39,6 +39,12 @@ struct PiruApp: App {
     /// here, so a profile switch rebuilds the tree on the new one.
     private let profiles = ProfileDirectory.shared
     @Environment(\.scenePhase) private var scenePhase
+    // Receives the push token and the relay's silent pushes (RemoteWake).
+    #if canImport(UIKit)
+        @UIApplicationDelegateAdaptor(PiruAppDelegate.self) private var appDelegate
+    #else
+        @NSApplicationDelegateAdaptor(PiruAppDelegate.self) private var appDelegate
+    #endif
 
     init() {
         // Release every GRDB lock when the app is backgrounded, before the first
@@ -71,6 +77,7 @@ struct PiruApp: App {
         // link). The center holds its delegate weakly — the shared instance
         // keeps it alive.
         UNUserNotificationCenter.current().delegate = DoseNotificationDelegate.shared
+        RemoteWake.install()
 
         #if os(iOS)
             BGTaskScheduler.shared.register(

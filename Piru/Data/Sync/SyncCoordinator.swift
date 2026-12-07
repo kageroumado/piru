@@ -45,7 +45,7 @@ final class SyncCoordinator {
     /// overtaken (a profile switch, a stop) and goes no further.
     private var generation = 0
     private var lastStart: StartRequest?
-    private var passInFlight = false
+    private(set) var passInFlight = false
     private var passAgain = false
     private var watchers: [Task<Void, Never>] = []
     /// The relay long-poll, while the app is in the foreground (``listen()``).
@@ -164,6 +164,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
         }
         listen()
+        await wantPush()
         await pass()
         await reconcile()
     }
@@ -228,6 +229,7 @@ final class SyncCoordinator {
     /// record on the device is touched; the other devices join the new journal with a code.
     func resetSync() async throws {
         guard let stateDirectory = lastStart?.stateDirectory else { return }
+        await unregisterPush()
         stop()
         if FileManager.default.fileExists(atPath: stateDirectory.path) {
             try FileManager.default.removeItem(at: stateDirectory)

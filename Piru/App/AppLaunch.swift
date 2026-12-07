@@ -376,6 +376,17 @@ enum AppLaunch {
 
     // MARK: - Sync
 
+    /// A push woke the app because something arrived for this device. A launch in the background
+    /// for the push has not started sync yet, so it starts here (with its own pass); then one pass
+    /// more, joined with any already running. Answers whether a pass finished.
+    static func syncWoken(container: ModelContainer) async -> Bool {
+        guard SyncCoordinator.isConfigured, !StoreLaunchState.shared.sealedUntilUnlock else { return false }
+        if await !SyncCoordinator.shared.isRunning {
+            await startSync(container: container)
+        }
+        return await SyncCoordinator.shared.pushArrived()
+    }
+
     /// Starts sync over the active journal when it is the owner's real journal, open and
     /// unsealed, and stops it otherwise (another profile, the decoy, a locked launch).
     private static func startSync(container: ModelContainer) async {

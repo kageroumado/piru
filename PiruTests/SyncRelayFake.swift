@@ -85,6 +85,37 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         }
     }
 
+    // MARK: Push
+
+    struct PushToken: Equatable {
+        let platform: String
+        let token: String
+        let sandbox: Bool
+    }
+
+    private var pushTokens: [String: PushToken] = [:]
+    private(set) var pushRegistrations = 0
+
+    /// The push token `mailbox` registered, if any.
+    func pushToken(of mailbox: String) -> PushToken? {
+        lock.withLock { pushTokens[mailbox] }
+    }
+
+    /// `PUT /v1/push` as the relay checks it: all three fields, a known platform, an APNs token
+    /// in hex.
+    private func putPush(_ body: Data, mailbox: String) -> (status: Int, body: Data, headers: [String: String]) {
+        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
+              let platform = object["platform"] as? String, let token = object["token"] as? String,
+              let sandbox = object["sandbox"] as? Bool, ["apns", "fcm"].contains(platform),
+              token.count >= 16, platform != "apns" || token.allSatisfy(\.isHexDigit)
+        else { return (400, Self.json(["error": "bad platform or token"]), [:]) }
+        lock.withLock {
+            pushRegistrations += 1
+            pushTokens[mailbox] = PushToken(platform: platform, token: token, sandbox: sandbox && platform == "apns")
+        }
+        return (204, Data(), [:])
+    }
+
     // MARK: Join slots
 
     private struct Slot {
@@ -207,7 +238,15 @@ final nonisolated class FakeRelay: @unchecked Sendable {
             lock.withLock { mailboxes[mailbox]?.removeAll { ids.contains($0.id) } }
             return (204, Data(), [:])
         case ("DELETE", "/v1/mailbox"):
-            lock.withLock { mailboxes[mailbox] = nil }
+            lock.withLock {
+                mailboxes[mailbox] = nil
+                pushTokens[mailbox] = nil
+            }
+            return (204, Data(), [:])
+        case ("PUT", "/v1/push"):
+            return putPush(request.body, mailbox: mailbox)
+        case ("DELETE", "/v1/push"):
+            lock.withLock { pushTokens[mailbox] = nil }
             return (204, Data(), [:])
         default:
             return (404, Data(), [:])

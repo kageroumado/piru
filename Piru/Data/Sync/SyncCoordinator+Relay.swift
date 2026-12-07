@@ -71,6 +71,8 @@ extension SyncCoordinator {
         let relay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         stop()
         SyncActivity.clear()
+        // Deleting the mailbox deletes its push token too.
+        SyncPushRegistration.shared.forget()
         guard let relay else { return }
         do {
             try await relay.deleteMailbox()
