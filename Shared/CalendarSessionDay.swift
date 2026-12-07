@@ -2,6 +2,7 @@ import Foundation
 
 #if !os(Android)
     import Observation
+    import Synchronization
 #endif
 
 /// The user's journal day: the unit every surface that groups logged doses by
@@ -243,8 +244,10 @@ nonisolated enum JournalClockFormat: String {
         static let shared = JournalClockObservation()
         private let registrar = ObservationRegistrar()
 
+        private let configuredSelection = Mutex<JournalClockFormat?>(nil)
+
         private var selection: JournalClockFormat {
-            JournalClockFormat.stored(in: JournalClockFormat.store)
+            configuredSelection.withLock { $0 } ?? JournalClockFormat.stored(in: JournalClockFormat.store)
         }
 
         func read() -> JournalClockFormat {
@@ -252,8 +255,10 @@ nonisolated enum JournalClockFormat: String {
             return selection
         }
 
-        func invalidate() {
-            registrar.withMutation(of: self, keyPath: \.selection) {}
+        func refresh(_ selection: JournalClockFormat) {
+            registrar.withMutation(of: self, keyPath: \.selection) {
+                configuredSelection.withLock { $0 = selection }
+            }
         }
     }
 #endif

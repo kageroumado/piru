@@ -67,9 +67,9 @@ struct ContentView: View {
             .onOpenURL { handleDeepLink($0) }
         #if !os(Android)
             .environment(\.locale, clockLocale)
-            .onChange(of: clockFormat) {
-                JournalClockObservation.shared.invalidate()
-                WidgetCenter.shared.reloadAllTimelines()
+            .onChange(of: clockFormat, initial: true) { previous, selection in
+                JournalClockObservation.shared.refresh(selection)
+                if previous != selection { WidgetCenter.shared.reloadAllTimelines() }
             }
         #endif
         #if DEBUG
@@ -106,7 +106,7 @@ struct ContentView: View {
                     if cycle != systemHourCycle {
                         systemHourCycle = cycle
                         #if !os(Android)
-                            JournalClockObservation.shared.invalidate()
+                            JournalClockObservation.shared.refresh(clockFormat)
                             WidgetCenter.shared.reloadAllTimelines()
                         #endif
                     }

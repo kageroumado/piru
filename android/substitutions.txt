@@ -123,6 +123,7 @@
 # construction reads the twin, which is .standard.
 @AppStorage\(([^,()]+), store: UserDefaults\(suiteName: [^()]+\)\)	@AppStorage(\1)
 @AppStorage\(([^,()]+), store: HealthKitVitals\.settingsStore\)	@AppStorage(\1)
+@AppStorage\((JournalClockFormat\.defaultsKey), store: JournalClockFormat\.store\)	@AppStorage(\1)
 \bUserDefaults\(suiteName: [^()]+\)	UserDefaults.androidAppGroup
 
 # semantic: what a counted phrase reads as. SkipUI resolves a Text or Label key with Apple's
