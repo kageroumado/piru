@@ -17,7 +17,7 @@
         "highAmount": 2000,
         "frequency": "1×/day",
         "courseDuration": "5.3 years (median)",
-        "notes": "Daily dose in VITAL, the largest trial of vitamin D3 (25,871 adults aged 50 or 55 and over), which did not lower cancer, cardiovascular events, fractures or depression; a trial regimen, not a recommendation.",
+        "notes": "Daily dose in VITAL, a randomized trial of 25,871 US adults (men 50 and over, women 55 and over), which did not lower invasive cancer or cardiovascular events; a trial regimen, not a recommendation.",
         "source": "doi:10.1056/NEJMoa1809944"
       }
     }
@@ -26,7 +26,7 @@
     "Inactive itself: the liver and kidney convert it to calcitriol, which acts through the vitamin D receptor",
     "Increases calcium absorption from the gut; needed for bone mineralization",
     "Low levels are more likely with little sun, dark skin, older age, obesity or poor fat absorption",
-    "No target blood level is established; 20 ng/mL is enough for most people by the National Academies' cutoff, and above 50 ng/mL may cause harm",
+    "No target blood level is established; 20 ng/mL is enough for most people by the National Academies' cutoff, and levels above 50 ng/mL have been linked to adverse effects",
     "Absorbed with dietary fat; a fat-containing meal raised peak blood levels of a dose by about a third",
     "Toxicity is high blood calcium; unlikely below 10,000 IU a day; the adult upper limit is 4,000 IU a day"
   ],
@@ -78,12 +78,12 @@
     },
     {
       "claim": "Vitamin D lifts mood or prevents depression",
-      "correction": "Not shown. In VITAL-DEP, 18,353 adults took 2,000 IU of vitamin D3 a day or placebo for a median of 5.3 years: vitamin D3 made **no statistically significant difference** in the incidence or recurrence of depression, in clinically relevant depressive symptoms, or in the change in mood scores. The NIH Office of Dietary Supplements likewise notes that supplementation has not been shown to prevent depression or treat depressive symptoms in clinical trials.",
+      "correction": "Not shown. In VITAL-DEP, 18,353 adults aged 50 and over took 2,000 IU of vitamin D3 a day or placebo for a median of 5.3 years: vitamin D3 made **no statistically significant difference** in the incidence or recurrence of depression, in clinically relevant depressive symptoms, or in the change in mood scores. The NIH Office of Dietary Supplements likewise notes that supplementation has not been shown to prevent depression or treat depressive symptoms in clinical trials.",
       "citations": [
         {
           "ref": "doi:10.1001/jama.2020.10224",
           "role": "refutes",
-          "note": "Okereke 2020 · VITAL-DEP, 2,000 IU/day for 5.3 years"
+          "note": "Okereke 2020 · VITAL-DEP, 2,000 IU/day for a median of 5.3 years"
         },
         {
           "ref": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
