@@ -36,6 +36,8 @@ import Foundation
 /// - `piru://profiles` → present `.profiles` (Settings ▸ Profiles)
 /// - `piru://skins` → present `.skins`
 /// - `piru://help` → present `.help`
+/// - `piru://sync-join?code=<n word word word>` → present `.syncJoin` with the
+///   code filled in (the QR code Add a Device shows)
 ///
 /// **Entry-flow sheets** (select journal, then present):
 /// - `piru://day` → present `.sessionDetail`
@@ -186,6 +188,11 @@ nonisolated enum DeepLink {
 
         case "help":
             return DeepLinkOutcome(tab: overrideTab, sheet: .help)
+
+        case SyncJoinCode.urlHost:
+            // The QR code Add a Device shows. A code that does not parse still opens the
+            // screen, empty, so the person can type it.
+            return DeepLinkOutcome(sheet: .syncJoin(code: query["code"].flatMap(SyncJoinCode.init(parsing:))?.text))
 
         case "day":
             // Journal-flow routes implicitly land on the journal tab since the
@@ -580,8 +587,13 @@ nonisolated enum DeepLink {
              .addPeople,
              .shareSession,
              .pairing,
-             .shareInbox:
+             .shareInbox,
+             .syncAddDevice:
             return nil
+
+        case let .syncJoin(code):
+            guard let code = code.flatMap(SyncJoinCode.init(parsing:)) else { return nil }
+            return code.url
         }
 
         // Preserve the tab if it isn't the default (.journal) so the encoded

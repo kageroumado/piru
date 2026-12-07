@@ -20,6 +20,106 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    # Sync: joining a device and the device list
+    "Devices": ("设备", "裝置"),
+    "This Device": ("本设备", "本裝置"),
+    "Added %@": ("添加于 %@", "加入於 %@"),
+    "Add a Device": ("添加设备", "加入裝置"),
+    "Join with a Code": ("用代码加入", "用代碼加入"),
+    "A removed device gets no new changes. What it already has stays on it.": (
+        "被移除的设备不再收到新的更改，已有的内容仍留在设备上。",
+        "被移除的裝置不再收到新的更改，已有的內容仍留在裝置上。",
+    ),
+    "Remove %@?": ("要移除“%@”吗？", "要移除「%@」嗎？"),
+    "It stops getting changes from this journal. What's already on it stays there.": (
+        "它将不再收到这本日记的更改，已有的内容仍留在上面。",
+        "它將不再收到這本日記的更改，已有的內容仍留在上面。",
+    ),
+    "Device Added": ("已添加设备", "已加入裝置"),
+    "%@ is getting your journal now.": ("%@ 正在接收你的日记。", "%@ 正在接收你的日記。"),
+    "Not Added": ("未添加", "未加入"),
+    "Nothing was shared with the other device. To add it, start again with a new code.": (
+        "没有与另一台设备共享任何内容。要添加它，请用新代码重新开始。",
+        "沒有與另一台裝置分享任何內容。要加入它，請用新代碼重新開始。",
+    ),
+    "Join code": ("加入代码", "加入代碼"),
+    "Expires in %@": ("%@ 后过期", "%@ 後過期"),
+    "On the new device, choose Join with a Code in Piru and type this code, or scan it.": (
+        "在新设备上打开 Piru，选择“用代码加入”，然后输入或扫描这个代码。",
+        "在新裝置上打開 Piru，選擇「用代碼加入」，然後輸入或掃描這個代碼。",
+    ),
+    "They Match": ("一致", "一致"),
+    "They Don't Match": ("不一致", "不一致"),
+    "Add %@?": ("要添加“%@”吗？", "要加入「%@」嗎？"),
+    "Reset Sync": ("重置同步", "重設同步"),
+    "Reset Sync?": ("要重置同步吗？", "要重設同步嗎？"),
+    "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.": (
+        "这台设备无法读取它的设备列表，因此同步已关闭。重置同步会用这台设备上的内容开始一本新日记。",
+        "這台裝置無法讀取它的裝置列表，因此同步已關閉。重設同步會用這台裝置上的內容開始一本新日記。",
+    ),
+    "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.": (
+        "这台设备会用它上面的内容开始一本新日记。你的其他设备需要用代码重新加入。这台设备上的内容不会被删除。",
+        "這台裝置會用它上面的內容開始一本新日記。你的其他裝置需要用代碼重新加入。這台裝置上的內容不會被刪除。",
+    ),
+    "Join %@'s journal?": ("要加入“%@”的日记吗？", "要加入「%@」的日記嗎？"),
+    "Check that %@ shows these three words.": (
+        "确认“%@”显示的是这三个词。",
+        "確認「%@」顯示的是這三個詞。",
+    ),
+    "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them.": (
+        "这台设备上已有记录。加入后，这些记录以及 Piru 在这里的其他内容都会并入“%@”的日记，它的设备也会收到。",
+        "這台裝置上已有紀錄。加入後，這些紀錄以及 Piru 在這裡的其他內容都會併入「%@」的日記，它的裝置也會收到。",
+    ),
+    "Joining…": ("加入中…", "加入中…"),
+    "Waiting for %@ to confirm the same words.": (
+        "正在等待“%@”确认同样的三个词。",
+        "正在等待「%@」確認同樣的三個詞。",
+    ),
+    "Nothing was joined or shared. To join, start again with a new code.": (
+        "没有加入，也没有共享任何内容。要加入，请用新代码重新开始。",
+        "沒有加入，也沒有分享任何內容。要加入，請用新代碼重新開始。",
+    ),
+    "Check that the new device shows these three words.": (
+        "确认新设备显示的是这三个词。",
+        "確認新裝置顯示的是這三個詞。",
+    ),
+    "Sync couldn't start on this device. Unlock it and try again.": (
+        "同步无法在本设备上启动。请解锁设备后重试。",
+        "同步無法在本裝置上啟動。請解鎖裝置後重試。",
+    ),
+    "A code is a number and three words, like 4 orange tiger lemon.": (
+        "代码由一个数字和三个英文单词组成，例如 4 orange tiger lemon。",
+        "代碼由一個數字和三個英文單字組成，例如 4 orange tiger lemon。",
+    ),
+    "The code expired. Start again with a new code.": (
+        "代码已过期。请用新代码重新开始。",
+        "代碼已過期。請用新代碼重新開始。",
+    ),
+    "The code didn't work. Start again with a new code.": (
+        "代码无效。请用新代码重新开始。",
+        "代碼無效。請用新代碼重新開始。",
+    ),
+    "The other device's answer didn't check out. Start again with a new code.": (
+        "另一台设备的回应未通过验证。请用新代码重新开始。",
+        "另一台裝置的回應未通過驗證。請用新代碼重新開始。",
+    ),
+    "If %@ shows the same three words, tap They Match there.": (
+        "如果 %@ 显示的是同样的三个词，就在那台设备上轻点“一致”。",
+        "如果 %@ 顯示的是同樣的三個詞，就在那台裝置上點一下「一致」。",
+    ),
+    "Joined": ("已加入", "已加入"),
+    "Your journal is coming over from your other devices.": (
+        "你的日记正在从其他设备传过来。",
+        "你的日記正在從其他裝置傳過來。",
+    ),
+    "Not Joined": ("未加入", "未加入"),
+    "Code": ("代码", "代碼"),
+    "Join": ("加入", "加入"),
+    "Scan Code": ("扫描代码", "掃描代碼"),
+    "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code.": (
+        "在已有你日记的设备上，前往“设置 ▸ 数据与备份 ▸ 添加设备”获取代码。",
+        "在已有你日記的裝置上，前往「設定 ▸ 資料與備份 ▸ 加入裝置」取得代碼。",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -11251,6 +11351,53 @@ if __name__ == "__main__":
             "Sync",
             "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
             "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+        }
+    )
+    # Sync: joining a device and the device list
+    NEW_KEYS.update(
+        {
+            "Devices",
+            "This Device",
+            "Added %@",
+            "Add a Device",
+            "Join with a Code",
+            "A removed device gets no new changes. What it already has stays on it.",
+            "Remove %@?",
+            "It stops getting changes from this journal. What's already on it stays there.",
+            "Device Added",
+            "%@ is getting your journal now.",
+            "Not Added",
+            "Nothing was shared with the other device. To add it, start again with a new code.",
+            "Join code",
+            "Expires in %@",
+            "On the new device, choose Join with a Code in Piru and type this code, or scan it.",
+            "They Match",
+            "They Don't Match",
+            "Add %@?",
+            "Reset Sync",
+            "Reset Sync?",
+            "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.",
+            "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.",
+            "Join %@'s journal?",
+            "Check that %@ shows these three words.",
+            "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them.",
+            "Joining…",
+            "Waiting for %@ to confirm the same words.",
+            "Nothing was joined or shared. To join, start again with a new code.",
+            "Check that the new device shows these three words.",
+            "Sync couldn't start on this device. Unlock it and try again.",
+            "A code is a number and three words, like 4 orange tiger lemon.",
+            "The code expired. Start again with a new code.",
+            "The code didn't work. Start again with a new code.",
+            "The other device's answer didn't check out. Start again with a new code.",
+            "If %@ shows the same three words, tap They Match there.",
+            "Joined",
+            "Your journal is coming over from your other devices.",
+            "Not Joined",
+            "Code",
+            "Join",
+            "Scan Code",
+            "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code.",
         }
     )
     print("--- Piru main app catalog ---")

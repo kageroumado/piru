@@ -31,6 +31,7 @@ final class SyncCoordinator {
         var transport: any SyncTransport
         let identity: SyncIdentity
         let container: ObjectIdentifier
+        let members: SyncMembershipStore
     }
 
     private struct StartRequest {
@@ -86,7 +87,7 @@ final class SyncCoordinator {
         return relayURL.map { _ in relayJournal().journal }
     }
 
-    private nonisolated static var folder: URL? {
+    nonisolated static var folder: URL? {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if let index = arguments.firstIndex(of: "-piruSyncFolder"), arguments.indices.contains(index + 1) {
@@ -138,6 +139,10 @@ final class SyncCoordinator {
         running != nil
     }
 
+    /// The last start found this device's membership record and could not read it, so sync is
+    /// off until Reset Sync.
+    private(set) var membershipUnreadable = false
+
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
     /// the other devices.
@@ -172,6 +177,49 @@ final class SyncCoordinator {
         }
     }
 
+    /// What the device list and joining work from while sync runs.
+    nonisolated struct JoinContext: Sendable {
+        let journal: UUID
+        let owner: UUID
+        let identity: SyncIdentity
+        let members: SyncMembershipStore
+        let stateDirectory: URL
+    }
+
+    var joinContext: JoinContext? {
+        guard let running, let stateDirectory = lastStart?.stateDirectory else { return nil }
+        return JoinContext(
+            journal: running.engine.replica.journal, owner: running.engine.membership.owner,
+            identity: running.identity, members: running.members, stateDirectory: stateDirectory,
+        )
+    }
+
+    /// What a device joining by code works from, with sync off or on: its identity and where its
+    /// sync state lives. Starts nothing.
+    func joinSetup() throws -> (identity: SyncIdentity, stateDirectory: URL)? {
+        guard let stateDirectory = lastStart?.stateDirectory else { return nil }
+        return try (running?.identity ?? SyncIdentity.load(), stateDirectory)
+    }
+
+    /// Reset Sync: leaves this device's journal membership and sync state behind and starts a
+    /// fresh journal that this device founds under a new identity, from the data it holds. No
+    /// record on the device is touched; the other devices join the new journal with a code.
+    func resetSync() async throws {
+        guard let stateDirectory = lastStart?.stateDirectory else { return }
+        stop()
+        if FileManager.default.fileExists(atPath: stateDirectory.path) {
+            try FileManager.default.removeItem(at: stateDirectory)
+        }
+        try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
+        await resume()
+    }
+
+    /// Starts again from what is saved: after this device joined a journal by code.
+    func restart() async {
+        stop()
+        await resume()
+    }
+
     func stop() {
         generation += 1
         stopWatching()
@@ -189,24 +237,39 @@ final class SyncCoordinator {
                 try? FileManager.default.removeItem(at: stateDirectory)
                 UserDefaults.standard.removeObject(forKey: Self.pendingKey)
             }
-            guard let journal = try Self.linkedJournal() else { return nil }
+            let members = SyncMembershipStore(stateDirectory: stateDirectory)
+            guard let journal = try members.joinedJournal ?? Self.linkedJournal() else { return nil }
             let state = try SyncStateStore(
                 url: stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite"),
             )
             let identity = try SyncIdentity.load(renew: state.isEmpty)
             guard let link = try Self.link(identity: identity) else { return nil }
+            let current = try membership(members, journal: journal, link: link.membership)
             let engine = SyncEngine(
-                container: container, state: state, codec: identity.codec, membership: link.membership,
-                journal: link.journal, device: identity.device,
+                container: container, state: state, codec: identity.codec,
+                membership: current,
+                journal: journal, device: identity.device,
             )
             try engine.recover(now: Self.now)
             running = Running(
-                engine: engine, transport: link.transport, identity: identity, container: ObjectIdentifier(container),
+                engine: engine, transport: Self.transport(link.transport, membership: current), identity: identity, container: ObjectIdentifier(container),
+                members: members,
             )
             return engine
         } catch {
             log.error("Sync did not start: \(String(describing: error), privacy: .public)")
             return nil
+        }
+    }
+
+    private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {
+        do {
+            let membership = try members.membership(for: journal, link: link)
+            membershipUnreadable = false
+            return membership
+        } catch let error as SyncMembershipStore.Unreadable {
+            membershipUnreadable = true
+            throw error
         }
     }
 
@@ -265,9 +328,10 @@ final class SyncCoordinator {
         let engine = running.engine
         do {
             if let link = try Self.link(identity: running.identity) {
-                engine.membership = link.membership
-                // The relay transport seals to and opens from the membership it was made with.
-                running.transport = link.transport
+                let current = try membership(running.members, journal: engine.replica.journal, link: link.membership)
+                engine.membership = current
+                // The relay transport seals to and opens from the membership it holds.
+                running.transport = Self.transport(link.transport, membership: current)
                 self.running = running
             }
             try engine.captureLocalChanges(now: Self.now)

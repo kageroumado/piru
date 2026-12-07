@@ -55,6 +55,7 @@ struct DataStorageView: View {
             FolderCopySection()
             if syncOffered {
                 SyncSection()
+                SyncDevicesSection()
             }
             ExportImportSection(
                 isGenerating: model.isGenerating,

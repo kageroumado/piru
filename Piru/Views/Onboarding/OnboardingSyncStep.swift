@@ -6,6 +6,7 @@ import SwiftUI
 struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @State private var joining = false
 
     var body: some View {
         OnboardingLayout(
@@ -43,7 +44,14 @@ struct OnboardingSyncStep: View {
                     Task(name: "Turn on sync") { await SyncCoordinator.shared.applySwitch() }
                     nav.advance()
                 }
+                GlassPillButton(title: "Join with a Code", prominence: .neutral) { joining = true }
                 GlassPillButton(title: "Not Now", prominence: .neutral, action: nav.advance)
+            }
+        }
+        // Onboarding covers the app's own sheets, so it presents the join screen itself.
+        .sheet(isPresented: $joining) {
+            NavigationStack {
+                SyncJoinView()
             }
         }
     }

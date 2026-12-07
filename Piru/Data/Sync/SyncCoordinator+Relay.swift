@@ -50,6 +50,13 @@ extension SyncCoordinator {
         )
     }
 
+    /// `transport`, sealing to and opening from `membership` when it is the relay's.
+    nonisolated static func transport(_ transport: any SyncTransport, membership: SyncMembership) -> any SyncTransport {
+        guard var relay = transport as? SyncRelayTransport else { return transport }
+        relay.membership = membership
+        return relay
+    }
+
     /// `link` with its envelopes carried by the relay at `base` instead.
     nonisolated static func overRelay(_ link: SyncLink, identity: SyncIdentity, base: URL) -> SyncLink {
         SyncLink(

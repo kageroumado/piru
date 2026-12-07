@@ -63,7 +63,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     let identity: SyncIdentity
     /// Who this device sends to and accepts from: their X25519 keys seal and open envelopes, and
     /// their Ed25519 keys name their mailboxes.
-    let membership: SyncMembership
+    var membership: SyncMembership
     var session: URLSession = Self.makeSession()
     var retry = RetryPolicy()
     /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
