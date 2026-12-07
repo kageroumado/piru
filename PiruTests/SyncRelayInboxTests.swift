@@ -110,8 +110,10 @@ struct SyncRelayInboxTests {
     @Test
     func `Items from unknown senders never hold back newer ones`() async throws {
         let relay = FakeRelay()
-        let me = try identity(), friend = try identity(), stranger = try identity()
+        let me = try identity(), friend = try identity()
+        let strangers = try (0 ..< 5).map { _ in try identity() }
         for index in 0 ..< 150 {
+            let stranger = strangers[index % strangers.count]
             try relay.deliver(seal("early \(index)", from: stranger, to: me), to: Self.mailbox(me), from: Self.mailbox(stranger))
         }
         try relay.deliver(seal("hello", from: friend, to: me), to: Self.mailbox(me), from: Self.mailbox(friend))
@@ -125,7 +127,7 @@ struct SyncRelayInboxTests {
 
         // Once the sender is known, the held items open in order.
         try await transport.acknowledge(arrived.map(\.id))
-        let later = self.transport(me, knowing: [friend, stranger], relay: relay)
+        let later = self.transport(me, knowing: [friend] + strangers, relay: relay)
         let opened = try await later.incoming()
         #expect(opened.count == 64)
         #expect(opened.first?.envelope == Data("early 0".utf8))
@@ -134,15 +136,18 @@ struct SyncRelayInboxTests {
     @Test
     func `A held item is dropped after a week, and at most 256 wait`() async throws {
         let relay = FakeRelay()
-        let me = try identity(), stranger = try identity()
+        let me = try identity()
+        let strangers = try (0 ..< 10).map { _ in try identity() }
         for index in 0 ..< 300 {
+            let stranger = strangers[index % strangers.count]
             try relay.deliver(seal("\(index)", from: stranger, to: me), to: Self.mailbox(me), from: Self.mailbox(stranger))
         }
         let start = Date(timeIntervalSince1970: 1_800_000_000)
         var transport = transport(me, knowing: [], relay: relay, now: start)
         let held = transport.held
         #expect(try await transport.incoming().isEmpty)
-        // One read sees 6 pages of 64: 300 items held, then the 44 first seen earliest dropped.
+        // One read pages through all 300 and holds them, 30 from each sender, then drops 44 from the
+        // senders holding the most.
         #expect(held.count == 256)
         #expect(relay.items(in: Self.mailbox(me)).count == 256)
 
@@ -150,6 +155,54 @@ struct SyncRelayInboxTests {
         #expect(try await transport.incoming().isEmpty)
         #expect(held.count == 0)
         #expect(relay.items(in: Self.mailbox(me)).isEmpty)
+    }
+
+    @Test
+    func `A flood from one sender never pushes out another's item`() async throws {
+        let relay = FakeRelay()
+        let me = try identity(), stranger = try identity(), joiner = try identity()
+        for index in 0 ..< 1000 {
+            try relay.deliver(seal("junk \(index)", from: stranger, to: me), to: Self.mailbox(me), from: Self.mailbox(stranger))
+        }
+        try relay.deliver(seal("joining", from: joiner, to: me), to: Self.mailbox(me), from: Self.mailbox(joiner))
+        let transport = transport(me, knowing: [], relay: relay)
+        // Each read pages past what it can, so the flood drains over a few passes.
+        for _ in 0 ..< 5 {
+            #expect(try await transport.incoming().isEmpty)
+        }
+        let left = relay.items(in: Self.mailbox(me))
+        #expect(left.count == SyncRelayHeldItems.maxPerSender + 1)
+        let joining = try #require(left.last)
+        #expect(joining.from == Self.mailbox(joiner))
+        #expect(transport.held.contains(joining.id))
+
+        // The joiner becomes a member, and its item opens.
+        let joined = self.transport(me, knowing: [joiner], relay: relay)
+        let opened = try await joined.incoming()
+        #expect(opened.map(\.envelope) == [Data("joining".utf8)])
+    }
+
+    @Test
+    func `Past the overall cap, only the sender holding the most loses items`() {
+        let held = SyncRelayHeldItems()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var counter = 0
+        func hold(_ count: Int, from sender: String) {
+            for _ in 0 ..< count {
+                counter += 1
+                _ = held.hold(String(format: "%012d", counter), from: sender, now: start.addingTimeInterval(Double(counter)))
+            }
+        }
+        for sender in 0 ..< 8 {
+            hold(SyncRelayHeldItems.maxPerSender, from: "flood\(sender)")
+        }
+        hold(1, from: "joiner")
+        let first = String(format: "%012d", counter)
+        hold(3, from: "joiner")
+        let dropped = held.expired(now: start.addingTimeInterval(10000))
+        #expect(dropped.count == 4)
+        #expect(held.count == SyncRelayHeldItems.maxCount)
+        #expect(held.contains(first))
     }
 
     @Test

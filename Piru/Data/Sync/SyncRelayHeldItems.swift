@@ -1,17 +1,28 @@
 import Foundation
 
 /// Relay items this device cannot open yet because their sender is not a member here, by item id
-/// with when each was first seen. The inbox pages past them, so they never hold back newer items;
-/// one waits at most ``maxAge``, and at most ``maxCount`` wait, the oldest dropped first.
+/// with the relay mailbox that sent each and when each was first seen. The inbox pages past them,
+/// so they never hold back newer items. One waits at most ``maxAge``.
+///
+/// Anyone can send to a mailbox, so a flood from one sender must never push out another's item,
+/// such as the first one from a device about to join. Each sender keeps at most ``maxPerSender``,
+/// its oldest dropped first; past ``maxCount`` in all, the oldest item of the sender holding the
+/// most goes, so a sender holding no more than its share keeps everything.
 final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
     static let maxAge: TimeInterval = 7 * 24 * 60 * 60
     static let maxCount = 256
+    static let maxPerSender = 32
 
     /// The held items of this install, kept in `UserDefaults` across launches.
     static let shared = SyncRelayHeldItems(defaultsKey: "sync.relay.held")
 
+    private struct Item: Codable, Equatable {
+        let from: String
+        let first: Date
+    }
+
     private let lock = NSLock()
-    private var items: [String: Date]
+    private var items: [String: Item]
     private let defaultsKey: String?
 
     /// A set kept in memory only.
@@ -22,20 +33,20 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
 
     private init(defaultsKey: String) {
         self.defaultsKey = defaultsKey
-        let stored = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: Double] ?? [:]
-        items = stored.mapValues { Date(timeIntervalSince1970: $0) }
+        let stored = UserDefaults.standard.data(forKey: defaultsKey)
+        items = stored.flatMap { try? JSONDecoder().decode([String: Item].self, from: $0) } ?? [:]
     }
 
-    /// Holds `id`, first seen now unless it already waits. Answers `false` once it has waited
-    /// ``maxAge``: the caller drops it, and it is held no longer.
-    func hold(_ id: String, now: Date) -> Bool {
+    /// Holds `id`, sent from the relay mailbox `from`, first seen now unless it already waits.
+    /// Answers `false` once it has waited ``maxAge``: the caller drops it, and it is held no longer.
+    func hold(_ id: String, from: String, now: Date) -> Bool {
         update { items in
-            let first = items[id] ?? now
-            guard now.timeIntervalSince(first) < Self.maxAge else {
+            let item = items[id] ?? Item(from: from, first: now)
+            guard now.timeIntervalSince(item.first) < Self.maxAge else {
                 items[id] = nil
                 return false
             }
-            items[id] = first
+            items[id] = item
             return true
         }
     }
@@ -53,20 +64,29 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
         }
     }
 
-    /// The ids past their age or past ``maxCount``, the oldest first, no longer held: the caller
-    /// acknowledges them so the relay deletes them.
+    /// The ids past their age, past their sender's ``maxPerSender`` or past ``maxCount``, no
+    /// longer held: the caller acknowledges them so the relay deletes them.
     func expired(now: Date) -> [String] {
         update { items in
-            var out = items.filter { now.timeIntervalSince($0.value) >= Self.maxAge }.map(\.key)
+            var out = items.filter { now.timeIntervalSince($0.value.first) >= Self.maxAge }.map(\.key)
             for id in out {
                 items[id] = nil
             }
-            if items.count > Self.maxCount {
-                let oldest = items.sorted { ($0.value, $0.key) < ($1.value, $1.key) }.prefix(items.count - Self.maxCount).map(\.key)
-                for id in oldest {
-                    items[id] = nil
-                }
-                out += oldest
+            // Each sender's items, oldest first; the item id breaks ties, since ids sort by arrival.
+            var bySender = Dictionary(grouping: items, by: \.value.from).mapValues { held in
+                held.sorted { ($0.value.first, $0.key) < ($1.value.first, $1.key) }.map(\.key)
+            }
+            for (sender, ids) in bySender where ids.count > Self.maxPerSender {
+                out += ids.prefix(ids.count - Self.maxPerSender)
+                bySender[sender] = Array(ids.suffix(Self.maxPerSender))
+            }
+            var count = bySender.values.reduce(0) { $0 + $1.count }
+            while count > Self.maxCount, let sender = bySender.max(by: { ($0.value.count, $1.key) < ($1.value.count, $0.key) })?.key {
+                out.append(bySender[sender]!.removeFirst())
+                count -= 1
+            }
+            for id in out {
+                items[id] = nil
             }
             return out
         }
@@ -80,12 +100,12 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
         lock.withLock { items.count }
     }
 
-    private func update<T>(_ body: (inout [String: Date]) -> T) -> T {
+    private func update<T>(_ body: (inout [String: Item]) -> T) -> T {
         lock.withLock {
             let before = items
             let result = body(&items)
             if let defaultsKey, items != before {
-                UserDefaults.standard.set(items.mapValues(\.timeIntervalSince1970), forKey: defaultsKey)
+                UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: defaultsKey)
             }
             return result
         }

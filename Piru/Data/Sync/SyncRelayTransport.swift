@@ -109,7 +109,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     /// What waits in the mailbox, opened. Items from senders this device does not know yet are
     /// held (``held``) and paged past with `after`, so they never hold back newer ones; a held item
-    /// is dropped after a week, or when more than 256 wait.
+    /// is dropped after a week, or when its sender or all senders hold too many.
     func incoming() async throws -> [SyncIncoming] {
         let now = clock()
         var opened: [SyncIncoming] = []
@@ -124,7 +124,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
                     opened.append(SyncIncoming(id: item.id, envelope: payload))
                     progressed = true
                 case .waiting:
-                    if !held.hold(item.id, now: now) { dropped.append(item.id) }
+                    if !held.hold(item.id, from: item.from, now: now) { dropped.append(item.id) }
                 case .dropped:
                     dropped.append(item.id)
                 }
