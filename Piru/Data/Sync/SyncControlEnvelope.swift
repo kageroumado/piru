@@ -46,7 +46,12 @@ nonisolated enum SyncMembershipGossip {
         guard let record = try members.record(for: journal), members.needsSharing(record) else { return }
         let peers = try record.resolve().active.map(\.device).filter { $0 != identity.device }.sorted()
         if !peers.isEmpty {
-            try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
+            do {
+                try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
+            } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+                // Sent again whole on a later pass; merging a record twice changes nothing.
+                return
+            }
         }
         try members.markShared(record)
     }

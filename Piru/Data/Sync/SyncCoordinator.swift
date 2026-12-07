@@ -395,17 +395,22 @@ final class SyncCoordinator {
     }
 
     /// Hands each waiting batch to the transport for every other active device, oldest first, and
-    /// forgets it once the transport holds it.
+    /// forgets it once every one of them holds it (``SyncOutboxDelivery``).
     private func sendOutbox(_ running: Running, token: Int) async throws {
         let engine = running.engine
         let recipients = engine.membership.devices
             .filter { $0.key != engine.replica.device && !$0.value.retired }
             .map(\.key).sorted()
-        guard !recipients.isEmpty else { return }
-        for item in try engine.outbox() {
-            guard token == generation else { return }
-            try await running.transport.send(item.envelope, to: recipients)
-            try engine.acknowledge(sequence: item.sequence)
+        do {
+            try await SyncOutboxDelivery.send(
+                engine.outbox(), to: recipients, over: running.transport,
+                undelivered: SyncUndeliveredStore(journal: engine.replica.journal),
+                acknowledge: { try engine.acknowledge(sequence: $0) },
+                isCurrent: { token == generation },
+            )
+        } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+            // A full mailbox waits for its device to read it; the pass goes on to read this one.
+            log.error("Outbox waits on a full mailbox: \(String(describing: error), privacy: .public)")
         }
     }
 

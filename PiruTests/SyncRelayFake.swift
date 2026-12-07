@@ -25,6 +25,15 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         base = RelayStub.register { request in self.handle(request) }
     }
 
+    private var full: Set<String> = []
+
+    /// Makes `mailbox` have no room (or room again), as the relay's caps would.
+    func setFull(_ mailbox: String, _ isFull: Bool = true) {
+        lock.withLock {
+            if isFull { full.insert(mailbox) } else { full.remove(mailbox) }
+        }
+    }
+
     /// What waits in `mailbox`, oldest first.
     func items(in mailbox: String) -> [Item] {
         lock.withLock { mailboxes[mailbox] ?? [] }
@@ -128,14 +137,18 @@ final nonisolated class FakeRelay: @unchecked Sendable {
                   let blob = Data(base64URLEncoded: text)
             else { return (400, Data(), [:]) }
             guard SyncSealedEnvelope.buckets.contains(blob.count) else { return (413, Data(), [:]) }
+            let noRoom = lock.withLock { to.filter(full.contains) }
+            // As the relay answers: 507 storing nothing when no recipient has room, else `{}`, or
+            // `{"full":[…]}` naming those left out.
+            guard noRoom.count < to.count else { return (507, Data(), [:]) }
             lock.withLock {
                 sends += 1
                 largestBlob = max(largestBlob, blob.count)
             }
-            for recipient in to {
+            for recipient in to where !noRoom.contains(recipient) {
                 deliver(blob, to: recipient, from: mailbox)
             }
-            return (200, Self.json(["id": UUID().uuidString]), [:])
+            return (200, Self.json(noRoom.isEmpty ? [:] : ["full": noRoom]), [:])
         case ("GET", "/v1/inbox"):
             let after = query["after"]
             let page = lock.withLock {

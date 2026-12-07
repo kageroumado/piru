@@ -223,7 +223,7 @@ struct SyncRelayTransportTests {
     func `Sending seals once and fans out to each recipient's mailbox`() async throws {
         let me = try identity()
         let others = try (0 ..< 3).map { _ in try identity() }
-        let transport = makeTransport(me, others: others) { _ in (200, Self.json(["id": "blob-1"]), [:]) }
+        let transport = makeTransport(me, others: others) { _ in (200, Self.json([String: String]()), [:]) }
         let payload = Data("signed batch".utf8)
         try await transport.send(payload, to: others.map(\.device))
 
@@ -247,7 +247,7 @@ struct SyncRelayTransportTests {
     func `More recipients than one send takes go in several envelopes`() async throws {
         let me = try identity()
         let others = try (0 ..< 40).map { _ in try identity() }
-        let transport = makeTransport(me, others: others) { _ in (200, Self.json(["id": "x"]), [:]) }
+        let transport = makeTransport(me, others: others) { _ in (200, Self.json([String: String]()), [:]) }
         try await transport.send(Data([1, 2, 3]), to: others.map(\.device))
         let sends = try RelayStub.requests(for: transport.base).map {
             try #require(JSONSerialization.jsonObject(with: $0.body) as? [String: Any])["to"] as? [String]
@@ -259,7 +259,7 @@ struct SyncRelayTransportTests {
     @Test
     func `A recipient outside the membership is refused before anything is sent`() async throws {
         let me = try identity(), stranger = try identity()
-        let transport = makeTransport(me, others: []) { _ in (200, Self.json(["id": "x"]), [:]) }
+        let transport = makeTransport(me, others: []) { _ in (200, Self.json([String: String]()), [:]) }
         await #expect(throws: SyncRelayError.unknownRecipient) {
             try await transport.send(Data([1]), to: [stranger.device])
         }
@@ -362,5 +362,98 @@ struct SyncRelayTransportTests {
         let transport = makeTransport(me, others: [other]) { _ in (200, Data("[]".utf8), [:]) }
         await #expect(throws: SyncRelayError.badAnswer) { try await transport.send(Data([1]), to: [other.device]) }
         await #expect(throws: SyncRelayError.badAnswer) { try await transport.incoming() }
+    }
+
+    @Test
+    func `A send that left some mailboxes out names exactly those devices`() async throws {
+        let me = try identity()
+        let others = try (0 ..< 3).map { _ in try identity() }
+        let left = Self.mailbox(others[1])
+        let transport = makeTransport(me, others: others) { _ in (200, Self.json(["full": [left]]), [:]) }
+        await #expect(throws: SyncRelayError.undelivered([others[1].device])) {
+            try await transport.send(Data([1]), to: others.map(\.device))
+        }
+        #expect(RelayStub.requests(for: transport.base).count == 1)
+    }
+
+    @Test
+    func `A Retry-After past the policy's longest wait ends the request at once`() async throws {
+        let me = try identity()
+        let transport = makeTransport(me, others: []) { _ in (503, Data(), ["Retry-After": "300"]) }
+        await #expect(throws: SyncRelayError.unavailable(status: 503)) { try await transport.deleteMailbox() }
+        #expect(RelayStub.requests(for: transport.base).count == 1)
+    }
+
+    @Test
+    func `A request refused as signed before a relay restart goes through signed afresh`() async throws {
+        let me = try identity()
+        let calls = OSAllocatedUnfairLock(initialState: 0)
+        let transport = makeTransport(me, others: []) { _ in
+            calls.withLock { $0 += 1; return $0 } == 1 ? (503, Data(), ["Retry-After": "0"]) : (204, Data(), [:])
+        }
+        try await transport.request("POST", "/v1/join/slot", body: Data("{}".utf8), once: true)
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.count == 2)
+        #expect(Set(requests.compactMap { $0.headers["Piru-Nonce"] }).count == 2)
+        #expect(requests.allSatisfy { Self.verifies($0, signedBy: me) })
+    }
+}
+
+@Suite("Sync relay: an outbox batch some mailboxes had no room for")
+struct SyncOutboxDeliveryTests {
+    @Test
+    func `It goes later to the devices left out alone, and is forgotten once all hold it`() async throws {
+        let relay = FakeRelay()
+        let me = SyncIdentity(
+            device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey(),
+        )
+        let others = (0 ..< 3).map { _ in
+            SyncIdentity(
+                device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(),
+                agreementKey: Curve25519.KeyAgreement.PrivateKey(),
+            )
+        }
+        let owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        for device in [me] + others {
+            membership.devices[device.device] = device.member(person: owner)
+        }
+        var transport = SyncRelayTransport(base: relay.base, identity: me, membership: membership)
+        transport.session = RelayStub.session()
+        let mailboxes = others.map { RelayRequestSigner.mailbox(of: $0.signingKey.publicKey.rawRepresentation) }
+        let undelivered = SyncUndeliveredStore()
+        var acknowledged: [UInt64] = []
+        let outbox: [(sequence: UInt64, envelope: Data)] = [(1, Data("one".utf8)), (2, Data("two".utf8))]
+        let recipients = others.map(\.device)
+
+        relay.setFull(mailboxes[2])
+        await #expect(throws: SyncRelayError.undelivered([others[2].device])) {
+            try await SyncOutboxDelivery.send(
+                outbox, to: recipients, over: transport, undelivered: undelivered, acknowledge: { acknowledged.append($0) },
+            )
+        }
+        #expect(acknowledged.isEmpty)
+        #expect(mailboxes.map { relay.items(in: $0).count } == [1, 1, 0])
+        #expect(undelivered.devices(for: 1) == [others[2].device])
+
+        relay.setFull(mailboxes[2], false)
+        try await SyncOutboxDelivery.send(
+            outbox, to: recipients, over: transport, undelivered: undelivered, acknowledge: { acknowledged.append($0) },
+        )
+        #expect(acknowledged == [1, 2])
+        #expect(mailboxes.map { relay.items(in: $0).count } == [2, 2, 2])
+        #expect(undelivered.devices(for: 1) == nil)
+
+        // No mailbox with room: 507, nothing stored, nothing forgotten.
+        for mailbox in mailboxes {
+            relay.setFull(mailbox)
+        }
+        await #expect(throws: SyncRelayError.mailboxFull) {
+            try await SyncOutboxDelivery.send(
+                [(3, Data("three".utf8))], to: recipients, over: transport, undelivered: undelivered,
+                acknowledge: { acknowledged.append($0) },
+            )
+        }
+        #expect(acknowledged == [1, 2])
     }
 }

@@ -21,11 +21,11 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
 
     // MARK: Rendezvous
 
-    /// Posted once: the relay numbers messages as they arrive, so a retry after an answer lost on
+    /// Sent `once`: the relay numbers messages as they arrive, so a retry after an answer lost on
     /// the way back would post the message twice and break the exchange.
     func post(_ body: Data, to slot: String) async throws {
         let request = try JSONEncoder().encode(PostRequest(msg: body.base64URLEncoded))
-        try await relay.request("POST", "/v1/join/\(slot)", body: request, attempts: 1)
+        try await relay.request("POST", "/v1/join/\(slot)", body: request, once: true)
     }
 
     func messages(in slot: String, after: Int, wait: Int) async throws -> [SyncJoinSlotMessage] {

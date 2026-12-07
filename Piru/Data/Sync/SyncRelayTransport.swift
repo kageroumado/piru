@@ -9,11 +9,16 @@ import Foundation
 nonisolated enum SyncRelayError: Error, Equatable {
     /// 413: the blob is larger than the relay takes.
     case tooLarge
-    /// 429: this device or its network sent too much in the last minute.
+    /// 429: this device or its network sent too much: in the last minute, today's stored bytes,
+    /// or new mailboxes this hour.
     case rateLimited
-    /// 507: a recipient's mailbox holds as much as the relay keeps for it.
+    /// 507: no recipient's mailbox had room, and the relay stored nothing.
     case mailboxFull
-    /// 5xx: the relay could not answer.
+    /// The relay stored the envelope for every recipient but these, whose mailboxes had no room.
+    /// They are sent it again later, and only they.
+    case undelivered([SyncDeviceID])
+    /// 5xx: the relay could not answer. A 503 comes with `Retry-After`: storage full, busy, or a
+    /// request signed before the relay restarted.
     case unavailable(status: Int)
     /// Any other refusal, such as 401 for a clock too far off.
     case refused(status: Int)
@@ -23,6 +28,10 @@ nonisolated enum SyncRelayError: Error, Equatable {
     case badAnswer
     /// A recipient the membership holds no keys for.
     case unknownRecipient
+
+    var isUndelivered: Bool {
+        if case .undelivered = self { true } else { false }
+    }
 
     /// Whether the same request may succeed if sent again shortly.
     var isTransient: Bool {
@@ -47,7 +56,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     static let defaultBaseURL = URL(string: "https://relay.kagerou.glass")!
 
     /// How transient failures are retried: `attempts` tries in all, waiting `delay`, then twice
-    /// that, and so on, capped at `maxDelay`; a `Retry-After` answer is honored up to the cap.
+    /// that, and so on, capped at `maxDelay`. A `Retry-After` answer sets the wait; one past
+    /// `maxDelay` ends the request, and the next pass tries again.
     struct RetryPolicy: Sendable {
         var attempts = 3
         var delay: Duration = .seconds(1)
@@ -106,7 +116,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     }
 
     /// Seals `payload` for `recipients`, one envelope per 32 of them, and sends each to their
-    /// mailboxes.
+    /// mailboxes. Throws ``SyncRelayError/undelivered(_:)`` naming the recipients whose mailboxes
+    /// had no room when the rest got it, and ``SyncRelayError/mailboxFull`` when none had room.
     func send(_ payload: Data, sealedFor devices: [Recipient]) async throws {
         let recipients = try devices.map { recipient in
             guard let key = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: recipient.agreementKey) else {
@@ -114,14 +125,26 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             }
             return (device: recipient.device, key: key, mailbox: RelayRequestSigner.mailbox(of: recipient.signingKey))
         }
+        var undelivered: [SyncDeviceID] = []
         var start = 0
         while start < recipients.count {
             let chunk = Array(recipients[start ..< min(start + SyncSealedEnvelope.maxRecipients, recipients.count)])
             start += chunk.count
             let blob = try SyncSealedEnvelope.seal(payload, from: identity, to: chunk.map { ($0.device, $0.key) })
             let body = try JSONEncoder().encode(SendRequest(to: chunk.map(\.mailbox), blob: blob.base64URLEncoded))
-            let answer = try await request("POST", "/v1/send", body: body)
-            guard (try? JSONDecoder().decode(SendAnswer.self, from: answer)) != nil else { throw SyncRelayError.badAnswer }
+            let answer: Data
+            do {
+                answer = try await request("POST", "/v1/send", body: body)
+            } catch SyncRelayError.mailboxFull {
+                undelivered += chunk.map(\.device)
+                continue
+            }
+            guard let sent = try? JSONDecoder().decode(SendAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+            let full = Set(sent.full ?? [])
+            undelivered += chunk.filter { full.contains($0.mailbox) }.map(\.device)
+        }
+        guard undelivered.isEmpty else {
+            throw undelivered.count == recipients.count ? SyncRelayError.mailboxFull : SyncRelayError.undelivered(undelivered)
         }
     }
 
@@ -237,11 +260,14 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     // MARK: Requests
 
-    /// Sends one signed request, retrying transient failures up to `attempts` tries in all (the
-    /// retry policy's count when `nil`), and answers the body of a 2xx.
+    /// Sends one signed request, retrying transient failures by ``retry``, and answers the body of a
+    /// 2xx. Each try is signed afresh, with the current time and a new nonce, so a request signed
+    /// before a relay restart goes through on the next. A `Retry-After` within the policy's
+    /// `maxDelay` is waited out; a longer one ends the request. A request sent `once` is retried
+    /// only after an answer that says it took no effect (429, 5xx), never after no answer.
     @discardableResult
     func request(
-        _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, attempts: Int? = nil,
+        _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, once: Bool = false,
     ) async throws -> Data {
         let signer = RelayRequestSigner(key: identity.signingKey)
         guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
@@ -278,8 +304,12 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             } catch {
                 failure = .network(code: URLError.unknown.rawValue)
             }
-            guard failure.isTransient, attempt < attempts ?? retry.attempts else { throw failure }
-            try await Task.sleep(for: min(max(retryAfter ?? delay, delay), retry.maxDelay))
+            guard failure.isTransient, attempt < retry.attempts else { throw failure }
+            // An unanswered request may have taken effect; a 429 or 5xx answer says it did not.
+            if once, case .network = failure { throw failure }
+            // A wait longer than the policy allows (storage full: 300 s) is left to a later pass.
+            if let retryAfter, retryAfter > retry.maxDelay { throw failure }
+            try await Task.sleep(for: max(retryAfter ?? delay, delay))
             attempt += 1
             delay = min(delay * 2, retry.maxDelay)
         }
@@ -302,8 +332,9 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         let blob: String
     }
 
+    /// `{}`, or `{"full":[mailbox…]}` naming the recipients that had no room.
     private struct SendAnswer: Decodable {
-        let id: String
+        let full: [String]?
     }
 
     struct InboxItem: Decodable {
