@@ -135,7 +135,7 @@ private struct SyncGuestConfirmSection: View {
         if confirmation.scanned {
             SyncConfirmSection(
                 title: "Join \(confirmation.host.name)'s journal?", words: nil, note: note,
-                confirmTitle: "Join", declineTitle: "Cancel",
+                confirmTitle: "Join", declineTitle: nil,
                 confirm: model.match, decline: model.decline,
             )
         } else {

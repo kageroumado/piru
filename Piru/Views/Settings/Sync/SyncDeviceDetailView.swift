@@ -46,7 +46,6 @@ struct SyncDeviceDetailView: View {
             }
         }
         .themedPage()
-        .navigationTitle(Text(verbatim: member.displayName))
         .inlineNavigationTitle()
         .confirmationDialog(
             String(localized: "Remove \(member.displayName)?"), isPresented: $removing, titleVisibility: .visible,

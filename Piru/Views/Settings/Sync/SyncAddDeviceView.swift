@@ -97,7 +97,7 @@ private struct SyncHostConfirmSection: View {
         if confirmation.scanned {
             SyncConfirmSection(
                 title: "Add \(confirmation.guest.name)?", words: nil,
-                confirmTitle: "Add", declineTitle: "Cancel",
+                confirmTitle: "Add", declineTitle: nil,
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
@@ -120,7 +120,8 @@ struct SyncConfirmSection: View {
     var instruction: LocalizedStringKey?
     var note: LocalizedStringKey?
     var confirmTitle: LocalizedStringResource = "They Match"
-    var declineTitle: LocalizedStringResource = "They Don't Match"
+    /// `nil` when the toolbar's Cancel is the only way out, as after a scanned code.
+    var declineTitle: LocalizedStringResource? = "They Don't Match"
     let confirm: () -> Void
     let decline: () -> Void
 
@@ -135,6 +136,7 @@ struct SyncConfirmSection: View {
                     if let instruction {
                         Text(instruction)
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(Theme.secondaryLabel)
                     }
                 }
@@ -148,7 +150,9 @@ struct SyncConfirmSection: View {
                 }
                 VStack(spacing: Spacing.lg) {
                     GlassPillButton(title: confirmTitle, action: confirm)
-                    GlassPillButton(title: declineTitle, prominence: .neutral, action: decline)
+                    if let declineTitle {
+                        GlassPillButton(title: declineTitle, prominence: .neutral, action: decline)
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
