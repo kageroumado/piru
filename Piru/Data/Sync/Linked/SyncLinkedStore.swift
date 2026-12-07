@@ -26,8 +26,9 @@ nonisolated struct SyncPendingInvite: Codable, Hashable, Sendable {
 }
 
 /// The files linking keeps beside the membership records: the journals shared with this device's
-/// owner (`linked.json`), the invites the owner sent (`invites.json`), and the stop notices sent
-/// (`<journal>.stopped`).
+/// owner (`linked.json`), the invites the owner sent (`invites.json`), the stop notices sent
+/// (`<journal>.stopped`), and the own records of the people the owner's journal follows
+/// (`followed/`).
 nonisolated extension SyncMembershipStore {
     private var linkedFile: URL {
         directory.appending(path: "linked.json")
@@ -52,7 +53,7 @@ nonisolated extension SyncMembershipStore {
         guard record.journal == link.journal else { return false }
         if var existing = try self.record(for: link.journal) {
             guard existing.anchor == record.anchor else { return false }
-            existing.mergeWithinLinkedBudgets(record)
+            existing.merge(record)
             try save(existing)
         } else {
             guard let resolved = try? record.resolve(), resolved.owner != link.me else { return false }
@@ -76,7 +77,7 @@ nonisolated extension SyncMembershipStore {
             directory.appending(path: "\(journal.uuidString).json"),
             directory.appending(path: "\(journal.uuidString).shared"),
             toldFile(journal),
-            firstSeenFile(journal),
+            ownSentFile(journal),
             stateDirectory.appending(path: journal.uuidString),
         ]
             where fileManager.fileExists(atPath: url.path) {
@@ -126,21 +127,62 @@ nonisolated extension SyncMembershipStore {
         try writeJSON(linkNoticesSent(journal).union(devices), to: toldFile(journal))
     }
 
-    // MARK: Own devices first seen
+    // MARK: The owner's own record, sent to sharers
 
-    private func firstSeenFile(_ journal: UUID) -> URL {
-        directory.appending(path: "\(journal.uuidString).seen")
+    private func ownSentFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).own")
     }
 
-    /// When this device first found each device in the linked `journal`'s record that its own
-    /// journal had never seen (this device's clock, milliseconds).
-    func ownDevicesFirstSeen(_ journal: UUID) -> [SyncDeviceID: Int64] {
-        (try? Data(contentsOf: firstSeenFile(journal)))
-            .flatMap { try? JSONDecoder().decode([SyncDeviceID: Int64].self, from: $0) } ?? [:]
+    /// The digest (``digest(_:)``) of the owner's own record as last sent to the sharer's devices
+    /// of the linked `journal`.
+    func ownRecordSent(_ journal: UUID) -> Data? {
+        try? Data(contentsOf: ownSentFile(journal))
     }
 
-    func setOwnDevicesFirstSeen(_ seen: [SyncDeviceID: Int64], journal: UUID) throws {
-        try writeJSON(seen, to: firstSeenFile(journal))
+    func setOwnRecordSent(_ digest: Data, journal: UUID) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try digest.write(to: ownSentFile(journal), options: .atomic)
+    }
+
+    // MARK: Followed records
+
+    /// Where the own records of the people the owner's journal is shared with are kept, each by
+    /// its journal, with what was sent of each to the owner's other devices.
+    private var followed: SyncMembershipStore {
+        SyncMembershipStore(directory: directory.appending(path: "followed"))
+    }
+
+    /// The people's own records this device holds (``SyncLinkedFollow``).
+    var followedRecords: [SyncMembershipRecord] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: followed.directory, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }.compactMap { file in
+            (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(SyncMembershipRecord.self, from: $0) }
+        }
+    }
+
+    /// Takes in a person's own record: merged into the one kept for its journal, or kept when
+    /// there is none. Answers whether it brought anything new. A record for that journal from
+    /// another anchor is refused.
+    @discardableResult
+    func takeFollowed(_ incoming: SyncMembershipRecord) throws -> Bool {
+        let store = followed
+        if var record = try? store.record(for: incoming.journal) {
+            guard record.anchor == incoming.anchor, record.merge(incoming) else { return false }
+            try store.save(record)
+            return true
+        }
+        guard (try? incoming.resolve()) != nil else { return false }
+        try store.save(incoming)
+        return true
+    }
+
+    /// Whether `record` holds anything this device has not sent the owner's other devices.
+    func followedNeedsSharing(_ record: SyncMembershipRecord) -> Bool {
+        followed.needsSharing(record)
+    }
+
+    func followedShared(_ record: SyncMembershipRecord) throws {
+        try followed.markShared(record)
     }
 
     private func writeJSON(_ value: some Encodable, to file: URL) throws {

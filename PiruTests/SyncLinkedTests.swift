@@ -18,12 +18,28 @@ private extension SyncMembershipRecord {
         )
     }
 
+    /// Admits `identity` as one of `person`'s devices on an owner device's signature, following
+    /// the record anchored at `follows`.
+    mutating func admitLinked(
+        _ identity: SyncIdentity, person: UUID, follows: String = "own", by signer: SyncIdentity, now: Int64,
+    ) throws {
+        try admitLinked(
+            Member(
+                device: identity.device, person: person, signingKey: identity.signingKey.publicKey.rawRepresentation,
+                agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS",
+                addedBy: signer.device, addedAt: now, removed: false,
+            ),
+            person: person, follows: follows, by: signer, now: now,
+        )
+    }
+
     /// Signs a statement as `signer` the way a device that ignores the app's checks would, over
-    /// the record's current frontier, and offers it to the record.
+    /// the record's current frontier, and offers it to the record. Answers whether it was stored.
+    @discardableResult
     mutating func forge(
         _ kind: SyncMembershipStatement.Kind, about device: SyncDeviceID, person: UUID?, keys: SyncIdentity? = nil,
         scope: SyncShareScope? = nil, admissionKey: Data? = nil, signer: SyncIdentity,
-    ) throws {
+    ) throws -> Bool {
         let statement = try SyncMembershipStatement(
             kind: kind, journal: journal, device: device, signer: signer.device, person: person,
             signingKey: keys?.signingKey.publicKey.rawRepresentation, agreementKey: keys?.agreementKey.publicKey.rawRepresentation,
@@ -31,7 +47,7 @@ private extension SyncMembershipRecord {
             admissionAgreementKey: admissionKey.map { _ in Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation },
             scope: scope?.rawValue, at: 50, seen: resolve().frontier,
         )
-        _ = try insert(SignedSyncMembershipStatement.sign(statement, with: signer.signingKey))
+        return try insert(SignedSyncMembershipStatement.sign(statement, with: signer.signingKey))
     }
 }
 
@@ -45,7 +61,7 @@ private struct SharedJournal {
         record = try .found(journal: journal, person: kiri, identity: mac, name: "Mac", platform: "macOS", now: 1)
         try record.admit(phone, person: kiri, by: mac, now: 2)
         try record.share(with: sam, scope: scope, by: mac, now: 3)
-        try record.admit(samPhone, person: sam, by: mac, now: 4)
+        try record.admitLinked(samPhone, person: sam, by: mac, now: 4)
     }
 
     /// What a forged statement must leave as it was.
@@ -65,6 +81,39 @@ private struct SharedJournal {
     }
 }
 
+/// Sam's own journal, founded on his phone, beside Kiri's journal shared with him and followed
+/// from his record on Kiri's Mac.
+private struct FollowedJournal {
+    let mac = makeIdentity(), phone = makeIdentity()
+    let samPhone = makeIdentity(), samTablet = makeIdentity()
+    let kiri = UUID(), sam = UUID(), samOwner = UUID()
+    var kiris: SyncMembershipRecord
+    var sams: SyncMembershipRecord
+
+    init() throws {
+        var kiris = try SyncMembershipRecord.found(journal: UUID(), person: kiri, identity: mac, name: "Mac", platform: "macOS", now: 1)
+        try kiris.admit(phone, person: kiri, by: mac, now: 2)
+        try kiris.share(with: sam, scope: .everything, by: mac, now: 3)
+        var sams = try SyncMembershipRecord.found(
+            journal: UUID(), person: samOwner, identity: samPhone, name: "Phone", platform: "iOS", now: 1,
+        )
+        try sams.admit(samTablet, person: samOwner, by: samPhone, now: 2)
+        SyncLinkedFollow.follow(sam, in: &kiris, own: [sams], pins: [sams.anchor], by: mac, now: 4)
+        self.kiris = kiris
+        self.sams = sams
+    }
+
+    /// Kiri's Mac follows Sam's record as it stands.
+    @discardableResult
+    mutating func follow(now: Int64 = 10) -> Bool {
+        SyncLinkedFollow.follow(sam, in: &kiris, own: [sams], by: mac, now: now)
+    }
+
+    func active() throws -> Set<SyncDeviceID> {
+        try Set(kiris.resolve().active.filter { $0.person == sam }.map(\.device))
+    }
+}
+
 @Suite("Sync linked people: membership (rule 7)")
 struct SyncLinkedMembershipTests {
     @Test
@@ -79,70 +128,30 @@ struct SyncLinkedMembershipTests {
         #expect(resolved.membership.recipients(besides: home.mac.device).contains(home.samPhone.device))
     }
 
-    @Test
-    func `A linked device admits and removes its own person's devices`() throws {
-        var home = try SharedJournal()
-        let samTablet = makeIdentity()
-        try home.record.admit(samTablet, person: home.sam, by: home.samPhone, now: 10)
-        #expect(try home.record.resolve().isActive(samTablet.device))
-        try home.record.remove(samTablet.device, by: home.samPhone, now: 11)
-        #expect(try !home.record.resolve().isActive(samTablet.device))
-    }
-
-    /// Sam's own journal decides which of Sam's devices stay in Kiri's: a device Sam removed, or
-    /// one Sam's journal holds under another person, goes at once; one Sam's journal has never
-    /// seen goes a grace period after this device first found it, however its admission is dated.
-    /// The grace covers a device that just joined Sam's journal and was admitted to Kiri's before
-    /// this one heard.
-    @Test
-    func `A reader's device leaves the sharer's journal once its own journal stops vouching for it`() throws {
-        var home = try SharedJournal()
-        let samTablet = makeIdentity(), samOld = makeIdentity(), stranger = makeIdentity()
-        let someoneElse = makeIdentity(), futureDated = makeIdentity()
-        var own = try SyncMembershipRecord.found(
-            journal: UUID(), person: home.sam, identity: home.samPhone, name: "Phone", platform: "iOS", now: 1,
-        )
-        try own.admit(samTablet, person: home.sam, by: home.samPhone, now: 2)
-        try own.admit(samOld, person: home.sam, by: home.samPhone, now: 3)
-        try own.remove(samOld.device, by: home.samPhone, now: 4)
-        try own.admit(someoneElse, person: UUID(), by: home.samPhone, now: 5)
-        let admitted: Int64 = 1_000_000
-        for device in [samTablet, samOld, stranger, someoneElse] {
-            try home.record.admit(device, person: home.sam, by: home.samPhone, now: admitted)
-        }
-        try home.record.admit(futureDated, person: home.sam, by: home.samPhone, now: .max / 2)
-        let linked = try home.record.resolve(), ownResolved = try own.resolve()
-        let grace = SyncCoordinator.unknownOwnDeviceGraceMillis
-
-        func outdated(at now: Int64, seen: [SyncDeviceID: Int64]) -> Set<SyncDeviceID> {
-            Set(SyncCoordinator.outdatedOwnDevices(in: linked, person: home.sam, own: ownResolved, firstSeen: seen, now: now))
-        }
-        let found = admitted + 1
-        let seen = SyncCoordinator.firstSeen(in: linked, person: home.sam, own: ownResolved, known: [:], now: found)
-        #expect(Set(seen.keys) == [stranger.device, futureDated.device])
-        #expect(outdated(at: found, seen: seen) == [samOld.device, someoneElse.device])
-        let later = found + grace + 1
-        let kept = SyncCoordinator.firstSeen(in: linked, person: home.sam, own: ownResolved, known: seen, now: later)
-        #expect(kept == seen)
-        #expect(outdated(at: later, seen: kept) == [samOld.device, someoneElse.device, stranger.device, futureDated.device])
-    }
-
-    /// Every statement rule 7 forbids a linked device, each signed as one that ignores the app's
-    /// own checks would: none of them changes who is in the journal or what anyone reads.
+    /// Everything a linked device signs, each as one that ignores the app's own checks would,
+    /// its own person's devices included: none of it is stored.
     @Test(arguments: [
-        "admit an owner device", "admit another person's device", "remove an owner device", "rekey",
-        "share with someone else", "widen its own scope", "stop sharing with itself", "found",
+        "admit an owner device", "admit another person's device", "admit its own person's device",
+        "remove its own person's device", "remove an owner device", "rekey", "share with someone else",
+        "widen its own scope", "stop sharing with itself", "found",
     ])
-    func `A linked device's forbidden statement is refused`(_ forgery: String) throws {
+    func `A linked device's statement is never stored`(_ forgery: String) throws {
         var home = try SharedJournal(scope: .sessions)
+        let samTablet = makeIdentity()
+        try home.record.admitLinked(samTablet, person: home.sam, by: home.mac, now: 5)
         let before = try home.outcome()
+        let statements = home.record.statements
         let stranger = makeIdentity()
         let signer = home.samPhone
-        switch forgery {
+        let stored = switch forgery {
         case "admit an owner device":
             try home.record.forge(.admit, about: stranger.device, person: home.kiri, keys: stranger, signer: signer)
         case "admit another person's device":
             try home.record.forge(.admit, about: stranger.device, person: UUID(), keys: stranger, signer: signer)
+        case "admit its own person's device":
+            try home.record.forge(.admit, about: stranger.device, person: home.sam, keys: stranger, signer: signer)
+        case "remove its own person's device":
+            try home.record.forge(.remove, about: samTablet.device, person: nil, signer: signer)
         case "remove an owner device":
             try home.record.forge(.remove, about: home.phone.device, person: nil, signer: signer)
         case "rekey":
@@ -159,34 +168,74 @@ struct SyncLinkedMembershipTests {
         default:
             try home.record.forge(.found, about: signer.device, person: home.sam, keys: signer, signer: signer)
         }
+        #expect(!stored)
+        var merged = home.record
+        merged.merge(home.record)
+        #expect(merged.statements == statements)
         #expect(try home.outcome() == before)
     }
 
     @Test
-    func `An owner device's statements bind whoever the person is`() throws {
+    func `An owner device admits a linked device again after removing it, and a concurrent removal wins`() throws {
         var home = try SharedJournal()
-        let alexPhone = makeIdentity(), alex = UUID()
-        try home.record.share(with: alex, scope: .everything, by: home.phone, now: 20)
-        try home.record.admit(alexPhone, person: alex, by: home.phone, now: 21)
+        try home.record.remove(home.samPhone.device, by: home.mac, now: 10)
+        #expect(try !home.record.resolve().isActive(home.samPhone.device))
+        try home.record.admitLinked(home.samPhone, person: home.sam, by: home.phone, now: 11)
+        #expect(try home.record.resolve().isActive(home.samPhone.device))
+
+        var onMac = home.record, onPhone = home.record
+        try onMac.remove(home.samPhone.device, by: home.mac, now: 12)
+        try onPhone.admitLinked(home.samPhone, person: home.sam, by: home.phone, now: 12)
+        #expect(onPhone.statements == home.record.statements)
+        try onPhone.remove(home.samPhone.device, by: home.phone, now: 12)
+        try onPhone.admitLinked(home.samPhone, person: home.sam, by: home.phone, now: 13)
+        onMac.merge(onPhone)
+        onPhone.merge(onMac)
+        #expect(try onMac.resolve() == onPhone.resolve())
+        #expect(try !onMac.resolve().isActive(home.samPhone.device))
+    }
+
+    /// Two owner devices admit one id concurrently, under Sam and under Alex: neither person takes
+    /// it, for good, and no owner device admits it again.
+    @Test
+    func `An id two people's admissions name is taken by neither`() throws {
+        var home = try SharedJournal()
+        let alex = UUID(), contested = makeIdentity()
+        try home.record.share(with: alex, scope: .everything, by: home.mac, now: 5)
+        var onMac = home.record, onPhone = home.record
+        try onMac.admitLinked(contested, person: home.sam, by: home.mac, now: 6)
+        try onPhone.admitLinked(contested, person: alex, by: home.phone, now: 6)
+        onMac.merge(onPhone)
+        let resolved = try onMac.resolve()
+        #expect(resolved.members[contested.device]?.removed == true)
+        #expect(resolved.members[contested.device]?.removedBy == nil)
+        #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
+            try onMac.admitLinked(contested, person: home.sam, by: home.mac, now: 7)
+        }
+    }
+
+    /// An owner device admits, as Sam's, a device with the id of Kiri's phone (with its keys or
+    /// others) before it heard of the phone: the phone stays Kiri's and active.
+    @Test(arguments: [false, true])
+    func `An owner device's id never goes to a linked person`(copied: Bool) throws {
+        var home = try SharedJournal()
+        let tablet = makeIdentity()
+        var before = home.record
+        try home.record.admit(tablet, person: home.kiri, by: home.mac, now: 5)
+        let squat = copied ? tablet : SyncIdentity(device: tablet.device, signingKey: makeIdentity().signingKey, agreementKey: tablet.agreementKey)
+        try before.admitLinked(squat, person: home.sam, by: home.phone, now: 5)
+        home.record.merge(before)
         let resolved = try home.record.resolve()
-        #expect(resolved.membership.readers[alex] == .everything)
-        #expect(resolved.isActive(alexPhone.device))
+        #expect(resolved.isActive(tablet.device))
+        #expect(resolved.members[tablet.device]?.person == home.kiri)
+        #expect(resolved.members[tablet.device]?.signingKey == tablet.signingKey.publicKey.rawRepresentation)
+        #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
+            try home.record.admitLinked(tablet, person: home.sam, by: home.mac, now: 6)
+        }
     }
 
     @Test
-    func `A linked device's statements count only for its own person`() throws {
-        var home = try SharedJournal()
-        let alexPhone = makeIdentity(), alex = UUID()
-        try home.record.share(with: alex, scope: .everything, by: home.mac, now: 20)
-        try home.record.admit(alexPhone, person: alex, by: home.mac, now: 21)
-        let before = try home.outcome()
-        try home.record.forge(.remove, about: alexPhone.device, person: nil, signer: home.samPhone)
-        try home.record.forge(.admit, about: makeIdentity().device, person: alex, keys: makeIdentity(), signer: home.samPhone)
-        #expect(try home.outcome() == before)
-    }
-
-    @Test
-    func `Stopping retires the person's devices and their statements stop counting`() throws {
+    func `Stopping retires the person's devices`() throws {
         var home = try SharedJournal()
         try home.record.stopSharing(with: home.sam, by: home.phone, now: 30)
         let stopped = try home.record.resolve()
@@ -195,11 +244,9 @@ struct SyncLinkedMembershipTests {
         #expect(stopped.membership.writers.contains(home.sam))
         #expect(stopped.membership.recipients(besides: home.mac.device) == [home.phone.device])
         #expect(home.record.stopNotice(for: home.sam) != nil)
-
-        let before = try home.outcome()
-        let samTablet = makeIdentity()
-        try home.record.forge(.admit, about: samTablet.device, person: home.sam, keys: samTablet, signer: home.samPhone)
-        #expect(try home.outcome() == before)
+        #expect(throws: SyncMembershipRecord.SignError.notShared) {
+            try home.record.admitLinked(makeIdentity(), person: home.sam, by: home.mac, now: 31)
+        }
 
         try home.record.share(with: home.sam, scope: .sessions, by: home.mac, now: 40)
         let again = try home.record.resolve()
@@ -208,32 +255,144 @@ struct SyncLinkedMembershipTests {
     }
 
     @Test
-    func `A linked person admits at most sixteen of their devices`() throws {
-        var home = try SharedJournal()
-        for index in 0 ..< SyncMembershipRecord.maxLinkedDevices + 2 {
-            try? home.record.admit(makeIdentity(), person: home.sam, by: home.samPhone, now: 100 + Int64(index))
-        }
-        let count = try home.record.resolve().active.count { $0.person == home.sam }
-        #expect(count == SyncMembershipRecord.maxLinkedDevices)
-    }
-
-    @Test
-    func `Only an owner device signs a share or a stop`() throws {
+    func `Only an owner device signs a share, a stop or a linked admission`() throws {
         var home = try SharedJournal()
         #expect(throws: (any Error).self) { try home.record.share(with: UUID(), scope: .everything, by: home.samPhone, now: 50) }
         #expect(throws: (any Error).self) { try home.record.stopSharing(with: home.sam, by: home.samPhone, now: 50) }
+        #expect(throws: (any Error).self) {
+            try home.record.admitLinked(makeIdentity(), person: home.sam, by: home.samPhone, now: 50)
+        }
+        #expect(throws: SyncMembershipRecord.SignError.notShared) {
+            try home.record.admit(makeIdentity(), person: home.sam, by: home.mac, now: 50)
+        }
+    }
+}
+
+@Suite("Sync linked people: following a person's own record")
+struct SyncLinkedFollowTests {
+    @Test
+    func `The accept admits the devices the person's own record holds, following its anchor`() throws {
+        let home = try FollowedJournal()
+        #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
+        #expect(home.kiris.follows(of: home.sam) == [home.sams.anchor])
+        #expect(home.kiris.followedAnchors == [home.sams.anchor])
+        #expect(try home.kiris.resolve().members[home.samTablet.device]?.follows == home.sams.anchor)
     }
 
+    /// Sam joins a laptop, removes the tablet and admits Kiri's phone id in his own record:
+    /// Kiri's Mac admits the laptop, removes the tablet and leaves the phone Kiri's. Following
+    /// again signs nothing.
     @Test
-    func `A merge drops a linked device's overreach before it is stored`() throws {
-        let home = try SharedJournal()
-        var incoming = home.record
-        try incoming.forge(.remove, about: home.phone.device, person: nil, signer: home.samPhone)
-        let forged = Set(incoming.statements.keys).subtracting(home.record.statements.keys)
-        #expect(forged.count == 1)
-        var mine = home.record
-        mine.mergeWithinLinkedBudgets(incoming)
-        #expect(Set(mine.statements.keys).isDisjoint(with: forged))
+    func `The owner's record follows what the person's own record does`() throws {
+        var home = try FollowedJournal()
+        let laptop = makeIdentity()
+        try home.sams.admit(laptop, person: home.samOwner, by: home.samTablet, now: 3)
+        try home.sams.remove(home.samTablet.device, by: home.samPhone, now: 4)
+        try home.sams.admit(home.phone, person: home.samOwner, by: home.samPhone, now: 5)
+        let changed = home.follow()
+        #expect(changed)
+        #expect(try home.active() == [home.samPhone.device, laptop.device])
+        #expect(try home.kiris.resolve().members[home.phone.device]?.person == home.kiri)
+        let again = home.follow()
+        #expect(!again)
+    }
+
+    /// A device Kiri's record holds that Sam's copy here has not heard of stays until it has.
+    @Test
+    func `A device the person's record has not heard of stays`() throws {
+        var home = try FollowedJournal()
+        let laptop = makeIdentity()
+        var newer = home.sams
+        try newer.admit(laptop, person: home.samOwner, by: home.samPhone, now: 3)
+        SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [newer], by: home.phone, now: 5)
+        #expect(try home.active().contains(laptop.device))
+        let changed = home.follow()
+        #expect(!changed)
+        #expect(try home.active().contains(laptop.device))
+    }
+
+    /// A thief on Sam's tablet removes his phone in Sam's record, and Kiri's Mac follows. Sam's
+    /// laptop, which had not seen it, removes the tablet: the thief's removal falls there, so the
+    /// phone is back in Kiri's record and the tablet out.
+    @Test
+    func `A device a fallen removal took out comes back`() throws {
+        var home = try FollowedJournal()
+        let laptop = makeIdentity()
+        try home.sams.admit(laptop, person: home.samOwner, by: home.samPhone, now: 3)
+        home.follow()
+        var laptopView = home.sams
+        try home.sams.remove(home.samPhone.device, by: home.samTablet, now: 4)
+        home.follow()
+        #expect(try home.active() == [home.samTablet.device, laptop.device])
+        try laptopView.remove(home.samTablet.device, by: laptop, now: 5)
+        home.sams.merge(laptopView)
+        home.follow()
+        #expect(try home.active() == [home.samPhone.device, laptop.device])
+    }
+
+    /// Sam's journal admits twenty devices: sixteen go in. Churning them, removing and admitting
+    /// fresh ones, stops at the admission cap until Kiri shares again.
+    @Test
+    func `The caps hold sixteen active devices and a fixed number of admissions per share`() throws {
+        var home = try FollowedJournal()
+        var extra: [SyncIdentity] = []
+        for index in 0 ..< 20 {
+            let device = makeIdentity()
+            try home.sams.admit(device, person: home.samOwner, by: home.samPhone, now: 10 + Int64(index))
+            extra.append(device)
+        }
+        home.follow()
+        #expect(try home.active().count == SyncMembershipRecord.maxLinkedDevices)
+        var clock: Int64 = 100
+        for _ in 0 ..< 4 where home.kiris.linkedAdmissionsSinceShare(of: home.sam) < SyncMembershipRecord.maxLinkedAdmissions {
+            let active = try home.active().subtracting([home.samPhone.device])
+            for device in active.sorted() {
+                try home.sams.remove(device, by: home.samPhone, now: clock)
+                clock += 1
+            }
+            for _ in 0 ..< SyncMembershipRecord.maxLinkedDevices {
+                try home.sams.admit(makeIdentity(), person: home.samOwner, by: home.samPhone, now: clock)
+                clock += 1
+            }
+            home.follow(now: clock)
+        }
+        #expect(home.kiris.linkedAdmissionsSinceShare(of: home.sam) == SyncMembershipRecord.maxLinkedAdmissions)
+        try home.sams.admit(makeIdentity(), person: home.samOwner, by: home.samPhone, now: clock)
+        let before = try home.active()
+        home.follow(now: clock + 1)
+        #expect(try home.active().isSubset(of: before))
+        try home.kiris.share(with: home.sam, scope: .everything, by: home.mac, now: clock + 2)
+        #expect(home.kiris.linkedAdmissionsSinceShare(of: home.sam) == 0)
+        let changed = home.follow(now: clock + 3)
+        #expect(changed)
+    }
+
+    /// Sam starts a fresh journal and answers a new share from it: his new devices go in, and
+    /// those of the old journal go out once one of the new ones is active.
+    @Test
+    func `A share answered from a fresh journal moves the person`() throws {
+        var home = try FollowedJournal()
+        let freshPhone = makeIdentity()
+        let fresh = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: freshPhone, name: "Phone", platform: "iOS", now: 20,
+        )
+        try home.kiris.share(with: home.sam, scope: .everything, by: home.mac, now: 21)
+        SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [home.sams, fresh], pins: [fresh.anchor], by: home.mac, now: 22)
+        #expect(try home.active() == [freshPhone.device])
+        #expect(home.kiris.follows(of: home.sam) == [fresh.anchor])
+        #expect(!SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [home.sams, fresh], by: home.mac, now: 23))
+    }
+
+    /// Nothing is followed once sharing stopped, and a device that is not the owner's follows
+    /// nothing.
+    @Test
+    func `Only an owner device follows, and only while shared`() throws {
+        var home = try FollowedJournal()
+        try home.sams.admit(makeIdentity(), person: home.samOwner, by: home.samPhone, now: 3)
+        #expect(!SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [home.sams], by: home.samPhone, now: 5))
+        try home.kiris.stopSharing(with: home.sam, by: home.mac, now: 6)
+        let changed = home.follow()
+        #expect(!changed)
     }
 }
 
@@ -372,8 +531,9 @@ struct SyncLinkedEndToEndTests {
     private let now: Int64 = 1_800_000_000_000
 
     /// Sam shares his journal with Kiri through the relay: the invite and accept travel between
-    /// their paired identities, Sam's phone admits Kiri's, each logs into the journal, Kiri's
-    /// edit of Sam's dose is refused, and after Stop Sharing nothing new reaches Kiri.
+    /// their paired identities, Sam's phone admits Kiri's phone as Kiri's own journal record
+    /// holds it, each logs into the journal, Kiri's edit of Sam's dose is refused, and after Stop
+    /// Sharing nothing new reaches Kiri.
     @Test
     func `Share, log on each side, keep edit rights, and stop`() async throws {
         let relay = FakeRelay()
@@ -408,14 +568,14 @@ struct SyncLinkedEndToEndTests {
         guard case let .invite(arrived) = opened else { Issue.record("not an invite"); return }
         #expect(try arrived.record.resolve().shares[kiriPair.personID]?.scope == .everything)
 
-        // The accept names Kiri's phone; Sam's phone admits it under Kiri's pairing id.
-        let party = SyncPersonLink.Party(
-            device: kiriPhone.identity.device, signingKey: kiriPhone.identity.signingKey.publicKey.rawRepresentation,
-            agreementKey: kiriPhone.identity.agreementKey.publicKey.rawRepresentation, name: "Kiri's iPhone", platform: "iOS",
+        // The accept carries Kiri's own journal record; Sam's phone admits the devices it holds
+        // under Kiri's pairing id.
+        let kiris = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: kiriPhone.identity, name: "Kiri's iPhone", platform: "iOS", now: 1,
         )
         try await kiriPhone.transport.send(
             blob: SyncPersonLink.seal(
-                .accept(.init(invite: arrived.id, journal: journal, devices: [party])), from: kiriPair, to: samPair.personID,
+                .accept(.init(invite: arrived.id, journal: journal, record: kiris)), from: kiriPair, to: samPair.personID,
                 key: samPair.publicKey,
             ),
             toMailboxes: [SyncPersonLink.mailbox(to: samPair.personID, identity: kiriPair, peerKey: samPair.publicKey)],
@@ -426,12 +586,10 @@ struct SyncLinkedEndToEndTests {
             #require(Data(base64URLEncoded: answers.first?.blob ?? "")), with: samPair, from: kiriPair.personID,
             key: kiriPair.publicKey.rawRepresentation,
         ) else { Issue.record("not an accept"); return }
-        for device in accept.devices {
-            try record.admit(
-                device.device, person: kiriPair.personID, signingKey: device.signingKey, agreementKey: device.agreementKey,
-                name: device.name, platform: device.platform, by: samPhone.identity, now: 4,
-            )
-        }
+        #expect(SyncLinkedFollow.follow(
+            kiriPair.personID, in: &record, own: [accept.record], pins: [accept.record.anchor], by: samPhone.identity, now: 4,
+        ))
+        #expect(try record.resolve().isActive(kiriPhone.identity.device))
         let shared = try record.resolve().membership
         for phone in [samPhone, samMac, kiriPhone] {
             phone.use(shared)

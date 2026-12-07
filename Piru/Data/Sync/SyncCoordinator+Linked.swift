@@ -27,10 +27,13 @@ nonisolated struct SyncLinkedStatus: Sendable {
 /// - The sharer signs a `share` naming the person's pairing id and scope into their record, and
 ///   sends an invite through the mailbox only the two paired devices can name
 ///   (``SyncPersonLink``). The person's paired device installs the link, empties the sharer's
-///   profile store for the mirror, answers with the owner's devices, and tells the owner's other
-///   devices (``SignedSyncLinkNotice``). The sharer admits each answered device under the person.
-/// - A reader device keeps its own person's device list in the sharer's record current, as rule 7
-///   allows, and seals what it logs into the mirror to the sharer's devices and its own.
+///   profile store for the mirror, answers with its own journal's record, and tells the owner's
+///   other devices (``SignedSyncLinkNotice``). The sharer admits the devices that record resolves
+///   under the person, following it (``SyncLinkedFollow``).
+/// - A reader device sends its own journal's record to the sharer's devices whenever it changes,
+///   and the sharer's devices keep the person's devices in step with it. Only the sharer's
+///   devices sign the sharer's record. A reader device seals what it logs into the mirror to the
+///   sharer's devices and its own.
 /// - `stop` ends it: the reader keeps what it wrote as a local profile and forgets the rest.
 extension SyncCoordinator {
     /// How often a pass reads the mailboxes paired people write to.
@@ -117,14 +120,20 @@ extension SyncCoordinator {
 
     // MARK: Control
 
-    /// Takes a control envelope about a journal shared with the owner: its record, or another
-    /// owner device's word of a new link. Answers whether anything changed.
+    /// Takes a control envelope about another journal: the record of a journal shared with the
+    /// owner, the own record of a person the owner's journal follows (``SyncLinkedFollow``), or
+    /// another owner device's word of a new link. Answers whether anything changed.
     func takeLinked(_ control: SyncControlEnvelope?, running: Running) async -> Bool {
         switch control {
         case let .membership(record) where record.journal != running.engine.replica.journal:
-            guard running.members.linked(record.journal) != nil else { return false }
             do {
-                return try running.members.merge(record, identity: running.identity)
+                if running.members.linked(record.journal) != nil {
+                    return try running.members.merge(record, identity: running.identity)
+                }
+                guard let own = try running.members.record(for: running.engine.replica.journal),
+                      own.followedAnchors.contains(record.anchor)
+                else { return false }
+                return try running.members.takeFollowed(record)
             } catch {
                 log.error("Linked record not merged: \(String(describing: error), privacy: .public)")
                 return false
@@ -160,17 +169,18 @@ extension SyncCoordinator {
 
     // MARK: The pass
 
-    /// Linking's share of a pass: keeps this device's people in each shared journal's record,
-    /// tells the owner's other devices of links, ends what was stopped, sends each linked record
-    /// on, and reads the paired people's mailboxes once a minute.
+    /// Linking's share of a pass: keeps the people the owner's journal is shared with in step with
+    /// their own records, sends the owner's own record to the journals shared with the owner, tells
+    /// the owner's other devices of links, ends what was stopped, sends each linked record on, and
+    /// reads the paired people's mailboxes once a minute.
     func linkedPass(_ running: Running) async {
         guard let relay = running.transport as? SyncRelayTransport,
               let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
               own.members[running.identity.device]?.person == own.owner, own.isActive(running.identity.device)
         else { return }
-        keepLinkedRecordsCurrent(running, own: own)
+        await followLinkedPeople(running, own: own)
+        await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
-        // Shared before a link ends, so a removal that ends it reaches the sharer's devices.
         for link in running.members.linkedJournals {
             do {
                 try await SyncMembershipGossip.share(
@@ -180,108 +190,68 @@ extension SyncCoordinator {
                 log.error("Linked record not shared: \(String(describing: error), privacy: .public)")
             }
         }
-        await endStoppedLinks(running, own: own)
+        await endStoppedLinks(running)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
     }
 
-    /// Admits each of the owner's devices missing from a shared journal's record under the owner's
-    /// person there, and removes each the owner's own record removed. Each removal cites a past
-    /// without the removed device's statements (rule 7.8), and is signed even when that device
-    /// removed this one there: the two then stand on a ring, and its removals of the owner's other
-    /// devices fall.
-    private func keepLinkedRecordsCurrent(_ running: Running, own: SyncMembershipRecord.Resolved) {
-        let me = running.identity.device
-        for link in running.members.linkedJournals {
-            guard var record = try? running.members.record(for: link.journal), let resolved = try? record.resolve(),
-                  resolved.members[me]?.person == link.me, resolved.shares[link.me]?.scope != nil
+    /// Keeps each shared person's devices in the owner's record in step with their own record
+    /// (``SyncLinkedFollow``), shares what that signed, and sends each followed record this device
+    /// took something new into on to the owner's other devices, so each follows from the same.
+    private func followLinkedPeople(_ running: Running, own: SyncMembershipRecord.Resolved) async {
+        let journal = running.engine.replica.journal
+        guard var record = try? running.members.record(for: journal) else { return }
+        let followed = running.members.followedRecords
+        var changed = false
+        for person in own.shares.filter({ $0.value.scope != nil }).keys.sorted(by: { $0.uuidString < $1.uuidString }) {
+            changed = SyncLinkedFollow.follow(person, in: &record, own: followed, by: running.identity, now: Self.now) || changed
+        }
+        if changed {
+            do {
+                try running.members.save(record)
+                try await SyncMembershipGossip.share(
+                    journal: journal, members: running.members, identity: running.identity, transport: running.transport,
+                )
+            } catch {
+                log.error("Linked devices not followed: \(String(describing: error), privacy: .public)")
+            }
+            passAgain = true
+        }
+        let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
+        let anchors = record.followedAnchors
+        for person in followed where anchors.contains(person.anchor) && running.members.followedNeedsSharing(person) {
+            do {
+                if !others.isEmpty {
+                    try await running.transport.send(SyncControlEnvelope.membership(person).encoded, to: others)
+                }
+                try running.members.followedShared(person)
+            } catch {
+                log.error("Followed record not shared: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    /// Sends the owner's own record to the sharer's devices of each journal shared with the owner
+    /// whenever it changed since: what those devices follow to keep the owner's devices in that
+    /// journal. Sent from a device the sharer's record removed too, whose record the sharer's
+    /// devices still take, so the answer of a device a thief removed there arrives.
+    private func sendOwnRecordToSharers(_ running: Running) async {
+        guard let own = try? running.members.record(for: running.engine.replica.journal) else { return }
+        let digest = SyncMembershipStore.digest(own)
+        for link in running.members.linkedJournals where running.members.ownRecordSent(link.journal) != digest {
+            guard let sharer = try? running.members.record(for: link.journal)?.resolve(),
+                  sharer.shares[link.me]?.scope != nil
             else { continue }
-            var count = resolved.members.values.count { $0.person == link.me }
-            var changed = false
-            for device in own.ownerDevices where resolved.isActive(me) && resolved.members[device.device] == nil
-                && count < SyncMembershipRecord.maxLinkedDevices {
-                do {
-                    try record.admit(
-                        device.device, person: link.me, signingKey: device.signingKey, agreementKey: device.agreementKey,
-                        name: device.name, platform: device.platform, by: running.identity, now: Self.now,
-                    )
-                    count += 1
-                    changed = true
-                } catch {
-                    log.error("Own device not admitted to a linked journal: \(String(describing: error), privacy: .public)")
-                }
-            }
-            let firstSeen = running.members.ownDevicesFirstSeen(link.journal)
-            let seen = Self.firstSeen(in: resolved, person: link.me, own: own, known: firstSeen, now: Self.now)
-            if seen != firstSeen {
-                try? running.members.setOwnDevicesFirstSeen(seen, journal: link.journal)
-            }
-            let unvouched = Self.outdatedOwnDevices(
-                in: resolved, person: link.me, own: own, firstSeen: seen, now: Self.now, includingRemoved: true,
-            )
-            for device in unvouched where resolved.isActive(device) {
-                if (try? record.remove(device, by: running.identity, now: Self.now, revoking: Set(unvouched))) != nil {
-                    changed = true
-                }
-            }
-            if changed {
-                try? running.members.save(record)
+            let devices = sharer.ownerDevices.map(\.device).sorted()
+            guard !devices.isEmpty else { continue }
+            do {
+                try await running.transport.send(SyncControlEnvelope.membership(own).encoded, to: devices)
+                try running.members.setOwnRecordSent(digest, journal: link.journal)
+            } catch {
+                log.error("Own record not sent to a sharer: \(String(describing: error), privacy: .public)")
             }
         }
-    }
-
-    /// How long a device of the owner's person may sit in a linked record while the owner's own
-    /// record has never heard of it: another owner device admits one that just joined as soon as
-    /// it merges the join, which this device may merge a few passes later.
-    nonisolated static let unknownOwnDeviceGraceMillis: Int64 = 24 * 3600 * 1000
-
-    /// The active devices of `person` in a linked journal's record that its own journal does not
-    /// vouch for, and the removed ones too when `includingRemoved`: each one `own` holds as removed
-    /// or under another person than its owner, and each one `own` has never seen that this device
-    /// first found more than ``unknownOwnDeviceGraceMillis`` ago (`firstSeen`, this device's
-    /// clock). A device must be removed for the sharer to stop sealing to it, since the linked
-    /// record admits it on its own; a revoking removal leaves out what the removed ones signed.
-    nonisolated static func outdatedOwnDevices(
-        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved,
-        firstSeen: [SyncDeviceID: Int64], now: Int64, includingRemoved: Bool = false,
-    ) -> [SyncDeviceID] {
-        linked.members.values.filter { member in
-            guard member.person == person, includingRemoved || !member.removed else { return false }
-            if let mine = own.members[member.device] { return mine.removed || mine.person != own.owner }
-            return firstSeen[member.device].map { now - $0 > unknownOwnDeviceGraceMillis } ?? false
-        }.map(\.device).sorted()
-    }
-
-    /// Whether every standing removal of `me` in a linked record was signed by a device of `me`'s
-    /// own person that `own`, the owner's own record, holds as an active owner device: a removal
-    /// that may yet be answered.
-    nonisolated static func removedByOwnTrustedDevice(
-        _ record: SyncMembershipRecord, resolved: SyncMembershipRecord.Resolved, me: SyncDeviceID, person: UUID,
-        own: SyncMembershipRecord.Resolved,
-    ) -> Bool {
-        let removers = resolved.standing.compactMap { id -> SyncDeviceID? in
-            guard let statement = record.statements[id]?.statement, statement.kind == .remove, statement.device == me
-            else { return nil }
-            return statement.signer
-        }
-        return !removers.isEmpty && removers.allSatisfy { remover in
-            resolved.members[remover]?.person == person && own.ownerDevices.contains { $0.device == remover }
-        }
-    }
-
-    /// `known` with each active device of `person` in the linked record that `own` has never seen
-    /// added at `now`, and every entry for a device `own` now knows or the record dropped left out.
-    nonisolated static func firstSeen(
-        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved,
-        known: [SyncDeviceID: Int64], now: Int64,
-    ) -> [SyncDeviceID: Int64] {
-        var seen: [SyncDeviceID: Int64] = [:]
-        for member in linked.members.values
-            where member.person == person && !member.removed && own.members[member.device] == nil {
-            seen[member.device] = known[member.device] ?? now
-        }
-        return seen
     }
 
     /// Sends each of the owner's other devices each link it has not been told of.
@@ -303,20 +273,16 @@ extension SyncCoordinator {
         }
     }
 
-    /// Ends each link whose sharer stopped sharing with the owner, or removed this device: what
-    /// the owner wrote stays as a local profile, and the rest of the mirror goes. A removal signed
-    /// by another of the owner's devices that the owner's own record still holds active waits:
-    /// that device may be a thief, and once the owner removes it there this device answers with
-    /// its removal (``keepLinkedRecordsCurrent(_:own:)``), which undoes the removals it signed.
-    private func endStoppedLinks(_ running: Running, own: SyncMembershipRecord.Resolved) async {
+    /// Ends each link whose sharer stopped sharing with the owner: what the owner wrote stays as a
+    /// local profile, and the rest of the mirror goes. A device the sharer's record removed keeps
+    /// its link, dormant: it comes back when its own record holds it active again, and a device its
+    /// own journal removed leaves every link as it resets.
+    private func endStoppedLinks(_ running: Running) async {
         guard let stateDirectory = lastStart?.stateDirectory else { return }
         for link in running.members.linkedJournals {
-            guard let record = try? running.members.record(for: link.journal), let resolved = try? record.resolve() else { continue }
-            let stopped = resolved.shares[link.me].map { $0.scope == nil } ?? false
-            let removed = resolved.members[running.identity.device]?.removed == true
-            guard stopped || removed && !Self.removedByOwnTrustedDevice(
-                record, resolved: resolved, me: running.identity.device, person: link.me, own: own,
-            ) else { continue }
+            guard let record = try? running.members.record(for: link.journal), let resolved = try? record.resolve(),
+                  resolved.shares[link.me].map({ $0.scope == nil }) ?? false
+            else { continue }
             self.running?.linked[link.journal] = nil
             do {
                 try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
@@ -373,14 +339,11 @@ extension SyncCoordinator {
                 guard await installLink(link, record: invite.record, running: running) else { return }
             }
             _ = try? running.members.merge(invite.record, identity: running.identity)
-            let parties = own.ownerDevices.map {
-                SyncPersonLink.Party(
-                    device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey, name: $0.name, platform: $0.platform,
-                )
-            }
             do {
-                guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox() else { return }
-                let accept = SyncPersonLink.Accept(invite: invite.id, journal: invite.journal, devices: parties)
+                guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox(),
+                      let record = try running.members.record(for: own.journal)
+                else { return }
+                let accept = SyncPersonLink.Accept(invite: invite.id, journal: invite.journal, record: record)
                 let blob = try SyncPersonLink.seal(.accept(accept), from: peer.identity, to: peer.person, key: key)
                 try await relay.send(blob: blob, toMailboxes: [mailbox])
             } catch {
@@ -389,24 +352,21 @@ extension SyncCoordinator {
             passAgain = true
         case let .accept(accept):
             guard let invite = running.members.pendingInvites[peer.person], invite.id == accept.invite,
-                  accept.journal == running.engine.replica.journal,
-                  var record = try? running.members.record(for: accept.journal)
+                  accept.journal == running.engine.replica.journal, accept.record.journal != accept.journal,
+                  (try? accept.record.resolve()) != nil, var record = try? running.members.record(for: accept.journal)
             else { return }
-            for party in accept.devices.prefix(SyncMembershipRecord.maxLinkedDevices) {
-                do {
-                    try record.admit(
-                        party.device, person: peer.person, signingKey: party.signingKey, agreementKey: party.agreementKey,
-                        name: party.name, platform: party.platform, by: running.identity, now: Self.now,
-                    )
-                } catch {
-                    log.error("Linked device not admitted: \(String(describing: error), privacy: .public)")
-                }
-            }
             do {
+                // The accept came through the pairing mailbox, so its record is the person's own
+                // journal's: the anchor every admission of theirs follows from now on.
+                try running.members.takeFollowed(accept.record)
+                SyncLinkedFollow.follow(
+                    peer.person, in: &record, own: running.members.followedRecords, pins: [accept.record.anchor],
+                    by: running.identity, now: Self.now,
+                )
                 try running.members.save(record)
                 try running.members.setPendingInvite(nil, for: peer.person)
             } catch {
-                log.error("Linked devices not saved: \(String(describing: error), privacy: .public)")
+                log.error("Linked devices not admitted: \(String(describing: error), privacy: .public)")
             }
             passAgain = true
         }

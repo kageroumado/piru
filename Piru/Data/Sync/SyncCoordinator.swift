@@ -435,16 +435,20 @@ final class SyncCoordinator {
             guard token == generation else { return }
             var taken: [String] = []
             var replies: [SyncReply] = []
+            let followed = (try? running.members.record(for: engine.replica.journal))?.followedAnchors ?? []
             for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
                 taken.append(item.id)
                 // Opened under the membership the pass started with: a record merged since may
-                // have retired its sender. A retired reader device's record of this journal is
-                // still taken (rule 7.8), and nothing else it sends.
+                // have retired its sender. A retired reader device's own record, which this
+                // journal follows, is still taken, and so is this journal's record, which it can
+                // only forward; nothing else it sends.
                 let relay = running.transport as? SyncRelayTransport
                 if let sender = item.sender, let relay, !relay.accepts(sender, envelope: item.envelope) { continue }
                 let control = SyncControlEnvelope.peek(item.envelope)
                 if let sender = item.sender, relay?.accepts(sender) == false {
-                    guard case let .membership(record) = control, record.journal == engine.replica.journal else { continue }
+                    guard case let .membership(record) = control,
+                          record.journal == engine.replica.journal || followed.contains(record.anchor)
+                    else { continue }
                 }
                 if await takeLinked(control, running: running) || take(control, running: running) {
                     passAgain = true

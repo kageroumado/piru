@@ -108,9 +108,9 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// Items this device cannot open yet; the running sync passes the set kept in its state.
     var held = SyncRelayHeldItems()
     /// Retired devices of the people this journal is shared with whose `membership` records are
-    /// still opened, and nothing else they send: a reader device removed by another device of
-    /// its person answers with that device's removal, which only counts once it arrives
-    /// (relay protocol, "Linked people", rule 7.8).
+    /// still opened, and nothing else they send: the person's own record, which this journal
+    /// follows, reaches it from a device a thief's removal took out of this journal while that
+    /// removal is undone in their own (relay protocol, "Linked people").
     var lateRecordSenders: Set<SyncDeviceID> = []
 
     /// This device's mailbox id.

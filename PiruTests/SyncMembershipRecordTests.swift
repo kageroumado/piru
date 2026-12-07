@@ -878,7 +878,10 @@ struct SyncMembershipRecordTests {
         // every one has been decoded and verified.
         let devices = [a] + (0 ..< count).map { _ in makeIdentity() }
         let chain = try (0 ..< count).map { index in
-            try founding.forged(.admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: [anchor])
+            try founding.forged(
+                .admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: [anchor],
+                person: owner,
+            )
         }
         func decode(_ statements: ArraySlice<SignedSyncMembershipStatement>) throws -> (Duration, Int) {
             let all = founding.statements.merging(statements.map { ($0.id, $0) }) { first, _ in first }

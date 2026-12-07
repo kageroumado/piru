@@ -15,6 +15,10 @@ nonisolated struct SyncMembershipStore: Sendable {
         directory = stateDirectory.appending(path: "membership")
     }
 
+    init(directory: URL) {
+        self.directory = directory
+    }
+
     private struct Joined: Codable {
         let journal: UUID
     }
@@ -60,7 +64,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     @discardableResult
     func merge(_ incoming: SyncMembershipRecord, identity: SyncIdentity) throws -> Bool {
         if var record = try record(for: incoming.journal) {
-            guard record.mergeWithinLinkedBudgets(incoming) else { return false }
+            guard record.merge(incoming) else { return false }
             try save(record)
             return true
         }

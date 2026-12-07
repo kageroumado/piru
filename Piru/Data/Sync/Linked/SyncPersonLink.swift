@@ -14,15 +14,6 @@ nonisolated enum SyncPersonLink {
     static let purpose = "glass.kagerou.piru.sync.link.v1"
     static let magic = Data("PIRULINK".utf8)
 
-    /// One of a person's devices as an accept names it: what the sharer admits.
-    struct Party: Codable, Hashable, Sendable {
-        let device: SyncDeviceID
-        let signingKey: Data
-        let agreementKey: Data
-        let name: String
-        let platform: String
-    }
-
     /// Share My Journal: the sharer's journal, its membership record (which already shares with
     /// the recipient) and what the recipient reads.
     struct Invite: Codable, Hashable, Sendable {
@@ -32,11 +23,13 @@ nonisolated enum SyncPersonLink {
         let scope: SyncShareScope
     }
 
-    /// The recipient's answer to an invite: their devices, which the sharer admits.
+    /// The recipient's answer to an invite: their own journal's membership record, whose devices
+    /// the sharer admits and follows from then on (``SyncLinkedFollow``). It comes from the
+    /// person paired with, so its anchor is theirs.
     struct Accept: Codable, Hashable, Sendable {
         let invite: UUID
         let journal: UUID
-        let devices: [Party]
+        let record: SyncMembershipRecord
     }
 
     enum Message: Codable, Hashable, Sendable {
