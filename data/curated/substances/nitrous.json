@@ -51,6 +51,11 @@
           "ref": "doi:10.1001/archsurg.1993.01420240099018",
           "role": "refutes",
           "note": "Flippo 1993 · the oxidation that inactivates cobalamin"
+        },
+        {
+          "ref": "doi:10.1111/1742-6723.13997",
+          "role": "refutes",
+          "note": "Marsden 2022 · B12 replacement the treatment of choice, after stopping"
         }
       ]
     },
