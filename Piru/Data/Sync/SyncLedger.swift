@@ -46,7 +46,8 @@ nonisolated struct SyncFieldRef: Hashable, Codable, Sendable {
 /// same values whatever order the changes arrived in.
 ///
 /// Who may write a record follows from its creation: the owner's devices may change anything; a
-/// linked person may change a record only while it is theirs. Until an owner device has created a
+/// linked person may change a record only while it is theirs, and only one whose id is bound to
+/// them (``SyncAuthorship``), so no linked writer takes another's record. Until an owner device has created a
 /// record, every write to it is kept per person with its value, and the values the store holds are
 /// rebuilt from the writes the current author allows. An owner's creation outranks a linked
 /// person's claim and selects the owner's writes for the ledger.
@@ -190,6 +191,8 @@ nonisolated extension SyncLedger {
         let isOwner = person == membership.owner
         guard isOwner || membership.writers.contains(person) else { return .refused }
         guard isOwner || SyncMembership.linkedRecordTypes.contains(key.type) else { return .refused }
+        // A linked person writes only records whose id is bound to them (``SyncAuthorship``).
+        guard isOwner || SyncAuthorship.isBound(key.id, to: person) else { return .refused }
         if entry.author == membership.owner {
             guard isOwner else { return .refused }
             return .applied(mergeOwned(change, into: &entry, key))

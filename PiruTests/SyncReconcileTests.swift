@@ -67,8 +67,11 @@ private var members: SyncMembership {
     return membership
 }
 
+/// Bound to the reader (``SyncAuthorship``), so either side may create it; the owner may write
+/// any record.
 private func dose(_ number: Int) -> SyncRecordKey {
-    SyncRecordKey(type: "dose", id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", number))!)
+    let random = UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", number))!
+    return SyncRecordKey(type: "dose", id: SyncAuthorship.id(for: reader, random: random))
 }
 
 /// Runs the exchange from `initiator` to `responder`, both ways. Answers how many messages
@@ -311,18 +314,20 @@ struct SyncReconcileTests {
 struct SyncReconcilePinnedTests {
     private let device = SyncDeviceID(UUID(uuidString: "11111111-1111-1111-1111-111111111111")!)
     private let person = UUID(uuidString: "22222222-2222-2222-2222-222222222222")!
+    /// The key the reference was computed for: an owner's record id, bound to nobody.
+    private let pinned = SyncRecordKey(type: "dose", id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
 
     @Test
     func `Fingerprints, buckets and digests match the reference`() {
         #expect(SyncReconcile.fnv(Data()) == 0xCBF2_9CE4_8422_2325)
-        #expect(SyncReconcile.bucket(of: dose(1)) == 16)
+        #expect(SyncReconcile.bucket(of: pinned) == 16)
         #expect(SyncValue.double(5).digest == 0xCDAE_F30C_1071_2EF6)
         let stamp = HybridTimestamp(millis: start, counter: 0, device: device)
         let entry = SyncLedger.Entry(
             fields: ["amount": .init(SyncFieldWrite(value: .double(5), stamp: stamp))], created: stamp, author: person,
         )
-        #expect(entry.fingerprint(of: dose(1)) == 0x71A1_F084_8D75_B4C3)
-        #expect(SyncLedger.Entry(deleted: stamp).fingerprint(of: dose(1)) == 0x41B0_E4F7_4E92_441E)
+        #expect(entry.fingerprint(of: pinned) == 0x71A1_F084_8D75_B4C3)
+        #expect(SyncLedger.Entry(deleted: stamp).fingerprint(of: pinned) == 0x41B0_E4F7_4E92_441E)
     }
 
     @Test

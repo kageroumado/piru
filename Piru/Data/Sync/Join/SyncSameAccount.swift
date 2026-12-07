@@ -149,7 +149,7 @@ nonisolated enum SyncSameAccount {
     /// joins. Zero when there is no usable item.
     static func otherDevices(in storage: any SecretStorage = storage, except device: SyncDeviceID?) -> Int {
         guard let usable = try? usable(in: storage) else { return 0 }
-        return usable.resolved.active.count(where: { $0.device != device })
+        return usable.resolved.ownerDevices.count(where: { $0.device != device })
     }
 
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and

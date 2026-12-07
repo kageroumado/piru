@@ -61,26 +61,55 @@ nonisolated enum SyncStateFile {
 /// holds it. A batch that reached only some goes, on later passes, to the rest alone; the outbox
 /// stops at it until then, so the batches after it keep their order.
 nonisolated enum SyncOutboxDelivery {
+    /// Devices that get each batch in one form: as it is, or as `transform` makes it for a reader
+    /// of part of the journal (`nil` when nothing in a batch is for them). Each audience keeps its
+    /// own account of who a partial send left out.
+    struct Audience {
+        let recipients: [SyncDeviceID]
+        var undelivered: SyncUndeliveredStore
+        var transform: ((Data) throws -> Data?)?
+    }
+
     static func send(
         _ items: [(sequence: UInt64, envelope: Data)], to recipients: [SyncDeviceID], over transport: any SyncTransport,
         undelivered: SyncUndeliveredStore, acknowledge: (UInt64) throws -> Void,
         isCurrent: () -> Bool = { true },
     ) async throws {
-        guard !recipients.isEmpty else { return }
+        try await send(
+            items, to: [Audience(recipients: recipients, undelivered: undelivered)], over: transport,
+            acknowledge: acknowledge, isCurrent: isCurrent,
+        )
+    }
+
+    /// Sends each batch to every audience and forgets it once all of them hold it.
+    static func send(
+        _ items: [(sequence: UInt64, envelope: Data)], to audiences: [Audience], over transport: any SyncTransport,
+        acknowledge: (UInt64) throws -> Void, isCurrent: () -> Bool = { true },
+    ) async throws {
+        let audiences = audiences.filter { !$0.recipients.isEmpty }
+        guard !audiences.isEmpty else { return }
         for item in items {
             guard isCurrent() else { return }
-            // Devices removed since the partial send are left out.
-            let targets = undelivered.devices(for: item.sequence).map { left in left.filter(recipients.contains) } ?? recipients
-            if !targets.isEmpty {
+            for audience in audiences {
+                let recipients = audience.recipients
+                // Devices removed since the partial send are left out.
+                let targets = audience.undelivered.devices(for: item.sequence).map { left in left.filter(recipients.contains) }
+                    ?? recipients
+                guard !targets.isEmpty else { continue }
+                let envelope = try audience.transform.map { try $0(item.envelope) } ?? item.envelope
+                guard let envelope else { continue }
                 do {
-                    try await transport.send(item.envelope, to: targets)
+                    try await transport.send(envelope, to: targets)
                 } catch let SyncRelayError.undelivered(left) {
-                    undelivered.set(left, for: item.sequence)
+                    audience.undelivered.set(left, for: item.sequence)
                     throw SyncRelayError.undelivered(left)
                 }
+                audience.undelivered.set([], for: item.sequence)
             }
             try acknowledge(item.sequence)
-            undelivered.set(nil, for: item.sequence)
+            for audience in audiences {
+                audience.undelivered.set(nil, for: item.sequence)
+            }
         }
     }
 }

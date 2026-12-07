@@ -126,13 +126,15 @@ final nonisolated class SyncEngine {
     /// to catch up with.
     func captureLocalChanges(now: Int64) throws {
         try guarded(now: now) {
+            try bindNewRecords()
             try capture(store.observeAll(ledger: replica.ledger), now: now)
         }
     }
 
-    /// Whether another device still takes part.
+    /// Whether another of the owner's devices still takes part: the devices a first catch-up is
+    /// with. A linked person's devices hold only what the owner shares with them, never more.
     var hasPeers: Bool {
-        membership.devices.contains { $0.key != replica.device && !$0.value.retired }
+        membership.devices.contains { $0.key != replica.device && !$0.value.retired && $0.value.person == membership.owner }
     }
 
     /// Marks the first catch-up as done, so local edits go out from here on.
@@ -162,12 +164,12 @@ final nonisolated class SyncEngine {
                 return []
             case let .reconcile(.summary(summary), sender):
                 guard reconcilesWith(sender) else { return [] }
-                guard let answer = SyncReconcile.answer(summary, from: replica, types: types) else { return [] }
+                guard let answer = try SyncReconcile.answer(summary, from: view(for: sender), types: types) else { return [] }
                 if case let .prints(prints) = answer, prints.buckets.isEmpty, isOwner(sender) { try caughtUp() }
                 return try [SyncReply(to: sender, envelope: codec.seal(answer))]
             case let .reconcile(.prints(prints), sender):
                 guard reconcilesWith(sender) else { return [] }
-                let (send, request) = SyncReconcile.differences(prints, from: replica, types: types)
+                let (send, request) = try SyncReconcile.differences(prints, from: view(for: sender), types: types)
                 let partial = prints.more == true
                 if continues(with: sender, after: prints, requesting: request) {
                     continuing.insert(sender)
@@ -200,8 +202,9 @@ final nonisolated class SyncEngine {
     func startReconciliation(with peer: SyncDeviceID, now: Int64) throws -> Data {
         try guarded(now: now) {
             rounds[peer] = nil
+            try bindNewRecords()
             try capture(store.observeAll(ledger: replica.ledger), now: now)
-            return try codec.seal(SyncReconcile.summary(of: replica, to: peer, types: types))
+            return try codec.seal(SyncReconcile.summary(of: view(for: peer), to: peer, types: types))
         }
     }
 
@@ -403,7 +406,7 @@ final nonisolated class SyncEngine {
 
     /// The summary that starts the next round of a catch-up whose prints came in parts.
     private func nextRound(with peer: SyncDeviceID) throws -> SyncReply {
-        try SyncReply(to: peer, envelope: codec.seal(SyncReconcile.summary(of: replica, to: peer, types: types)))
+        try SyncReply(to: peer, envelope: codec.seal(SyncReconcile.summary(of: view(for: peer), to: peer, types: types)))
     }
 
     /// This device's state of `keys`, sealed, after capturing any local edit to them so the
@@ -412,8 +415,78 @@ final nonisolated class SyncEngine {
         for keys: [SyncRecordKey], requested: [SyncRecordKey], to peer: SyncDeviceID, now: Int64,
     ) throws -> [SyncReply] {
         try capture(store.observe(Set(keys)), now: now)
+        let visible = try readable(by: peer)
+        let keys = visible.map { visible in keys.filter(visible.contains) } ?? keys
         let observed = try store.observe(Set(keys))
         return try SyncReconcile.stateMessages(for: keys, requested: requested, replica: replica, observed: observed, to: peer)
             .map { try SyncReply(to: peer, envelope: codec.seal($0)) }
+    }
+}
+
+// MARK: - Linked people
+
+nonisolated extension SyncEngine {
+    /// The records `peer` may read, or `nil` for all of them: for a device of a person the
+    /// journal is shared with in sessions alone, the sessions marked shared with their doses and
+    /// notes, and every record bound to that person (``SyncAuthorship``), which they wrote.
+    func readable(by peer: SyncDeviceID) throws -> Set<SyncRecordKey>? {
+        guard membership.scope(of: peer) == .sessions, let person = membership.devices[peer]?.person else { return nil }
+        return try sharedSessionRecords().union(
+            replica.ledger.records.keys.filter { SyncAuthorship.isBound($0.id, to: person) },
+        )
+    }
+
+    /// The sessions marked shared (``Session/sharedExperienceID`` set), their doses and notes.
+    func sharedSessionRecords() throws -> Set<SyncRecordKey> {
+        let sessions = try context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.sharedExperienceID != nil }))
+        var keys = Set(sessions.map(\.syncKey))
+        for session in sessions {
+            keys.formUnion((session.doses ?? []).map(\.syncKey))
+            keys.formUnion((session.notes ?? []).map(\.syncKey))
+        }
+        return keys
+    }
+
+    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read.
+    private func view(for peer: SyncDeviceID) throws -> SyncReplica {
+        try readable(by: peer).map { replica.restricted(to: $0) } ?? replica
+    }
+
+    /// `envelope`, an outbox batch, as a reader of `keys` gets it: the same batch number, signed
+    /// again, holding the changes to `keys` and every deletion of a record a linked person may
+    /// hold. `nil` when nothing in it is for them; the gap is one their receipt ranges allow.
+    func envelope(_ envelope: Data, restrictedTo keys: Set<SyncRecordKey>) throws -> Data? {
+        guard case let .batch(signed) = try JSONDecoder().decode(SyncEnvelope.self, from: envelope) else { return nil }
+        let batch = try SyncBatch.decodePayload(signed.payload)
+        let changes = batch.changes.filter { change in
+            keys.contains(change.record)
+                || (change.deleted != nil && SyncMembership.linkedRecordTypes.contains(change.record.type))
+        }
+        guard !changes.isEmpty else { return nil }
+        return try codec.seal(SyncBatch(journal: batch.journal, device: batch.device, sequence: batch.sequence, changes: changes))
+    }
+
+    /// Gives every record this device created, and has not sent yet, an id bound to its person,
+    /// when its person is a linked one: a linked person's device writes only such records. Run
+    /// before each capture; a log screen that makes bound ids leaves nothing for it to do.
+    func bindNewRecords() throws {
+        guard let person = membership.devices[replica.device]?.person, person != membership.owner else { return }
+        let ledger = replica.ledger
+        func unbound(_ key: SyncRecordKey) -> Bool {
+            ledger[key] == nil && !SyncAuthorship.isBound(key.id, to: person)
+        }
+        for session in try Session.fetchAllForSync(in: context) where unbound(session.syncKey) {
+            session.id = SyncAuthorship.id(for: person)
+        }
+        for dose in try DoseEntry.fetchAllForSync(in: context) where unbound(dose.syncKey) {
+            dose.id = SyncAuthorship.id(for: person)
+        }
+        for note in try SessionNote.fetchAllForSync(in: context) where unbound(note.syncKey) {
+            note.id = SyncAuthorship.id(for: person)
+        }
+        if context.hasChanges {
+            try context.save()
+            storeChanges.changed = true
+        }
     }
 }

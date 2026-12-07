@@ -17,6 +17,11 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
         /// A fresh admission key, signed by an active device about itself: Turn On Automatic
         /// Joining, after a removal retired the journal's key.
         case rekey
+        /// The journal shared with a linked person (`person`) in a `scope`, signed by an owner
+        /// device: Share My Journal (rule 7).
+        case share
+        /// Sharing with `person` stopped, signed by an owner device: Stop Sharing (rule 7).
+        case stop
     }
 
     let kind: Kind
@@ -26,7 +31,8 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     /// The signing device. For `found` it is `device` itself; for an admission signed by an
     /// admission key it is that key's ``SyncDeviceID/admission(_:)`` id.
     let signer: SyncDeviceID
-    /// The person the device belongs to (`found`, `admit`).
+    /// The person the device belongs to (`found`, `admit`), or the person shared with (`share`,
+    /// `stop`).
     var person: UUID?
     /// Ed25519, raw representation (`found`, `admit`).
     var signingKey: Data?
@@ -42,6 +48,8 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     /// X25519 beside ``admissionKey``, raw representation: what a device joining with the key
     /// seals its admission from.
     var admissionAgreementKey: Data?
+    /// What a `share` lets the person read: ``SyncShareScope``'s raw value.
+    var scope: String?
     /// The signer's wall clock in milliseconds. Shown as the added date; never ordered by.
     let at: Int64
     /// The frontier of what the signer's record held when it signed, sorted: the ids of the
@@ -183,6 +191,13 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         let admissionKeys: [SyncDeviceID: AdmissionKey]
         /// The signer ids of the admission keys a standing removal retired.
         let retiredKeys: Set<SyncDeviceID>
+        /// Every linked person a standing `share` names, shared now or stopped (rule 7).
+        var shares: [UUID: Share] = [:]
+
+        /// The owner's active devices: Your Devices.
+        var ownerDevices: [Member] {
+            active.filter { $0.person == owner }
+        }
 
         var active: [Member] {
             members.values.filter { !$0.removed }.sorted { ($0.addedAt, $0.device) < ($1.addedAt, $1.device) }
@@ -194,14 +209,21 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 
         /// What the engine merges under: every device ever admitted, a removed one as `retired`,
         /// so the writes it made before removal still merge when another device forwards them.
+        ///
+        /// A linked person's devices are retired while sharing with them is stopped: nothing is
+        /// sealed to them and nothing they send is taken, but every person ever shared with stays
+        /// a writer, so what they wrote before still merges when an owner device forwards it.
         var membership: SyncMembership {
             var membership = SyncMembership(owner: owner)
             for member in members.values {
+                let stopped = member.person != owner && shares[member.person]?.scope == nil
                 membership.devices[member.device] = SyncMembership.Device(
                     person: member.person, signingKey: member.signingKey, agreementKey: member.agreementKey,
-                    retired: member.removed,
+                    retired: member.removed || stopped,
                 )
             }
+            membership.writers = Set(shares.keys)
+            membership.readers = shares.compactMapValues(\.scope)
             return membership
         }
     }
@@ -944,7 +966,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             journal: journal, owner: owner, members: state.members, verified: Set(verified.map { entries[$0].id }),
             frontier: current.filter { !seenByCurrent.contains($0) }.map { entries[$0].id }.sorted(),
             standing: state.standing, admissionKeys: state.admissionKeys.filter { !$0.value.retired },
-            retiredKeys: Set(state.admissionKeys.filter(\.value.retired).keys),
+            retiredKeys: Set(state.admissionKeys.filter(\.value.retired).keys), shares: state.shares,
         )
     }
 
@@ -994,6 +1016,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         var members: [SyncDeviceID: Member] = [:]
         var admissionKeys: [SyncDeviceID: AdmissionKey] = [:]
         var standing: Set<String> = []
+        /// Rule 7.
+        var shares: [UUID: Share] = [:]
     }
 
     private struct Judge {
@@ -1044,8 +1068,9 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             case .admit: admits
             case .remove: past.members[statement.device] != nil
             case .rekey: statement.device == statement.signer
+            case .share, .stop: statement.person.map { $0 != owner } ?? false
             }
-            if counts {
+            if counts, SyncMembershipRecord.linkedRuleAllows(statement, signer: signer, owner: owner, past: past) {
                 counting.insert(entry.index)
             }
         }
@@ -1074,6 +1099,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     state.admissionKeys[signer]?.retired = true
                 }
             }
+            state.shares = SyncMembershipRecord.shares(from: taken.filter { standing.contains($0.id) })
             return state
         }
     }
@@ -1338,5 +1364,168 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             name: statement.name ?? "", platform: statement.platform ?? "", addedBy: statement.signer,
             addedAt: statement.at, removed: false,
         )
+    }
+}
+
+// MARK: - Linked people (rule 7)
+
+/// What a linked person reads of a journal shared with them.
+nonisolated enum SyncShareScope: String, Codable, Hashable, Sendable {
+    /// Every dose, session and note.
+    case everything
+    /// Only the sessions marked shared (``Session/sharedExperienceID`` set), with their doses
+    /// and notes.
+    case sessions
+
+    /// The narrower of two scopes.
+    func narrowed(by other: Self) -> Self {
+        self == .sessions || other == .sessions ? .sessions : .everything
+    }
+}
+
+nonisolated extension SyncMembershipRecord {
+    /// Sharing with one linked person, as the standing `share` and `stop` statements leave it.
+    struct Share: Hashable, Sendable {
+        /// What they read; `nil` once sharing stopped.
+        var scope: SyncShareScope?
+        /// When the share in force was signed (the signer's clock, milliseconds), or when sharing
+        /// stopped.
+        var since: Int64
+    }
+
+    /// The most devices of one linked person their own devices may admit (rule 7.4).
+    static let maxLinkedDevices = 16
+
+    /// Rule 7: what a linked person's device may sign. `signer` is a verified, active member in
+    /// `past`, the state the statement's own past builds.
+    ///
+    /// 1. An owner device's statements are unchanged by this rule. Only an owner device's `share`
+    ///    and `stop` count, and only for a person other than the owner.
+    /// 2. A device whose person is not the owner (a linked device) signs for its own person only,
+    ///    and only while that person is shared in `past`.
+    /// 3. It may `admit` a device only with `person` = its own person, and `remove` only a device
+    ///    of its own person. Nothing else it signs counts: no `found`, `rekey`, `share` or `stop`,
+    ///    no admission or removal of the owner's devices or another person's.
+    /// 4. It may admit while its person has fewer than ``maxLinkedDevices`` devices in `past`,
+    ///    removed ones included.
+    private static func linkedRuleAllows(
+        _ statement: SyncMembershipStatement, signer: Member, owner: UUID, past: State,
+    ) -> Bool {
+        let person = signer.person
+        guard person != owner else { return true }
+        guard past.shares[person]?.scope != nil else { return false }
+        switch statement.kind {
+        case .admit:
+            return statement.person == person
+                && past.members.values.count(where: { $0.person == person }) < maxLinkedDevices
+        case .remove:
+            return past.members[statement.device]?.person == person
+        case .found, .rekey, .share, .stop:
+            return false
+        }
+    }
+
+    /// Rule 7.5: each linked person's sharing, from the standing `share` and `stop` statements.
+    /// The latest of a person's are those no other of theirs has in its past. The person is
+    /// shared when every latest one is a `share`; concurrent shares take the narrower scope and
+    /// the earlier date. A `stop` concurrent with a `share` wins, so sharing ends.
+    private static func shares(from standing: [Entry]) -> [UUID: Share] {
+        var byPerson: [UUID: [Entry]] = [:]
+        for entry in standing where entry.statement.kind == .share || entry.statement.kind == .stop {
+            if let person = entry.statement.person {
+                byPerson[person, default: []].append(entry)
+            }
+        }
+        var shares: [UUID: Share] = [:]
+        for (person, entries) in byPerson {
+            let latest = entries.filter { entry in !entries.contains { $0.past.contains(entry.index) } }
+            if latest.allSatisfy({ $0.statement.kind == .share }) {
+                let scopes = latest.map { SyncShareScope(rawValue: $0.statement.scope ?? "") ?? .sessions }
+                shares[person] = Share(
+                    scope: scopes.dropFirst().reduce(scopes[0]) { $0.narrowed(by: $1) },
+                    since: latest.map(\.statement.at).min() ?? 0,
+                )
+            } else {
+                let stops = latest.filter { $0.statement.kind == .stop }.map(\.statement.at)
+                shares[person] = Share(scope: nil, since: stops.max() ?? 0)
+            }
+        }
+        return shares
+    }
+
+    /// Shares the journal with `person` in `scope` on `identity`'s signature, which must be an
+    /// active owner device's: Share My Journal.
+    mutating func share(with person: UUID, scope: SyncShareScope, by identity: SyncIdentity, now: Int64) throws {
+        try signAsOwner(kind: .share, person: person, scope: scope, by: identity, now: now)
+    }
+
+    /// Stops sharing with `person` on `identity`'s signature, which must be an active owner
+    /// device's: Stop Sharing. Their devices stay in the record, retired until a new `share`.
+    mutating func stopSharing(with person: UUID, by identity: SyncIdentity, now: Int64) throws {
+        try signAsOwner(kind: .stop, person: person, scope: nil, by: identity, now: now)
+    }
+
+    private mutating func signAsOwner(
+        kind: SyncMembershipStatement.Kind, person: UUID, scope: SyncShareScope?, by identity: SyncIdentity, now: Int64,
+    ) throws {
+        let resolved = try resolve()
+        guard let me = resolved.members[identity.device], !me.removed, me.person == resolved.owner,
+              me.signingKey == identity.signingKey.publicKey.rawRepresentation, person != resolved.owner
+        else { throw SignError.notAMember }
+        try sign(SyncMembershipStatement(
+            kind: kind, journal: journal, device: identity.device, signer: identity.device, person: person,
+            scope: scope?.rawValue, at: now, seen: resolved.frontier,
+        ), with: identity)
+    }
+
+    /// What a linked person's devices are sent to learn sharing with them stopped: the latest
+    /// standing `stop` naming them and its whole past. `nil` while they are shared.
+    func stopNotice(for person: UUID) -> (stop: String, record: Self)? {
+        guard let resolved = try? resolve(), resolved.shares[person]?.scope == nil else { return nil }
+        let stops = index.decoded.filter { id, statement in
+            statement.kind == .stop && statement.person == person && resolved.standing.contains(id)
+        }
+        guard let id = stops.max(by: { ($0.value.at, $0.key) < ($1.value.at, $1.key) })?.key else { return nil }
+        let held = past(of: [id])
+        return (try? Self(journal: journal, anchor: anchor, statements: statements.filter { held.contains($0.key) }))
+            .map { (id, $0) }
+    }
+
+    /// `incoming` less what a linked device signed that rule 7 can never let count, judged
+    /// against this record's resolution: anything but an admission of its own person's device or
+    /// a removal of one, and more than ``maxLinkedDevices`` times two statements per linked
+    /// signer. A merge takes this in place of `incoming`, so a linked person never fills the
+    /// record's budgets with statements that count for nothing.
+    func withoutLinkedOverreach(_ incoming: Self) -> Self {
+        guard let resolved = try? resolve() else { return incoming }
+        let admitted = Dictionary(
+            incoming.index.decoded.values.filter { $0.kind == .admit }.compactMap { statement in
+                statement.person.map { (statement.device, $0) }
+            },
+            uniquingKeysWith: { first, _ in first },
+        )
+        var perSigner: [SyncDeviceID: Int] = [:]
+        var kept: [String: SignedSyncMembershipStatement] = [:]
+        for id in incoming.statements.keys.sorted() {
+            guard let signed = incoming.statements[id] else { continue }
+            guard let statement = incoming.index.decoded[id],
+                  let signer = resolved.members[statement.signer], signer.person != resolved.owner
+            else {
+                kept[id] = signed
+                continue
+            }
+            let target = resolved.members[statement.device]?.person ?? admitted[statement.device]
+            let allowed = switch statement.kind {
+            case .admit: statement.person == signer.person
+            case .remove: target == signer.person
+            default: false
+            }
+            perSigner[statement.signer, default: 0] += 1
+            if allowed, perSigner[statement.signer, default: 0] <= Self.maxLinkedDevices * 2 {
+                kept[id] = signed
+            }
+        }
+        guard kept.count < incoming.statements.count else { return incoming }
+        return (try? Self(journal: incoming.journal, anchor: incoming.anchor, statements: kept)) ?? incoming
     }
 }

@@ -11,8 +11,10 @@ import Foundation
 nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case membership(SyncMembershipRecord)
     case welcome(SignedSyncJoinWelcome)
+    /// A journal another person shares with the owner, told by one owner device to the others.
+    case linked(SignedSyncLinkNotice)
 
-    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#].map { Data($0.utf8) }
+    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#, #"{"linked":"#].map { Data($0.utf8) }
 
     /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin
     /// with a control key are decoded, so a batch is parsed once, by the engine.
@@ -62,6 +64,11 @@ nonisolated enum SyncMembershipGossip {
             failure = failure ?? error
         }
         do {
+            try await tellStopped(record, members: members, identity: identity, transport: transport)
+        } catch {
+            failure = failure ?? error
+        }
+        do {
             try await shareRecord(record, members: members, identity: identity, transport: transport)
         } catch {
             failure = failure ?? error
@@ -76,7 +83,9 @@ nonisolated enum SyncMembershipGossip {
         transport: any SyncTransport,
     ) async throws {
         guard members.needsSharing(record) else { return }
-        let peers = try record.resolve().active.map(\.device).filter { $0 != identity.device }.sorted()
+        // The owner's devices and those of the people the journal is shared with now; a person
+        // sharing stopped with learns of it once, from ``tellStopped``.
+        let peers = try record.resolve().membership.recipients(besides: identity.device)
         if !peers.isEmpty {
             do {
                 try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
@@ -109,6 +118,29 @@ nonisolated enum SyncMembershipGossip {
                 }
             }
             try members.noticeSent(to: device, journal: record.journal)
+        }
+    }
+
+    /// Sends the devices of each person sharing stopped with the `stop` and its past, once per
+    /// `stop`: their last word from this journal. Only an owner device sends it.
+    private static func tellStopped(
+        _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
+        transport: any SyncTransport,
+    ) async throws {
+        let resolved = try record.resolve()
+        guard resolved.members[identity.device]?.person == resolved.owner, resolved.isActive(identity.device) else { return }
+        let sent = members.stopNoticesSent(record.journal)
+        for (person, share) in resolved.shares where share.scope == nil {
+            guard let (stop, notice) = record.stopNotice(for: person), !sent.contains(stop) else { continue }
+            let devices = resolved.members.values.filter { $0.person == person && !$0.removed }.map(\.device).sorted()
+            if !devices.isEmpty {
+                do {
+                    try await transport.send(SyncControlEnvelope.membership(notice).encoded, to: devices)
+                } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+                    continue
+                }
+            }
+            try members.stopNoticeSent(stop, journal: record.journal)
         }
     }
 

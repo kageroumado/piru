@@ -32,21 +32,25 @@ final class SyncCoordinator {
         let identity: SyncIdentity
         let container: ObjectIdentifier
         let members: SyncMembershipStore
+        /// The journals other people share with the owner, each mirrored into its sharer's store.
+        var linked: [UUID: LinkedRunning] = [:]
     }
 
-    private struct StartRequest {
+    struct StartRequest {
         let container: ModelContainer
         let eligible: Bool
         let stateDirectory: URL
     }
 
-    private(set) var running: Running?
+    var running: Running?
     /// Moves on every stop. A pass or a start that finds it moved across an await has been
     /// overtaken (a profile switch, a stop) and goes no further.
-    private var generation = 0
-    private var lastStart: StartRequest?
+    private(set) var generation = 0
+    private(set) var lastStart: StartRequest?
     private(set) var passInFlight = false
-    private var passAgain = false
+    var passAgain = false
+    /// When this device last read the mailboxes its paired people write to (``linkedPass(_:)``).
+    var linkPolledAt: Int64 = 0
     private var watchers: [Task<Void, Never>] = []
     /// The relay long-poll, while the app is in the foreground (``listen()``).
     var listener: Task<Void, Never>?
@@ -69,7 +73,7 @@ final class SyncCoordinator {
     /// it, so both are out.
     nonisolated static let removedMutuallyKey = "sync.removedMutually"
 
-    private static var now: Int64 {
+    static var now: Int64 {
         HybridClock.millis(Date())
     }
 
@@ -245,6 +249,7 @@ final class SyncCoordinator {
         if FileManager.default.fileExists(atPath: stateDirectory.path) {
             try FileManager.default.removeItem(at: stateDirectory)
         }
+        SyncLinkedSharers.record([])
         try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
         await resume()
     }
@@ -387,6 +392,7 @@ final class SyncCoordinator {
                 log.error("Catch-up with \(peer, privacy: .private) not started:\(String(describing: error), privacy: .public)")
             }
         }
+        await reconcileLinked(running, token: token)
     }
 
     private func runPass() async {
@@ -399,8 +405,12 @@ final class SyncCoordinator {
                 engine.membership = current
                 // The relay transport seals to and opens from the membership it holds, and also
                 // opens what a device joining with the admission key seals.
+                running.linked = await linkedEngines(running)
+                guard token == generation else { return }
+                // Envelopes from the devices of the journals shared with the owner open too.
                 running.transport = Self.transport(
-                    link.transport, membership: current, couriers: running.members.couriers(for: engine.replica.journal),
+                    link.transport, membership: Self.opening(current, linked: running.linked),
+                    couriers: running.members.couriers(for: engine.replica.journal),
                     held: lastStart.map { Self.heldItems(journal: engine.replica.journal, in: $0.stateDirectory) },
                 )
                 self.running = running
@@ -413,6 +423,8 @@ final class SyncCoordinator {
             guard token == generation else { return }
             await shareMembership(running)
             guard token == generation else { return }
+            await linkedPass(running)
+            guard token == generation else { return }
             try await sendOutbox(running, token: token)
             guard token == generation else { return }
             let arrived = try await running.transport.incoming()
@@ -421,17 +433,27 @@ final class SyncCoordinator {
             var replies: [SyncReply] = []
             for item in arrived {
                 if SyncControlEnvelope.isControl(item.envelope) {
-                    if take(SyncControlEnvelope.peek(item.envelope), running: running) { passAgain = true }
+                    let control = SyncControlEnvelope.peek(item.envelope)
+                    if await takeLinked(control, running: running) || take(control, running: running) { passAgain = true }
+                    taken.append(item.id)
+                    continue
+                }
+                // An envelope for a journal this device stopped mirroring is read and dropped.
+                guard let target = Self.engine(for: item.envelope, own: engine, linked: running.linked) else {
                     taken.append(item.id)
                     continue
                 }
                 do {
-                    replies += try engine.receive(item.envelope, now: Self.now)
+                    replies += try target.receive(item.envelope, now: Self.now)
                     taken.append(item.id)
                 } catch {
                     log.error("An envelope waits for the next pass: \(String(describing: error), privacy: .public)")
                 }
-                await announce(engine)
+                if target === engine {
+                    await announce(engine)
+                } else {
+                    await announceLinked(target)
+                }
                 guard token == generation else { return }
             }
             try await running.transport.acknowledge(taken)
@@ -449,6 +471,7 @@ final class SyncCoordinator {
                 try await running.transport.send(reply.envelope, to: [reply.to])
             }
             try await sendOutbox(running, token: token)
+            await sendLinkedOutboxes(running, token: token)
             SyncActivity.record(passAt: Self.now, heard: engine.heard)
         } catch {
             await announce(engine)
@@ -493,15 +516,10 @@ final class SyncCoordinator {
     /// forgets it once every one of them holds it (``SyncOutboxDelivery``).
     private func sendOutbox(_ running: Running, token: Int) async throws {
         let engine = running.engine
-        let recipients = engine.membership.devices
-            .filter { $0.key != engine.replica.device && !$0.value.retired }
-            .map(\.key).sorted()
         do {
             try await SyncOutboxDelivery.send(
-                engine.outbox(), to: recipients, over: running.transport,
-                undelivered: lastStart.map {
-                    SyncUndeliveredStore(file: Self.stateFile("undelivered.json", journal: engine.replica.journal, in: $0.stateDirectory))
-                } ?? SyncUndeliveredStore(),
+                engine.outbox(), to: Self.audiences(of: engine, stateDirectory: lastStart?.stateDirectory),
+                over: running.transport,
                 acknowledge: { try engine.acknowledge(sequence: $0) },
                 isCurrent: { token == generation },
             )

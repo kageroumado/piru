@@ -906,7 +906,10 @@ struct SyncMembershipRecordTests {
         var chain: [SignedSyncMembershipStatement] = []
         for index in 0 ..< count {
             let seen = chain.last.map { [$0.id] } ?? [record.anchor]
-            try chain.append(record.forged(.admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: seen))
+            try chain.append(record.forged(
+                .admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: seen,
+                person: owner,
+            ))
         }
         let other = try SyncMembershipRecord(
             journal: journal, anchor: record.anchor,

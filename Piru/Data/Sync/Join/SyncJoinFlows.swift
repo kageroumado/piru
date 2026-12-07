@@ -71,7 +71,7 @@ final class SyncDevicesModel {
         do {
             let record = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
             let resolved = try record.resolve()
-            devices = resolved.active
+            devices = resolved.ownerDevices
             thisDevice = context.identity.device
             joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
         } catch {

@@ -72,8 +72,11 @@ private var membership: SyncMembership {
     return membership
 }
 
+/// Bound to the reader (``SyncAuthorship``), so either side may create it; the owner may write
+/// any record.
 private func dose(_ number: Int) -> SyncRecordKey {
-    SyncRecordKey(type: "dose", id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", number))!)
+    let random = UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", number))!
+    return SyncRecordKey(type: "dose", id: SyncAuthorship.id(for: reader, random: random))
 }
 
 @Suite("Sync engine: clock")

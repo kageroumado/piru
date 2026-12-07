@@ -174,6 +174,15 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         }
     }
 
+    /// Sends `blob`, already sealed and padded to a bucket, to `mailboxes` as they are: a linked
+    /// person's link mailbox (``SyncPersonLink``), which no membership names.
+    func send(blob: Data, toMailboxes mailboxes: [String]) async throws {
+        let body = try JSONEncoder().encode(SendRequest(to: mailboxes, blob: blob.base64URLEncoded))
+        let answer = try await request("POST", "/v1/send", body: body)
+        guard let sent = try? JSONDecoder().decode(SendAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        if sent.full?.isEmpty == false { throw SyncRelayError.mailboxFull }
+    }
+
     /// What waits in the mailbox, opened. Items from senders this device does not know yet are
     /// held (``held``) and paged past with `after`, so they never hold back newer ones; a held item
     /// is dropped after a week, or when its sender or all senders hold too many.

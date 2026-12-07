@@ -216,6 +216,7 @@ struct SyncStoreTests {
         let samStore = SyncStore(context: samContext), kiriStore = SyncStore(context: kiriContext)
 
         let session = Session(startDate: .now, title: "Sam's night")
+        session.id = SyncAuthorship.id(for: sam)
         samContext.insert(session)
         try samContext.save()
         let created = try #require(samReplica.capture(samStore.observeAll(ledger: samReplica.ledger), membership: membership, now: now).batch)
@@ -333,7 +334,7 @@ struct SyncStoreTests {
         var replica = SyncReplica(journal: journal, device: deviceA)
         let store = SyncStore(context: context)
 
-        let session = SyncRecordKey(type: Session.syncType, id: UUID())
+        let session = SyncRecordKey(type: Session.syncType, id: SyncAuthorship.id(for: sam))
         let dose = SyncRecordKey(type: DoseEntry.syncType, id: UUID())
         let sessionValues = Session(startDate: Date(timeIntervalSinceReferenceDate: 800_000_000), title: "Friday").syncValues
         var doseValues = DoseEntry(

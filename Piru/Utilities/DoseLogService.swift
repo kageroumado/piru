@@ -99,6 +99,12 @@ final class DoseLogService {
     /// invalidation storm fires once. `deferredBookkeeping` carries per-entry notification work into
     /// ``scheduleDeferredBookkeeping(forSubstances:in:bookkeeping:)``'s post-dismissal flush. An empty
     /// batch is a complete no-op — no save, no signal.
+    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
+    /// inventory: every local profile's does, a linked mirror's never.
+    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
+        !SyncLinkedSharers.all.contains(profileID)
+    }
+
     func logBatch(
         _ doses: [(entry: DoseEntry, substance: Substance?)],
         colors: [SubstanceColor],
@@ -136,6 +142,12 @@ final class DoseLogService {
         // dose logged for someone else stays in their store.
         if ProfileScope.isActive {
             ActiveSessionManager.shared.addDoses(entries: doses, allColors: colors)
+        }
+        // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
+        // check-in, reminder or inventory of the owner's answers to it.
+        guard Self.takesBookkeeping(ProfileScope.currentID) else {
+            changed()
+            return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
         changed()

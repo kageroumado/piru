@@ -21,8 +21,24 @@ nonisolated struct SyncMembership: Hashable, Codable, Sendable {
 
     var owner: UUID
     var devices: [SyncDeviceID: Device] = [:]
-    /// Linked people who may log into this journal.
+    /// Linked people who may log into this journal: everyone it was ever shared with, so what
+    /// they wrote before sharing stopped still merges when an owner device forwards it.
     var writers: Set<UUID> = []
+    /// Linked people it is shared with now, and what they read.
+    var readers: [UUID: SyncShareScope] = [:]
+
+    /// The devices this journal's changes are sealed to besides `device`: the owner's and those
+    /// of the people it is shared with, none of them retired.
+    func recipients(besides device: SyncDeviceID) -> [SyncDeviceID] {
+        devices.filter { $0.key != device && !$0.value.retired }.map(\.key).sorted()
+    }
+
+    /// What `device` reads: everything for the owner's devices, its person's scope for a linked
+    /// device, nothing for one that is retired or unknown.
+    func scope(of device: SyncDeviceID) -> SyncShareScope? {
+        guard let member = devices[device], !member.retired else { return nil }
+        return member.person == owner ? .everything : readers[member.person]
+    }
 }
 
 /// One device's whole sync state for one journal, with no storage or network attached: the
@@ -78,6 +94,14 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         sentSequence = header.sentSequence
         awaitingCatchUp = header.awaitingCatchUp ?? false
         self.ledger = ledger
+    }
+
+    /// This replica as a catch-up with a reader of part of the journal sees it: its ledger holds
+    /// only `keys`.
+    func restricted(to keys: Set<SyncRecordKey>) -> SyncReplica {
+        var copy = self
+        copy.ledger = SyncLedger(records: ledger.records.filter { keys.contains($0.key) })
+        return copy
     }
 
     /// The ledger records changed since the last call, for saving.

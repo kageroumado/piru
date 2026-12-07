@@ -351,6 +351,7 @@ struct SyncEngineStateTests {
         home.phones = [kiri, sam]
 
         let session = Session(startDate: .now, title: "Sam's night")
+        session.id = SyncAuthorship.id(for: samPerson)
         sam.app.insertAndSave(session)
         try home.send(sam, to: kiri, at: 0)
         let dose = DoseEntry(substance: "Caffeine", amount: 100)

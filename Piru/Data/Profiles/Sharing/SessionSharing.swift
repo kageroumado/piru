@@ -184,8 +184,11 @@ enum ShareReceiver {
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
         }
-        try ProfileScope.$pinned.withValue(person.id) {
-            try store(opened.share.side, in: container.mainContext)
+        // A person whose journal is shared with this device's owner fills their store through sync.
+        if !SyncLinkedSharers.all.contains(person.id) {
+            try ProfileScope.$pinned.withValue(person.id) {
+                try store(opened.share.side, in: container.mainContext)
+            }
         }
         DoseLogService.shared.changed(in: person.id)
         let linked = try link(opened.share.side, directory: directory)
