@@ -10,11 +10,14 @@ import Foundation
 ///   answering the owner's invite carried through the pairing mailbox. The latest admissions'
 ///   anchors are the ones followed; a device admitted under another anchor goes once one of
 ///   theirs is active.
-/// - A device their record holds as removed or under another person, or names only in admissions
-///   that fell, goes; one it holds active comes in, or back in after a removal, up to
+/// - A device their record does not hold active under its owner goes: one it removed, one under
+///   another person, and one it does not hold at all, such as a device whose admission fell and
+///   was dropped. One it holds active comes in, or back in after a removal, up to
 ///   ``SyncMembershipRecord/maxLinkedDevices`` active and
 ///   ``SyncMembershipRecord/maxLinkedAdmissions`` admissions since the owner last shared with
-///   them. A device their record has not heard of stays as it is.
+///   them. Owner devices send each other the records they follow, so a copy older than the one
+///   another owner device admitted from catches up; until it does, the two can remove and admit
+///   the same device in turn, within the admission cap.
 /// - Admissions stop past ``admissionCeiling`` and removals past ``removalCeiling``, so Stop
 ///   Sharing always has room.
 ///
@@ -30,12 +33,6 @@ nonisolated enum SyncLinkedFollow {
 
     private static let settledCapacity = SyncMembershipRecord.maxRecordBytes - SyncMembershipRecord.maxHeldBytes
 
-    /// A record of the person's own journal as this device holds it, and its resolution.
-    private struct View {
-        let record: SyncMembershipRecord
-        let resolved: SyncMembershipRecord.Resolved
-    }
-
     /// Signs into `record`, on `identity`'s signature, what brings `person`'s devices there in
     /// step with `own`, the records of their own journal this device holds. `pins` names the
     /// anchors to follow, the ones the record's latest admissions of `person` follow when `nil`:
@@ -49,9 +46,9 @@ nonisolated enum SyncLinkedFollow {
               let me = resolved.members[identity.device], !me.removed, me.person == resolved.owner
         else { return false }
         let pins = pins ?? record.follows(of: person)
-        var views: [String: View] = [:]
+        var views: [String: SyncMembershipRecord.Resolved] = [:]
         for followed in own where pins.contains(followed.anchor) && views[followed.anchor] == nil {
-            views[followed.anchor] = (try? followed.resolve()).map { View(record: followed, resolved: $0) }
+            views[followed.anchor] = try? followed.resolve()
         }
         guard !views.isEmpty else { return false }
         var changed = false
@@ -74,13 +71,13 @@ nonisolated enum SyncLinkedFollow {
     /// Admits each device `views` hold active under their owner that is not active in `record`,
     /// earliest first, within the caps.
     private static func admit(
-        _ person: UUID, into record: inout SyncMembershipRecord, views: [String: View],
+        _ person: UUID, into record: inout SyncMembershipRecord, views: [String: SyncMembershipRecord.Resolved],
         by identity: SyncIdentity, now: Int64,
     ) -> Bool {
         var candidates: [(device: SyncMembershipRecord.Member, anchor: String)] = []
         var named: Set<SyncDeviceID> = []
         for (anchor, view) in views.sorted(by: { $0.key < $1.key }) {
-            for device in view.resolved.ownerDevices where named.insert(device.device).inserted {
+            for device in view.ownerDevices where named.insert(device.device).inserted {
                 candidates.append((device, anchor))
             }
         }
@@ -105,13 +102,13 @@ nonisolated enum SyncLinkedFollow {
         resolved.members.values.filter { $0.person == person && !$0.removed }.sorted { $0.device < $1.device }
     }
 
-    /// Whether the record `member`'s admission follows disowns it: holds it as removed, as another
-    /// person's device than its owner's, or names it only in admissions that fell. A device that
-    /// record has not heard of stays.
-    private static func isDisowned(_ member: SyncMembershipRecord.Member, views: [String: View]) -> Bool {
+    /// Whether the record `member`'s admission follows, when this device holds it, does not hold
+    /// `member` as an active device of its owner.
+    private static func isDisowned(
+        _ member: SyncMembershipRecord.Member, views: [String: SyncMembershipRecord.Resolved],
+    ) -> Bool {
         guard let view = member.follows.flatMap({ views[$0] }) else { return false }
-        guard let own = view.resolved.members[member.device] else { return view.record.removal(of: member.device) != nil }
-        return own.removed || own.person != view.resolved.owner
+        return view.members[member.device].map { $0.removed || $0.person != view.owner } ?? true
     }
 
     /// Signs with `body` into a copy of `record`, and keeps the copy when it changed and its

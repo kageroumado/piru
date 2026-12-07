@@ -297,9 +297,10 @@ struct SyncLinkedFollowTests {
         #expect(!again)
     }
 
-    /// A device Kiri's record holds that Sam's copy here has not heard of stays until it has.
+    /// Kiri's phone admits Sam's laptop from a newer copy of Sam's record. Kiri's Mac, whose copy
+    /// does not hold the laptop, removes it, and admits it again once its copy catches up.
     @Test
-    func `A device the person's record has not heard of stays`() throws {
+    func `A device the followed copy does not hold goes, and comes back with a newer copy`() throws {
         var home = try FollowedJournal()
         let laptop = makeIdentity()
         var newer = home.sams
@@ -307,8 +308,12 @@ struct SyncLinkedFollowTests {
         SyncLinkedFollow.follow(home.sam, in: &home.kiris, own: [newer], by: home.phone, now: 5)
         #expect(try home.active().contains(laptop.device))
         let changed = home.follow()
-        #expect(!changed)
-        #expect(try home.active().contains(laptop.device))
+        #expect(changed)
+        #expect(try !home.active().contains(laptop.device))
+        home.sams = newer
+        let again = home.follow(now: 11)
+        #expect(again)
+        #expect(try home.active() == [home.samPhone.device, home.samTablet.device, laptop.device])
     }
 
     /// A thief on Sam's tablet removes his phone in Sam's record, and Kiri's Mac follows. Sam's
