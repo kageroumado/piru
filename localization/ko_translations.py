@@ -39,6 +39,11 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "이 기기의 기록과 앞으로 여기서 기록하는 모든 것이 %@의 일지와 그 기기들로 갑니다.",
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@은(는) 전에 이 일지에서 제거되었습니다. %2$@에서 설정 ▸ 공유로 가서 동기화 재설정을 탭한 다음, 새 코드로 다시 추가하세요.",
+    "This device was removed from its journal.": "이 기기는 일지에서 제거되었습니다.",
+    "This device was removed from %@'s journal.": "이 기기는 %@의 일지에서 제거되었습니다.",
+    "Its entries are still here.": "기록은 여기에 그대로 있습니다.",
     "Sharing": "공유",
     "Keep your journal on your other devices.": "다른 기기에도 저널을 두세요.",
     "On %lld devices": "%lld대의 기기에서 사용 중",

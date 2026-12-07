@@ -24,6 +24,11 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Las entradas de este dispositivo, y todo lo que registres aquí a partir de ahora, van al diario de %@ y a sus dispositivos.",
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ se quitó de este diario antes. En %2$@, ve a Ajustes ▸ Compartir y toca Restablecer sincronización; luego añádelo de nuevo con un código nuevo.",
+    "This device was removed from its journal.": "Este dispositivo se quitó de su diario.",
+    "This device was removed from %@'s journal.": "Este dispositivo se quitó del diario de %@.",
+    "Its entries are still here.": "Sus entradas siguen aquí.",
     "Sharing": "Compartir",
     "Keep your journal on your other devices.": "Ten tu diario también en tus otros dispositivos.",
     "On %lld devices": "En %lld dispositivos",

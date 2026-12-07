@@ -7,6 +7,11 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Os registros deste dispositivo, e tudo o que você registrar aqui de agora em diante, vão para o diário de %@ e os dispositivos dele.",
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ foi removido deste diário antes. Em %2$@, vá em Ajustes ▸ Compartilhamento e toque em Redefinir sincronização; depois adicione-o de novo com um código novo.",
+    "This device was removed from its journal.": "Este dispositivo foi removido do diário dele.",
+    "This device was removed from %@'s journal.": "Este dispositivo foi removido do diário de %@.",
+    "Its entries are still here.": "Os registros dele continuam aqui.",
     "Sharing": "Compartilhamento",
     "Keep your journal on your other devices.": "Tenha seu diário também nos seus outros dispositivos.",
     "On %lld devices": "Em %lld dispositivos",

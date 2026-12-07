@@ -6899,6 +6899,58 @@
         }
       }
     },
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ se quitó de este diario antes. En %2$@, ve a Ajustes ▸ Compartir y toca Restablecer sincronización; luego añádelo de nuevo con un código nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ se quitó de este diario antes. En %2$@, ve a Ajustes ▸ Compartir y toca Restablecer sincronización; luego añádelo de nuevo con un código nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a été retiré de ce journal auparavant. Sur %2$@, va dans Réglages ▸ Partage et touche Réinitialiser la synchro, puis ajoute-le à nouveau avec un nouveau code."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@은(는) 전에 이 일지에서 제거되었습니다. %2$@에서 설정 ▸ 공유로 가서 동기화 재설정을 탭한 다음, 새 코드로 다시 추가하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ foi removido deste diário antes. Em %2$@, vá em Ajustes ▸ Compartilhamento e toque em Redefinir sincronização; depois adicione-o de novo com um código novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ раньше удалили из этого журнала. На %2$@ открой Настройки ▸ Общий доступ и нажми «Сбросить синхронизацию», затем добавь его снова с новым кодом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 之前已被移出这本日记。请在 %@ 上前往 设置 ▸ 共享，轻点“重置同步”，然后用新代码重新添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 之前已被移出這本日記。請在 %@ 上前往 設定 ▸ 共享，點一下「重設同步」，然後用新代碼重新加入。"
+          }
+        }
+      }
+    },
     "%@ with %@" : {
       "localizations" : {
         "en" : {
@@ -101543,6 +101595,58 @@
         }
       }
     },
+    "Its entries are still here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus entradas siguen aquí."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus entradas siguen aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses entrées sont toujours là."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록은 여기에 그대로 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros dele continuam aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его записи остались здесь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的记录仍在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的紀錄仍在這裡。"
+          }
+        }
+      }
+    },
     "IUPAC name" : {
       "localizations" : {
         "es" : {
@@ -194759,6 +194863,110 @@
         }
       }
     },
+    "This device was removed from %@'s journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo se quitó del diario de %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo se quitó del diario de %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a été retiré du journal de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 %@의 일지에서 제거되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo foi removido do diário de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство удалили из журнала %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备已被移出%@的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置已被移出%@的日記。"
+          }
+        }
+      }
+    },
+    "This device was removed from its journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo se quitó de su diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo se quitó de su diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a été retiré de son journal."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 일지에서 제거되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo foi removido do diário dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство удалили из его журнала."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备已被移出它的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置已被移出它的日記。"
+          }
+        }
+      }
+    },
     "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -194808,6 +195016,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置的備份金鑰尚無法使用。若你剛登入，請稍候讓 iCloud 鑰匙圈完成同步。"
+          }
+        }
+      }
+    },
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las entradas de este dispositivo, y todo lo que registres aquí a partir de ahora, van al diario de %@ y a sus dispositivos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las entradas de este dispositivo, y todo lo que registres aquí a partir de ahora, van al diario de %@ y a sus dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées de cet appareil, et tout ce que tu notes ici à partir de maintenant, vont dans le journal de %@ et sur ses appareils."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 기록과 앞으로 여기서 기록하는 모든 것이 %@의 일지와 그 기기들로 갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros deste dispositivo, e tudo o que você registrar aqui de agora em diante, vão para o diário de %@ e os dispositivos dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи с этого устройства и всё, что ты запишешь здесь дальше, уйдут в журнал %@ и на его устройства."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备的记录，以及之后在这里记下的一切，都会进入%@的日记和它的设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置的紀錄，以及之後在這裡記下的一切，都會進入%@的日記和它的裝置。"
           }
         }
       }

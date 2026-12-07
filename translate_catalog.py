@@ -21,6 +21,23 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     # Sync: the Sharing screen
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": (
+        "这台设备的记录，以及之后在这里记下的一切，都会进入%@的日记和它的设备。",
+        "這台裝置的紀錄，以及之後在這裡記下的一切，都會進入%@的日記和它的裝置。",
+    ),
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": (
+        "%@ 之前已被移出这本日记。请在 %@ 上前往 设置 ▸ 共享，轻点“重置同步”，然后用新代码重新添加。",
+        "%@ 之前已被移出這本日記。請在 %@ 上前往 設定 ▸ 共享，點一下「重設同步」，然後用新代碼重新加入。",
+    ),
+    "This device was removed from its journal.": (
+        "这台设备已被移出它的日记。",
+        "這台裝置已被移出它的日記。",
+    ),
+    "This device was removed from %@'s journal.": (
+        "这台设备已被移出%@的日记。",
+        "這台裝置已被移出%@的日記。",
+    ),
+    "Its entries are still here.": ("它的记录仍在这里。", "它的紀錄仍在這裡。"),
     "Sharing": ("共享", "共享"),
     "Keep your journal on your other devices.": (
         "让你的其他设备也有这本日记。",
@@ -11388,6 +11405,11 @@ if __name__ == "__main__":
         {
             "Sharing",
             "Keep your journal on your other devices.",
+            "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.",
+            "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.",
+            "This device was removed from its journal.",
+            "This device was removed from %@'s journal.",
+            "Its entries are still here.",
             "On %lld devices",
             "On this device only",
             "Synced %@",
