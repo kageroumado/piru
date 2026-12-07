@@ -72,14 +72,29 @@ final nonisolated class SyncEngine {
     private(set) var replica: SyncReplica
     private var recovered = false
     /// Peers whose last prints held only some of the differing buckets: the next round with each
-    /// starts once this one's state has arrived. Kept in memory; a relaunch catches up afresh.
+    /// starts once the state this device asked for has arrived. Kept in memory; a relaunch catches
+    /// up afresh.
     private var continuing: Set<SyncDeviceID> = []
+    /// Each peer's rounds of prints in the current catch-up, which bound ``continuing``.
+    private var rounds: [SyncDeviceID: Rounds] = [:]
     /// What the engine wrote to the store since the last ``takeStoreChanges()``.
     private var storeChanges = SyncStoreChanges()
 
     /// Larger envelopes are refused unread. A state piece of ``SyncReconcile/recordsPerMessage``
     /// records stays far below it.
     static let maxEnvelopeBytes = 4 * 1024 * 1024
+
+    /// Rounds of prints one catch-up takes at most. A round carries about 5,000 records' prints
+    /// (``SyncPayloadBudget/bytes`` at about 105 bytes each), so 32 rounds cover about 160,000
+    /// records, three times a 50,000-record journal (ten entries a day for 13 years). A longer
+    /// journal finishes in the next scheduled catch-up, which starts where this one stopped.
+    static let maxRounds = 32
+
+    /// One peer's rounds of prints in a catch-up: how many came, and the buckets the last covered.
+    private struct Rounds {
+        var count = 0
+        var buckets: Set<Int> = []
+    }
 
     init(
         container: ModelContainer, state: SyncStateStore, codec: any SyncEnvelopeCodec, membership: SyncMembership,
@@ -145,18 +160,14 @@ final nonisolated class SyncEngine {
                 guard reconcilesWith(sender) else { return [] }
                 let (send, request) = SyncReconcile.differences(prints, from: replica, types: types)
                 let partial = prints.more == true
-                if partial { continuing.insert(sender) } else { continuing.remove(sender) }
-                if request.isEmpty, !partial, isOwner(sender) { try caughtUp() }
-                var replies: [SyncReply] = []
-                if !send.isEmpty || !request.isEmpty {
-                    replies = try stateEnvelopes(for: send, requested: request, to: sender, now: now)
-                }
-                // Nothing comes back from this round, so the next one starts now.
-                if partial, request.isEmpty {
+                if continues(with: sender, after: prints, requesting: request) {
+                    continuing.insert(sender)
+                } else {
                     continuing.remove(sender)
-                    try replies.append(nextRound(with: sender))
                 }
-                return replies
+                if request.isEmpty, !partial, isOwner(sender) { try caughtUp() }
+                guard !send.isEmpty || !request.isEmpty else { return [] }
+                return try stateEnvelopes(for: send, requested: request, to: sender, now: now)
             case .deferred:
                 let id = try state.enqueue(envelope, now: now, verified: false)
                 return try processInboxItems(now: now, replyingTo: id)
@@ -179,6 +190,7 @@ final nonisolated class SyncEngine {
     /// never settle a difference in the owner's records.
     func startReconciliation(with peer: SyncDeviceID, now: Int64) throws -> Data {
         try guarded(now: now) {
+            rounds[peer] = nil
             try capture(store.observeAll(ledger: replica.ledger), now: now)
             return try codec.seal(SyncReconcile.summary(of: replica, to: peer, types: types))
         }
@@ -361,6 +373,23 @@ final nonisolated class SyncEngine {
         let outbox = try (followUp.map { next.split($0) } ?? []).map { try (sequence: $0.sequence, envelope: codec.seal($0)) }
         try state.commit(&next, outbox: outbox, removingInbox: done ? [inbox] : [], clearingApplying: true)
         replica = next
+    }
+
+    /// Whether another round follows these prints. Only one that this device's request makes the
+    /// peer answer: a peer's `more` alone waits for the next scheduled catch-up. And only while
+    /// the rounds advance: each round must cover none of the buckets of the round before, which
+    /// its state should have settled, and the catch-up stays within ``maxRounds``.
+    private func continues(with peer: SyncDeviceID, after prints: SyncReconcile.Prints, requesting request: [SyncRecordKey]) -> Bool {
+        guard prints.more == true else {
+            rounds[peer] = nil
+            return false
+        }
+        var round = rounds[peer] ?? Rounds()
+        round.count += 1
+        let advanced = round.buckets.isDisjoint(with: prints.buckets)
+        round.buckets = Set(prints.buckets)
+        rounds[peer] = round
+        return !request.isEmpty && advanced && round.count < Self.maxRounds
     }
 
     /// The summary that starts the next round of a catch-up whose prints came in parts.
