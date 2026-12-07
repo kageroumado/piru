@@ -14,8 +14,8 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     case notAdmitted
 }
 
-/// The devices of the journal this device syncs, for Settings ▸ Data & Backup ▸ Sync, and the
-/// removal of one. The first device to show the list founds the journal's record.
+/// The devices of the journal this device syncs, for Settings ▸ Sharing, with turning sync on and
+/// off and the removal of a device. The first device to show the list founds the journal's record.
 @Observable
 final class SyncDevicesModel {
     static let shared = SyncDevicesModel()
@@ -24,9 +24,25 @@ final class SyncDevicesModel {
     private(set) var thisDevice: SyncDeviceID?
     /// This device's membership record is there and cannot be read: sync is off until Reset Sync.
     private(set) var unreadable = false
+    /// Moves on every ``load()``, so rows reading ``SyncActivity`` read it again.
+    private(set) var revision = 0
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
+    /// Turn On Sync: starts sync here and lists this device as the journal's first.
+    func turnOn() async {
+        _ = await SyncCoordinator.shared.turnOn()
+        await load()
+    }
+
+    /// Turn Off Sync: stops sync on this device. Its journal stays; its other devices keep theirs.
+    func turnOff() async {
+        UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
+        await SyncCoordinator.shared.applySwitch()
+        await load()
+    }
+
     func load() async {
+        revision += 1
         unreadable = await SyncCoordinator.shared.membershipUnreadable
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
@@ -72,13 +88,15 @@ final class SyncDevicesModel {
     }
 }
 
-/// Add a Device, on the device that has the journal: shows a code, waits for the new device,
-/// asks whether the words match, and on a match admits it and sends its welcome.
+/// Add a Device, on the device that has the journal: turns sync on if it is off, shows a code and
+/// its QR, waits for the new device, and asks to add it: after the words match for a typed code,
+/// or at once for a scanned one whose proofs checked out. On Add it admits the device and sends
+/// its welcome.
 @Observable
 final class SyncAddDeviceModel {
     enum Phase: Hashable {
         case starting
-        case showing(SyncJoinCode, expires: Date)
+        case showing(SyncJoinInvite, expires: Date)
         case confirming(SyncJoinConfirmation)
         case adding
         case added(name: String)
@@ -95,9 +113,11 @@ final class SyncAddDeviceModel {
 
     func start() async {
         guard case .starting = phase else { return }
-        guard let context = await SyncCoordinator.shared.joinContext,
-              let link = SyncJoinLink.current(identity: context.identity)
-        else { return phase = .stopped(.unavailable) }
+        let running = await SyncCoordinator.shared.joinContext
+        let started = if running == nil { await SyncCoordinator.shared.turnOn() } else { running }
+        guard let context = started, let link = SyncJoinLink.current(identity: context.identity) else {
+            return phase = .stopped(.unavailable)
+        }
         do {
             _ = try context.members.foundIfNeeded(
                 journal: context.journal, owner: context.owner, identity: context.identity,
@@ -106,23 +126,26 @@ final class SyncAddDeviceModel {
         } catch {
             return phase = .stopped(.unavailable)
         }
-        let code = SyncJoinCode.random()
+        let invite = SyncJoinInvite.random()
         let me = SyncJoinParty(context.identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
         self.context = context
         self.link = link
-        self.code = code
-        phase = .showing(code, expires: Date().addingTimeInterval(600))
+        code = invite.code
+        phase = .showing(invite, expires: Date().addingTimeInterval(600))
         let deadline = ContinuousClock.now + SyncJoinCode.lifetime
         exchange = Task(name: "Add a device") {
             do {
                 let confirmation = try await SyncJoinExchange.host(
-                    code: code, me: me, journal: context.journal, rendezvous: link.rendezvous, until: deadline,
+                    code: invite.code, secret: invite.secret, me: me, journal: context.journal,
+                    rendezvous: link.rendezvous, until: deadline,
                 )
                 phase = .confirming(confirmation)
             } catch is CancellationError {
                 return
             } catch SyncJoinFailure.expired {
                 phase = .stopped(.expired)
+            } catch SyncJoinFailure.proofMismatch {
+                phase = .declined
             } catch {
                 log.error("Join stopped: \(String(describing: error), privacy: .public)")
                 phase = .stopped(.failed)
@@ -198,17 +221,20 @@ struct SyncJoinSetup {
 }
 
 /// Join with a Code, on the new device. A code, typed, scanned or from a link, only fills the
-/// field: the exchange starts when the person taps Join. Both devices then show the three words
-/// and the other's name, and nothing is installed, turned on or sent until the person taps
-/// They Match here, whatever the other device does.
+/// field: the exchange starts when the person taps Join. For a typed code both devices then show
+/// the three words and the other's name, and nothing is installed, turned on or sent until the
+/// person taps They Match here, whatever the other device does. For a scanned code whose proofs
+/// checked out there is nothing to compare: the join goes on to wait for the welcome, unless this
+/// device already holds entries, which the person confirms first.
 @Observable
 final class SyncJoinModel {
     enum Phase: Hashable {
         case entering
         case connecting
-        /// The words are up; the person compares them and the other device's name.
+        /// The person answers: the words to compare for a typed code, or only whose journal this
+        /// is for a scanned one on a device that already holds entries.
         case confirming(SyncJoinConfirmation)
-        /// They Match: waiting for the other device's welcome, then joining.
+        /// Confirmed: waiting for the other device's welcome, then joining.
         case joining(SyncJoinConfirmation)
         case joined
         case declined
@@ -234,16 +260,19 @@ final class SyncJoinModel {
         }
     }
 
-    /// The person tapped Join: meets the other device at the code's slot and shows the words.
-    func join(_ text: String) {
+    /// The person tapped Join: meets the other device at the code's slot. `scanned` is the invite
+    /// a QR code or link filled the field with; its secret counts only while the field still holds
+    /// its code. `asksFirst` keeps the confirmation for a scanned code too.
+    func join(_ text: String, scanned: SyncJoinInvite? = nil, asksFirst: Bool = false) {
         guard let code = SyncJoinCode(parsing: text) else {
             invalidCode = true
             return
         }
+        let invite = SyncJoinInvite(code: code, secret: scanned?.code == code ? scanned?.secret : nil)
         invalidCode = false
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
-        task = Task(name: "Join with a code") { await exchange(code) }
+        task = Task(name: "Join with a code") { await exchange(invite, asksFirst: asksFirst) }
     }
 
     /// The person tapped They Match: takes the welcome, checks it against the words, and joins.
@@ -263,14 +292,18 @@ final class SyncJoinModel {
         task?.cancel()
     }
 
-    private func exchange(_ code: SyncJoinCode) async {
+    private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
         guard let setup = await makeSetup() else { return phase = .stopped(.unavailable) }
         self.setup = setup
         do {
             let confirmation = try await SyncJoinExchange.guest(
-                code: code, machine: SyncJoinGuest(me: setup.me), rendezvous: setup.link.rendezvous, until: deadline,
+                code: invite.code, machine: SyncJoinGuest(me: setup.me, secret: invite.secret),
+                rendezvous: setup.link.rendezvous, until: deadline,
             )
             phase = .confirming(confirmation)
+            if confirmation.scanned, !asksFirst {
+                match()
+            }
         } catch {
             stop(error)
         }
@@ -293,6 +326,8 @@ final class SyncJoinModel {
             return
         case SyncJoinFailure.expired:
             phase = .stopped(.expired)
+        case SyncJoinFailure.proofMismatch:
+            phase = .declined
         case is SignedSyncJoinWelcome.OpenError:
             phase = .stopped(.notAdmitted)
         default:

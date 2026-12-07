@@ -10,7 +10,7 @@ import os
 /// - `-piruSyncFolder <dir>` alone: the folder carries both.
 extension SyncCoordinator {
     /// Whether a build without a DEBUG launch argument syncs through the relay. Turning this on
-    /// ships sync: the switch appears in onboarding and Settings ▸ Data.
+    /// ships sync: the switch appears in onboarding and Settings ▸ Sharing.
     nonisolated static let relayShips = false
 
     /// The relay this build talks to, or `nil` while it links through no relay.
@@ -70,6 +70,7 @@ extension SyncCoordinator {
     func turnedOff() async {
         let relay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         stop()
+        SyncActivity.clear()
         guard let relay else { return }
         do {
             try await relay.deleteMailbox()

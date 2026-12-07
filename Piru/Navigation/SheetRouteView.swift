@@ -93,9 +93,9 @@ struct SheetRouteView: View {
                 SyncAddDeviceView()
             }
 
-        case let .syncJoin(code):
+        case let .syncJoin(code, secret):
             NavigationStack {
-                SyncJoinView(code: code)
+                SyncJoinView(invite: code.flatMap(SyncJoinCode.init(parsing:)).map { SyncJoinInvite(code: $0, secret: secret) })
             }
 
         case let .entryDetail(timestamp, id):

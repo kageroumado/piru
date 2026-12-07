@@ -79,6 +79,9 @@ final nonisolated class SyncEngine {
     private var rounds: [SyncDeviceID: Rounds] = [:]
     /// What the engine wrote to the store since the last ``takeStoreChanges()``.
     private var storeChanges = SyncStoreChanges()
+    /// When each device was last heard from: a batch it signed, or a catch-up step it sent, that
+    /// checked out against the membership. Kept in memory; the coordinator saves it for Sharing.
+    private(set) var heard: [SyncDeviceID: Int64] = [:]
 
     /// Larger envelopes are refused unread. A state piece of ``SyncReconcile/recordsPerMessage``
     /// records stays far below it.
@@ -146,7 +149,13 @@ final nonisolated class SyncEngine {
     func receive(_ envelope: Data, now: Int64) throws -> [SyncReply] {
         guard envelope.count <= Self.maxEnvelopeBytes else { return [] }
         return try guarded(now: now) {
-            switch codec.open(envelope, membership: membership) {
+            let opened = codec.open(envelope, membership: membership)
+            switch opened {
+            case let .batch(batch): heard[batch.device] = now
+            case let .reconcile(_, sender): heard[sender] = now
+            case .deferred, .refused: break
+            }
+            switch opened {
             case .refused:
                 return []
             case let .reconcile(message, _) where message.recipient != replica.device:

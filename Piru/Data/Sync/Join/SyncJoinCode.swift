@@ -3,7 +3,8 @@ import Foundation
 
 /// The code the device that has the journal shows to a new device: a number from 0 to 99 and three
 /// words from ``SyncJoinWords``, `4 orange tiger lemon`. It only finds the rendezvous slot; what
-/// authenticates the exchange is the three check words both devices show afterwards.
+/// authenticates the exchange is the three check words both devices show afterwards, or for a
+/// scanned code the secret its QR code holds beside it (``SyncJoinInvite``).
 nonisolated struct SyncJoinCode: Hashable, Sendable, CustomStringConvertible {
     /// A slot lives this long from its first message.
     static let lifetime: Duration = .seconds(600)
@@ -129,15 +130,19 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
     }
 }
 
-/// The three messages of a join, in the order they must appear in the slot.
+/// The messages of a join, in the order they must appear in the slot: three, or four when the
+/// new device scanned the code.
 nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// 1, new device: `SHA-256(signing key ‖ agreement key ‖ nonce)`.
     case commit(Data)
     /// 2, old device: its keys, the journal and a fresh nonce, sent after the commit fixes the
     /// new device's nonce, so neither side can choose the check words.
     case offer(SyncJoinParty, journal: UUID, nonce: Data)
-    /// 3, new device: its keys and the nonce, opening the commit.
-    case reveal(SyncJoinParty, nonce: Data)
+    /// 3, new device: its keys and the nonce, opening the commit. A device that scanned the code
+    /// adds its ``SyncJoinScanProof`` over the exchange; a typed code leaves `proof` out.
+    case reveal(SyncJoinParty, nonce: Data, proof: Data? = nil)
+    /// 4, old device, only after a reveal whose proof checked out: its own proof.
+    case proof(Data)
 
     static let nonceLength = 32
     /// Names, the longest field a device chooses, are cut to this many characters.
@@ -167,8 +172,11 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
             return commitment.count == 32 ? message : nil
         case let .offer(party, _, nonce):
             return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
-        case let .reveal(party, nonce):
+        case let .reveal(party, nonce, proof):
+            guard proof == nil || proof?.count == SyncJoinScanProof.length else { return nil }
             return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
+        case let .proof(proof):
+            return proof.count == SyncJoinScanProof.length ? message : nil
         }
     }
 }
@@ -195,5 +203,88 @@ nonisolated enum SyncJoinCheck {
     static func words(old: SyncJoinParty, new: SyncJoinParty, oldNonce: Data, nonce: Data) -> [String] {
         wordNumbers(transcript: transcript(old: old, new: new, oldNonce: oldNonce, nonce: nonce))
             .map { SyncJoinWords.all[$0] }
+    }
+}
+
+/// What the QR code on the device that has the journal holds: the code and a 128-bit secret.
+/// The secret rides in the link's fragment, `piru://sync-join?code=4%20amber%20otter%20fig#k=…`,
+/// and stays on the two devices: the slot comes from the code alone, and the slot carries only
+/// proofs keyed by the secret (``SyncJoinScanProof``).
+nonisolated struct SyncJoinInvite: Hashable, Sendable {
+    let code: SyncJoinCode
+    /// ``SyncJoinScanProof/secretLength`` bytes, or `nil` for a typed code.
+    let secret: Data?
+
+    init(code: SyncJoinCode, secret: Data?) {
+        self.code = code
+        self.secret = secret.flatMap { $0.count == SyncJoinScanProof.secretLength ? $0 : nil }
+    }
+
+    /// A fresh code and secret from the system's secure random source.
+    static func random() -> Self {
+        Self(code: .random(), secret: SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) })
+    }
+
+    /// A typed code, or a scanned link with its secret. A link whose fragment holds anything but
+    /// a well-formed secret reads as its code alone, which falls back to the three words.
+    init?(parsing input: String) {
+        guard let code = SyncJoinCode(parsing: input) else { return nil }
+        let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines))
+        let fragment = url.flatMap { $0.scheme == DeepLink.scheme ? $0.fragment : nil }
+        self.init(code: code, secret: fragment.flatMap(Self.secret(inFragment:)))
+    }
+
+    private static func secret(inFragment fragment: String) -> Data? {
+        guard fragment.hasPrefix("k="), let secret = Data(base64URLEncoded: String(fragment.dropFirst(2))),
+              secret.count == SyncJoinScanProof.secretLength
+        else { return nil }
+        return secret
+    }
+
+    /// The code's link, with the secret in its fragment when there is one: what the QR code holds.
+    var url: URL {
+        guard let secret, var components = URLComponents(url: code.url, resolvingAgainstBaseURL: false) else {
+            return code.url
+        }
+        components.fragment = "k=" + secret.base64URLEncoded
+        return components.url ?? code.url
+    }
+}
+
+/// The check that stands in for the three words when the new device scanned the code: each side
+/// proves it holds the invite's secret over the exchange it saw.
+///
+/// `key = HKDF-SHA256(ikm: secret, salt: empty, info: "glass.kagerou.piru.sync.join.scan.v1", 32 bytes)`
+/// and `proof = HMAC-SHA256(key, role ‖ "\n" ‖ transcript)`, where role is `guest` or `host` and
+/// the transcript is ``SyncJoinCheck/transcript(old:new:oldNonce:nonce:)``, over both devices' keys
+/// and both nonces. A side whose keys were swapped on the way computes another transcript, and
+/// only a holder of the secret can make a proof for it.
+nonisolated enum SyncJoinScanProof {
+    static let secretLength = 16
+    static let length = 32
+    private static let context = Data("glass.kagerou.piru.sync.join.scan.v1".utf8)
+
+    enum Role: String, Sendable {
+        case host
+        case guest
+    }
+
+    static func proof(_ role: Role, transcript: Data, secret: Data) -> Data {
+        Data(HMAC<SHA256>.authenticationCode(for: message(role, transcript), using: key(secret)))
+    }
+
+    /// Compares in constant time.
+    static func verify(_ proof: Data, _ role: Role, transcript: Data, secret: Data) -> Bool {
+        HMAC<SHA256>.isValidAuthenticationCode(proof, authenticating: message(role, transcript), using: key(secret))
+    }
+
+    private static func key(_ secret: Data) -> SymmetricKey {
+        HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: secret), salt: Data(), info: context, outputByteCount: 32,
+        )
+    }
+
+    private static func message(_ role: Role, _ transcript: Data) -> Data {
+        Data("\(role.rawValue)\n".utf8) + transcript
     }
 }

@@ -36,8 +36,8 @@ import Foundation
 /// - `piru://profiles` → present `.profiles` (Settings ▸ Profiles)
 /// - `piru://skins` → present `.skins`
 /// - `piru://help` → present `.help`
-/// - `piru://sync-join?code=<n word word word>` → present `.syncJoin` with the
-///   code filled in (the QR code Add a Device shows)
+/// - `piru://sync-join?code=<n word word word>#k=<secret>` → present `.syncJoin` with the
+///   code filled in and the scan secret kept (the QR code Add a Device shows)
 ///
 /// **Entry-flow sheets** (select journal, then present):
 /// - `piru://day` → present `.sessionDetail`
@@ -192,7 +192,8 @@ nonisolated enum DeepLink {
         case SyncJoinCode.urlHost:
             // The QR code Add a Device shows. A code that does not parse still opens the
             // screen, empty, so the person can type it.
-            return DeepLinkOutcome(sheet: .syncJoin(code: SyncJoinCode(parsing: url.absoluteString)?.text))
+            let invite = SyncJoinInvite(parsing: url.absoluteString)
+            return DeepLinkOutcome(sheet: .syncJoin(code: invite?.code.text, secret: invite?.secret))
 
         case "day":
             // Journal-flow routes implicitly land on the journal tab since the
@@ -591,9 +592,9 @@ nonisolated enum DeepLink {
              .syncAddDevice:
             return nil
 
-        case let .syncJoin(code):
+        case let .syncJoin(code, secret):
             guard let code = code.flatMap(SyncJoinCode.init(parsing:)) else { return nil }
-            return code.url
+            return SyncJoinInvite(code: code, secret: secret).url
         }
 
         // Preserve the tab if it isn't the default (.journal) so the encoded

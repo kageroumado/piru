@@ -116,7 +116,7 @@ final class SyncCoordinator {
         UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
     }
 
-    /// Whether the owner turned sync on, in onboarding or in Settings ▸ Data. Off on a fresh
+    /// Whether the owner turned sync on, in onboarding or in Settings ▸ Sharing. Off on a fresh
     /// install: until it is on, this device makes no mailbox and nothing reaches the relay.
     nonisolated static var isEnabled: Bool {
         UserDefaults.standard.bool(forKey: enabledKey)
@@ -175,6 +175,24 @@ final class SyncCoordinator {
             await pass()
             await reconcile()
         }
+    }
+
+    /// Turns sync on and answers as soon as it runs, with what Add a Device works from; the first
+    /// pass and catch-up go on behind it. `nil` when sync cannot start here (no launch has named
+    /// the owner's real journal yet, or the Keychain is locked).
+    func turnOn() async -> JoinContext? {
+        UserDefaults.standard.set(true, forKey: Self.enabledKey)
+        guard let lastStart, lastStart.eligible else { return nil }
+        if running?.container != ObjectIdentifier(lastStart.container) {
+            stop()
+            guard let engine = makeEngine(container: lastStart.container, stateDirectory: lastStart.stateDirectory) else {
+                return nil
+            }
+            watch()
+            await announce(engine)
+        }
+        Task(name: "First sync pass") { await resume() }
+        return joinContext
     }
 
     /// What the device list and joining work from while sync runs.
@@ -366,6 +384,7 @@ final class SyncCoordinator {
                 try await running.transport.send(reply.envelope, to: [reply.to])
             }
             try await sendOutbox(running, token: token)
+            SyncActivity.record(passAt: Self.now, heard: engine.heard)
         } catch {
             await announce(engine)
             log.error("Sync pass stopped: \(String(describing: error), privacy: .public)")

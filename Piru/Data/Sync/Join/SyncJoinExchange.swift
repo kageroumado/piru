@@ -34,25 +34,45 @@ nonisolated enum SyncJoinFailure: Error, Hashable, Sendable {
     case commitMismatch
     /// Someone else posted to the slot before this device's commit.
     case slotTaken
+    /// A scanned code's proof does not check out: the other side saw other keys, or never held
+    /// the QR code's secret. The screens treat it as They Don't Match.
+    case proofMismatch
     case expired
 }
 
-/// What both devices show once the keys are exchanged: the three words, and who is on each side.
+/// What both devices show once the keys are exchanged: who is on each side, and either the three
+/// words or, when the new device scanned the code and both proofs checked out, nothing to compare.
 nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
     let host: SyncJoinParty
     let guest: SyncJoinParty
     let journal: UUID
     let transcript: Data
+    /// Both sides proved they hold the QR code's secret over this transcript, so the words have
+    /// nothing left to check.
+    let scanned: Bool
 
     var words: [String] {
         SyncJoinCheck.wordNumbers(transcript: transcript).map { SyncJoinWords.all[$0] }
     }
 
-    init(host: SyncJoinParty, guest: SyncJoinParty, journal: UUID, hostNonce: Data, guestNonce: Data) {
+    init(host: SyncJoinParty, guest: SyncJoinParty, journal: UUID, hostNonce: Data, guestNonce: Data, scanned: Bool = false) {
         self.host = host
         self.guest = guest
         self.journal = journal
+        self.scanned = scanned
         transcript = SyncJoinCheck.transcript(old: host, new: guest, oldNonce: hostNonce, nonce: guestNonce)
+    }
+
+    private init(_ confirmation: Self, scanned: Bool) {
+        host = confirmation.host
+        guest = confirmation.guest
+        journal = confirmation.journal
+        transcript = confirmation.transcript
+        self.scanned = scanned
+    }
+
+    func provedByScan() -> Self {
+        Self(self, scanned: true)
     }
 }
 
@@ -65,12 +85,14 @@ nonisolated enum SyncJoinStep: Hashable, Sendable {
 }
 
 /// The device that has the journal. The slot must read, in order: the new device's commit, this
-/// device's offer, the new device's reveal. Anything else fails.
+/// device's offer, the new device's reveal, and after a reveal that carries a proof, this
+/// device's own proof. Anything else fails.
 nonisolated struct SyncJoinHost: Sendable {
     enum State: Hashable, Sendable {
         case waitingForCommit
         case waitingForOwnOffer(commit: Data, guest: String)
         case waitingForReveal(commit: Data, guest: String)
+        case waitingForOwnProof(SyncJoinConfirmation, guest: String)
         case confirming(SyncJoinConfirmation)
         case failed(SyncJoinFailure)
     }
@@ -79,19 +101,23 @@ nonisolated struct SyncJoinHost: Sendable {
     let journal: UUID
     /// Sent in the offer, after the new device's commit has fixed its own nonce.
     private let nonce: Data
+    /// The secret the QR code holds beside the code, which a new device that scanned it proves.
+    private let secret: Data?
     private(set) var state = State.waitingForCommit
     /// The number of the last message taken.
     private(set) var seen = 0
     private var offer: Data?
+    private var proof: Data?
 
-    init(me: SyncJoinParty, journal: UUID, nonce: Data) {
+    init(me: SyncJoinParty, journal: UUID, nonce: Data, secret: Data? = nil) {
         self.me = me
         self.journal = journal
         self.nonce = nonce
+        self.secret = secret
     }
 
-    init(me: SyncJoinParty, journal: UUID) {
-        self.init(me: me, journal: journal, nonce: SyncJoinMessage.freshNonce())
+    init(me: SyncJoinParty, journal: UUID, secret: Data? = nil) {
+        self.init(me: me, journal: journal, nonce: SyncJoinMessage.freshNonce(), secret: secret)
     }
 
     var isDone: Bool {
@@ -122,7 +148,9 @@ nonisolated struct SyncJoinHost: Sendable {
             return .wait
         case let .waitingForReveal(commit, guest):
             guard message.from == guest else { return fail(message.from == me.mailbox ? .outOfOrder : .thirdSender) }
-            guard case let .reveal(party, nonce) = SyncJoinMessage.decode(message.body) else { return fail(.malformed) }
+            guard case let .reveal(party, nonce, guestProof) = SyncJoinMessage.decode(message.body) else {
+                return fail(.malformed)
+            }
             guard party.mailbox == guest else { return fail(.wrongSender) }
             guard SyncJoinMessage.commitment(signingKey: party.signingKey, agreementKey: party.agreementKey, nonce: nonce)
                 == commit
@@ -131,6 +159,22 @@ nonisolated struct SyncJoinHost: Sendable {
             let confirmation = SyncJoinConfirmation(
                 host: me, guest: party, journal: journal, hostNonce: self.nonce, guestNonce: nonce,
             )
+            // A reveal without a proof is a typed code: the words decide.
+            guard let guestProof else {
+                state = .confirming(confirmation)
+                return .confirm(confirmation)
+            }
+            guard let secret, SyncJoinScanProof.verify(
+                guestProof, .guest, transcript: confirmation.transcript, secret: secret,
+            ) else { return fail(.proofMismatch) }
+            let proof = SyncJoinScanProof.proof(.host, transcript: confirmation.transcript, secret: secret)
+            guard let body = try? SyncJoinMessage.proof(proof).encoded else { return fail(.malformed) }
+            self.proof = body
+            state = .waitingForOwnProof(confirmation.provedByScan(), guest: guest)
+            return .post(body)
+        case let .waitingForOwnProof(confirmation, guest):
+            guard message.from == me.mailbox else { return fail(message.from == guest ? .outOfOrder : .thirdSender) }
+            guard message.body == proof else { return fail(.malformed) }
             state = .confirming(confirmation)
             return .confirm(confirmation)
         case .confirming, .failed:
@@ -145,29 +189,34 @@ nonisolated struct SyncJoinHost: Sendable {
 }
 
 /// The new device. It posts its commit first and must find it as the slot's first message; then
-/// the offer from the other device; then it reveals its keys and nonce.
+/// the offer from the other device; then it reveals its keys and nonce. A device that scanned
+/// the code puts its proof in the reveal and waits for the other device's proof after it.
 nonisolated struct SyncJoinGuest: Sendable {
     enum State: Hashable, Sendable {
         case waitingForOwnCommit
         case waitingForOffer
         case waitingForOwnReveal(host: SyncJoinParty, journal: UUID, hostNonce: Data, mailbox: String)
+        case waitingForProof(SyncJoinConfirmation, mailbox: String)
         case confirming(SyncJoinConfirmation)
         case failed(SyncJoinFailure)
     }
 
     let me: SyncJoinParty
     private let nonce: Data
+    /// The secret from the scanned QR code; `nil` for a typed code.
+    private let secret: Data?
     private(set) var state = State.waitingForOwnCommit
     private(set) var seen = 0
     private var reveal: Data?
 
-    init(me: SyncJoinParty, nonce: Data) {
+    init(me: SyncJoinParty, nonce: Data, secret: Data? = nil) {
         self.me = me
         self.nonce = nonce
+        self.secret = secret
     }
 
-    init(me: SyncJoinParty) {
-        self.init(me: me, nonce: SyncJoinMessage.freshNonce())
+    init(me: SyncJoinParty, secret: Data? = nil) {
+        self.init(me: me, nonce: SyncJoinMessage.freshNonce(), secret: secret)
     }
 
     /// The first message: posted before reading anything.
@@ -202,7 +251,15 @@ nonisolated struct SyncJoinGuest: Sendable {
             }
             guard party.mailbox == message.from else { return fail(.wrongSender) }
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
-            guard let reveal = try? SyncJoinMessage.reveal(me, nonce: nonce).encoded else { return fail(.malformed) }
+            let proof = secret.map { secret in
+                SyncJoinScanProof.proof(
+                    .guest, transcript: SyncJoinCheck.transcript(old: party, new: me, oldNonce: hostNonce, nonce: nonce),
+                    secret: secret,
+                )
+            }
+            guard let reveal = try? SyncJoinMessage.reveal(me, nonce: nonce, proof: proof).encoded else {
+                return fail(.malformed)
+            }
             self.reveal = reveal
             state = .waitingForOwnReveal(host: party, journal: journal, hostNonce: hostNonce, mailbox: message.from)
             return .post(reveal)
@@ -212,8 +269,20 @@ nonisolated struct SyncJoinGuest: Sendable {
             let confirmation = SyncJoinConfirmation(
                 host: party, guest: me, journal: journal, hostNonce: hostNonce, guestNonce: nonce,
             )
-            state = .confirming(confirmation)
-            return .confirm(confirmation)
+            guard secret != nil else {
+                state = .confirming(confirmation)
+                return .confirm(confirmation)
+            }
+            state = .waitingForProof(confirmation, mailbox: mailbox)
+            return .wait
+        case let .waitingForProof(confirmation, mailbox):
+            guard message.from == mailbox else { return fail(message.from == me.mailbox ? .outOfOrder : .thirdSender) }
+            guard case let .proof(proof) = SyncJoinMessage.decode(message.body) else { return fail(.malformed) }
+            guard let secret, SyncJoinScanProof.verify(proof, .host, transcript: confirmation.transcript, secret: secret)
+            else { return fail(.proofMismatch) }
+            let proved = confirmation.provedByScan()
+            state = .confirming(proved)
+            return .confirm(proved)
         case .confirming, .failed:
             return fail(.outOfOrder)
         }
@@ -225,16 +294,17 @@ nonisolated struct SyncJoinGuest: Sendable {
     }
 }
 
-/// Runs a side over a rendezvous until both devices can show the check words. A failure, an
-/// expiry or a cancellation spends the slot before it throws.
+/// Runs a side over a rendezvous until both devices can confirm. A failure, an expiry or a
+/// cancellation spends the slot before it throws.
 nonisolated enum SyncJoinExchange {
     /// The old device: waits for the new device, answers it, and returns the confirmation to show.
-    /// After the person's answer the caller spends the slot (``SyncJoinRendezvous/spend(_:)``).
+    /// `secret` is the one its QR code holds beside the code. After the person's answer the caller
+    /// spends the slot (``SyncJoinRendezvous/spend(_:)``).
     static func host(
-        code: SyncJoinCode, me: SyncJoinParty, journal: UUID, rendezvous: some SyncJoinRendezvous,
+        code: SyncJoinCode, secret: Data? = nil, me: SyncJoinParty, journal: UUID, rendezvous: some SyncJoinRendezvous,
         until deadline: ContinuousClock.Instant,
     ) async throws -> SyncJoinConfirmation {
-        var machine = SyncJoinHost(me: me, journal: journal)
+        var machine = SyncJoinHost(me: me, journal: journal, secret: secret)
         return try await run(slot: code.slot, rendezvous: rendezvous, deadline: deadline, seen: { machine.seen }) {
             machine.receive($0)
         }

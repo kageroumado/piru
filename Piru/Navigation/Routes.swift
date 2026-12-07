@@ -428,11 +428,11 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case pairing(shownTo: UUID? = nil)
     /// A share or pairing code that just arrived, held by ``ShareInbox``.
     case shareInbox
-    /// Settings ▸ Data & Backup ▸ Add a Device: this device's join code, then the match prompt.
+    /// Settings ▸ Sharing ▸ Add a Device: this device's join code, then the prompt to add the device.
     case syncAddDevice
-    /// Join with a Code: the new device's side. `code` comes from a scanned or tapped
-    /// `piru://sync-join` link.
-    case syncJoin(code: String? = nil)
+    /// Join with a Code: the new device's side. `code` and `secret` come from a scanned or
+    /// tapped `piru://sync-join` link (``SyncJoinInvite``).
+    case syncJoin(code: String? = nil, secret: Data? = nil)
     /// Entry detail sheet. Carries the entry's stable `id` with `timestamp`
     /// as the resolution fallback (see `PushRoute` — same compatibility
     /// contract for pre-V4 payloads and id-less `piru://entry/<ts>` URLs).
