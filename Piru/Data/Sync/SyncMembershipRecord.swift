@@ -80,10 +80,9 @@ nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
 ///
 /// Resolution starts from the anchor (the journal's founding statement, which a device learns
 /// when it founds the journal or from its welcome) and admits a device only on the signature of a
-/// device already admitted. A removal is final: a removed device id never returns, and a removal
-/// wins over any concurrent admission of the same id. A removed device's admissions stand only
-/// if its remover had seen them, so it cannot sign itself, or a new key, back in.
-/// ``resolve()`` states the rules and their known limit.
+/// device already admitted. A removal is final: a removed device id never returns, and a removed
+/// device's admissions stand only if its remover had seen them. ``resolve()`` states the rules
+/// and their accepted limit.
 nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     enum ResolveError: Error, Equatable {
         case noAnchor
@@ -97,6 +96,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         /// The device id is already in the record with other keys, or was removed.
         case deviceTaken
         case unknownDevice
+        /// The record refused the signed statement: it is full.
+        case refused
     }
 
     /// One device as the record resolves it.
@@ -198,42 +199,67 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 
     // MARK: Merging
 
+    /// The most statements a record stores; at this many it refuses new ones.
+    static let maxStatements = 10000
+    /// The most statements one signer key may have held, waiting on predecessors; at this many
+    /// it refuses that key's next held statement.
+    static let maxHeldPerKey = 64
+
     /// Takes in every statement of `other` for the same journal and anchor that ``insert(_:)``
-    /// accepts. Answers whether any was new.
+    /// accepts, predecessors first. Answers whether any was new.
     @discardableResult
     mutating func merge(_ other: Self) -> Bool {
         guard other.journal == journal, other.anchor == anchor else { return false }
+        let incoming = other.statements.filter { statements[$0.key] == nil }
+            .map { (id: $0.key, signed: $0.value, seen: $0.value.statement?.seen.count ?? .max) }
+            .sorted { ($0.seen, $0.id) < ($1.seen, $1.id) }
         var changed = false
-        for id in other.statements.keys.sorted() where statements[id] == nil {
-            if let statement = other.statements[id], insert(statement) {
-                changed = true
-            }
+        for statement in incoming where insert(statement.signed) {
+            changed = true
         }
         return changed
     }
 
-    /// Adds one statement as it arrived, keyed by its own hash, when it could ever count: it
-    /// decodes, names this journal, admits or removes, and its `seen` holds the anchor. A
-    /// statement that waits on predecessors is held. At ``maxStatements`` the record first drops
-    /// every statement that does not count as things stand, so held junk never locks it.
+    /// Stores one statement as it arrived, keyed by its own hash, when it could count: it
+    /// decodes, names this journal, admits or removes, its `seen` holds the anchor, and it is
+    /// signed by a key that an admission in the record already names for its signer. One that
+    /// waits on predecessors is held, up to ``maxHeldPerKey`` per key. At either cap the record
+    /// refuses; it never drops what it stores.
     @discardableResult
     mutating func insert(_ statement: SignedSyncMembershipStatement) -> Bool {
-        guard statements[statement.id] == nil, let decoded = statement.statement, decoded.journal == journal,
-              decoded.kind != .found, decoded.seen.contains(anchor), decoded.seen.count < Self.maxStatements
+        guard statements.count < Self.maxStatements, statements[statement.id] == nil,
+              let decoded = statement.statement, decoded.journal == journal, decoded.kind != .found,
+              decoded.seen.contains(anchor), decoded.seen.count < Self.maxStatements,
+              let key = knownKey(of: decoded.signer, for: statement)
         else { return false }
-        if statements.count >= Self.maxStatements {
-            guard let resolved = try? resolve() else { return false }
-            statements = statements.filter { resolved.verified.contains($0.key) }
-            guard statements.count < Self.maxStatements else { return false }
+        if !isGrounded(decoded) {
+            let held = statements.values.count {
+                guard let other = $0.statement else { return false }
+                return other.signer == decoded.signer && !isGrounded(other) && $0.isSigned(by: key)
+            }
+            guard held < Self.maxHeldPerKey else { return false }
         }
         statements[statement.id] = statement
         return true
     }
 
+    /// The key an admission in the record names for `signer` that signed `statement`.
+    private func knownKey(of signer: SyncDeviceID, for statement: SignedSyncMembershipStatement) -> Data? {
+        statements.values.lazy
+            .compactMap(\.statement)
+            .filter { $0.kind != .remove && $0.device == signer }
+            .compactMap(\.signingKey)
+            .first { statement.isSigned(by: $0) }
+    }
+
+    private func isGrounded(_ statement: SyncMembershipStatement) -> Bool {
+        statement.seen.allSatisfy { statements[$0] != nil }
+    }
+
     // MARK: Signing
 
     /// Admits `device` with its keys on `identity`'s signature. Throws when `identity` is not an
-    /// active member, or when the id is removed or held by other keys.
+    /// active member, when the id is removed or held by other keys, or when the record is full.
     mutating func admit(
         _ device: SyncDeviceID, person: UUID, signingKey: Data, agreementKey: Data, name: String, platform: String,
         by identity: SyncIdentity, now: Int64,
@@ -268,13 +294,12 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     }
 
     private mutating func sign(_ statement: SyncMembershipStatement, with identity: SyncIdentity) throws {
-        try insert(SignedSyncMembershipStatement.sign(statement, with: identity.signingKey))
+        guard try insert(SignedSyncMembershipStatement.sign(statement, with: identity.signingKey)) else {
+            throw SignError.refused
+        }
     }
 
     // MARK: Resolution
-
-    /// The most statements a record resolves; a larger one is refused.
-    static let maxStatements = 10000
 
     private struct Entry {
         let id: String
@@ -287,30 +312,29 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// alone, whatever order they arrived in, in one pass over them in causal order:
     ///
     /// 1. **Grounding.** A statement takes part only once every id in its `seen` is present and
-    ///    valid, and its `seen` holds the anchor and everything each of those statements saw, so
-    ///    `seen` is its whole causal past. Until then it waits; a fabricated predecessor keeps it
-    ///    waiting for good. Statements are taken in causal order, ties broken by id.
-    /// 2. **Validity.** A statement is valid when its signer is admitted in the state its past
-    ///    builds (rule 6) and its signature verifies with the key the signer was admitted under.
-    /// 3. **Effect.** A valid statement takes effect when its signer is active in that state and:
-    ///    an admission names a device id that state has never admitted; a removal names a device
-    ///    that state has admitted. A removal of the founder by another device takes effect only
-    ///    while that state holds another active device of the owner that the remover did not
-    ///    bring in, directly or down a chain of admissions. Whether a statement takes effect
-    ///    depends on its own past alone, so concurrent statements never decide each other.
-    /// 4. **Removed signers.** A removal sets aside every statement of the device it removes that
-    ///    it had not seen, however that statement is dated, except the device's removal of the
-    ///    remover itself, so two devices that remove each other concurrently are both removed. A
-    ///    removal that is itself open to being set aside this way sets nothing aside, so a ring
-    ///    of concurrent removals all take effect.
-    /// 5. **Chains.** An admission counts only while its signer's own admission counts, back to
-    ///    the founder. A device whose chain holds a set-aside admission is no member, and nothing
-    ///    it signs counts.
-    /// 6. **State.** The state of a set of statements is every device admitted by a counting
-    ///    admission in it (the first in causal order, for an id two admit at once), marked removed
-    ///    when a counting removal in it names it. A removed id never returns. The founder rule of
-    ///    3 holds again over the whole state: the founder stays unless, after every removal in
-    ///    it, an active device of the owner remains outside the remover's admission subtree.
+    ///    verified, and its `seen` holds the anchor and everything each of those statements saw,
+    ///    so `seen` is its whole causal past. Until then it waits. Statements are taken in causal
+    ///    order, ties broken by id.
+    /// 2. **Verified.** A statement is verified when its signer is admitted in the state its past
+    ///    builds (rule 5) and its signature verifies with the key the signer was admitted under.
+    /// 3. **Admission.** A verified admission counts when its signer is active in that state and
+    ///    the state has never admitted the id.
+    /// 4. **Removal.** A verified removal counts when its signer is active in that state and the
+    ///    state has admitted the target. Any device can be removed this way, the founder too.
+    /// 5. **State.** The state of a set of statements is the devices its counting admissions
+    ///    admit (the first in causal order, for an id two admit at once), with every device a
+    ///    counting removal names marked removed. An admission signed by a device that a counting
+    ///    removal removes, and that removal had not seen, is left out however it is dated, and so
+    ///    is every admission down a chain from it. A removed id never returns.
+    ///
+    /// Each rule reads a statement's own past alone, so concurrent statements never decide each
+    /// other.
+    ///
+    /// Accepted limit: with no trusted clock, a removed device can backdate removals of other
+    /// devices, and those count as concurrent removals. A device holding such a removal can
+    /// still be unlocked and in a thief's hands, and such a device already holds the whole
+    /// journal. Should a fight leave no device standing, Reset Sync on any device starts a fresh
+    /// journal from that device's data, under a new identity, and the others join it with a code.
     func resolve() throws -> Resolved {
         guard statements.count <= Self.maxStatements else { throw ResolveError.tooLarge }
         var entries: [String: Entry] = [:]
@@ -327,14 +351,14 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 
         let order = causalOrder(entries)
         var judge = Judge(
-            entries: entries, anchor: anchor, owner: owner, founder: founding.statement.device,
+            entries: entries, anchor: anchor,
             position: Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1.id, $0) }),
         )
         for entry in order {
             judge.judge(entry)
         }
         return Resolved(
-            journal: journal, owner: owner, members: judge.state(of: judge.valid), verified: judge.valid,
+            journal: journal, owner: owner, members: judge.state(of: judge.verified), verified: judge.verified,
         )
     }
 
@@ -368,118 +392,56 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     private struct Judge {
         let entries: [String: Entry]
         let anchor: String
-        let owner: UUID
-        let founder: SyncDeviceID
         let position: [String: Int]
-        /// Statements whose signer was admitted in their past and whose signature verified.
-        private(set) var valid: Set<String> = []
-        /// Statements that take effect by their own past (rule 3).
-        private(set) var effective: Set<String> = []
+        /// Rule 2.
+        private(set) var verified: Set<String> = []
+        /// Rules 3 and 4.
+        private(set) var counting: Set<String> = []
 
-        /// Rules 2 and 3 for one statement, whose predecessors have all been judged.
+        /// Rules 2 to 4 for one statement, whose predecessors have all been judged.
         mutating func judge(_ entry: Entry) {
             if entry.id == anchor {
-                valid.insert(entry.id)
-                effective.insert(entry.id)
+                verified.insert(entry.id)
+                counting.insert(entry.id)
                 return
             }
-            guard entry.seen.isSubset(of: valid) else { return }
+            guard entry.seen.isSubset(of: verified) else { return }
             let past = state(of: entry.seen)
             let statement = entry.statement
             guard let signer = past[statement.signer], entry.signed.isSigned(by: signer.signingKey) else { return }
-            valid.insert(entry.id)
+            verified.insert(entry.id)
             guard !signer.removed else { return }
-            let takesEffect = switch statement.kind {
-            case .found:
-                false
-            case .admit:
-                past[statement.device] == nil && SyncMembershipRecord.member(from: statement) != nil
-            case .remove:
-                past[statement.device] != nil && mayRemove(statement.device, by: statement.signer, in: past)
+            let counts = switch statement.kind {
+            case .found: false
+            case .admit: past[statement.device] == nil && SyncMembershipRecord.member(from: statement) != nil
+            case .remove: past[statement.device] != nil
             }
-            if takesEffect {
-                effective.insert(entry.id)
+            if counts {
+                counting.insert(entry.id)
             }
         }
 
-        private func mayRemove(_ device: SyncDeviceID, by remover: SyncDeviceID, in past: [SyncDeviceID: Member]) -> Bool {
-            guard device == founder, remover != founder else { return true }
-            return past.values.contains {
-                !$0.removed && $0.person == owner && $0.device != founder
-                    && !Self.descends($0.device, from: remover, in: past)
-            }
-        }
-
-        /// Whether `device` is `ancestor` or was admitted by it, directly or down a chain of admissions.
-        private static func descends(
-            _ device: SyncDeviceID, from ancestor: SyncDeviceID, in members: [SyncDeviceID: Member],
-        ) -> Bool {
-            var current = device
-            var visited: Set<SyncDeviceID> = []
-            while visited.insert(current).inserted {
-                if current == ancestor { return true }
-                guard let member = members[current], member.addedBy != current else { return false }
-                current = member.addedBy
-            }
-            return false
-        }
-
-        /// Rules 4 to 6: the members a set of judged statements establishes.
+        /// Rule 5: the members a set of judged statements establishes.
         func state(of ids: Set<String>) -> [SyncDeviceID: Member] {
-            let taken = ids.filter { effective.contains($0) }
+            let taken = ids.filter { counting.contains($0) }
                 .compactMap { entries[$0] }
                 .sorted { (position[$0.id] ?? .max) < (position[$1.id] ?? .max) }
             var removalsOf: [SyncDeviceID: [Entry]] = [:]
             for entry in taken where entry.statement.kind == .remove {
                 removalsOf[entry.statement.device, default: []].append(entry)
             }
-            // Whether `removal` sets `entry` aside: it removed the signer without seeing `entry`,
-            // and `entry` is not the signer's removal of that remover.
-            func setsAside(_ removal: Entry, _ entry: Entry) -> Bool {
-                removal.id != entry.id && !removal.seen.contains(entry.id)
-                    && !(entry.statement.kind == .remove && entry.statement.device == removal.statement.signer)
-            }
-            var exposed: [String: Bool] = [:]
-            func isExposed(_ removal: Entry) -> Bool {
-                if let known = exposed[removal.id] { return known }
-                let result = removalsOf[removal.statement.signer, default: []].contains { setsAside($0, removal) }
-                exposed[removal.id] = result
-                return result
-            }
-            func isSetAside(_ entry: Entry) -> Bool {
-                removalsOf[entry.statement.signer, default: []].contains { setsAside($0, entry) && !isExposed($0) }
-            }
-
             var members: [SyncDeviceID: Member] = [:]
-            var removers: [SyncDeviceID: Set<SyncDeviceID>] = [:]
-            for entry in taken {
+            for entry in taken where entry.statement.kind != .remove {
                 let statement = entry.statement
-                if entry.id == anchor {
-                    members[statement.device] = SyncMembershipRecord.member(from: statement)
-                    continue
+                if entry.id != anchor {
+                    let unseenByRemover = removalsOf[statement.signer, default: []].contains { !$0.seen.contains(entry.id) }
+                    guard members[statement.signer] != nil, !unseenByRemover else { continue }
                 }
-                guard members[statement.signer] != nil, !isSetAside(entry) else { continue }
-                switch statement.kind {
-                case .found:
-                    continue
-                case .admit:
-                    if members[statement.device] == nil {
-                        members[statement.device] = SyncMembershipRecord.member(from: statement)
-                    }
-                case .remove:
-                    removers[statement.device, default: []].insert(statement.signer)
+                if members[statement.device] == nil {
+                    members[statement.device] = SyncMembershipRecord.member(from: statement)
                 }
             }
-            for (target, signers) in removers where members[target] != nil {
-                if target == founder {
-                    let stands = signers.contains { remover in
-                        remover == founder || members.values.contains {
-                            $0.device != founder && $0.person == owner && removers[$0.device] == nil
-                                && !Self.descends($0.device, from: remover, in: members)
-                        }
-                    }
-                    guard stands else { continue }
-                }
+            for target in removalsOf.keys {
                 members[target]?.removed = true
             }
             return members
