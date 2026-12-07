@@ -61,8 +61,8 @@ struct UsageHeatmapSection: View {
             }
         }
         .onChange(of: categoryFilter) {
-            // The grid no longer selects a day the new pill has nothing on, so
-            // the hour chart stops narrowing to it too.
+            // The grid can't select a day the new pill has nothing on, so the
+            // hour chart doesn't narrow to it either.
             if let selectedDay, hours.byDay[selectedDay]?.bins(category: categoryFilter).contains(where: { $0 > 0 }) != true {
                 self.selectedDay = nil
             }
