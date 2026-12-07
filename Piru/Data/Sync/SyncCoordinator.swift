@@ -246,6 +246,9 @@ final class SyncCoordinator {
         await turnedOff()
         do {
             try await resetSync()
+            // Sync stays off, so no engine start renews the identity: renew it here, or the next
+            // Join would offer the removed device id, which the record never admits again.
+            _ = try SyncIdentity.load(renew: true)
         } catch {
             log.error("Sync not reset after removal: \(String(describing: error), privacy: .public)")
         }
@@ -402,7 +405,9 @@ final class SyncCoordinator {
                 of: running.identity, journal: engine.replica.journal, members: running.members,
             ) {
                 passAgain = false
-                await removed(by: remover)
+                // Its own task: this pass may run in the listener, which leaving cancels, and the
+                // mailbox deletion must not be cancelled with it.
+                Task(name: "Leave the journal that removed this device") { await self.removed(by: remover) }
                 return
             }
             for reply in replies {
