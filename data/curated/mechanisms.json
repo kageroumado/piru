@@ -1450,7 +1450,7 @@
   {
     "name": "Nitrous",
     "summary": "NMDA Antagonist, Endogenous Opioid Releaser, and GABA Modulator",
-    "description": "Produces analgesia and dissociative effects through multiple mechanisms: NMDA receptor antagonism, stimulation of endogenous opioid peptide release, positive modulation of GABA-A receptors, and inhibition of certain potassium channels. Separately, it inactivates vitamin B12 (cobalamin) by oxidizing its cobalt atom, which can cause functional B12 deficiency and neurological damage with repeated heavy use.",
+    "description": "Produces analgesia and dissociative effects through multiple mechanisms: NMDA receptor antagonism, stimulation of endogenous opioid peptide release, positive modulation of GABA-A receptors, and inhibition of certain potassium channels. Separately, it inactivates vitamin B12 (cobalamin) by irreversibly oxidizing its cobalt ion, which disables methionine synthase and can cause functional B12 deficiency and neurological damage with repeated heavy use.",
     "bindings": [
       {
         "target": "NMDA",
@@ -1467,6 +1467,10 @@
         "action": "modulator",
         "affinity_tier": 1
       }
+    ],
+    "references": [
+      "https://cdn.who.int/media/docs/default-source/46th-ecdd/nitrous-oxide_46th-ecdd_critical-review_public-version.pdf",
+      "10.1001/archsurg.1993.01420240099018"
     ]
   },
   {
