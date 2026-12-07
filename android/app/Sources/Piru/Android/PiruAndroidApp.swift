@@ -77,7 +77,11 @@ private struct JournalRoot: View {
         AndroidPlatform.adoptDeviceTimeZone(identifier)
     }
 
-    /* SKIP @bridge */ public func onLaunch() {}
+    /* SKIP @bridge */ public func onLaunch() {
+        #if DEBUG
+            Task.detached(name: "Sync interop vectors") { SyncInteropProbe.runIfAsked() }
+        #endif
+    }
 
     /// A return to the foreground. The activity also resumes as it launches, which on iOS is
     /// the launch task's work, so a resume counts only once the launch passes have run.
