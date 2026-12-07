@@ -21511,6 +21511,7 @@
       }
     },
     "A removed device gets no new changes. What it already has stays on it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -27378,6 +27379,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增你的用藥以查看依從性"
+          }
+        }
+      }
+    },
+    "Added" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入時間"
           }
         }
       }
@@ -63367,6 +63420,18 @@
             "value" : "전달되면 삭제"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagado assim que entregue"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаляется после доставки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64162,6 +64227,7 @@
       }
     },
     "Devices" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70550,6 +70616,18 @@
             "value" : "모든 변경 사항은 이 기기에서 암호화되고, 내 다른 기기와 공유한 사람만 열 수 있도록 봉인됩니다."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada alteração é criptografada aqui e selada para seus outros dispositivos e as pessoas com quem você compartilha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое изменение шифруется здесь и запечатывается для других твоих устройств и людей, с которыми ты делишься."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70588,6 +70666,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모든 변경 사항은 Ed25519로 서명되고 고유한 AES-256-GCM 키로 암호화되며, 그 키는 HPKE(X25519)로 각 수신 기기에 맞춰 봉인됩니다. 기기의 키는 그 기기를 떠나지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada alteração é assinada com Ed25519 e criptografada com sua própria chave AES-256-GCM, que é selada para cada dispositivo destinatário com HPKE (X25519). As chaves de um dispositivo nunca saem dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое изменение подписывается Ed25519 и шифруется собственным ключом AES-256-GCM, который запечатывается для каждого устройства-получателя через HPKE (X25519). Ключи устройства никогда его не покидают."
           }
         },
         "zh-Hans" : {
@@ -102988,6 +103078,18 @@
             "value" : "다른 기기에서도 저널을 이어 쓰고, 원하는 사람과 공유하세요. 직접 켜기 전까지 동기화는 꺼져 있습니다."
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenha seu diário nos seus outros dispositivos e compartilhe com quem você escolher. A sincronização fica desativada até você ativá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Держи журнал на других своих устройствах и делись им с теми, кого выберешь. Синхронизация выключена, пока ты её не включишь."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -102998,6 +103100,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓日記出現在你的其他裝置上，並分享給你選擇的人。在你開啟之前，同步一直保持關閉。"
+          }
+        }
+      }
+    },
+    "Keep your journal on your other devices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tu diario también en tus otros dispositivos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tu diario también en tus otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouve ton journal sur tes autres appareils."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에도 저널을 두세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenha seu diário também nos seus outros dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой журнал и на других твоих устройствах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让你的其他设备也有这本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓你的其他裝置也有這本日記。"
           }
         }
       }
@@ -104674,6 +104828,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次劑量 %@"
+          }
+        }
+      }
+    },
+    "Last Synced" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronización"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière synchronisation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 동기화"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя синхронизация"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次同步"
           }
         }
       }
@@ -132609,6 +132815,7 @@
       }
     },
     "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -132632,6 +132839,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "직접 켜기 전까지는 꺼져 있습니다. 모든 변경 사항은 이 기기에서 암호화되고, 내 다른 기기와 공유한 사람만 열 수 있도록 봉인됩니다. Piru의 릴레이는 봉인된 변경 사항을 전달만 하고 전달되면 바로 삭제하므로, Piru도 중간의 누구도 읽거나 바꿀 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativada até você ativá-la. Cada alteração é criptografada neste dispositivo e selada para seus outros dispositivos e as pessoas com quem você compartilha. O relay do Piru só repassa alterações seladas e apaga cada uma assim que é entregue, então nem o Piru nem ninguém no caminho pode lê-las ou alterá-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключена, пока ты её не включишь. Каждое изменение шифруется на этом устройстве и запечатывается для других твоих устройств и людей, с которыми ты делишься. Ретранслятор Piru только передаёт запечатанные изменения и удаляет каждое сразу после доставки, поэтому ни Piru, ни кто-либо по пути не может их прочитать или изменить."
           }
         },
         "zh-Hans" : {
@@ -133012,7 +133231,60 @@
         }
       }
     },
+    "On %lld devices" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %lld dispositivos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %lld dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur %lld appareils"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld대의 기기에서 사용 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em %lld dispositivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройствах: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %lld 台设备上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %lld 台裝置上"
+          }
+        }
+      }
+    },
     "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -133060,6 +133332,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在已有你日記的裝置上，前往「設定 ▸ 資料與備份 ▸ 加入裝置」取得代碼。"
+          }
+        }
+      }
+    },
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Compartir ▸ Añadir un dispositivo para obtener un código."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Compartir ▸ Añadir un dispositivo para obtener un código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un appareil qui a ton journal, va dans Réglages ▸ Partage ▸ Ajouter un appareil pour obtenir un code."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널이 있는 기기에서 설정 ▸ 공유 ▸ 기기 추가로 가서 코드를 받으세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em um dispositivo que tenha seu diário, vá em Ajustes ▸ Compartilhamento ▸ Adicionar dispositivo para obter um código."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройстве с твоим журналом открой Настройки ▸ Общий доступ ▸ Добавить устройство, чтобы получить код."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在已有你的日记的设备上，前往“设置”▸“共享”▸“添加设备”获取代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在已有你的日記的裝置上，前往「設定」▸「共享」▸「加入裝置」取得代碼。"
           }
         }
       }
@@ -133476,6 +133800,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此裝置上"
+          }
+        }
+      }
+    },
+    "On this device only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en este dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur cet appareil uniquement"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서만 사용 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только на этом устройстве"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在本设备上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在本裝置上"
           }
         }
       }
@@ -134261,6 +134637,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次輕點就能記下這次劑量的表現：比平時弱、和平時差不多，還是比平時強。"
+          }
+        }
+      }
+    },
+    "Only your devices have this journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tus dispositivos tienen este diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tus dispositivos tienen este diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls tes appareils ont ce journal."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 저널은 내 기기에만 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só seus dispositivos têm este diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот журнал есть только на твоих устройствах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有你的设备有这本日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有你的裝置有這本日記。"
           }
         }
       }
@@ -144763,6 +145191,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru의 릴레이는 봉인된 변경 사항을 전달만 하고 전달되면 바로 삭제하므로, Piru도 중간의 누구도 읽거나 바꿀 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relay do Piru só repassa alterações seladas e apaga cada uma assim que é entregue, então nem o Piru nem ninguém no caminho pode lê-las ou alterá-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ретранслятор Piru только передаёт запечатанные изменения и удаляет каждое сразу после доставки, поэтому ни Piru, ни кто-либо по пути не может их прочитать или изменить."
           }
         },
         "zh-Hans" : {
@@ -164361,6 +164801,18 @@
             "value" : "이 기기에서 봉인"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selado neste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запечатано на этом устройстве"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -170887,6 +171339,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與你共享"
+          }
+        }
+      }
+    },
+    "Sharing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общий доступ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享"
           }
         }
       }
@@ -184677,6 +185181,18 @@
             "value" : "동기화"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -184769,6 +185285,18 @@
             "value" : "저널 동기화"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronize seu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизируй журнал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -184779,6 +185307,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步你的日記"
+          }
+        }
+      }
+    },
+    "Synced %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 동기화됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизировано %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@同步"
           }
         }
       }
@@ -194127,6 +194707,58 @@
         }
       }
     },
+    "This device stops syncing. Your journal stays here and on your other devices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo deja de sincronizar. Tu diario se queda aquí y en tus otros dispositivos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo deja de sincronizar. Tu diario se queda aquí y en tus otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil arrête la synchronisation. Ton journal reste ici et sur tes autres appareils."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 동기화를 멈춥니다. 저널은 이 기기와 다른 기기에 그대로 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo para de sincronizar. Seu diário continua aqui e nos seus outros dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство перестанет синхронизироваться. Журнал останется здесь и на других твоих устройствах."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备会停止同步。你的日记仍留在这里和你的其他设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置會停止同步。你的日記仍留在這裡和你的其他裝置上。"
+          }
+        }
+      }
+    },
     "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -200545,6 +201177,110 @@
         }
       }
     },
+    "Turn Off Sync" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar sincronización"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la synchronisation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 끄기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить синхронизацию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉同步"
+          }
+        }
+      }
+    },
+    "Turn Off Sync?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar sincronización?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar sincronización?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la synchronisation ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화를 끌까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar sincronização?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить синхронизацию?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要关闭同步吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要關閉同步嗎？"
+          }
+        }
+      }
+    },
     "Turn On" : {
       "localizations" : {
         "es" : {
@@ -200726,6 +201462,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동기화 켜기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить синхронизацию"
           }
         },
         "zh-Hans" : {
@@ -206712,6 +207460,58 @@
         }
       }
     },
+    "Waiting for %@ to add this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que %@ añada este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que %@ añada este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente que %@ ajoute cet appareil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 이 기기를 추가하기를 기다리는 중입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando %@ adicionar este dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждём, пока %@ добавит это устройство."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待“%@”添加这台设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待「%@」加入這台裝置。"
+          }
+        }
+      }
+    },
     "Waiting for %@ to confirm the same words." : {
       "localizations" : {
         "es" : {
@@ -211743,6 +212543,18 @@
             "value" : "공유할 사람은 내가 선택"
           }
         },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escolhe quem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты выбираешь, с кем"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213063,6 +213875,58 @@
         }
       }
     },
+    "Your Devices" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus dispositivos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes appareils"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 기기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus dispositivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои устройства"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的裝置"
+          }
+        }
+      }
+    },
     "Your entries sync between your iPhone and a paired Apple Watch." : {
       "localizations" : {
         "es" : {
@@ -214283,6 +215147,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다른 기기는 그 기기에서도 동기화를 켜면 참여합니다. 다른 사람은 내가 공유한 뒤에만 내 저널을 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus outros dispositivos entram quando a sincronização também estiver ativada neles. Uma pessoa só vê seu diário depois que você o compartilha com ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие твои устройства подключатся, когда синхронизация включится и на них. Человек увидит твой журнал, только когда ты им поделишься."
           }
         },
         "zh-Hans" : {

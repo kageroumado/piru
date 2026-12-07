@@ -39,6 +39,20 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "Sharing": "공유",
+    "Keep your journal on your other devices.": "다른 기기에도 저널을 두세요.",
+    "On %lld devices": "%lld대의 기기에서 사용 중",
+    "On this device only": "이 기기에서만 사용 중",
+    "Synced %@": "%@ 동기화됨",
+    "Your Devices": "내 기기",
+    "Only your devices have this journal.": "이 저널은 내 기기에만 있습니다.",
+    "Turn Off Sync": "동기화 끄기",
+    "Turn Off Sync?": "동기화를 끌까요?",
+    "This device stops syncing. Your journal stays here and on your other devices.": "이 기기는 동기화를 멈춥니다. 저널은 이 기기와 다른 기기에 그대로 남습니다.",
+    "Added": "추가됨",
+    "Last Synced": "마지막 동기화",
+    "Waiting for %@ to add this device.": "%@에서 이 기기를 추가하기를 기다리는 중입니다.",
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "저널이 있는 기기에서 설정 ▸ 공유 ▸ 기기 추가로 가서 코드를 받으세요.",
     # Sync: joining a device and the device list
     "Devices": "기기",
     "This Device": "이 기기",

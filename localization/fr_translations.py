@@ -8,6 +8,20 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Sharing": "Partage",
+    "Keep your journal on your other devices.": "Retrouve ton journal sur tes autres appareils.",
+    "On %lld devices": "Sur %lld appareils",
+    "On this device only": "Sur cet appareil uniquement",
+    "Synced %@": "Synchronisé %@",
+    "Your Devices": "Tes appareils",
+    "Only your devices have this journal.": "Seuls tes appareils ont ce journal.",
+    "Turn Off Sync": "Désactiver la synchronisation",
+    "Turn Off Sync?": "Désactiver la synchronisation ?",
+    "This device stops syncing. Your journal stays here and on your other devices.": "Cet appareil arrête la synchronisation. Ton journal reste ici et sur tes autres appareils.",
+    "Added": "Ajouté",
+    "Last Synced": "Dernière synchronisation",
+    "Waiting for %@ to add this device.": "En attente que %@ ajoute cet appareil.",
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "Sur un appareil qui a ton journal, va dans Réglages ▸ Partage ▸ Ajouter un appareil pour obtenir un code.",
     # Sync: joining a device and the device list
     "Devices": "Appareils",
     "This Device": "Cet appareil",

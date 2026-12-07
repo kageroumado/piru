@@ -20,6 +20,36 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    # Sync: the Sharing screen
+    "Sharing": ("共享", "共享"),
+    "Keep your journal on your other devices.": (
+        "让你的其他设备也有这本日记。",
+        "讓你的其他裝置也有這本日記。",
+    ),
+    "On %lld devices": ("已在 %lld 台设备上", "已在 %lld 台裝置上"),
+    "On this device only": ("仅在本设备上", "僅在本裝置上"),
+    "Synced %@": ("%@同步", "%@同步"),
+    "Your Devices": ("你的设备", "你的裝置"),
+    "Only your devices have this journal.": (
+        "只有你的设备有这本日记。",
+        "只有你的裝置有這本日記。",
+    ),
+    "Turn Off Sync": ("关闭同步", "關閉同步"),
+    "Turn Off Sync?": ("要关闭同步吗？", "要關閉同步嗎？"),
+    "This device stops syncing. Your journal stays here and on your other devices.": (
+        "这台设备会停止同步。你的日记仍留在这里和你的其他设备上。",
+        "這台裝置會停止同步。你的日記仍留在這裡和你的其他裝置上。",
+    ),
+    "Added": ("添加时间", "加入時間"),
+    "Last Synced": ("上次同步", "上次同步"),
+    "Waiting for %@ to add this device.": (
+        "正在等待“%@”添加这台设备。",
+        "正在等待「%@」加入這台裝置。",
+    ),
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": (
+        "在已有你的日记的设备上，前往“设置”▸“共享”▸“添加设备”获取代码。",
+        "在已有你的日記的裝置上，前往「設定」▸「共享」▸「加入裝置」取得代碼。",
+    ),
     # Sync: joining a device and the device list
     "Devices": ("设备", "裝置"),
     "This Device": ("本设备", "本裝置"),
@@ -11356,6 +11386,20 @@ if __name__ == "__main__":
     # Sync: joining a device and the device list
     NEW_KEYS.update(
         {
+            "Sharing",
+            "Keep your journal on your other devices.",
+            "On %lld devices",
+            "On this device only",
+            "Synced %@",
+            "Your Devices",
+            "Only your devices have this journal.",
+            "Turn Off Sync",
+            "Turn Off Sync?",
+            "This device stops syncing. Your journal stays here and on your other devices.",
+            "Added",
+            "Last Synced",
+            "Waiting for %@ to add this device.",
+            "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.",
             "Devices",
             "This Device",
             "Added %@",

@@ -24,6 +24,20 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Sharing": "Compartir",
+    "Keep your journal on your other devices.": "Ten tu diario también en tus otros dispositivos.",
+    "On %lld devices": "En %lld dispositivos",
+    "On this device only": "Solo en este dispositivo",
+    "Synced %@": "Sincronizado %@",
+    "Your Devices": "Tus dispositivos",
+    "Only your devices have this journal.": "Solo tus dispositivos tienen este diario.",
+    "Turn Off Sync": "Desactivar sincronización",
+    "Turn Off Sync?": "¿Desactivar sincronización?",
+    "This device stops syncing. Your journal stays here and on your other devices.": "Este dispositivo deja de sincronizar. Tu diario se queda aquí y en tus otros dispositivos.",
+    "Added": "Añadido",
+    "Last Synced": "Última sincronización",
+    "Waiting for %@ to add this device.": "Esperando a que %@ añada este dispositivo.",
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Compartir ▸ Añadir un dispositivo para obtener un código.",
     # Sync: joining a device and the device list
     "Devices": "Dispositivos",
     "This Device": "Este dispositivo",
