@@ -277,6 +277,11 @@ struct SessionBodyLoadModel {
     }
 
     private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance) -> Date? {
+        if let course = active.zeroOrderCourse, let first = active.doses.first,
+           let zeroOrder = first.kinetics.zeroOrder {
+            let mgPerUnit = zeroOrder.doseMg / first.amount
+            return course.dateUntilRemaining(target * active.totalDosed * mgPerUnit * course.kinetics.bioavailability)
+        }
         // A release still running (Jornay PM's 10 h lag, Concerta's core) holds the
         // dose in the body past ten half-lives of a tablet, so the horizon covers it.
         let horizonMinutes = active.doses.map { $0.kinetics.tailMinutes(halfLives: 10) }.max() ?? 0
@@ -285,12 +290,7 @@ struct SessionBodyLoadModel {
         var minutesAhead = 0.0
         while minutesAhead <= horizonMinutes {
             let when = now.addingTimeInterval(minutesAhead * 60)
-            var remaining = 0.0
-            for dose in active.doses {
-                let elapsed = when.timeIntervalSince(dose.timestamp) / 60
-                guard elapsed >= 0 else { continue }
-                remaining += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
-            }
+            let remaining = active.remaining(at: when)
             if remaining <= target * active.totalDosed { return when }
             minutesAhead += stepMinutes
         }

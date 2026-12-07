@@ -394,11 +394,12 @@ extension SessionStateExport {
 
     private static func zeroOrderGroup(name: String, kinetics: PKModel.ZeroOrderKinetics, doses: [ZeroOrderDose], groupStart: Date, doseCount: Int, now: Date) -> EliminationGroup {
         let totalGrams = doses.reduce(0.0) { $0 + $1.doseMg } / 1_000
+        let course = PKModel.ZeroOrderCourse(
+            doses: doses.map { PKModel.ZeroOrderCourse.Dose(timestamp: groupStart.addingTimeInterval($0.offsetMinutes * 60), amountMg: $0.doseMg) },
+            kinetics: kinetics,
+        )
         func body(_ global: Double) -> Double { // grams
-            doses.reduce(0.0) { acc, dose in
-                let t = global - dose.offsetMinutes
-                return t >= 0 ? acc + PKModel.zeroOrderBodyContent(doseMg: dose.doseMg, at: t, kinetics: kinetics) / 1_000 : acc
-            }
+            course.content(at: groupStart.addingTimeInterval(global * 60)).remainingMg / kinetics.bioavailability / 1_000
         }
         let maxOffset = doses.map(\.offsetMinutes).max() ?? 0
         let cap = maxOffset + totalGrams * 1_000 / kinetics.vmaxMgPerMin + 180

@@ -40,6 +40,7 @@ struct InYourBodyView: View {
         hasher.combine(DoseLogService.shared.revision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
+        hasher.combine(UserProfileStore.shared.effectiveWeightKg)
         return hasher.finalize()
     }
 
@@ -145,9 +146,10 @@ struct InYourBodyView: View {
                     .sectionHeader()
                     .padding(.leading, Spacing.xs)
 
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    let current = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: substanceColors.colorMap, now: context.date)
                     VStack(spacing: Spacing.xl) {
-                        ForEach(activeSubstances) { active in
+                        ForEach(current) { active in
                             activeSubstanceCard(active)
                         }
                     }
@@ -206,6 +208,8 @@ struct InYourBodyView: View {
             }
             .buttonStyle(.plain)
 
+            AlcoholBACReadout(active: active)
+
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -230,9 +234,11 @@ struct InYourBodyView: View {
                             Text(Self.doseTimestampText(d.timestamp))
                                 .font(.caption2)
                                 .foregroundStyle(Theme.secondaryLabel)
-                            Text("\(d.remaining.doseFormatted) \(active.unit.unitDisplay(for: d.remaining)) left")
-                                .font(.caption2)
-                                .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
+                            if let remaining = d.remaining {
+                                Text("\(remaining.doseFormatted) \(active.unit.unitDisplay(for: remaining)) left")
+                                    .font(.caption2)
+                                    .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
+                            }
                         }
                         .accessibilityElement(children: .combine)
                     }
