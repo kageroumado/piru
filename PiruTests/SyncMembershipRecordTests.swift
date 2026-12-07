@@ -507,15 +507,52 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `A statement whose past leaves out what its predecessors saw never takes effect`() throws {
+    func `Seen names the frontier, and a statement has seen everything below it`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
         try record.admit(b, by: a, person: owner, now: 2)
         let admitB = try #require(record.id(admitting: b.device))
         try record.admit(c, by: a, person: owner, now: 3)
-        let gapped = record.statements.keys.filter { $0 != admitB }.sorted()
-        try record.forge(.admit, about: d.device, keys: d, signer: a, seen: gapped)
-        #expect(try record.resolve().members[d.device] == nil)
+        let admitC = try #require(record.id(admitting: c.device))
+        #expect(record.statements[admitC]?.statement?.seen == [admitB])
+
+        // A removal naming only C's admission has seen B's admission too, so it counts.
+        try record.forge(.remove, about: b.device, keys: nil, signer: a, seen: [admitC])
+        #expect(try record.resolve().members[b.device]?.removed == true)
+        // A seen list that also names what is already below is taken, with the same past.
+        try record.forge(.admit, about: d.device, keys: d, signer: a, seen: [record.anchor, admitB, admitC], person: owner)
+        #expect(try record.resolve().isActive(d.device))
+        let frontier = try record.resolve().frontier
+        try record.forge(.remove, about: c.device, keys: nil, signer: a, seen: frontier)
+        let removal = try #require(record.statements.values.compactMap(\.statement).first { $0.kind == .remove && $0.device == c.device })
+        #expect(removal.seen.count == 2, "The frontier: B's removal and D's admission, each unseen by the other")
+    }
+
+    @Test
+    func `Concurrent branches merged give a frontier of one id per branch`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        var onB = record
+        try onB.admit(c, by: b, person: owner, now: 3)
+        try record.admit(d, by: a, person: owner, now: 3)
+        record.merge(onB)
+        let frontier = try record.resolve().frontier
+        #expect(try Set(frontier) == [#require(record.id(admitting: c.device)), #require(record.id(admitting: d.device))])
+        try record.remove(c.device, by: a, now: 4)
+        let removal = try #require(record.statements.values.compactMap(\.statement).first { $0.kind == .remove })
+        #expect(removal.seen == frontier)
+        // Every statement any producer signed lists its frontier, never its whole past.
+        #expect(record.statements.values.compactMap(\.statement).allSatisfy { $0.seen.count <= 2 })
+    }
+
+    @Test
+    func `A statement with more seen ids than the cap is refused`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        let wide = [record.anchor] + (0 ..< SyncMembershipRecord.maxSeenCount).map { "missing-\($0)" }
+        let stored = try record.forge(.admit, about: b.device, keys: b, signer: a, seen: wide, person: owner)
+        #expect(!stored)
     }
 
     @Test(arguments: 0 ..< 40)
@@ -573,6 +610,9 @@ struct SyncMembershipRecordTests {
         for piece in pieces.reversed() {
             reversed.merge(piece)
         }
+        // Every device keeps the same statements, not only the same members.
+        #expect(Set(gathered.statements.keys) == Set(settled.statements.keys))
+        #expect(Set(reversed.statements.keys) == Set(settled.statements.keys))
         #expect(try gathered.resolve() == expected)
         #expect(try reversed.resolve() == expected)
         #expect(expected.members[f.device] == nil)
@@ -583,29 +623,27 @@ struct SyncMembershipRecordTests {
     @Test
     func `A causal chain ten thousand deep grounds without recursion`() async {
         let anchor = "anchor"
-        // Each link names only the one below it: the walk goes all the way down before the first
-        // links fail rule 1, so recursion would take one frame per link on the pool's stack. Only
-        // the two lowest links hold everything their predecessors saw.
+        // Each link names only the one below it, as an honest frontier does: the walk goes all
+        // the way down, so recursion would take one frame per link on the pool's stack.
         let deep = await Task.detached {
             var seen: [String: Set<String>] = ["0": [anchor]]
             for link in 1 ..< 10000 {
-                seen["\(link)"] = [anchor, "\(link - 1)"]
+                seen["\(link)"] = ["\(link - 1)"]
             }
             return SyncMembershipRecord.grounded(seen, anchor: anchor)
         }.value
-        #expect(deep == [anchor, "0", "1"])
+        #expect(deep.count == 10001)
 
-        // A chain whose every link saw its whole past, as an honest one does, grounds throughout.
-        let closed = await Task.detached {
-            var seen: [String: Set<String>] = [:]
-            var past: Set<String> = [anchor]
-            for link in 0 ..< 1000 {
-                seen["\(link)"] = past
-                past.insert("\(link)")
+        // A chain whose lowest link names a statement that is not there grounds nowhere, and
+        // neither does a cycle.
+        let broken = await Task.detached {
+            var seen: [String: Set<String>] = ["0": ["missing"], "x": ["y"], "y": ["x"]]
+            for link in 1 ..< 10000 {
+                seen["\(link)"] = ["\(link - 1)"]
             }
             return SyncMembershipRecord.grounded(seen, anchor: anchor)
         }.value
-        #expect(closed.count == 1001)
+        #expect(broken == [anchor])
     }
 
     // MARK: Storage
@@ -835,6 +873,9 @@ struct SyncMembershipRecordTests {
         let anchor = founding.anchor
         let count = 900
         // Each device admits the next, so every key but A's arrives in an admission sorted by id.
+        // Each names only the anchor in `seen`, so only A's admission stands. Resolving keeps the
+        // statement its device signed and drops the rest, signed by devices nothing admits, once
+        // every one has been decoded and verified.
         let devices = [a] + (0 ..< count).map { _ in makeIdentity() }
         let chain = try (0 ..< count).map { index in
             try founding.forged(.admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: [anchor])
@@ -849,10 +890,33 @@ struct SyncMembershipRecordTests {
         }
         let (half, halfCount) = try decode(chain[..<(count / 2)])
         let (full, fullCount) = try decode(chain[...])
-        #expect(halfCount == count / 2 + 1)
-        #expect(fullCount == count + 1)
+        #expect(halfCount == 3)
+        #expect(fullCount == 3)
         // Linear work doubles; quadratic work would quadruple.
         #expect(full < half * 3)
+    }
+
+    @Test
+    func `A merge takes in a chain of admissions longer than the limits on unsettled statements`() throws {
+        let a = makeIdentity()
+        var record = try founded(by: a)
+        let count = 300
+        // Each device admits the next, having seen its own admission.
+        let devices = [a] + (0 ..< count).map { _ in makeIdentity() }
+        var chain: [SignedSyncMembershipStatement] = []
+        for index in 0 ..< count {
+            let seen = chain.last.map { [$0.id] } ?? [record.anchor]
+            try chain.append(record.forged(.admit, about: devices[index + 1].device, keys: devices[index + 1], signer: devices[index], seen: seen))
+        }
+        let other = try SyncMembershipRecord(
+            journal: journal, anchor: record.anchor,
+            statements: record.statements.merging(chain.map { ($0.id, $0) }) { first, _ in first },
+        )
+        // Each admission counts on arrival, since the one before it made its signer active.
+        let changed = record.merge(other)
+        #expect(changed)
+        #expect(record.statements.count == count + 1)
+        #expect(try record.resolve().active.count == count + 1)
     }
 
     @Test
@@ -937,6 +1001,156 @@ struct SyncMembershipRecordTests {
         let decoded = try JSONDecoder().decode(SyncMembershipRecord.self, from: JSONEncoder().encode(record))
         #expect(decoded == record)
         #expect(try decoded.resolve() == record.resolve())
+    }
+
+    @Test
+    func `An unsettled flood fills its own budget, and a member still admits and removes`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        let bSaw = try record.resolve().frontier
+        try record.remove(b.device, by: a, now: 4)
+
+        // A's statements, each on the last, fill the counted budget to within 4 KiB.
+        var tip = try record.resolve().frontier
+        var bytes = record.statements.values.reduce(0) { $0 + $1.size }
+        let countedBudget = SyncMembershipRecord.maxRecordBytes - SyncMembershipRecord.maxHeldBytes
+        while bytes < countedBudget - 4096 {
+            let statement = try record.forged(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: tip)
+            let inserted = record.insert(statement)
+            try #require(inserted)
+            tip = [statement.id]
+            bytes += statement.size
+        }
+
+        // The removed B admits puppets with a backdated past, and each floods removals of
+        // members, until the unsettled budget refuses more.
+        var held = 0
+        var refused = false
+        for _ in 0 ..< SyncMembershipRecord.maxUnsettledPerSigner {
+            let puppet = makeIdentity()
+            let admission = try record.forged(.admit, about: puppet.device, keys: puppet, signer: b, seen: bSaw, person: owner)
+            guard record.insert(admission) else { refused = true; break }
+            held += admission.size
+            var last = admission.id
+            for _ in 1 ..< SyncMembershipRecord.maxUnsettledPerSigner {
+                let removal = try record.forged(.remove, about: c.device, keys: nil, signer: puppet, seen: [last])
+                guard record.insert(removal) else { refused = true; break }
+                held += removal.size
+                last = removal.id
+            }
+        }
+        #expect(refused)
+        #expect(held <= SyncMembershipRecord.maxHeldBytes)
+        #expect(held > SyncMembershipRecord.maxHeldBytes - 2048, "held \(held)")
+        #expect(record.statements.values.reduce(0) { $0 + $1.size } <= SyncMembershipRecord.maxRecordBytes)
+
+        let d = makeIdentity()
+        try record.admit(d, by: a, person: owner, now: 5)
+        try record.remove(c.device, by: a, now: 6)
+        let resolved = try record.resolve()
+        #expect(resolved.active.map(\.device) == [a.device, d.device])
+        // Resolving dropped the puppets' statements: no standing admission admits them.
+        #expect(record.statements.values.compactMap(\.statement).allSatisfy { $0.signer != b.device || $0.kind != .admit })
+    }
+
+    @Test
+    func `An unsettled statement cited only by unsettled ones gets no pass on the cap`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        // B, before it hears of its removal, signs a chain of removals of C, each citing the last.
+        var onB = record
+        var tip = try onB.resolve().frontier
+        for _ in 0 ..< SyncMembershipRecord.maxUnsettledPerSigner * 3 {
+            let statement = try onB.forged(.remove, about: c.device, keys: nil, signer: b, seen: tip)
+            let inserted = onB.insert(statement)
+            try #require(inserted)
+            tip = [statement.id]
+        }
+        try record.remove(b.device, by: a, now: 4)
+        let before = record.statements.count
+        record.merge(onB)
+        // Each cites the one before, but no citer counts here, so B's cap holds.
+        #expect(record.statements.count == before + SyncMembershipRecord.maxUnsettledPerSigner)
+        #expect(try record.resolve().isActive(c.device))
+    }
+
+    @Test
+    func `A thief removed by one device and removing three takes only that one with it`() throws {
+        let thief = makeIdentity(), o = makeIdentity(), h1 = makeIdentity(), h2 = makeIdentity()
+        var record = try founded(by: thief)
+        for (index, device) in [o, h1, h2].enumerated() {
+            try record.admit(device, by: thief, person: owner, now: Int64(2 + index))
+        }
+        var stolen = record
+        try record.remove(thief.device, by: o, now: 5)
+        for victim in [o, h1, h2] {
+            try stolen.remove(victim.device, by: thief, now: 6)
+        }
+        record.merge(stolen)
+        stolen.merge(record)
+        #expect(try record.resolve() == stolen.resolve())
+        let resolved = try record.resolve()
+        #expect(Set(resolved.members.values.filter(\.removed).map(\.device)) == [thief.device, o.device])
+        #expect(resolved.active.map(\.device) == [h1.device, h2.device])
+        #expect(record.isRemovedMutually(o.device))
+        #expect(record.isRemovedMutually(thief.device))
+        #expect(!record.isRemovedMutually(h1.device))
+    }
+
+    @Test
+    func `A removal notice carries the removal's whole past and verifies on the removed device`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: b, person: owner, now: 3)
+        try record.admit(d, by: c, person: owner, now: 4)
+        try record.remove(b.device, by: d, now: 5)
+        try record.admit(makeIdentity(), by: a, person: owner, now: 6)
+        let notice = try #require(record.removalNotice(of: b.device, by: d.device))
+        #expect(notice.statements.count == 5)
+        // On B: its own record, which lacks D's admission, merges the notice and learns who.
+        let admitD = try #require(record.id(admitting: d.device))
+        var onB = try SyncMembershipRecord(
+            journal: journal, anchor: record.anchor,
+            statements: notice.statements.filter { $0.key != admitD && $0.value.statement?.kind == .admit || $0.key == record.anchor },
+        )
+        #expect(try !onB.resolve().isActive(d.device))
+        onB.merge(notice)
+        let resolved = try onB.resolve()
+        #expect(resolved.members[b.device]?.removedBy == d.device)
+    }
+
+    @Test
+    func `About 1,100 honest statements fit the counted budget, and decode and resolve`() throws {
+        let a = makeIdentity()
+        let founding = try founded(by: a)
+        var statements = founding.statements
+        var tip = [founding.anchor]
+        // Admissions and removals in turn, each signed on the last, as a long-lived journal's are.
+        for index in 0 ..< 1100 {
+            let device = makeIdentity()
+            let statement: SignedSyncMembershipStatement = if index.isMultiple(of: 2) {
+                try founding.forged(.admit, about: device.device, keys: device, signer: a, seen: tip, person: owner)
+            } else {
+                try SignedSyncMembershipStatement.sign(SyncMembershipStatement(
+                    kind: .remove, journal: journal, device: SyncDeviceID(), signer: a.device, at: 9, seen: tip,
+                ), with: a.signingKey)
+            }
+            statements[statement.id] = statement
+            tip = [statement.id]
+        }
+        let bytes = statements.values.reduce(0) { $0 + $1.size }
+        #expect(bytes <= SyncMembershipRecord.maxRecordBytes - SyncMembershipRecord.maxHeldBytes)
+        let record = try SyncMembershipRecord(journal: journal, anchor: founding.anchor, statements: statements)
+        #expect(record.statements.count == 1101)
+        let resolved = try record.resolve()
+        #expect(resolved.verified.count == 1101)
+        #expect(resolved.frontier == tip)
+        #expect(resolved.active.count == 551)
     }
 }
 
