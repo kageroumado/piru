@@ -432,9 +432,19 @@ final class SyncCoordinator {
             var taken: [String] = []
             var replies: [SyncReply] = []
             for item in arrived {
+                // Opened under the membership the pass started with: a record merged since may
+                // have retired its sender.
+                if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
+                    taken.append(item.id)
+                    continue
+                }
                 if SyncControlEnvelope.isControl(item.envelope) {
                     let control = SyncControlEnvelope.peek(item.envelope)
-                    if await takeLinked(control, running: running) || take(control, running: running) { passAgain = true }
+                    if await takeLinked(control, running: running) || take(control, running: running) {
+                        passAgain = true
+                        guard token == generation else { return }
+                        refreshMembership(&running)
+                    }
                     taken.append(item.id)
                     continue
                 }
@@ -480,6 +490,22 @@ final class SyncCoordinator {
     }
 
     // MARK: Membership
+
+    /// Puts the membership the record kept here now resolves to into the engine and the
+    /// transport, after a merge in the middle of a pass: what a sender the merge retired sealed
+    /// is refused from the next envelope on, not from the next pass.
+    private func refreshMembership(_ running: inout Running) {
+        let engine = running.engine
+        guard let link = try? Self.link(identity: running.identity),
+              let current = try? membership(running.members, journal: engine.replica.journal, link: link.membership)
+        else { return }
+        engine.membership = current
+        running.transport = Self.transport(
+            running.transport, membership: Self.opening(current, linked: running.linked),
+            couriers: running.members.couriers(for: engine.replica.journal),
+        )
+        self.running = running
+    }
 
     /// Sends what the membership owes the other devices. A failure is logged and the pass goes on
     /// to the outbox and the inbox: the record is sent again on a later pass.

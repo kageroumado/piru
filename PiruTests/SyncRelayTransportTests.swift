@@ -285,7 +285,7 @@ struct SyncRelayTransportTests {
         }
         transport.wait = 25
         let arrived = try await transport.incoming()
-        #expect(arrived == [SyncIncoming(id: "1", envelope: Data("hello".utf8))])
+        #expect(arrived == [SyncIncoming(id: "1", envelope: Data("hello".utf8), sender: friend.device)])
 
         let requests = RelayStub.requests(for: transport.base)
         #expect(requests.map(\.target) == ["/v1/inbox?wait=25", "/v1/ack"])
@@ -309,7 +309,7 @@ struct SyncRelayTransportTests {
         }
         transport.membership.devices[removed.device]?.retired = true
         let arrived = try await transport.incoming()
-        #expect(arrived == [SyncIncoming(id: "2", envelope: Data("hello".utf8))])
+        #expect(arrived == [SyncIncoming(id: "2", envelope: Data("hello".utf8), sender: friend.device)])
         #expect(!transport.held.contains("1"))
 
         let requests = RelayStub.requests(for: transport.base)

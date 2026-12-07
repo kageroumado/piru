@@ -4,6 +4,8 @@ import Foundation
 nonisolated struct SyncIncoming: Hashable, Sendable {
     let id: String
     let envelope: Data
+    /// The device whose key sealed it, when the transport authenticates senders (the relay).
+    var sender: SyncDeviceID?
 }
 
 /// What carries sealed envelopes between a journal's devices: the relay, or in development a

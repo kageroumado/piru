@@ -196,8 +196,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             var progressed = false
             for item in items {
                 switch open(item) {
-                case let .opened(payload):
-                    opened.append(SyncIncoming(id: item.id, envelope: payload))
+                case let .opened(payload, sender):
+                    opened.append(SyncIncoming(id: item.id, envelope: payload, sender: sender))
                     progressed = true
                 case .waiting:
                     if !held.hold(item.id, from: item.from, now: now) { dropped.append(item.id) }
@@ -277,8 +277,15 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     // MARK: Opening
 
+    /// Whether what `sender` sealed is taken: it is in the membership and not retired. The
+    /// coordinator asks again for each envelope already opened once a membership merge in the
+    /// same pass changes the membership, so a sender that merge retires is refused at once.
+    func accepts(_ sender: SyncDeviceID) -> Bool {
+        membership.devices[sender].map { !$0.retired } ?? false
+    }
+
     private enum Opened {
-        case opened(Data)
+        case opened(Data, sender: SyncDeviceID)
         case waiting
         case dropped
     }
@@ -293,10 +300,10 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             let (payload, sender) = try SyncSealedEnvelope.open(blob, with: identity) { device in
                 membership.devices[device].flatMap { try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0.agreementKey) }
             }
-            guard let member = membership.devices[sender], !member.retired,
+            guard accepts(sender), let member = membership.devices[sender],
                   RelayRequestSigner.mailbox(of: member.signingKey) == item.from
             else { return .dropped }
-            return .opened(payload)
+            return .opened(payload, sender: sender)
         } catch SyncSealedEnvelope.OpenError.unknownSender {
             return .waiting
         } catch {
