@@ -102,18 +102,26 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// Signs `device`'s removal into the journal's record on `identity`'s signature, retiring the
-    /// journal's admission key for `rotatingTo`, and notes that the removed device is owed one
+    /// journal's admission keys, and notes that the removed device is owed one
     /// last copy of the record, so it learns it was removed
     /// (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the record.
     @discardableResult
-    func remove(
-        _ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity,
-        rotatingTo admission: SyncAdmissionKey.Public? = nil, now: Int64,
-    ) throws -> SyncMembershipRecord {
+    func remove(_ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64) throws -> SyncMembershipRecord {
         guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.unknownDevice }
-        try record.remove(device, by: identity, rotatingTo: admission, now: now)
+        try record.remove(device, by: identity, now: now)
         try save(record)
         try saveDevices(removalNotices(journal).union([device]), to: noticesFile(journal))
+        return record
+    }
+
+    /// Signs a fresh admission key into the journal's record on `identity`'s signature. Answers
+    /// the record.
+    func rekey(
+        journal: UUID, to admission: SyncAdmissionKey.Public, by identity: SyncIdentity, now: Int64,
+    ) throws -> SyncMembershipRecord {
+        guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.notAMember }
+        try record.rekey(to: admission, by: identity, now: now)
+        try save(record)
         return record
     }
 

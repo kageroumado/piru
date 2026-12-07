@@ -21,6 +21,11 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     # Sync: the Sharing screen
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": (
+        "有设备被移除，自动加入已暂停。请确认它已退出你的 Apple 账户，然后重新开启。",
+        "有裝置被移除，自動加入已暫停。請確認它已登出你的 Apple 帳號，然後重新開啟。",
+    ),
+    "Turn On Automatic Joining": ("开启自动加入", "開啟自動加入"),
     "Your journal is on one other device.": (
         "你的日记已在另一台设备上。",
         "你的日記已在另一台裝置上。",
@@ -11418,6 +11423,8 @@ if __name__ == "__main__":
         {
             "Sharing",
             "Keep your journal on your other devices.",
+            "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.",
+            "Turn On Automatic Joining",
             "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.",
             "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.",
             "This device was removed from its journal.",

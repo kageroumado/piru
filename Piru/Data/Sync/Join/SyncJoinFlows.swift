@@ -37,6 +37,9 @@ final class SyncDevicesModel {
     private(set) var revision = 0
     /// Active devices of the account's journal besides this one: what Turn On Sync joins.
     private(set) var accountDevices = 0
+    /// A removal retired the journal's admission key and none is current, on a build that joins
+    /// through the account: Your Devices offers Turn On Automatic Joining.
+    private(set) var joiningPaused = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Turn On Sync: starts sync here and lists this device as the journal's first.
@@ -62,20 +65,24 @@ final class SyncDevicesModel {
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
             thisDevice = nil
+            joiningPaused = false
             return
         }
         do {
             let record = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
-            devices = try record.resolve().active
+            let resolved = try record.resolve()
+            devices = resolved.active
             thisDevice = context.identity.device
+            joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
         } catch {
             unreadable = error is SyncMembershipStore.Unreadable
             log.error("Device list unavailable: \(String(describing: error), privacy: .public)")
         }
     }
 
-    /// Signs `device`'s removal into the record and rotates the journal's admission key. From the
-    /// next pass on, nothing is sealed to it but the one record that tells it it was removed.
+    /// Signs `device`'s removal into the record, which retires the journal's admission key and
+    /// pauses automatic joining. From the next pass on, nothing is sealed to it but the removal
+    /// that tells it it was removed.
     func remove(_ device: SyncDeviceID) async {
         guard let context = await SyncCoordinator.shared.joinContext else { return }
         do {
@@ -85,6 +92,21 @@ final class SyncDevicesModel {
             )
         } catch {
             log.error("Device not removed: \(String(describing: error), privacy: .public)")
+        }
+        await load()
+        await SyncCoordinator.shared.pass()
+    }
+
+    /// Turn On Automatic Joining: a fresh admission key, signed here and left in iCloud Keychain,
+    /// so the account's devices join with no code again.
+    func resumeJoining() async {
+        guard let context = await SyncCoordinator.shared.joinContext else { return }
+        do {
+            try SyncSameAccount.resumeJoining(
+                journal: context.journal, in: context.members, by: context.identity, now: HybridClock.millis(Date()),
+            )
+        } catch {
+            log.error("Automatic joining not turned on: \(String(describing: error), privacy: .public)")
         }
         await load()
         await SyncCoordinator.shared.pass()

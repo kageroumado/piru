@@ -166,6 +166,9 @@ private struct SharingDevicesSection: View {
                     SyncDeviceRow(member: member, isThisDevice: isThisDevice, revision: model.revision)
                 }
             }
+            if model.joiningPaused {
+                SharingJoiningPausedRow(model: model)
+            }
             Button {
                 navigator.present(.syncAddDevice)
             } label: {
@@ -183,6 +186,30 @@ private struct SharingDevicesSection: View {
             Text("Your Devices")
         }
         .listRowBackground(CardBackground())
+    }
+}
+
+/// A removal paused joining on the same Apple Account: why, and the button that resumes it.
+private struct SharingJoiningPausedRow: View {
+    let model: SyncDevicesModel
+    @State private var resuming = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text(
+                "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.",
+            )
+            .font(.footnote)
+            .foregroundStyle(Theme.secondaryLabel)
+            Button("Turn On Automatic Joining") {
+                resuming = true
+                Task(name: "Turn on automatic joining") {
+                    await model.resumeJoining()
+                    resuming = false
+                }
+            }
+            .disabled(resuming)
+        }
     }
 }
 

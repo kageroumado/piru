@@ -13,9 +13,6 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
     static let maxCount = 256
     static let maxPerSender = 32
 
-    /// The held items of this install, kept in `UserDefaults` across launches.
-    static let shared = SyncRelayHeldItems(defaultsKey: "sync.relay.held")
-
     private struct Item: Codable, Equatable {
         let from: String
         let first: Date
@@ -23,18 +20,32 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
 
     private let lock = NSLock()
     private var items: [String: Item]
-    private let defaultsKey: String?
+    /// Where the set is kept across launches: in the sync state, which no backup holds, since
+    /// it names peers' mailboxes.
+    private let file: URL?
 
     /// A set kept in memory only.
     init() {
         items = [:]
-        defaultsKey = nil
+        file = nil
     }
 
-    private init(defaultsKey: String) {
-        self.defaultsKey = defaultsKey
-        let stored = UserDefaults.standard.data(forKey: defaultsKey)
-        items = stored.flatMap { try? JSONDecoder().decode([String: Item].self, from: $0) } ?? [:]
+    private init(file: URL) {
+        self.file = file
+        items = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Item].self, from: $0) } ?? [:]
+    }
+
+    private static let cacheLock = NSLock()
+    private nonisolated(unsafe) static var cache: [URL: SyncRelayHeldItems] = [:]
+
+    /// The set kept in `file`, one instance per file, so every transport over it shares it.
+    static func stored(in file: URL) -> SyncRelayHeldItems {
+        cacheLock.withLock {
+            if let held = cache[file] { return held }
+            let held = SyncRelayHeldItems(file: file)
+            cache[file] = held
+            return held
+        }
     }
 
     /// Holds `id`, sent from the relay mailbox `from`, first seen now unless it already waits.
@@ -104,8 +115,8 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
         lock.withLock {
             let before = items
             let result = body(&items)
-            if let defaultsKey, items != before {
-                UserDefaults.standard.set(try? JSONEncoder().encode(items), forKey: defaultsKey)
+            if let file, items != before {
+                SyncStateFile.write(items, to: file)
             }
             return result
         }

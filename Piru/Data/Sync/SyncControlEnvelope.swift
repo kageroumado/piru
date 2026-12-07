@@ -44,13 +44,37 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
 nonisolated enum SyncMembershipGossip {
     /// Sends `journal`'s record to its other active members when it changed since the last send,
     /// to each device this one removed that has not been told yet, and a welcome to each device
-    /// that admitted itself with the admission key since.
+    /// that admitted itself with the admission key since. Each of the three goes ahead when
+    /// another fails; the first failure is thrown once all three have run.
     static func share(
         journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
     ) async throws {
         guard let record = try members.record(for: journal) else { return }
-        try await tellRemoved(record, members: members, identity: identity, transport: transport)
-        try await welcome(record, members: members, identity: identity, transport: transport)
+        var failure: (any Error)?
+        do {
+            try await tellRemoved(record, members: members, identity: identity, transport: transport)
+        } catch {
+            failure = error
+        }
+        do {
+            try await welcome(record, members: members, identity: identity, transport: transport)
+        } catch {
+            failure = failure ?? error
+        }
+        do {
+            try await shareRecord(record, members: members, identity: identity, transport: transport)
+        } catch {
+            failure = failure ?? error
+        }
+        if let failure {
+            throw failure
+        }
+    }
+
+    private static func shareRecord(
+        _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
+        transport: any SyncTransport,
+    ) async throws {
         guard members.needsSharing(record) else { return }
         let peers = try record.resolve().active.map(\.device).filter { $0 != identity.device }.sorted()
         if !peers.isEmpty {
@@ -64,9 +88,10 @@ nonisolated enum SyncMembershipGossip {
         try members.markShared(record)
     }
 
-    /// Sends each device this one removed the record that removes it, once: its only word that it
-    /// is out, since nothing else is sealed to it again. A device whose mailbox is full is told on
-    /// a later pass.
+    /// Sends each device this one removed the removal and the statements it saw, once: its only
+    /// word that it is out, since nothing else is sealed to it again, and all it needs to verify
+    /// it. Statements signed after the removal stay with the journal's members. A device whose
+    /// mailbox is full is told on a later pass.
     private static func tellRemoved(
         _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
         transport: any SyncTransport,
@@ -75,9 +100,10 @@ nonisolated enum SyncMembershipGossip {
         guard !owed.isEmpty else { return }
         let resolved = try record.resolve()
         for device in owed.sorted() {
-            if resolved.members[device]?.removed == true, device != identity.device {
+            if resolved.members[device]?.removed == true, device != identity.device,
+               let notice = record.removalNotice(of: device, by: identity.device) {
                 do {
-                    try await transport.send(SyncControlEnvelope.membership(record).encoded, to: [device])
+                    try await transport.send(SyncControlEnvelope.membership(notice).encoded, to: [device])
                 } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
                     continue
                 }
@@ -108,18 +134,16 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
-    /// The name of the device that removed this one from `journal`, when this device's record says
-    /// it was removed: a record that arrived from the remover, or from any member, after the
-    /// removal.
+    /// The name of the device that removed this one from `journal`, when a removal of this device
+    /// stands in the record kept here: one that arrived from the remover, or from any member,
+    /// after the removal.
     static func removal(
         of identity: SyncIdentity, journal: UUID, members: SyncMembershipStore,
     ) -> String? {
         guard let record = try? members.record(for: journal), let resolved = try? record.resolve(),
-              resolved.members[identity.device]?.removed == true
+              let me = resolved.members[identity.device], me.removed
         else { return nil }
-        let remover = record.statements.values.compactMap(\.statement)
-            .first { $0.kind == .remove && $0.device == identity.device }?.signer
-        return remover.flatMap { resolved.members[$0]?.name } ?? ""
+        return me.removedBy.flatMap { resolved.members[$0]?.name } ?? ""
     }
 
     /// What taking a control envelope did.

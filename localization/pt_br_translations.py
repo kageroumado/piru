@@ -7,6 +7,8 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": "A entrada automática está pausada porque um dispositivo foi removido. Confira se ele saiu da sua Conta Apple e ative de novo.",
+    "Turn On Automatic Joining": "Ativar entrada automática",
     "Your journal is on one other device.": "Seu diário está em outro dispositivo.",
     "Your journal is on %lld other devices.": "Seu diário está em outros %lld dispositivos.",
     "Waiting for your other device. Open Piru there.": "Aguardando seu outro dispositivo. Abra o Piru nele.",

@@ -99,6 +99,27 @@ private final class RelayDevice: @unchecked Sendable {
     }
 }
 
+/// A transport whose sends to one device fail with an error the relay never throws.
+private struct FailingTo: SyncTransport {
+    let base: SyncRelayTransport
+    let device: SyncDeviceID
+
+    func send(_ envelope: Data, to devices: [SyncDeviceID]) async throws {
+        if devices.contains(device) {
+            throw URLError(.timedOut)
+        }
+        try await base.send(envelope, to: devices)
+    }
+
+    func incoming() async throws -> [SyncIncoming] {
+        try await base.incoming()
+    }
+
+    func acknowledge(_ ids: [String]) async throws {
+        try await base.acknowledge(ids)
+    }
+}
+
 @Suite("Sync relay: joining by code and the membership record")
 struct SyncRelayJoinTests {
     let relay = FakeRelay()
@@ -282,6 +303,28 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `A failed removal notice still lets the record reach the other devices`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+        let failing = try FailingTo(base: mac.transport(journal), device: phone.identity.device)
+        await #expect(throws: URLError.self) {
+            try await SyncMembershipGossip.share(journal: journal, members: mac.members, identity: mac.identity, transport: failing)
+        }
+        // The notice is still owed, and the record went to the tablet all the same.
+        #expect(mac.members.removalNotices(journal) == [phone.identity.device])
+        #expect(try await tablet.pass(journal))
+        #expect(try tablet.active(journal) == [mac.identity.device, tablet.identity.device])
+    }
+
+    @Test
     func `Adding a removed device again says it was removed rather than that the code failed`() async throws {
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
         try found(mac)
@@ -301,7 +344,7 @@ struct SyncRelayJoinTests {
         let error = #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
             try SyncJoinAdmission.admit(hosted, into: &record, identity: mac.identity, now: 6)
         }
-        #expect(SyncJoinProblem.admitting(try #require(error), guest: hosted.guest.name) == .removedBefore(name: "Phone"))
+        #expect(try SyncJoinProblem.admitting(#require(error), guest: hosted.guest.name) == .removedBefore(name: "Phone"))
         #expect(SyncJoinProblem.admitting(SyncJoinFailure.malformed, guest: "Phone") == .failed)
     }
 
@@ -390,7 +433,7 @@ struct SyncRelayJoinTests {
     }
 
     @Test
-    func `A device removed from the account's journal cannot rejoin with the key it kept`() async throws {
+    func `A removal pauses joining by account until a device turns it back on`() async throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
         try foundForAccount(mac, account: account)
@@ -398,17 +441,20 @@ struct SyncRelayJoinTests {
         try await joinByAccount(phone, account: account)
         try await mac.pass(journal)
 
-        // Removing rotates the key, and the account's item carries the new one.
+        // Removing retires the key and names none: the item stays, and nothing on it admits.
         try SyncSameAccount.remove(
             phone.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
         )
-        let rotated = try #require(try SyncSameAccount.usable(in: account))
-        #expect(rotated.key.publicKeys != kept.key.publicKeys)
-
-        // The phone kept the old item and tries again as a new device: against the record as it
-        // stands now the old key admits nothing...
-        let again = RelayDevice("Phone again", relay: relay)
         var current = try #require(try mac.members.record(for: journal))
+        let paused = try current.resolve()
+        #expect(paused.admissionKeys.isEmpty)
+        #expect(SyncSameAccount.isPaused(paused))
+        #expect(account.stored != nil)
+        #expect(try SyncSameAccount.usable(in: account) == nil)
+
+        // The phone kept the item and tries again as a new device: against the record as it
+        // stands now the key admits nothing...
+        let again = RelayDevice("Phone again", relay: relay)
         let now = current
         #expect(throws: SyncMembershipRecord.SignError.notAMember) {
             var copy = now
@@ -420,7 +466,11 @@ struct SyncRelayJoinTests {
         current.merge(stale)
         #expect(try !current.resolve().isActive(again.identity.device))
 
-        // A device still on the account joins with the new key.
+        // Turn On Automatic Joining names a fresh key, and a device on the account joins with it.
+        try SyncSameAccount.resumeJoining(journal: journal, in: mac.members, by: mac.identity, now: 7, storage: account)
+        let resumed = try #require(try SyncSameAccount.usable(in: account))
+        #expect(resumed.key.publicKeys != kept.key.publicKeys)
+        #expect(!SyncSameAccount.isPaused(resumed.resolved))
         let tablet = RelayDevice("Tablet", relay: relay)
         try await joinByAccount(tablet, account: account)
         try await mac.pass(journal)

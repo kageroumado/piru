@@ -8,6 +8,8 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": "L’ajout automatique est en pause car un appareil a été retiré. Vérifie qu’il est déconnecté de ton compte Apple, puis réactive-le.",
+    "Turn On Automatic Joining": "Activer l’ajout automatique",
     "Your journal is on one other device.": "Ton journal est sur un autre appareil.",
     "Your journal is on %lld other devices.": "Ton journal est sur %lld autres appareils.",
     "Waiting for your other device. Open Piru there.": "En attente de ton autre appareil. Ouvre Piru dessus.",

@@ -298,7 +298,10 @@ final class SyncCoordinator {
             try engine.recover(now: Self.now)
             running = Running(
                 engine: engine,
-                transport: Self.transport(link.transport, membership: current, couriers: members.couriers(for: journal)),
+                transport: Self.transport(
+                    link.transport, membership: current, couriers: members.couriers(for: journal),
+                    held: Self.heldItems(journal: journal, in: stateDirectory),
+                ),
                 identity: identity, container: ObjectIdentifier(container), members: members,
             )
             return engine
@@ -371,7 +374,7 @@ final class SyncCoordinator {
             do {
                 try await running.transport.send(engine.startReconciliation(with: peer, now: Self.now), to: [peer])
             } catch {
-                log.error("Catch-up with \(peer, privacy: .public) not started: \(String(describing: error), privacy: .public)")
+                log.error("Catch-up with \(peer, privacy: .private) not started:\(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -388,6 +391,7 @@ final class SyncCoordinator {
                 // opens what a device joining with the admission key seals.
                 running.transport = Self.transport(
                     link.transport, membership: current, couriers: running.members.couriers(for: engine.replica.journal),
+                    held: lastStart.map { Self.heldItems(journal: engine.replica.journal, in: $0.stateDirectory) },
                 )
                 self.running = running
             }
@@ -397,7 +401,7 @@ final class SyncCoordinator {
             await foundForAccount(running)
             await announceSameAccountJoin(running)
             guard token == generation else { return }
-            try await shareMembership(running)
+            await shareMembership(running)
             guard token == generation else { return }
             try await sendOutbox(running, token: token)
             guard token == generation else { return }
@@ -444,11 +448,17 @@ final class SyncCoordinator {
 
     // MARK: Membership
 
-    private func shareMembership(_ running: Running) async throws {
-        try await SyncMembershipGossip.share(
-            journal: running.engine.replica.journal, members: running.members, identity: running.identity,
-            transport: running.transport,
-        )
+    /// Sends what the membership owes the other devices. A failure is logged and the pass goes on
+    /// to the outbox and the inbox: the record is sent again on a later pass.
+    private func shareMembership(_ running: Running) async {
+        do {
+            try await SyncMembershipGossip.share(
+                journal: running.engine.replica.journal, members: running.members, identity: running.identity,
+                transport: running.transport,
+            )
+        } catch {
+            log.error("Membership not shared: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// Answers whether the membership changed, so the pass runs again under it and opens what
@@ -479,7 +489,9 @@ final class SyncCoordinator {
         do {
             try await SyncOutboxDelivery.send(
                 engine.outbox(), to: recipients, over: running.transport,
-                undelivered: SyncUndeliveredStore(journal: engine.replica.journal),
+                undelivered: lastStart.map {
+                    SyncUndeliveredStore(file: Self.stateFile("undelivered.json", journal: engine.replica.journal, in: $0.stateDirectory))
+                } ?? SyncUndeliveredStore(),
                 acknowledge: { try engine.acknowledge(sequence: $0) },
                 isCurrent: { token == generation },
             )
