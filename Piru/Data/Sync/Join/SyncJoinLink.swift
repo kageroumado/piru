@@ -1,11 +1,12 @@
 import CryptoKit
 import Foundation
 
-/// Where the new device finds its welcome: its own mailbox, sealed to its agreement key. The
-/// relay transport fills this in; until then the development folder does.
+/// Where the new device finds its welcome: its own mailbox, sealed to its agreement key by the
+/// old device the person confirmed.
 nonisolated protocol SyncJoinWelcomeInbox: Sendable {
-    /// The welcome waiting for `device`, if one has arrived. Takes it out of the inbox.
-    func takeWelcome(for device: SyncDeviceID) async throws -> SignedSyncJoinWelcome?
+    /// The welcome waiting for the new device of `confirmation`, from its old device, if one has
+    /// arrived. Takes it out of the inbox.
+    func takeWelcome(for confirmation: SyncJoinConfirmation) async throws -> SignedSyncJoinWelcome?
 }
 
 /// What joining runs over: the code's rendezvous, the way a welcome is sent, and the way it
@@ -15,8 +16,13 @@ nonisolated struct SyncJoinLink: Sendable {
     let delivery: any SyncJoinWelcomeDelivery
     let inbox: any SyncJoinWelcomeInbox
 
-    /// The link for this device's mailbox. The relay client takes the place of the folder here.
+    /// The link for this device's mailbox: the relay whenever this build has one
+    /// (``SyncCoordinator/relayURL``), the development folder otherwise.
     static func current(identity: SyncIdentity) -> Self? {
+        if let base = SyncCoordinator.relayURL {
+            let relay = SyncRelayJoin(base: base, identity: identity)
+            return Self(rendezvous: relay, delivery: relay, inbox: relay)
+        }
         guard let root = SyncCoordinator.folder else { return nil }
         let folder = SyncFolderJoin(root: root.appending(path: "join"), mailbox: SyncJoinParty.mailbox(
             signingKey: identity.signingKey.publicKey.rawRepresentation,
@@ -107,8 +113,8 @@ nonisolated struct SyncFolderJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, 
         try JSONEncoder().encode(welcome).write(to: file, options: .atomic)
     }
 
-    func takeWelcome(for device: SyncDeviceID) async throws -> SignedSyncJoinWelcome? {
-        let file = welcomeFile(device)
+    func takeWelcome(for confirmation: SyncJoinConfirmation) async throws -> SignedSyncJoinWelcome? {
+        let file = welcomeFile(confirmation.guest.device)
         guard let data = try? Data(contentsOf: file) else { return nil }
         try? FileManager.default.removeItem(at: file)
         return try JSONDecoder().decode(SignedSyncJoinWelcome.self, from: data)

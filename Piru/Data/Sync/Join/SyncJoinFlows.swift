@@ -307,7 +307,7 @@ final class SyncJoinModel {
         for confirmation: SyncJoinConfirmation, from inbox: any SyncJoinWelcomeInbox,
     ) async throws -> VerifiedSyncJoinWelcome {
         while ContinuousClock.now < deadline {
-            if let signed = try await inbox.takeWelcome(for: confirmation.guest.device) {
+            if let signed = try await inbox.takeWelcome(for: confirmation) {
                 return try signed.open(confirmation)
             }
             try await Task.sleep(for: .seconds(1))

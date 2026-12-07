@@ -91,16 +91,34 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     func send(_ envelope: Data, to devices: [SyncDeviceID]) async throws {
         let recipients = try devices.map { device in
-            guard let member = membership.devices[device],
-                  let key = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: member.agreementKey)
-            else { throw SyncRelayError.unknownRecipient }
-            return (device: device, key: key, mailbox: RelayRequestSigner.mailbox(of: member.signingKey))
+            guard let member = membership.devices[device] else { throw SyncRelayError.unknownRecipient }
+            return Recipient(device: device, signingKey: member.signingKey, agreementKey: member.agreementKey)
+        }
+        try await send(envelope, sealedFor: recipients)
+    }
+
+    /// A device an envelope is sealed for, named by its keys: a new device a welcome goes to is
+    /// in no membership this device syncs under yet.
+    struct Recipient: Sendable {
+        let device: SyncDeviceID
+        let signingKey: Data
+        let agreementKey: Data
+    }
+
+    /// Seals `payload` for `recipients`, one envelope per 32 of them, and sends each to their
+    /// mailboxes.
+    func send(_ payload: Data, sealedFor devices: [Recipient]) async throws {
+        let recipients = try devices.map { recipient in
+            guard let key = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: recipient.agreementKey) else {
+                throw SyncRelayError.unknownRecipient
+            }
+            return (device: recipient.device, key: key, mailbox: RelayRequestSigner.mailbox(of: recipient.signingKey))
         }
         var start = 0
         while start < recipients.count {
             let chunk = Array(recipients[start ..< min(start + SyncSealedEnvelope.maxRecipients, recipients.count)])
             start += chunk.count
-            let blob = try SyncSealedEnvelope.seal(envelope, from: identity, to: chunk.map { ($0.device, $0.key) })
+            let blob = try SyncSealedEnvelope.seal(payload, from: identity, to: chunk.map { ($0.device, $0.key) })
             let body = try JSONEncoder().encode(SendRequest(to: chunk.map(\.mailbox), blob: blob.base64URLEncoded))
             let answer = try await request("POST", "/v1/send", body: body)
             guard (try? JSONDecoder().decode(SendAnswer.self, from: answer)) != nil else { throw SyncRelayError.badAnswer }
@@ -150,9 +168,10 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     }
 
     /// Pages an inbox read may take: enough to read past every held item.
-    private static let maxPages = SyncRelayHeldItems.maxCount / 64 + 2
+    static let maxPages = SyncRelayHeldItems.maxCount / 64 + 2
 
-    private func inbox(after: String?, wait: Int) async throws -> [InboxItem] {
+    /// One page of the mailbox: items newer than `after`, oldest first.
+    func inbox(after: String?, wait: Int) async throws -> [InboxItem] {
         let wait = min(max(wait, 0), 25)
         var target = "/v1/inbox?wait=\(wait)"
         if let after {
@@ -218,9 +237,12 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     // MARK: Requests
 
-    /// Sends one signed request, retrying transient failures, and answers the body of a 2xx.
+    /// Sends one signed request, retrying transient failures up to `attempts` tries in all (the
+    /// retry policy's count when `nil`), and answers the body of a 2xx.
     @discardableResult
-    private func request(_ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30) async throws -> Data {
+    func request(
+        _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, attempts: Int? = nil,
+    ) async throws -> Data {
         let signer = RelayRequestSigner(key: identity.signingKey)
         guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
         var attempt = 1
@@ -256,7 +278,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             } catch {
                 failure = .network(code: URLError.unknown.rawValue)
             }
-            guard failure.isTransient, attempt < retry.attempts else { throw failure }
+            guard failure.isTransient, attempt < attempts ?? retry.attempts else { throw failure }
             try await Task.sleep(for: min(max(retryAfter ?? delay, delay), retry.maxDelay))
             attempt += 1
             delay = min(delay * 2, retry.maxDelay)
@@ -284,7 +306,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         let id: String
     }
 
-    private struct InboxItem: Decodable {
+    struct InboxItem: Decodable {
         let id: String
         let blob: String
         let from: String

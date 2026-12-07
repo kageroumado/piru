@@ -38,6 +38,68 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         }
     }
 
+    // MARK: Join slots
+
+    private struct Slot {
+        var messages: [(number: Int, from: String, body: String)] = []
+        var seats: [String] = []
+        var spent = false
+    }
+
+    private var slots: [String: Slot] = [:]
+
+    /// `/v1/join/{slot}` as the relay answers it: two seats, taken by the first two mailboxes
+    /// that post or read; eight messages; 409 once spent, full, or held by two others. A read
+    /// with nothing new waits briefly instead of long-polling.
+    private func join(
+        _ method: String, slot id: String, mailbox: String, query: [String: String], body: Data,
+    ) -> (status: Int, body: Data, headers: [String: String]) {
+        func seat(_ slot: inout Slot) -> Bool {
+            if slot.seats.contains(mailbox) { return true }
+            guard slot.seats.count < 2 else { return false }
+            slot.seats.append(mailbox)
+            return true
+        }
+        switch method {
+        case "POST":
+            guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: String],
+                  let message = object["msg"]
+            else { return (400, Data(), [:]) }
+            let posted = lock.withLock {
+                var slot = slots[id] ?? Slot()
+                guard !slot.spent, slot.messages.count < 8, seat(&slot) else { return false }
+                slot.messages.append((slot.messages.count + 1, mailbox, message))
+                slots[id] = slot
+                return true
+            }
+            return posted ? (204, Data(), [:]) : (409, Data(), [:])
+        case "GET":
+            let after = Int(query["after"] ?? "0") ?? 0
+            for attempt in 0 ..< 20 {
+                let read: [[String: Any]]? = lock.withLock {
+                    var slot = slots[id] ?? Slot()
+                    guard !slot.spent, seat(&slot) else { return nil }
+                    slots[id] = slot
+                    return slot.messages.filter { $0.number > after }.map { ["n": $0.number, "from": $0.from, "msg": $0.body] }
+                }
+                guard let read else { return (409, Data(), [:]) }
+                if !read.isEmpty || attempt == 19 { return (200, Self.json(["msgs": read]), [:]) }
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+            return (200, Self.json(["msgs": []]), [:])
+        case "DELETE":
+            lock.withLock {
+                var slot = slots[id] ?? Slot()
+                slot.spent = true
+                slot.messages = []
+                slots[id] = slot
+            }
+            return (204, Data(), [:])
+        default:
+            return (404, Data(), [:])
+        }
+    }
+
     private static func json(_ object: Any) -> Data {
         (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
     }
@@ -55,7 +117,11 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         let mailbox = RelayRequestSigner.mailbox(of: key)
         let components = URLComponents(string: request.target)
         let query = Dictionary((components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { $1 }
-        switch (request.method, components?.path ?? "") {
+        let path = components?.path ?? ""
+        if path.hasPrefix("/v1/join/") {
+            return join(request.method, slot: String(path.dropFirst("/v1/join/".count)), mailbox: mailbox, query: query, body: request.body)
+        }
+        switch (request.method, path) {
         case ("POST", "/v1/send"):
             guard let body = try? JSONSerialization.jsonObject(with: request.body) as? [String: Any],
                   let to = body["to"] as? [String], let text = body["blob"] as? String,

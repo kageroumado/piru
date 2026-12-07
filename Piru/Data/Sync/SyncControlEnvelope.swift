@@ -1,0 +1,63 @@
+import Foundation
+
+/// What travels between devices besides the engine's batches and catch-up steps: the journal's
+/// membership record, and the welcome the old device sends a new one. It shares the engine
+/// envelope's JSON shape, one key naming the kind (`{"membership":…}`, `{"welcome":…}` beside
+/// `{"batch":…}` and `{"reconcile":…}`), so a build that reads only engine envelopes refuses it as
+/// one it cannot read and acknowledges it.
+///
+/// Neither kind needs a signature of its own: every statement of a record is signed by a member,
+/// and a welcome is signed by the old device under the join context.
+nonisolated enum SyncControlEnvelope: Codable, Sendable {
+    case membership(SyncMembershipRecord)
+    case welcome(SignedSyncJoinWelcome)
+
+    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#].map { Data($0.utf8) }
+
+    /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin
+    /// with a control key are decoded, so a batch is parsed once, by the engine.
+    static func peek(_ data: Data) -> Self? {
+        guard prefixes.contains(where: { data.starts(with: $0) }) else { return nil }
+        return try? JSONDecoder().decode(Self.self, from: data)
+    }
+
+    /// Whether `data` begins as a control envelope, decoded or not.
+    static func isControl(_ data: Data) -> Bool {
+        prefixes.contains { data.starts(with: $0) }
+    }
+
+    var encoded: Data {
+        get throws {
+            try JSONEncoder().encode(self)
+        }
+    }
+}
+
+/// How the journal's membership record travels with sync traffic. Each pass sends the record to
+/// every other active member whenever it holds a statement this device has not sent yet (an
+/// admission or removal signed here, or one that arrived from another device), and merges every
+/// record that arrives. A device forwards what is new to it, so every member converges on the same
+/// record, and a removed device's peers learn of the removal and stop sealing to it.
+nonisolated enum SyncMembershipGossip {
+    /// Sends `journal`'s record to its other active members when it changed since the last send.
+    static func share(
+        journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
+    ) async throws {
+        guard let record = try members.record(for: journal), members.needsSharing(record) else { return }
+        let peers = try record.resolve().active.map(\.device).filter { $0 != identity.device }.sorted()
+        if !peers.isEmpty {
+            try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
+        }
+        try members.markShared(record)
+    }
+
+    /// Takes in a control envelope that arrived: a record for `journal` is merged into the one
+    /// kept here. A welcome belongs to a join, which reads its own. Answers whether the record
+    /// changed.
+    static func take(
+        _ control: SyncControlEnvelope?, journal: UUID, members: SyncMembershipStore, identity: SyncIdentity,
+    ) throws -> Bool {
+        guard case let .membership(record) = control, record.journal == journal else { return false }
+        return try members.merge(record, identity: identity)
+    }
+}

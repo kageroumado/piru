@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 #if os(iOS)
     import UIKit
@@ -53,12 +54,45 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// Takes in a record that arrived from another device of the journal. Answers whether it
-    /// brought anything new.
+    /// brought anything new. With no record of its own, this device takes the incoming one when it
+    /// resolves to this device as an active member under `identity`'s keys: another device
+    /// founded the journal's record while this one synced through the development folder.
     @discardableResult
-    func merge(_ incoming: SyncMembershipRecord) throws -> Bool {
-        guard var record = try record(for: incoming.journal), record.merge(incoming) else { return false }
-        try save(record)
+    func merge(_ incoming: SyncMembershipRecord, identity: SyncIdentity) throws -> Bool {
+        if var record = try record(for: incoming.journal) {
+            guard record.merge(incoming) else { return false }
+            try save(record)
+            return true
+        }
+        guard let resolved = try? incoming.resolve(), let me = resolved.members[identity.device], !me.removed,
+              me.signingKey == identity.signingKey.publicKey.rawRepresentation,
+              me.agreementKey == identity.agreementKey.publicKey.rawRepresentation
+        else { return false }
+        try save(incoming)
         return true
+    }
+
+    // MARK: Sharing
+
+    private func sharedFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).shared")
+    }
+
+    /// What identifies a record's content: SHA-256 over its statement ids in order. Two records
+    /// with the same statements digest alike whatever order they were stored in.
+    static func digest(_ record: SyncMembershipRecord) -> Data {
+        Data(SHA256.hash(data: Data(record.statements.keys.sorted().joined(separator: "\n").utf8)))
+    }
+
+    /// Whether `record` holds anything this device has not yet sent its peers.
+    func needsSharing(_ record: SyncMembershipRecord) -> Bool {
+        (try? Data(contentsOf: sharedFile(record.journal))) != Self.digest(record)
+    }
+
+    /// Notes that the peers were sent `record` as it stands.
+    func markShared(_ record: SyncMembershipRecord) throws {
+        try prepareDirectory()
+        try Self.digest(record).write(to: sharedFile(record.journal), options: .atomic)
     }
 
     /// The journal's record, founded by `identity` when there is none yet: the first device of a

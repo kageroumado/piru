@@ -501,8 +501,8 @@ private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
         held[guest.device] = welcome
     }
 
-    func takeWelcome(for device: SyncDeviceID) -> SignedSyncJoinWelcome? {
-        held.removeValue(forKey: device)
+    func takeWelcome(for confirmation: SyncJoinConfirmation) -> SignedSyncJoinWelcome? {
+        held.removeValue(forKey: confirmation.guest.device)
     }
 }
 

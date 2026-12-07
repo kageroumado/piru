@@ -337,6 +337,8 @@ final class SyncCoordinator {
             try engine.captureLocalChanges(now: Self.now)
             await announce(engine)
             guard token == generation else { return }
+            try await shareMembership(running)
+            guard token == generation else { return }
             try await sendOutbox(running, token: token)
             guard token == generation else { return }
             let arrived = try await running.transport.incoming()
@@ -344,6 +346,11 @@ final class SyncCoordinator {
             var taken: [String] = []
             var replies: [SyncReply] = []
             for item in arrived {
+                if SyncControlEnvelope.isControl(item.envelope) {
+                    if take(SyncControlEnvelope.peek(item.envelope), running: running) { passAgain = true }
+                    taken.append(item.id)
+                    continue
+                }
                 do {
                     replies += try engine.receive(item.envelope, now: Self.now)
                     taken.append(item.id)
@@ -362,6 +369,28 @@ final class SyncCoordinator {
         } catch {
             await announce(engine)
             log.error("Sync pass stopped: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    // MARK: Membership
+
+    private func shareMembership(_ running: Running) async throws {
+        try await SyncMembershipGossip.share(
+            journal: running.engine.replica.journal, members: running.members, identity: running.identity,
+            transport: running.transport,
+        )
+    }
+
+    /// Answers whether the membership changed, so the pass runs again under it and opens what
+    /// waited on a new member.
+    private func take(_ control: SyncControlEnvelope?, running: Running) -> Bool {
+        do {
+            return try SyncMembershipGossip.take(
+                control, journal: running.engine.replica.journal, members: running.members, identity: running.identity,
+            )
+        } catch {
+            log.error("Membership record not merged: \(String(describing: error), privacy: .public)")
+            return false
         }
     }
 
