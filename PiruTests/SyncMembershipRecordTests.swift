@@ -346,9 +346,22 @@ struct SyncMembershipRecordTests {
 
         let resolved = try record.resolve()
         #expect(resolved.members[b.device]?.removed == true)
-        #expect(resolved.isActive(c.device))
         #expect(resolved.members[d.device]?.removed == true)
-        #expect(Set(resolved.active.map(\.device)) == [a.device, c.device])
+        // The known limit: with no trusted clock the backdated removal of C counts as concurrent.
+        #expect(resolved.members[c.device]?.removed == true)
+        #expect(resolved.active.map(\.device) == [a.device])
+    }
+
+    @Test
+    func `A record with more statements than the cap is refused`() throws {
+        let record = try founded(by: makeIdentity())
+        let anchor = try #require(record.statements[record.anchor])
+        var padded = record.statements
+        for index in 0 ..< SyncMembershipRecord.maxStatements {
+            padded["padding-\(index)"] = anchor
+        }
+        let oversized = SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: padded)
+        #expect(throws: SyncMembershipRecord.ResolveError.tooLarge) { try oversized.resolve() }
     }
 
     @Test
