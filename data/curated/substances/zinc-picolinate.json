@@ -16,7 +16,7 @@
       "protocolDosing": {
         "lowAmount": 80,
         "highAmount": 80,
-        "frequency": "daily",
+        "frequency": "once daily",
         "courseDuration": "6.3 years (average follow-up)",
         "notes": "Elemental zinc. Daily zinc in AREDS, 80 mg as zinc oxide with 2 mg of copper, in 3,640 people aged 55 to 80 with age-related macular degeneration ranging from early drusen to advanced disease in one eye; twice the US adult upper limit. A trial regimen, not a recommendation.",
         "source": "doi:10.1001/archopht.119.10.1417"
@@ -60,7 +60,7 @@
     "https://pubchem.ncbi.nlm.nih.gov/compound/9904746",
     "GALZIN (zinc acetate) capsules, prescribing information, Eton Pharmaceuticals, revised 09/2025; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c4fb943-4b2f-273d-e063-6394a90abb47",
     "Wegmüller R, Tay F, Zeder C, Brnic M, Hurrell RF. Zinc absorption by young adults from supplemental zinc citrate is comparable with that from zinc gluconate and higher than from zinc oxide. J Nutr 2014;144(2):132-136; doi:10.3945/jn.113.181487",
-    "Ozutemiz AO, Aydin HH, Isler M, Celik HA, Batur Y. Effect of omeprazole on plasma zinc levels after oral zinc administration. Indian J Gastroenterol 2002;21(6):216-218; pmid:12546170",
+    "Ozutemiz AO, Aydin HH, Isler M, Celik HA, Batur Y. Effect of omeprazole on plasma zinc levels after oral zinc administration. Indian J Gastroenterol 2002;21(6):216-218; https://pubmed.ncbi.nlm.nih.gov/12546170/",
     "Xiao M, Dou T, Ji J, et al. Pharmacokinetics and safety of polaprezinc granules oral administration in healthy Chinese volunteers under fasting and fed conditions. Clin Transl Sci 2025;18(7):e70278; doi:10.1111/cts.70278",
     "Age-Related Eye Disease Study Research Group. A randomized, placebo-controlled, clinical trial of high-dose supplementation with vitamins C and E, beta carotene, and zinc for age-related macular degeneration and vision loss: AREDS report no. 8. Arch Ophthalmol 2001;119(10):1417-1436; doi:10.1001/archopht.119.10.1417",
     "Nault D, Machingo TA, Shipper AG, et al. Zinc for prevention and treatment of the common cold. Cochrane Database Syst Rev 2024;5:CD014914; doi:10.1002/14651858.CD014914.pub2",
