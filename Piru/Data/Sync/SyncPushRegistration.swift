@@ -74,9 +74,8 @@ nonisolated struct SyncPushProvider: Sendable {
 }
 
 /// The push provider the host registers at launch: APNs on Apple platforms
-/// (`RemoteWake.install()`). Android registers none and syncs while open; Firebase Cloud
-/// Messaging is a `SyncPushProvider(platform: .fcm, …)` registered from
-/// `PiruAppDelegate.onInit()`.
+/// (`RemoteWake.install()`). The Android build registers none, so it syncs only while the app is
+/// open; the relay takes FCM tokens, and no Android code requests one.
 @MainActor
 enum SyncPushHost {
     static var provider: SyncPushProvider?

@@ -6,7 +6,7 @@
 Piru/PiruApp.swift
 
 # The APNs app delegate behind sync's push; only PiruApp.swift installs it. Android registers no
-# SyncPushHost.provider, so it syncs while open; an FCM provider would register at onInit.
+# SyncPushHost.provider, so it syncs only while open.
 Piru/App/RemoteWake.swift
 
 # macOS-only companions (the iOS target excludes these the same way).
