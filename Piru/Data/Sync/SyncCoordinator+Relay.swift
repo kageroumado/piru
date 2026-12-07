@@ -79,4 +79,40 @@ extension SyncCoordinator {
         else { return nil }
         return SyncRelayTransport(base: base, identity: identity, membership: SyncMembership(owner: UUID()))
     }
+
+    // MARK: Listening
+
+    /// Keeps one long-poll inbox read open on the relay and runs a pass whenever something new
+    /// arrives, so changes land within seconds while the app is in the foreground. ``start`` and
+    /// ``resume`` open it; going to the background and ``stop()`` close it.
+    func listen() {
+        guard listener == nil, running?.transport is SyncRelayTransport else { return }
+        listener = Task(name: "Sync relay listener") { await self.listenUntilStopped() }
+    }
+
+    func stopListening() {
+        listener?.cancel()
+        listener = nil
+    }
+
+    /// The listener's loop. It waits for items newer than the newest it has seen, so an item a
+    /// pass leaves behind (held, or failing) is retried by the regular pass, never in a spin.
+    private func listenUntilStopped() async {
+        var newest: String?
+        var failures = 0
+        while !Task.isCancelled, var relay = running?.transport as? SyncRelayTransport {
+            relay.wait = 25
+            do {
+                if let seen = try await relay.waitForItems(after: newest) {
+                    newest = seen
+                    await pass()
+                }
+                failures = 0
+            } catch {
+                guard !Task.isCancelled else { return }
+                failures += 1
+                try? await Task.sleep(for: .seconds(min(60, 1 << min(failures, 6))))
+            }
+        }
+    }
 }

@@ -47,6 +47,8 @@ final class SyncCoordinator {
     private var passInFlight = false
     private var passAgain = false
     private var watchers: [Task<Void, Never>] = []
+    /// The relay long-poll, while the app is in the foreground (``listen()``).
+    var listener: Task<Void, Never>?
     let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Whether this build syncs at all, read without hopping to ``DatabaseActor``: a release build
@@ -153,6 +155,7 @@ final class SyncCoordinator {
             await announce(engine)
             guard token == generation else { return }
         }
+        listen()
         await pass()
         await reconcile()
     }
@@ -163,6 +166,7 @@ final class SyncCoordinator {
         if running == nil, let lastStart {
             await start(container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory)
         } else {
+            listen()
             await pass()
             await reconcile()
         }
@@ -171,6 +175,7 @@ final class SyncCoordinator {
     func stop() {
         generation += 1
         stopWatching()
+        stopListening()
         running = nil
     }
 
@@ -226,6 +231,7 @@ final class SyncCoordinator {
     /// A pass that has finished when this returns, even when one was already running: what the
     /// background backup waits for.
     func passBeforeBackground() async {
+        stopListening()
         while passInFlight {
             try? await Task.sleep(for: .milliseconds(50))
         }
