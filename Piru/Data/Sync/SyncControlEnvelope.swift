@@ -28,6 +28,11 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
         prefixes.contains { data.starts(with: $0) }
     }
 
+    /// Whether `data` begins as a membership record, decoded or not.
+    static func isMembership(_ data: Data) -> Bool {
+        data.starts(with: prefixes[0])
+    }
+
     var encoded: Data {
         get throws {
             try JSONEncoder().encode(self)

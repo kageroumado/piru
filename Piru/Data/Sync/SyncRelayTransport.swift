@@ -107,6 +107,11 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     var clockOffset = SyncRelayClockOffset.shared
     /// Items this device cannot open yet; the running sync passes the set kept in its state.
     var held = SyncRelayHeldItems()
+    /// Retired devices of the people this journal is shared with whose `membership` records are
+    /// still opened, and nothing else they send: a reader device removed by another device of
+    /// its person answers with that device's removal, which only counts once it arrives
+    /// (relay protocol, "Linked people", rule 7.8).
+    var lateRecordSenders: Set<SyncDeviceID> = []
 
     /// This device's mailbox id.
     var mailbox: String {
@@ -280,8 +285,10 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// Whether what `sender` sealed is taken: it is in the membership and not retired. The
     /// coordinator asks again for each envelope already opened once a membership merge in the
     /// same pass changes the membership, so a sender that merge retires is refused at once.
-    func accepts(_ sender: SyncDeviceID) -> Bool {
-        membership.devices[sender].map { !$0.retired } ?? false
+    func accepts(_ sender: SyncDeviceID, envelope: Data? = nil) -> Bool {
+        if membership.devices[sender].map({ !$0.retired }) ?? false { return true }
+        guard let envelope else { return false }
+        return lateRecordSenders.contains(sender) && SyncControlEnvelope.isMembership(envelope)
     }
 
     private enum Opened {
@@ -300,7 +307,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             let (payload, sender) = try SyncSealedEnvelope.open(blob, with: identity) { device in
                 membership.devices[device].flatMap { try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0.agreementKey) }
             }
-            guard accepts(sender), let member = membership.devices[sender],
+            guard accepts(sender, envelope: payload), let member = membership.devices[sender],
                   RelayRequestSigner.mailbox(of: member.signingKey) == item.from
             else { return .dropped }
             return .opened(payload, sender: sender)

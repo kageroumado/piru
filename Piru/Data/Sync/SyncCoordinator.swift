@@ -315,7 +315,7 @@ final class SyncCoordinator {
                 engine: engine,
                 transport: Self.transport(
                     link.transport, membership: current, couriers: members.couriers(for: journal),
-                    held: Self.heldItems(journal: journal, in: stateDirectory),
+                    held: Self.heldItems(journal: journal, in: stateDirectory), own: current,
                 ),
                 identity: identity, container: ObjectIdentifier(container), members: members,
             )
@@ -412,6 +412,7 @@ final class SyncCoordinator {
                     link.transport, membership: Self.opening(current, linked: running.linked),
                     couriers: running.members.couriers(for: engine.replica.journal),
                     held: lastStart.map { Self.heldItems(journal: engine.replica.journal, in: $0.stateDirectory) },
+                    own: current,
                 )
                 self.running = running
             }
@@ -425,26 +426,36 @@ final class SyncCoordinator {
             guard token == generation else { return }
             await linkedPass(running)
             guard token == generation else { return }
-            try await sendOutbox(running, token: token)
-            guard token == generation else { return }
+            // What linking signed or ended in the shared journals' records, in their engines.
+            running.linked = self.running?.linked ?? running.linked
+            refreshMembership(&running)
+            // Control envelopes are taken before the outbox goes, so a removal or a stop that
+            // waits in the inbox retires its devices before anything is sealed to them.
             let arrived = try await running.transport.incoming()
             guard token == generation else { return }
             var taken: [String] = []
             var replies: [SyncReply] = []
-            for item in arrived {
+            for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
+                taken.append(item.id)
                 // Opened under the membership the pass started with: a record merged since may
-                // have retired its sender.
-                if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
-                    taken.append(item.id)
-                    continue
+                // have retired its sender. A retired reader device's record of this journal is
+                // still taken (rule 7.8), and nothing else it sends.
+                let relay = running.transport as? SyncRelayTransport
+                if let sender = item.sender, let relay, !relay.accepts(sender, envelope: item.envelope) { continue }
+                let control = SyncControlEnvelope.peek(item.envelope)
+                if let sender = item.sender, relay?.accepts(sender) == false {
+                    guard case let .membership(record) = control, record.journal == engine.replica.journal else { continue }
                 }
-                if SyncControlEnvelope.isControl(item.envelope) {
-                    let control = SyncControlEnvelope.peek(item.envelope)
-                    if await takeLinked(control, running: running) || take(control, running: running) {
-                        passAgain = true
-                        guard token == generation else { return }
-                        refreshMembership(&running)
-                    }
+                if await takeLinked(control, running: running) || take(control, running: running) {
+                    passAgain = true
+                    guard token == generation else { return }
+                    refreshMembership(&running)
+                }
+            }
+            try await sendOutbox(running, token: token)
+            guard token == generation else { return }
+            for item in arrived where !SyncControlEnvelope.isControl(item.envelope) {
+                if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
                     taken.append(item.id)
                     continue
                 }
@@ -491,18 +502,24 @@ final class SyncCoordinator {
 
     // MARK: Membership
 
-    /// Puts the membership the record kept here now resolves to into the engine and the
-    /// transport, after a merge in the middle of a pass: what a sender the merge retired sealed
-    /// is refused from the next envelope on, not from the next pass.
+    /// Puts the membership the records kept here now resolve to into the engine, each linked
+    /// engine and the transport, after a merge or a signature in the middle of a pass: what a
+    /// sender the merge retired sealed is refused from the next envelope on, not from the next
+    /// pass, and nothing more is sealed to it.
     private func refreshMembership(_ running: inout Running) {
         let engine = running.engine
         guard let link = try? Self.link(identity: running.identity),
               let current = try? membership(running.members, journal: engine.replica.journal, link: link.membership)
         else { return }
         engine.membership = current
+        for (journal, entry) in running.linked {
+            if let resolved = try? running.members.record(for: journal)?.resolve() {
+                entry.engine.membership = resolved.membership
+            }
+        }
         running.transport = Self.transport(
             running.transport, membership: Self.opening(current, linked: running.linked),
-            couriers: running.members.couriers(for: engine.replica.journal),
+            couriers: running.members.couriers(for: engine.replica.journal), own: current,
         )
         self.running = running
     }

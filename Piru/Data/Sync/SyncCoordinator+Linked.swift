@@ -170,7 +170,7 @@ extension SyncCoordinator {
         else { return }
         keepLinkedRecordsCurrent(running, own: own)
         await tellOwnDevicesOfLinks(running, own: own)
-        await endStoppedLinks(running)
+        // Shared before a link ends, so a removal that ends it reaches the sharer's devices.
         for link in running.members.linkedJournals {
             do {
                 try await SyncMembershipGossip.share(
@@ -180,22 +180,27 @@ extension SyncCoordinator {
                 log.error("Linked record not shared: \(String(describing: error), privacy: .public)")
             }
         }
+        await endStoppedLinks(running, own: own)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
     }
 
     /// Admits each of the owner's devices missing from a shared journal's record under the owner's
-    /// person there, and removes each the owner's own record removed.
+    /// person there, and removes each the owner's own record removed. Each removal cites a past
+    /// without the removed device's statements (rule 7.8), and is signed even when that device
+    /// removed this one there: the two then stand on a ring, and its removals of the owner's other
+    /// devices fall.
     private func keepLinkedRecordsCurrent(_ running: Running, own: SyncMembershipRecord.Resolved) {
         let me = running.identity.device
         for link in running.members.linkedJournals {
             guard var record = try? running.members.record(for: link.journal), let resolved = try? record.resolve(),
-                  resolved.members[me]?.person == link.me, resolved.isActive(me), resolved.shares[link.me]?.scope != nil
+                  resolved.members[me]?.person == link.me, resolved.shares[link.me]?.scope != nil
             else { continue }
             var count = resolved.members.values.count { $0.person == link.me }
             var changed = false
-            for device in own.ownerDevices where resolved.members[device.device] == nil && count < SyncMembershipRecord.maxLinkedDevices {
+            for device in own.ownerDevices where resolved.isActive(me) && resolved.members[device.device] == nil
+                && count < SyncMembershipRecord.maxLinkedDevices {
                 do {
                     try record.admit(
                         device.device, person: link.me, signingKey: device.signingKey, agreementKey: device.agreementKey,
@@ -212,8 +217,11 @@ extension SyncCoordinator {
             if seen != firstSeen {
                 try? running.members.setOwnDevicesFirstSeen(seen, journal: link.journal)
             }
-            for device in Self.outdatedOwnDevices(in: resolved, person: link.me, own: own, firstSeen: seen, now: Self.now) {
-                if (try? record.remove(device, by: running.identity, now: Self.now)) != nil {
+            let unvouched = Self.outdatedOwnDevices(
+                in: resolved, person: link.me, own: own, firstSeen: seen, now: Self.now, includingRemoved: true,
+            )
+            for device in unvouched where resolved.isActive(device) {
+                if (try? record.remove(device, by: running.identity, now: Self.now, revoking: Set(unvouched))) != nil {
                     changed = true
                 }
             }
@@ -229,19 +237,37 @@ extension SyncCoordinator {
     nonisolated static let unknownOwnDeviceGraceMillis: Int64 = 24 * 3600 * 1000
 
     /// The active devices of `person` in a linked journal's record that its own journal does not
-    /// vouch for: each one `own` holds as removed or under another person than its owner, and each
-    /// one `own` has never seen that this device first found more than
-    /// ``unknownOwnDeviceGraceMillis`` ago (`firstSeen`, this device's clock). A device must be
-    /// removed for the sharer to stop sealing to it, since the linked record admits it on its own.
+    /// vouch for, and the removed ones too when `includingRemoved`: each one `own` holds as removed
+    /// or under another person than its owner, and each one `own` has never seen that this device
+    /// first found more than ``unknownOwnDeviceGraceMillis`` ago (`firstSeen`, this device's
+    /// clock). A device must be removed for the sharer to stop sealing to it, since the linked
+    /// record admits it on its own; a revoking removal leaves out what the removed ones signed.
     nonisolated static func outdatedOwnDevices(
         in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved,
-        firstSeen: [SyncDeviceID: Int64], now: Int64,
+        firstSeen: [SyncDeviceID: Int64], now: Int64, includingRemoved: Bool = false,
     ) -> [SyncDeviceID] {
         linked.members.values.filter { member in
-            guard member.person == person, !member.removed else { return false }
+            guard member.person == person, includingRemoved || !member.removed else { return false }
             if let mine = own.members[member.device] { return mine.removed || mine.person != own.owner }
             return firstSeen[member.device].map { now - $0 > unknownOwnDeviceGraceMillis } ?? false
         }.map(\.device).sorted()
+    }
+
+    /// Whether every standing removal of `me` in a linked record was signed by a device of `me`'s
+    /// own person that `own`, the owner's own record, holds as an active owner device: a removal
+    /// that may yet be answered.
+    nonisolated static func removedByOwnTrustedDevice(
+        _ record: SyncMembershipRecord, resolved: SyncMembershipRecord.Resolved, me: SyncDeviceID, person: UUID,
+        own: SyncMembershipRecord.Resolved,
+    ) -> Bool {
+        let removers = resolved.standing.compactMap { id -> SyncDeviceID? in
+            guard let statement = record.statements[id]?.statement, statement.kind == .remove, statement.device == me
+            else { return nil }
+            return statement.signer
+        }
+        return !removers.isEmpty && removers.allSatisfy { remover in
+            resolved.members[remover]?.person == person && own.ownerDevices.contains { $0.device == remover }
+        }
     }
 
     /// `known` with each active device of `person` in the linked record that `own` has never seen
@@ -278,13 +304,19 @@ extension SyncCoordinator {
     }
 
     /// Ends each link whose sharer stopped sharing with the owner, or removed this device: what
-    /// the owner wrote stays as a local profile, and the rest of the mirror goes.
-    private func endStoppedLinks(_ running: Running) async {
+    /// the owner wrote stays as a local profile, and the rest of the mirror goes. A removal signed
+    /// by another of the owner's devices that the owner's own record still holds active waits:
+    /// that device may be a thief, and once the owner removes it there this device answers with
+    /// its removal (``keepLinkedRecordsCurrent(_:own:)``), which undoes the removals it signed.
+    private func endStoppedLinks(_ running: Running, own: SyncMembershipRecord.Resolved) async {
         guard let stateDirectory = lastStart?.stateDirectory else { return }
         for link in running.members.linkedJournals {
-            guard let resolved = try? running.members.record(for: link.journal)?.resolve() else { continue }
+            guard let record = try? running.members.record(for: link.journal), let resolved = try? record.resolve() else { continue }
             let stopped = resolved.shares[link.me].map { $0.scope == nil } ?? false
-            guard stopped || resolved.members[running.identity.device]?.removed == true else { continue }
+            let removed = resolved.members[running.identity.device]?.removed == true
+            guard stopped || removed && !Self.removedByOwnTrustedDevice(
+                record, resolved: resolved, me: running.identity.device, person: link.me, own: own,
+            ) else { continue }
             self.running?.linked[link.journal] = nil
             do {
                 try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }

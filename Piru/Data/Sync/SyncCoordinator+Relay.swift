@@ -55,7 +55,7 @@ extension SyncCoordinator {
     /// `held` is the set of items it cannot open yet, kept in the sync state.
     nonisolated static func transport(
         _ transport: any SyncTransport, membership: SyncMembership,
-        couriers: [SyncDeviceID: SyncMembership.Device] = [:], held: SyncRelayHeldItems? = nil,
+        couriers: [SyncDeviceID: SyncMembership.Device] = [:], held: SyncRelayHeldItems? = nil, own: SyncMembership? = nil,
     ) -> any SyncTransport {
         guard var relay = transport as? SyncRelayTransport else { return transport }
         var accepted = membership
@@ -63,6 +63,9 @@ extension SyncCoordinator {
             accepted.devices[device] = courier
         }
         relay.membership = accepted
+        if let own {
+            relay.lateRecordSenders = Set(own.devices.filter { $0.value.retired && $0.value.person != own.owner }.keys)
+        }
         if let held {
             relay.held = held
         }
