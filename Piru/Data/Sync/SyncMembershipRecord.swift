@@ -1758,11 +1758,10 @@ nonisolated extension SyncMembershipRecord {
             .map { (id, $0) }
     }
 
-    /// `incoming` less what a linked device (``SyncLinkedPlacer``) signed that rule 7 can never
-    /// let count: anything but an admission of its own person's device or a removal of one, and
-    /// past ``maxLinkedDevices`` times two per budget, counting what this record holds already. A
-    /// merge takes this in place of `incoming`, so a linked person never fills the record's
-    /// budgets with statements that count for nothing, however many devices of their own they admit.
+    /// `incoming` less what an unplaced signer (``SyncLinkedPlacer``) signed, what a linked one
+    /// signed that rule 7 can never let count (anything but an admission or removal of its own
+    /// person's device), and past ``maxLinkedDevices`` times two per budget, counting what this
+    /// record holds. So a linked person never fills the budgets, however many devices they admit.
     func withoutLinkedOverreach(_ incoming: Self) -> Self {
         guard let resolved = try? resolve() else { return incoming }
         let admissions = incoming.index.decoded.filter { $0.value.kind == .admit }
@@ -1777,10 +1776,10 @@ nonisolated extension SyncMembershipRecord {
         }
         var kept: [String: SignedSyncMembershipStatement] = [:]
         for (id, signed) in incoming.statements.sorted(by: { $0.key < $1.key }) {
-            guard statements[id] == nil, let statement = incoming.index.decoded[id],
-                  case let .linked(person, budget) = placer.place(statement.signer, key: incoming.index.signedWith[id])
-            else {
-                kept[id] = signed
+            let statement = statements[id] == nil ? incoming.index.decoded[id] : nil
+            let place = statement.map { placer.place($0.signer, key: incoming.index.signedWith[id]) } ?? .owner
+            guard let statement, case let .linked(person, budget) = place else {
+                kept[id] = place == .owner ? signed : nil
                 continue
             }
             let target = resolved.members[statement.device]?.person ?? admitted[statement.device]

@@ -668,8 +668,9 @@ nonisolated struct SyncMembershipAdversaryTests {
     }
 
     /// F shares with L and admits L's phone. The phone sends one record admitting sixteen devices
-    /// of its own, which sign rekeys, which rule 7 never lets count, until the record is full.
-    /// F's merge drops every rekey, and F still signs, Stop Sharing included.
+    /// of its own, which sign rekeys, which rule 7 never lets count, until the record is full;
+    /// one signs some under a second key it admitted itself with. F's merge drops every rekey,
+    /// and F still signs, Stop Sharing included.
     @Test
     func `A linked person's puppets never fill the record`() throws {
         var mix = Mix(state: 0xF6)
@@ -688,8 +689,14 @@ nonisolated struct SyncMembershipAdversaryTests {
             flood.append(admitted)
             puppets.append((puppet, admitted.id))
         }
+        // One puppet admits itself under a second key and signs rekeys with that one.
+        let second = mix.identity()
+        let rekeyed = SyncIdentity(device: puppets[0].identity.device, signingKey: second.signingKey, agreementKey: second.agreementKey)
+        let selfAdmission = try forger.admit(rekeyed, signer: rekeyed.device, key: puppets[0].identity.signingKey, seen: [puppets[0].admission], person: reader)
+        let underSecond = try (0 ..< 4).map { _ in try forger.rekey(mix.admissionKey(), by: rekeyed, seen: [selfAdmission.id]) }
+        flood += [selfAdmission] + underSecond
         var bytes = flood.reduce(0) { $0 + $1.size }
-        var rekeys: [String] = []
+        var rekeys = underSecond.map(\.id)
         while true {
             let puppet = puppets[rekeys.count % puppets.count]
             let rekey = try forger.rekey(mix.admissionKey(), by: puppet.identity, seen: [puppet.admission])

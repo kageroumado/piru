@@ -46,16 +46,18 @@ nonisolated struct SyncLinkedPlacer {
         }
     }
 
-    /// Where `device`, signing with `key`, belongs.
+    /// Where `device`, signing with `key`, belongs: `unknown` when neither the resolution nor an
+    /// admission chain places it, which ``SyncMembershipRecord/withoutLinkedOverreach(_:)``
+    /// drops.
     mutating func place(_ device: SyncDeviceID, key: Data?) -> Place {
         place(device, key: key, visiting: [])
     }
 
-    private mutating func place(_ device: SyncDeviceID, key: Data?, visiting: Set<SyncDeviceID>) -> Place {
+    private mutating func place(_ device: SyncDeviceID, key: Data?, visiting: Set<Signer>) -> Place {
         if device.isAdmissionKey { return .owner }
         let signer = Signer(device: device, key: key)
         if let known = placed[signer] { return known }
-        guard !visiting.contains(device) else { return .unknown }
+        guard !visiting.contains(signer) else { return .unknown }
         let result: Place
         if let member = resolved.members[device], key == nil || member.signingKey == key {
             result = local(member)
@@ -65,7 +67,7 @@ nonisolated struct SyncLinkedPlacer {
                 guard let admission = admissions[id], let person = admission.person,
                       key == nil || admission.signingKey == key
                 else { continue }
-                switch place(admission.signer, key: signedWith[id], visiting: visiting.union([device])) {
+                switch place(admission.signer, key: signedWith[id], visiting: visiting.union([signer])) {
                 case .owner:
                     found.append(person == resolved.owner ? .owner : .linked(person, .device(device)))
                 case let .linked(admitterPerson, _):
