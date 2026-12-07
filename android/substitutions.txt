@@ -114,6 +114,9 @@
 \baccessibilityRepresentation\s*\{	androidAccessibilityRepresentation {
 \.pickerStyle\(\.inline\)	.pickerStyle(.menu)
 \bText\(([^,()]+), style: \.relative\)	Text(androidRelative: \1)
+# A counting-down timer text (Text(timerInterval:countsDown:) is unavailable): the time left,
+# redrawn every second.
+\bText\("([^"\n]*)\\\(Text\(timerInterval: ([^\n]+?), countsDown: true\)\)([^"\n]*)"\)	TimelineView(.periodic(from: .now, by: 1)) { _ in Text("\1\\(Text(androidTimerInterval: \2))\3") }
 
 # semantic: every setting lives in UserDefaults.standard. Android has no app group, and Skip's
 # UserDefaults(suiteName:) is a second SharedPreferences file, so the Settings UI and the code
@@ -124,6 +127,9 @@
 @AppStorage\(([^,()]+), store: UserDefaults\(suiteName: [^()]+\)\)	@AppStorage(\1)
 @AppStorage\(([^,()]+), store: HealthKitVitals\.settingsStore\)	@AppStorage(\1)
 \bUserDefaults\(suiteName: [^()]+\)	UserDefaults.androidAppGroup
+# SkipFuseUI's AppStorage holds no optionals. An optional string is stored under a sentinel
+# default and read back as nil while the key is unset (AndroidAppStorage, SwiftUI+Android.swift).
+^([ \t]*)@AppStorage\(([^()\n]+)\)[ \t]+(?:private[ \t]+)?var[ \t]+(\w+):[ \t]*String\?[ \t]*$	\1@AppStorage(\2) var \3AndroidStored: String = AndroidAppStorage.absent\n\1var \3: String? { \3AndroidStored == AndroidAppStorage.absent ? nil : \3AndroidStored }
 
 # semantic: what a counted phrase reads as. SkipUI resolves a Text or Label key with Apple's
 # grammar-agreement markup and shows `^[2 dose](inflect: true)` as written; String(inflecting:)
