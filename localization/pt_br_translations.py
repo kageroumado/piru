@@ -7,6 +7,10 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "Your journal is on one other device.": "Seu diário está em outro dispositivo.",
+    "Your journal is on %lld other devices.": "Seu diário está em outros %lld dispositivos.",
+    "Waiting for your other device. Open Piru there.": "Aguardando seu outro dispositivo. Abra o Piru nele.",
+    "Joining your journal…": "Entrando no seu diário…",
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Os registros deste dispositivo, e tudo o que você registrar aqui de agora em diante, vão para o diário de %@ e os dispositivos dele.",
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ foi removido deste diário antes. Em %2$@, vá em Ajustes ▸ Compartilhamento e toque em Redefinir sincronização; depois adicione-o de novo com um código novo.",
     "This device was removed from its journal.": "Este dispositivo foi removido do diário dele.",

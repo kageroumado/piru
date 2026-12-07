@@ -28,10 +28,12 @@ struct SharingView: View {
 }
 
 /// Sync off: what it does in one line, Turn On Sync, and Join with a Code for a device whose
-/// journal is elsewhere. Above them, when another device removed this one, who did.
+/// journal is elsewhere. When sync is on elsewhere on this account, the line says on how many
+/// devices, and Turn On Sync joins them. Above them, when another device removed this one, who did.
 private struct SharingOffList: View {
     let turnOn: () -> Void
     @Environment(\.appNavigator) private var navigator
+    @State private var model = SyncDevicesModel.shared
 
     var body: some View {
         List {
@@ -39,9 +41,15 @@ private struct SharingOffList: View {
             Section {
                 VStack(spacing: Spacing.xxl) {
                     OnboardingIconHero(symbol: "arrow.triangle.2.circlepath", size: 72)
-                    Text("Keep your journal on your other devices.")
-                        .font(.title3.weight(.semibold))
-                        .multilineTextAlignment(.center)
+                    Group {
+                        if model.accountDevices > 0 {
+                            SyncAccountDevicesLine(count: model.accountDevices)
+                        } else {
+                            Text("Keep your journal on your other devices.")
+                        }
+                    }
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
                     VStack(spacing: Spacing.lg) {
                         GlassPillButton(title: "Turn On Sync") {
                             turnOn()
@@ -63,6 +71,7 @@ private struct SharingOffList: View {
             }
             .listRowBackground(Color.clear)
         }
+        .task { await model.loadAccount() }
     }
 }
 
@@ -94,15 +103,21 @@ private struct SharingRemovedSection: View {
 private struct SharingOnList: View {
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncDevicesModel.shared
+    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
+    @State private var waitedFor: Double = 0
 
     var body: some View {
         List {
+            if since > 0, waitedFor == since {
+                SharingWaitingSection()
+            }
             SharingStatusSection(deviceCount: model.devices.count, revision: model.revision)
             SharingDevicesSection(model: model)
             SharingPeopleSection()
             SharingControlsSection(model: model)
         }
         .task(id: navigator.sheetStack.count) { await model.load() }
+        .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
     }
 }
 

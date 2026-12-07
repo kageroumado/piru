@@ -3,10 +3,20 @@ import SwiftUI
 /// Sync, offered once and left off unless the user turns it on. It comes before import, so a second
 /// device can bring the journal over before anything else is added. Shown only in a build that
 /// syncs (``SyncCoordinator/isConfigured``); Settings ▸ Sharing turns it on and off later.
+///
+/// When sync is on elsewhere on this account, the step says on how many devices, and Turn On Sync
+/// joins them and stays here until one answers; after 30 s it says it is waiting and offers a code.
 struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var joining = false
+    @State private var model = SyncDevicesModel.shared
+    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
+    @State private var waitedFor: Double = 0
+
+    private var hasWaited: Bool {
+        since > 0 && waitedFor == since
+    }
 
     var body: some View {
         OnboardingLayout(
@@ -16,6 +26,11 @@ struct OnboardingSyncStep: View {
             OnboardingIconHero(symbol: "arrow.triangle.2.circlepath")
         } mid: {
             VStack(spacing: 18) {
+                if model.accountDevices > 0, !syncOn {
+                    SyncAccountDevicesLine(count: model.accountDevices)
+                        .font(.headline)
+                        .padding(.horizontal, Spacing.xxxl)
+                }
                 OnboardingBulletRow(
                     symbol: "lock.shield",
                     title: "Sealed on this device",
@@ -36,16 +51,39 @@ struct OnboardingSyncStep: View {
             .padding(.horizontal, Spacing.xxxl)
             .padding(.top, 28)
         } footer: {
-            if syncOn {
+            if syncOn, since > 0, !hasWaited {
+                HStack(spacing: Spacing.md) {
+                    ProgressView()
+                    Text("Joining your journal…")
+                }
+                .foregroundStyle(Theme.secondaryLabel)
+            } else if syncOn {
+                if hasWaited {
+                    Text("Waiting for your other device. Open Piru there.")
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    GlassPillButton(title: "Join with a Code", prominence: .neutral) { joining = true }
+                }
                 GlassPillButton(title: "Continue", action: nav.advance)
             } else {
                 GlassPillButton(title: "Turn On Sync") {
+                    let joinsAccount = model.accountDevices > 0
                     syncOn = true
                     Task(name: "Turn on sync") { await SyncCoordinator.shared.applySwitch() }
-                    nav.advance()
+                    if !joinsAccount {
+                        nav.advance()
+                    }
                 }
                 GlassPillButton(title: "Join with a Code", prominence: .neutral) { joining = true }
                 GlassPillButton(title: "Not Now", prominence: .neutral, action: nav.advance)
+            }
+        }
+        .task { await model.loadAccount() }
+        .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
+        // A welcome answered the join: the journal is on its way, so onboarding goes on.
+        .onChange(of: since) { old, new in
+            if old > 0, new == 0, syncOn {
+                nav.advance()
             }
         }
         // Onboarding covers the app's own sheets, so it presents the join screen itself.

@@ -21,6 +21,19 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     # Sync: the Sharing screen
+    "Your journal is on one other device.": (
+        "你的日记已在另一台设备上。",
+        "你的日記已在另一台裝置上。",
+    ),
+    "Your journal is on %lld other devices.": (
+        "你的日记已在另外 %lld 台设备上。",
+        "你的日記已在另外 %lld 台裝置上。",
+    ),
+    "Waiting for your other device. Open Piru there.": (
+        "正在等待你的另一台设备。请在那台设备上打开 Piru。",
+        "正在等待你的另一台裝置。請在那台裝置上打開 Piru。",
+    ),
+    "Joining your journal…": ("正在加入你的日记…", "正在加入你的日記…"),
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": (
         "这台设备的记录，以及之后在这里记下的一切，都会进入%@的日记和它的设备。",
         "這台裝置的紀錄，以及之後在這裡記下的一切，都會進入%@的日記和它的裝置。",
@@ -11410,6 +11423,10 @@ if __name__ == "__main__":
             "This device was removed from its journal.",
             "This device was removed from %@'s journal.",
             "Its entries are still here.",
+            "Your journal is on one other device.",
+            "Your journal is on %lld other devices.",
+            "Waiting for your other device. Open Piru there.",
+            "Joining your journal…",
             "On %lld devices",
             "On this device only",
             "Synced %@",
