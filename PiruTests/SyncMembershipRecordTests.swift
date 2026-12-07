@@ -179,7 +179,7 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `Two devices that remove each other concurrently leave the one admitted first`() throws {
+    func `Two devices that remove each other concurrently are both removed`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
         try record.admit(b, by: a, person: owner, now: 2)
@@ -191,8 +191,123 @@ struct SyncMembershipRecordTests {
         onC.merge(onB)
         #expect(try onB.resolve() == onC.resolve())
         let resolved = try onB.resolve()
-        #expect(resolved.active.map(\.device) == [a.device, b.device])
+        #expect(resolved.active.map(\.device) == [a.device])
         #expect(resolved.members[c.device]?.removedBy == b.device)
+        #expect(resolved.members[b.device]?.removedBy == c.device)
+    }
+
+    @Test(arguments: 0 ..< 12)
+    func `A stolen founder that removes everyone is out, takes only its remover with it, in any arrival order`(
+        seed: UInt64,
+    ) throws {
+        // The founder, a stolen phone, removes every other device before it learns that the iPad
+        // removed it.
+        let thief = makeIdentity(), mac = makeIdentity(), pad = makeIdentity()
+        var full = try founded(by: thief)
+        try full.admit(mac, by: thief, person: owner, now: 2)
+        try full.admit(pad, by: thief, person: owner, now: 3)
+        var stolen = full
+        try full.remove(thief.device, by: pad, now: 4)
+        try stolen.remove(mac.device, by: thief, now: 5)
+        try stolen.remove(pad.device, by: thief, now: 6)
+        full.merge(stolen)
+        #expect(full.statements.count == 6)
+
+        var random = SeededRandom(seed: seed)
+        var record = try SyncMembershipRecord(
+            journal: journal, anchor: full.anchor, statements: [full.anchor: #require(full.statements[full.anchor])],
+        )
+        // A statement whose signer's admission has not arrived is refused; gossip brings it again.
+        var arriving = full.statements.values.shuffled(using: &random)
+        while !arriving.isEmpty {
+            let count = arriving.count
+            arriving.removeAll { record.statements[$0.id] != nil || record.insert($0) }
+            try #require(arriving.count < count)
+        }
+        let resolved = try record.resolve()
+        #expect(try resolved == full.resolve())
+        #expect(resolved.members[thief.device]?.removed == true)
+        #expect(resolved.members[pad.device]?.removed == true, "The device that removed the thief goes too")
+        #expect(resolved.members[pad.device]?.removedBy == thief.device)
+        #expect(resolved.active.map(\.device) == [mac.device], "The thief's removal of the Mac had not been seen by its own removal")
+    }
+
+    @Test
+    func `With two devices, a mutual removal leaves none, and the remover can found again`() throws {
+        let thief = makeIdentity(), phone = makeIdentity()
+        var record = try founded(by: thief)
+        try record.admit(phone, by: thief, person: owner, now: 2)
+        var onPhone = record
+        try onPhone.remove(thief.device, by: phone, now: 3)
+        try record.remove(phone.device, by: thief, now: 3)
+        record.merge(onPhone)
+        let resolved = try record.resolve()
+        #expect(resolved.active.isEmpty)
+        #expect(resolved.members[phone.device]?.removedBy == thief.device)
+        // The removed device takes a new identity and founds a journal of its own.
+        let fresh = try SyncMembershipRecord.found(
+            journal: UUID(), person: owner, identity: makeIdentity(), name: "Phone", platform: "iOS", now: 4,
+        )
+        #expect(try fresh.resolve().active.count == 1)
+    }
+
+    @Test(arguments: 0 ..< 6)
+    func `A ring of three concurrent removals removes all three`(seed: UInt64) throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        for (index, device) in [b, c, d].enumerated() {
+            try record.admit(device, by: a, person: owner, now: Int64(2 + index))
+        }
+        var onB = record, onC = record, onD = record
+        try onB.remove(c.device, by: b, now: 5)
+        try onC.remove(d.device, by: c, now: 5)
+        try onD.remove(b.device, by: d, now: 5)
+        var random = SeededRandom(seed: seed)
+        var merged = record
+        for branch in [onB, onC, onD].shuffled(using: &random) {
+            merged.merge(branch)
+        }
+        #expect(try merged.resolve().active.map(\.device) == [a.device])
+    }
+
+    @Test
+    func `A conflict through a support removes every device in it and no other`() throws {
+        // A admits C, the thief, then B. B removes the thief; the thief removes A with a past from
+        // before A admitted B, so its removal defeats B's admission and with it B's removal.
+        let a = makeIdentity(), thief = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(c, by: a, person: owner, now: 2)
+        try record.admit(thief, by: a, person: owner, now: 3)
+        let thiefSaw = record.statements.keys.sorted()
+        try record.admit(b, by: a, person: owner, now: 4)
+        try record.remove(thief.device, by: b, now: 5)
+        try record.forge(.remove, about: a.device, keys: nil, signer: thief, seen: thiefSaw)
+        let resolved = try record.resolve()
+        #expect(resolved.members[thief.device]?.removed == true)
+        #expect(resolved.members[a.device]?.removed == true)
+        #expect(resolved.members[b.device] == nil)
+        #expect(resolved.isActive(c.device))
+    }
+
+    @Test
+    func `A device holding a second admission gains nothing in a mutual removal`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        let plain = record
+        // A second admission of C, by A, with the same keys and a past from before B's
+        // admission, and a forged one signed by C itself.
+        try record.forge(.admit, about: c.device, keys: c, signer: a, seen: [record.anchor], person: owner)
+        try record.forge(.admit, about: c.device, keys: c, signer: c, person: owner)
+        for var copy in [plain, record] {
+            var onB = copy, onC = copy
+            try onB.remove(c.device, by: b, now: 4)
+            try onC.remove(b.device, by: c, now: 4)
+            copy.merge(onB)
+            copy.merge(onC)
+            #expect(try copy.resolve().active.map(\.device) == [a.device])
+        }
     }
 
     @Test
@@ -260,11 +375,14 @@ struct SyncMembershipRecordTests {
         let resolved = try record.resolve()
         #expect(resolved.members[b.device]?.removed == true)
         #expect(resolved.members[d.device]?.removed == true, "C's own removal of D still counts")
-        #expect(resolved.active.map(\.device) == [a.device, c.device])
+        // B's backdated removal of A and A's removal of B remove each other: both stand. Its
+        // removal of C, which A's removal had not seen, falls.
+        #expect(resolved.members[a.device]?.removedBy == b.device)
+        #expect(resolved.active.map(\.device) == [c.device])
     }
 
     @Test
-    func `A removed device cannot remove others through a proxy it backdates`() throws {
+    func `A removed device gains nothing through a proxy it backdates`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), x = makeIdentity()
         var record = try founded(by: a)
         try record.admit(b, by: a, person: owner, now: 2)
@@ -276,9 +394,13 @@ struct SyncMembershipRecordTests {
         for target in [a.device, c.device] {
             try record.forge(.remove, about: target, keys: nil, signer: x, seen: bSaw + [admitX])
         }
+        // X's removal of A had not seen A's removal of B, and A's removal of B defeats B's
+        // admission of X: a conflict through a support, so both removals stand. A goes, as it
+        // would had B backdated a removal of A itself; X is never admitted, and C stays.
         let resolved = try record.resolve()
         #expect(resolved.members[x.device] == nil)
-        #expect(resolved.active.map(\.device) == [a.device, c.device])
+        #expect(resolved.members[b.device]?.removed == true)
+        #expect(resolved.active.map(\.device) == [c.device])
     }
 
     @Test
@@ -299,7 +421,7 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `A stolen device removed by its owner removes nobody, and nobody resets`() throws {
+    func `A stolen device removed by its owner takes only its remover with it`() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "piru-stolen-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let names = ["Mac", "iPad", "Phone"]
@@ -325,12 +447,15 @@ struct SyncMembershipRecordTests {
         for victim in [mac, pad] {
             try stolen.remove(victim.identity.device, by: phone.identity, now: 5)
         }
+        // The two removals of each other both stand: the iPad is out with the phone, and resets.
+        // The phone's removal of the Mac falls, since the iPad's removal of it had not seen it.
         for victim in [mac, pad] {
             _ = try SyncMembershipGossip.take(.membership(stolen), journal: journal, members: victim.members, identity: victim.identity)
-            #expect(SyncMembershipGossip.removal(of: victim.identity, journal: journal, members: victim.members) == nil)
             let resolved = try #require(try victim.members.record(for: journal)).resolve()
-            #expect(resolved.active.map(\.device) == [mac.identity.device, pad.identity.device])
+            #expect(resolved.active.map(\.device) == [mac.identity.device])
         }
+        #expect(SyncMembershipGossip.removal(of: mac.identity, journal: journal, members: mac.members) == nil)
+        #expect(SyncMembershipGossip.removal(of: pad.identity, journal: journal, members: pad.members) != nil)
 
         // The phone learns it is out once a record holding the removal reaches it.
         _ = try SyncMembershipGossip.take(.membership(removing), journal: journal, members: phone.members, identity: phone.identity)

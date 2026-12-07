@@ -169,6 +169,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         /// Ids of the statements whose signature verified in their own past: what a new
         /// statement lists as `seen`, so it never waits on one that cannot count.
         let verified: Set<String>
+        /// Ids of the counting statements that stand (rule 5), whoever signed them.
+        let standing: Set<String>
         /// The admission keys no counting removal has retired, by their signer id: usually one,
         /// two after concurrent removals.
         let admissionKeys: [SyncDeviceID: AdmissionKey]
@@ -216,8 +218,11 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         var active: [SyncDeviceID: Data] = [:]
         /// The devices the last resolution marks removed, and the admission keys it retires.
         var retired: Set<SyncDeviceID> = []
-        /// The statements that count in the last resolution, or were inserted signed by an active
-        /// member with their whole past present. Every other stored statement is unsettled.
+        /// Every device the last resolution admits, removed ones included.
+        var admitted: Set<SyncDeviceID> = []
+        /// The verified statements of the last resolution that stand or are signed by an active
+        /// member, and those inserted since, signed by an active member with their whole past
+        /// present. Every other stored statement is unsettled.
         var settled: Set<String> = []
         /// How many unsettled statements each signer has stored.
         var unsettledPerSigner: [SyncDeviceID: Int] = [:]
@@ -513,11 +518,12 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         }
         let index = index
         let settled = resolved.verified.filter { id in
-            id == anchor || index.decoded[id].map { active[$0.signer] == index.signedWith[id] } == true
+            resolved.standing.contains(id) || index.decoded[id].map { active[$0.signer] == index.signedWith[id] } == true
         }
         self.index.settled = settled
         self.index.active = active
         self.index.retired = Set(resolved.members.values.filter(\.removed).map(\.device)).union(resolved.retiredKeys)
+        self.index.admitted = Set(resolved.members.keys)
         self.index.unsettledPerSigner = unsettledPerSigner(settled: settled)
         let dropped = droppable()
         if !dropped.isEmpty, let kept = try? Self(
@@ -538,10 +544,13 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// The unsettled statements by a removed device or a retired admission key that no statement
     /// left names in `seen`: none of them counts now, and nothing waits on them. Should a later
     /// statement make one count, its signer, or a device that kept it, sends it again, and what
-    /// an active signer sends goes in settled.
+    /// an active signer sends goes in settled. A removal of an admitted device stays: a removal
+    /// of its signer that arrives later can put the two on a ring, where both stand.
     private func droppable() -> Set<String> {
         var remaining = Set(statements.keys.filter { id in
-            !index.settled.contains(id) && index.decoded[id].map { index.retired.contains($0.signer) } == true
+            guard !index.settled.contains(id), let statement = index.decoded[id] else { return false }
+            return index.retired.contains(statement.signer)
+                && !(statement.kind == .remove && index.admitted.contains(statement.device))
         })
         guard !remaining.isEmpty else { return [] }
         var cited = Set(statements.keys.filter { !remaining.contains($0) }.flatMap { index.decoded[$0]?.seen ?? [] })
@@ -684,12 +693,15 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     ///    stand. A statement stands when its signer's admission (the anchor, for the founder)
     ///    stands in its past, and no standing removal of its signer had not seen it, whatever its
     ///    kind and however it is dated: a removed device's statements stand only if every removal
-    ///    of it had seen them, and so does everything down a chain from them. Two removals that
-    ///    each remove the other's signer, neither having seen the other, cannot both decide: the
-    ///    one whose signer was admitted first in causal order stands (then the lower statement
-    ///    id), and the other does not. The state's devices are those its standing admissions
-    ///    admit (the first in causal order, for an id two admit at once), with every device a
-    ///    standing removal names marked removed. A removed id never returns.
+    ///    of it had seen them, and so does everything down a chain from them. Removals that
+    ///    defeat each other (A and B remove each other, neither having seen the other, or a
+    ///    longer ring) all stand, so every device on the ring is removed, and each one's
+    ///    concurrent statements fall as any removed device's do. A conflict that runs through a
+    ///    support instead (a removal of the device that admitted another removal's signer) has
+    ///    every removal in it stand. Conflicts are settled earliest
+    ///    first, from the statements alone (``Standing``). The state's devices are those its
+    ///    standing admissions admit (the first in causal order, for an id two admit at once),
+    ///    with every device a standing removal names marked removed. A removed id never returns.
     /// 6. **Admission keys.** The state also holds the admission keys that the anchor, its
     ///    standing removals and its standing `rekey` statements name. Every standing removal
     ///    retires each admission key named in its past. An admission signed by an admission key
@@ -703,11 +715,13 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// other, except as rule 5 lets a removal void what its target signed concurrently.
     ///
     /// Accepted limit: with no trusted clock, a removed device can backdate a removal of the
-    /// device that removed it, and that counts as a concurrent mutual removal, which the device
-    /// admitted first wins. A thief holding a device admitted before the one that removes it
-    /// keeps it, and removes the remover. Removing it from a device admitted before it wins.
-    /// Should a fight leave no device standing, Reset Sync on any device starts a fresh journal
-    /// from that device's data, under a new identity, and the others join it with a code.
+    /// device that removed it, and that counts as a concurrent mutual removal, in which both
+    /// devices go. A thief on a stolen device is out once any device removes it, and so is the
+    /// device that removed it; its removals of every other device fall, since the removal of it
+    /// had not seen them. The remover resets as any removed device does (sync off, a new
+    /// identity, its data kept) and joins again with a code from a device still in. Should a
+    /// fight leave no device standing, Reset Sync on any device starts a fresh journal from that
+    /// device's data, and the others join it with a code.
     func resolve() throws -> Resolved {
         guard let founding = index.decoded[anchor], founding.kind == .found, index.signedWith[anchor] != nil,
               let owner = founding.person, SyncMembershipRecord.member(from: founding) != nil
@@ -729,7 +743,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         let state = judge.state(of: judge.verified)
         return Resolved(
             journal: journal, owner: owner, members: state.members, verified: judge.verified,
-            admissionKeys: state.admissionKeys.filter { !$0.value.retired },
+            standing: state.standing, admissionKeys: state.admissionKeys.filter { !$0.value.retired },
             retiredKeys: Set(state.admissionKeys.filter(\.value.retired).keys),
         )
     }
@@ -807,6 +821,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     private struct State {
         var members: [SyncDeviceID: Member] = [:]
         var admissionKeys: [SyncDeviceID: AdmissionKey] = [:]
+        var standing: Set<String> = []
     }
 
     private struct Judge {
@@ -860,8 +875,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             let taken = ids.filter { counting.contains($0) }
                 .compactMap { entries[$0] }
                 .sorted { (position[$0.id] ?? .max) < (position[$1.id] ?? .max) }
-            let standing = Standing(taken: taken, anchor: anchor, position: position).decide()
-            var state = State()
+            let standing = Standing(taken: taken, anchor: anchor).decide()
+            var state = State(standing: standing)
             for entry in taken where standing.contains(entry.id) && entry.statement.kind != .admit {
                 if let key = SyncMembershipRecord.admissionKey(named: entry.statement, id: entry.id) {
                     state.admissionKeys[.admission(key.signingKey)] = key
@@ -890,12 +905,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// key that signed it) and on its defeaters (the removals of its signer, or retirements of
     /// its key, that had not seen it). It stands when one support stands and no defeater does.
     /// Supports lie in a statement's past, so only removals that defeat each other can leave
-    /// statements undecided; then the removal on such a cycle whose signer was admitted first
-    /// stands, and the rest follows.
+    /// statements undecided; ``settle(_:graph:)`` decides those conflicts, and the rest follows.
     private struct Standing {
         let taken: [Entry]
         let anchor: String
-        let position: [String: Int]
 
         /// Who depends on whom among `taken`, by index.
         private struct Graph {
@@ -903,7 +916,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             var founder: SyncDeviceID?
             var admissionsOf: [SyncDeviceID: [Int]] = [:]
             var removals: [Int] = []
+            var isRemoval: [Bool] = []
             var supports: [[Int]] = []
+            /// For a removal these are all removals: the ones that remove its signer and had not
+            /// seen it.
             var defeaters: [[Int]] = []
         }
 
@@ -918,6 +934,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             var graph = Graph(anchorIndex: anchorIndex, founder: taken[anchorIndex].statement.device)
             var introducersOf: [SyncDeviceID: [Int]] = [:]
             var removalsOf: [SyncDeviceID: [Int]] = [:]
+            graph.isRemoval = taken.map { $0.statement.kind == .remove }
             for (index, entry) in taken.enumerated() {
                 let statement = entry.statement
                 if statement.kind == .admit {
@@ -962,38 +979,57 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             }
             labels.propagate()
             while labels.label.contains(.undecided) {
-                // Every cycle left passes through a removal, since supports point into the past.
-                let candidates = graph.removals.filter { labels.label[$0] == .undecided }
-                    .sorted { priority($0, in: graph) < priority($1, in: graph) }
-                guard let pick = candidates.first(where: { labels.isOnCycle($0) }) else { break }
-                labels.set(pick, .stands)
+                let picks = Self.settle(labels.label, graph: graph)
+                guard !picks.isEmpty else { break }
+                for pick in picks {
+                    labels.set(pick, .stands)
+                }
                 labels.propagate()
             }
             return Set(taken.indices.filter { labels.label[$0] == .stands }.map { taken[$0].id })
         }
 
-        /// Earlier-admitted signers first, then the lower statement id.
-        private func priority(_ index: Int, in graph: Graph) -> PriorityKey {
-            let entry = taken[index]
-            let signer = entry.statement.signer
-            let admitted = signer == graph.founder
-                ? -1
-                : (graph.admissionsOf[signer] ?? []).compactMap { position[taken[$0].id] }.min() ?? .max
-            return PriorityKey(admitted: admitted, id: entry.id)
-        }
-
-        private struct PriorityKey: Comparable {
-            let admitted: Int
-            let id: String
-
-            static func < (lhs: Self, rhs: Self) -> Bool {
-                (lhs.admitted, lhs.id) < (rhs.admitted, rhs.id)
+        /// The removals that stand to settle the conflicts propagation leaves open. The undecided
+        /// statements form cycles, each through a removal, since supports point into the past.
+        /// Every conflict that waits on no other open one (a strongly connected component of the
+        /// undecided statements with no dependency outside it) is settled at once:
+        ///
+        /// - Every removal on a ring of removals that each defeat the next (A removes B and B
+        ///   removes A, neither having seen the other, or a longer ring) stands, so every device
+        ///   on the ring is removed.
+        /// - A conflict with no such ring runs through a support: a removal of the device that
+        ///   admitted another removal's signer, which had not seen that admission. Then every
+        ///   removal in it stands. The two sides of such a conflict are the same shape whichever
+        ///   is honest, so any choice of a winner would hand some attacker the journal; this one
+        ///   removes every device in the fight and leaves the rest.
+        ///
+        /// The answer depends on the statements alone, never on who was admitted first, so every
+        /// device that holds the same statements settles the same way, whatever order they
+        /// arrived in.
+        private static func settle(_ label: [Label], graph: Graph) -> [Int] {
+            let open = label.indices.filter { label[$0] == .undecided }
+            var isOpen = [Bool](repeating: false, count: label.count)
+            for index in open {
+                isOpen[index] = true
             }
+            let dependencies: (Int) -> [Int] = { index in
+                (graph.supports[index] + graph.defeaters[index]).filter { isOpen[$0] }
+            }
+            var picks: [Int] = []
+            for component in SyncMembershipRecord.stronglyConnected(open, edges: dependencies) where component.count > 1 {
+                let members = Set(component)
+                guard component.allSatisfy({ dependencies($0).allSatisfy(members.contains) }) else { continue }
+                let removals = component.filter { graph.isRemoval[$0] }
+                let rings = SyncMembershipRecord.stronglyConnected(removals) { removal in
+                    graph.defeaters[removal].filter(members.contains)
+                }.filter { $0.count > 1 }.flatMap(\.self)
+                picks += rings.isEmpty ? removals : rings
+            }
+            return picks
         }
 
         /// Each statement's label, settled by propagation from the decided ones.
         private struct Labels {
-            let graph: Graph
             private(set) var label: [Label]
             private var supporting: [[Int]]
             private var defeating: [[Int]]
@@ -1003,7 +1039,6 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             private var decided: [Int] = []
 
             init(graph: Graph) {
-                self.graph = graph
                 let count = graph.supports.count
                 label = Array(repeating: .undecided, count: count)
                 supporting = Array(repeating: [], count: count)
@@ -1056,20 +1091,55 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     }
                 }
             }
+        }
+    }
 
-            /// Whether `start` depends on itself through undecided statements.
-            func isOnCycle(_ start: Int) -> Bool {
-                var visited: Set<Int> = []
-                var stack = graph.supports[start] + graph.defeaters[start]
-                while let index = stack.popLast() {
-                    guard label[index] == .undecided else { continue }
-                    if index == start { return true }
-                    guard visited.insert(index).inserted else { continue }
-                    stack += graph.supports[index] + graph.defeaters[index]
+    /// The strongly connected components of `nodes` under `edges` (Tarjan's algorithm, with an
+    /// explicit stack, so a long chain costs no call stack). Edges to nodes outside `nodes` are
+    /// left out.
+    fileprivate static func stronglyConnected(_ nodes: [Int], edges: (Int) -> [Int]) -> [[Int]] {
+        let included = Set(nodes)
+        var order: [Int: Int] = [:]
+        var low: [Int: Int] = [:]
+        var onStack: Set<Int> = []
+        var stack: [Int] = []
+        var components: [[Int]] = []
+        var work: [(node: Int, next: Int, successors: [Int])] = []
+        func visit(_ node: Int) {
+            order[node] = order.count
+            low[node] = order[node]
+            stack.append(node)
+            onStack.insert(node)
+            work.append((node, 0, edges(node).filter(included.contains)))
+        }
+        for root in nodes where order[root] == nil {
+            visit(root)
+            while let top = work.last {
+                if top.next < top.successors.count {
+                    work[work.count - 1].next += 1
+                    let successor = top.successors[top.next]
+                    if order[successor] == nil {
+                        visit(successor)
+                    } else if onStack.contains(successor), let reached = order[successor] {
+                        low[top.node] = min(low[top.node] ?? reached, reached)
+                    }
+                    continue
                 }
-                return false
+                work.removeLast()
+                if let parent = work.last?.node, let reached = low[top.node] {
+                    low[parent] = min(low[parent] ?? reached, reached)
+                }
+                guard low[top.node] == order[top.node] else { continue }
+                var component: [Int] = []
+                while let member = stack.popLast() {
+                    onStack.remove(member)
+                    component.append(member)
+                    if member == top.node { break }
+                }
+                components.append(component)
             }
         }
+        return components
     }
 
     /// The admission key a founding statement or a rekey names, when it names a whole one.
