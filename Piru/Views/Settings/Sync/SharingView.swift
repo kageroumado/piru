@@ -110,6 +110,8 @@ private struct SharingRemovedSection: View {
 private struct SharingOnList: View {
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncDevicesModel.shared
+    @State private var people = SyncPeopleModel.shared
+    @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
     @State private var waitedFor: Double = 0
 
@@ -118,19 +120,28 @@ private struct SharingOnList: View {
             if since > 0, waitedFor == since {
                 SharingWaitingSection()
             }
-            SharingStatusSection(deviceCount: model.devices.count, revision: model.revision)
+            SharingStatusSection(
+                deviceCount: model.devices.count,
+                sharedWith: people.sharedWith.compactMap { directory.person(id: $0)?.profile.name },
+                revision: model.revision,
+            )
             SharingDevicesSection(model: model)
-            SharingPeopleSection()
+            SharingPeopleSection(model: people)
             SharingControlsSection(model: model)
         }
-        .task(id: navigator.sheetStack.count) { await model.load() }
+        .task(id: navigator.sheetStack.count) {
+            await model.load()
+            await people.load()
+        }
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
     }
 }
 
-/// "On 2 devices", and when this device last finished a sync.
+/// "On 2 devices · shared with Sam", and when this device last finished a sync.
 private struct SharingStatusSection: View {
     let deviceCount: Int
+    /// The names of the people the journal is shared with.
+    let sharedWith: [String]
     /// Moves on every load, so the last sync is read again.
     let revision: Int
 
@@ -138,7 +149,14 @@ private struct SharingStatusSection: View {
         Section {
             Label {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    if deviceCount > 1 {
+                    if !sharedWith.isEmpty {
+                        let names = sharedWith.formatted(.list(type: .and))
+                        if deviceCount > 1 {
+                            Text("On \(deviceCount) devices · shared with \(names)")
+                        } else {
+                            Text("On this device · shared with \(names)")
+                        }
+                    } else if deviceCount > 1 {
                         Text("On \(deviceCount) devices")
                     } else {
                         Text("On this device only")
@@ -220,21 +238,72 @@ private struct SharingJoiningPausedRow: View {
     }
 }
 
-/// People the journal is shared with. Sharing with a person is not built yet, so the section
-/// says who has the journal today and offers nothing to tap.
+/// People: who the journal is shared with, what they see and since when, each opening to Stop
+/// Sharing; then the journals people share with the owner. Sharing starts from a paired person.
 private struct SharingPeopleSection: View {
+    let model: SyncPeopleModel
+    @Environment(\.profileDirectory) private var directory
+
     var body: some View {
+        let shared = model.sharedWith.compactMap(directory.person(id:))
+        let sharing = model.status.linked.compactMap { directory.person(id: $0.sharer) }
         Section {
-            Label {
-                Text("Only your devices have this journal.")
-            } icon: {
-                Image(systemName: "person.2")
+            if shared.isEmpty {
+                Label {
+                    Text("Only your devices have this journal.")
+                } icon: {
+                    Image(systemName: "person.2")
+                }
+                .foregroundStyle(Theme.secondaryLabel)
             }
-            .foregroundStyle(Theme.secondaryLabel)
+            ForEach(shared) { person in
+                NavigationLink {
+                    ShareJournalView(person: person)
+                } label: {
+                    SharingPersonRow(person: person, model: model)
+                }
+            }
+            ForEach(sharing) { person in
+                NavigationLink {
+                    LinkedJournalView(person: person)
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(verbatim: person.profile.name)
+                            Text("Shares their journal with you")
+                                .captionSecondary()
+                        }
+                    } icon: {
+                        ProfileAvatarView(person.profile, diameter: 28)
+                    }
+                }
+            }
         } header: {
             Text("People")
+        } footer: {
+            Text("To share your journal, open someone you've paired with in People.")
         }
         .listRowBackground(CardBackground())
+    }
+}
+
+/// A person the journal is shared with: their name, what they see, and since when.
+private struct SharingPersonRow: View {
+    let person: PiruPerson
+    let model: SyncPeopleModel
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: person.profile.name)
+                if let scope = model.scope(of: person.id), let since = model.since(person.id) {
+                    Text("\(Text(scope.title)) · since \(since, format: .dateTime.day().month().year())")
+                        .captionSecondary()
+                }
+            }
+        } icon: {
+            ProfileAvatarView(person.profile, diameter: 28)
+        }
     }
 }
 

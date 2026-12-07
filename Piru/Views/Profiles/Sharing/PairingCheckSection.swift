@@ -143,18 +143,50 @@ struct PairedPersonView: View {
             .listRowBackground(Color.clear)
             PairingCheckSection(person: person)
             if directory.offersSync {
-                Section {
-                    NavigationLink {
-                        SharingView()
-                    } label: {
-                        Label("Sharing", systemImage: "arrow.triangle.2.circlepath")
-                    }
-                }
-                .listRowBackground(CardBackground())
+                PairedPersonSharingSection(person: person)
             }
         }
         .themedPage()
         .navigationTitle(Text(verbatim: person.profile.name))
         .inlineNavigationTitle()
+    }
+}
+
+/// A paired person's sharing: Share My Journal with what they read, their journal when they share
+/// it with the owner, and Settings ▸ Sharing.
+private struct PairedPersonSharingSection: View {
+    let person: PiruPerson
+    @State private var model = SyncPeopleModel.shared
+
+    var body: some View {
+        Section {
+            NavigationLink {
+                ShareJournalView(person: person)
+            } label: {
+                LabeledContent {
+                    if let scope = model.scope(of: person.id) {
+                        Text(scope.title)
+                    } else {
+                        Text("Off")
+                    }
+                } label: {
+                    Label("Share My Journal", systemImage: "person.2")
+                }
+            }
+            if model.sharesWithOwner(person.id) {
+                NavigationLink {
+                    LinkedJournalView(person: person)
+                } label: {
+                    Label("\(person.profile.name)'s Journal", systemImage: "book")
+                }
+            }
+            NavigationLink {
+                SharingView()
+            } label: {
+                Label("Sharing", systemImage: "arrow.triangle.2.circlepath")
+            }
+        }
+        .listRowBackground(CardBackground())
+        .task { await model.load() }
     }
 }

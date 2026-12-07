@@ -8,7 +8,7 @@ struct TrayRecipientRow: View {
     @Environment(\.profileDirectory) private var directory
 
     var body: some View {
-        if directory.hasMultipleProfiles {
+        if directory.hasMultipleProfiles || !directory.linkedMirrors.isEmpty {
             let recipient = directory.profile(id: model.recipientID ?? directory.activeProfileID) ?? directory.activeProfile
             let isOther = recipient.id != directory.activeProfileID
             HStack(spacing: Spacing.md) {
@@ -71,7 +71,7 @@ private struct TrayRecipientChip: View {
         .overlay {
             Menu {
                 Picker(selection: $selection) {
-                    ForEach(directory.profiles) { profile in
+                    ForEach(directory.profiles + directory.linkedMirrors) { profile in
                         // Names, never "Me": the owner is named Me until renamed,
                         // so a second "Me" for the active profile would read twice.
                         Label {

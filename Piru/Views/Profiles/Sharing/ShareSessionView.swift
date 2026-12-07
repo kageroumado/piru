@@ -146,6 +146,8 @@ struct PeopleSection: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
     @State private var unpairing: PiruPerson?
+    @State private var stopping: PiruPerson?
+    @State private var sharing = SyncPeopleModel.shared
 
     var body: some View {
         Section {
@@ -167,8 +169,14 @@ struct PeopleSection: View {
                 }
                 .swipeActions {
                     Button("Unpair", role: .destructive) { unpairing = person }
+                    if sharing.scope(of: person.id) != nil {
+                        Button("Stop Sharing") { stopping = person }
+                    }
                 }
                 .contextMenu {
+                    if sharing.scope(of: person.id) != nil {
+                        Button("Stop Sharing", role: .destructive) { stopping = person }
+                    }
                     Button("Unpair", role: .destructive) { unpairing = person }
                 }
             }
@@ -183,6 +191,19 @@ struct PeopleSection: View {
             Text("People on other phones you share sessions with. Unpairing removes the sessions they sent.")
         }
         .listRowBackground(CardBackground())
+        .task { await sharing.load() }
+        .confirmationDialog(
+            "Stop Sharing?",
+            isPresented: Binding(get: { stopping != nil }, set: { if !$0 { stopping = nil } }),
+            titleVisibility: .visible,
+            presenting: stopping,
+        ) { person in
+            Button("Stop Sharing", role: .destructive) {
+                Task(name: "Stop sharing my journal") { await sharing.stopSharing(with: person.id) }
+            }
+        } message: { person in
+            Text("\(person.profile.name) gets no new changes. What they've already seen stays on their devices.")
+        }
         .confirmationDialog(
             Text("Unpair \(unpairing?.profile.name ?? "")?"),
             isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } }),
