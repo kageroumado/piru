@@ -331,6 +331,43 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
+    func `A removed device's backdated removal of a third device leaves that device's own removals standing`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(d, by: a, person: owner, now: 4)
+        let bSaw = record
+        try record.remove(b.device, by: a, now: 5)
+        try record.remove(d.device, by: c, now: 6)
+        var onB = bSaw
+        try onB.remove(c.device, by: b, now: 7)
+        record.merge(onB)
+
+        let resolved = try record.resolve()
+        #expect(resolved.members[b.device]?.removed == true)
+        #expect(resolved.isActive(c.device))
+        #expect(resolved.members[d.device]?.removed == true)
+        #expect(Set(resolved.active.map(\.device)) == [a.device, c.device])
+    }
+
+    @Test
+    func `Devices the remover brought in do not count toward removing the founder`() throws {
+        let a = makeIdentity(), b = makeIdentity(), puppet = makeIdentity(), puppetsPuppet = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(puppet, by: b, person: owner, now: 3)
+        try record.admit(puppetsPuppet, by: puppet, person: owner, now: 4)
+        var byB = record
+        try byB.remove(a.device, by: b, now: 5)
+        #expect(try byB.resolve().isActive(a.device))
+        // B came in from the founder, so to the puppet it is a third device.
+        var byPuppet = record
+        try byPuppet.remove(a.device, by: puppet, now: 5)
+        #expect(try !byPuppet.resolve().isActive(a.device))
+    }
+
+    @Test
     func `A statement that saw one later set aside still takes effect`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)

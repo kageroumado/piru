@@ -279,7 +279,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     ///    keys, never takes effect. So a removed id never returns.
     /// 5. **Removal.** The target must be admitted in the remover's past. Another device may
     ///    remove the founder only while the remover's past holds a third active device of the
-    ///    owner, so a device the founder admitted cannot strip the journal down to itself.
+    ///    owner that the remover did not bring in, directly or through devices it admitted. So a
+    ///    device cannot strip the journal down to itself and puppets of its own.
     /// 6. **What a removal sets aside.** A removal sets aside every statement of the removed
     ///    device that the remover had not seen, wherever it sorts. Two devices that remove each
     ///    other without seeing the other's removal (a mutual pair) are both removed: neither
@@ -289,7 +290,11 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     ///    nothing it signed, and at most takes its remover, and what the remover signed after
     ///    the removal, down with it. Any device still active can admit a fresh id again.
     ///
-    /// Set-aside statements only accumulate, so resolution ends.
+    /// What is set aside comes only from removals that take effect: each pass recomputes it from
+    /// the removals standing in the pass before, over every statement that would take effect but
+    /// for being set aside, until a pass sets aside exactly what it skipped.
+    /// Should the passes cycle instead, every statement any pass of the cycle set aside stays set
+    /// aside, which fails closed and ends resolution.
     func resolve() throws -> Resolved {
         var entries: [String: Entry] = [:]
         for (id, signed) in statements {
@@ -307,19 +312,24 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         // set aside still counts: its signer could not have known.
         let first = judge.apply(skipping: [])
         judge.verified = first.verified
-        var setAside: Set<String> = []
+        var tried: [Set<String>] = [[]]
         var pass = first
         while true {
-            let more = judge.setAside(by: pass).subtracting(setAside)
-            if more.isEmpty {
-                return Resolved(
-                    journal: journal, owner: owner, members: pass.members, effective: Set(pass.effective),
-                    verified: first.verified,
-                )
+            let setAside = judge.setAside(by: pass)
+            if setAside == tried.last {
+                break
             }
-            setAside.formUnion(more)
+            if let start = tried.firstIndex(of: setAside) {
+                pass = judge.apply(skipping: tried[start...].reduce(into: []) { $0.formUnion($1) })
+                break
+            }
+            tried.append(setAside)
             pass = judge.apply(skipping: setAside)
         }
+        return Resolved(
+            journal: journal, owner: owner, members: pass.members, effective: Set(pass.effective),
+            verified: first.verified,
+        )
     }
 
     /// The grounded statements in causal order, ties broken by id.
@@ -364,6 +374,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         /// Statements whose signer was admitted in their past and whose signature verified.
         var verified: Set<String> = []
         var removals: [Removal] = []
+        /// Statements that would have taken effect but for being set aside.
+        var skipped: [String] = []
         var signers: [String: SyncDeviceID] = [:]
     }
 
@@ -391,9 +403,12 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 let view = view(of: entry, pass: pass)
                 guard let signer = view[statement.signer], entry.signed.isSigned(by: signer.signingKey) else { continue }
                 pass.verified.insert(entry.id)
-                guard !signer.removed, !skipping.contains(entry.id),
-                      takesEffect(statement, view: view, pass: pass, founder: founder)
-                else { continue }
+                guard !signer.removed, takesEffect(statement, view: view, pass: pass, founder: founder) else { continue }
+                if skipping.contains(entry.id) {
+                    pass.skipped.append(entry.id)
+                    pass.signers[entry.id] = statement.signer
+                    continue
+                }
                 switch statement.kind {
                 case .found:
                     continue
@@ -429,9 +444,24 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 guard view[statement.device] != nil else { return false }
                 guard statement.device == founder, statement.signer != founder else { return true }
                 return view.values.contains {
-                    !$0.removed && $0.person == owner && $0.device != founder && $0.device != statement.signer
+                    !$0.removed && $0.person == owner && $0.device != founder
+                        && !Self.descends($0.device, from: statement.signer, in: view)
                 }
             }
+        }
+
+        /// Whether `device` is `ancestor` or was admitted by it, directly or down a chain of admissions.
+        private static func descends(
+            _ device: SyncDeviceID, from ancestor: SyncDeviceID, in view: [SyncDeviceID: Member],
+        ) -> Bool {
+            var current = device
+            var visited: Set<SyncDeviceID> = []
+            while visited.insert(current).inserted {
+                if current == ancestor { return true }
+                guard let member = view[current], member.addedBy != current else { return false }
+                current = member.addedBy
+            }
+            return false
         }
 
         /// The members as a statement's own past establishes them: the statements it saw that
@@ -457,7 +487,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             var aside: Set<String> = []
             for removal in pass.removals {
                 let counter = pass.removals.first { $0.signer == removal.target && $0.target == removal.signer }
-                for id in pass.effective where id != anchor && id != counter?.id && !removal.seen.contains(id) {
+                for id in pass.effective + pass.skipped
+                    where id != anchor && id != counter?.id && !removal.seen.contains(id) {
                     if pass.signers[id] == removal.target {
                         aside.insert(id)
                     }
