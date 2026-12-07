@@ -14,10 +14,8 @@
       "unit": "mg",
       "doses": {},
       "protocolDosing": {
-        "lowAmount": 500,
-        "highAmount": 1500,
-        "frequency": "a daily total, split into 2 or 3 doses",
-        "notes": "Acetyl-L-carnitine as the inner salt; 590 mg of the hydrochloride carries 500 mg. The labeled daily dose of Nicetile, a prescription medicine in Italy for mechanical and inflammatory injury of peripheral nerve trunks and roots. A label regimen, not a recommendation.",
+        "frequency": "two or three times daily",
+        "notes": "The labeled daily total of Nicetile is 0.5 to 1.5 g, split into two or three doses; each tablet or sachet contains 500 mg. Acetyl-L-carnitine as the inner salt; 590 mg of the hydrochloride carries 500 mg. Nicetile is a prescription medicine in Italy for mechanical and inflammatory injury of peripheral nerve trunks and roots. A label regimen, not a recommendation.",
         "source": "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP"
       }
     }
