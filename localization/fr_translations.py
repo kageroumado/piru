@@ -8,6 +8,10 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Your journal is on one other device.": "Ton journal est sur un autre appareil.",
+    "Your journal is on %lld other devices.": "Ton journal est sur %lld autres appareils.",
+    "Waiting for your other device. Open Piru there.": "En attente de ton autre appareil. Ouvre Piru dessus.",
+    "Joining your journal…": "Connexion à ton journal…",
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Les entrées de cet appareil, et tout ce que tu notes ici à partir de maintenant, vont dans le journal de %@ et sur ses appareils.",
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ a été retiré de ce journal auparavant. Sur %2$@, va dans Réglages ▸ Partage et touche Réinitialiser la synchro, puis ajoute-le à nouveau avec un nouveau code.",
     "This device was removed from its journal.": "Cet appareil a été retiré de son journal.",

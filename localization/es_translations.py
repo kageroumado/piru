@@ -24,6 +24,10 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Your journal is on one other device.": "Tu diario está en otro dispositivo.",
+    "Your journal is on %lld other devices.": "Tu diario está en otros %lld dispositivos.",
+    "Waiting for your other device. Open Piru there.": "Esperando a tu otro dispositivo. Abre Piru en él.",
+    "Joining your journal…": "Uniéndote a tu diario…",
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Las entradas de este dispositivo, y todo lo que registres aquí a partir de ahora, van al diario de %@ y a sus dispositivos.",
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ se quitó de este diario antes. En %2$@, ve a Ajustes ▸ Compartir y toca Restablecer sincronización; luego añádelo de nuevo con un código nuevo.",
     "This device was removed from its journal.": "Este dispositivo se quitó de su diario.",

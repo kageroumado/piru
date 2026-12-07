@@ -39,6 +39,10 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "Your journal is on one other device.": "저널이 다른 기기 1대에 있습니다.",
+    "Your journal is on %lld other devices.": "저널이 다른 기기 %lld대에 있습니다.",
+    "Waiting for your other device. Open Piru there.": "다른 기기를 기다리는 중입니다. 그 기기에서 Piru를 여세요.",
+    "Joining your journal…": "저널에 참여하는 중…",
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "이 기기의 기록과 앞으로 여기서 기록하는 모든 것이 %@의 일지와 그 기기들로 갑니다.",
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@은(는) 전에 이 일지에서 제거되었습니다. %2$@에서 설정 ▸ 공유로 가서 동기화 재설정을 탭한 다음, 새 코드로 다시 추가하세요.",
     "This device was removed from its journal.": "이 기기는 일지에서 제거되었습니다.",

@@ -13,6 +13,10 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    "Your journal is on one other device.": "Твой журнал есть ещё на одном устройстве.",
+    "Your journal is on %lld other devices.": "Твой журнал есть ещё на других устройствах: %lld.",
+    "Waiting for your other device. Open Piru there.": "Ждём другое твоё устройство. Открой на нём Piru.",
+    "Joining your journal…": "Подключаемся к твоему журналу…",
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": "Записи с этого устройства и всё, что ты запишешь здесь дальше, уйдут в журнал %@ и на его устройства.",
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ раньше удалили из этого журнала. На %2$@ открой Настройки ▸ Общий доступ и нажми «Сбросить синхронизацию», затем добавь его снова с новым кодом.",
     "This device was removed from its journal.": "Это устройство удалили из его журнала.",

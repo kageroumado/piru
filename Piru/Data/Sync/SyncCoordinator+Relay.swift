@@ -50,10 +50,18 @@ extension SyncCoordinator {
         )
     }
 
-    /// `transport`, sealing to and opening from `membership` when it is the relay's.
-    nonisolated static func transport(_ transport: any SyncTransport, membership: SyncMembership) -> any SyncTransport {
+    /// `transport`, sealing to and opening from `membership` when it is the relay's, and also
+    /// opening what `couriers` seal: the admission keys' couriers, which no batch is ever sent to.
+    nonisolated static func transport(
+        _ transport: any SyncTransport, membership: SyncMembership,
+        couriers: [SyncDeviceID: SyncMembership.Device] = [:],
+    ) -> any SyncTransport {
         guard var relay = transport as? SyncRelayTransport else { return transport }
-        relay.membership = membership
+        var accepted = membership
+        for (device, courier) in couriers where accepted.devices[device] == nil {
+            accepted.devices[device] = courier
+        }
+        relay.membership = accepted
         return relay
     }
 
@@ -73,6 +81,7 @@ extension SyncCoordinator {
         SyncActivity.clear()
         // Deleting the mailbox deletes its push token too.
         SyncPushRegistration.shared.forget()
+        clearSameAccountWait()
         guard let relay else { return }
         do {
             try await relay.deleteMailbox()

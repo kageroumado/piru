@@ -35,6 +35,8 @@ final class SyncDevicesModel {
     private(set) var unreadable = false
     /// Moves on every ``load()``, so rows reading ``SyncActivity`` read it again.
     private(set) var revision = 0
+    /// Active devices of the account's journal besides this one: what Turn On Sync joins.
+    private(set) var accountDevices = 0
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Turn On Sync: starts sync here and lists this device as the journal's first.
@@ -50,6 +52,10 @@ final class SyncDevicesModel {
         await load()
     }
 
+    func loadAccount() async {
+        accountDevices = await SyncCoordinator.shared.accountDeviceCount()
+    }
+
     func load() async {
         revision += 1
         unreadable = await SyncCoordinator.shared.membershipUnreadable
@@ -59,10 +65,7 @@ final class SyncDevicesModel {
             return
         }
         do {
-            let record = try context.members.foundIfNeeded(
-                journal: context.journal, owner: context.owner, identity: context.identity,
-                name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform, now: HybridClock.millis(Date()),
-            )
+            let record = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
             devices = try record.resolve().active
             thisDevice = context.identity.device
         } catch {
@@ -71,13 +74,14 @@ final class SyncDevicesModel {
         }
     }
 
-    /// Signs `device`'s removal into the record. From the next pass on, nothing is sealed to it but
-    /// the one record that tells it it was removed.
+    /// Signs `device`'s removal into the record and rotates the journal's admission key. From the
+    /// next pass on, nothing is sealed to it but the one record that tells it it was removed.
     func remove(_ device: SyncDeviceID) async {
         guard let context = await SyncCoordinator.shared.joinContext else { return }
         do {
-            try context.members.remove(
-                device, journal: context.journal, by: context.identity, now: HybridClock.millis(Date()),
+            try SyncSameAccount.remove(
+                device, journal: context.journal, in: context.members, by: context.identity,
+                now: HybridClock.millis(Date()),
             )
         } catch {
             log.error("Device not removed: \(String(describing: error), privacy: .public)")
@@ -89,7 +93,7 @@ final class SyncDevicesModel {
     /// Reset Sync: a fresh journal from this device's data, which the other devices join again.
     func reset() async {
         do {
-            try await SyncCoordinator.shared.resetSync()
+            try await SyncCoordinator.shared.resetSync(leavingAccount: true)
         } catch {
             log.error("Sync not reset: \(String(describing: error), privacy: .public)")
         }
@@ -128,10 +132,7 @@ final class SyncAddDeviceModel {
             return phase = .stopped(.unavailable)
         }
         do {
-            _ = try context.members.foundIfNeeded(
-                journal: context.journal, owner: context.owner, identity: context.identity,
-                name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform, now: HybridClock.millis(Date()),
-            )
+            _ = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
         } catch {
             return phase = .stopped(.unavailable)
         }
@@ -245,6 +246,7 @@ struct SyncJoinSetup {
                 .install(verified, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
             UserDefaults.standard.removeObject(forKey: SyncCoordinator.removedFromKey)
+            SyncCoordinator.clearSameAccountWait()
             await SyncCoordinator.shared.restart()
         }
     }

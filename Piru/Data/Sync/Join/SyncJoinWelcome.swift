@@ -2,13 +2,15 @@ import CryptoKit
 import Foundation
 
 /// What the old device sends the new one after "They Match": the membership record with the new
-/// device admitted, the journal, and its owner, bound to the exchange by its transcript.
+/// device admitted, the journal, and its owner, bound to the exchange by its transcript. A device
+/// that admitted itself with the account's admission key gets one too, bound to that admission.
 nonisolated struct SyncJoinWelcome: Hashable, Codable, Sendable {
     let journal: UUID
     let owner: UUID
     let host: SyncDeviceID
     let guest: SyncDeviceID
-    /// ``SyncJoinConfirmation/transcript``: the hash both devices drew the check words from.
+    /// ``SyncJoinConfirmation/transcript``: the hash both devices drew the check words from. For
+    /// a device on the same account, the id of the statement that admitted it, decoded.
     let transcript: Data
     let record: SyncMembershipRecord
 }
@@ -55,9 +57,37 @@ nonisolated struct SignedSyncJoinWelcome: Hashable, Codable, Sendable {
               host.signingKey == confirmation.host.signingKey, host.agreementKey == confirmation.host.agreementKey,
               let guest = resolved.members[welcome.guest], !guest.removed,
               guest.signingKey == confirmation.guest.signingKey, guest.agreementKey == confirmation.guest.agreementKey,
-              guest.addedBy == welcome.host
+              // A device that admitted itself with the account's key and then joined by code
+              // was already in the record when the old device signed.
+              guest.addedBy == welcome.host || guest.addedBy.isAdmissionKey
         else { throw .notAdmitted }
         return VerifiedSyncJoinWelcome(welcome: welcome, resolved: resolved)
+    }
+
+    /// The record a welcome brings a device that admitted itself with the account's admission key
+    /// (statement `admission`), merged into `record`, the one it joined with: signed by a device
+    /// active in `record`, for this journal, this device and that admission, and with a record
+    /// that keeps this device active under its own keys.
+    func openSameAccount(
+        record: SyncMembershipRecord, identity: SyncIdentity, admission: String,
+    ) throws(OpenError) -> SyncMembershipRecord {
+        guard let welcome = try? JSONDecoder().decode(SyncJoinWelcome.self, from: payload),
+              (try? Self.canonicalEncoder.encode(welcome)) == payload
+        else { throw .malformed }
+        guard welcome.journal == record.journal, welcome.record.journal == record.journal,
+              welcome.guest == identity.device, welcome.transcript == Data(base64URLEncoded: admission)
+        else { throw .notThisExchange }
+        guard let resolved = try? record.resolve(), let host = resolved.members[welcome.host], !host.removed,
+              let key = try? Curve25519.Signing.PublicKey(rawRepresentation: host.signingKey),
+              key.isValidSignature(signature, for: Self.signingContext + payload)
+        else { throw .badSignature }
+        var merged = record
+        merged.merge(welcome.record)
+        guard let after = try? merged.resolve(), after.owner == welcome.owner, let me = after.members[identity.device],
+              !me.removed, me.signingKey == identity.signingKey.publicKey.rawRepresentation,
+              me.agreementKey == identity.agreementKey.publicKey.rawRepresentation
+        else { throw .notAdmitted }
+        return merged
     }
 
     private static var canonicalEncoder: JSONEncoder {
@@ -85,6 +115,18 @@ nonisolated protocol SyncJoinWelcomeDelivery: Sendable {
 }
 
 nonisolated enum SyncJoinAdmission {
+    /// The welcome for `guest`, which admitted itself with the account's admission key in the
+    /// statement `admission` that `record` holds. `identity` must be an active member.
+    static func welcome(
+        _ guest: SyncDeviceID, admission: String, record: SyncMembershipRecord, identity: SyncIdentity,
+    ) throws -> SignedSyncJoinWelcome {
+        guard let transcript = Data(base64URLEncoded: admission) else { throw AdmitError.otherJournal }
+        return try SignedSyncJoinWelcome.seal(SyncJoinWelcome(
+            journal: record.journal, owner: record.resolve().owner, host: identity.device, guest: guest,
+            transcript: transcript, record: record,
+        ), with: identity.signingKey)
+    }
+
     enum AdmitError: Error, Equatable {
         /// The confirmation is for another journal than the record's.
         case otherJournal
