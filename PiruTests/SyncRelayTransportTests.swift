@@ -6,7 +6,7 @@ import Testing
 
 /// Answers requests for one test's host from that test's handler, and records what was asked.
 /// Each test gets a host of its own, so tests running in parallel never see each other's requests.
-private final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
+final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
     struct Recorded: Sendable {
         let method: String
         let target: String
@@ -27,6 +27,12 @@ private final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
         let host = "relay-\(UUID().uuidString.lowercased()).test"
         hosts.withLock { $0[host] = Host(handler: handler) }
         return URL(string: "http://\(host)")!
+    }
+
+    static func session() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RelayStub.self]
+        return URLSession(configuration: configuration)
     }
 
     static func requests(for base: URL) -> [Recorded] {
@@ -131,9 +137,7 @@ struct SyncRelayTransportTests {
     }
 
     private static func session() -> URLSession {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [RelayStub.self]
-        return URLSession(configuration: configuration)
+        RelayStub.session()
     }
 
     /// A transport for `me` whose membership holds `me` and `others`, talking to the stub.
@@ -148,6 +152,7 @@ struct SyncRelayTransportTests {
         var transport = SyncRelayTransport(base: RelayStub.register(handler), identity: me, membership: membership)
         transport.session = Self.session()
         transport.retry = .init(attempts: 3, delay: .milliseconds(1), maxDelay: .milliseconds(5))
+        transport.held = SyncRelayHeldItems()
         return transport
     }
 
