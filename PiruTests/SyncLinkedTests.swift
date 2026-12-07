@@ -89,6 +89,34 @@ struct SyncLinkedMembershipTests {
         #expect(try !home.record.resolve().isActive(samTablet.device))
     }
 
+    /// Sam's own journal decides which of Sam's devices stay in Kiri's: a device Sam removed goes
+    /// at once, one Sam's journal has never seen goes after the grace period, which covers a
+    /// device that just joined Sam's journal and was admitted to Kiri's before this one heard.
+    @Test
+    func `A reader's device leaves the sharer's journal once its own journal stops vouching for it`() throws {
+        var home = try SharedJournal()
+        let samTablet = makeIdentity(), samOld = makeIdentity(), stranger = makeIdentity()
+        var own = try SyncMembershipRecord.found(
+            journal: UUID(), person: home.sam, identity: home.samPhone, name: "Phone", platform: "iOS", now: 1,
+        )
+        try own.admit(samTablet, person: home.sam, by: home.samPhone, now: 2)
+        try own.admit(samOld, person: home.sam, by: home.samPhone, now: 3)
+        try own.remove(samOld.device, by: home.samPhone, now: 4)
+        let admitted: Int64 = 1_000_000
+        for device in [samTablet, samOld, stranger] {
+            try home.record.admit(device, person: home.sam, by: home.samPhone, now: admitted)
+        }
+        let linked = try home.record.resolve(), ownResolved = try own.resolve()
+        let grace = SyncCoordinator.unknownOwnDeviceGraceMillis
+        let soon = SyncCoordinator.outdatedOwnDevices(in: linked, person: home.sam, own: ownResolved, now: admitted + 1)
+        #expect(soon == [samOld.device])
+        let later = SyncCoordinator.outdatedOwnDevices(
+            in: linked, person: home.sam, own: ownResolved, now: admitted + grace + 1,
+        )
+        #expect(Set(later) == [samOld.device, stranger.device])
+        #expect(!later.contains(home.samPhone.device) && !later.contains(samTablet.device))
+    }
+
     /// Every statement rule 7 forbids a linked device, each signed as one that ignores the app's
     /// own checks would: none of them changes who is in the journal or what anyone reads.
     @Test(arguments: [

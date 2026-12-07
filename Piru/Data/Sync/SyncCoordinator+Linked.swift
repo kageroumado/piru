@@ -207,9 +207,8 @@ extension SyncCoordinator {
                     log.error("Own device not admitted to a linked journal: \(String(describing: error), privacy: .public)")
                 }
             }
-            for member in resolved.members.values
-                where member.person == link.me && !member.removed && own.members[member.device]?.removed == true {
-                if (try? record.remove(member.device, by: running.identity, now: Self.now)) != nil {
+            for device in Self.outdatedOwnDevices(in: resolved, person: link.me, own: own, now: Self.now) {
+                if (try? record.remove(device, by: running.identity, now: Self.now)) != nil {
                     changed = true
                 }
             }
@@ -217,6 +216,25 @@ extension SyncCoordinator {
                 try? running.members.save(record)
             }
         }
+    }
+
+    /// How long a device of the owner's person may sit in a linked record while the owner's own
+    /// record has never heard of it: another owner device admits one that just joined as soon as
+    /// it merges the join, which this device may merge a few passes later.
+    nonisolated static let unknownOwnDeviceGraceMillis: Int64 = 24 * 3600 * 1000
+
+    /// The active devices of `person` in a linked journal's record that its own journal no longer
+    /// vouches for: each one `own` holds as removed, and each one `own` has never seen that was
+    /// admitted longer than ``unknownOwnDeviceGraceMillis`` ago. A device must be removed for the
+    /// sharer to stop sealing to it, since the linked record admits it on its own.
+    nonisolated static func outdatedOwnDevices(
+        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved, now: Int64,
+    ) -> [SyncDeviceID] {
+        linked.members.values.filter { member in
+            guard member.person == person, !member.removed else { return false }
+            if let mine = own.members[member.device] { return mine.removed }
+            return now - member.addedAt > unknownOwnDeviceGraceMillis
+        }.map(\.device).sorted()
     }
 
     /// Sends each of the owner's other devices each link it has not been told of.
