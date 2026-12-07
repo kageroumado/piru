@@ -1,22 +1,22 @@
 # Piru SQLite build report
 
-Built 2026-12-04.2 → `Piru/Data/piru-substances.sqlite` (21,893,120 bytes, sha256 `afdcbe336f7583f69dbf40dbe61dae286c6003a32c322197f76662bbc52868fe`)
+Built 2026-12-07.1 → `Piru/Data/piru-substances.sqlite` (22,417,408 bytes, sha256 `7aa51a9c4bf2c10693990c6497aec55781303ae7a4f9f72b13781c4adca407e3`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 1,688 |
-| aliases | 6,058 |
+| aliases | 6,059 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,800 |
+| citations | 2,801 |
 | categories | 1,591 |
 | tags | 7,115 |
 | dose_ranges | 2,732 |
 | durations | 10,487 |
 | drug_community_timelines | 755 |
-| half_lives | 712 |
+| half_lives | 713 |
 | mechanisms_summary | 1,240 |
 | effects | 2,952 |
 | subjective_effects | 23,653 |

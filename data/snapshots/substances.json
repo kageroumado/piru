@@ -44289,6 +44289,7 @@
       "Adhansia XR",
       "Aptensio XR",
       "Attenade",
+      "Azstarys",
       "Biphentin",
       "Biphentin/Equasym XL/Medikinet XL",
       "Concerta",
@@ -57212,15 +57213,15 @@
     "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 702.0,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b5e716-5564-4bbd-acaf-df2bc45a5663"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
