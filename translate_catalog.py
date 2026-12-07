@@ -21,6 +21,82 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     # Sync: the Sharing screen
+    "Share My Journal": (
+        "共享我的日记",
+        "共享我的日記",
+    ),
+    "Everything": (
+        "全部",
+        "全部",
+    ),
+    "Sessions together": (
+        "一起的会话",
+        "一起的工作階段",
+    ),
+    "%@ sees": (
+        "%@ 能看到",
+        "%@ 能看到",
+    ),
+    "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.": (
+        "从你轻点“共享”的那一刻起，对方就能看到你共享的内容。停止共享后不再有新的更改；对方已看到的内容会留在其设备上。",
+        "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後不再有新的變更；對方已看到的內容會留在其裝置上。",
+    ),
+    "Couldn't share. Check your connection and try again.": (
+        "无法共享。请检查网络连接后重试。",
+        "無法共享。請檢查網路連線後再試一次。",
+    ),
+    "Since": (
+        "开始于",
+        "開始於",
+    ),
+    "Waiting for %@ to open Piru.": (
+        "正在等待 %@ 打开 Piru。",
+        "正在等待 %@ 打開 Piru。",
+    ),
+    "Stop Sharing": (
+        "停止共享",
+        "停止共享",
+    ),
+    "Stop Sharing?": (
+        "停止共享？",
+        "停止共享？",
+    ),
+    "%@ gets no new changes. What they've already seen stays on their devices.": (
+        "%@ 不会再收到新的更改。对方已看到的内容会留在其设备上。",
+        "%@ 不會再收到新的變更。對方已看到的內容會留在其裝置上。",
+    ),
+    "Nothing here yet.": (
+        "这里还没有内容。",
+        "這裡還沒有內容。",
+    ),
+    "%@'s Journal": (
+        "%@的日记",
+        "%@的日記",
+    ),
+    "%@ · Logged by you": (
+        "%@ · 由你记录",
+        "%@ · 由你記錄",
+    ),
+    "Shares their journal with you": (
+        "与你共享其日记",
+        "與你共享其日記",
+    ),
+    "To share your journal, open someone you've paired with in People.": (
+        "要共享你的日记，请在“人”中打开一位已配对的人。",
+        "要共享你的日記，請在「人」中打開一位已配對的人。",
+    ),
+    "%@ · since %@": (
+        "%1$@ · 自 %2$@ 起",
+        "%1$@ · 自 %2$@ 起",
+    ),
+    "On %lld devices · shared with %@": (
+        "在 %1$lld 台设备上 · 已与%2$@共享",
+        "在 %1$lld 台裝置上 · 已與%2$@共享",
+    ),
+    "On this device · shared with %@": (
+        "在这台设备上 · 已与%@共享",
+        "在這台裝置上 · 已與%@共享",
+    ),
     "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": (
         "有设备被移除，自动加入已暂停。请确认它已退出你的 Apple 账户，然后重新开启。",
         "有裝置被移除，自動加入已暫停。請確認它已登出你的 Apple 帳號，然後重新開啟。",
@@ -11444,6 +11520,25 @@ if __name__ == "__main__":
             "Synced %@",
             "Your Devices",
             "Only your devices have this journal.",
+            "Share My Journal",
+            "Everything",
+            "Sessions together",
+            "%@ sees",
+            "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.",
+            "Couldn't share. Check your connection and try again.",
+            "Since",
+            "Waiting for %@ to open Piru.",
+            "Stop Sharing",
+            "Stop Sharing?",
+            "%@ gets no new changes. What they've already seen stays on their devices.",
+            "Nothing here yet.",
+            "%@'s Journal",
+            "%@ · Logged by you",
+            "Shares their journal with you",
+            "To share your journal, open someone you've paired with in People.",
+            "%@ · since %@",
+            "On %lld devices · shared with %@",
+            "On this device · shared with %@",
             "Turn Off Sync",
             "Turn Off Sync?",
             "This device stops syncing. Your journal stays here and on your other devices.",
