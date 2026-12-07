@@ -214,6 +214,8 @@ extension SyncJoinProblem {
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
         case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
+        case let .removedBefore(name):
+            "\(name) was removed from this journal earlier. On \(name), go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code."
         }
     }
 }

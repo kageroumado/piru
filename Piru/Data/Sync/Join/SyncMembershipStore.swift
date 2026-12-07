@@ -95,6 +95,37 @@ nonisolated struct SyncMembershipStore: Sendable {
         try Self.digest(record).write(to: sharedFile(record.journal), options: .atomic)
     }
 
+    // MARK: Removal notices
+
+    private func noticesFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).removed")
+    }
+
+    /// Signs `device`'s removal into the journal's record on `identity`'s signature and notes that
+    /// the removed device is owed one last copy of the record, so it learns it was removed
+    /// (``SyncMembershipGossip/share(journal:members:identity:transport:)``).
+    func remove(_ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64) throws {
+        guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.unknownDevice }
+        try record.remove(device, by: identity, now: now)
+        try save(record)
+        try saveNotices(removalNotices(journal).union([device]), journal: journal)
+    }
+
+    /// Devices this one removed that have not yet been sent the record that removes them.
+    func removalNotices(_ journal: UUID) -> Set<SyncDeviceID> {
+        (try? Data(contentsOf: noticesFile(journal)))
+            .flatMap { try? JSONDecoder().decode(Set<SyncDeviceID>.self, from: $0) } ?? []
+    }
+
+    func noticeSent(to device: SyncDeviceID, journal: UUID) throws {
+        try saveNotices(removalNotices(journal).subtracting([device]), journal: journal)
+    }
+
+    private func saveNotices(_ devices: Set<SyncDeviceID>, journal: UUID) throws {
+        try prepareDirectory()
+        try JSONEncoder().encode(devices).write(to: noticesFile(journal), options: .atomic)
+    }
+
     /// The journal's record, founded by `identity` when there is none yet: the first device of a
     /// journal admits itself.
     func foundIfNeeded(

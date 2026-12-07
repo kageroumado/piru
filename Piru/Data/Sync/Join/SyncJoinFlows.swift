@@ -12,6 +12,14 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     case failed
     /// The welcome arrived but did not check out against the confirmed words.
     case notAdmitted
+    /// The new device was removed from this journal before, and still has the identity it had
+    /// then: it never heard it was removed, so it has not reset.
+    case removedBefore(name: String)
+
+    /// What stopped the old device admitting the new one.
+    static func admitting(_ error: any Error, guest: String) -> Self {
+        error as? SyncMembershipRecord.SignError == .deviceTaken ? .removedBefore(name: guest) : .failed
+    }
 }
 
 /// The devices of the journal this device syncs, for Settings ▸ Sharing, with turning sync on and
@@ -62,14 +70,14 @@ final class SyncDevicesModel {
         }
     }
 
-    /// Signs `device`'s removal into the record. Nothing is sealed to it from the next pass on.
+    /// Signs `device`'s removal into the record. From the next pass on, nothing is sealed to it but
+    /// the one record that tells it it was removed.
     func remove(_ device: SyncDeviceID) async {
-        guard let context = await SyncCoordinator.shared.joinContext,
-              var record = try? context.members.record(for: context.journal)
-        else { return }
+        guard let context = await SyncCoordinator.shared.joinContext else { return }
         do {
-            try record.remove(device, by: context.identity, now: HybridClock.millis(Date()))
-            try context.members.save(record)
+            try context.members.remove(
+                device, journal: context.journal, by: context.identity, now: HybridClock.millis(Date()),
+            )
         } catch {
             log.error("Device not removed: \(String(describing: error), privacy: .public)")
         }
@@ -169,7 +177,7 @@ final class SyncAddDeviceModel {
         } catch {
             log.error("Device not added: \(String(describing: error), privacy: .public)")
             try? await link.rendezvous.spend(code.slot)
-            phase = .stopped(.failed)
+            phase = .stopped(.admitting(error, guest: confirmation.guest.name))
         }
         await SyncDevicesModel.shared.load()
         await SyncCoordinator.shared.pass()
@@ -215,6 +223,7 @@ struct SyncJoinSetup {
             try SyncMembershipStore(stateDirectory: stateDirectory)
                 .install(verified, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
+            UserDefaults.standard.removeObject(forKey: SyncCoordinator.removedFromKey)
             await SyncCoordinator.shared.restart()
         }
     }

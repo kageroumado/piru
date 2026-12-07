@@ -237,4 +237,58 @@ struct SyncRelayJoinTests {
         #expect(relay.items(in: phone.mailbox).count == before.phone)
         #expect(relay.items(in: mac.mailbox).count == before.mac + 1)
     }
+
+    @Test
+    func `The removed device is sent the record that removes it once, and learns who removed it`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members) == nil)
+
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+        let waiting = relay.items(in: phone.mailbox).count
+        try await mac.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == waiting + 1)
+        #expect(mac.members.removalNotices(journal).isEmpty)
+
+        #expect(try await phone.pass(journal))
+        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members) == "Mac")
+        #expect(try await tablet.pass(journal))
+        #expect(SyncMembershipGossip.removal(of: tablet.identity, journal: journal, members: tablet.members) == nil)
+
+        // Told once: the next passes seal nothing more to it.
+        let told = relay.items(in: phone.mailbox).count
+        try await mac.pass(journal)
+        try await tablet.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == told)
+    }
+
+    @Test
+    func `Adding a removed device again says it was removed rather than that the code failed`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try mac.members.remove(phone.identity.device, journal: journal, by: mac.identity, now: 5)
+
+        let code = SyncJoinCode.random()
+        let deadline = ContinuousClock.now + .seconds(30)
+        async let hostSide = SyncJoinExchange.host(
+            code: code, me: mac.party, journal: journal, rendezvous: mac.join, until: deadline,
+        )
+        async let guestSide = SyncJoinExchange.guest(
+            code: code, machine: SyncJoinGuest(me: phone.party), rendezvous: phone.join, until: deadline,
+        )
+        let (hosted, _) = try await (hostSide, guestSide)
+        var record = try #require(try mac.members.record(for: journal))
+        let error = #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
+            try SyncJoinAdmission.admit(hosted, into: &record, identity: mac.identity, now: 6)
+        }
+        #expect(SyncJoinProblem.admitting(try #require(error), guest: hosted.guest.name) == .removedBefore(name: "Phone"))
+        #expect(SyncJoinProblem.admitting(SyncJoinFailure.malformed, guest: "Phone") == .failed)
+    }
 }

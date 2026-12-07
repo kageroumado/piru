@@ -28,13 +28,14 @@ struct SharingView: View {
 }
 
 /// Sync off: what it does in one line, Turn On Sync, and Join with a Code for a device whose
-/// journal is elsewhere.
+/// journal is elsewhere. Above them, when another device removed this one, who did.
 private struct SharingOffList: View {
     let turnOn: () -> Void
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
         List {
+            SharingRemovedSection()
             Section {
                 VStack(spacing: Spacing.xxl) {
                     OnboardingIconHero(symbol: "arrow.triangle.2.circlepath", size: 72)
@@ -61,6 +62,30 @@ private struct SharingOffList: View {
                 }
             }
             .listRowBackground(Color.clear)
+        }
+    }
+}
+
+/// That another device removed this one from its journal, until sync is turned on or joined again.
+private struct SharingRemovedSection: View {
+    @AppStorage(SyncCoordinator.removedFromKey) private var remover: String?
+
+    var body: some View {
+        if let remover {
+            Section {
+                Label {
+                    if remover.isEmpty {
+                        Text("This device was removed from its journal.")
+                    } else {
+                        Text("This device was removed from \(remover)'s journal.")
+                    }
+                } icon: {
+                    Image(systemName: "minus.circle")
+                }
+            } footer: {
+                Text("Its entries are still here.")
+            }
+            .listRowBackground(CardBackground())
         }
     }
 }
