@@ -48,7 +48,11 @@ struct SyncDevicesSection: View {
         } header: {
             Text("Devices")
         } footer: {
-            Text("A removed device gets no new changes. What it already has stays on it.")
+            if model.unreadable {
+                Text("This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.")
+            } else {
+                Text("A removed device gets no new changes. What it already has stays on it.")
+            }
         }
         .listRowBackground(CardBackground())
         .task(id: navigator.sheetStack.count) { await model.load() }

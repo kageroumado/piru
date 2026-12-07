@@ -31,11 +31,19 @@ nonisolated struct SyncMembershipStore: Sendable {
         (try? Data(contentsOf: joinedFile)).flatMap { try? JSONDecoder().decode(Joined.self, from: $0) }?.journal
     }
 
-    func record(for journal: UUID) -> SyncMembershipRecord? {
-        guard let data = try? Data(contentsOf: recordFile(journal)),
+    /// The file holds a record that does not decode, resolve or name the journal. Sync stays off
+    /// on this device until Reset Sync starts a fresh journal; nothing founds over it.
+    struct Unreadable: Error {}
+
+    /// The journal's record, or nil when this device has none. Throws ``Unreadable`` when the
+    /// file is there and does not hold the journal's record.
+    func record(for journal: UUID) throws -> SyncMembershipRecord? {
+        let file = recordFile(journal)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        guard let data = try? Data(contentsOf: file),
               let record = try? JSONDecoder().decode(SyncMembershipRecord.self, from: data),
               record.journal == journal
-        else { return nil }
+        else { throw Unreadable() }
         return record
     }
 
@@ -48,7 +56,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     /// brought anything new.
     @discardableResult
     func merge(_ incoming: SyncMembershipRecord) throws -> Bool {
-        guard var record = record(for: incoming.journal), record.merge(incoming) else { return false }
+        guard var record = try record(for: incoming.journal), record.merge(incoming) else { return false }
         try save(record)
         return true
     }
@@ -58,7 +66,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     func foundIfNeeded(
         journal: UUID, owner: UUID, identity: SyncIdentity, name: String, platform: String, now: Int64,
     ) throws -> SyncMembershipRecord {
-        if let record = record(for: journal) { return record }
+        if let record = try record(for: journal) { return record }
         let record = try SyncMembershipRecord.found(
             journal: journal, person: owner, identity: identity, name: name, platform: platform, now: now,
         )
@@ -68,8 +76,10 @@ nonisolated struct SyncMembershipStore: Sendable {
 
     /// What the engine merges under: the record's members, plus any device `link` lists that the
     /// record has never heard of (the development folder registers devices without joining).
-    func membership(for journal: UUID, link: SyncMembership) -> SyncMembership {
-        guard let resolved = try? record(for: journal)?.resolve() else { return link }
+    /// With no record it is `link`'s; a record that is there and does not resolve throws.
+    func membership(for journal: UUID, link: SyncMembership) throws -> SyncMembership {
+        guard let record = try record(for: journal) else { return link }
+        guard let resolved = try? record.resolve() else { throw Unreadable() }
         var membership = resolved.membership
         for (device, entry) in link.devices where membership.devices[device] == nil {
             membership.devices[device] = entry
@@ -82,7 +92,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     /// its own goes out. The state is saved now, so the next start keeps this device's identity.
     func install(_ verified: VerifiedSyncJoinWelcome, device: SyncDeviceID, stateDirectory: URL) throws {
         let journal = verified.welcome.journal
-        if var existing = record(for: journal) {
+        if var existing = try record(for: journal) {
             existing.merge(verified.welcome.record)
             try save(existing)
         } else {

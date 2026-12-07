@@ -22,9 +22,12 @@ final class SyncDevicesModel {
 
     private(set) var devices: [SyncMembershipRecord.Member] = []
     private(set) var thisDevice: SyncDeviceID?
+    /// This device's membership record is there and cannot be read: sync is off until Reset Sync.
+    private(set) var unreadable = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     func load() async {
+        unreadable = await SyncCoordinator.shared.membershipUnreadable
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
             thisDevice = nil
@@ -38,6 +41,7 @@ final class SyncDevicesModel {
             devices = try record.resolve().active
             thisDevice = context.identity.device
         } catch {
+            unreadable = error is SyncMembershipStore.Unreadable
             log.error("Device list unavailable: \(String(describing: error), privacy: .public)")
         }
     }
@@ -45,7 +49,7 @@ final class SyncDevicesModel {
     /// Signs `device`'s removal into the record. Nothing is sealed to it from the next pass on.
     func remove(_ device: SyncDeviceID) async {
         guard let context = await SyncCoordinator.shared.joinContext,
-              var record = context.members.record(for: context.journal)
+              var record = try? context.members.record(for: context.journal)
         else { return }
         do {
             try record.remove(device, by: context.identity, now: HybridClock.millis(Date()))
@@ -131,7 +135,7 @@ final class SyncAddDeviceModel {
         guard case let .confirming(confirmation) = phase, let context, let link, let code else { return }
         phase = .adding
         do {
-            guard var record = context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
+            guard var record = try context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
             )

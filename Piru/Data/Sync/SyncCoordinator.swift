@@ -126,6 +126,10 @@ final class SyncCoordinator {
         running != nil
     }
 
+    /// The last start found this device's membership record and could not read it, so sync is
+    /// off until Reset Sync.
+    private(set) var membershipUnreadable = false
+
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
     /// the other devices.
@@ -224,9 +228,10 @@ final class SyncCoordinator {
             )
             let identity = try SyncIdentity.load(renew: state.isEmpty)
             guard let link = try Self.link(identity: identity) else { return nil }
+            let current = try membership(members, journal: journal, link: link.membership)
             let engine = SyncEngine(
                 container: container, state: state, codec: identity.codec,
-                membership: members.membership(for: journal, link: link.membership),
+                membership: current,
                 journal: journal, device: identity.device,
             )
             try engine.recover(now: Self.now)
@@ -238,6 +243,17 @@ final class SyncCoordinator {
         } catch {
             log.error("Sync did not start: \(String(describing: error), privacy: .public)")
             return nil
+        }
+    }
+
+    private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {
+        do {
+            let membership = try members.membership(for: journal, link: link)
+            membershipUnreadable = false
+            return membership
+        } catch let error as SyncMembershipStore.Unreadable {
+            membershipUnreadable = true
+            throw error
         }
     }
 
@@ -295,7 +311,7 @@ final class SyncCoordinator {
         let engine = running.engine
         do {
             if let link = try Self.link(identity: running.identity) {
-                engine.membership = running.members.membership(for: engine.replica.journal, link: link.membership)
+                engine.membership = try membership(running.members, journal: engine.replica.journal, link: link.membership)
             }
             try engine.captureLocalChanges(now: Self.now)
             await announce(engine)

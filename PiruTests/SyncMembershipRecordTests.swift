@@ -378,7 +378,7 @@ struct SyncMembershipRecordTests {
 
         // B floods held junk; past its cap the record refuses, and keeps everything it held.
         var stored = 0
-        for index in 0 ..< SyncMembershipRecord.maxHeldPerKey + 20 {
+        for index in 0 ..< SyncMembershipRecord.maxHeldPerSigner + 20 {
             if try record.forge(
                 .admit,
                 about: SyncDeviceID(),
@@ -389,7 +389,7 @@ struct SyncMembershipRecordTests {
                 stored += 1
             }
         }
-        #expect(stored == SyncMembershipRecord.maxHeldPerKey)
+        #expect(stored == SyncMembershipRecord.maxHeldPerSigner)
         let stored9 = try record.forge(.admit, about: SyncDeviceID(), keys: stranger, signer: stranger)
         #expect(!stored9)
         #expect(record.statements[admitY.id] != nil)
@@ -499,7 +499,7 @@ struct SyncMembershipRecordTests {
         var record = try founded(by: a)
         try record.admit(b, by: a, person: owner, now: 2)
         var held = record.statements
-        for index in 0 ... SyncMembershipRecord.maxHeldPerKey {
+        for index in 0 ... SyncMembershipRecord.maxHeldPerSigner {
             let statement = try record.forged(
                 .admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor, "missing-\(index)"],
             )
@@ -517,6 +517,83 @@ struct SyncMembershipRecordTests {
         #expect(throws: SyncMembershipRecord.RecordError.tooLarge) {
             try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: wide)
         }
+    }
+
+    @Test
+    func `A device id takes one signing key, on insert and on decode`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        let second = try record.forge(.admit, about: b.device, keys: makeIdentity(), signer: a)
+        #expect(!second)
+
+        // A hostile record that names many keys for B's id is refused whole.
+        var hostile = record.statements
+        for _ in 0 ..< 20 {
+            let statement = try record.forged(.admit, about: b.device, keys: makeIdentity(), signer: a, seen: [record.anchor])
+            hostile[statement.id] = statement
+        }
+        #expect(throws: SyncMembershipRecord.RecordError.tooLarge) {
+            try SyncMembershipRecord(journal: journal, anchor: record.anchor, statements: hostile)
+        }
+    }
+
+    @Test
+    func `Whatever insert accepts decodes again`() throws {
+        let a = makeIdentity(), b = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        for index in 0 ..< SyncMembershipRecord.maxHeldPerSigner + 5 {
+            try record.forge(.admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor, "missing-\(index)"])
+        }
+        // Wide statements go in until the next would pass the record's seen total.
+        let longSeen = Array(repeating: record.anchor, count: SyncMembershipRecord.maxSeen / 4 - 1)
+        var wide = 0
+        while try record.forge(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: longSeen) {
+            wide += 1
+        }
+        #expect(wide == 3)
+
+        let decoded = try JSONDecoder().decode(SyncMembershipRecord.self, from: JSONEncoder().encode(record))
+        #expect(decoded == record)
+        #expect(try decoded.resolve() == record.resolve())
+    }
+}
+
+@Suite("Sync membership store")
+struct SyncMembershipStoreTests {
+    let journal = UUID()
+
+    private func makeStore() throws -> (SyncMembershipStore, URL) {
+        let state = FileManager.default.temporaryDirectory.appending(path: "piru-membership-\(UUID().uuidString)")
+        let store = SyncMembershipStore(stateDirectory: state)
+        try FileManager.default.createDirectory(at: store.directory, withIntermediateDirectories: true)
+        return (store, store.directory.appending(path: "\(journal.uuidString).json"))
+    }
+
+    @Test
+    func `No file is no record, and the link's devices stand`() throws {
+        let (store, _) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: store.directory.deletingLastPathComponent()) }
+        #expect(try store.record(for: journal) == nil)
+        let link = SyncMembership(owner: UUID())
+        #expect(try store.membership(for: journal, link: link) == link)
+    }
+
+    @Test
+    func `A file that does not decode fails closed and is never founded over`() throws {
+        let (store, file) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: store.directory.deletingLastPathComponent()) }
+        let garbage = Data("{\"journal\":".utf8)
+        try garbage.write(to: file)
+        #expect(throws: SyncMembershipStore.Unreadable.self) { try store.record(for: journal) }
+        #expect(throws: SyncMembershipStore.Unreadable.self) {
+            try store.membership(for: journal, link: SyncMembership(owner: UUID()))
+        }
+        #expect(throws: SyncMembershipStore.Unreadable.self) {
+            try store.foundIfNeeded(journal: journal, owner: UUID(), identity: makeIdentity(), name: "", platform: "iOS", now: 1)
+        }
+        #expect(try Data(contentsOf: file) == garbage)
     }
 }
 
