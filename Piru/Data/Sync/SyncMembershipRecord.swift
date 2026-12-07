@@ -301,9 +301,9 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         var settled: Set<String> = []
         /// How many unsettled statements each signer has stored.
         var unsettledPerSigner: [SyncDeviceID: Int] = [:]
-        /// Removals taken past their signer's unsettled limits because they stand in the record
-        /// they came from, with the past they lacked: the next resolution keeps those that stand
-        /// here and what they stand on.
+        /// Removals, and statements by members active here, taken past the unsettled limits
+        /// because they stand in the record they came from, with the past they lacked: the next
+        /// resolution keeps those that settle here and what they stand on.
         var provisional: Set<String> = []
     }
 
@@ -520,8 +520,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// Takes in every statement of `other` for the same journal and anchor that ``insert(_:)``
     /// accepts, predecessors first, then resolves once. A statement in the past of a statement of
     /// `other` by a member active here goes in past the limits on unsettled statements, since that
-    /// one cannot count without it. Answers whether the record changed: a removal taken in
-    /// provisionally that does not stand leaves it as it was.
+    /// one cannot count without it. Answers whether the record changed: a statement taken in
+    /// provisionally that does not settle here leaves it as it was.
     @discardableResult
     mutating func merge(_ other: Self) -> Bool {
         guard other.journal == journal, other.anchor == anchor else { return false }
@@ -551,14 +551,14 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 break
             }
         }
-        // A removal that stands in `other` but is refused here, or lacks part of its past here (a
-        // signer's limits, filled by statements that never count, refused it or them), goes in
-        // provisionally with the past it lacks.
-        let lackingPast = fresh.keys.filter { id in
-            fresh[id]?.kind == .remove && other.past(of: [id]).contains { statements[$0] == nil }
-        }
+        // A removal, or a statement by a member active here, that stands in `other` but is
+        // refused here, or lacks part of its past here (a signer's limits, filled by statements
+        // that never count, refused it or them), goes in provisionally with the past it lacks.
+        let lackingPast = other.lackingPast(here: self, among: fresh.keys.filter { id in
+            fresh[id]?.kind == .remove || fresh[id].map { index.active[$0.signer] == other.index.signedWith[id] } == true
+        })
         let standing = lackingPast.isEmpty ? [] : (try? other.resolve().standing) ?? []
-        for id in lackingPast where standing.contains(id) {
+        for id in lackingPast.sorted() where standing.contains(id) {
             let lacking = other.past(of: [id]).filter { statements[$0] == nil }
             for next in Self.predecessorsFirst(other.index.decoded.filter { lacking.contains($0.key) }.mapValues(\.seen)) {
                 guard let signed = other.statements[next], let decoded = other.index.decoded[next],
@@ -661,6 +661,17 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             }
         }
         return false
+    }
+
+    /// Those of `candidates` whose past in this record, themselves included, is not all in `here`.
+    private func lackingPast(here: Self, among candidates: [String]) -> Set<String> {
+        guard !candidates.isEmpty else { return [] }
+        var whole: Set<String> = []
+        for id in Self.predecessorsFirst(index.decoded.mapValues(\.seen)) where here.statements[id] != nil
+            && index.decoded[id]?.seen.allSatisfy({ statements[$0] == nil || whole.contains($0) }) == true {
+            whole.insert(id)
+        }
+        return Set(candidates.filter { !whole.contains($0) })
     }
 
     /// The statements of this record in the past of `ids`, `ids` included.
@@ -1747,37 +1758,39 @@ nonisolated extension SyncMembershipRecord {
             .map { (id, $0) }
     }
 
-    /// `incoming` less what a linked device signed that rule 7 can never let count, judged
-    /// against this record's resolution: anything but an admission of its own person's device or
-    /// a removal of one, and more than ``maxLinkedDevices`` times two statements per linked
-    /// signer. A merge takes this in place of `incoming`, so a linked person never fills the
-    /// record's budgets with statements that count for nothing.
+    /// `incoming` less what a linked device (``SyncLinkedPlacer``) signed that rule 7 can never
+    /// let count: anything but an admission of its own person's device or a removal of one, and
+    /// past ``maxLinkedDevices`` times two per budget, counting what this record holds already. A
+    /// merge takes this in place of `incoming`, so a linked person never fills the record's
+    /// budgets with statements that count for nothing, however many devices of their own they admit.
     func withoutLinkedOverreach(_ incoming: Self) -> Self {
         guard let resolved = try? resolve() else { return incoming }
+        let admissions = incoming.index.decoded.filter { $0.value.kind == .admit }
+        var placer = SyncLinkedPlacer(resolved: resolved, admissions: admissions, signedWith: incoming.index.signedWith)
         let admitted = Dictionary(
-            incoming.index.decoded.values.filter { $0.kind == .admit }.compactMap { statement in
-                statement.person.map { (statement.device, $0) }
-            },
+            admissions.values.compactMap { statement in statement.person.map { (statement.device, $0) } },
             uniquingKeysWith: { first, _ in first },
         )
-        var perSigner: [SyncDeviceID: Int] = [:]
+        var counts: [SyncLinkedPlacer.Budget: Int] = [:]
+        for (id, statement) in index.decoded {
+            if case let .linked(_, budget) = placer.place(statement.signer, key: index.signedWith[id]) { counts[budget, default: 0] += 1 }
+        }
         var kept: [String: SignedSyncMembershipStatement] = [:]
-        for id in incoming.statements.keys.sorted() {
-            guard let signed = incoming.statements[id] else { continue }
-            guard let statement = incoming.index.decoded[id],
-                  let signer = resolved.members[statement.signer], signer.person != resolved.owner
+        for (id, signed) in incoming.statements.sorted(by: { $0.key < $1.key }) {
+            guard statements[id] == nil, let statement = incoming.index.decoded[id],
+                  case let .linked(person, budget) = placer.place(statement.signer, key: incoming.index.signedWith[id])
             else {
                 kept[id] = signed
                 continue
             }
             let target = resolved.members[statement.device]?.person ?? admitted[statement.device]
             let allowed = switch statement.kind {
-            case .admit: statement.person == signer.person
-            case .remove: target == signer.person
+            case .admit: statement.person == person
+            case .remove: target == person
             default: false
             }
-            perSigner[statement.signer, default: 0] += 1
-            if allowed, perSigner[statement.signer, default: 0] <= Self.maxLinkedDevices * 2 {
+            if allowed, counts[budget, default: 0] < Self.maxLinkedDevices * 2 {
+                counts[budget, default: 0] += 1
                 kept[id] = signed
             }
         }

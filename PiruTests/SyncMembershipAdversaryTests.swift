@@ -624,6 +624,91 @@ nonisolated struct SyncMembershipAdversaryTests {
         #expect(try !onB.resolve().isActive(r.device))
     }
 
+    /// F shares with L; M and T are F's devices. On replica B, where T is still active, T signs a
+    /// chain of rekeys past the held budget, and M stops sharing on B, citing them. Replica A
+    /// holds F's removal of T and takes B's record: the stop reaches A, and gossip settles.
+    @Test
+    func `A stop behind a removed device's junk reaches a replica that removed it`() throws {
+        var mix = Mix(state: 0xF5)
+        let f = mix.identity(), m = mix.identity(), t = mix.identity()
+        let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
+        let reader = mix.uuid()
+        var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
+        try record.share(with: reader, scope: .everything, by: f, now: 2)
+        for (index, device) in [m, t].enumerated() {
+            try record.admit(device.device, person: forger.owner, signingKey: device.signingKey.publicKey.rawRepresentation, agreementKey: device.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: Int64(3 + index))
+        }
+        var onA = record, onB = record
+        var junk: [SignedSyncMembershipStatement] = []
+        var tip = try record.resolve().frontier
+        var bytes = 0
+        while bytes <= SyncMembershipRecord.maxHeldBytes + 8 * 1024 {
+            let rekey = try forger.rekey(mix.admissionKey(), by: t, seen: tip)
+            junk.append(rekey)
+            bytes += rekey.size
+            tip = [rekey.id]
+        }
+        try onB.merge(onB.carrying(Array(record.statements.values) + junk))
+        #expect(junk.allSatisfy { onB.statements[$0.id] != nil })
+        try onB.stopSharing(with: reader, by: m, now: 20)
+        let stop = try #require(onB.statements.first { $0.value.statement?.kind == .stop }?.key)
+        #expect(try #require(onB.statements[stop]?.statement).seen == tip)
+
+        try onA.remove(t.device, by: f, now: 20)
+        onA.merge(onB)
+        #expect(onA.statements[stop] != nil)
+        #expect(try onA.resolve().shares[reader]?.scope == nil)
+        onB.merge(onA)
+        onA.merge(onB)
+        let settled = !onA.merge(onB)
+        #expect(settled)
+        #expect(try onA.resolve().members == onB.resolve().members)
+        #expect(try onA.resolve().shares == onB.resolve().shares)
+        #expect(try !onB.resolve().isActive(t.device))
+    }
+
+    /// F shares with L and admits L's phone. The phone sends one record admitting sixteen devices
+    /// of its own, which sign rekeys, which rule 7 never lets count, until the record is full.
+    /// F's merge drops every rekey, and F still signs, Stop Sharing included.
+    @Test
+    func `A linked person's puppets never fill the record`() throws {
+        var mix = Mix(state: 0xF6)
+        let f = mix.identity(), phone = mix.identity()
+        let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
+        let reader = mix.uuid()
+        var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
+        try record.share(with: reader, scope: .everything, by: f, now: 2)
+        try record.admit(phone.device, person: reader, signingKey: phone.signingKey.publicKey.rawRepresentation, agreementKey: phone.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 3)
+        let phoneAdmission = try #require(record.resolve().members[phone.device]?.admission)
+        var flood = Array(record.statements.values)
+        var puppets: [(identity: SyncIdentity, admission: String)] = []
+        for _ in 0 ..< SyncMembershipRecord.maxLinkedDevices {
+            let puppet = mix.identity()
+            let admitted = try forger.admit(puppet, signer: phone.device, key: phone.signingKey, seen: [phoneAdmission], person: reader)
+            flood.append(admitted)
+            puppets.append((puppet, admitted.id))
+        }
+        var bytes = flood.reduce(0) { $0 + $1.size }
+        var rekeys: [String] = []
+        while true {
+            let puppet = puppets[rekeys.count % puppets.count]
+            let rekey = try forger.rekey(mix.admissionKey(), by: puppet.identity, seen: [puppet.admission])
+            guard bytes + rekey.size <= SyncMembershipRecord.maxRecordBytes else { break }
+            flood.append(rekey)
+            rekeys.append(rekey.id)
+            bytes += rekey.size
+        }
+        let incoming = try record.carrying(flood)
+        #expect(incoming.statements.count == flood.count)
+
+        var mine = record
+        mine.merge(mine.withoutLinkedOverreach(incoming))
+        #expect(rekeys.allSatisfy { mine.statements[$0] == nil })
+        #expect(try puppets.allSatisfy { try mine.resolve().isActive($0.identity.device) })
+        try mine.stopSharing(with: reader, by: f, now: 50)
+        #expect(try mine.resolve().shares[reader]?.scope == nil)
+    }
+
     /// Histories the fuzzer once failed on, replayed: a removed device's removal of itself (190),
     /// a frontier filled by a puppet's ring copies (124), a device admitted after the removal by a
     /// key-admitted device (160), a removal one replica's full cap refused that stands on another
@@ -667,7 +752,9 @@ nonisolated struct SyncMembershipAdversaryTests {
     /// 5. every honest device that ends out is told so: a removal or a fallen admission explains
     ///    it, or the record admits it no more; a remover that ends out is out mutually;
     /// 6. replicas that D fed different parts of what it signed, which then gossip, resolve the
-    ///    same members.
+    ///    same members;
+    /// 7. an honest member's statement that cites D's junk, signed where D was still active,
+    ///    reaches every replica where that member is active.
     static func fuzz(seed: UInt64) throws {
         var mix = Mix(state: seed &* 0x2545_F491_4F6C_DD1D &+ 1)
         let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
@@ -862,6 +949,28 @@ nonisolated struct SyncMembershipAdversaryTests {
             replica.merge(record)
             replicas.append(replica)
         }
+        // From a replica that had not heard of D's removal: D's chain of rekeys past the held
+        // budget, and an honest member's statement behind it. Drawn from its own generator, so
+        // the rest of the history stays what the seed made it.
+        var side = Mix(state: seed ^ 0x0B5C_0DE5)
+        var behindJunk: (id: String, signer: SyncDeviceID)?
+        if Bool.random(using: &side), let admission = thiefView.members[thief.device]?.admission,
+           let member = honest.first(where: { thiefView.isActive($0.device) }),
+           let memberAdmission = thiefView.members[member.device]?.admission {
+            var chain: [SignedSyncMembershipStatement] = []
+            var tip = [admission]
+            var bytes = 0
+            while bytes <= SyncMembershipRecord.maxHeldBytes + 8 * 1024 {
+                let rekey = try forger.rekey(side.admissionKey(), by: thief, seen: tip)
+                chain.append(rekey)
+                bytes += rekey.size
+                tip = [rekey.id]
+            }
+            let head = try forger.rekey(side.admissionKey(), by: member, seen: tip + [memberAdmission])
+            let unaware = record.statements.filter { thiefSaw.contains($0.key) }.values
+            try replicas[0].merge(record.carrying(Array(unaware) + chain + [head]))
+            behindJunk = (head.id, member.device)
+        }
         // Then the replicas gossip until none takes anything new from another.
         for _ in 0 ..< 6 {
             var changed = false
@@ -889,6 +998,10 @@ nonisolated struct SyncMembershipAdversaryTests {
             let lost = honestDevices.filter { !resolved.isActive($0) }
             if !lost.isEmpty {
                 #expect(!resolved.isActive(remover.device), "seed \(seed): \(lost.count) honest out, remover still in")
+            }
+            // 7. A statement behind junk reaches every replica where its signer is active.
+            if let behindJunk, resolved.isActive(behindJunk.signer) {
+                #expect(replica.statements[behindJunk.id] != nil, "seed \(seed): a head behind junk never arrived")
             }
             // 3.
             let held = Set(replica.statements.keys)
@@ -1059,6 +1172,32 @@ nonisolated struct SyncMembershipAdversaryTests {
             }
         }
         gossip()
+        // A puppet flood: X admits sixteen devices of its own in one record, each signing rekeys
+        // and admitting one more under the owner, which signs a rekey in turn. A merge through
+        // the linked filter takes none of the rekeys. Drawn from its own generator.
+        var side = Mix(state: seed ^ 0xF100D)
+        if Bool.random(using: &side) {
+            var flood = honestStatements
+            var rekeys: [String] = []
+            for _ in 0 ..< SyncMembershipRecord.maxLinkedDevices {
+                let puppet = side.identity(), nested = side.identity()
+                let admitted = try forger.admit(puppet, signer: thief.device, key: thief.signingKey, seen: [thiefAdmission], person: reader)
+                let claimed = try forger.admit(nested, signer: puppet.device, key: puppet.signingKey, seen: [admitted.id])
+                let made = try [
+                    forger.rekey(side.admissionKey(), by: puppet, seen: [admitted.id]),
+                    forger.rekey(side.admissionKey(), by: puppet, seen: [admitted.id]),
+                    forger.rekey(side.admissionKey(), by: nested, seen: [claimed.id]),
+                ]
+                flood += [admitted, claimed] + made
+                rekeys += made.map(\.id)
+            }
+            let incoming = try record.carrying(flood)
+            for replica in replicas {
+                var copy = replica
+                copy.merge(copy.withoutLinkedOverreach(incoming))
+                #expect(rekeys.allSatisfy { copy.statements[$0] == nil }, "linked seed \(seed): a puppet's rekey went in")
+            }
+        }
         // L's journal removes X and never saw its puppets: L's honest devices answer, each
         // removing every one it still can, and what they sign goes round.
         let honestReaders = readers.filter { $0.device != thief.device }
