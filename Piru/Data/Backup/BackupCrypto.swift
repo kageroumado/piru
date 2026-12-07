@@ -43,11 +43,11 @@ nonisolated enum BackupCrypto {
     /// later without breaking old backups.
     static let pbkdf2Rounds = 600_000
 
-    /// Accepted PBKDF2 work-factor band when *reading* a file. The lower bound
-    /// stops a tampered file from trivially weakening derivation; the upper
+    /// Accepted PBKDF2 work-factor band when reading or writing a passphrase
+    /// backup. The lower bound stops a file from weakening derivation; the upper
     /// bound stops a hostile file from pinning the CPU — and, just as important,
-    /// keeps `rounds` inside `UInt32` so `UInt32(rounds)` can't trap. Files we
-    /// write always use ``pbkdf2Rounds``.
+    /// keeps `rounds` inside `UInt32` so `UInt32(rounds)` can't trap. Callers
+    /// default to ``pbkdf2Rounds`` and may override within this band.
     private static let minRounds = 100_000
     private static let maxRounds = 10_000_000
 
@@ -188,6 +188,7 @@ nonisolated enum BackupCrypto {
     ) throws -> Data {
         let normalized = normalize(passphrase)
         guard !normalized.isEmpty else { throw BackupError.emptyPassphrase }
+        guard (minRounds ... maxRounds).contains(rounds) else { throw BackupError.keyDerivationFailed }
         let salt = try randomBytes(saltByteCount)
         let key = try deriveKey(passphrase: normalized, salt: salt, rounds: rounds)
         let kdf = Envelope.KDF(algorithm: "pbkdf2-hmac-sha256", salt: salt, rounds: rounds)

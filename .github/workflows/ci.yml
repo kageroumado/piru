@@ -275,7 +275,7 @@ jobs:
           path: |
             pipeline/fetch/collector/.build
             ${{ runner.temp }}/SourcePackages
-          key: swift-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pipeline/fetch/collector/Package.swift', 'Piru.xcodeproj/project.pbxproj') }}
+          key: swift-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pipeline/fetch/collector/Package.swift', 'Piru.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             swift-spm-${{ runner.os }}-${{ runner.arch }}-
       - name: Build SubstanceCollector (SPM)

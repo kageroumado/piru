@@ -39,6 +39,19 @@ nonisolated struct BackupCryptoPassphraseTests {
     }
 
     @Test
+    func `Out-of-bounds PBKDF2 rounds are rejected on encrypt`() {
+        for invalidRounds in [-1, 0, 99_999, 10_000_001, 5_000_000_000] {
+            #expect(throws: BackupCrypto.BackupError.keyDerivationFailed) {
+                _ = try BackupCrypto.encryptWithPassphrase(
+                    plaintext,
+                    passphrase: "correct horse battery staple",
+                    rounds: invalidRounds,
+                )
+            }
+        }
+    }
+
+    @Test
     func `Whitespace-only passphrase still encrypts (not trimmed to empty)`() throws {
         // We normalize (NFC) but do not trim — a passphrase of spaces is a valid
         // (if unwise) secret and must round-trip exactly.
