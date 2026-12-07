@@ -40,7 +40,7 @@ nonisolated enum SyncRelayError: Error, Equatable {
 /// seals one ``SyncSealedEnvelope`` per 32 recipients and sends it to their mailboxes. Incoming
 /// blobs are opened here and handed on as the payload inside, which the engine still verifies
 /// against the membership. A blob from a device the membership does not know yet stays on the
-/// relay for a later pass; a blob that fails to open is acknowledged so it cannot block the inbox.
+/// relay for a later pass, paged past (``incoming()``); a blob that fails to open is acknowledged.
 ///
 /// Every request is signed afresh, retries included, since the relay refuses a nonce twice.
 nonisolated struct SyncRelayTransport: SyncTransport {
@@ -69,6 +69,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
     var wait = 0
     var clock: @Sendable () -> Date = { Date() }
+    /// Items this device cannot open yet, kept across launches.
+    var held = SyncRelayHeldItems.shared
 
     /// This device's mailbox id.
     var mailbox: String {
@@ -105,24 +107,63 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         }
     }
 
+    /// What waits in the mailbox, opened. Items from senders this device does not know yet are
+    /// held (``held``) and paged past with `after`, so they never hold back newer ones; a held item
+    /// is dropped after a week, or when more than 256 wait.
     func incoming() async throws -> [SyncIncoming] {
-        let wait = min(max(wait, 0), 25)
-        let answer = try await request("GET", "/v1/inbox?wait=\(wait)", timeout: TimeInterval(wait + 20))
-        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        let now = clock()
         var opened: [SyncIncoming] = []
         var dropped: [String] = []
-        for item in inbox.items {
-            switch open(item) {
-            case let .opened(payload): opened.append(SyncIncoming(id: item.id, envelope: payload))
-            case .waiting: break
-            case .dropped: dropped.append(item.id)
+        var cursor: String?
+        for page in 0 ..< Self.maxPages {
+            let items = try await inbox(after: cursor, wait: page == 0 ? wait : 0)
+            var progressed = false
+            for item in items {
+                switch open(item) {
+                case let .opened(payload):
+                    opened.append(SyncIncoming(id: item.id, envelope: payload))
+                    progressed = true
+                case .waiting:
+                    if !held.hold(item.id, now: now) { dropped.append(item.id) }
+                case .dropped:
+                    dropped.append(item.id)
+                }
             }
+            held.release(opened.map(\.id) + dropped)
+            // A page of held items alone is read past; one that gave something stops here, since
+            // the pass acknowledges it and the next read starts after what is still held.
+            guard !progressed, let last = items.last else { break }
+            cursor = last.id
         }
+        dropped += held.expired(now: now)
         if !dropped.isEmpty {
             try? await acknowledge(dropped)
         }
         return opened
     }
+
+    /// Waits up to ``wait`` seconds for an item newer than `after` and answers the newest item id
+    /// the relay returned, or `nil` when nothing arrived. Nothing is opened or acknowledged: the
+    /// caller runs a pass.
+    func waitForItems(after: String?) async throws -> String? {
+        try await inbox(after: after, wait: wait).last?.id
+    }
+
+    /// Pages an inbox read may take: enough to read past every held item.
+    private static let maxPages = SyncRelayHeldItems.maxCount / 64 + 2
+
+    private func inbox(after: String?, wait: Int) async throws -> [InboxItem] {
+        let wait = min(max(wait, 0), 25)
+        var target = "/v1/inbox?wait=\(wait)"
+        if let after {
+            target += "&after=" + (after.addingPercentEncoding(withAllowedCharacters: Self.queryValue) ?? "")
+        }
+        let answer = try await request("GET", target, timeout: TimeInterval(wait + 20))
+        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        return inbox.items
+    }
+
+    private static let queryValue = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")
 
     func acknowledge(_ ids: [String]) async throws {
         guard !ids.isEmpty else { return }
@@ -134,6 +175,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// Deletes this device's mailbox, what waits in it and its push token: sync was turned off here.
     func deleteMailbox() async throws {
         try await request("DELETE", "/v1/mailbox")
+        held.removeAll()
     }
 
     /// Asks the relay to wake this device through `platform` when something arrives. An APNs
