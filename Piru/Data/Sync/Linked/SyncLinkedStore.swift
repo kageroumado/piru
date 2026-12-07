@@ -76,6 +76,7 @@ nonisolated extension SyncMembershipStore {
             directory.appending(path: "\(journal.uuidString).json"),
             directory.appending(path: "\(journal.uuidString).shared"),
             toldFile(journal),
+            firstSeenFile(journal),
             stateDirectory.appending(path: journal.uuidString),
         ]
             where fileManager.fileExists(atPath: url.path) {
@@ -123,6 +124,23 @@ nonisolated extension SyncMembershipStore {
 
     func linkNoticeSent(to devices: Set<SyncDeviceID>, journal: UUID) throws {
         try writeJSON(linkNoticesSent(journal).union(devices), to: toldFile(journal))
+    }
+
+    // MARK: Own devices first seen
+
+    private func firstSeenFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).seen")
+    }
+
+    /// When this device first found each device in the linked `journal`'s record that its own
+    /// journal had never seen (this device's clock, milliseconds).
+    func ownDevicesFirstSeen(_ journal: UUID) -> [SyncDeviceID: Int64] {
+        (try? Data(contentsOf: firstSeenFile(journal)))
+            .flatMap { try? JSONDecoder().decode([SyncDeviceID: Int64].self, from: $0) } ?? [:]
+    }
+
+    func setOwnDevicesFirstSeen(_ seen: [SyncDeviceID: Int64], journal: UUID) throws {
+        try writeJSON(seen, to: firstSeenFile(journal))
     }
 
     private func writeJSON(_ value: some Encodable, to file: URL) throws {

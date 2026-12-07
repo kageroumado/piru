@@ -207,7 +207,12 @@ extension SyncCoordinator {
                     log.error("Own device not admitted to a linked journal: \(String(describing: error), privacy: .public)")
                 }
             }
-            for device in Self.outdatedOwnDevices(in: resolved, person: link.me, own: own, now: Self.now) {
+            let firstSeen = running.members.ownDevicesFirstSeen(link.journal)
+            let seen = Self.firstSeen(in: resolved, person: link.me, own: own, known: firstSeen, now: Self.now)
+            if seen != firstSeen {
+                try? running.members.setOwnDevicesFirstSeen(seen, journal: link.journal)
+            }
+            for device in Self.outdatedOwnDevices(in: resolved, person: link.me, own: own, firstSeen: seen, now: Self.now) {
                 if (try? record.remove(device, by: running.identity, now: Self.now)) != nil {
                     changed = true
                 }
@@ -223,18 +228,34 @@ extension SyncCoordinator {
     /// it merges the join, which this device may merge a few passes later.
     nonisolated static let unknownOwnDeviceGraceMillis: Int64 = 24 * 3600 * 1000
 
-    /// The active devices of `person` in a linked journal's record that its own journal no longer
-    /// vouches for: each one `own` holds as removed, and each one `own` has never seen that was
-    /// admitted longer than ``unknownOwnDeviceGraceMillis`` ago. A device must be removed for the
-    /// sharer to stop sealing to it, since the linked record admits it on its own.
+    /// The active devices of `person` in a linked journal's record that its own journal does not
+    /// vouch for: each one `own` holds as removed or under another person than its owner, and each
+    /// one `own` has never seen that this device first found more than
+    /// ``unknownOwnDeviceGraceMillis`` ago (`firstSeen`, this device's clock). A device must be
+    /// removed for the sharer to stop sealing to it, since the linked record admits it on its own.
     nonisolated static func outdatedOwnDevices(
-        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved, now: Int64,
+        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved,
+        firstSeen: [SyncDeviceID: Int64], now: Int64,
     ) -> [SyncDeviceID] {
         linked.members.values.filter { member in
             guard member.person == person, !member.removed else { return false }
-            if let mine = own.members[member.device] { return mine.removed }
-            return now - member.addedAt > unknownOwnDeviceGraceMillis
+            if let mine = own.members[member.device] { return mine.removed || mine.person != own.owner }
+            return firstSeen[member.device].map { now - $0 > unknownOwnDeviceGraceMillis } ?? false
         }.map(\.device).sorted()
+    }
+
+    /// `known` with each active device of `person` in the linked record that `own` has never seen
+    /// added at `now`, and every entry for a device `own` now knows or the record dropped left out.
+    nonisolated static func firstSeen(
+        in linked: SyncMembershipRecord.Resolved, person: UUID, own: SyncMembershipRecord.Resolved,
+        known: [SyncDeviceID: Int64], now: Int64,
+    ) -> [SyncDeviceID: Int64] {
+        var seen: [SyncDeviceID: Int64] = [:]
+        for member in linked.members.values
+            where member.person == person && !member.removed && own.members[member.device] == nil {
+            seen[member.device] = known[member.device] ?? now
+        }
+        return seen
     }
 
     /// Sends each of the owner's other devices each link it has not been told of.

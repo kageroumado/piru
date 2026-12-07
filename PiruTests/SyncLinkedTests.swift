@@ -89,32 +89,42 @@ struct SyncLinkedMembershipTests {
         #expect(try !home.record.resolve().isActive(samTablet.device))
     }
 
-    /// Sam's own journal decides which of Sam's devices stay in Kiri's: a device Sam removed goes
-    /// at once, one Sam's journal has never seen goes after the grace period, which covers a
-    /// device that just joined Sam's journal and was admitted to Kiri's before this one heard.
+    /// Sam's own journal decides which of Sam's devices stay in Kiri's: a device Sam removed, or
+    /// one Sam's journal holds under another person, goes at once; one Sam's journal has never
+    /// seen goes a grace period after this device first found it, however its admission is dated.
+    /// The grace covers a device that just joined Sam's journal and was admitted to Kiri's before
+    /// this one heard.
     @Test
     func `A reader's device leaves the sharer's journal once its own journal stops vouching for it`() throws {
         var home = try SharedJournal()
         let samTablet = makeIdentity(), samOld = makeIdentity(), stranger = makeIdentity()
+        let someoneElse = makeIdentity(), futureDated = makeIdentity()
         var own = try SyncMembershipRecord.found(
             journal: UUID(), person: home.sam, identity: home.samPhone, name: "Phone", platform: "iOS", now: 1,
         )
         try own.admit(samTablet, person: home.sam, by: home.samPhone, now: 2)
         try own.admit(samOld, person: home.sam, by: home.samPhone, now: 3)
         try own.remove(samOld.device, by: home.samPhone, now: 4)
+        try own.admit(someoneElse, person: UUID(), by: home.samPhone, now: 5)
         let admitted: Int64 = 1_000_000
-        for device in [samTablet, samOld, stranger] {
+        for device in [samTablet, samOld, stranger, someoneElse] {
             try home.record.admit(device, person: home.sam, by: home.samPhone, now: admitted)
         }
+        try home.record.admit(futureDated, person: home.sam, by: home.samPhone, now: .max / 2)
         let linked = try home.record.resolve(), ownResolved = try own.resolve()
         let grace = SyncCoordinator.unknownOwnDeviceGraceMillis
-        let soon = SyncCoordinator.outdatedOwnDevices(in: linked, person: home.sam, own: ownResolved, now: admitted + 1)
-        #expect(soon == [samOld.device])
-        let later = SyncCoordinator.outdatedOwnDevices(
-            in: linked, person: home.sam, own: ownResolved, now: admitted + grace + 1,
-        )
-        #expect(Set(later) == [samOld.device, stranger.device])
-        #expect(!later.contains(home.samPhone.device) && !later.contains(samTablet.device))
+
+        func outdated(at now: Int64, seen: [SyncDeviceID: Int64]) -> Set<SyncDeviceID> {
+            Set(SyncCoordinator.outdatedOwnDevices(in: linked, person: home.sam, own: ownResolved, firstSeen: seen, now: now))
+        }
+        let found = admitted + 1
+        let seen = SyncCoordinator.firstSeen(in: linked, person: home.sam, own: ownResolved, known: [:], now: found)
+        #expect(Set(seen.keys) == [stranger.device, futureDated.device])
+        #expect(outdated(at: found, seen: seen) == [samOld.device, someoneElse.device])
+        let later = found + grace + 1
+        let kept = SyncCoordinator.firstSeen(in: linked, person: home.sam, own: ownResolved, known: seen, now: later)
+        #expect(kept == seen)
+        #expect(outdated(at: later, seen: kept) == [samOld.device, someoneElse.device, stranger.device, futureDated.device])
     }
 
     /// Every statement rule 7 forbids a linked device, each signed as one that ignores the app's
