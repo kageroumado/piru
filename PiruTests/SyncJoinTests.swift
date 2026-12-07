@@ -648,6 +648,12 @@ struct SyncJoinGuestFlowTests {
         { if case .confirming = $0.phase { true } else { false } }
     }
 
+    /// Confirming after both proofs checked out. A scanned code shows the words first, while it
+    /// waits for the old device's proof.
+    private var isProved: (SyncJoinModel) -> Bool {
+        { if case let .confirming(confirmation) = $0.phase { confirmation.scanned } else { false } }
+    }
+
     @Test
     func `A code from a link starts nothing until Join`() async throws {
         let installs = Installs()
@@ -717,7 +723,7 @@ struct SyncJoinGuestFlowTests {
         async let hostSide: Void = hostAdmits(journal: journal, secret: invite.secret)
         join.join(code.text, scanned: invite, hasEntries: false)
         try await hostSide
-        try await until { isConfirming(join) }
+        try await until { isProved(join) }
         guard case let .confirming(confirmation) = join.phase else { return }
         #expect(confirmation.scanned)
         #expect(confirmation.host.name == "Mac")
@@ -738,7 +744,7 @@ struct SyncJoinGuestFlowTests {
         async let hostSide: Void = hostAdmits(journal: UUID(), secret: invite.secret)
         join.join(code.text, scanned: invite, hasEntries: true)
         try await hostSide
-        try await until { isConfirming(join) }
+        try await until { isProved(join) }
         guard case let .confirming(confirmation) = join.phase else { return }
         #expect(confirmation.scanned)
         #expect(installs.journals.isEmpty)
@@ -916,8 +922,141 @@ struct SyncJoinScanTests {
         let offer = try SyncJoinMessage.offer(hostParty, journal: UUID(), nonce: hostNonce).encoded
         guard case let .post(reveal) = guest.receive(SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offer))
         else { Issue.record("No reveal"); return }
-        #expect(guest.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: reveal)) == .wait)
+        guard case .show = guest.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: reveal))
+        else { Issue.record("No words while waiting for the proof"); return }
         let forged = try SyncJoinMessage.proof(Data(repeating: 0, count: 32)).encoded
         #expect(guest.receive(SyncJoinSlotMessage(number: 4, from: hostParty.mailbox, body: forged)) == .fail(.proofMismatch))
+    }
+
+    /// The relay strips the proof from a scanned reveal (or forges one without it), so the old
+    /// device falls back to the words. The new device must have the same words up, never a bare
+    /// "Connecting…" that invites a tap on They Match over nothing.
+    @Test
+    func `A reveal stripped of its proof leaves both devices showing the same words`() throws {
+        let hostParty = party(identity(), "Mac"), guestParty = party(identity(), "Pixel")
+        let hostNonce = Data(repeating: 8, count: 32), nonce = Data(repeating: 9, count: 32)
+        let journal = UUID()
+        var guest = SyncJoinGuest(me: guestParty, nonce: nonce, secret: secret)
+        var host = SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, secret: secret)
+        let commit = SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: try guest.commit)
+        _ = guest.receive(commit)
+        guard case let .post(offerBody) = host.receive(commit) else { Issue.record("No offer"); return }
+        let offer = SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offerBody)
+        _ = host.receive(offer)
+        guard case let .post(revealBody) = guest.receive(offer) else { Issue.record("No reveal"); return }
+        let reveal = SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: revealBody)
+        guard case let .show(onGuest) = guest.receive(reveal) else { Issue.record("The new device shows no words"); return }
+
+        guard case let .reveal(party, revealedNonce, proof) = SyncJoinMessage.decode(revealBody), proof != nil else {
+            Issue.record("The scanned reveal carries no proof"); return
+        }
+        let stripped = try SyncJoinMessage.reveal(party, nonce: revealedNonce).encoded
+        let step = host.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: stripped))
+        guard case let .confirm(onHost) = step else { Issue.record("Expected the host's words, got \(step)"); return }
+        #expect(!onHost.scanned && !onGuest.scanned)
+        #expect(onHost.words == onGuest.words)
+        #expect(onHost.transcript == onGuest.transcript)
+    }
+}
+
+/// Strips the proof from every reveal this device posts, as a relay downgrading a scanned code
+/// would, and shows this device its own reveal as it posted it, so only the other side sees the change.
+private struct StrippingRendezvous: SyncJoinRendezvous {
+    private actor Originals {
+        var byStripped: [Data: Data] = [:]
+
+        func record(_ original: Data, as stripped: Data) {
+            byStripped[stripped] = original
+        }
+    }
+
+    let inner: FakeRendezvous
+    private let originals = Originals()
+
+    init(inner: FakeRendezvous) {
+        self.inner = inner
+    }
+
+    func post(_ body: Data, to slot: String) async throws {
+        guard case let .reveal(party, nonce, proof) = SyncJoinMessage.decode(body), proof != nil else {
+            return try await inner.post(body, to: slot)
+        }
+        let stripped = try SyncJoinMessage.reveal(party, nonce: nonce).encoded
+        await originals.record(body, as: stripped)
+        try await inner.post(stripped, to: slot)
+    }
+
+    func messages(in slot: String, after: Int, wait: Int) async throws -> [SyncJoinSlotMessage] {
+        let byStripped = await originals.byStripped
+        return try await inner.messages(in: slot, after: after, wait: wait).map { message in
+            guard let original = byStripped[message.body] else { return message }
+            return SyncJoinSlotMessage(number: message.number, from: message.from, body: original)
+        }
+    }
+
+    func spend(_ slot: String) async throws {
+        try await inner.spend(slot)
+    }
+}
+
+@MainActor
+@Suite("Sync join: a scanned code the relay downgrades")
+struct SyncJoinDowngradeTests {
+    private let slots = FakeSlots()
+    private let mail = FakeMail()
+    private let host = identity(), guest = identity()
+    private let invite = SyncJoinInvite(
+        code: .random(), secret: Data(repeating: 5, count: 16), source: .camera,
+    )
+
+    private func until(_ condition: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(20)
+        while !condition() {
+            guard ContinuousClock.now < end else { throw SyncJoinFailure.expired }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    /// The camera read the code on an empty device, the path that joins without a question when
+    /// both proofs check out. With the proof stripped, the old device shows words, so this one
+    /// must show the same words and wait for They Match before anything is installed.
+    @Test
+    func `A camera-scanned code whose proof the relay strips stops at the same words on both devices`() async throws {
+        final class Installs {
+            var journals: [UUID] = []
+        }
+        let installs = Installs()
+        let rendezvous = StrippingRendezvous(inner: FakeRendezvous(slots: slots, mailbox: party(guest, "Pixel").mailbox))
+        let link = SyncJoinLink(rendezvous: rendezvous, delivery: mail, inbox: mail)
+        let join = SyncJoinModel {
+            SyncJoinSetup(link: link, me: party(guest, "Pixel")) { installs.journals.append($0.welcome.journal) }
+        }
+        let journal = UUID()
+        var record = try SyncMembershipRecord.found(
+            journal: journal, person: UUID(), identity: host, name: "Mac", platform: "macOS", now: 1,
+        )
+        async let hostSide = SyncJoinExchange.host(
+            code: invite.code, secret: invite.secret, me: party(host, "Mac"), journal: journal,
+            rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox), until: .now + .seconds(30),
+        )
+        join.join(invite.code.text, scanned: invite, hasEntries: false)
+        let onHost = try await hostSide
+        #expect(!onHost.scanned)
+
+        try await until { if case .confirming = join.phase { true } else { false } }
+        guard case let .confirming(onGuest) = join.phase else { return }
+        #expect(!onGuest.scanned)
+        #expect(onGuest.words == onHost.words)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(join.phase == .confirming(onGuest))
+        #expect(installs.journals.isEmpty)
+
+        // The person compares the words on both screens and confirms on each.
+        let welcome = try SyncJoinAdmission.admit(onHost, into: &record, identity: host, now: 2)
+        await mail.deliver(welcome, to: onHost.guest)
+        await slots.spend(invite.code.slot)
+        join.match()
+        try await until { join.phase == .joined }
+        #expect(installs.journals == [journal])
     }
 }
