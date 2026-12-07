@@ -16,15 +16,9 @@ enum RemoteWake {
     /// The most a wake may take. iOS gives a background push about 30 s.
     private static let limit: Duration = .seconds(25)
 
-    /// Lets sync ask for a push token once it runs over the relay.
+    /// Registers APNs as sync's push provider: sync asks for a token once it runs over the relay.
     static func install() {
-        SyncPushHost.requestToken = {
-            #if canImport(UIKit)
-                UIApplication.shared.registerForRemoteNotifications()
-            #elseif canImport(AppKit)
-                NSApplication.shared.registerForRemoteNotifications()
-            #endif
-        }
+        SyncPushHost.provider = .apns
     }
 
     static func tokenArrived(_ token: Data) {
@@ -50,6 +44,23 @@ enum RemoteWake {
             }
         #endif
         return finished
+    }
+}
+
+nonisolated extension SyncPushProvider {
+    static let apns = SyncPushProvider(platform: .apns) {
+        #if canImport(UIKit)
+            UIApplication.shared.registerForRemoteNotifications()
+        #elseif canImport(AppKit)
+            NSApplication.shared.registerForRemoteNotifications()
+        #endif
+    }
+}
+
+nonisolated extension SyncPushRegistration.Token {
+    /// An APNs token from the bytes the system hands the app delegate: lowercase hex.
+    static func apns(_ token: Data, sandbox: Bool) -> Self {
+        SyncPushProvider.apns.token(token.map { String(format: "%02x", $0) }.joined(), sandbox: sandbox)
     }
 }
 

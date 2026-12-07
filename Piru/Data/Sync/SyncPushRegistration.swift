@@ -11,18 +11,13 @@ import Foundation
 final class SyncPushRegistration {
     static let shared = SyncPushRegistration()
 
-    /// One token as the relay takes it.
+    /// One token as the relay takes it: its provider's platform, and the token in the form that
+    /// platform's push service issues it.
     nonisolated struct Token: Equatable, Sendable {
         let platform: SyncRelayTransport.PushPlatform
-        /// An APNs token in lowercase hex.
         let value: String
-        /// A development (sandbox) APNs token.
+        /// A token from the provider's development environment (APNs sandbox).
         let sandbox: Bool
-
-        /// An APNs token from the bytes the system hands the app delegate.
-        static func apns(_ token: Data, sandbox: Bool) -> Token {
-            Token(platform: .apns, value: token.map { String(format: "%02x", $0) }.joined(), sandbox: sandbox)
-        }
     }
 
     /// The newest token the system issued this launch.
@@ -65,13 +60,26 @@ final class SyncPushRegistration {
     }
 }
 
-/// What the host platform does for sync's push. Apple hosts set ``requestToken`` to register
-/// with APNs; a host without push leaves it unset, and sync polls instead.
+/// A push service sync wakes through: the platform the relay names it by, and how the host asks
+/// the system for this device's token, which then arrives through
+/// ``SyncCoordinator/pushTokenArrived(_:)``, this launch's first time and every later time.
+nonisolated struct SyncPushProvider: Sendable {
+    let platform: SyncRelayTransport.PushPlatform
+    let requestToken: @MainActor @Sendable () -> Void
+
+    /// A token this provider's service issued, as the relay takes it.
+    func token(_ value: String, sandbox: Bool) -> SyncPushRegistration.Token {
+        SyncPushRegistration.Token(platform: platform, value: value, sandbox: sandbox)
+    }
+}
+
+/// The push provider the host registers at launch: APNs on Apple platforms
+/// (`RemoteWake.install()`). Android registers none and syncs while open; Firebase Cloud
+/// Messaging is a `SyncPushProvider(platform: .fcm, …)` registered from
+/// `PiruAppDelegate.onInit()`.
 @MainActor
 enum SyncPushHost {
-    /// Asks the system for this device's push token; it arrives through
-    /// ``SyncCoordinator/pushTokenArrived(_:)``, this launch's first time and every later time.
-    static var requestToken: (() -> Void)?
+    static var provider: SyncPushProvider?
 }
 
 /// Waking for a push: one pass, joined with any pass already running, inside the time the system

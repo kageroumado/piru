@@ -4,11 +4,11 @@ import os
 /// Waking through push while sync runs over the relay: the relay pushes a content-free wake when
 /// something arrives in this device's mailbox, and the device runs a pass.
 extension SyncCoordinator {
-    /// Asks the host for this device's push token while sync runs over the relay. The token
-    /// arrives through ``pushTokenArrived(_:)``.
+    /// Asks the host's push provider for this device's token while sync runs over the relay. The
+    /// token arrives through ``pushTokenArrived(_:)``.
     func wantPush() async {
         guard running?.transport is SyncRelayTransport, Self.isEnabled else { return }
-        await MainActor.run { SyncPushHost.requestToken?() }
+        await MainActor.run { SyncPushHost.provider?.requestToken() }
     }
 
     /// The system issued a push token: the relay gets it unless it already has it from this launch.
