@@ -2,6 +2,10 @@ import SwiftData
 import SwiftUI
 import TipKit
 
+#if !os(Android)
+    import WidgetKit
+#endif
+
 #if canImport(UIKit)
     import UIKit
 #endif
@@ -19,7 +23,21 @@ struct ContentView: View {
     /// computed in a body is read again in the new language; the locale reaches
     /// the sheets above it through the environment.
     @State private var language = AppLanguageModel.shared
-    @AppStorage(JournalClockFormat.defaultsKey) private var clockFormat = JournalClockFormat.automatic
+    @AppStorage(JournalClockFormat.defaultsKey, store: JournalClockFormat.store) private var clockFormat = JournalClockFormat.automatic
+    @State private var systemHourCycle = JournalClockFormat.systemHourCycle
+
+    private var androidClockIdentity: Locale.HourCycle? {
+        #if os(Android)
+            clockLocale.hourCycle
+        #else
+            nil
+        #endif
+    }
+
+    private var clockLocale: Locale {
+        clockFormat.locale(for: language.locale, systemHourCycle: systemHourCycle)
+    }
+
     #if DEBUG
         /// Whether `-piruRoute` / `-piruRouteTour` already ran this process.
         private static var handledLaunchRoute = false
@@ -36,7 +54,7 @@ struct ContentView: View {
             .id(RootIdentity(
                 englishSubstanceNames: englishSubstanceNames,
                 localization: language.localization,
-                clockFormat: clockFormat,
+                clockFormat: androidClockIdentity,
             ))
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
@@ -47,7 +65,13 @@ struct ContentView: View {
             .modifier(LaunchSheetModifier())
             .modifier(StoreDiagnosticsModifier())
             .onOpenURL { handleDeepLink($0) }
-            .environment(\.locale, clockFormat.locale)
+        #if !os(Android)
+            .environment(\.locale, clockLocale)
+            .onChange(of: clockFormat) {
+                JournalClockObservation.shared.invalidate()
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        #endif
         #if DEBUG
             // `-piruRoute <piru://url>` lands on a screen at launch, for
             // simulator screenshots: `simctl openurl` is blocked by the
@@ -78,6 +102,14 @@ struct ContentView: View {
         #endif
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
+                    let cycle = JournalClockFormat.systemHourCycle
+                    if cycle != systemHourCycle {
+                        systemHourCycle = cycle
+                        #if !os(Android)
+                            JournalClockObservation.shared.invalidate()
+                            WidgetCenter.shared.reloadAllTimelines()
+                        #endif
+                    }
                     ActiveSessionManager.shared.refresh()
                     // The foreground tick died with the suspension; the Lock
                     // Screen widget gets a current push and a re-armed tick.
@@ -823,5 +855,5 @@ private struct DiagnosticsFile: Identifiable {
 private struct RootIdentity: Hashable {
     let englishSubstanceNames: Bool
     let localization: String
-    let clockFormat: JournalClockFormat
+    let clockFormat: Locale.HourCycle?
 }

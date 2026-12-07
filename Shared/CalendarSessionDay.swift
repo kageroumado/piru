@@ -1,5 +1,9 @@
 import Foundation
 
+#if !os(Android)
+    import Observation
+#endif
+
 /// The user's journal day: the unit every surface that groups logged doses by
 /// day reads (Journal sections, the vertical timeline, the calendar's counts,
 /// Insights and reports).
@@ -157,13 +161,7 @@ nonisolated extension Calendar {
     /// a day behind" report; it is invisible in the US because `firstWeekday`
     /// is already 1 there.
     var orderedShortWeekdaySymbols: [String] {
-        orderedShortWeekdaySymbols(locale: locale)
-    }
-
-    func orderedShortWeekdaySymbols(locale: Locale?) -> [String] {
-        var localizedCalendar = self
-        localizedCalendar.locale = locale
-        let symbols = localizedCalendar.shortWeekdaySymbols
+        let symbols = shortWeekdaySymbols
         guard symbols.count == 7 else { return symbols }
         let offset = (firstWeekday - 1 + 7) % 7
         return Array(symbols[offset...] + symbols[..<offset])
@@ -178,15 +176,29 @@ nonisolated enum JournalClockFormat: String {
 
     static let defaultsKey = "journalClockFormat"
 
+    static let store = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
+
     static var current: Self {
-        UserDefaults.standard.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .automatic
+        #if !os(Android)
+            JournalClockObservation.shared.read()
+        #else
+            stored(in: store)
+        #endif
+    }
+
+    static func stored(in defaults: UserDefaults) -> Self {
+        defaults.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .automatic
+    }
+
+    var timeStyle: Date.FormatStyle {
+        Self.hourStyle(for: .dateTime.locale(locale)).minute()
     }
 
     var locale: Locale {
         locale(for: AppLanguageRuntime.locale, systemHourCycle: Self.systemHourCycle)
     }
 
-    private static var systemHourCycle: Locale.HourCycle {
+    static var systemHourCycle: Locale.HourCycle {
         #if os(Android)
             Bundle.androidSystemHourCycle ?? AppLanguageRuntime.locale.hourCycle
         #else
@@ -212,7 +224,7 @@ nonisolated enum JournalClockFormat: String {
     }
 
     static var timeStyle: Date.FormatStyle {
-        hourStyle.minute()
+        current.timeStyle
     }
 
     static var hourStyle: Date.FormatStyle {
@@ -224,3 +236,24 @@ nonisolated enum JournalClockFormat: String {
         return style.hour(.defaultDigits(amPM: twelveHour ? .abbreviated : .omitted))
     }
 }
+
+#if !os(Android)
+    /// Tracks clock reads in open SwiftUI views, including sheets outside the tab tree.
+    nonisolated final class JournalClockObservation: Observable, Sendable {
+        static let shared = JournalClockObservation()
+        private let registrar = ObservationRegistrar()
+
+        private var selection: JournalClockFormat {
+            JournalClockFormat.stored(in: JournalClockFormat.store)
+        }
+
+        func read() -> JournalClockFormat {
+            registrar.access(self, keyPath: \.selection)
+            return selection
+        }
+
+        func invalidate() {
+            registrar.withMutation(of: self, keyPath: \.selection) {}
+        }
+    }
+#endif

@@ -11,7 +11,7 @@ struct JournalSettingsView: View {
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
 
-    @AppStorage(JournalClockFormat.defaultsKey) private var clockFormat = JournalClockFormat.automatic
+    @AppStorage(JournalClockFormat.defaultsKey, store: JournalClockFormat.store) private var clockFormat = JournalClockFormat.automatic
 
     var body: some View {
         List {
@@ -132,6 +132,6 @@ struct JournalSettingsView: View {
         var components = DateComponents()
         components.hour = dayBoundaryHour
         let date = Calendar.current.date(from: components) ?? .now
-        return date.formatted(JournalClockFormat.hourStyle)
+        return date.formatted(JournalClockFormat.hourStyle(for: .dateTime.locale(clockFormat.locale)))
     }
 }

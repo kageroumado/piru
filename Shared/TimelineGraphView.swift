@@ -964,6 +964,7 @@ struct TimelineGraphView: View, Equatable {
             let r = renderer
             r.draw(in: context, size: size, geom: r.geometry(for: size), viewport: viewport)
         }
+        .id(JournalClockFormat.current.locale.identifier)
         .clipped()
     }
 }

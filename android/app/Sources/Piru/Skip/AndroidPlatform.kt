@@ -24,11 +24,6 @@ class AndroidPlatform {
         @JvmStatic
         fun timeZoneID(): String = java.util.TimeZone.getDefault().id
 
-        /// Whether the device shows a 24-hour clock (Settings ▸ System ▸ Date & time).
-        @JvmStatic
-        fun uses24HourClock(): Boolean =
-            android.text.format.DateFormat.is24HourFormat(ProcessInfo.processInfo.androidContext)
-
         /// The user's languages in order, as BCP 47 tags joined by commas: the per-app
         /// language when one is set, else the device list.
         @JvmStatic
