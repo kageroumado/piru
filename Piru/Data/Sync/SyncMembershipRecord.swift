@@ -225,21 +225,25 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         }
 
         /// What a statement `signer` makes now lists as `seen`, sorted: every head when they fit
-        /// in ``maxSeenCount``, since `required` is then in their past. Past that, its own heads
-        /// first, then `required` (what the statement must have in its past to count: the
-        /// signer's admission, a removal's target's), then active signers' heads, then the rest.
-        /// A head left out is concurrent with the new statement, which is all it costs, so a
-        /// flood of concurrent statements never stops a member from signing.
+        /// in ``maxSeenCount``, since `required` is then in their past. Past that, `required`
+        /// whole (what the statement must have in its past to count or to do its work: the
+        /// signer's admission, a removal's target's, every current admission key's `found` or
+        /// `rekey`), then its own heads, then active signers' heads, then the rest. A head left
+        /// out is concurrent with the new statement, which is all it costs, so a flood of
+        /// concurrent statements never stops a member from signing, nor cuts what a removal must
+        /// retire. `required` is never cut: past ``maxSeenCount`` the statement is refused.
         func frontier(for signer: SyncDeviceID, citing required: [String] = []) -> [String] {
             // Each required statement stands, so a head is it or has it in its past.
             guard heads.count > SyncMembershipRecord.maxSeenCount else { return frontier }
             var picked: [String] = []
             var taken: Set<String> = []
-            let ordered = heads.filter { $0.signer == signer }.map(\.id) + required
-                + heads.filter { $0.active && $0.signer != signer }.map(\.id) + heads.map(\.id)
-            for id in ordered where !id.isEmpty && taken.insert(id).inserted {
+            for id in required where !id.isEmpty && taken.insert(id).inserted {
                 picked.append(id)
-                if picked.count == SyncMembershipRecord.maxSeenCount { break }
+            }
+            let ordered = heads.filter { $0.signer == signer }.map(\.id)
+                + heads.filter { $0.active && $0.signer != signer }.map(\.id) + heads.map(\.id)
+            for id in ordered where picked.count < SyncMembershipRecord.maxSeenCount && taken.insert(id).inserted {
+                picked.append(id)
             }
             return picked.sorted()
         }
@@ -297,6 +301,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         var settled: Set<String> = []
         /// How many unsettled statements each signer has stored.
         var unsettledPerSigner: [SyncDeviceID: Int] = [:]
+        /// Removals taken past their signer's unsettled limits because they stand in the record
+        /// they came from, with the past they lacked: the next resolution keeps those that stand
+        /// here and what they stand on.
+        var provisional: Set<String> = []
     }
 
     let journal: UUID
@@ -512,10 +520,12 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// Takes in every statement of `other` for the same journal and anchor that ``insert(_:)``
     /// accepts, predecessors first, then resolves once. A statement in the past of a statement of
     /// `other` by a member active here goes in past the limits on unsettled statements, since that
-    /// one cannot count without it. Answers whether any was new.
+    /// one cannot count without it. Answers whether the record changed: a removal taken in
+    /// provisionally that does not stand leaves it as it was.
     @discardableResult
     mutating func merge(_ other: Self) -> Bool {
         guard other.journal == journal, other.anchor == anchor else { return false }
+        let held = Set(statements.keys)
         let citers = other.index.decoded.filter { id, statement in
             index.active[statement.signer].map { $0 == other.index.signedWith[id] } == true
         }.keys
@@ -541,10 +551,28 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 break
             }
         }
+        // A removal that stands in `other` but is refused here, or lacks part of its past here (a
+        // signer's limits, filled by statements that never count, refused it or them), goes in
+        // provisionally with the past it lacks.
+        let lackingPast = fresh.keys.filter { id in
+            fresh[id]?.kind == .remove && other.past(of: [id]).contains { statements[$0] == nil }
+        }
+        let standing = lackingPast.isEmpty ? [] : (try? other.resolve().standing) ?? []
+        for id in lackingPast where standing.contains(id) {
+            let lacking = other.past(of: [id]).filter { statements[$0] == nil }
+            for next in Self.predecessorsFirst(other.index.decoded.filter { lacking.contains($0.key) }.mapValues(\.seen)) {
+                guard let signed = other.statements[next], let decoded = other.index.decoded[next],
+                      index.bytes - index.heldBytes + signed.size <= Self.maxRecordBytes - Self.maxHeldBytes,
+                      insert(signed, id: next, decoded, capped: false, cited: false) == .stored
+                else { break }
+                index.provisional.insert(next)
+                changed = true
+            }
+        }
         if changed {
             refresh()
         }
-        return changed
+        return changed && Set(statements.keys) != held
     }
 
     /// Stores one statement as it arrived, keyed by its own hash, when it could count: it
@@ -601,17 +629,15 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     return .refused
                 }
             } else if !cited, !isAwaitedByActiveMember(id) {
-                guard index.unsettledPerSigner[decoded.signer, default: 0] < Self.maxUnsettledPerSigner,
-                      index.heldBytes + statement.size <= Self.maxHeldBytes
-                else { return .refused }
+                let fits = index.unsettledPerSigner[decoded.signer, default: 0] < Self.maxUnsettledPerSigner
+                    && index.heldBytes + statement.size <= Self.maxHeldBytes
+                guard fits else { return .refused }
             }
         }
         store(statement, id: id, decoded, key: key, absent: absent, counts: counts)
         return .stored
     }
 
-    /// Whether a stored statement by a member active in the last resolution waits on `id`, itself
-    /// or through other stored statements that wait.
     private func keyCount(_ signer: SyncDeviceID) -> Int {
         index.keys[signer]?.count ?? 0
     }
@@ -621,6 +647,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         Dictionary(signers.map { ($0, keyCount($0)) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// Whether a stored statement by a member active in the last resolution waits on `id`, itself
+    /// or through other stored statements that wait.
     private func isAwaitedByActiveMember(_ id: String) -> Bool {
         var visited: Set<String> = [id]
         var stack = [id]
@@ -721,7 +749,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         self.index.retired = Set(resolved.members.values.filter(\.removed).map(\.device)).union(resolved.retiredKeys)
         self.index.admitted = Set(resolved.members.keys)
         self.index.unsettledPerSigner = unsettledPerSigner(settled: settled)
-        let dropped = droppable()
+        let unsettled = self.index.provisional.subtracting(settled)
+        let stays = past(of: statements.keys.filter { !unsettled.contains($0) }.flatMap { index.decoded[$0]?.seen ?? [] })
+        let dropped = droppable().union(unsettled.subtracting(stays))
+        self.index.provisional = []
         if !dropped.isEmpty, let kept = try? Self(
             journal: journal, anchor: anchor, statements: statements.filter { !dropped.contains($0.key) },
         ) {
@@ -847,25 +878,94 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         guard resolved.isActive(identity.device),
               resolved.members[identity.device]?.signingKey == identity.signingKey.publicKey.rawRepresentation
         else { throw SignError.notAMember }
+        let required = [resolved.members[identity.device]?.admission ?? ""] + keyIntroducers(resolved)
         try sign(SyncMembershipStatement(
             kind: .rekey, journal: journal, device: identity.device, signer: identity.device,
             admissionKey: admission.signingKey, admissionAgreementKey: admission.agreementKey, at: now,
-            seen: resolved.frontier(for: identity.device, citing: [resolved.members[identity.device]?.admission ?? ""]),
+            seen: resolved.frontier(for: identity.device, citing: minimal(required)),
         ), with: identity)
     }
 
     /// Removes `device` on `identity`'s signature. Nothing is wrapped to it from then on. The
     /// removal retires every admission key this device knows of and names none, so a removed
-    /// device holding a key cannot admit itself again until a rekey names a fresh one.
-    mutating func remove(_ device: SyncDeviceID, by identity: SyncIdentity, now: Int64) throws {
+    /// device holding a key cannot admit itself again until a rekey names a fresh one: its `seen`
+    /// holds the `found` or `rekey` of every current key whatever a flood of concurrent heads
+    /// leaves out, less those `device` signed, which fall with it.
+    ///
+    /// `revoking` is how a linked person's device removes another of its person's (rule 7.8): it
+    /// names the devices its own journal no longer vouches for, `device` among them, and the
+    /// removal cites a past that leaves out every removal they signed, every admission of one of
+    /// them by another, and everything after one, apart from what the two admissions stand on, so
+    /// each of those falls. It signs when this device is active in that past, even after one of
+    /// them removed it, once per target: the removals then stand on a ring, and what the removed
+    /// devices signed against its person or for each other falls with them.
+    mutating func remove(
+        _ device: SyncDeviceID, by identity: SyncIdentity, now: Int64, revoking: Set<SyncDeviceID> = [],
+    ) throws {
         let resolved = try resolve()
-        guard resolved.isActive(identity.device) else { throw SignError.notAMember }
+        guard !revoking.isEmpty || resolved.isActive(identity.device) else { throw SignError.notAMember }
         guard let member = resolved.members[device], device != identity.device else { throw SignError.unknownDevice }
-        guard !member.removed else { return }
+        guard !member.removed, revoking.isEmpty || !index.decoded.values.contains(where: {
+            $0.kind == .remove && $0.signer == identity.device && $0.device == device
+        }) else { return }
+        let seen: [String]
+        if !revoking.isEmpty {
+            seen = try revokingPast(of: device, leaving: revoking.union([device]), by: identity, resolved: resolved)
+        } else {
+            let required = [resolved.members[identity.device]?.admission ?? "", member.admission]
+                + keyIntroducers(resolved, besides: device)
+            seen = resolved.frontier(for: identity.device, citing: minimal(required))
+        }
         try sign(SyncMembershipStatement(
-            kind: .remove, journal: journal, device: device, signer: identity.device, at: now,
-            seen: resolved.frontier(for: identity.device, citing: [resolved.members[identity.device]?.admission ?? "", member.admission]),
+            kind: .remove, journal: journal, device: device, signer: identity.device, at: now, seen: seen,
         ), with: identity.signingKey)
+    }
+
+    /// The `seen` of `identity`'s removal of `device` that leaves out the removals `revoked`
+    /// signed, their admissions of each other and the removals that fall: the frontier of this
+    /// record less each of them and every statement after one, keeping the two admissions'
+    /// pasts. A fallen removal would stand in that past once the revoked removal that felled it is
+    /// gone. Throws unless `identity` and `device` are both active in that record.
+    private func revokingPast(
+        of device: SyncDeviceID, leaving revoked: Set<SyncDeviceID>, by identity: SyncIdentity, resolved: Resolved,
+    ) throws -> [String] {
+        guard let me = resolved.members[identity.device],
+              me.signingKey == identity.signingKey.publicKey.rawRepresentation,
+              let target = resolved.members[device]
+        else { throw SignError.notAMember }
+        let kept = past(of: [me.admission, target.admission])
+        var tainted: Set<String> = []
+        for id in Self.predecessorsFirst(index.decoded.mapValues(\.seen)) {
+            guard let statement = index.decoded[id] else { continue }
+            let cut = switch statement.kind {
+            case .remove: revoked.contains(statement.signer) || !resolved.standing.contains(id)
+            case .admit: revoked.contains(statement.signer) && revoked.contains(statement.device)
+            default: false
+            }
+            if cut || statement.seen.contains(where: tainted.contains) {
+                tainted.insert(id)
+            }
+        }
+        let before = try Self(
+            journal: journal, anchor: anchor,
+            statements: statements.filter { !tainted.contains($0.key) || kept.contains($0.key) },
+        )
+        let past = try before.resolve()
+        guard past.isActive(identity.device), past.isActive(device) else { throw SignError.notAMember }
+        let required = [me.admission, target.admission] + before.keyIntroducers(past, besides: device)
+        return past.frontier(for: identity.device, citing: before.minimal(required))
+    }
+
+    /// The `found` or `rekey` that named each current admission key, less those `signer` signed.
+    private func keyIntroducers(_ resolved: Resolved, besides signer: SyncDeviceID? = nil) -> [String] {
+        resolved.admissionKeys.values.map(\.introducedBy).filter { index.decoded[$0]?.signer != signer }
+    }
+
+    /// `ids` less every one in the past of another, sorted: the same past in fewer ids.
+    private func minimal(_ ids: [String]) -> [String] {
+        let unique = Set(ids.filter { !$0.isEmpty })
+        let earlier = past(of: unique.flatMap { index.decoded[$0]?.seen ?? [] })
+        return unique.subtracting(earlier).sorted()
     }
 
     /// Admits `identity` as one of the owner's devices on the signature of `admission`, which must
@@ -1033,10 +1133,19 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             entries.append(Entry(id: id, statement: statement, key: key, index: place, past: past))
         }
 
-        var judge = Judge(entries: entries, owner: owner, position: position)
-        for entry in entries {
-            judge.judge(entry)
-        }
+        // Rule 7.7: a linked device's admission or removal of an id that a counting admission by
+        // an owner device or key gives another person never counts. Which admissions count can
+        // depend on that, so judging runs again under every claim found so far until none is
+        // broken; claims only grow, so this ends.
+        var claims: [SyncDeviceID: Set<UUID>] = [:]
+        var judge: Judge
+        repeat {
+            judge = Judge(entries: entries, owner: owner, position: position, claimed: claims)
+            for entry in entries {
+                judge.judge(entry)
+            }
+            claims.merge(judge.claims) { $0.union($1) }
+        } while judge.breaksClaims(claims)
         let verified = judge.verified.members
         let state = judge.state(of: judge.verified)
         // What a new statement cites: the verified statements that stand or whose signer is
@@ -1126,13 +1235,30 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         private(set) var verified: Positions
         /// Rules 3 and 4.
         private(set) var counting: Positions
+        /// Rule 7.7: the persons that counting admissions signed by an owner device or an
+        /// admission key give each id, the founder's included, as the last judging found them;
+        /// this one enforces them and gathers its own in ``claims``.
+        let claimed: [SyncDeviceID: Set<UUID>]
+        private(set) var claims: [SyncDeviceID: Set<UUID>] = [:]
+        /// The counting admissions and removals linked devices signed: the id each names and
+        /// the signer's person.
+        private var linked: [(device: SyncDeviceID, person: UUID)] = []
 
-        init(entries: [Entry], owner: UUID, position: [String: Int]) {
+        init(entries: [Entry], owner: UUID, position: [String: Int], claimed: [SyncDeviceID: Set<UUID>]) {
             self.entries = entries
             self.owner = owner
             self.position = position
+            self.claimed = claimed
             verified = Positions(count: entries.count)
             counting = verified
+        }
+
+        /// Whether a linked statement counted here although `claims` give its id another person,
+        /// so judging must run again under them.
+        func breaksClaims(_ claims: [SyncDeviceID: Set<UUID>]) -> Bool {
+            linked.contains { statement in
+                claims[statement.device].map { !$0.isSubset(of: [statement.person]) } ?? false
+            }
         }
 
         /// Rules 2 to 4 for one statement, whose predecessors have all been judged.
@@ -1140,6 +1266,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             if entry.index == 0 {
                 verified.insert(entry.index)
                 counting.insert(entry.index)
+                claims[entry.statement.device, default: []].insert(owner)
                 return
             }
             guard entry.past.isSubset(of: verified) else { return }
@@ -1154,6 +1281,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 verified.insert(entry.index)
                 if admits, statement.person == owner {
                     counting.insert(entry.index)
+                    claims[statement.device, default: []].insert(owner)
                 }
                 return
             }
@@ -1167,9 +1295,17 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             case .rekey: statement.device == statement.signer
             case .share, .stop: statement.person.map { $0 != owner } ?? false
             }
-            if counts, SyncMembershipRecord.linkedRuleAllows(statement, signer: signer, owner: owner, past: past) {
-                counting.insert(entry.index)
+            guard counts, SyncMembershipRecord.linkedRuleAllows(statement, signer: signer, owner: owner, past: past) else {
+                return
             }
+            if signer.person != owner, statement.kind == .admit || statement.kind == .remove {
+                // Rule 7.7.
+                if let claim = claimed[statement.device], !claim.isSubset(of: [signer.person]) { return }
+                linked.append((statement.device, signer.person))
+            } else if statement.kind == .admit, let person = statement.person {
+                claims[statement.device, default: []].insert(person)
+            }
+            counting.insert(entry.index)
         }
 
         /// Rules 5 and 6: the members and admission keys a set of judged statements establishes.
@@ -1182,27 +1318,38 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     state.admissionKeys[.admission(key.signingKey)] = key
                 }
             }
-            for entry in taken where standing.contains(entry.id) {
-                let statement = entry.statement
-                guard entry.index == 0 || statement.kind == .admit,
-                      var member = SyncMembershipRecord.member(from: statement)
-                else { continue }
-                if let first = state.members[statement.device] {
-                    // Rule 3: an id that standing admissions name with different keys is taken
-                    // by neither.
-                    if first.signingKey != member.signingKey || first.agreementKey != member.agreementKey {
-                        state.members[statement.device]?.removed = true
-                    }
-                    continue
-                }
-                member.admission = entry.id
-                state.members[statement.device] = member
+            // The owner's devices first: an id that a standing admission of the owner's names is
+            // the owner's, and an admission naming it under another person is left out (rule 7.7).
+            let admissions = taken.filter { entry in
+                standing.contains(entry.id) && (entry.index == 0 || entry.statement.kind == .admit)
             }
+            for owners in [true, false] {
+                for entry in admissions where (entry.statement.person == owner) == owners {
+                    let statement = entry.statement
+                    guard var member = SyncMembershipRecord.member(from: statement) else { continue }
+                    if let first = state.members[statement.device] {
+                        if first.person == owner, member.person != owner { continue }
+                        // Rule 3: an id that standing admissions name with different keys, or
+                        // under different people, is taken by neither.
+                        if first.signingKey != member.signingKey || first.agreementKey != member.agreementKey
+                            || first.person != member.person {
+                            state.members[statement.device]?.removed = true
+                        }
+                        continue
+                    }
+                    member.admission = entry.id
+                    state.members[statement.device] = member
+                }
+            }
+            let ownerDevices = Standing.ownerDevices(taken, owner: owner)
             for entry in taken where standing.contains(entry.id) && entry.statement.kind == .remove {
                 state.members[entry.statement.device]?.removed = true
                 if state.members[entry.statement.device]?.removedBy == nil {
                     state.members[entry.statement.device]?.removedBy = entry.statement.signer
                 }
+                // Rule 7.9: only a removal of an owner's device retires a key, the only devices
+                // a key admits.
+                guard ownerDevices.contains(entry.statement.device) else { continue }
                 for (signer, key) in state.admissionKeys where position[key.introducedBy].map(entry.past.contains) == true {
                     state.admissionKeys[signer]?.retired = true
                 }
@@ -1241,9 +1388,19 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             case falls
         }
 
+        /// The founder and every device a counting admission of the owner's names: removals of
+        /// these alone retire admission keys (rule 7.9).
+        static func ownerDevices(_ taken: [Entry], owner: UUID) -> Set<SyncDeviceID> {
+            Set(taken.filter { $0.index == 0 || ($0.statement.kind == .admit && $0.statement.person == owner) }
+                .map(\.statement.device))
+        }
+
         private func graph() -> Graph? {
-            guard let anchorIndex = taken.firstIndex(where: { $0.index == 0 }) else { return nil }
+            guard let anchorIndex = taken.firstIndex(where: { $0.index == 0 }),
+                  let owner = taken[anchorIndex].statement.person
+            else { return nil }
             var graph = Graph(anchorIndex: anchorIndex, founder: taken[anchorIndex].statement.device)
+            let ownerDevices = Self.ownerDevices(taken, owner: owner)
             var introducersOf: [SyncDeviceID: [Int]] = [:]
             var removalsOf: [SyncDeviceID: [Int]] = [:]
             graph.isRemoval = taken.map { $0.statement.kind == .remove }
@@ -1268,7 +1425,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     graph.supports[index] = introducers.filter { entry.past.contains(taken[$0].index) }
                     graph.defeaters[index] = graph.removals.filter { removal in
                         let past = taken[removal].past
-                        return !past.contains(entry.index) && introducers.contains { past.contains(taken[$0].index) }
+                        return ownerDevices.contains(taken[removal].statement.device) && !past.contains(entry.index)
+                            && introducers.contains { past.contains(taken[$0].index) }
                     }
                 } else {
                     let admitting = (graph.admissionsOf[signer] ?? []) + (signer == graph.founder ? [anchorIndex] : [])
@@ -1480,20 +1638,6 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 }
 
 // MARK: - Linked people (rule 7)
-
-/// What a linked person reads of a journal shared with them.
-nonisolated enum SyncShareScope: String, Codable, Hashable, Sendable {
-    /// Every dose, session and note.
-    case everything
-    /// Only the sessions marked shared (``Session/sharedExperienceID`` set), with their doses
-    /// and notes.
-    case sessions
-
-    /// The narrower of two scopes.
-    func narrowed(by other: Self) -> Self {
-        self == .sessions || other == .sessions ? .sessions : .everything
-    }
-}
 
 nonisolated extension SyncMembershipRecord {
     /// Sharing with one linked person, as the standing `share` and `stop` statements leave it.
