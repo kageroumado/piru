@@ -219,12 +219,13 @@ nonisolated struct UsageOverview: Sendable {
 nonisolated struct UsageHeatmapCell: Sendable, Hashable, Identifiable {
     /// Session-day start (see `Calendar.sessionDayStart`).
     let date: Date
+    /// Entries counted on this day; a left-out class is only in ``byCategory``.
     let total: Int
-    /// Σ commonDoses on this day (`0` when none of its entries carried one).
+    /// Σ commonDoses of the counted entries (`0` when none carried one).
     let commonTotal: Double
-    /// Category index → entry count on this day.
+    /// Category index → entry count on this day, the left-out classes included.
     let byCategory: [Int: Int]
-    /// Category index → Σ commonDoses on this day.
+    /// Category index → Σ commonDoses on this day, the left-out classes included.
     let byCategoryCommon: [Int: Double]
     /// `false` for the leading/trailing cells that pad the first and last week
     /// columns outside the journal's history — drawn blank, never colored.
@@ -251,6 +252,10 @@ nonisolated struct UsageHeatmap: Sendable {
     let maxCount: Int
     /// Busiest day's common-dose total, the denominator for the common-dose ramp.
     let maxCommon: Double
+    /// Each left-out class's busiest day by category index, the denominators
+    /// under its own pill: All never shows the class, so it cannot pale All.
+    let leftOutMaxCount: [Int: Int]
+    let leftOutMaxCommon: [Int: Double]
     /// Session-day start → its cell, for an O(1) lookup from any drawn day —
     /// built once here rather than per layout pass in the grid view.
     let cellByDate: [Date: UsageHeatmapCell]
@@ -258,12 +263,17 @@ nonisolated struct UsageHeatmap: Sendable {
     /// future and stay blank rather than gray.
     let lastInRange: Date
 
-    init(weekStarts: [Date], rowWeekdays: [Int], cells: [UsageHeatmapCell], maxCount: Int, maxCommon: Double) {
+    init(
+        weekStarts: [Date], rowWeekdays: [Int], cells: [UsageHeatmapCell], maxCount: Int, maxCommon: Double,
+        leftOutMaxCount: [Int: Int] = [:], leftOutMaxCommon: [Int: Double] = [:],
+    ) {
         self.weekStarts = weekStarts
         self.rowWeekdays = rowWeekdays
         self.cells = cells
         self.maxCount = maxCount
         self.maxCommon = maxCommon
+        self.leftOutMaxCount = leftOutMaxCount
+        self.leftOutMaxCommon = leftOutMaxCommon
         cellByDate = Dictionary(cells.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         lastInRange = cells.filter(\.inRange).map(\.date).max() ?? .distantPast
     }
@@ -278,22 +288,22 @@ nonisolated struct UsageHeatmap: Sendable {
 
 /// Twenty-four hour-of-day bins, overall and split by category.
 nonisolated struct UsageHourBins: Sendable {
-    /// 24 counts, index = clock hour.
+    /// 24 counts of the counted entries, index = clock hour.
     let total: [Int]
-    /// Category index → 24 counts.
+    /// Category index → 24 counts, the left-out classes included.
     let byCategory: [Int: [Int]]
-    /// 24 common-dose sums, index = clock hour.
+    /// 24 common-dose sums of the counted entries, index = clock hour.
     let totalCommon: [Double]
-    /// Category index → 24 common-dose sums.
+    /// Category index → 24 common-dose sums, the left-out classes included.
     let byCategoryCommon: [Int: [Double]]
 
-    /// The entry-count bins for a category filter (`nil` = all categories).
+    /// The entry-count bins for a category filter (`nil` = the counted entries).
     func bins(category: Int?) -> [Int] {
         guard let category else { return total }
         return byCategory[category] ?? Array(repeating: 0, count: 24)
     }
 
-    /// The common-dose bins for a category filter (`nil` = all categories).
+    /// The common-dose bins for a category filter (`nil` = the counted entries).
     func commonBins(category: Int?) -> [Double] {
         guard let category else { return totalCommon }
         return byCategoryCommon[category] ?? Array(repeating: 0, count: 24)
@@ -561,6 +571,9 @@ nonisolated struct UsageAnalyticsResult: Sendable {
     /// Entries in the range that carry a common-dose value: what the
     /// common-dose lens can weigh. Zero means that lens has nothing to draw.
     let commonDoseEntryCount: Int
+    /// Category index → its entries in the range with a common-dose value, the
+    /// left-out classes included: what a pill's common-dose charts stand on.
+    let commonDoseEntriesByCategory: [Int: Int]
     /// The span every time-axis chart draws: the range's first bucket through
     /// the end of its last, so a young journal sits at the right of the range
     /// it was asked for.
@@ -574,12 +587,17 @@ nonisolated struct UsageAnalyticsResult: Sendable {
     let coUse: [UsageCoUsePair]
     let regularity: [UsageRegularity]
     let weekdays: [UsageWeekdayBucket]
-    /// Category indices present in the range, most-logged first — the filter
+    /// Category indices counted in the range, most-logged first — the filter
     /// pills above the heatmap.
     let categories: [(categoryIndex: Int, count: Int)]
+    /// The left-out classes present in the range, most-logged first. Counted
+    /// nowhere, they are charted only under their own pill above the heatmap.
+    let leftOutCategories: [(categoryIndex: Int, count: Int)]
 
+    /// Nothing in the range at all: a range holding only left-out classes
+    /// still has their pills to show.
     var isEmpty: Bool {
-        entryCount == 0
+        categories.isEmpty && leftOutCategories.isEmpty
     }
 }
 
@@ -618,7 +636,9 @@ nonisolated enum UsageAnalytics {
 
     /// Aggregate everything. `entries` is the **complete** history (so the
     /// previous-period comparison and the "new this period" count have
-    /// something to look back at); `range` selects the window.
+    /// something to look back at); `range` selects the window. The classes in
+    /// `leftOut` (category indices) are counted nowhere: the heatmap and the
+    /// hour histogram keep them only under their own category.
     static func compute(
         entries: [UsageEntrySnapshot],
         substances: [UsageSubstanceRef],
@@ -626,13 +646,16 @@ nonisolated enum UsageAnalytics {
         calendar: Calendar,
         now: Date,
         journalStart: Date? = nil,
+        leftOut: Set<Int> = [],
     ) -> UsageAnalyticsResult {
-        let sorted = entries.sorted { $0.timestamp < $1.timestamp }
+        let all = entries.sorted { $0.timestamp < $1.timestamp }
+        let sorted = all.filter { !leftOut.contains($0.categoryIndex) }
         // The journal's first entry: `entries` may be narrowed to a substance
         // filter, and a rate over days counts the days the journal existed.
-        let journalStart = journalStart ?? sorted.first?.timestamp
-        let bounds = self.bounds(for: range, entries: sorted, now: now, journalStart: journalStart)
-        let inRange = sorted.filter { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+        let journalStart = journalStart ?? all.first?.timestamp
+        let bounds = self.bounds(for: range, entries: all, now: now, journalStart: journalStart)
+        let allInRange = all.filter { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+        let inRange = allInRange.filter { !leftOut.contains($0.categoryIndex) }
 
         let dayIndex = groupByDay(inRange, calendar: calendar)
         let overview = self.overview(
@@ -644,16 +667,16 @@ nonisolated enum UsageAnalytics {
         // histogram and every other section — but graying out real earlier data
         // here just to match the picker hid history the user actually has.
         let historyBounds = Bounds(
-            start: sorted.first?.timestamp ?? bounds.start,
+            start: all.first?.timestamp ?? bounds.start,
             end: bounds.end,
             lengthDays: bounds.lengthDays,
             hasPreviousPeriod: false,
         )
         let heatmap = self.heatmap(
-            dayIndex: groupByDay(sorted, calendar: calendar),
-            bounds: historyBounds, window: bounds, calendar: calendar,
+            dayIndex: groupByDay(all, calendar: calendar),
+            bounds: historyBounds, window: bounds, leftOut: leftOut, calendar: calendar,
         )
-        let hours = hourProfile(inRange, calendar: calendar)
+        let hours = hourProfile(allInRange, leftOut: leftOut, calendar: calendar)
         let bucketStarts = self.bucketStarts(bounds: bounds, weekly: range.usesWeeklyBuckets, calendar: calendar)
         let ranking = substanceRanking(inRange)
         let bucketDays = range.usesWeeklyBuckets ? 7 : 1
@@ -677,13 +700,15 @@ nonisolated enum UsageAnalytics {
         let coUse = coUsePairs(dayIndex: dayIndex)
         let regularity = self.regularity(dayIndex: dayIndex, counts: ranking)
         let weekdays = weekdayBreakdown(inRange, bounds: bounds, calendar: calendar)
-        let categories = categoryRanking(inRange)
+        let categories = categoryRanking(allInRange)
 
         return UsageAnalyticsResult(
             range: range,
             substances: substances,
             entryCount: inRange.count,
             commonDoseEntryCount: inRange.count { $0.commonDoses != nil },
+            commonDoseEntriesByCategory: Dictionary(grouping: allInRange.filter { $0.commonDoses != nil }, by: \.categoryIndex)
+                .mapValues(\.count),
             timeAxis: axisStart ... axisEnd,
             overview: overview,
             heatmap: heatmap,
@@ -694,7 +719,8 @@ nonisolated enum UsageAnalytics {
             coUse: coUse,
             regularity: regularity,
             weekdays: weekdays,
-            categories: categories,
+            categories: categories.filter { !leftOut.contains($0.categoryIndex) },
+            leftOutCategories: categories.filter { leftOut.contains($0.categoryIndex) },
         )
     }
 
@@ -856,15 +882,17 @@ nonisolated enum UsageAnalytics {
     }
 
     /// The count and rate of ``windowCount(_:bounds:buckets:)`` over `range`
-    /// ending `now`, from every logged timestamp, with one bucket per journal
-    /// day the window touches, oldest first: the Insights card's per-day bars.
-    /// The first day holds only its part inside the window, so the buckets
-    /// still sum to the count.
+    /// ending `now`, with one bucket per journal day the window touches, oldest
+    /// first: the Insights card's per-day bars. The first day holds only its
+    /// part inside the window, so the buckets still sum to the count.
+    /// `journalStart` is the journal's first entry when `timestamps` is a
+    /// narrowed subset of it.
     static func windowCount(
         _ timestamps: [Date], range: UsageTimeRange, now: Date,
         calendar: Calendar, boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        journalStart: Date? = nil,
     ) -> UsageWindowCount {
-        let bounds = bounds(for: range, firstTimestamp: timestamps.min(), now: now)
+        let bounds = bounds(for: range, firstTimestamp: timestamps.min(), now: now, journalStart: journalStart)
         let firstDay = calendar.journalDay(for: bounds.start, boundaryHour: boundaryHour)
         let lastDay = calendar.journalDay(for: bounds.end, boundaryHour: boundaryHour)
         let dayCount = max(1, (calendar.dateComponents([.day], from: firstDay, to: lastDay).day ?? 0) + 1)
@@ -893,10 +921,12 @@ nonisolated enum UsageAnalytics {
 
     /// The grid over `bounds` (the history), with each cell marked for whether
     /// it falls in `window`, the selected range (`bounds` itself when not given).
+    /// A `leftOut` category is in a cell's per-category split, not its totals.
     static func heatmap(
         dayIndex: [Date: [UsageEntrySnapshot]],
         bounds: Bounds,
         window: Bounds? = nil,
+        leftOut: Set<Int> = [],
         calendar: Calendar,
     ) -> UsageHeatmap {
         let rowWeekdays = (0 ..< 7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
@@ -922,6 +952,8 @@ nonisolated enum UsageAnalytics {
         cells.reserveCapacity(weekStarts.count * 7)
         var maxCount = 0
         var maxCommon = 0.0
+        var leftOutMaxCount: [Int: Int] = [:]
+        var leftOutMaxCommon: [Int: Double] = [:]
         for weekStart in weekStarts {
             for row in 0 ..< 7 {
                 // Noon, so adding days never lands on a DST-skipped hour.
@@ -931,19 +963,28 @@ nonisolated enum UsageAnalytics {
                 let entries = dayIndex[day] ?? []
                 var byCategory: [Int: Int] = [:]
                 var byCategoryCommon: [Int: Double] = [:]
+                var total = 0
                 var commonTotal = 0.0
                 for entry in entries {
                     byCategory[entry.categoryIndex, default: 0] += 1
                     if let common = entry.commonDoses {
                         byCategoryCommon[entry.categoryIndex, default: 0] += common
-                        commonTotal += common
                     }
+                    guard !leftOut.contains(entry.categoryIndex) else { continue }
+                    total += 1
+                    commonTotal += entry.commonDoses ?? 0
                 }
-                maxCount = max(maxCount, entries.count)
+                maxCount = max(maxCount, total)
                 maxCommon = max(maxCommon, commonTotal)
+                for (category, count) in byCategory where leftOut.contains(category) {
+                    leftOutMaxCount[category] = max(leftOutMaxCount[category] ?? 0, count)
+                }
+                for (category, common) in byCategoryCommon where leftOut.contains(category) {
+                    leftOutMaxCommon[category] = max(leftOutMaxCommon[category] ?? 0, common)
+                }
                 cells.append(UsageHeatmapCell(
                     date: day,
-                    total: entries.count,
+                    total: total,
                     commonTotal: commonTotal,
                     byCategory: byCategory,
                     byCategoryCommon: byCategoryCommon,
@@ -953,11 +994,15 @@ nonisolated enum UsageAnalytics {
             }
         }
 
-        return UsageHeatmap(weekStarts: weekStarts, rowWeekdays: rowWeekdays, cells: cells, maxCount: maxCount, maxCommon: maxCommon)
+        return UsageHeatmap(
+            weekStarts: weekStarts, rowWeekdays: rowWeekdays, cells: cells, maxCount: maxCount, maxCommon: maxCommon,
+            leftOutMaxCount: leftOutMaxCount, leftOutMaxCommon: leftOutMaxCommon,
+        )
     }
 
-    /// 24-bin hour-of-day histograms — overall, per category, and per day.
-    static func hourProfile(_ entries: [UsageEntrySnapshot], calendar: Calendar) -> UsageHourProfile {
+    /// 24-bin hour-of-day histograms — overall, per category, and per day. A
+    /// `leftOut` category is in its own bins, not the overall ones.
+    static func hourProfile(_ entries: [UsageEntrySnapshot], leftOut: Set<Int> = [], calendar: Calendar) -> UsageHourProfile {
         var total = Array(repeating: 0, count: 24)
         var byCategory: [Int: [Int]] = [:]
         var perDayTotal: [Date: [Int]] = [:]
@@ -970,21 +1015,26 @@ nonisolated enum UsageAnalytics {
         for entry in entries {
             let hour = calendar.component(.hour, from: entry.timestamp)
             let day = calendar.sessionDayStart(for: entry.timestamp)
-            total[hour] += 1
             byCategory[entry.categoryIndex, default: Array(repeating: 0, count: 24)][hour] += 1
-            perDayTotal[day, default: Array(repeating: 0, count: 24)][hour] += 1
             perDayCategory[day, default: [:]][entry.categoryIndex, default: Array(repeating: 0, count: 24)][hour] += 1
+            if let common = entry.commonDoses {
+                byCategoryCommon[entry.categoryIndex, default: Array(repeating: 0.0, count: 24)][hour] += common
+                perDayCategoryCommon[day, default: [:]][entry.categoryIndex, default: Array(repeating: 0.0, count: 24)][hour] += common
+            }
+            guard !leftOut.contains(entry.categoryIndex) else { continue }
+            total[hour] += 1
+            perDayTotal[day, default: Array(repeating: 0, count: 24)][hour] += 1
             guard let common = entry.commonDoses else { continue }
             totalCommon[hour] += common
-            byCategoryCommon[entry.categoryIndex, default: Array(repeating: 0.0, count: 24)][hour] += common
             perDayCommon[day, default: Array(repeating: 0.0, count: 24)][hour] += common
-            perDayCategoryCommon[day, default: [:]][entry.categoryIndex, default: Array(repeating: 0.0, count: 24)][hour] += common
         }
 
+        // Every logged day, so a tap on one only a left-out class fills finds
+        // its bins under that class's pill.
         var byDay: [Date: UsageHourBins] = [:]
-        for (day, bins) in perDayTotal {
+        for (day, categories) in perDayCategory {
             byDay[day] = UsageHourBins(
-                total: bins, byCategory: perDayCategory[day] ?? [:],
+                total: perDayTotal[day] ?? Array(repeating: 0, count: 24), byCategory: categories,
                 totalCommon: perDayCommon[day] ?? Array(repeating: 0.0, count: 24),
                 byCategoryCommon: perDayCategoryCommon[day] ?? [:],
             )

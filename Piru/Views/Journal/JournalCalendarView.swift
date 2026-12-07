@@ -4,6 +4,9 @@ import TipKit
 
 struct JournalCalendarView: View {
     let entries: [DoseEntry]
+    /// Settings ▸ Journal ▸ Hidden Classes. A day holding only hidden entries
+    /// is not marked: the Journal shows nothing there to jump to.
+    let hiddenCategories: Set<SubstanceCategory>
     let onSelectDate: (Date) -> Void
 
     @State private var selectedMonth: Date = .now
@@ -20,7 +23,7 @@ struct JournalCalendarView: View {
 
     private func rebuildDayCounts() {
         let boundaryHour = Calendar.sessionDayBoundaryHour
-        dayCounts = entries.reduce(into: [:]) { counts, entry in
+        dayCounts = JournalVisibility.visible(entries, hiding: hiddenCategories).reduce(into: [:]) { counts, entry in
             counts[entry.journalDay(in: calendar, boundaryHour: boundaryHour), default: 0] += 1
         }
     }
@@ -103,6 +106,7 @@ struct JournalCalendarView: View {
         }
         .padding(.top)
         .task(id: DoseLogService.shared.revision) {
+            await SubstanceStore.shared.ensureAllLoaded()
             rebuildDayCounts()
         }
     }

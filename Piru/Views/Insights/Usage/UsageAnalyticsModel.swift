@@ -17,8 +17,8 @@ import SwiftUI
 ///    that is far too much to do inside `body`.
 ///
 /// Both stages are memoized. Stage 1 re-runs only when the entries' content
-/// fingerprint changes; stage 2 only when the fingerprint *or* the selected
-/// range changes. Scrolling recomputes nothing.
+/// fingerprint changes; stage 2 only when the fingerprint, the selected range,
+/// the substance filter or the left-out classes change. Scrolling recomputes nothing.
 @Observable
 @MainActor
 final class UsageAnalyticsModel {
@@ -48,11 +48,15 @@ final class UsageAnalyticsModel {
 
     /// Recompute if the entries or the range changed. Safe (and cheap) to call
     /// on every `task(id:)` fire.
+    ///
+    /// `leftOut` is the classes Usage counts nowhere: the heatmap and the hour
+    /// histogram chart them only under their own category.
     func refresh(
         entries: [DoseEntry],
         colors: [SubstanceColor],
         range: UsageTimeRange,
         substanceFilter: Set<String> = [],
+        leavingOut leftOut: Set<SubstanceCategory> = [],
         now: Date = .now,
     ) async {
         var fpHasher = Hasher()
@@ -72,6 +76,7 @@ final class UsageAnalyticsModel {
         hasher.combine(fingerprint)
         hasher.combine(range)
         hasher.combine(substanceFilter.sorted().joined(separator: "\u{1}"))
+        hasher.combine(leftOut)
         let key = hasher.finalize()
         guard resultKey != key else { return }
 
@@ -90,10 +95,13 @@ final class UsageAnalyticsModel {
         let refs = substances
         let calendar = Calendar.current
         let journalStart = journalStart
+        let leftOutIndices = Set(SubstanceCategory.allCases.enumerated().compactMap {
+            leftOut.contains($0.element) ? $0.offset : nil
+        })
         let computed = await Task.detached(priority: .userInitiated) {
             UsageAnalytics.compute(
                 entries: payload, substances: refs, range: range,
-                calendar: calendar, now: now, journalStart: journalStart,
+                calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
             )
         }.value
         // The key is committed only once the result is actually published: a
@@ -125,6 +133,7 @@ final class UsageAnalyticsModel {
             uniquingKeysWith: { first, _ in first },
         )
         let otherCategoryIndex = categoryIndices[.other] ?? 0
+        let supplementCategoryIndex = categoryIndices[.supplement] ?? 0
 
         var substanceIndices: [String: Int] = [:]
         var moleculeIndices: [String: Int] = [:]
@@ -219,7 +228,9 @@ final class UsageAnalyticsModel {
             snapshots.append(UsageEntrySnapshot(
                 substanceIndex: substanceIndex,
                 moleculeIndex: moleculeIndex,
-                categoryIndex: categoryIndex,
+                // A Quiet med's dose is a supplement's, as under My Meds and
+                // the Journal's Supplements switch; its row keeps its class.
+                categoryIndex: entry.isBackgroundMed ? supplementCategoryIndex : categoryIndex,
                 routeIndex: routeIndices[entry.route] ?? 0,
                 doseLevelIndex: dose.flatMap { ladder?.level(of: $0) }.map(Self.index(of:)),
                 commonDoses: dose.flatMap { ladder?.commonDoses(of: $0) },

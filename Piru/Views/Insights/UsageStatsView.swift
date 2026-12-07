@@ -18,6 +18,10 @@ struct UsageStatsView: View {
         DoseLogEntries.shared.entries(in: modelContext)
     }
     @Query private var substanceColors: [SubstanceColor]
+    /// Settings ▸ Journal ▸ Hide Meds & Other Classes: the med classes the
+    /// Journal hides, Usage leaves out of its counts. On the view, as in the
+    /// Journal, so Android observes it.
+    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
 
     @State private var model = UsageAnalyticsModel()
     @State private var range: UsageTimeRange = .opening
@@ -69,6 +73,7 @@ struct UsageStatsView: View {
             await model.refresh(
                 entries: allEntries, colors: substanceColors,
                 range: range, substanceFilter: selectedSubstances,
+                leavingOut: JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds),
             )
         }
         #if DEBUG
@@ -81,16 +86,17 @@ struct UsageStatsView: View {
     }
 
     /// One token covering every input that changes the aggregation — the
-    /// dose-log revision, colors, range, and the substance filter — so any of
-    /// them re-runs the (internally memoized) refresh. The metric lens is
-    /// deliberately absent: it only re-labels already-computed numbers, so it
-    /// never triggers a recompute.
+    /// dose-log revision, colors, range, the substance filter, and the Hide
+    /// Meds switch — so any of them re-runs the (internally memoized) refresh.
+    /// The metric lens is deliberately absent: it only re-labels
+    /// already-computed numbers, so it never triggers a recompute.
     private var refreshToken: Int {
         var hasher = Hasher()
         hasher.combine(DoseLogService.shared.revision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         hasher.combine(selectedSubstances.sorted().joined(separator: "\u{1}"))
+        hasher.combine(hidesMeds)
         return hasher.finalize()
     }
 
@@ -123,6 +129,15 @@ struct UsageStatsView: View {
         .padding(.top, 40)
     }
 
+    /// Activity's pills: the counted classes, then the left-out ones, and
+    /// Supplement, never counted, last.
+    private func activityCategories(_ result: UsageAnalyticsResult) -> [(categoryIndex: Int, count: Int)] {
+        let supplement = SubstanceCategory.allCases.firstIndex(of: .supplement)
+        return result.categories
+            + result.leftOutCategories.filter { $0.categoryIndex != supplement }
+            + result.leftOutCategories.filter { $0.categoryIndex == supplement }
+    }
+
     @ViewBuilder
     private func sections(_ result: UsageAnalyticsResult) -> some View {
         let style = UsageSubstanceStyle(substances: result.substances, colorMap: model.colorMap)
@@ -138,10 +153,11 @@ struct UsageStatsView: View {
         UsageHeatmapSection(
             heatmap: result.heatmap,
             hours: result.hours,
-            categories: result.categories,
+            categories: activityCategories(result),
             metric: metric,
             range: result.range,
             coverage: coverage,
+            commonDoseEntriesByCategory: result.commonDoseEntriesByCategory,
         )
 
         UsageTrendsSection(

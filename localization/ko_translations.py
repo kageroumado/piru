@@ -3112,7 +3112,7 @@ KO = {
     "Height and shape fit to your results. Terminal release %@.": "높이와 모양을 내 결과에 맞췄습니다. 말단 방출 %@.",
     "Height fit to your result. A second test on another day fits the shape too.": "높이를 내 결과에 맞췄습니다. 다른 날 두 번째 검사를 하면 모양도 맞출 수 있습니다.",
     "Help is available through the numbers in Get Help.": "도움 받기에 있는 번호로 도움을 받을 수 있습니다.",
-    "Hidden entries stay recorded. Search, Insights, and exports still include them.": "숨긴 기록도 그대로 남습니다. 검색, 인사이트, 내보내기에도 포함됩니다.",
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.": "숨긴 기록도 그대로 남으며, 검색, 내보내기, 나머지 인사이트에는 계속 포함됩니다. 인사이트 ▸ 사용은 보충제와 조용한 약에서 기록한 복용량을 늘 집계에서 빼고, 여기서 숨긴 약도 뺍니다. 활성에서는 여전히 각자의 계열로 보여 주며, 조용한 약의 복용량은 보충제 아래에 보여 줍니다.",
     "High cumulative benzo doses impair memory and coordination. Stay somewhere safe.": "누적 벤조디아제핀 복용량이 많으면 기억과 협응이 저하됩니다. 안전한 곳에 머무르세요.",
     "Higher-priority sources that don't list this field are skipped.": "우선순위가 더 높지만 이 항목이 없는 출처는 건너뜁니다.",
     "How activated or sedated. Below the baseline is sedation.": "얼마나 각성되거나 진정됐는지. 기준선보다 아래면 진정입니다.",
