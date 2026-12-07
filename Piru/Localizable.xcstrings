@@ -47803,6 +47803,58 @@
         }
       }
     },
+    "Check that %@ shows these three words." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que %@ muestra estas tres palabras."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que %@ muestra estas tres palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie que %@ affiche ces trois mots."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 이 세 단어가 표시되는지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira se %@ mostra estas três palavras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверь, что на %@ те же три слова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认“%@”显示的是这三个词。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認「%@」顯示的是這三個詞。"
+          }
+        }
+      }
+    },
     "Check that the new device shows these three words." : {
       "localizations" : {
         "es" : {
@@ -95824,6 +95876,7 @@
       }
     },
     "If %@ shows the same three words, tap They Match there." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -101608,6 +101661,58 @@
         }
       }
     },
+    "Join %@'s journal?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Unirte al diario de %@?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Unirte al diario de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejoindre le journal de %@ ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 저널에 참여할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrar no diário de %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Присоединиться к журналу %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要加入“%@”的日记吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要加入「%@」的日記嗎？"
+          }
+        }
+      }
+    },
     "Join code" : {
       "localizations" : {
         "es" : {
@@ -101864,6 +101969,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已加入"
+          }
+        }
+      }
+    },
+    "Joining…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniéndote…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniéndote…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion au journal…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참여 중…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Присоединение…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入中…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入中…"
           }
         }
       }
@@ -130936,6 +131093,58 @@
         }
       }
     },
+    "Nothing was joined or shared. To join, start again with a new code." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se unió ni se compartió nada. Para unirte, empieza de nuevo con un código nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se unió ni se compartió nada. Para unirte, empieza de nuevo con un código nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'a été rejoint ni partagé. Pour rejoindre, recommence avec un nouveau code."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참여하거나 공유한 것이 없어요. 참여하려면 새 코드로 다시 시작하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi conectado nem compartilhado. Para entrar, comece de novo com um código novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не присоединено и не передано. Чтобы присоединиться, начни заново с новым кодом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有加入，也没有共享任何内容。要加入，请用新代码重新开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有加入，也沒有分享任何內容。要加入，請用新代碼重新開始。"
+          }
+        }
+      }
+    },
     "Nothing was shared with the other device. To add it, start again with a new code." : {
       "localizations" : {
         "es" : {
@@ -157927,6 +158136,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重設個人化"
+          }
+        }
+      }
+    },
+    "Reset Sync" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer sincronización"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser la synchro"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 재설정"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir sincronização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить синхронизацию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設同步"
+          }
+        }
+      }
+    },
+    "Reset Sync?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer sincronización?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer sincronización?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser la synchro ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화를 재설정할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir sincronização?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить синхронизацию?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重置同步吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重設同步嗎？"
           }
         }
       }
@@ -193606,6 +193919,110 @@
         }
       }
     },
+    "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con todo lo demás que Piru tiene aquí, al diario de %@, y sus dispositivos los reciben."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con todo lo demás que Piru tiene aquí, al diario de %@, y sus dispositivos los reciben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a déjà des entrées. En rejoignant, elles sont ajoutées, avec tout le reste de Piru ici, au journal de %@, et ses appareils les reçoivent."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에는 이미 기록이 있어요. 참여하면 기록과 이 기기의 다른 Piru 데이터가 %@의 저널에 합쳐지고, 그 저널의 기기들도 받게 돼요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo já tem registros. Ao entrar, eles e todo o resto do Piru aqui são adicionados ao diário de %@, e os dispositivos dele recebem tudo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве уже есть записи. При присоединении они и всё остальное из Piru здесь добавятся в журнал %@, и его устройства их получат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备上已有记录。加入后，这些记录以及 Piru 在这里的其他内容都会并入“%@”的日记，它的设备也会收到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置上已有紀錄。加入後，這些紀錄以及 Piru 在這裡的其他內容都會併入「%@」的日記，它的裝置也會收到。"
+          }
+        }
+      }
+    },
+    "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede leer su lista de dispositivos, así que la sincronización está desactivada. Restablecer sincronización empieza un diario nuevo con lo que hay en este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede leer su lista de dispositivos, así que la sincronización está desactivada. Restablecer sincronización empieza un diario nuevo con lo que hay en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne peut pas lire sa liste d’appareils, la synchro est donc désactivée. Réinitialiser la synchro démarre un nouveau journal à partir de ce qui se trouve sur cet appareil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 기기 목록을 읽을 수 없어 동기화가 꺼져 있어요. 동기화 재설정은 이 기기에 있는 내용으로 새 일지를 시작해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não consegue ler sua lista de dispositivos, então a sincronização está desligada. Redefinir sincronização começa um diário novo com o que está neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство не может прочитать свой список устройств, поэтому синхронизация выключена. «Сбросить синхронизацию» начнёт новый журнал из того, что есть на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备无法读取它的设备列表，因此同步已关闭。重置同步会用这台设备上的内容开始一本新日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置無法讀取它的裝置列表，因此同步已關閉。重設同步會用這台裝置上的內容開始一本新日記。"
+          }
+        }
+      }
+    },
     "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups." : {
       "localizations" : {
         "es" : {
@@ -193654,6 +194071,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「隱私 ▸ 裝置備份」中輸入。"
+          }
+        }
+      }
+    },
+    "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo empieza un diario nuevo con lo que tiene. Tus otros dispositivos tendrán que unirse de nuevo con un código. No se borra nada de este dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo empieza un diario nuevo con lo que tiene. Tus otros dispositivos tendrán que unirse de nuevo con un código. No se borra nada de este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil démarre un nouveau journal à partir de ce qu'il contient. Tes autres appareils devront le rejoindre à nouveau avec un code. Rien n'est supprimé sur cet appareil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에 있는 내용으로 새 저널을 시작해요. 다른 기기들은 코드로 다시 참여해야 해요. 이 기기에서는 아무것도 삭제되지 않아요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo começa um diário novo com o que tem nele. Seus outros dispositivos vão precisar entrar de novo com um código. Nada é apagado neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство начнёт новый журнал с тем, что на нём есть. Другим устройствам нужно будет снова присоединиться по коду. С этого устройства ничего не удаляется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备会用它上面的内容开始一本新日记。你的其他设备需要用代码重新加入。这台设备上的内容不会被删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置會用它上面的內容開始一本新日記。你的其他裝置需要用代碼重新加入。這台裝置上的內容不會被刪除。"
           }
         }
       }
@@ -206239,6 +206708,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "容量單位"
+          }
+        }
+      }
+    },
+    "Waiting for %@ to confirm the same words." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que %@ confirme las mismas palabras."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que %@ confirme las mismas palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la confirmation des mêmes mots sur %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 같은 단어를 확인하기를 기다리는 중이에요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando %@ confirmar as mesmas palavras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждём, пока %@ подтвердит те же слова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待“%@”确认同样的三个词。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待「%@」確認同樣的三個詞。"
           }
         }
       }
