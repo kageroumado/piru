@@ -157,6 +157,7 @@ final class SyncCoordinator {
         }
         if running?.container != ObjectIdentifier(container) {
             stop()
+            await joinSameAccountIfAlone(stateDirectory: stateDirectory)
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return }
             watch()
             let token = generation
@@ -189,6 +190,7 @@ final class SyncCoordinator {
         guard let lastStart, lastStart.eligible else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
             stop()
+            await joinSameAccountIfAlone(stateDirectory: lastStart.stateDirectory)
             guard let engine = makeEngine(container: lastStart.container, stateDirectory: lastStart.stateDirectory) else {
                 return nil
             }
@@ -226,8 +228,14 @@ final class SyncCoordinator {
     /// Reset Sync: leaves this device's journal membership and sync state behind and starts a
     /// fresh journal that this device founds under a new identity, from the data it holds. No
     /// record on the device is touched; the other devices join the new journal with a code.
-    func resetSync() async throws {
+    /// `leavingAccount` also takes the journal it leaves off the account, so the fresh journal's
+    /// admission key replaces the old one there and the account's next device joins the fresh one.
+    func resetSync(leavingAccount: Bool = false) async throws {
         guard let stateDirectory = lastStart?.stateDirectory else { return }
+        if leavingAccount, let journal = running?.engine.replica.journal {
+            SyncSameAccount.forget(journal)
+        }
+        clearSameAccountWait()
         stop()
         if FileManager.default.fileExists(atPath: stateDirectory.path) {
             try FileManager.default.removeItem(at: stateDirectory)
@@ -271,12 +279,7 @@ final class SyncCoordinator {
     /// the engine and installs it, all before anything awaits.
     private func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
         do {
-            // Either replacement starts the sync state over. After Delete Everything this runs
-            // only once the owner turns sync on again, which joins as a new device would.
-            if Self.pendingReplacement != nil {
-                try? FileManager.default.removeItem(at: stateDirectory)
-                UserDefaults.standard.removeObject(forKey: Self.pendingKey)
-            }
+            applyPendingReplacement(stateDirectory: stateDirectory)
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             guard let journal = try members.joinedJournal ?? Self.linkedJournal() else { return nil }
             let state = try SyncStateStore(
@@ -292,14 +295,23 @@ final class SyncCoordinator {
             )
             try engine.recover(now: Self.now)
             running = Running(
-                engine: engine, transport: Self.transport(link.transport, membership: current), identity: identity, container: ObjectIdentifier(container),
-                members: members,
+                engine: engine,
+                transport: Self.transport(link.transport, membership: current, couriers: members.couriers(for: journal)),
+                identity: identity, container: ObjectIdentifier(container), members: members,
             )
             return engine
         } catch {
             log.error("Sync did not start: \(String(describing: error), privacy: .public)")
             return nil
         }
+    }
+
+    /// Either replacement starts the sync state over. After Delete Everything this runs only once
+    /// the owner turns sync on again, which joins as a new device would.
+    func applyPendingReplacement(stateDirectory: URL) {
+        guard Self.pendingReplacement != nil else { return }
+        try? FileManager.default.removeItem(at: stateDirectory)
+        UserDefaults.standard.removeObject(forKey: Self.pendingKey)
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {
@@ -370,12 +382,18 @@ final class SyncCoordinator {
             if let link = try Self.link(identity: running.identity) {
                 let current = try membership(running.members, journal: engine.replica.journal, link: link.membership)
                 engine.membership = current
-                // The relay transport seals to and opens from the membership it holds.
-                running.transport = Self.transport(link.transport, membership: current)
+                // The relay transport seals to and opens from the membership it holds, and also
+                // opens what a device joining with the admission key seals.
+                running.transport = Self.transport(
+                    link.transport, membership: current, couriers: running.members.couriers(for: engine.replica.journal),
+                )
                 self.running = running
             }
             try engine.captureLocalChanges(now: Self.now)
             await announce(engine)
+            guard token == generation else { return }
+            await foundForAccount(running)
+            await announceSameAccountJoin(running)
             guard token == generation else { return }
             try await shareMembership(running)
             guard token == generation else { return }
@@ -435,9 +453,14 @@ final class SyncCoordinator {
     /// waited on a new member.
     private func take(_ control: SyncControlEnvelope?, running: Running) -> Bool {
         do {
-            return try SyncMembershipGossip.take(
+            let taken = try SyncMembershipGossip.take(
                 control, journal: running.engine.replica.journal, members: running.members, identity: running.identity,
+                awaiting: Self.sameAccountAdmission,
             )
+            if taken.answered {
+                clearSameAccountWait()
+            }
+            return taken.changed
         } catch {
             log.error("Membership record not merged: \(String(describing: error), privacy: .public)")
             return false

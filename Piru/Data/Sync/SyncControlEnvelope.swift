@@ -39,14 +39,18 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
 /// record that arrives. A device forwards what is new to it, so every member converges on the same
 /// record, and a removed device's peers learn of the removal and stop sealing to it. The device
 /// that signed a removal also sends the removed device that record once, so it learns it is out.
+/// A device that admitted itself with the journal's admission key is sent a welcome by each device
+/// that learns of it.
 nonisolated enum SyncMembershipGossip {
     /// Sends `journal`'s record to its other active members when it changed since the last send,
-    /// and to each device this one removed that has not been told yet.
+    /// to each device this one removed that has not been told yet, and a welcome to each device
+    /// that admitted itself with the admission key since.
     static func share(
         journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
     ) async throws {
         guard let record = try members.record(for: journal) else { return }
         try await tellRemoved(record, members: members, identity: identity, transport: transport)
+        try await welcome(record, members: members, identity: identity, transport: transport)
         guard members.needsSharing(record) else { return }
         let peers = try record.resolve().active.map(\.device).filter { $0 != identity.device }.sorted()
         if !peers.isEmpty {
@@ -82,6 +86,28 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
+    /// Sends each device owed a welcome its welcome, once; one no longer active is owed nothing.
+    private static func welcome(
+        _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
+        transport: any SyncTransport,
+    ) async throws {
+        let owed = members.welcomesOwed(record.journal)
+        guard !owed.isEmpty else { return }
+        let resolved = try record.resolve()
+        for device in owed.sorted() {
+            if resolved.isActive(device), resolved.isActive(identity.device), device != identity.device,
+               let admission = SyncSameAccount.admission(of: device, in: record) {
+                let welcome = try SyncJoinAdmission.welcome(device, admission: admission, record: record, identity: identity)
+                do {
+                    try await transport.send(SyncControlEnvelope.welcome(welcome).encoded, to: [device])
+                } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+                    continue
+                }
+            }
+            try members.welcomeSent(to: device, journal: record.journal)
+        }
+    }
+
     /// The name of the device that removed this one from `journal`, when this device's record says
     /// it was removed: a record that arrived from the remover, or from any member, after the
     /// removal.
@@ -96,13 +122,45 @@ nonisolated enum SyncMembershipGossip {
         return remover.flatMap { resolved.members[$0]?.name } ?? ""
     }
 
-    /// Takes in a control envelope that arrived: a record for `journal` is merged into the one
-    /// kept here. A welcome belongs to a join, which reads its own. Answers whether the record
-    /// changed.
+    /// What taking a control envelope did.
+    struct Taken: Equatable {
+        /// The record kept here changed.
+        var changed = false
+        /// A welcome answered this device's own admission with the account's admission key.
+        var answered = false
+    }
+
+    /// Takes in a control envelope that arrived. A record for `journal` is merged into the one kept
+    /// here, and each device it newly makes active by an admission key's signature is owed a
+    /// welcome. A welcome is taken only while this device waits on one for its own admission with
+    /// the admission key (statement `awaiting`); a welcome after a code belongs to that join, which
+    /// reads its own.
     static func take(
         _ control: SyncControlEnvelope?, journal: UUID, members: SyncMembershipStore, identity: SyncIdentity,
-    ) throws -> Bool {
-        guard case let .membership(record) = control, record.journal == journal else { return false }
-        return try members.merge(record, identity: identity)
+        awaiting: String? = nil,
+    ) throws -> Taken {
+        switch control {
+        case let .membership(record) where record.journal == journal:
+            let before = (try? members.record(for: journal)).flatMap { try? $0.resolve() }
+            guard try members.merge(record, identity: identity) else { return Taken() }
+            if let after = try members.record(for: journal).flatMap({ try? $0.resolve() }) {
+                let newcomers = after.active.filter { member in
+                    member.addedBy.isAdmissionKey && member.device != identity.device
+                        && before?.isActive(member.device) != true
+                }
+                if !newcomers.isEmpty, after.isActive(identity.device) {
+                    try members.oweWelcomes(to: Set(newcomers.map(\.device)), journal: journal)
+                }
+            }
+            return Taken(changed: true)
+        case let .welcome(welcome):
+            guard let awaiting, let record = try members.record(for: journal),
+                  let merged = try? welcome.openSameAccount(record: record, identity: identity, admission: awaiting)
+            else { return Taken() }
+            try members.save(merged)
+            return Taken(changed: merged != record, answered: true)
+        default:
+            return Taken()
+        }
     }
 }

@@ -101,42 +101,80 @@ nonisolated struct SyncMembershipStore: Sendable {
         directory.appending(path: "\(journal.uuidString).removed")
     }
 
-    /// Signs `device`'s removal into the journal's record on `identity`'s signature and notes that
-    /// the removed device is owed one last copy of the record, so it learns it was removed
-    /// (``SyncMembershipGossip/share(journal:members:identity:transport:)``).
-    func remove(_ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64) throws {
+    /// Signs `device`'s removal into the journal's record on `identity`'s signature, retiring the
+    /// journal's admission key for `rotatingTo`, and notes that the removed device is owed one
+    /// last copy of the record, so it learns it was removed
+    /// (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the record.
+    @discardableResult
+    func remove(
+        _ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity,
+        rotatingTo admission: SyncAdmissionKey.Public? = nil, now: Int64,
+    ) throws -> SyncMembershipRecord {
         guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.unknownDevice }
-        try record.remove(device, by: identity, now: now)
+        try record.remove(device, by: identity, rotatingTo: admission, now: now)
         try save(record)
-        try saveNotices(removalNotices(journal).union([device]), journal: journal)
+        try saveDevices(removalNotices(journal).union([device]), to: noticesFile(journal))
+        return record
     }
 
     /// Devices this one removed that have not yet been sent the record that removes them.
     func removalNotices(_ journal: UUID) -> Set<SyncDeviceID> {
-        (try? Data(contentsOf: noticesFile(journal)))
-            .flatMap { try? JSONDecoder().decode(Set<SyncDeviceID>.self, from: $0) } ?? []
+        devices(in: noticesFile(journal))
     }
 
     func noticeSent(to device: SyncDeviceID, journal: UUID) throws {
-        try saveNotices(removalNotices(journal).subtracting([device]), journal: journal)
+        try saveDevices(removalNotices(journal).subtracting([device]), to: noticesFile(journal))
     }
 
-    private func saveNotices(_ devices: Set<SyncDeviceID>, journal: UUID) throws {
+    // MARK: Welcomes for devices on the same account
+
+    private func welcomesFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).welcome")
+    }
+
+    /// Devices that admitted themselves with the journal's admission key and that this device
+    /// has not yet sent a welcome.
+    func welcomesOwed(_ journal: UUID) -> Set<SyncDeviceID> {
+        devices(in: welcomesFile(journal))
+    }
+
+    func oweWelcomes(to devices: Set<SyncDeviceID>, journal: UUID) throws {
+        try saveDevices(welcomesOwed(journal).union(devices), to: welcomesFile(journal))
+    }
+
+    func welcomeSent(to device: SyncDeviceID, journal: UUID) throws {
+        try saveDevices(welcomesOwed(journal).subtracting([device]), to: welcomesFile(journal))
+    }
+
+    private func devices(in file: URL) -> Set<SyncDeviceID> {
+        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(Set<SyncDeviceID>.self, from: $0) } ?? []
+    }
+
+    private func saveDevices(_ devices: Set<SyncDeviceID>, to file: URL) throws {
         try prepareDirectory()
-        try JSONEncoder().encode(devices).write(to: noticesFile(journal), options: .atomic)
+        try JSONEncoder().encode(devices).write(to: file, options: .atomic)
     }
 
     /// The journal's record, founded by `identity` when there is none yet: the first device of a
-    /// journal admits itself.
+    /// journal admits itself. A record founded here names `admission` as its admission key.
     func foundIfNeeded(
-        journal: UUID, owner: UUID, identity: SyncIdentity, name: String, platform: String, now: Int64,
-    ) throws -> SyncMembershipRecord {
-        if let record = try record(for: journal) { return record }
+        journal: UUID, owner: UUID, identity: SyncIdentity, name: String, platform: String,
+        admission: SyncAdmissionKey.Public? = nil, now: Int64,
+    ) throws -> (record: SyncMembershipRecord, founded: Bool) {
+        if let record = try record(for: journal) { return (record, false) }
         let record = try SyncMembershipRecord.found(
-            journal: journal, person: owner, identity: identity, name: name, platform: platform, now: now,
+            journal: journal, person: owner, identity: identity, name: name, platform: platform,
+            admission: admission, now: now,
         )
         try save(record)
-        return record
+        return (record, true)
+    }
+
+    /// What the relay transport also accepts envelopes from: the courier of each current
+    /// admission key, which seals a joining device's admission before its own keys are known.
+    func couriers(for journal: UUID) -> [SyncDeviceID: SyncMembership.Device] {
+        guard let record = try? record(for: journal), let resolved = try? record.resolve() else { return [:] }
+        return resolved.admissionKeys.mapValues { SyncAdmissionKey.courier($0, owner: resolved.owner) }
     }
 
     /// What the engine merges under: the record's members, plus any device `link` lists that the
@@ -156,12 +194,19 @@ nonisolated struct SyncMembershipStore: Sendable {
     /// fresh sync state that waits for a catch-up with the journal's devices before anything of
     /// its own goes out. The state is saved now, so the next start keeps this device's identity.
     func install(_ verified: VerifiedSyncJoinWelcome, device: SyncDeviceID, stateDirectory: URL) throws {
-        let journal = verified.welcome.journal
-        if var existing = try record(for: journal) {
-            existing.merge(verified.welcome.record)
+        try install(verified.welcome.record, device: device, stateDirectory: stateDirectory)
+    }
+
+    /// Installs `record`, which admits `device`, as the journal this device syncs, with a fresh
+    /// sync state that waits for a catch-up: a welcome's record, or the one this device signed
+    /// itself into with the account's admission key.
+    func install(_ record: SyncMembershipRecord, device: SyncDeviceID, stateDirectory: URL) throws {
+        let journal = record.journal
+        if var existing = try self.record(for: journal) {
+            existing.merge(record)
             try save(existing)
         } else {
-            try save(verified.welcome.record)
+            try save(record)
         }
         let state = try SyncStateStore(url: stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite"))
         var replica = try state.load(journal: journal, device: device)
