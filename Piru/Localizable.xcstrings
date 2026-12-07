@@ -194288,6 +194288,58 @@
         }
       }
     },
+    "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Piru quita tu diario la próxima vez que sincronice. Las entradas que haya añadido se quedan con esa persona."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su Piru quita tu diario la próxima vez que sincronice. Las entradas que haya añadido se quedan con esa persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son Piru retire ton journal à la prochaine synchronisation. Les entrées qu’elle y a ajoutées restent chez elle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대방의 Piru가 다음 동기화 때 내 저널을 삭제합니다. 상대방이 추가한 기록은 상대방에게 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru dela remove seu diário na próxima sincronização. Os registros que ela adicionou ficam com ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его Piru уберёт твой журнал при следующей синхронизации. Записи, которые он туда добавил, останутся у него."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方的 Piru 会在下次同步时移除你的日记。对方在其中添加的记录会留在对方那里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方的 Piru 會在下次同步時移除你的日記。對方在其中加入的記錄會留在對方那裡。"
+          }
+        }
+      }
+    },
     "There is no session to add a note to yet." : {
       "localizations" : {
         "es" : {
@@ -194759,6 +194811,7 @@
       }
     },
     "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -194806,6 +194859,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後不再有新的變更；對方已看到的內容會留在其裝置上。"
+          }
+        }
+      }
+    },
+    "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve lo que compartes desde el momento en que tocas Compartir. Si dejas de compartir, su Piru quita tu diario la próxima vez que sincronice. Las entradas que haya añadido se quedan con esa persona."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve lo que compartes desde el momento en que tocas Compartir. Si dejas de compartir, su Piru quita tu diario la próxima vez que sincronice. Las entradas que haya añadido se quedan con esa persona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne voit ce que tu partages dès que tu touches Partager. Si tu arrêtes le partage, son Piru retire ton journal à la prochaine synchronisation. Les entrées qu’elle y a ajoutées restent chez elle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유를 탭한 순간부터 공유한 내용을 볼 수 있습니다. 공유를 중단하면 상대방의 Piru가 다음 동기화 때 내 저널을 삭제하고, 상대방이 추가한 기록은 상대방에게 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pessoa vê o que você compartilha a partir do momento em que você toca em Compartilhar. Se você parar de compartilhar, o Piru dela remove seu diário na próxima sincronização. Os registros que ela adicionou ficam com ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Человек видит то, чем ты делишься, с момента, когда ты нажмёшь «Поделиться». Если перестать делиться, его Piru уберёт твой журнал при следующей синхронизации. Записи, которые он туда добавил, останутся у него."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你轻点“共享”的那一刻起，对方就能看到你共享的内容。停止共享后，对方的 Piru 会在下次同步时移除你的日记，对方在其中添加的记录会留在对方那里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後，對方的 Piru 會在下次同步時移除你的日記，對方在其中加入的記錄會留在對方那裡。"
           }
         }
       }

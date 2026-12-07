@@ -30,20 +30,24 @@ private struct ShareJournalPickSection: View {
 
     var body: some View {
         Section {
-            Picker(selection: $scope) {
+            Picker("\(person.profile.name) sees", selection: $scope) {
                 Text("Everything").tag(SyncShareScope.everything)
                 Text("Sessions together").tag(SyncShareScope.sessions)
-            } label: {
-                Text("\(person.profile.name) sees")
             }
             .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text("\(person.profile.name) sees")
+        }
+        .listRowBackground(CardBackground())
+        Section {
             Button("Share") {
                 Task(name: "Share my journal") { await model.share(with: person.id, scope: scope) }
             }
             .disabled(model.working)
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.")
+                Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
                 if model.failed {
                     Text("Couldn't share. Check your connection and try again.")
                         .foregroundStyle(.red)
@@ -78,7 +82,7 @@ private struct ShareJournalSharedSection: View {
                     .captionSecondary()
             }
         } footer: {
-            Text("They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.")
+            Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
         }
         .listRowBackground(CardBackground())
         Section {
@@ -91,7 +95,7 @@ private struct ShareJournalSharedSection: View {
                 Task(name: "Stop sharing my journal") { await model.stopSharing(with: person.id) }
             }
         } message: {
-            Text("\(person.profile.name) gets no new changes. What they've already seen stays on their devices.")
+            Text("Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
         }
     }
 }

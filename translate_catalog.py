@@ -37,9 +37,9 @@ T = {
         "%@ 能看到",
         "%@ 能看到",
     ),
-    "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.": (
-        "从你轻点“共享”的那一刻起，对方就能看到你共享的内容。停止共享后不再有新的更改；对方已看到的内容会留在其设备上。",
-        "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後不再有新的變更；對方已看到的內容會留在其裝置上。",
+    "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.": (
+        "从你轻点“共享”的那一刻起，对方就能看到你共享的内容。停止共享后，对方的 Piru 会在下次同步时移除你的日记，对方在其中添加的记录会留在对方那里。",
+        "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後，對方的 Piru 會在下次同步時移除你的日記，對方在其中加入的記錄會留在對方那裡。",
     ),
     "Couldn't share. Check your connection and try again.": (
         "无法共享。请检查网络连接后重试。",
@@ -61,9 +61,9 @@ T = {
         "停止共享？",
         "停止共享？",
     ),
-    "%@ gets no new changes. What they've already seen stays on their devices.": (
-        "%@ 不会再收到新的更改。对方已看到的内容会留在其设备上。",
-        "%@ 不會再收到新的變更。對方已看到的內容會留在其裝置上。",
+    "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.": (
+        "对方的 Piru 会在下次同步时移除你的日记。对方在其中添加的记录会留在对方那里。",
+        "對方的 Piru 會在下次同步時移除你的日記。對方在其中加入的記錄會留在對方那裡。",
     ),
     "Nothing here yet.": (
         "这里还没有内容。",
@@ -11524,13 +11524,13 @@ if __name__ == "__main__":
             "Everything",
             "Sessions together",
             "%@ sees",
-            "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices.",
+            "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.",
             "Couldn't share. Check your connection and try again.",
             "Since",
             "Waiting for %@ to open Piru.",
             "Stop Sharing",
             "Stop Sharing?",
-            "%@ gets no new changes. What they've already seen stays on their devices.",
+            "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.",
             "Nothing here yet.",
             "%@'s Journal",
             "%@ · Logged by you",
