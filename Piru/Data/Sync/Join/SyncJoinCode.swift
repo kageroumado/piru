@@ -38,10 +38,7 @@ nonisolated struct SyncJoinCode: Hashable, Sendable, CustomStringConvertible {
     init?(parsing input: String) {
         var text = input
         if let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines)), url.scheme == DeepLink.scheme {
-            guard url.host?.lowercased() == Self.urlHost,
-                  let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                  .queryItems?.first(where: { $0.name == "code" })?.value
-            else { return nil }
+            guard url.host?.lowercased() == Self.urlHost, let value = Self.codeValue(in: url) else { return nil }
             text = value
         }
         let tokens = text.lowercased()
@@ -52,6 +49,19 @@ nonisolated struct SyncJoinCode: Hashable, Sendable, CustomStringConvertible {
         else { return nil }
         let words = tokens.dropFirst().compactMap(SyncJoinWords.number(of:))
         self.init(number: number, words: Array(words))
+    }
+
+    /// The link's first `code` value, percent-decoded and nothing else. A `+` stays a `+`, which
+    /// no code contains, so `+4 …` is refused on every platform. Form decoding, which reads `+` as
+    /// a space, would turn it into a valid code.
+    private static func codeValue(in url: URL) -> String? {
+        guard let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedQuery else { return nil }
+        for pair in query.split(separator: "&", omittingEmptySubsequences: true) {
+            let parts = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+            guard parts.count == 2, parts[0] == "code" else { continue }
+            return String(parts[1]).removingPercentEncoding
+        }
+        return nil
     }
 
     /// The canonical spelling, which the slot is derived from: `4 orange tiger lemon`.

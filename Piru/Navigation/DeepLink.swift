@@ -192,7 +192,7 @@ nonisolated enum DeepLink {
         case SyncJoinCode.urlHost:
             // The QR code Add a Device shows. A code that does not parse still opens the
             // screen, empty, so the person can type it.
-            return DeepLinkOutcome(sheet: .syncJoin(code: query["code"].flatMap(SyncJoinCode.init(parsing:))?.text))
+            return DeepLinkOutcome(sheet: .syncJoin(code: SyncJoinCode(parsing: url.absoluteString)?.text))
 
         case "day":
             // Journal-flow routes implicitly land on the journal tab since the

@@ -140,6 +140,7 @@ struct SyncJoinCodeTests {
     @Test(arguments: [
         "4 orange tiger lemon", "  4   Orange TIGER lemon ", "4-orange-tiger-lemon", "04 orange tiger lemon",
         "4 orange\ttiger\nlemon", "piru://sync-join?code=4%20orange%20tiger%20lemon",
+        "piru://sync-join?profile=A1&code=4%20orange%20tiger%20lemon",
     ])
     func `A typed code may differ in case, spacing and hyphens`(_ input: String) throws {
         let code = try #require(SyncJoinCode(parsing: input))
@@ -150,6 +151,8 @@ struct SyncJoinCodeTests {
         "", "4 orange tiger", "4 orange tiger lemon apple", "100 orange tiger lemon", "4.5 orange tiger lemon",
         "+4 orange tiger lemon", "4 orange tiger amber", "orange tiger lemon 4", "piru://pair?code=4%20orange%20tiger%20lemon",
         "piru://sync-join", "٤ orange tiger lemon",
+        "piru://sync-join?code=+4%20orange%20tiger%20lemon", "piru://sync-join?code=4+orange+tiger+lemon",
+        "piru://sync-join?code=%2B4%20orange%20tiger%20lemon",
     ])
     func `Anything else is not a code`(_ input: String) {
         #expect(SyncJoinCode(parsing: input) == nil)
@@ -190,6 +193,14 @@ struct SyncJoinCodeTests {
         let outcome = try #require(DeepLink.decode(code.url))
         #expect(outcome.sheet == .syncJoin(code: "42 piano wrist echo"))
         #expect(try DeepLink.decode(#require(URL(string: "piru://sync-join?code=nonsense")))?.sheet == .syncJoin(code: nil))
+    }
+
+    @Test
+    func `A plus in a sync-join link stays a plus, never a space`() throws {
+        let plus = try #require(URL(string: "piru://sync-join?code=+42%20piano%20wrist%20echo"))
+        #expect(DeepLink.decode(plus)?.sheet == .syncJoin(code: nil))
+        let joined = try #require(URL(string: "piru://sync-join?code=42+piano+wrist+echo"))
+        #expect(DeepLink.decode(joined)?.sheet == .syncJoin(code: nil))
     }
 }
 
