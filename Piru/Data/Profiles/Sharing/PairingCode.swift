@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
 
-/// What a pairing QR code holds: a `piru://pair` link with the person id, the
-/// public key and the name to show. The system Camera opens it in Piru as well
-/// as the in-app scanner does.
+/// A person's pairing code: the person id, the public key and the name to show,
+/// shared as an `https://kagerou.glass/piru/pair` link (``url``) and shown as a
+/// `piru://pair` QR code (``appURL``).
 nonisolated struct PairingCode: Hashable, Sendable {
     let personID: UUID
     let publicKey: Data
@@ -16,6 +16,8 @@ nonisolated struct PairingCode: Hashable, Sendable {
     let shownTo: UUID?
 
     private static let host = "pair"
+    private static let webHost = "kagerou.glass"
+    private static let webPath = "/piru/pair"
 
     init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil) {
         self.personID = personID
@@ -35,10 +37,28 @@ nonisolated struct PairingCode: Hashable, Sendable {
         )
     }
 
+    /// The shared link: the code's fields in the fragment of the web page, so
+    /// a messenger makes it tappable and the server never sees them.
     var url: URL {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = Self.webHost
+        components.path = Self.webPath
+        components.percentEncodedFragment = encodedFields
+        return components.url ?? URL(fileURLWithPath: "/")
+    }
+
+    /// What the QR code holds: the `piru://pair` form, which the system Camera
+    /// opens in Piru directly and every version's scanner reads.
+    var appURL: URL {
         var components = URLComponents()
         components.scheme = "piru"
         components.host = Self.host
+        components.percentEncodedQuery = encodedFields
+        return components.url ?? URL(fileURLWithPath: "/")
+    }
+
+    private var encodedFields: String? {
         var items = [
             URLQueryItem(name: "v", value: "1"),
             URLQueryItem(name: "id", value: personID.uuidString.lowercased()),
@@ -49,16 +69,34 @@ nonisolated struct PairingCode: Hashable, Sendable {
         if let shownTo {
             items.append(URLQueryItem(name: "p", value: shownTo.uuidString.lowercased()))
         }
-        components.queryItems = items
-        return components.url ?? URL(fileURLWithPath: "/")
+        var fields = URLComponents()
+        fields.queryItems = items
+        return fields.percentEncodedQuery
     }
 
-    /// The code in a `piru://pair` link; `nil` for any other link or one that
-    /// is missing a part or carries a key that isn't an X25519 key.
+    /// The code in a pairing link: `https://kagerou.glass/piru/pair#…`, or
+    /// `piru://pair?…`, which stays readable because QR codes and links from
+    /// Piru 1.15 and earlier use it and the web page hands it to older apps.
+    /// `nil` for any other link or one that is missing a part or carries a key
+    /// that isn't an X25519 key.
     init?(url: URL) {
-        guard url.scheme?.lowercased() == "piru", url.host?.lowercased() == Self.host,
-              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
-        else { return nil }
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let items: [URLQueryItem]
+        switch parts.scheme?.lowercased() {
+        case "piru" where parts.host?.lowercased() == Self.host:
+            guard let query = parts.queryItems else { return nil }
+            items = query
+        case "https" where parts.host?.lowercased() == Self.webHost:
+            guard [Self.webPath, Self.webPath + "/"].contains(parts.path.lowercased()),
+                  let fragment = parts.percentEncodedFragment, !fragment.isEmpty
+            else { return nil }
+            var fields = URLComponents()
+            fields.percentEncodedQuery = fragment
+            guard let query = fields.queryItems else { return nil }
+            items = query
+        default:
+            return nil
+        }
         func value(_ name: String) -> String? {
             items.first { $0.name == name }?.value
         }
@@ -236,7 +274,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
     ) { _, lowercase in lowercase }
 
     /// The first pairing link in `text`, such as a message the link was
-    /// pasted from: a `piru://pair` word that reads as a code.
+    /// pasted from: a word, in either link form, that reads as a code.
     static func link(in text: String) -> URL? {
         text.split(whereSeparator: { $0.isWhitespace || $0 == "<" || $0 == ">" || $0 == "\"" })
             .lazy

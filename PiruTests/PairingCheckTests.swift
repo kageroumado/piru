@@ -107,6 +107,108 @@ struct PairingImportTests {
         )
     }
 
+    private func code(named name: String, avatar: ProfileAvatar? = nil, shownTo: UUID? = nil) -> PairingCode {
+        PairingCode(
+            personID: UUID(), publicKey: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation,
+            name: name, avatar: avatar ?? .monogram(for: name), shownTo: shownTo,
+        )
+    }
+
+    @Test
+    func `The link is the web page with the code in its fragment`() {
+        let url = code.url
+        #expect(url.scheme == "https")
+        #expect(url.host == "kagerou.glass")
+        #expect(url.path == "/piru/pair")
+        #expect(url.query == nil)
+        #expect(url.fragment?.hasPrefix("v=1&id=") == true)
+    }
+
+    @Test
+    func `A link reads back as the code that made it`() throws {
+        let original = try code(named: "Bo", avatar: #require(.emoji("🐱")), shownTo: UUID())
+        #expect(PairingCode(url: original.url) == original)
+        let plain = code
+        #expect(PairingCode(url: plain.url) == plain)
+    }
+
+    @Test
+    func `The piru scheme form from older apps still reads`() throws {
+        let original = code(named: "Ely", shownTo: UUID())
+        var legacy = try #require(URLComponents(url: original.url, resolvingAgainstBaseURL: false))
+        legacy.scheme = "piru"
+        legacy.host = "pair"
+        legacy.path = ""
+        legacy.percentEncodedQuery = legacy.percentEncodedFragment
+        legacy.fragment = nil
+        #expect(legacy.string?.hasPrefix("piru://pair?v=1") == true)
+        #expect(try PairingCode(url: #require(legacy.url)) == original)
+    }
+
+    @Test(arguments: ["Ma\u{ED}ra 空", "Ann & Bob", "A#1", "x=y", "Mom 🧑‍🧑‍🧒‍🧒", "a+b %41 ?/"])
+    func `Names with spaces, emoji and reserved characters survive the fragment`(name: String) {
+        let original = code(named: name)
+        #expect(PairingCode(url: original.url)?.name == original.name)
+        #expect(PairingCode(url: original.url) == original)
+    }
+
+    @Test
+    func `A link on another host, path or scheme reads as nothing`() throws {
+        let fragment = try #require(code.url.fragment)
+        let bad = [
+            "https://example.com/piru/pair#\(fragment)",
+            "https://kagerou.glass.evil.com/piru/pair#\(fragment)",
+            "https://kagerou.glass/piru/log#\(fragment)",
+            "https://kagerou.glass/piru/pair/extra#\(fragment)",
+            "https://kagerou.glass/pair#\(fragment)",
+            "http://kagerou.glass/piru/pair#\(fragment)",
+            "https://kagerou.glass/piru/pair?\(fragment)",
+            "https://kagerou.glass/piru/pair",
+            "https://kagerou.glass/piru/pair#",
+        ]
+        for string in bad {
+            #expect(try PairingCode(url: #require(URL(string: string))) == nil, "\(string)")
+        }
+    }
+
+    @Test
+    func `The host and path match case-insensitively, with or without a trailing slash`() throws {
+        let original = code
+        let fragment = try #require(original.url.fragment)
+        #expect(try PairingCode(url: #require(URL(string: "https://Kagerou.Glass/piru/pair/#\(fragment)"))) == original)
+        #expect(try PairingCode(url: #require(URL(string: "HTTPS://KAGEROU.GLASS/piru/pair#\(fragment)"))) == original)
+        #expect(try PairingCode(url: #require(URL(string: "https://kagerou.glass/Piru/Pair/#\(fragment)"))) == original)
+    }
+
+    @Test
+    func `The QR code holds the piru:// form, which reads back to the same code`() {
+        let original = code(named: "Maíra & 空=1", shownTo: UUID())
+        let qr = original.appURL
+        #expect(qr.scheme == "piru")
+        #expect(qr.host == "pair")
+        #expect(PairingCode(url: qr) == original)
+        #expect(qr.query == original.url.fragment)
+    }
+
+    @Test
+    func `A link of either form is found in a message`() throws {
+        let original = code(named: "Bo", shownTo: UUID())
+        let web = original.url
+        var legacy = try #require(URLComponents(url: web, resolvingAgainstBaseURL: false))
+        legacy.scheme = "piru"
+        legacy.host = "pair"
+        legacy.path = ""
+        legacy.percentEncodedQuery = legacy.percentEncodedFragment
+        legacy.fragment = nil
+        let old = try #require(legacy.url)
+        for link in [web, old] {
+            #expect(PairingCode.link(in: "Pair with me: \(link.absoluteString) thanks") == link)
+            #expect(PairingCode.link(in: "<\(link.absoluteString)>") == link)
+            #expect(PairingCode.link(in: "\"\(link.absoluteString)\"") == link)
+            #expect(PairingCode.link(in: "piru://session/1 https://kagerou.glass/piru \(link.absoluteString)") == link)
+        }
+    }
+
     @Test
     func `A pairing link is found inside a message`() {
         let url = code.url

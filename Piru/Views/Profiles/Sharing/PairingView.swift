@@ -90,7 +90,7 @@ struct PairingView: View {
         Section {
             VStack(spacing: Spacing.lg) {
                 if let code {
-                    PairingQRCode(text: code.url.absoluteString)
+                    PairingQRCode(text: code.appURL.absoluteString)
                         .frame(maxWidth: 240)
                         .accessibilityLabel(Text("Your pairing code"))
                 } else if let error {
