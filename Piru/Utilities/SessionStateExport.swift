@@ -152,10 +152,11 @@ extension SessionStateExport {
         // `liveWindowHours`), not merely one still inside its modeled window: a
         // long-acting compound (a vitamin, a depot) can read as "active" for
         // weeks, which must not make a days-old session render as happening now.
-        let active = InteractionChecker.activeEntries(from: allEntries)
+        let logged = allEntries.filter { $0.timestamp <= now }
+        let active = InteractionChecker.activeEntries(from: logged, at: now)
         let mostRecentActive = active.map(\.timestamp).max()
         let isLive = mostRecentActive.map { now.timeIntervalSince($0) < liveWindowHours * 3_600 } ?? false
-        let working = isLive ? active : allEntries
+        let working = isLive ? active : logged
         guard !working.isEmpty else { return nil }
         let tintMap = colors.tintMap
 
@@ -176,8 +177,17 @@ extension SessionStateExport {
         // brand can't title a total that isn't all that brand.
         var order: [String] = []
         var groups: [String: (name: String, entries: [DoseEntry], products: Set<String>)] = [:]
-        for entry in working {
-            let name = SubstanceLibrary.lookup(entry.substance)?.displayTitle ?? entry.substance
+        let workingIDs = Set(working.map(\.id))
+        for entry in logged {
+            let substance = SubstanceLibrary.lookup(entry.substance)
+            // A shared pool retains mass from drinks outside their individual
+            // effect windows. Only independent elimination follows that filter.
+            if isLive, !workingIDs.contains(entry.id),
+               SubstanceStore.shared.zeroOrderKinetics(
+                   forSubstanceName: substance?.name ?? entry.substance,
+                   weightKg: UserProfileStore.shared.effectiveWeightKg,
+               ) == nil { continue }
+            let name = substance?.displayTitle ?? entry.substance
             let key = name.lowercased()
             if groups[key] == nil { order.append(key); groups[key] = (name, [], []) }
             groups[key]?.entries.append(entry)

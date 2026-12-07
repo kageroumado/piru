@@ -107,6 +107,42 @@ struct ZeroOrderPKTests {
     }
 
     @Test
+    func `Alcohol state magnitudes stay proportional below the visibility floor and above heavy`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        func state(_ grams: Double) throws -> ActiveSubstanceState {
+            try #require(ActiveSubstanceState.from(
+                entry: DoseEntry(substance: "Alcohol", amount: grams, unit: "g"), tint: .neutral,
+            ))
+        }
+        let sip = try state(1)
+        let drink = try state(14)
+        let heavy = try state(56)
+        #expect(abs(sip.doseMagnitude * 14 - drink.doseMagnitude) < 1e-12)
+        #expect(abs(drink.doseMagnitude * 4 - heavy.doseMagnitude) < 1e-12)
+        #expect(sip.doseIntensity >= ActiveSubstanceState.minimumIntensity)
+    }
+
+    @Test
+    func `Journal dose-strength scaling ignores cleared and future alcohol occasions`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let start = Date(timeIntervalSince1970: 0)
+        func state(_ grams: Double, at date: Date) throws -> ActiveSubstanceState {
+            try #require(ActiveSubstanceState.from(
+                entry: DoseEntry(substance: "Alcohol", amount: grams, unit: "g", timestamp: date), tint: .neutral,
+            ))
+        }
+        let recent = try state(14, at: start)
+        let old = try state(140, at: start.addingTimeInterval(-7 * 86_400))
+        let future = try state(140, at: start.addingTimeInterval(7 * 86_400))
+        let current = try #require(TimelineCurveModel.zeroOrderDisplayCurve(for: [recent], weights: [recent.doseMagnitude]))
+        let history = try #require(TimelineCurveModel.zeroOrderDisplayCurve(
+            for: [old, recent, future], weights: [old.doseMagnitude, recent.doseMagnitude, future.doseMagnitude],
+        ))
+        let now = start.addingTimeInterval(3_600)
+        #expect(abs(current.value(at: now) - history.value(at: now)) < 1e-12)
+    }
+
+    @Test
     func `Normalized shape starts at zero, peaks at one, returns to zero`() throws {
         let peakT = PKModel.zeroOrderPeakMinutes(doseMg: oneDrinkMg, kinetics: ethanol)
         #expect(peakT > 0)

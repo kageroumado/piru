@@ -803,6 +803,13 @@ nonisolated enum TimelineCurveModel {
         return PKModel.ZeroOrderCourse(doses: doses, kinetics: kinetics)
     }
 
+    nonisolated static func zeroOrderDisplayCurve(for group: [ActiveSubstanceState], weights: [Double]) -> ZeroOrderDisplayCurve? {
+        guard group.count == weights.count else { return nil }
+        let sorted = zip(group, weights).sorted { $0.0.doseTimestamp < $1.0.doseTimestamp }
+        guard let course = zeroOrderCourse(for: sorted.map(\.0)) else { return nil }
+        return ZeroOrderDisplayCurve(course: course, weights: sorted.map(\.1))
+    }
+
     // MARK: - Lane Layout
 
     /// One lane per distinct substance, in first-dose order, carrying every dose
