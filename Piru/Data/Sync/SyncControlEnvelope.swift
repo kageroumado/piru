@@ -134,16 +134,27 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
-    /// The name of the device that removed this one from `journal`, when a removal of this device
-    /// stands in the record kept here: one that arrived from the remover, or from any member,
-    /// after the removal.
+    /// Why this device is out of a journal, as Settings ▸ Sharing says it.
+    struct Removal: Equatable {
+        /// The name of the device that removed this one; empty when the record does not name it.
+        let remover: String
+        /// This device had itself removed the device that removed it: both are out.
+        let mutual: Bool
+    }
+
+    /// How this device was removed from `journal`, when a removal of this device stands in the
+    /// record kept here: one that arrived from the remover, or from any member, after the
+    /// removal.
     static func removal(
         of identity: SyncIdentity, journal: UUID, members: SyncMembershipStore,
-    ) -> String? {
+    ) -> Removal? {
         guard let record = try? members.record(for: journal), let resolved = try? record.resolve(),
               let me = resolved.members[identity.device], me.removed
         else { return nil }
-        return me.removedBy.flatMap { resolved.members[$0]?.name } ?? ""
+        return Removal(
+            remover: me.removedBy.flatMap { resolved.members[$0]?.name } ?? "",
+            mutual: record.isRemovedMutually(identity.device),
+        )
     }
 
     /// What taking a control envelope did.

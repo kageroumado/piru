@@ -291,7 +291,7 @@ struct SyncRelayJoinTests {
         #expect(mac.members.removalNotices(journal).isEmpty)
 
         #expect(try await phone.pass(journal))
-        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members) == "Mac")
+        #expect(SyncMembershipGossip.removal(of: phone.identity, journal: journal, members: phone.members)?.remover == "Mac")
         #expect(try await tablet.pass(journal))
         #expect(SyncMembershipGossip.removal(of: tablet.identity, journal: journal, members: tablet.members) == nil)
 

@@ -65,6 +65,9 @@ final class SyncCoordinator {
     /// The name of the device that removed this one from its journal, for Settings ▸ Sharing; set
     /// when the removal lands and cleared when sync is turned on again.
     nonisolated static let removedFromKey = "sync.removedFrom"
+    /// Set beside ``removedFromKey`` when this device had itself removed the device that removed
+    /// it, so both are out.
+    nonisolated static let removedMutuallyKey = "sync.removedMutually"
 
     private static var now: Int64 {
         HybridClock.millis(Date())
@@ -187,7 +190,7 @@ final class SyncCoordinator {
     /// the owner's real journal yet, or the Keychain is locked).
     func turnOn() async -> JoinContext? {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
-        UserDefaults.standard.removeObject(forKey: Self.removedFromKey)
+        Self.clearRemoval()
         guard let lastStart, lastStart.eligible else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
             stop()
@@ -249,9 +252,10 @@ final class SyncCoordinator {
     /// Another device removed this one, and the record that says so arrived: sync turns off and
     /// the mailbox goes, then the device starts over as Reset Sync does, keeping every entry, so
     /// its next Join is a new device's. Settings ▸ Sharing says who removed it.
-    private func removed(by remover: String) async {
+    private func removed(_ removal: SyncMembershipGossip.Removal) async {
         log.notice("This device was removed from its journal")
-        UserDefaults.standard.set(remover, forKey: Self.removedFromKey)
+        UserDefaults.standard.set(removal.remover, forKey: Self.removedFromKey)
+        UserDefaults.standard.set(removal.mutual, forKey: Self.removedMutuallyKey)
         UserDefaults.standard.set(false, forKey: Self.enabledKey)
         await turnedOff()
         do {
@@ -262,6 +266,12 @@ final class SyncCoordinator {
         } catch {
             log.error("Sync not reset after removal: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    /// Forgets that another device removed this one: sync is on again, or it joined a journal.
+    nonisolated static func clearRemoval() {
+        UserDefaults.standard.removeObject(forKey: removedFromKey)
+        UserDefaults.standard.removeObject(forKey: removedMutuallyKey)
     }
 
     /// Starts again from what is saved: after this device joined a journal by code.
@@ -425,13 +435,13 @@ final class SyncCoordinator {
                 guard token == generation else { return }
             }
             try await running.transport.acknowledge(taken)
-            if let remover = SyncMembershipGossip.removal(
+            if let removal = SyncMembershipGossip.removal(
                 of: running.identity, journal: engine.replica.journal, members: running.members,
             ) {
                 passAgain = false
                 // Its own task: this pass may run in the listener, which leaving cancels, and the
                 // mailbox deletion must not be cancelled with it.
-                Task(name: "Leave the journal that removed this device") { await self.removed(by: remover) }
+                Task(name: "Leave the journal that removed this device") { await self.removed(removal) }
                 return
             }
             for reply in replies {

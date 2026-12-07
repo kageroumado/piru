@@ -23,6 +23,7 @@ RU = {
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ раньше удалили из этого журнала. На %2$@ открой Настройки ▸ Общий доступ и нажми «Сбросить синхронизацию», затем добавь его снова с новым кодом.",
     "This device was removed from its journal.": "Это устройство удалили из его журнала.",
     "This device was removed from %@'s journal.": "Это устройство удалили из журнала %@.",
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": "Синхронизация выключена: устройство, которое вы удалили, тоже удалило это. Ваши записи остались на этом устройстве. Чтобы снова синхронизировать, присоединитесь с кодом с другого устройства.",
     "Its entries are still here.": "Его записи остались здесь.",
     "Sharing": "Общий доступ",
     "Keep your journal on your other devices.": "Твой журнал и на других твоих устройствах.",

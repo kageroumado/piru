@@ -185467,6 +185467,58 @@
         }
       }
     },
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización se desactivó porque el dispositivo que quitaste también quitó este. Tus entradas se conservan en este dispositivo. Para volver a sincronizar, únete con un código desde otro dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización se desactivó porque el dispositivo que quitaste también quitó este. Tus entradas se conservan en este dispositivo. Para volver a sincronizar, únete con un código desde otro dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation a été désactivée, car l’appareil que vous avez retiré a aussi retiré celui-ci. Vos entrées sont conservées sur cet appareil. Pour synchroniser de nouveau, rejoignez avec un code depuis un autre appareil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기가 이 기기도 제거해서 동기화가 꺼졌습니다. 기록은 이 기기에 그대로 있습니다. 다시 동기화하려면 다른 기기에서 받은 코드로 참여하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sincronização foi desativada porque o dispositivo que você removeu também removeu este. Seus registros continuam neste dispositivo. Para sincronizar de novo, entre com um código de outro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизация выключена: устройство, которое вы удалили, тоже удалило это. Ваши записи остались на этом устройстве. Чтобы снова синхронизировать, присоединитесь с кодом с другого устройства."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步已关闭，因为你移除的设备也移除了这台设备。你的记录仍保留在这台设备上。要再次同步，请用另一台设备上的代码加入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步已關閉，因為你移除的裝置也移除了這台裝置。你的紀錄仍保留在這台裝置上。要再次同步，請用另一台裝置上的代碼加入。"
+          }
+        }
+      }
+    },
     "Sync your journal" : {
       "localizations" : {
         "es" : {

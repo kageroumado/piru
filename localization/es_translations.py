@@ -34,6 +34,7 @@ ES = {
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ se quitó de este diario antes. En %2$@, ve a Ajustes ▸ Compartir y toca Restablecer sincronización; luego añádelo de nuevo con un código nuevo.",
     "This device was removed from its journal.": "Este dispositivo se quitó de su diario.",
     "This device was removed from %@'s journal.": "Este dispositivo se quitó del diario de %@.",
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": "La sincronización se desactivó porque el dispositivo que quitaste también quitó este. Tus entradas se conservan en este dispositivo. Para volver a sincronizar, únete con un código desde otro dispositivo.",
     "Its entries are still here.": "Sus entradas siguen aquí.",
     "Sharing": "Compartir",
     "Keep your journal on your other devices.": "Ten tu diario también en tus otros dispositivos.",

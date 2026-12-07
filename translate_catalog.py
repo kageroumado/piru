@@ -55,6 +55,10 @@ T = {
         "这台设备已被移出%@的日记。",
         "這台裝置已被移出%@的日記。",
     ),
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": (
+        "同步已关闭，因为你移除的设备也移除了这台设备。你的记录仍保留在这台设备上。要再次同步，请用另一台设备上的代码加入。",
+        "同步已關閉，因為你移除的裝置也移除了這台裝置。你的紀錄仍保留在這台裝置上。要再次同步，請用另一台裝置上的代碼加入。",
+    ),
     "Its entries are still here.": ("它的记录仍在这里。", "它的紀錄仍在這裡。"),
     "Sharing": ("共享", "共享"),
     "Keep your journal on your other devices.": (
@@ -11430,6 +11434,7 @@ if __name__ == "__main__":
             "This device was removed from its journal.",
             "This device was removed from %@'s journal.",
             "Its entries are still here.",
+            "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.",
             "Your journal is on one other device.",
             "Your journal is on %lld other devices.",
             "Waiting for your other device. Open Piru there.",

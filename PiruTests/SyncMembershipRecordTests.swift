@@ -455,7 +455,7 @@ struct SyncMembershipRecordTests {
             #expect(resolved.active.map(\.device) == [mac.identity.device])
         }
         #expect(SyncMembershipGossip.removal(of: mac.identity, journal: journal, members: mac.members) == nil)
-        #expect(SyncMembershipGossip.removal(of: pad.identity, journal: journal, members: pad.members) != nil)
+        #expect(SyncMembershipGossip.removal(of: pad.identity, journal: journal, members: pad.members) == .init(remover: "", mutual: true))
 
         // The phone learns it is out once a record holding the removal reaches it.
         _ = try SyncMembershipGossip.take(.membership(removing), journal: journal, members: phone.members, identity: phone.identity)

@@ -18,6 +18,7 @@ FR: dict[str, str] = {
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@ a été retiré de ce journal auparavant. Sur %2$@, va dans Réglages ▸ Partage et touche Réinitialiser la synchro, puis ajoute-le à nouveau avec un nouveau code.",
     "This device was removed from its journal.": "Cet appareil a été retiré de son journal.",
     "This device was removed from %@'s journal.": "Cet appareil a été retiré du journal de %@.",
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": "La synchronisation a été désactivée, car l’appareil que vous avez retiré a aussi retiré celui-ci. Vos entrées sont conservées sur cet appareil. Pour synchroniser de nouveau, rejoignez avec un code depuis un autre appareil.",
     "Its entries are still here.": "Ses entrées sont toujours là.",
     "Sharing": "Partage",
     "Keep your journal on your other devices.": "Retrouve ton journal sur tes autres appareils.",

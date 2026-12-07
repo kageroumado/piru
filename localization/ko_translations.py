@@ -49,6 +49,7 @@ KO = {
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": "%1$@은(는) 전에 이 일지에서 제거되었습니다. %2$@에서 설정 ▸ 공유로 가서 동기화 재설정을 탭한 다음, 새 코드로 다시 추가하세요.",
     "This device was removed from its journal.": "이 기기는 일지에서 제거되었습니다.",
     "This device was removed from %@'s journal.": "이 기기는 %@의 일지에서 제거되었습니다.",
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": "제거한 기기가 이 기기도 제거해서 동기화가 꺼졌습니다. 기록은 이 기기에 그대로 있습니다. 다시 동기화하려면 다른 기기에서 받은 코드로 참여하세요.",
     "Its entries are still here.": "기록은 여기에 그대로 있습니다.",
     "Sharing": "공유",
     "Keep your journal on your other devices.": "다른 기기에도 저널을 두세요.",

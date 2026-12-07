@@ -78,12 +78,17 @@ private struct SharingOffList: View {
 /// That another device removed this one from its journal, until sync is turned on or joined again.
 private struct SharingRemovedSection: View {
     @AppStorage(SyncCoordinator.removedFromKey) private var remover: String?
+    @AppStorage(SyncCoordinator.removedMutuallyKey) private var mutual = false
 
     var body: some View {
         if let remover {
             Section {
                 Label {
-                    if remover.isEmpty {
+                    if mutual {
+                        Text(
+                            "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.",
+                        )
+                    } else if remover.isEmpty {
                         Text("This device was removed from its journal.")
                     } else {
                         Text("This device was removed from \(remover)'s journal.")
@@ -92,7 +97,9 @@ private struct SharingRemovedSection: View {
                     Image(systemName: "minus.circle")
                 }
             } footer: {
-                Text("Its entries are still here.")
+                if !mutual {
+                    Text("Its entries are still here.")
+                }
             }
             .listRowBackground(CardBackground())
         }

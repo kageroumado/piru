@@ -267,7 +267,7 @@ struct SyncJoinSetup {
             try SyncMembershipStore(stateDirectory: stateDirectory)
                 .install(verified, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
-            UserDefaults.standard.removeObject(forKey: SyncCoordinator.removedFromKey)
+            SyncCoordinator.clearRemoval()
             SyncCoordinator.clearSameAccountWait()
             await SyncCoordinator.shared.restart()
         }
