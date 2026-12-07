@@ -71,6 +71,9 @@ final nonisolated class SyncEngine {
     let context: ModelContext
     private(set) var replica: SyncReplica
     private var recovered = false
+    /// Peers whose last prints held only some of the differing buckets: the next round with each
+    /// starts once this one's state has arrived. Kept in memory; a relaunch catches up afresh.
+    private var continuing: Set<SyncDeviceID> = []
     /// What the engine wrote to the store since the last ``takeStoreChanges()``.
     private var storeChanges = SyncStoreChanges()
 
@@ -141,9 +144,19 @@ final nonisolated class SyncEngine {
             case let .reconcile(.prints(prints), sender):
                 guard reconcilesWith(sender) else { return [] }
                 let (send, request) = SyncReconcile.differences(prints, from: replica, types: types)
-                if request.isEmpty, isOwner(sender) { try caughtUp() }
-                guard !send.isEmpty || !request.isEmpty else { return [] }
-                return try stateEnvelopes(for: send, requested: request, to: sender, now: now)
+                let partial = prints.more == true
+                if partial { continuing.insert(sender) } else { continuing.remove(sender) }
+                if request.isEmpty, !partial, isOwner(sender) { try caughtUp() }
+                var replies: [SyncReply] = []
+                if !send.isEmpty || !request.isEmpty {
+                    replies = try stateEnvelopes(for: send, requested: request, to: sender, now: now)
+                }
+                // Nothing comes back from this round, so the next one starts now.
+                if partial, request.isEmpty {
+                    continuing.remove(sender)
+                    try replies.append(nextRound(with: sender))
+                }
+                return replies
             case .deferred:
                 let id = try state.enqueue(envelope, now: now, verified: false)
                 return try processInboxItems(now: now, replyingTo: id)
@@ -253,7 +266,7 @@ final nonisolated class SyncEngine {
         let (batch, captured) = next.capture(observed, membership: membership, now: now, causes: causes)
         let cleared = try store.removeStale(captured.staleRecords, from: &next)
         storeChanges.recordDeleted(captured.staleRecords)
-        let outbox = try batch.map { try [(sequence: $0.sequence, envelope: codec.seal($0))] } ?? []
+        let outbox = try (batch.map { next.split($0) } ?? []).map { try (sequence: $0.sequence, envelope: codec.seal($0)) }
         try state.commit(&next, outbox: outbox)
         replica = next
         if !cleared.isEmpty {
@@ -300,7 +313,10 @@ final nonisolated class SyncEngine {
                 let outcome = next.mergeState(message, from: sender, membership: membership, now: now)
                 return (outcome.applications, outcome.deferred == 0)
             }
-            if done, message.requested.isEmpty, isOwner(sender) { try caughtUp() }
+            if done, message.requested.isEmpty, message.more != true {
+                if continuing.remove(sender) != nil { return try [nextRound(with: sender)] }
+                if isOwner(sender) { try caughtUp() }
+            }
             guard done, !message.requested.isEmpty else { return [] }
             return try stateEnvelopes(for: message.requested, requested: [], to: sender, now: now)
         }
@@ -342,9 +358,14 @@ final nonisolated class SyncEngine {
         let waiting = next.awaitingCatchUp && hasPeers
         let observed = try store.observe(waiting ? Set(causes.keys) : touched.union(causes.keys))
         let (followUp, _) = next.capture(observed, membership: membership, now: now, causes: causes)
-        let outbox = try followUp.map { try [(sequence: $0.sequence, envelope: codec.seal($0))] } ?? []
+        let outbox = try (followUp.map { next.split($0) } ?? []).map { try (sequence: $0.sequence, envelope: codec.seal($0)) }
         try state.commit(&next, outbox: outbox, removingInbox: done ? [inbox] : [], clearingApplying: true)
         replica = next
+    }
+
+    /// The summary that starts the next round of a catch-up whose prints came in parts.
+    private func nextRound(with peer: SyncDeviceID) throws -> SyncReply {
+        try SyncReply(to: peer, envelope: codec.seal(SyncReconcile.summary(of: replica, to: peer, types: types)))
     }
 
     /// This device's state of `keys`, sealed, after capturing any local edit to them so the

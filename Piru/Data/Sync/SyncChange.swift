@@ -95,3 +95,40 @@ nonisolated struct SyncSequenceTracker: Hashable, Codable, Sendable {
         applied[batch.device] = compacted
     }
 }
+
+/// How much one batch or catch-up message may hold, so each seals into one relay envelope.
+nonisolated enum SyncPayloadBudget {
+    /// The most encoded bytes of changes or prints in one message. The signed envelope carries its
+    /// payload as base64, a third larger, so a message this size seals within the relay's largest
+    /// envelope (1 MiB, ``SyncSealedEnvelope``) even when nothing in it compresses.
+    static let bytes = 512 * 1024
+    /// Room kept for the fields around the list: ids, the sequence, the requested keys' framing.
+    static let margin = 4 * 1024
+
+    /// The encoded size of one list element, with the comma that follows it.
+    static func size(of item: some Encodable) -> Int {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return ((try? encoder.encode(item))?.count ?? 0) + 1
+    }
+
+    /// `items` in order, cut into runs of at most `count` whose encoded sizes add up to at most
+    /// `budget`. An element larger than the budget travels alone.
+    static func pieces<Item: Encodable>(_ items: [Item], budget: Int = bytes - margin, count: Int = .max) -> [[Item]] {
+        var pieces: [[Item]] = []
+        var piece: [Item] = []
+        var used = 0
+        for item in items {
+            let size = size(of: item)
+            if !piece.isEmpty, used + size > budget || piece.count >= count {
+                pieces.append(piece)
+                piece = []
+                used = 0
+            }
+            piece.append(item)
+            used += size
+        }
+        if !piece.isEmpty { pieces.append(piece) }
+        return pieces
+    }
+}

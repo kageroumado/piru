@@ -65,7 +65,7 @@ nonisolated struct SyncStore {
         var next = replica
         let touched = Set(batch.changes.map(\.record))
         if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
-            outgoing.append(pending)
+            outgoing += next.split(pending)
         }
         let outcome = next.merge(batch, membership: membership, now: now)
         guard case let .applied(applications, _) = outcome else {
@@ -83,7 +83,7 @@ nonisolated struct SyncStore {
         replica = next
         let observed = try observe(Set(causes.keys))
         if let followUp = replica.capture(observed, membership: membership, now: now, causes: causes).batch {
-            outgoing.append(followUp)
+            outgoing += replica.split(followUp)
         }
         return (outcome, outgoing)
     }

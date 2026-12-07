@@ -45,6 +45,9 @@ nonisolated enum SyncReconcile {
         let buckets: [Int]
         let records: [RecordPrint]
         var recipient: SyncDeviceID?
+        /// Set when more buckets differ than one message holds: these are the first of them, and
+        /// the initiator starts another round once this one is done.
+        var more: Bool?
     }
 
     struct RecordPrint: Hashable, Codable, Sendable {
@@ -59,6 +62,8 @@ nonisolated enum SyncReconcile {
         let changes: [SyncChange]
         let requested: [SyncRecordKey]
         var recipient: SyncDeviceID?
+        /// Set on every piece of a reply but the last.
+        var more: Bool?
     }
 
     /// The bucket a record falls in: the top byte of its key's FNV-1a.
@@ -212,13 +217,26 @@ nonisolated extension SyncReconcile {
         let mine = replica.ledger.bucketPrints(types: common)
         let differing = (0 ..< bucketCount).filter { mine[$0] != summary.buckets[$0].rawValue }
         let wanted = Set(differing)
-        let records = replica.ledger.fingerprints(types: common)
-            .filter { wanted.contains(bucket(of: $0.key)) }
-            .map { RecordPrint(record: $0.key, fingerprint: SyncFingerprint($0.value)) }
-            .sorted { $0.record < $1.record }
+        var byBucket: [Int: [RecordPrint]] = [:]
+        for (key, print) in replica.ledger.fingerprints(types: common) where wanted.contains(bucket(of: key)) {
+            byBucket[bucket(of: key), default: []].append(RecordPrint(record: key, fingerprint: SyncFingerprint(print)))
+        }
+        // Whole buckets, lowest first, as many as one message holds; at least one.
+        var buckets: [Int] = []
+        var records: [RecordPrint] = []
+        var used = 0
+        for bucket in differing {
+            let prints = byBucket[bucket] ?? []
+            let size = prints.reduce(4) { $0 + SyncPayloadBudget.size(of: $1) }
+            if !buckets.isEmpty, used + size > SyncPayloadBudget.bytes - SyncPayloadBudget.margin { break }
+            buckets.append(bucket)
+            records += prints
+            used += size
+        }
         return .prints(Prints(
-            journal: replica.journal, device: replica.device, types: common.sorted(), buckets: differing, records: records,
-            recipient: summary.device,
+            journal: replica.journal, device: replica.device, types: common.sorted(), buckets: buckets,
+            records: records.sorted { $0.record < $1.record }, recipient: summary.device,
+            more: buckets.count < differing.count ? true : nil,
         ))
     }
 
@@ -238,21 +256,24 @@ nonisolated extension SyncReconcile {
         return (send, request)
     }
 
-    /// The state messages carrying `keys`, in pieces of ``recordsPerMessage``. `requested` rides
-    /// on the last piece, so the peer answers once it has everything.
+    /// The state messages carrying `keys`, in pieces of at most ``recordsPerMessage`` records
+    /// and ``SyncPayloadBudget/bytes``. `requested` rides on the last piece, or on one of its own
+    /// when it would not fit there, so the peer answers once it has everything.
     static func stateMessages(
         for keys: [SyncRecordKey], requested: [SyncRecordKey], replica: SyncReplica,
         observed: [SyncRecordKey: [String: SyncValue]?], to peer: SyncDeviceID? = nil,
     ) -> [Message] {
         let changes = keys.flatMap { replica.ledger.stateChanges(of: $0, storeValues: observed[$0] ?? nil) }
-        var pieces: [[SyncChange]] = stride(from: 0, to: changes.count, by: recordsPerMessage).map {
-            Array(changes[$0 ..< min($0 + recordsPerMessage, changes.count)])
-        }
-        if pieces.isEmpty { pieces = [[]] }
+        let budget = SyncPayloadBudget.bytes - SyncPayloadBudget.margin
+        var pieces = SyncPayloadBudget.pieces(changes, budget: budget, count: recordsPerMessage)
+        let requestedSize = requested.reduce(0) { $0 + SyncPayloadBudget.size(of: $1) }
+        let lastSize = pieces.last?.reduce(0) { $0 + SyncPayloadBudget.size(of: $1) } ?? 0
+        if pieces.isEmpty || (!requested.isEmpty && lastSize + requestedSize > budget) { pieces.append([]) }
         return pieces.enumerated().map { index, piece in
-            .state(State(
+            let last = index == pieces.count - 1
+            return .state(State(
                 journal: replica.journal, device: replica.device, changes: piece,
-                requested: index == pieces.count - 1 ? requested : [], recipient: peer,
+                requested: last ? requested : [], recipient: peer, more: last ? nil : true,
             ))
         }
     }

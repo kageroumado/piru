@@ -105,6 +105,18 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         return (SyncBatch(journal: journal, device: device, sequence: sentSequence, changes: capture.changes), capture)
     }
 
+    /// `batch`, the one ``capture(_:membership:now:causes:)`` just numbered, as consecutive
+    /// batches whose changes each fit ``SyncPayloadBudget``: the first keeps its sequence and the
+    /// rest take the next ones, so a receiver's ranges see an ordinary run of batches.
+    mutating func split(_ batch: SyncBatch) -> [SyncBatch] {
+        let pieces = SyncPayloadBudget.pieces(batch.changes)
+        guard pieces.count > 1, batch.sequence == sentSequence else { return [batch] }
+        sentSequence += UInt64(pieces.count - 1)
+        return pieces.enumerated().map { index, changes in
+            SyncBatch(journal: journal, device: device, sequence: batch.sequence + UInt64(index), changes: changes)
+        }
+    }
+
     /// Folds trusted content into the portable state machine. Network callers use
     /// `receive(_:membership:now:)` with the capability returned by `SignedSyncBatch.open`.
     mutating func merge(_ batch: SyncBatch, membership: SyncMembership, now: Int64) -> ReceiveOutcome {
