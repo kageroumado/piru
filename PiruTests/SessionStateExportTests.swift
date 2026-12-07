@@ -134,6 +134,28 @@ struct SessionStateExportTests {
     }
 
     @Test
+    func `A separated drinking occasion cannot give the live export a past clear time`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let now = Date.now
+        let entries = [
+            DoseEntry(substance: "Alcohol", amount: 28, unit: "g", timestamp: now.addingTimeInterval(-5 * 3_600)),
+            DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: now.addingTimeInterval(-30 * 60)),
+        ]
+        let active = try #require(ActiveSubstanceCalculator.compute(from: entries, colorMap: [:], now: now).first)
+        let export = try #require(SessionStateExport.build(from: entries, colors: [], now: now))
+        #expect(export.isLive)
+        let alcohol = try #require(export.eliminations.first)
+        guard case let .zeroOrder(remaining, _, _, _, clear) = alcohol.model else {
+            Issue.record("Alcohol must use shared zero-order clearance")
+            return
+        }
+        #expect(abs(remaining - active.totalRemaining) < 1e-9)
+        #expect(clear >= entries[1].timestamp)
+        #expect(clear > now)
+        #expect(alcohol.horizonMinutes > entries[1].timestamp.timeIntervalSince(alcohol.groupStart) / 60)
+    }
+
+    @Test
     func `PDF renders to a non-empty document`() throws {
         let export = try #require(SessionStateExport.build(from: seedActive(), colors: []))
         let data = SessionReportPDF.render(export)

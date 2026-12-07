@@ -92,6 +92,14 @@ struct ZeroOrderCourseTests {
     }
 
     @Test
+    func `A threshold crossing after separated occasions never predates the last drink`() throws {
+        let pooled = course([(0, 28_000), (300, 14_000)])
+        let clear = try #require(pooled.dateUntilRemaining(0.02 * 42_000))
+        #expect(clear > date(400))
+        #expect(pooled.content(at: clear).remainingMg <= 0.02 * 42_000)
+    }
+
+    @Test
     func `BAC converts circulating mg into g per deciliter using body weight`() throws {
         let pooled = course([(0, 40_000)])
         let mg = pooled.content(at: date(100)).circulatingMg

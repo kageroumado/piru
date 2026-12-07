@@ -413,7 +413,10 @@ extension SessionStateExport {
         }
         let maxOffset = doses.map(\.offsetMinutes).max() ?? 0
         let cap = maxOffset + totalGrams * 1_000 / kinetics.vmaxMgPerMin + 180
-        let cross = crossings(body: body, total: totalGrams, targets: [0.5, 0.1, 0.02], cap: cap)
+        let cross = [0.5, 0.1, 0.02].map { fraction in
+            course.dateUntilRemaining(fraction * totalGrams * 1_000 * kinetics.bioavailability)
+                .map { $0.timeIntervalSince(groupStart) / 60 } ?? cap
+        }
         let horizon = max(cross[2], 1)
         let nowGlobal = max(0, now.timeIntervalSince(groupStart) / 60)
         let remaining = body(nowGlobal)
