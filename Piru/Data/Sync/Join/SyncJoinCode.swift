@@ -128,12 +128,26 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
         (try? Curve25519.Signing.PublicKey(rawRepresentation: signingKey)) != nil
             && (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: agreementKey)) != nil
     }
+
+    /// Every field, each length-prefixed (u64 big-endian) in a fixed order: device id (16 bytes),
+    /// signing key, agreement key, name (UTF-8), platform (UTF-8). The commit and the transcript
+    /// hash these bytes, so a name or device id rewritten on the way changes both.
+    var canonicalBytes: Data {
+        var bytes = Data()
+        bytes.appendLengthPrefixed(device.bytes)
+        bytes.appendLengthPrefixed(signingKey)
+        bytes.appendLengthPrefixed(agreementKey)
+        bytes.appendLengthPrefixed(Data(name.utf8))
+        bytes.appendLengthPrefixed(Data(platform.utf8))
+        return bytes
+    }
 }
 
 /// The messages of a join, in the order they must appear in the slot: three, or four when the
 /// new device scanned the code.
 nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
-    /// 1, new device: `SHA-256(signing key ‖ agreement key ‖ nonce)`.
+    /// 1, new device: `SHA-256(party ‖ nonce)` over its whole ``SyncJoinParty``, so once it sees
+    /// the old device's nonce it can change neither its keys nor its name or device id.
     case commit(Data)
     /// 2, old device: its keys, the journal and a fresh nonce, sent after the commit fixes the
     /// new device's nonce, so neither side can choose the check words.
@@ -152,8 +166,11 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
         SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
     }
 
-    static func commitment(signingKey: Data, agreementKey: Data, nonce: Data) -> Data {
-        Data(SHA256.hash(data: signingKey + agreementKey + nonce))
+    /// `SHA-256(canonical party ‖ length-prefixed nonce)`.
+    static func commitment(_ party: SyncJoinParty, nonce: Data) -> Data {
+        var bytes = party.canonicalBytes
+        bytes.appendLengthPrefixed(nonce)
+        return Data(SHA256.hash(data: bytes))
     }
 
     var encoded: Data {
@@ -185,12 +202,17 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
 nonisolated enum SyncJoinCheck {
     private static let context = Data("glass.kagerou.piru.sync.join.sas.v1\n".utf8)
 
-    /// What the check words are drawn from, and what binds the welcome to this exchange:
-    /// `SHA-256(context ‖ old keys ‖ new keys ‖ old nonce ‖ new nonce)`.
-    static func transcript(old: SyncJoinParty, new: SyncJoinParty, oldNonce: Data, nonce: Data) -> Data {
-        Data(SHA256.hash(
-            data: context + old.signingKey + old.agreementKey + new.signingKey + new.agreementKey + oldNonce + nonce,
-        ))
+    /// What the check words are drawn from, what the scan proofs cover, and what binds the welcome
+    /// to this exchange: `SHA-256(context ‖ old party ‖ new party ‖ journal ‖ old nonce ‖ new nonce)`,
+    /// each party as its ``SyncJoinParty/canonicalBytes`` and the rest length-prefixed. The names,
+    /// device ids and journal the screens show are all in it, so the relay cannot rewrite one
+    /// without changing the words and failing the proofs.
+    static func transcript(old: SyncJoinParty, new: SyncJoinParty, journal: UUID, oldNonce: Data, nonce: Data) -> Data {
+        var bytes = context + old.canonicalBytes + new.canonicalBytes
+        bytes.appendLengthPrefixed(withUnsafeBytes(of: journal.uuid) { Data($0) })
+        bytes.appendLengthPrefixed(oldNonce)
+        bytes.appendLengthPrefixed(nonce)
+        return Data(SHA256.hash(data: bytes))
     }
 
     /// The first 33 bits of the transcript as three word positions, 11 bits each, high bits first.
@@ -200,8 +222,8 @@ nonisolated enum SyncJoinCheck {
         return [Int(bits >> 22 & 0x7FF), Int(bits >> 11 & 0x7FF), Int(bits & 0x7FF)]
     }
 
-    static func words(old: SyncJoinParty, new: SyncJoinParty, oldNonce: Data, nonce: Data) -> [String] {
-        wordNumbers(transcript: transcript(old: old, new: new, oldNonce: oldNonce, nonce: nonce))
+    static func words(old: SyncJoinParty, new: SyncJoinParty, journal: UUID, oldNonce: Data, nonce: Data) -> [String] {
+        wordNumbers(transcript: transcript(old: old, new: new, journal: journal, oldNonce: oldNonce, nonce: nonce))
             .map { SyncJoinWords.all[$0] }
     }
 }
@@ -267,9 +289,10 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
 ///
 /// `key = HKDF-SHA256(ikm: secret, salt: empty, info: "glass.kagerou.piru.sync.join.scan.v1", 32 bytes)`
 /// and `proof = HMAC-SHA256(key, role ‖ "\n" ‖ transcript)`, where role is `guest` or `host` and
-/// the transcript is ``SyncJoinCheck/transcript(old:new:oldNonce:nonce:)``, over both devices' keys
-/// and both nonces. A side whose keys were swapped on the way computes another transcript, and
-/// only a holder of the secret can make a proof for it.
+/// the transcript is ``SyncJoinCheck/transcript(old:new:journal:oldNonce:nonce:)``, over both
+/// devices' keys, names and ids, the journal and both nonces. A side whose keys or name were
+/// swapped on the way computes another transcript, and only a holder of the secret can make a
+/// proof for it.
 nonisolated enum SyncJoinScanProof {
     static let secretLength = 16
     static let length = 32

@@ -60,7 +60,9 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
         self.guest = guest
         self.journal = journal
         self.scanned = scanned
-        transcript = SyncJoinCheck.transcript(old: host, new: guest, oldNonce: hostNonce, nonce: guestNonce)
+        transcript = SyncJoinCheck.transcript(
+            old: host, new: guest, journal: journal, oldNonce: hostNonce, nonce: guestNonce,
+        )
     }
 
     private init(_ confirmation: Self, scanned: Bool) {
@@ -152,9 +154,7 @@ nonisolated struct SyncJoinHost: Sendable {
                 return fail(.malformed)
             }
             guard party.mailbox == guest else { return fail(.wrongSender) }
-            guard SyncJoinMessage.commitment(signingKey: party.signingKey, agreementKey: party.agreementKey, nonce: nonce)
-                == commit
-            else { return fail(.commitMismatch) }
+            guard SyncJoinMessage.commitment(party, nonce: nonce) == commit else { return fail(.commitMismatch) }
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
             let confirmation = SyncJoinConfirmation(
                 host: me, guest: party, journal: journal, hostNonce: self.nonce, guestNonce: nonce,
@@ -222,9 +222,7 @@ nonisolated struct SyncJoinGuest: Sendable {
     /// The first message: posted before reading anything.
     var commit: Data {
         get throws {
-            try SyncJoinMessage.commit(SyncJoinMessage.commitment(
-                signingKey: me.signingKey, agreementKey: me.agreementKey, nonce: nonce,
-            )).encoded
+            try SyncJoinMessage.commit(SyncJoinMessage.commitment(me, nonce: nonce)).encoded
         }
     }
 
@@ -253,7 +251,10 @@ nonisolated struct SyncJoinGuest: Sendable {
             guard party.device != me.device, party.signingKey != me.signingKey else { return fail(.wrongSender) }
             let proof = secret.map { secret in
                 SyncJoinScanProof.proof(
-                    .guest, transcript: SyncJoinCheck.transcript(old: party, new: me, oldNonce: hostNonce, nonce: nonce),
+                    .guest,
+                    transcript: SyncJoinCheck.transcript(
+                        old: party, new: me, journal: journal, oldNonce: hostNonce, nonce: nonce,
+                    ),
                     secret: secret,
                 )
             }
