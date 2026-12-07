@@ -98,13 +98,14 @@ struct SyncAdmissionKeyTests {
     }
 
     @Test
-    func `A removal rotates the key: the old key's later admissions do not count, the new key's do`() throws {
+    func `After a removal and a rekey, the old key's later admissions do not count, the new key's do`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity(), e = makeIdentity()
         let old = SyncAdmissionKey.random(), new = SyncAdmissionKey.random()
         var record = try founded(by: a, key: old)
         try record.admit(b, name: "", platform: "iOS", with: old, now: 2)
         let beforeRemoval = record.statements.keys.sorted()
-        try record.remove(b.device, by: a, rotatingTo: new.publicKeys, now: 3)
+        try record.remove(b.device, by: a, now: 3)
+        try record.rekey(to: new.publicKeys, by: a, now: 3)
         #expect(try record.resolve().admissionKeys.keys.sorted() == [new.publicKeys.signer])
 
         #expect(throws: SyncMembershipRecord.SignError.notAMember) {
@@ -138,13 +139,13 @@ struct SyncAdmissionKeyTests {
     }
 
     @Test
-    func `What the old key admitted before the rotating removal saw it stands`() throws {
+    func `What the key admitted before the removal saw it stands`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
-        let old = SyncAdmissionKey.random(), new = SyncAdmissionKey.random()
+        let old = SyncAdmissionKey.random()
         var record = try founded(by: a, key: old)
         try record.admit(b, name: "", platform: "iOS", with: old, now: 2)
         try record.admit(c, by: a, person: owner, now: 3)
-        try record.remove(c.device, by: a, rotatingTo: new.publicKeys, now: 4)
+        try record.remove(c.device, by: a, now: 4)
         #expect(try record.resolve().active.map(\.device) == [a.device, b.device])
     }
 
@@ -158,7 +159,8 @@ struct SyncAdmissionKeyTests {
         #expect(try record.resolve().members[c.device]?.addedBy == b.device)
 
         let new = SyncAdmissionKey.random()
-        try record.remove(b.device, by: a, rotatingTo: new.publicKeys, now: 4)
+        try record.remove(b.device, by: a, now: 4)
+        try record.rekey(to: new.publicKeys, by: a, now: 4)
         let resolved = try record.resolve()
         #expect(resolved.members[b.device]?.removed == true)
         #expect(resolved.isActive(c.device))
@@ -174,7 +176,7 @@ struct SyncAdmissionKeyTests {
         var record = try founded(by: a, key: key)
         try record.admit(b, name: "", platform: "iOS", with: key, now: 2)
         let bSaw = record.statements.keys.sorted()
-        try record.remove(b.device, by: a, rotatingTo: SyncAdmissionKey.random().publicKeys, now: 3)
+        try record.remove(b.device, by: a, now: 3)
 
         let bAgain = makeIdentity()
         // With the key, as though it had not heard of the removal and as though it had...
@@ -191,15 +193,17 @@ struct SyncAdmissionKeyTests {
     }
 
     @Test
-    func `Concurrent rotating removals leave both new keys current`() throws {
+    func `Concurrent rekeys after concurrent removals leave both new keys current`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         let k0 = SyncAdmissionKey.random(), k1 = SyncAdmissionKey.random(), k2 = SyncAdmissionKey.random()
         var record = try founded(by: a, key: k0)
         try record.admit(b, by: a, person: owner, now: 2)
         try record.admit(c, by: a, person: owner, now: 3)
         var other = record
-        try record.remove(c.device, by: a, rotatingTo: k1.publicKeys, now: 4)
-        try other.remove(c.device, by: b, rotatingTo: k2.publicKeys, now: 4)
+        try record.remove(c.device, by: a, now: 4)
+        try record.rekey(to: k1.publicKeys, by: a, now: 4)
+        try other.remove(c.device, by: b, now: 4)
+        try other.rekey(to: k2.publicKeys, by: b, now: 4)
         record.merge(other)
         let keys = try record.resolve().admissionKeys.keys
         #expect(Set(keys) == [k1.publicKeys.signer, k2.publicKeys.signer])

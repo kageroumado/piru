@@ -2,9 +2,9 @@ import CryptoKit
 import Foundation
 
 /// A journal's admission key: what lets a device signed into the same Apple Account admit itself
-/// with no code. The founding statement names it and every removal replaces it
-/// (``SyncMembershipRecord/resolve()``, rule 6). Its private half travels only in iCloud Keychain
-/// (``SyncSameAccount``); its public half is in the membership record.
+/// with no code. The founding statement names it, every removal retires it, and Turn On Automatic
+/// Joining names a fresh one (``SyncMembershipRecord/resolve()``, rule 6). Its private half travels
+/// only in iCloud Keychain (``SyncSameAccount``); its public half is in the membership record.
 nonisolated struct SyncAdmissionKey: Sendable {
     /// Signs the admissions the key makes, under the membership context, and the requests its
     /// courier makes to the relay, under the relay's.
@@ -66,10 +66,10 @@ extension SyncDeviceID {
 
 extension SyncMembershipStatement {
     /// The signer ids this statement names a signing key for: the device it founds or admits,
-    /// and the admission key a founding statement or removal makes current.
+    /// and the admission key a founding statement or rekey makes current.
     nonisolated var namedSigners: [SyncDeviceID] {
         var signers = [device]
-        if kind != .admit, let admissionKey {
+        if kind == .found || kind == .rekey, let admissionKey {
             signers.append(.admission(admissionKey))
         }
         return signers
@@ -115,6 +115,11 @@ nonisolated enum SyncSameAccount {
         case locked
     }
 
+    /// Whether this platform has an account-wide Keychain to leave the key in.
+    static var isAvailable: Bool {
+        !(storage is NoSecretStorage)
+    }
+
     /// The usable item, or `nil` when there is none, it does not decode, or its key no longer
     /// admits. Any Keychain failure other than a lock reads as no item, so sync falls back to codes.
     static func usable(in storage: any SecretStorage = storage) throws(ReadError) -> Usable? {
@@ -148,7 +153,7 @@ nonisolated enum SyncSameAccount {
     }
 
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and
-    /// after a removal made `key` current. Writes over an item for the same journal, an unusable
+    /// after Turn On Automatic Joining named `key`. Writes over an item for the same journal, an unusable
     /// one, or none; an item naming another journal whose key still admits stays, since that is
     /// the journal the account's devices join.
     static func publish(_ record: SyncMembershipRecord, key: SyncAdmissionKey, to storage: any SecretStorage = storage) {
@@ -202,16 +207,33 @@ nonisolated enum SyncSameAccount {
         return record
     }
 
-    /// Removes `device` and rotates the journal's admission key: the removal retires every key
-    /// before it, and the fresh one it names goes to the account's other devices, so a removed
-    /// device that kept the old key cannot admit itself again.
+    /// Removes `device` and pauses automatic joining: the removal retires every admission key
+    /// before it and names none, and the item takes the record with its key now retired. A
+    /// removed device still signed into the account finds no key that admits, until someone
+    /// turns automatic joining on again (``resumeJoining(journal:in:by:now:storage:)``).
     static func remove(
         _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
     ) throws {
+        let record = try members.remove(device, journal: journal, by: identity, now: now)
+        refresh(record, in: storage)
+    }
+
+    /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
+    /// leaves it, with the record, for the account's other devices.
+    static func resumeJoining(
+        journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
+        storage: any SecretStorage = storage,
+    ) throws {
         let key = SyncAdmissionKey.random()
-        let record = try members.remove(device, journal: journal, by: identity, rotatingTo: key.publicKeys, now: now)
+        let record = try members.rekey(journal: journal, to: key.publicKeys, by: identity, now: now)
         publish(record, key: key, to: storage)
+    }
+
+    /// Whether automatic joining is paused in `resolved`: a removal retired the journal's
+    /// admission key and no key is current.
+    static func isPaused(_ resolved: SyncMembershipRecord.Resolved) -> Bool {
+        resolved.admissionKeys.isEmpty && !resolved.retiredKeys.isEmpty
     }
 
     /// Signs `identity` into the account's journal with its key: the record this device joins with.
