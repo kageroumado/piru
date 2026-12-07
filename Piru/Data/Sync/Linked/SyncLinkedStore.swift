@@ -52,7 +52,7 @@ nonisolated extension SyncMembershipStore {
         guard record.journal == link.journal else { return false }
         if var existing = try self.record(for: link.journal) {
             guard existing.anchor == record.anchor else { return false }
-            existing.merge(existing.withoutLinkedOverreach(record))
+            existing.mergeWithinLinkedBudgets(record)
             try save(existing)
         } else {
             guard let resolved = try? record.resolve(), resolved.owner != link.me else { return false }

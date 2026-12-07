@@ -60,7 +60,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     @discardableResult
     func merge(_ incoming: SyncMembershipRecord, identity: SyncIdentity) throws -> Bool {
         if var record = try record(for: incoming.journal) {
-            guard record.merge(record.withoutLinkedOverreach(incoming)) else { return false }
+            guard record.mergeWithinLinkedBudgets(incoming) else { return false }
             try save(record)
             return true
         }

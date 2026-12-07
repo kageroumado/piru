@@ -232,7 +232,7 @@ struct SyncLinkedMembershipTests {
         let forged = Set(incoming.statements.keys).subtracting(home.record.statements.keys)
         #expect(forged.count == 1)
         var mine = home.record
-        mine.merge(mine.withoutLinkedOverreach(incoming))
+        mine.mergeWithinLinkedBudgets(incoming)
         #expect(Set(mine.statements.keys).isDisjoint(with: forged))
     }
 }

@@ -1662,6 +1662,8 @@ nonisolated extension SyncMembershipRecord {
 
     /// The most devices of one linked person their own devices may admit (rule 7.4).
     static let maxLinkedDevices = 16
+    /// The most statements one linked budget keeps (rule 7.10, ``SyncLinkedBudgets``).
+    static let maxLinkedBudget = 32
 
     /// Rule 7: what a linked person's device may sign. `signer` is a verified, active member in
     /// `past`, the state the statement's own past builds.
@@ -1758,42 +1760,31 @@ nonisolated extension SyncMembershipRecord {
             .map { (id, $0) }
     }
 
-    /// `incoming` less what an unplaced signer (``SyncLinkedPlacer``) signed, what a linked one
-    /// signed that rule 7 can never let count (anything but an admission or removal of its own
-    /// person's device), and past ``maxLinkedDevices`` times two per budget, counting what this
-    /// record holds. So a linked person never fills the budgets, however many devices they admit.
-    func withoutLinkedOverreach(_ incoming: Self) -> Self {
-        guard let resolved = try? resolve() else { return incoming }
-        let admissions = incoming.index.decoded.filter { $0.value.kind == .admit }
-        var placer = SyncLinkedPlacer(resolved: resolved, admissions: admissions, signedWith: incoming.index.signedWith)
-        let admitted = Dictionary(
-            admissions.values.compactMap { statement in statement.person.map { (statement.device, $0) } },
-            uniquingKeysWith: { first, _ in first },
-        )
-        var counts: [SyncLinkedPlacer.Budget: Int] = [:]
-        for (id, statement) in index.decoded {
-            if case let .linked(_, budget) = placer.place(statement.signer, key: index.signedWith[id]) { counts[budget, default: 0] += 1 }
+    /// Merges `incoming` keeping only what rule 7.10 keeps of this record and `incoming` together
+    /// (``SyncLinkedBudgets``): a linked signer's statement that rule 7 can never let count goes,
+    /// and each linked budget keeps its first ``maxLinkedBudget``, evicting from this record too.
+    /// What stays depends only on the statements, so every member holding the same ones keeps
+    /// the same, and a linked person never fills the record, however many devices of their own
+    /// they admit. Answers whether the record's statements changed.
+    @discardableResult
+    mutating func mergeWithinLinkedBudgets(_ incoming: Self) -> Bool {
+        guard incoming.journal == journal, incoming.anchor == anchor else { return false }
+        let held = Set(statements.keys)
+        let kept = SyncLinkedBudgets(
+            anchor: anchor, statements: incoming.index.decoded.merging(index.decoded) { _, mine in mine },
+            signedWith: incoming.index.signedWith.merging(index.signedWith) { _, mine in mine },
+        ).kept
+        if !held.isSubset(of: kept),
+           let rest = try? Self(journal: journal, anchor: anchor, statements: statements.filter { kept.contains($0.key) }) {
+            self = rest
         }
-        var kept: [String: SignedSyncMembershipStatement] = [:]
-        for (id, signed) in incoming.statements.sorted(by: { $0.key < $1.key }) {
-            let statement = statements[id] == nil ? incoming.index.decoded[id] : nil
-            let place = statement.map { placer.place($0.signer, key: incoming.index.signedWith[id]) } ?? .owner
-            guard let statement, case let .linked(person, budget) = place else {
-                kept[id] = place == .owner ? signed : nil
-                continue
-            }
-            let target = resolved.members[statement.device]?.person ?? admitted[statement.device]
-            let allowed = switch statement.kind {
-            case .admit: statement.person == person
-            case .remove: target == person
-            default: false
-            }
-            if allowed, counts[budget, default: 0] < Self.maxLinkedDevices * 2 {
-                counts[budget, default: 0] += 1
-                kept[id] = signed
-            }
+        if Set(incoming.statements.keys).isSubset(of: kept) {
+            merge(incoming)
+        } else if let taken = try? Self(
+            journal: journal, anchor: anchor, statements: incoming.statements.filter { kept.contains($0.key) },
+        ) {
+            merge(taken)
         }
-        guard kept.count < incoming.statements.count else { return incoming }
-        return (try? Self(journal: incoming.journal, anchor: incoming.anchor, statements: kept)) ?? incoming
+        return Set(statements.keys) != held
     }
 }

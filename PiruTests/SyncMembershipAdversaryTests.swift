@@ -709,11 +709,98 @@ nonisolated struct SyncMembershipAdversaryTests {
         #expect(incoming.statements.count == flood.count)
 
         var mine = record
-        mine.merge(mine.withoutLinkedOverreach(incoming))
+        mine.mergeWithinLinkedBudgets(incoming)
         #expect(rekeys.allSatisfy { mine.statements[$0] == nil })
         #expect(try puppets.allSatisfy { try mine.resolve().isActive($0.identity.device) })
         try mine.stopSharing(with: reader, by: f, now: 50)
         #expect(try mine.resolve().shares[reader]?.scope == nil)
+    }
+
+    /// F shares with L and admits L's phone and tablet. A thief on the phone signs 33 statements
+    /// rule 7 lets count: a removal of the tablet and 32 admissions of devices of its own. One
+    /// replica gets the removal and 31 admissions, the other all 32 admissions, so each holds a
+    /// full budget of its own. After gossip both keep the same 32, the first by clock and id,
+    /// evicting what they held past them, and resolve the same members; F still signs.
+    @Test
+    func `Replicas fed different parts of a linked budget keep the same part`() throws {
+        var mix = Mix(state: 0xF7)
+        let f = mix.identity(), phone = mix.identity(), tablet = mix.identity()
+        let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
+        let reader = mix.uuid()
+        var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
+        try record.share(with: reader, scope: .everything, by: f, now: 2)
+        for (index, device) in [phone, tablet].enumerated() {
+            try record.admit(device.device, person: reader, signingKey: device.signingKey.publicKey.rawRepresentation, agreementKey: device.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: Int64(3 + index))
+        }
+        let honest = try record.resolve()
+        let phoneAdmission = try #require(honest.members[phone.device]?.admission)
+        let tabletAdmission = try #require(honest.members[tablet.device]?.admission)
+        let removal = try forger.remove(tablet.device, by: phone, seen: [phoneAdmission, tabletAdmission])
+        let admissions = try (0 ..< SyncMembershipRecord.maxLinkedBudget).map { _ in
+            try forger.admit(mix.identity(), signer: phone.device, key: phone.signingKey, seen: [phoneAdmission], person: reader)
+        }
+        let flood = [removal] + admissions
+        let first = Set(flood.map(\.id).sorted().prefix(SyncMembershipRecord.maxLinkedBudget))
+        let held = Array(record.statements.values)
+
+        var one = record, other = record
+        try one.mergeWithinLinkedBudgets(record.carrying(held + [removal] + admissions.dropFirst()))
+        try other.mergeWithinLinkedBudgets(record.carrying(held + admissions))
+        #expect(one.statements[removal.id] != nil)
+        one.mergeWithinLinkedBudgets(other)
+        other.mergeWithinLinkedBudgets(one)
+        let changed = one.mergeWithinLinkedBudgets(other)
+        #expect(!changed)
+
+        let floodIDs = Set(flood.map(\.id))
+        #expect(Set(one.statements.keys).intersection(floodIDs) == first)
+        #expect(Set(other.statements.keys).intersection(floodIDs) == first)
+        let members = try one.resolve().members
+        #expect(try other.resolve().members == members)
+        #expect(members[tablet.device]?.removed == first.contains(removal.id))
+        try one.stopSharing(with: reader, by: f, now: 50)
+        #expect(try one.resolve().shares[reader]?.scope == nil)
+    }
+
+    /// F shares with L and admits L's phone, which admits L's tablet; the tablet admits the
+    /// phone's id under the phone's own key, so two chains place the phone, one through the
+    /// tablet, which the phone placed. Both flood. Every delivery order of the same statements
+    /// leaves the same statements kept: no signer's budget depends on which walk reached it first.
+    @Test
+    func `A signer two admission chains place keeps the same statements in every delivery order`() throws {
+        var mix = Mix(state: 0xF8)
+        let f = mix.identity(), phone = mix.identity(), tablet = mix.identity()
+        let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
+        let reader = mix.uuid()
+        var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
+        try record.share(with: reader, scope: .everything, by: f, now: 2)
+        try record.admit(phone.device, person: reader, signingKey: phone.signingKey.publicKey.rawRepresentation, agreementKey: phone.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 3)
+        let phoneAdmission = try #require(record.resolve().members[phone.device]?.admission)
+        let tabletAdmission = try forger.admit(tablet, signer: phone.device, key: phone.signingKey, seen: [phoneAdmission], at: 0, person: reader)
+        let back = try forger.admit(phone, signer: tablet.device, key: tablet.signingKey, seen: [tabletAdmission.id], at: 0, person: reader)
+        var flood = [tabletAdmission, back]
+        for index in 0 ..< 40 {
+            try flood.append(forger.remove(tablet.device, by: phone, seen: [back.id], at: Int64(1 + index % 7)))
+            try flood.append(forger.admit(mix.identity(), signer: tablet.device, key: tablet.signingKey, seen: [back.id], at: Int64(index % 5), person: reader))
+        }
+        let held = Array(record.statements.values)
+
+        var kept: [Set<String>] = []
+        var members: [[SyncDeviceID: SyncMembershipRecord.Member]] = []
+        for _ in 0 ..< 8 {
+            var replica = try record.bare()
+            var rest = flood.shuffled(using: &mix)
+            while !rest.isEmpty {
+                let piece = rest.prefix(Int.random(in: 1 ... 9, using: &mix))
+                rest.removeFirst(piece.count)
+                try replica.mergeWithinLinkedBudgets(record.carrying(held + flood.prefix(2) + piece))
+            }
+            kept.append(Set(replica.statements.keys))
+            try members.append(replica.resolve().members)
+        }
+        #expect(kept.allSatisfy { $0 == kept[0] })
+        #expect(members.allSatisfy { $0 == members[0] })
+        #expect(kept[0].intersection(flood.map(\.id)).count <= 2 * SyncMembershipRecord.maxLinkedBudget + 2)
     }
 
     /// Histories the fuzzer once failed on, replayed: a removed device's removal of itself (190),
@@ -1048,9 +1135,11 @@ nonisolated struct SyncMembershipAdversaryTests {
     /// Random histories against a linked person's device: F's journal, with owner devices
     /// admitted by device or by key, shared with L, whose devices F admits; one of them, X, signs
     /// backdated admissions of owner ids (with its own keys or copied ones), removals of owner
-    /// devices and of L's others, puppets that remove in turn, before and after F stops sharing.
-    /// L's own journal then removes X and its puppets, and L's honest devices answer with revoking
-    /// removals of every one of them from what they hold. X feeds each of three replicas its own part.
+    /// devices and of L's others, puppets that remove in turn, before and after F stops sharing,
+    /// and in half the histories a flood past one budget, by X or a puppet. L's own journal then
+    /// removes X and its puppets, and L's honest devices answer with revoking removals of every
+    /// one of them from what they hold. X feeds each of three replicas its own part, and every
+    /// merge goes through the linked budgets, as the app's does.
     @Test(arguments: 0 ..< 8)
     func `Random attacks by a linked device never touch the owner's devices and end its reading`(batch: UInt64) throws {
         for seed in batch * 4 ..< (batch + 1) * 4 {
@@ -1064,7 +1153,8 @@ nonisolated struct SyncMembershipAdversaryTests {
     /// 2. once L's honest devices answer, X and its puppets are out, and an honest device of L
     ///    that is out went out on a ring, or was admitted by one that did before it saw the
     ///    thief's removal;
-    /// 3. replicas X fed different parts, after gossip, resolve the same members.
+    /// 3. replicas X fed different parts, after gossip, keep the same part of the flood and
+    ///    resolve the same members.
     static func fuzzLinked(seed: UInt64) throws {
         var mix = Mix(state: seed &* 0x9E37_79B9_7F4A_7C15 &+ 7)
         let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
@@ -1144,6 +1234,34 @@ nonisolated struct SyncMembershipAdversaryTests {
             clock += 1
         }
 
+        // A flood past one budget: X, or a puppet of its own, signs 33 to 44 statements rule 7
+        // lets count (admissions of devices of its own, removals), and each replica gets its own
+        // part of them. Drawn from its own generator.
+        var spill = Mix(state: seed ^ 0xB0D6E7)
+        var flood: [SignedSyncMembershipStatement] = []
+        var floodPuppets: [SyncDeviceID] = []
+        if Bool.random(using: &spill) {
+            var flooder: (identity: SyncIdentity, admission: String) = (thief, thiefAdmission)
+            if Bool.random(using: &spill) {
+                let puppet = spill.identity()
+                let admitted = try forger.admit(puppet, signer: thief.device, key: thief.signingKey, seen: [thiefAdmission], person: reader)
+                flood.append(admitted)
+                floodPuppets.append(puppet.device)
+                flooder = (puppet, admitted.id)
+            }
+            for _ in 0 ..< Int.random(in: 33 ... 44, using: &spill) {
+                let at = Int64.random(in: 0 ... 20, using: &spill)
+                if Bool.random(using: &spill) {
+                    let puppet = spill.identity()
+                    try flood.append(forger.admit(puppet, signer: flooder.identity.device, key: flooder.identity.signingKey, seen: [flooder.admission], at: at, person: reader))
+                    floodPuppets.append(puppet.device)
+                } else {
+                    let target = try #require(ids.randomElement(using: &spill))
+                    try flood.append(forger.remove(target, by: flooder.identity, seen: [flooder.admission], at: at))
+                }
+            }
+        }
+
         var replicas: [SyncMembershipRecord] = []
         for _ in 0 ..< 3 {
             var replica = try record.bare()
@@ -1161,10 +1279,17 @@ nonisolated struct SyncMembershipAdversaryTests {
                     piece.append(statement)
                     stack += statement.statement?.seen ?? []
                 }
-                try replica.merge(record.carrying(piece))
+                try replica.mergeWithinLinkedBudgets(record.carrying(piece))
                 start = end
             }
-            replica.merge(record)
+            let part = flood.filter { _ in Int.random(in: 0 ..< 10, using: &spill) < 7 }
+            var next = 0
+            while next < part.count {
+                let end = min(part.count, next + Int.random(in: 1 ... 12, using: &spill))
+                try replica.mergeWithinLinkedBudgets(record.carrying(honestStatements + part[next ..< end]))
+                next = end
+            }
+            replica.mergeWithinLinkedBudgets(record)
             replicas.append(replica)
         }
         func gossip() {
@@ -1172,16 +1297,21 @@ nonisolated struct SyncMembershipAdversaryTests {
                 var changed = false
                 for index in replicas.indices {
                     for other in replicas.indices where other != index {
-                        changed = replicas[index].merge(replicas[other]) || changed
+                        changed = replicas[index].mergeWithinLinkedBudgets(replicas[other]) || changed
                     }
                 }
                 if !changed { break }
             }
         }
         gossip()
+        // 3, for the flood: every replica keeps the same part of it, within two budgets.
+        let floodIDs = Set(flood.map(\.id))
+        let floodKept = replicas.map { Set($0.statements.keys).intersection(floodIDs) }
+        #expect(floodKept.allSatisfy { $0 == floodKept[0] }, "linked seed \(seed): replicas keep different parts of the flood")
+        #expect(floodKept[0].count <= 2 * SyncMembershipRecord.maxLinkedBudget, "linked seed \(seed): the flood passed its budgets")
         // A puppet flood: X admits sixteen devices of its own in one record, each signing rekeys
         // and admitting one more under the owner, which signs a rekey in turn. A merge through
-        // the linked filter takes none of the rekeys. Drawn from its own generator.
+        // the linked budgets take none of the rekeys. Drawn from its own generator.
         var side = Mix(state: seed ^ 0xF100D)
         if Bool.random(using: &side) {
             var flood = honestStatements
@@ -1201,14 +1331,14 @@ nonisolated struct SyncMembershipAdversaryTests {
             let incoming = try record.carrying(flood)
             for replica in replicas {
                 var copy = replica
-                copy.merge(copy.withoutLinkedOverreach(incoming))
+                copy.mergeWithinLinkedBudgets(incoming)
                 #expect(rekeys.allSatisfy { copy.statements[$0] == nil }, "linked seed \(seed): a puppet's rekey went in")
             }
         }
         // L's journal removes X and never saw its puppets: L's honest devices answer, each
         // removing every one it still can, and what they sign goes round.
         let honestReaders = readers.filter { $0.device != thief.device }
-        let outdated = signers.map(\.identity.device)
+        let outdated = signers.map(\.identity.device) + floodPuppets
         var view = replicas[0]
         for _ in 0 ..< 3 {
             for device in honestReaders {
@@ -1219,7 +1349,7 @@ nonisolated struct SyncMembershipAdversaryTests {
             }
         }
         for index in replicas.indices {
-            replicas[index].merge(view)
+            replicas[index].mergeWithinLinkedBudgets(view)
         }
         gossip()
 
