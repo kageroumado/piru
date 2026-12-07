@@ -347,9 +347,69 @@ struct SyncMembershipRecordTests {
         let resolved = try record.resolve()
         #expect(resolved.members[b.device]?.removed == true)
         #expect(resolved.members[d.device]?.removed == true)
-        // The known limit: with no trusted clock the backdated removal of C counts as concurrent.
-        #expect(resolved.members[c.device]?.removed == true)
+        #expect(resolved.isActive(c.device))
+        #expect(Set(resolved.active.map(\.device)) == [a.device, c.device])
+    }
+
+    @Test
+    func `A removed device cannot re-admit through a proxy it backdates`() throws {
+        let a = makeIdentity(), b = makeIdentity(), x = makeIdentity(), y = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        let bSaw = record.statements.keys.sorted()
+        try record.remove(b.device, by: a, now: 3)
+        try record.forge(.admit, about: x.device, keys: x, signer: b, seen: bSaw, person: owner)
+        let admitX = try #require(record.statements.first { $0.value.statement?.device == x.device }?.key)
+        try record.forge(.admit, about: y.device, keys: y, signer: x, seen: bSaw + [admitX], person: owner)
+        let resolved = try record.resolve()
+        #expect(resolved.members[x.device] == nil)
+        #expect(resolved.members[y.device] == nil)
         #expect(resolved.active.map(\.device) == [a.device])
+    }
+
+    @Test
+    func `The founder stays when the remover concurrently removes the last other device`() throws {
+        let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
+        var record = try founded(by: a)
+        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(c, by: a, person: owner, now: 3)
+        let before = record.statements.keys.sorted()
+        try record.forge(.remove, about: a.device, keys: nil, signer: b, seen: before)
+        try record.forge(.remove, about: c.device, keys: nil, signer: b, seen: before)
+        let resolved = try record.resolve()
+        #expect(resolved.isActive(a.device))
+        #expect(!resolved.isActive(c.device))
+    }
+
+    @Test
+    func `Statements that could never count are refused, and junk never fills the record`() throws {
+        let a = makeIdentity(), b = makeIdentity(), stranger = makeIdentity()
+        var record = try founded(by: a)
+        var other = try SyncMembershipRecord.found(
+            journal: UUID(), person: owner, identity: a, name: "", platform: "", now: 1,
+        )
+        try other.admit(b, by: a, person: owner, now: 2)
+        for statement in other.statements.values {
+            let taken = record.insert(statement)
+            #expect(!taken)
+        }
+        let detached = SyncMembershipStatement(
+            kind: .admit, journal: journal, device: b.device, signer: a.device, person: owner,
+            signingKey: b.signingKey.publicKey.rawRepresentation,
+            agreementKey: b.agreementKey.publicKey.rawRepresentation, at: 2, seen: [],
+        )
+        let detachedTaken = try record.insert(SignedSyncMembershipStatement.sign(detached, with: a.signingKey))
+        #expect(!detachedTaken)
+
+        for index in 0 ..< SyncMembershipRecord.maxStatements - 1 {
+            try record.forge(
+                .admit, about: SyncDeviceID(), keys: stranger, signer: stranger, seen: [record.anchor, "missing-\(index)"],
+            )
+        }
+        #expect(record.statements.count == SyncMembershipRecord.maxStatements)
+        try record.admit(b, by: a, person: owner, now: 3)
+        #expect(try record.resolve().isActive(b.device))
+        #expect(record.statements.count == 2)
     }
 
     @Test
