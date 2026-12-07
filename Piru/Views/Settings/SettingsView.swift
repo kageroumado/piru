@@ -116,6 +116,8 @@ private struct SubstanceNamesSection: View {
 
 /// The pushed screens. Bare titles: each name says what is behind it.
 private struct ScreensSection: View {
+    @Environment(\.profileDirectory) private var directory
+
     var body: some View {
         Section {
             #if os(Android)
@@ -133,6 +135,13 @@ private struct ScreensSection: View {
                     Label("Profiles", systemImage: "person.2")
                 }
             #endif
+            if directory.offersSync {
+                NavigationLink {
+                    SharingView()
+                } label: {
+                    Label("Sharing", systemImage: "arrow.triangle.2.circlepath")
+                }
+            }
             NavigationLink {
                 NotificationSettingsView()
             } label: {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Add a Device, on the device that has the journal: the code and its QR, a countdown, then the
-/// three words and "Add <device>?".
+/// Add a Device, on the device that has the journal: the QR code and the code, a countdown, then
+/// "Add <device>?": with the three words to compare for a typed code, without them for a scan.
 struct SyncAddDeviceView: View {
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncAddDeviceModel()
@@ -9,16 +9,13 @@ struct SyncAddDeviceView: View {
     var body: some View {
         List {
             switch model.phase {
-            case .starting:
+            case .starting, .adding:
                 Section { ProgressView().frame(maxWidth: .infinity) }
                     .listRowBackground(CardBackground())
-            case let .showing(code, expires):
-                SyncJoinCodeSection(code: code, expires: expires)
+            case let .showing(invite, expires):
+                SyncJoinCodeSection(invite: invite, expires: expires)
             case let .confirming(confirmation):
-                SyncMatchSection(confirmation: confirmation, model: model)
-            case .adding:
-                Section { ProgressView().frame(maxWidth: .infinity) }
-                    .listRowBackground(CardBackground())
+                SyncHostConfirmSection(confirmation: confirmation, model: model)
             case let .added(name):
                 SyncJoinOutcomeSection(
                     symbol: "checkmark.circle", title: "Device Added",
@@ -62,21 +59,22 @@ private extension SyncAddDeviceModel {
     }
 }
 
-/// The code, large enough to read across a table, its QR, and how long it has left.
+/// The QR code first, since scanning it is the whole join; then the code, large enough to read
+/// across a table, and how long both have left.
 private struct SyncJoinCodeSection: View {
-    let code: SyncJoinCode
+    let invite: SyncJoinInvite
     let expires: Date
 
     var body: some View {
         Section {
-            VStack(spacing: Spacing.lg) {
-                Text(verbatim: code.text)
-                    .font(.title.weight(.semibold))
+            VStack(spacing: Spacing.xxl) {
+                PairingQRCode(text: invite.url.absoluteString)
+                    .frame(maxWidth: 240)
+                    .accessibilityLabel(Text("Join code"))
+                Text(verbatim: invite.code.text)
+                    .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .textSelection(.enabled)
-                PairingQRCode(text: code.url.absoluteString)
-                    .frame(maxWidth: 220)
-                    .accessibilityLabel(Text("Join code"))
                 Text("Expires in \(Text(timerInterval: Date.now ... max(expires, .now), countsDown: true))")
                     .monospacedDigit()
                     .captionSecondary()
@@ -90,30 +88,73 @@ private struct SyncJoinCodeSection: View {
     }
 }
 
-/// "Add <device>?" with the three words, They Match and They Don't Match.
-private struct SyncMatchSection: View {
+/// "Add <device>?": a scanned code proved itself, so one tap adds it; a typed code shows the words.
+private struct SyncHostConfirmSection: View {
     let confirmation: SyncJoinConfirmation
     let model: SyncAddDeviceModel
 
     var body: some View {
-        Section {
-            SyncCheckWords(words: confirmation.words)
-            Button("They Match") {
-                Task(name: "Add the device") { await model.match() }
-            }
-            .frame(maxWidth: .infinity)
-            Button("They Don't Match", role: .destructive) {
-                Task(name: "Decline the device") { await model.decline() }
-            }
-            .frame(maxWidth: .infinity)
-        } header: {
-            Text("Add \(confirmation.guest.name)?")
-                .font(.headline)
-                .textCase(nil)
-        } footer: {
-            Text("Check that the new device shows these three words.")
+        if confirmation.scanned {
+            SyncConfirmSection(
+                title: "Add \(confirmation.guest.name)?", words: nil,
+                confirmTitle: "Add", declineTitle: "Cancel",
+                confirm: { Task(name: "Add the device") { await model.match() } },
+                decline: { Task(name: "Decline the device") { await model.decline() } },
+            )
+        } else {
+            SyncConfirmSection(
+                title: "Add \(confirmation.guest.name)?", words: confirmation.words,
+                instruction: "Check that the new device shows these three words.",
+                confirm: { Task(name: "Add the device") { await model.match() } },
+                decline: { Task(name: "Decline the device") { await model.decline() } },
+            )
         }
-        .listRowBackground(CardBackground())
+    }
+}
+
+/// The question either device answers before a join: its title as the screen's title, the three
+/// words large when there are words to compare, then the answer, the prominent one first.
+struct SyncConfirmSection: View {
+    let title: LocalizedStringKey
+    let words: [String]?
+    var instruction: LocalizedStringKey?
+    var note: LocalizedStringKey?
+    var confirmTitle: LocalizedStringResource = "They Match"
+    var declineTitle: LocalizedStringResource = "They Don't Match"
+    let confirm: () -> Void
+    let decline: () -> Void
+
+    var body: some View {
+        Section {
+            VStack(spacing: Spacing.xxl) {
+                VStack(spacing: Spacing.md) {
+                    Text(title)
+                        .font(.title2.weight(.bold))
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
+                    if let instruction {
+                        Text(instruction)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                }
+                if let words {
+                    SyncCheckWords(words: words)
+                }
+                if let note {
+                    Text(note)
+                        .font(.callout)
+                        .multilineTextAlignment(.center)
+                }
+                VStack(spacing: Spacing.lg) {
+                    GlassPillButton(title: confirmTitle, action: confirm)
+                    GlassPillButton(title: declineTitle, prominence: .neutral, action: decline)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.xxl)
+        }
+        .listRowBackground(Color.clear)
     }
 }
 
@@ -122,14 +163,16 @@ struct SyncCheckWords: View {
     let words: [String]
 
     var body: some View {
-        VStack(spacing: Spacing.sm) {
+        VStack(spacing: Spacing.md) {
             ForEach(words.indices, id: \.self) { index in
                 Text(verbatim: words[index])
-                    .font(.title2.weight(.semibold))
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.md)
+        .padding(.vertical, Spacing.xxl)
+        .background(CardBackground())
+        .clipShape(.rect(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

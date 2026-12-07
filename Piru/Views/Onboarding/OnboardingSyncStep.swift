@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Sync, offered once and left off unless the user turns it on. It comes before import, so a second
 /// device can bring the journal over before anything else is added. Shown only in a build that
-/// syncs (``SyncCoordinator/isConfigured``); Settings ▸ Data has the same switch.
+/// syncs (``SyncCoordinator/isConfigured``); Settings ▸ Sharing turns it on and off later.
 struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false

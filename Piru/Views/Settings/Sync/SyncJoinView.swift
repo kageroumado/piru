@@ -1,22 +1,26 @@
 import SwiftData
 import SwiftUI
 
-/// Join with a Code, on the new device: type or scan the code another device shows, tap Join,
-/// then compare the three words and the other device's name and confirm here too. Presented from
-/// Settings, from a `piru://sync-join` link (which only fills the code), or from the onboarding
-/// sync step.
+/// Join with a Code, on the new device: type or scan the code another device shows and tap Join.
+/// A typed code then shows the three words and the other device's name to confirm here too; a
+/// scanned code needs no words. Presented from Settings ▸ Sharing, from a `piru://sync-join` link
+/// (which only fills the code), or from the onboarding sync step.
 struct SyncJoinView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var model = SyncJoinModel()
     @State private var text: String
+    /// The invite a link or the scanner filled the field with; its secret counts only while the
+    /// field still holds its code.
+    @State private var scanned: SyncJoinInvite?
     @State private var hasEntries = false
     #if os(iOS)
         @State private var scanning = false
     #endif
 
-    init(code: String? = nil) {
-        _text = State(initialValue: code ?? "")
+    init(invite: SyncJoinInvite? = nil) {
+        _text = State(initialValue: invite?.code.text ?? "")
+        _scanned = State(initialValue: invite)
     }
 
     var body: some View {
@@ -25,15 +29,9 @@ struct SyncJoinView: View {
             case .entering, .connecting:
                 entry
             case let .confirming(confirmation):
-                SyncJoinConfirmSection(confirmation: confirmation, hasEntries: hasEntries, model: model)
+                SyncGuestConfirmSection(confirmation: confirmation, hasEntries: hasEntries, model: model)
             case let .joining(confirmation):
-                Section {
-                    SyncCheckWords(words: confirmation.words)
-                    Label { Text("Joining…") } icon: { ProgressView() }
-                } footer: {
-                    Text("Waiting for \(confirmation.host.name) to confirm the same words.")
-                }
-                .listRowBackground(CardBackground())
+                SyncGuestWaitingSection(confirmation: confirmation)
             case .joined:
                 SyncJoinOutcomeSection(
                     symbol: "checkmark.circle", title: "Joined",
@@ -69,12 +67,17 @@ struct SyncJoinView: View {
             .sheet(isPresented: $scanning) {
                 PairingScannerSheet(accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil }) { url in
                     scanning = false
-                    if let code = SyncJoinCode(parsing: url.absoluteString) {
-                        text = code.text
+                    if let invite = SyncJoinInvite(parsing: url.absoluteString) {
+                        scanned = invite
+                        text = invite.code.text
                     }
                 }
             }
         #endif
+    }
+
+    private func join() {
+        model.join(text, scanned: scanned, asksFirst: hasEntries)
     }
 
     private var entry: some View {
@@ -85,11 +88,9 @@ struct SyncJoinView: View {
             .neverAutocapitalize()
             .autocorrectionDisabled()
             .submitLabel(.join)
-            .onSubmit { model.join(text) }
+            .onSubmit(join)
             .disabled(model.isWorking)
-            Button {
-                model.join(text)
-            } label: {
+            Button(action: join) {
                 if model.isWorking {
                     Label { Text("Connecting…") } icon: { ProgressView() }
                 } else {
@@ -109,40 +110,61 @@ struct SyncJoinView: View {
             if model.invalidCode {
                 Text(SyncJoinProblem.invalidCode.message)
             } else {
-                Text("On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code.")
+                Text("On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.")
             }
         }
         .listRowBackground(CardBackground())
     }
 }
 
-/// The new device's own check: the words and the other device's name, and nothing joins until
-/// the person taps They Match.
-private struct SyncJoinConfirmSection: View {
+/// The new device's own check. A typed code shows the words and the other device's name, and
+/// nothing joins until the person taps They Match. A scanned code reaches here only on a device
+/// that already holds entries, to say where they go before they go.
+private struct SyncGuestConfirmSection: View {
     let confirmation: SyncJoinConfirmation
     let hasEntries: Bool
     let model: SyncJoinModel
 
+    private var note: LocalizedStringKey? {
+        hasEntries
+            ? "This device already has entries. Joining adds them, and everything else in Piru here, to \(confirmation.host.name)'s journal, and its devices get them."
+            : nil
+    }
+
+    var body: some View {
+        if confirmation.scanned {
+            SyncConfirmSection(
+                title: "Join \(confirmation.host.name)'s journal?", words: nil, note: note,
+                confirmTitle: "Join", declineTitle: "Cancel",
+                confirm: model.match, decline: model.decline,
+            )
+        } else {
+            SyncConfirmSection(
+                title: "Join \(confirmation.host.name)'s journal?", words: confirmation.words,
+                instruction: "Check that \(confirmation.host.name) shows these three words.", note: note,
+                confirm: model.match, decline: model.decline,
+            )
+        }
+    }
+}
+
+/// Confirmed here: waiting for the other device to add this one, with the words still up for a
+/// typed code.
+private struct SyncGuestWaitingSection: View {
+    let confirmation: SyncJoinConfirmation
+
     var body: some View {
         Section {
-            SyncCheckWords(words: confirmation.words)
-            Button("They Match") { model.match() }
-                .frame(maxWidth: .infinity)
-            Button("They Don't Match", role: .destructive) { model.decline() }
-                .frame(maxWidth: .infinity)
-        } header: {
-            Text("Join \(confirmation.host.name)'s journal?")
-                .font(.headline)
-                .textCase(nil)
+            if !confirmation.scanned {
+                SyncCheckWords(words: confirmation.words)
+                    .listRowInsets(EdgeInsets())
+            }
+            Label { Text("Joining…") } icon: { ProgressView() }
         } footer: {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Check that \(confirmation.host.name) shows these three words.")
-                if hasEntries {
-                    Text(
-                        "This device already has entries. Joining adds them, and everything else in Piru here, to \(confirmation.host.name)'s journal, and its devices get them.",
-                    )
-                    .foregroundStyle(.primary)
-                }
+            if confirmation.scanned {
+                Text("Waiting for \(confirmation.host.name) to add this device.")
+            } else {
+                Text("Waiting for \(confirmation.host.name) to confirm the same words.")
             }
         }
         .listRowBackground(CardBackground())
