@@ -6,19 +6,19 @@ import Foundation
 final nonisolated class SyncUndeliveredStore: @unchecked Sendable {
     private let lock = NSLock()
     private var pending: [UInt64: [SyncDeviceID]]
-    private let defaultsKey: String?
+    /// Where the store is kept: in the sync state, which no backup holds, since it names peers.
+    private let file: URL?
 
     /// A store kept in memory only.
     init() {
         pending = [:]
-        defaultsKey = nil
+        file = nil
     }
 
-    /// The store for `journal`'s outbox on this install, in `UserDefaults`.
-    init(journal: UUID) {
-        let key = "sync.outbox.undelivered.\(journal.uuidString)"
-        defaultsKey = key
-        let stored = UserDefaults.standard.data(forKey: key)
+    /// The store kept in `file` across launches.
+    init(file: URL) {
+        self.file = file
+        let stored = (try? Data(contentsOf: file))
             .flatMap { try? JSONDecoder().decode([String: [UUID]].self, from: $0) } ?? [:]
         pending = Dictionary(uniqueKeysWithValues: stored.compactMap { key, devices in
             UInt64(key).map { ($0, devices.map { SyncDeviceID($0) }) }
@@ -32,10 +32,28 @@ final nonisolated class SyncUndeliveredStore: @unchecked Sendable {
     func set(_ devices: [SyncDeviceID]?, for sequence: UInt64) {
         lock.withLock {
             pending[sequence] = devices
-            guard let defaultsKey else { return }
+            guard let file else { return }
             let stored = Dictionary(uniqueKeysWithValues: pending.map { (String($0.key), $0.value.map(\.rawValue)) })
-            UserDefaults.standard.set(try? JSONEncoder().encode(stored), forKey: defaultsKey)
+            SyncStateFile.write(stored, to: file)
         }
+    }
+}
+
+/// Small JSON files in the sync state directory, which no backup holds.
+nonisolated enum SyncStateFile {
+    /// Writes `value` to `file` whole, in a folder excluded from backup. A failure leaves the
+    /// file as it was; what it holds is kept again on the next change.
+    static func write(_ value: some Encodable, to file: URL) {
+        var folder = file.deletingLastPathComponent()
+        guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil,
+              let data = try? JSONEncoder().encode(value)
+        else { return }
+        #if canImport(Darwin)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? folder.setResourceValues(values)
+        #endif
+        try? data.write(to: file, options: .atomic)
     }
 }
 

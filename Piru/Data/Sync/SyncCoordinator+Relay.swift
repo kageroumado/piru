@@ -52,9 +52,10 @@ extension SyncCoordinator {
 
     /// `transport`, sealing to and opening from `membership` when it is the relay's, and also
     /// opening what `couriers` seal: the admission keys' couriers, which no batch is ever sent to.
+    /// `held` is the set of items it cannot open yet, kept in the sync state.
     nonisolated static func transport(
         _ transport: any SyncTransport, membership: SyncMembership,
-        couriers: [SyncDeviceID: SyncMembership.Device] = [:],
+        couriers: [SyncDeviceID: SyncMembership.Device] = [:], held: SyncRelayHeldItems? = nil,
     ) -> any SyncTransport {
         guard var relay = transport as? SyncRelayTransport else { return transport }
         var accepted = membership
@@ -62,7 +63,20 @@ extension SyncCoordinator {
             accepted.devices[device] = courier
         }
         relay.membership = accepted
+        if let held {
+            relay.held = held
+        }
         return relay
+    }
+
+    /// The file in `journal`'s sync state that `name` is kept in: never in `UserDefaults`, which
+    /// device and iCloud backups hold, since these files name peers' mailboxes.
+    nonisolated static func stateFile(_ name: String, journal: UUID, in stateDirectory: URL) -> URL {
+        stateDirectory.appending(path: journal.uuidString).appending(path: name)
+    }
+
+    nonisolated static func heldItems(journal: UUID, in stateDirectory: URL) -> SyncRelayHeldItems {
+        SyncRelayHeldItems.stored(in: stateFile("relay-held.json", journal: journal, in: stateDirectory))
     }
 
     /// `link` with its envelopes carried by the relay at `base` instead.

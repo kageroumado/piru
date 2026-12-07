@@ -49,6 +49,23 @@ nonisolated enum SyncRelayError: Error, Equatable {
     }
 }
 
+/// What the logs show, which they show publicly: how many devices a send missed, never their ids.
+nonisolated extension SyncRelayError: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .tooLarge: "tooLarge"
+        case .rateLimited: "rateLimited"
+        case .mailboxFull: "mailboxFull"
+        case let .undelivered(devices): "undelivered(\(devices.count) devices)"
+        case let .unavailable(status, retryAfter): "unavailable(status: \(status), retryAfter: \(retryAfter.map { "\($0)" } ?? "nil"))"
+        case let .refused(status): "refused(status: \(status))"
+        case let .network(code): "network(code: \(code))"
+        case .badAnswer: "badAnswer"
+        case .unknownRecipient: "unknownRecipient"
+        }
+    }
+}
+
 /// Carries envelopes through the Piru relay (relay protocol v1, `Specs/sync-relay-protocol.md`).
 ///
 /// The transport seals: the engine hands it a signed payload and the devices it is for, and it
@@ -88,8 +105,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     var clock: @Sendable () -> Date = { Date() }
     /// The relay's clock minus this device's, added to every signed time.
     var clockOffset = SyncRelayClockOffset.shared
-    /// Items this device cannot open yet, kept across launches.
-    var held = SyncRelayHeldItems.shared
+    /// Items this device cannot open yet; the running sync passes the set kept in its state.
+    var held = SyncRelayHeldItems()
 
     /// This device's mailbox id.
     var mailbox: String {
