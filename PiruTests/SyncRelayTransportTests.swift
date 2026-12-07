@@ -1,0 +1,361 @@
+import CryptoKit
+import Foundation
+import os
+import Testing
+@testable import Piru
+
+/// Answers requests for one test's host from that test's handler, and records what was asked.
+/// Each test gets a host of its own, so tests running in parallel never see each other's requests.
+private final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
+    struct Recorded: Sendable {
+        let method: String
+        let target: String
+        let headers: [String: String]
+        let body: Data
+    }
+
+    typealias Handler = @Sendable (Recorded) -> (status: Int, body: Data, headers: [String: String])
+
+    private struct Host {
+        var handler: Handler
+        var requests: [Recorded] = []
+    }
+
+    private static let hosts = OSAllocatedUnfairLock(initialState: [String: Host]())
+
+    static func register(_ handler: @escaping Handler) -> URL {
+        let host = "relay-\(UUID().uuidString.lowercased()).test"
+        hosts.withLock { $0[host] = Host(handler: handler) }
+        return URL(string: "http://\(host)")!
+    }
+
+    static func requests(for base: URL) -> [Recorded] {
+        hosts.withLock { $0[base.host() ?? ""]?.requests ?? [] }
+    }
+
+    override static func canInit(with _: URLRequest) -> Bool {
+        true
+    }
+
+    override static func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+
+    override func startLoading() {
+        guard let url = request.url, let host = url.host() else { return }
+        let target = url.path() + (url.query().map { "?\($0)" } ?? "")
+        let recorded = Recorded(
+            method: request.httpMethod ?? "GET", target: target,
+            headers: request.allHTTPHeaderFields ?? [:], body: Self.body(of: request),
+        )
+        let handler = Self.hosts.withLock { hosts -> Handler? in
+            hosts[host]?.requests.append(recorded)
+            return hosts[host]?.handler
+        }
+        guard let handler else { return }
+        let answer = handler(recorded)
+        let response = HTTPURLResponse(url: url, statusCode: answer.status, httpVersion: "HTTP/1.1", headerFields: answer.headers)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: answer.body)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+
+    private static func body(of request: URLRequest) -> Data {
+        if let body = request.httpBody { return body }
+        guard let stream = request.httpBodyStream else { return Data() }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while stream.hasBytesAvailable {
+            let read = stream.read(&buffer, maxLength: buffer.count)
+            guard read > 0 else { break }
+            data.append(buffer, count: read)
+        }
+        return data
+    }
+}
+
+@Suite("Sync relay: request signing and transport")
+struct SyncRelayTransportTests {
+    // MARK: Fixtures
+
+    private struct Vector: Decodable {
+        let method: String
+        let target: String
+        let body_base64url: String
+        let time: Int64
+        let nonce_base64url: String
+        let body_sha256_hex: String
+        let signing_string_hex: String
+        let headers: [String: String]
+    }
+
+    private struct VectorFile: Decodable {
+        let context: String
+        let ed25519_seed_hex: String
+        let ed25519_public_key_base64url: String
+        let mailbox: String
+        let vectors: [Vector]
+    }
+
+    private static func fixture(file: StaticString = #filePath) throws -> VectorFile {
+        let url = URL(fileURLWithPath: "\(file)").deletingLastPathComponent()
+            .appending(path: "Fixtures").appending(path: "relay-auth-vector.json")
+        return try JSONDecoder().decode(VectorFile.self, from: Data(contentsOf: url))
+    }
+
+    private static func hex(_ data: Data) -> String {
+        data.map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func bytes(hex: String) -> Data {
+        var data = Data()
+        var index = hex.startIndex
+        while index < hex.endIndex {
+            let next = hex.index(index, offsetBy: 2)
+            data.append(UInt8(hex[index ..< next], radix: 16)!)
+            index = next
+        }
+        return data
+    }
+
+    private func identity() throws -> SyncIdentity {
+        try SyncIdentity.load(from: InMemorySecretStorage())
+    }
+
+    private nonisolated static func json(_ object: Any) -> Data {
+        (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
+    }
+
+    private static func session() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RelayStub.self]
+        return URLSession(configuration: configuration)
+    }
+
+    /// A transport for `me` whose membership holds `me` and `others`, talking to the stub.
+    private func makeTransport(
+        _ me: SyncIdentity, others: [SyncIdentity], handler: @escaping RelayStub.Handler,
+    ) -> SyncRelayTransport {
+        let owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        for device in [me] + others {
+            membership.devices[device.device] = device.member(person: owner)
+        }
+        var transport = SyncRelayTransport(base: RelayStub.register(handler), identity: me, membership: membership)
+        transport.session = Self.session()
+        transport.retry = .init(attempts: 3, delay: .milliseconds(1), maxDelay: .milliseconds(5))
+        return transport
+    }
+
+    private static func mailbox(_ identity: SyncIdentity) -> String {
+        RelayRequestSigner.mailbox(of: identity.signingKey.publicKey.rawRepresentation)
+    }
+
+    /// Checks a recorded request's four headers the way the relay does.
+    private static func verifies(_ request: RelayStub.Recorded, signedBy identity: SyncIdentity) -> Bool {
+        guard let key = request.headers["Piru-Key"].flatMap(Data.init(base64URLEncoded:)),
+              key == identity.signingKey.publicKey.rawRepresentation,
+              let time = request.headers["Piru-Time"].flatMap(Int64.init),
+              let nonce = request.headers["Piru-Nonce"],
+              Data(base64URLEncoded: nonce)?.count == 16,
+              let signature = request.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:))
+        else { return false }
+        let signed = RelayRequestSigner.signingString(
+            method: request.method, target: request.target, time: time, nonce: nonce, body: request.body,
+        )
+        return identity.signingKey.publicKey.isValidSignature(signature, for: signed)
+    }
+
+    // MARK: Signing
+
+    @Test
+    func `The signing string and signature match the shared vector`() throws {
+        let file = try Self.fixture()
+        #expect(file.context == RelayRequestSigner.context)
+        let key = try Curve25519.Signing.PrivateKey(rawRepresentation: Self.bytes(hex: file.ed25519_seed_hex))
+        #expect(key.publicKey.rawRepresentation.base64URLEncoded == file.ed25519_public_key_base64url)
+        #expect(RelayRequestSigner.mailbox(of: key.publicKey.rawRepresentation) == file.mailbox)
+        #expect(file.mailbox.count == 43)
+        #expect(file.vectors.count == 3)
+        for vector in file.vectors {
+            let body = try #require(Data(base64URLEncoded: vector.body_base64url))
+            #expect(Self.hex(Data(SHA256.hash(data: body))) == vector.body_sha256_hex)
+            let signed = RelayRequestSigner.signingString(
+                method: vector.method, target: vector.target, time: vector.time, nonce: vector.nonce_base64url, body: body,
+            )
+            #expect(Self.hex(signed) == vector.signing_string_hex)
+            let signature = try #require(vector.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
+            #expect(key.publicKey.isValidSignature(signature, for: signed))
+            let nonce = try #require(Data(base64URLEncoded: vector.nonce_base64url))
+            let headers = try RelayRequestSigner(key: key).headers(
+                method: vector.method, target: vector.target, body: body, time: vector.time, nonce: nonce,
+            )
+            #expect(headers["Piru-Key"] == vector.headers["Piru-Key"])
+            #expect(headers["Piru-Time"] == vector.headers["Piru-Time"])
+            #expect(headers["Piru-Nonce"] == vector.headers["Piru-Nonce"])
+            let ours = try #require(headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
+            #expect(key.publicKey.isValidSignature(ours, for: signed))
+        }
+    }
+
+    @Test
+    func `A request signature never opens as a batch signature`() throws {
+        let file = try Self.fixture()
+        let key = try Curve25519.Signing.PrivateKey(rawRepresentation: Self.bytes(hex: file.ed25519_seed_hex))
+        let vector = file.vectors[0]
+        let signature = try #require(vector.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
+        let payload = Self.bytes(hex: vector.signing_string_hex).dropFirst(RelayRequestSigner.context.utf8.count + 1)
+        #expect(!key.publicKey.isValidSignature(signature, for: Data("glass.kagerou.piru.sync.batch.v1\n".utf8) + payload))
+    }
+
+    // MARK: Transport
+
+    @Test
+    func `Sending seals once and fans out to each recipient's mailbox`() async throws {
+        let me = try identity()
+        let others = try (0 ..< 3).map { _ in try identity() }
+        let transport = makeTransport(me, others: others) { _ in (200, Self.json(["id": "blob-1"]), [:]) }
+        let payload = Data("signed batch".utf8)
+        try await transport.send(payload, to: others.map(\.device))
+
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.count == 1)
+        let request = try #require(requests.first)
+        #expect(request.method == "POST")
+        #expect(request.target == "/v1/send")
+        #expect(Self.verifies(request, signedBy: me))
+        let sent = try #require(JSONSerialization.jsonObject(with: request.body) as? [String: Any])
+        #expect(sent["to"] as? [String] == others.map(Self.mailbox))
+        let blob = try #require((sent["blob"] as? String).flatMap(Data.init(base64URLEncoded:)))
+        #expect(SyncSealedEnvelope.buckets.contains(blob.count))
+        for other in others {
+            let opened = try SyncSealedEnvelope.open(blob, with: other) { $0 == me.device ? me.agreementKey.publicKey : nil }
+            #expect(opened.payload == payload)
+        }
+    }
+
+    @Test
+    func `More recipients than one send takes go in several envelopes`() async throws {
+        let me = try identity()
+        let others = try (0 ..< 40).map { _ in try identity() }
+        let transport = makeTransport(me, others: others) { _ in (200, Self.json(["id": "x"]), [:]) }
+        try await transport.send(Data([1, 2, 3]), to: others.map(\.device))
+        let sends = try RelayStub.requests(for: transport.base).map {
+            try #require(JSONSerialization.jsonObject(with: $0.body) as? [String: Any])["to"] as? [String]
+        }
+        #expect(sends.map { $0?.count } == [32, 8])
+        #expect(sends.flatMap { $0 ?? [] } == others.map(Self.mailbox))
+    }
+
+    @Test
+    func `A recipient outside the membership is refused before anything is sent`() async throws {
+        let me = try identity(), stranger = try identity()
+        let transport = makeTransport(me, others: []) { _ in (200, Self.json(["id": "x"]), [:]) }
+        await #expect(throws: SyncRelayError.unknownRecipient) {
+            try await transport.send(Data([1]), to: [stranger.device])
+        }
+        #expect(RelayStub.requests(for: transport.base).isEmpty)
+    }
+
+    @Test
+    func `The inbox hands on what opens, keeps unknown senders and drops the rest`() async throws {
+        let me = try identity(), friend = try identity(), stranger = try identity(), liar = try identity()
+        let good = try SyncSealedEnvelope.seal(Data("hello".utf8), from: friend, to: [(me.device, me.agreementKey.publicKey)])
+        let early = try SyncSealedEnvelope.seal(Data("not yet".utf8), from: stranger, to: [(me.device, me.agreementKey.publicKey)])
+        let relabeled = try SyncSealedEnvelope.seal(Data("other".utf8), from: liar, to: [(me.device, me.agreementKey.publicKey)])
+        let items: [[String: Any]] = [
+            ["id": "1", "blob": good.base64URLEncoded, "from": Self.mailbox(friend), "at": 1],
+            ["id": "2", "blob": early.base64URLEncoded, "from": Self.mailbox(stranger), "at": 2],
+            ["id": "3", "blob": Data(count: 1024).base64URLEncoded, "from": Self.mailbox(friend), "at": 3],
+            ["id": "4", "blob": relabeled.base64URLEncoded, "from": Self.mailbox(friend), "at": 4],
+            ["id": "5", "blob": "!!", "from": Self.mailbox(friend), "at": 5],
+        ]
+        let inbox = Self.json(["items": items])
+        var transport = makeTransport(me, others: [friend, liar]) { request in
+            request.target.hasPrefix("/v1/inbox") ? (200, inbox, [:]) : (204, Data(), [:])
+        }
+        transport.wait = 25
+        let arrived = try await transport.incoming()
+        #expect(arrived == [SyncIncoming(id: "1", envelope: Data("hello".utf8))])
+
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.map(\.target) == ["/v1/inbox?wait=25", "/v1/ack"])
+        #expect(requests.allSatisfy { Self.verifies($0, signedBy: me) })
+        let acked = try #require(JSONSerialization.jsonObject(with: requests[1].body) as? [String: [String]])
+        #expect(acked["ids"] == ["3", "4", "5"])
+    }
+
+    @Test
+    func `The long-poll wait is clamped to what the relay allows`() async throws {
+        let me = try identity()
+        var transport = makeTransport(me, others: []) { _ in (200, Self.json(["items": []]), [:]) }
+        #expect(try await transport.incoming().isEmpty)
+        transport.wait = 99
+        _ = try await transport.incoming()
+        #expect(RelayStub.requests(for: transport.base).map(\.target) == ["/v1/inbox?wait=0", "/v1/inbox?wait=25"])
+    }
+
+    @Test
+    func `Acknowledging, deleting the mailbox and push registration send what the contract says`() async throws {
+        let me = try identity()
+        let transport = makeTransport(me, others: []) { _ in (204, Data(), [:]) }
+        try await transport.acknowledge([])
+        try await transport.acknowledge(["a", "b"])
+        try await transport.deleteMailbox()
+        try await transport.registerPush(token: "ab01", platform: .apns, sandbox: true)
+        try await transport.unregisterPush()
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.map { "\($0.method) \($0.target)" } == [
+            "POST /v1/ack", "DELETE /v1/mailbox", "PUT /v1/push", "DELETE /v1/push",
+        ])
+        #expect(requests.allSatisfy { Self.verifies($0, signedBy: me) })
+        let ack = try JSONSerialization.jsonObject(with: requests[0].body) as? [String: [String]]
+        #expect(ack == ["ids": ["a", "b"]])
+        let push = try #require(JSONSerialization.jsonObject(with: requests[2].body) as? [String: Any])
+        #expect(push["platform"] as? String == "apns")
+        #expect(push["token"] as? String == "ab01")
+        #expect(push["sandbox"] as? Bool == true)
+        #expect(requests[1].body.isEmpty)
+    }
+
+    @Test(arguments: [
+        (413, SyncRelayError.tooLarge, 1),
+        (507, SyncRelayError.mailboxFull, 1),
+        (401, SyncRelayError.refused(status: 401), 1),
+        (429, SyncRelayError.rateLimited, 3),
+        (503, SyncRelayError.unavailable(status: 503), 3),
+    ])
+    func `Refusals map to typed errors and only transient ones are retried`(
+        status: Int, expected: SyncRelayError, tries: Int,
+    ) async throws {
+        let me = try identity()
+        let transport = makeTransport(me, others: []) { _ in (status, Data(), ["Retry-After": "0"]) }
+        await #expect(throws: expected) { try await transport.deleteMailbox() }
+        let requests = RelayStub.requests(for: transport.base)
+        #expect(requests.count == tries)
+        #expect(Set(requests.compactMap { $0.headers["Piru-Nonce"] }).count == tries)
+    }
+
+    @Test
+    func `A transient failure followed by success succeeds`() async throws {
+        let me = try identity()
+        let calls = OSAllocatedUnfairLock(initialState: 0)
+        let transport = makeTransport(me, others: []) { _ in
+            calls.withLock { $0 += 1; return $0 } == 1 ? (502, Data(), [:]) : (204, Data(), [:])
+        }
+        try await transport.deleteMailbox()
+        #expect(RelayStub.requests(for: transport.base).count == 2)
+    }
+
+    @Test
+    func `An answer that is not the contract's is an error`() async throws {
+        let me = try identity(), other = try identity()
+        let transport = makeTransport(me, others: [other]) { _ in (200, Data("[]".utf8), [:]) }
+        await #expect(throws: SyncRelayError.badAnswer) { try await transport.send(Data([1]), to: [other.device]) }
+        await #expect(throws: SyncRelayError.badAnswer) { try await transport.incoming() }
+    }
+}

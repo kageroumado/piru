@@ -1,0 +1,264 @@
+import CryptoKit
+import Foundation
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
+
+/// What a relay request can end in, without the mailbox ids, blobs or URLs it carried: errors
+/// reach the sync log.
+nonisolated enum SyncRelayError: Error, Equatable {
+    /// 413: the blob is larger than the relay takes.
+    case tooLarge
+    /// 429: this device or its network sent too much in the last minute.
+    case rateLimited
+    /// 507: a recipient's mailbox holds as much as the relay keeps for it.
+    case mailboxFull
+    /// 5xx: the relay could not answer.
+    case unavailable(status: Int)
+    /// Any other refusal, such as 401 for a clock too far off.
+    case refused(status: Int)
+    /// The request never got an answer (`URLError.Code` raw value).
+    case network(code: Int)
+    /// An answer this build cannot read.
+    case badAnswer
+    /// A recipient the membership holds no keys for.
+    case unknownRecipient
+
+    /// Whether the same request may succeed if sent again shortly.
+    var isTransient: Bool {
+        switch self {
+        case .rateLimited, .unavailable: true
+        case let .network(code): code != URLError.cancelled.rawValue
+        default: false
+        }
+    }
+}
+
+/// Carries envelopes through the Piru relay (relay protocol v1, `Specs/sync-relay-protocol.md`).
+///
+/// The transport seals: the engine hands it a signed payload and the devices it is for, and it
+/// seals one ``SyncSealedEnvelope`` per 32 recipients and sends it to their mailboxes. Incoming
+/// blobs are opened here and handed on as the payload inside, which the engine still verifies
+/// against the membership. A blob from a device the membership does not know yet stays on the
+/// relay for a later pass; a blob that fails to open is acknowledged so it cannot block the inbox.
+///
+/// Every request is signed afresh, retries included, since the relay refuses a nonce twice.
+nonisolated struct SyncRelayTransport: SyncTransport {
+    static let defaultBaseURL = URL(string: "https://relay.kagerou.glass")!
+
+    /// How transient failures are retried: `attempts` tries in all, waiting `delay`, then twice
+    /// that, and so on, capped at `maxDelay`; a `Retry-After` answer is honored up to the cap.
+    struct RetryPolicy: Sendable {
+        var attempts = 3
+        var delay: Duration = .seconds(1)
+        var maxDelay: Duration = .seconds(30)
+    }
+
+    enum PushPlatform: String, Sendable {
+        case apns
+        case fcm
+    }
+
+    let base: URL
+    let identity: SyncIdentity
+    /// Who this device sends to and accepts from: their X25519 keys seal and open envelopes, and
+    /// their Ed25519 keys name their mailboxes.
+    let membership: SyncMembership
+    var session: URLSession = Self.makeSession()
+    var retry = RetryPolicy()
+    /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
+    var wait = 0
+    var clock: @Sendable () -> Date = { Date() }
+
+    /// This device's mailbox id.
+    var mailbox: String {
+        RelayRequestSigner.mailbox(of: identity.signingKey.publicKey.rawRepresentation)
+    }
+
+    static func makeSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.timeoutIntervalForRequest = 45
+        return URLSession(configuration: configuration)
+    }
+
+    // MARK: SyncTransport
+
+    func send(_ envelope: Data, to devices: [SyncDeviceID]) async throws {
+        let recipients = try devices.map { device in
+            guard let member = membership.devices[device],
+                  let key = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: member.agreementKey)
+            else { throw SyncRelayError.unknownRecipient }
+            return (device: device, key: key, mailbox: RelayRequestSigner.mailbox(of: member.signingKey))
+        }
+        var start = 0
+        while start < recipients.count {
+            let chunk = Array(recipients[start ..< min(start + SyncSealedEnvelope.maxRecipients, recipients.count)])
+            start += chunk.count
+            let blob = try SyncSealedEnvelope.seal(envelope, from: identity, to: chunk.map { ($0.device, $0.key) })
+            let body = try JSONEncoder().encode(SendRequest(to: chunk.map(\.mailbox), blob: blob.base64URLEncoded))
+            let answer = try await request("POST", "/v1/send", body: body)
+            guard (try? JSONDecoder().decode(SendAnswer.self, from: answer)) != nil else { throw SyncRelayError.badAnswer }
+        }
+    }
+
+    func incoming() async throws -> [SyncIncoming] {
+        let wait = min(max(wait, 0), 25)
+        let answer = try await request("GET", "/v1/inbox?wait=\(wait)", timeout: TimeInterval(wait + 20))
+        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        var opened: [SyncIncoming] = []
+        var dropped: [String] = []
+        for item in inbox.items {
+            switch open(item) {
+            case let .opened(payload): opened.append(SyncIncoming(id: item.id, envelope: payload))
+            case .waiting: break
+            case .dropped: dropped.append(item.id)
+            }
+        }
+        if !dropped.isEmpty {
+            try? await acknowledge(dropped)
+        }
+        return opened
+    }
+
+    func acknowledge(_ ids: [String]) async throws {
+        guard !ids.isEmpty else { return }
+        try await request("POST", "/v1/ack", body: JSONEncoder().encode(AckRequest(ids: ids)))
+    }
+
+    // MARK: Mailbox and push
+
+    /// Deletes this device's mailbox, what waits in it and its push token: sync was turned off here.
+    func deleteMailbox() async throws {
+        try await request("DELETE", "/v1/mailbox")
+    }
+
+    /// Asks the relay to wake this device through `platform` when something arrives. An APNs
+    /// `token` is the device token in lowercase hex; `sandbox` marks a development APNs token.
+    func registerPush(token: String, platform: PushPlatform, sandbox: Bool) async throws {
+        let body = try JSONEncoder().encode(PushRequest(platform: platform.rawValue, token: token, sandbox: sandbox))
+        try await request("PUT", "/v1/push", body: body)
+    }
+
+    func unregisterPush() async throws {
+        try await request("DELETE", "/v1/push")
+    }
+
+    // MARK: Opening
+
+    private enum Opened {
+        case opened(Data)
+        case waiting
+        case dropped
+    }
+
+    /// One inbox item opened. `from` is the mailbox the relay authenticated as sender, so it must
+    /// be the mailbox of the device whose X25519 key opened the seal.
+    private func open(_ item: InboxItem) -> Opened {
+        guard let blob = Data(base64URLEncoded: item.blob) else { return .dropped }
+        do {
+            let (payload, sender) = try SyncSealedEnvelope.open(blob, with: identity) { device in
+                membership.devices[device].flatMap { try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: $0.agreementKey) }
+            }
+            guard let member = membership.devices[sender],
+                  RelayRequestSigner.mailbox(of: member.signingKey) == item.from
+            else { return .dropped }
+            return .opened(payload)
+        } catch SyncSealedEnvelope.OpenError.unknownSender {
+            return .waiting
+        } catch {
+            return .dropped
+        }
+    }
+
+    // MARK: Requests
+
+    /// Sends one signed request, retrying transient failures, and answers the body of a 2xx.
+    @discardableResult
+    private func request(_ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30) async throws -> Data {
+        let signer = RelayRequestSigner(key: identity.signingKey)
+        guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
+        var attempt = 1
+        var delay = retry.delay
+        while true {
+            var request = URLRequest(url: url, timeoutInterval: timeout)
+            request.httpMethod = method
+            let time = Int64(clock().timeIntervalSince1970)
+            let headers = try signer.headers(
+                method: method, target: target, body: body, time: time, nonce: RelayRequestSigner.freshNonce(),
+            )
+            for (name, value) in headers {
+                request.setValue(value, forHTTPHeaderField: name)
+            }
+            if !body.isEmpty {
+                request.httpBody = body
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            }
+            let failure: SyncRelayError
+            var retryAfter: Duration?
+            do {
+                let (data, response) = try await session.data(for: request)
+                guard let http = response as? HTTPURLResponse else { throw SyncRelayError.badAnswer }
+                if (200 ..< 300).contains(http.statusCode) { return data }
+                failure = Self.error(status: http.statusCode)
+                retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init).map { .seconds($0) }
+            } catch let error as SyncRelayError {
+                failure = error
+            } catch let error as URLError {
+                failure = .network(code: error.code.rawValue)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                failure = .network(code: URLError.unknown.rawValue)
+            }
+            guard failure.isTransient, attempt < retry.attempts else { throw failure }
+            try await Task.sleep(for: min(max(retryAfter ?? delay, delay), retry.maxDelay))
+            attempt += 1
+            delay = min(delay * 2, retry.maxDelay)
+        }
+    }
+
+    static func error(status: Int) -> SyncRelayError {
+        switch status {
+        case 413: .tooLarge
+        case 429: .rateLimited
+        case 507: .mailboxFull
+        case 500 ..< 600: .unavailable(status: status)
+        default: .refused(status: status)
+        }
+    }
+
+    // MARK: Wire
+
+    private struct SendRequest: Encodable {
+        let to: [String]
+        let blob: String
+    }
+
+    private struct SendAnswer: Decodable {
+        let id: String
+    }
+
+    private struct InboxItem: Decodable {
+        let id: String
+        let blob: String
+        let from: String
+    }
+
+    private struct InboxAnswer: Decodable {
+        let items: [InboxItem]
+    }
+
+    private struct AckRequest: Encodable {
+        let ids: [String]
+    }
+
+    private struct PushRequest: Encodable {
+        let platform: String
+        let token: String
+        let sandbox: Bool
+    }
+}
