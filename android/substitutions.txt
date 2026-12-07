@@ -167,6 +167,12 @@ Bundle\.main\.object\(forInfoDictionaryKey:	AndroidInfoPlist.object(forInfoDicti
 Bundle\.main\.infoDictionary	AndroidInfoPlist.infoDictionary
 Bundle\.main\.url\(forResource:	AndroidResources.url(forResource:
 
+# semantic: which launch arguments a debug build sees. An intent carries no command line, so the
+# debug twin adds the ones in the app's launch-arguments file (`droid args`), which is how a
+# debug build reaches a local relay (`-piruRelayURL`). Release reads the process's own
+# (LaunchArguments+Android.swift, tested in Compat/Tests/LaunchArgumentsTests).
+\bProcessInfo\.processInfo\.arguments\b	ProcessInfo.processInfo.androidArguments
+
 # semantic: whether a removal also cancels the completion-handler adds asked for before it. Those
 # adds run one at a time after the call returns (AndroidNotificationQueue, Notifications+Android.swift),
 # so Skip's removal alone would run ahead of them and the add would bring the request back. The
