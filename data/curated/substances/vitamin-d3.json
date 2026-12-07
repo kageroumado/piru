@@ -15,7 +15,7 @@
       "protocolDosing": {
         "lowAmount": 2000,
         "highAmount": 2000,
-        "frequency": "1×/day",
+        "frequency": "once daily",
         "courseDuration": "5.3 years (median)",
         "notes": "Daily dose in VITAL, a randomized trial of 25,871 US adults (men 50 and over, women 55 and over), which did not lower invasive cancer or cardiovascular events; a trial regimen, not a recommendation.",
         "source": "doi:10.1056/NEJMoa1809944"
