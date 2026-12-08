@@ -89,14 +89,6 @@ extension PKModel {
             return Date(timeIntervalSinceReferenceDate: hi)
         }
 
-        /// Whole-blood estimate in g/dL (numerically percent BAC). Only alcohol
-        /// callers use this, with the catalog's blood-based Vd, not the separate
-        /// total-body-water Vd fitted to the Michaelis-Menten model.
-        func bloodAlcoholGramsPerDeciliter(at date: Date, weightKg: Double, vdLitersPerKg: Double) -> Double? {
-            guard weightKg.isFinite, weightKg > 0, vdLitersPerKg.isFinite, vdLitersPerKg > 0 else { return nil }
-            return content(at: date).circulatingMg / (vdLitersPerKg * weightKg) / 10_000
-        }
-
         private static func advance(_ content: Content, minutes: Double, kinetics: ZeroOrderKinetics) -> Content {
             let gut = content.unabsorbedMg * exp(-kinetics.ka * minutes)
             let absorbed = content.unabsorbedMg - gut

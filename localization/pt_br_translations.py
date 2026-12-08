@@ -7,9 +7,6 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
-    "Estimated BAC: %@ g/dL": "Alcoolemia estimada: %@ g/dL",
-    "Based on %@ kg and logged drinks. A model, not a measurement.": "Com base em %@ kg e nas bebidas registradas. Um modelo, não uma medição.",
-    "Using the average 60 kg. Set your weight in Your Body for a personal estimate.": "Usando a média de 60 kg. Defina seu peso em Seu corpo para uma estimativa pessoal.",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "“%@” já é o nome de uma substância. Escolha outro nome para este produto.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "“Como está indo?” em momentos definidos da sessão, cada um abrindo uma nota com horário. Fica desativado até você ativar, para uma sessão ou para todas.",

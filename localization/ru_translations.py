@@ -13,9 +13,6 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
-    "Estimated BAC: %@ g/dL": "Расчётная концентрация алкоголя в крови: %@ г/дл",
-    "Based on %@ kg and logged drinks. A model, not a measurement.": "На основе веса %@ кг и записанных напитков. Это модель, а не измерение.",
-    "Using the average 60 kg. Set your weight in Your Body for a personal estimate.": "Используется средний вес 60 кг. Укажите свой вес в разделе «Ваше тело» для персонального расчёта.",
     "Times since last dose": "Время с последней дозы",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Насколько приятно, вероятно, будет ощущаться. Ниже исходного уровня — спад.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Насколько приятно, вероятно, будет ощущаться. По мере того как эффект проходит, ощущение возвращается к исходному уровню.",

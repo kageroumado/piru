@@ -24,9 +24,6 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
-    "Estimated BAC: %@ g/dL": "Alcoholemia estimada: %@ g/dL",
-    "Based on %@ kg and logged drinks. A model, not a measurement.": "Según %@ kg y las bebidas registradas. Es un modelo, no una medición.",
-    "Using the average 60 kg. Set your weight in Your Body for a personal estimate.": "Se usa el promedio de 60 kg. Configura tu peso en Tu cuerpo para una estimación personal.",
     "Times since last dose": "Tiempos desde la última dosis",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Lo agradable que probablemente se sienta. Por debajo de la línea base es un bajón.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa.",

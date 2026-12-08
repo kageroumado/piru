@@ -207,8 +207,6 @@ struct InYourBodyView: View {
             }
             .buttonStyle(.plain)
 
-            AlcoholBACReadout(active: active)
-
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule()

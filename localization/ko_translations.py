@@ -39,9 +39,6 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
-    "Estimated BAC: %@ g/dL": "추정 혈중 알코올 농도: %@ g/dL",
-    "Based on %@ kg and logged drinks. A model, not a measurement.": "체중 %@ kg과 기록된 음주량을 바탕으로 합니다. 측정값이 아닌 모델입니다.",
-    "Using the average 60 kg. Set your weight in Your Body for a personal estimate.": "평균 체중 60 kg을 사용합니다. 개인별 추정치를 보려면 내 몸에서 체중을 설정하세요.",
     "%lld interaction%@ detected": "상호작용 %lld개 감지됨",
     # 공용 형식·라벨 (format fragments)
     "· %@ std drinks": "· 표준잔 %@잔",

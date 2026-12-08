@@ -20,15 +20,6 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
-    "Estimated BAC: %@ g/dL": ("估算血液酒精浓度：%@ g/dL", "估算血液酒精濃度：%@ g/dL"),
-    "Based on %@ kg and logged drinks. A model, not a measurement.": (
-        "根据 %@ kg 体重及已记录的饮酒量估算。这是模型，不是测量结果。",
-        "根據 %@ kg 體重及已記錄的飲酒量估算。這是模型，不是測量結果。",
-    ),
-    "Using the average 60 kg. Set your weight in Your Body for a personal estimate.": (
-        "当前使用平均体重 60 kg。在“你的身体”中设置体重，获得个人估算。",
-        "目前使用平均體重 60 kg。在「你的身體」中設定體重，取得個人估算。",
-    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -11195,13 +11186,6 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
-        }
-    )
-    NEW_KEYS.update(
-        {
-            "Estimated BAC: %@ g/dL",
-            "Based on %@ kg and logged drinks. A model, not a measurement.",
-            "Using the average 60 kg. Set your weight in Your Body for a personal estimate.",
         }
     )
     print("--- Piru main app catalog ---")
