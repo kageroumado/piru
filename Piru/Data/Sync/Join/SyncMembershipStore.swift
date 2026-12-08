@@ -78,27 +78,12 @@ nonisolated struct SyncMembershipStore: Sendable {
         return true
     }
 
-    // MARK: Sharing
-
-    private func sharedFile(_ journal: UUID) -> URL {
-        directory.appending(path: "\(journal.uuidString).shared")
-    }
+    // MARK: Digest
 
     /// What identifies a record's content: SHA-256 over its statement ids in order. Two records
     /// with the same statements digest alike whatever order they were stored in.
     static func digest(_ record: SyncMembershipRecord) -> Data {
         Data(SHA256.hash(data: Data(record.statements.keys.sorted().joined(separator: "\n").utf8)))
-    }
-
-    /// Whether `record` holds anything this device has not yet sent its peers.
-    func needsSharing(_ record: SyncMembershipRecord) -> Bool {
-        (try? Data(contentsOf: sharedFile(record.journal))) != Self.digest(record)
-    }
-
-    /// Notes that the peers were sent `record` as it stands.
-    func markShared(_ record: SyncMembershipRecord) throws {
-        try prepareDirectory()
-        try Self.digest(record).write(to: sharedFile(record.journal), options: .atomic)
     }
 
     // MARK: Removal notices
