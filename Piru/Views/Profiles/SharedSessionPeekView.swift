@@ -84,7 +84,7 @@ private struct SharedSessionPeekContent: View {
     }
 
     private var dateText: String {
-        snapshot.startDate.formatted(JournalClockFormat.dateStyle.weekday(.wide).day().month(.wide))
+        snapshot.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     var body: some View {

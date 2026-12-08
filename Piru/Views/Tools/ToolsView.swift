@@ -305,8 +305,8 @@ private struct MyMedsToolCard: View {
                   let item = scheduled.first(where: { AdherenceCalculator.isDue($0, on: day) })
             else { continue }
             let dayText = offset < 7
-                ? day.formatted(JournalClockFormat.dateStyle.weekday(.wide))
-                : day.formatted(JournalClockFormat.dateStyle.month(.abbreviated).day())
+                ? day.formatted(.dateTime.weekday(.wide))
+                : day.formatted(.dateTime.month(.abbreviated).day())
             return String(localized: "\(displayName(for: DailyMedSnapshot(item))), \(dayText)")
         }
         return nil

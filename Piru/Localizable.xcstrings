@@ -213753,6 +213753,12 @@
             "value" : "Formato de hora"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат времени"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213797,6 +213803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automático"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматически"
           }
         },
         "zh-Hans" : {
@@ -213845,6 +213857,12 @@
             "value" : "12 h"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 ч"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213891,6 +213909,12 @@
             "value" : "24 h"
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 ч"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213935,6 +213959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os registros antes desse horário contam para o dia anterior. Escolha meia-noite para usar os dias do calendário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи до этого времени относятся к предыдущему дню. Чтобы дни журнала совпадали с календарными, установи полночь."
           }
         },
         "zh-Hans" : {

@@ -179,7 +179,7 @@ private struct SessionTargetRow: View {
 
     private var title: String {
         if let t = session.title, !t.isEmpty { return t }
-        return session.startDate.formatted(JournalClockFormat.dateStyle.weekday(.abbreviated).day().month(.abbreviated))
+        return session.startDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
 
     private func timeRange(for doses: [DoseEntry]) -> String {
@@ -296,7 +296,7 @@ private struct RetimeMoveView: View {
     }
 
     private var dayLabel: String {
-        session.startDate.formatted(JournalClockFormat.dateStyle.weekday(.wide).day().month(.wide))
+        session.startDate.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     var body: some View {

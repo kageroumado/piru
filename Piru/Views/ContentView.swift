@@ -65,57 +65,54 @@ struct ContentView: View {
             .modifier(LaunchSheetModifier())
             .modifier(StoreDiagnosticsModifier())
             .onOpenURL { handleDeepLink($0) }
-        #if !os(Android)
-            .environment(\.locale, clockLocale)
-            .onChange(of: clockFormat, initial: true) { previous, selection in
-                JournalClockObservation.shared.refresh(selection)
-                if previous != selection { WidgetCenter.shared.reloadAllTimelines() }
-            }
-        #endif
+            .modifier(JournalClockLocaleModifier(locale: clockLocale, selection: clockFormat))
         #if DEBUG
-        // `-piruRoute <piru://url>` lands on a screen at launch, for
-        // simulator screenshots: `simctl openurl` is blocked by the
-        // untappable "Open in Piru?" sheet. `-piruRouteTour` walks a list
-        // of them in one session, for profiling (see `RouteTour`).
-        .task {
-            // Once per process: a profile switch rebuilds this view.
-            guard !Self.handledLaunchRoute else { return }
-            Self.handledLaunchRoute = true
-            let args = ProcessInfo.processInfo.arguments
-            if args.contains(ShareDemo.argument) {
-                await ShareDemo.run()
-                return
-            }
-            // A substance route resolves in the pushed view's body; a
-            // cold `SubstanceStore.all` asserts in DEBUG.
-            if let i = args.firstIndex(of: "-piruRoute"), args.indices.contains(i + 1),
-               let url = URL(string: args[i + 1]) {
-                await SubstanceStore.shared.ensureAllLoaded()
-                handleDeepLink(url)
-            } else if let tour = RouteTour(arguments: args) {
-                await SubstanceStore.shared.ensureAllLoaded()
-                await tour.run(navigator: navigator) { url in
-                    handleDeepLink(url.resolvingLatestSession(in: modelContext))
+            // `-piruRoute <piru://url>` lands on a screen at launch, for
+            // simulator screenshots: `simctl openurl` is blocked by the
+            // untappable "Open in Piru?" sheet. `-piruRouteTour` walks a list
+            // of them in one session, for profiling (see `RouteTour`).
+            .task {
+                // Once per process: a profile switch rebuilds this view.
+                guard !Self.handledLaunchRoute else { return }
+                Self.handledLaunchRoute = true
+                let args = ProcessInfo.processInfo.arguments
+                if args.contains(ShareDemo.argument) {
+                    await ShareDemo.run()
+                    return
+                }
+                // A substance route resolves in the pushed view's body; a
+                // cold `SubstanceStore.all` asserts in DEBUG.
+                if let i = args.firstIndex(of: "-piruRoute"), args.indices.contains(i + 1),
+                   let url = URL(string: args[i + 1]) {
+                    await SubstanceStore.shared.ensureAllLoaded()
+                    handleDeepLink(url)
+                } else if let tour = RouteTour(arguments: args) {
+                    await SubstanceStore.shared.ensureAllLoaded()
+                    await tour.run(navigator: navigator) { url in
+                        handleDeepLink(url.resolvingLatestSession(in: modelContext))
+                    }
                 }
             }
-        }
         #endif
-        .onChange(of: scenePhase) {
-            if scenePhase == .active {
-                let cycle = JournalClockFormat.systemHourCycle
-                if cycle != systemHourCycle {
-                    systemHourCycle = cycle
-                    #if !os(Android)
-                        JournalClockObservation.shared.refresh(clockFormat)
-                        WidgetCenter.shared.reloadAllTimelines()
-                    #endif
+            .onChange(of: scenePhase) {
+                if scenePhase == .active {
+                    refreshSystemClock()
+                    ActiveSessionManager.shared.refresh()
+                    // The foreground tick died with the suspension; the Lock
+                    // Screen widget gets a current push and a re-armed tick.
+                    LiveActivityManager.shared.resumeIfRunning()
                 }
-                ActiveSessionManager.shared.refresh()
-                // The foreground tick died with the suspension; the Lock
-                // Screen widget gets a current push and a re-armed tick.
-                LiveActivityManager.shared.resumeIfRunning()
             }
-        }
+    }
+
+    private func refreshSystemClock() {
+        let cycle = JournalClockFormat.systemHourCycle
+        guard cycle != systemHourCycle else { return }
+        systemHourCycle = cycle
+        #if !os(Android)
+            JournalClockObservation.shared.refresh(clockFormat)
+            WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     /// The tab bar: floating at the top on iPad, at the bottom on iPhone, in the
@@ -848,6 +845,24 @@ struct SessionAccessoryInfo: View {
 private struct DiagnosticsFile: Identifiable {
     let id = UUID()
     let url: URL
+}
+
+private struct JournalClockLocaleModifier: ViewModifier {
+    let locale: Locale
+    let selection: JournalClockFormat
+
+    func body(content: Content) -> some View {
+        #if os(Android)
+            content
+        #else
+            content
+                .environment(\.locale, locale)
+                .onChange(of: selection, initial: true) { previous, selection in
+                    JournalClockObservation.shared.refresh(selection)
+                    if previous != selection { WidgetCenter.shared.reloadAllTimelines() }
+                }
+        #endif
+    }
 }
 
 /// What the tab tree is rebuilt on: the inputs a substance title or a looked-up
