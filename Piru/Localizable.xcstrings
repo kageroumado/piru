@@ -5640,6 +5640,58 @@
         }
       }
     },
+    "%@ of %@ %@ remaining, estimated blood alcohol %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@ de %@ %@, alcoholemia estimada %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@ de %@ %@, alcoholemia estimada %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste %@ sur %@ %@, alcoolémie estimée %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ %3$@ 중 %1$@ 남음, 추정 혈중 알코올 농도 %4$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %@ de %@ %@, alcoolemia estimada %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %@ из %@ %@, расчётный уровень алкоголя в крови %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩 %1$@，共 %2$@ %3$@，估算血液酒精浓度 %4$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩 %1$@，共 %2$@ %3$@，估算血液酒精濃度 %4$@"
+          }
+        }
+      }
+    },
     "%@ on hand" : {
       "localizations" : {
         "es" : {
@@ -27122,6 +27174,58 @@
         }
       }
     },
+    "Add Your Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu peso"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu peso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute ton poids"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체중 입력"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione seu peso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажи свой вес"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加你的体重"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增你的體重"
+          }
+        }
+      }
+    },
     "Added %@'s session" : {
       "localizations" : {
         "es" : {
@@ -41635,6 +41739,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幾乎只阻斷血清素轉運體，因此它的作用與副作用大多都是血清素性的。"
+          }
+        }
+      }
+    },
+    "Blood alcohol uses the average %@ until you do." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alcoholemia usa el promedio de %@ hasta que lo hagas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alcoholemia usa el promedio de %@ hasta que lo hagas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alcoolémie utilise le poids moyen de %@ en attendant."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력하기 전까지 혈중 알코올 농도는 평균 체중 %@ 기준으로 계산합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A alcoolemia usa a média de %@ até você adicionar o seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ты не укажешь вес, уровень алкоголя в крови считается для среднего веса %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你添加之前，血液酒精浓度按平均体重 %@ 计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你新增之前，血液酒精濃度按平均體重 %@ 計算。"
           }
         }
       }
@@ -97105,6 +97261,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與靜息心率 %lld bpm 相當"
+          }
+        }
+      }
+    },
+    "In parentheses: estimated blood alcohol" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre paréntesis: alcoholemia estimada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre paréntesis: alcoholemia estimada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre parenthèses : alcoolémie estimée"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "괄호 안: 추정 혈중 알코올 농도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre parênteses: alcoolemia estimada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В скобках: расчётный уровень алкоголя в крови"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "括号内：估算的血液酒精浓度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "括號內：估算的血液酒精濃度"
+          }
+        }
+      }
+    },
+    "In parentheses: estimated blood alcohol, based on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre paréntesis: alcoholemia estimada, según %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre paréntesis: alcoholemia estimada, según %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre parenthèses : alcoolémie estimée, d’après %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "괄호 안: 추정 혈중 알코올 농도, 체중 %@ 기준"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre parênteses: alcoolemia estimada, com base em %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В скобках: расчётный уровень алкоголя в крови для веса %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "括号内：估算的血液酒精浓度，按 %@ 计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "括號內：估算的血液酒精濃度，按 %@ 計算"
           }
         }
       }

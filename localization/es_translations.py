@@ -24,6 +24,11 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "In parentheses: estimated blood alcohol, based on %@": "Entre paréntesis: alcoholemia estimada, según %@",
+    "In parentheses: estimated blood alcohol": "Entre paréntesis: alcoholemia estimada",
+    "Add Your Weight": "Añade tu peso",
+    "Blood alcohol uses the average %@ until you do.": "La alcoholemia usa el promedio de %@ hasta que lo hagas.",
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": "Quedan %@ de %@ %@, alcoholemia estimada %@",
     "Times since last dose": "Tiempos desde la última dosis",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Lo agradable que probablemente se sienta. Por debajo de la línea base es un bajón.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Lo agradable que probablemente se sienta. Vuelve a la línea base a medida que el efecto pasa.",

@@ -8,6 +8,11 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "In parentheses: estimated blood alcohol, based on %@": "Entre parenthèses : alcoolémie estimée, d’après %@",
+    "In parentheses: estimated blood alcohol": "Entre parenthèses : alcoolémie estimée",
+    "Add Your Weight": "Ajoute ton poids",
+    "Blood alcohol uses the average %@ until you do.": "L’alcoolémie utilise le poids moyen de %@ en attendant.",
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": "Reste %@ sur %@ %@, alcoolémie estimée %@",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "«\u00a0%@\u00a0» désigne déjà une substance. Choisis un autre nom pour ce produit.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "«\u00a0Comment ça va\u00a0?\u00a0» à des moments fixes d’une session, chacun ouvrant une note horodatée. Désactivé tant que tu ne l’actives pas, pour une session ou pour toutes.",

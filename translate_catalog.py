@@ -20,6 +20,23 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "In parentheses: estimated blood alcohol, based on %@": (
+        "括号内：估算的血液酒精浓度，按 %@ 计算",
+        "括號內：估算的血液酒精濃度，按 %@ 計算",
+    ),
+    "In parentheses: estimated blood alcohol": (
+        "括号内：估算的血液酒精浓度",
+        "括號內：估算的血液酒精濃度",
+    ),
+    "Add Your Weight": ("添加你的体重", "新增你的體重"),
+    "Blood alcohol uses the average %@ until you do.": (
+        "在你添加之前，血液酒精浓度按平均体重 %@ 计算。",
+        "在你新增之前，血液酒精濃度按平均體重 %@ 計算。",
+    ),
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": (
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精浓度 %4$@",
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精濃度 %4$@",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -11208,6 +11225,15 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "In parentheses: estimated blood alcohol, based on %@",
+            "In parentheses: estimated blood alcohol",
+            "Add Your Weight",
+            "Blood alcohol uses the average %@ until you do.",
+            "%@ of %@ %@ remaining, estimated blood alcohol %@",
         }
     )
     print("--- Piru main app catalog ---")

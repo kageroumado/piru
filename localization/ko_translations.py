@@ -39,6 +39,11 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 """
 
 KO = {
+    "In parentheses: estimated blood alcohol, based on %@": "괄호 안: 추정 혈중 알코올 농도, 체중 %@ 기준",
+    "In parentheses: estimated blood alcohol": "괄호 안: 추정 혈중 알코올 농도",
+    "Add Your Weight": "체중 입력",
+    "Blood alcohol uses the average %@ until you do.": "입력하기 전까지 혈중 알코올 농도는 평균 체중 %@ 기준으로 계산합니다.",
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": "%2$@ %3$@ 중 %1$@ 남음, 추정 혈중 알코올 농도 %4$@",
     "%lld interaction%@ detected": "상호작용 %lld개 감지됨",
     # 공용 형식·라벨 (format fragments)
     "· %@ std drinks": "· 표준잔 %@잔",
