@@ -285,9 +285,6 @@ nonisolated struct PiruDailyDoseData: Codable {
     /// The N of an every-N-days schedule. Optional on decode, so an older
     /// file imports with the model's default.
     var frequencyIntervalDays: Int?
-    /// The sync identity of the med. Optional on decode, so an older file's
-    /// med keeps the fresh id its model mints.
-    var syncID: UUID?
 }
 
 /// One picked color. Format 2 writes `p3`; format 1 files carry `hexColor`, an
@@ -437,7 +434,6 @@ extension DataExportImport {
                 askAgainOverrideMinutes: item.askAgainOverrideMinutes,
                 isQuiet: item.isQuiet, isAsNeeded: item.isAsNeeded, maxPerDay: item.maxPerDay,
                 frequencyIntervalDays: item.frequencyIntervalDays,
-                syncID: item.syncID,
             )
         }
         let records = try makeNativeRecords(context: context)
@@ -663,7 +659,6 @@ extension DataExportImport {
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
             )
             med.askAgainOverrideMinutes = item.askAgainOverrideMinutes
-            if let syncID = item.syncID { med.syncID = syncID }
             context.insert(med)
         }
 

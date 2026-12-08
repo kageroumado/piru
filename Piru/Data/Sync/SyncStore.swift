@@ -203,13 +203,14 @@ nonisolated struct SyncStore {
 
     /// Sets each touched session's bounds from its live doses after a remote merge. `startDate` is
     /// synced, so it only widens: min-widening converges and never overwrites a narrower start a
-    /// device chose. `lastDoseDate` is local, so it is the latest live dose exactly.
+    /// device chose. `lastDoseDate` is local, so it is the latest live dose exactly; a session with
+    /// no live dose here keeps both, as ``Session/refreshDoseBounds()`` does.
     func refreshSessionBounds(_ sessionIDs: Set<UUID>) throws {
         guard !sessionIDs.isEmpty else { return }
         for session in try Session.fetchForSync(Array(sessionIDs), in: context) {
             let live = (session.doses ?? []).filter { !$0.isDeleted }
-            let latest = live.map(\.timestamp).max()
-            if let earliest = live.map(\.timestamp).min(), earliest < session.startDate { session.startDate = earliest }
+            guard let earliest = live.map(\.timestamp).min(), let latest = live.map(\.timestamp).max() else { continue }
+            if earliest < session.startDate { session.startDate = earliest }
             if session.lastDoseDate != latest { session.lastDoseDate = latest }
         }
     }

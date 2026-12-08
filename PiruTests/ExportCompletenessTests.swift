@@ -71,7 +71,7 @@ private enum Fields {
         field("frequencyRaw", \.frequencyRaw),
         field("frequencyDaysData") { $0.frequencyDays == $1.frequencyDays },
         field("frequencyIntervalDays", \.frequencyIntervalDays),
-        field("startDate", \.startDate), field("syncID", \.syncID),
+        field("startDate", \.startDate),
     ]
 
     static let favorite: [FieldCheck<FavoriteSubstance>] = [
@@ -87,7 +87,6 @@ private enum Fields {
         field("abv", \.abv), field("drinkName", \.drinkName), field("emoji", \.emoji),
         field("substanceUID", \.substanceUID), field("isomer", \.isomer), field("releaseForm", \.releaseForm),
         field("saltForm", \.saltForm), field("productName", \.productName),
-        field("syncID", \.syncID),
     ]
 
     static let inventoryItem: [FieldCheck<InventoryItem>] = [
@@ -120,13 +119,12 @@ private enum Fields {
     static let drinkPreset: [FieldCheck<CustomDrinkPreset>] = [
         field("name", \.name), field("emoji", \.emoji), field("strengthABV", \.strengthABV),
         field("volumeML", \.volumeML), field("substanceName", \.substanceName), field("sortOrder", \.sortOrder),
-        field("createdAt", \.createdAt), field("syncID", \.syncID),
+        field("createdAt", \.createdAt),
     ]
 
     static let unitPreset: [FieldCheck<CustomUnitPreset>] = [
         field("substanceName", \.substanceName), field("label", \.label), field("amountPerUnit", \.amountPerUnit),
         field("unit", \.unit), field("sortOrder", \.sortOrder), field("createdAt", \.createdAt),
-        field("syncID", \.syncID),
     ]
 
     static let notificationPreferences: [FieldCheck<NotificationPreferences>] = [
@@ -207,6 +205,10 @@ private enum ExportCoverage {
         "SubstanceColor": [
             "hexColor": "legacy sRGB column; its color travels as P3 components and restores as a resolved row",
         ],
+        "DailyDoseItem": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "CustomUnitPreset": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "CustomDrinkPreset": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "QuickLogDose": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
     ]
 }
 
@@ -814,7 +816,7 @@ struct ExportRoundTripTests {
     }
 
     @Test
-    func `a restored med and favorite keep their sync identity`() throws {
+    func `a restored favorite keeps its generation, a restored med gets a fresh sync id`() throws {
         let source = try makeSide()
         let target = try makeSide()
         defer {
@@ -833,7 +835,7 @@ struct ExportRoundTripTests {
 
         let restoredMed = try #require(try target.context.fetch(FetchDescriptor<DailyDoseItem>()).first)
         let restoredFavorite = try #require(try target.context.fetch(FetchDescriptor<FavoriteSubstance>()).first)
-        #expect(restoredMed.syncID == med.syncID)
+        #expect(restoredMed.syncID != med.syncID)
         #expect(restoredFavorite.syncGeneration == 2)
     }
 

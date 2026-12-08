@@ -288,6 +288,49 @@ struct SyncEngineStateTests {
         #expect(try b.engine.outbox().isEmpty)
     }
 
+    /// A favorite added again after its deletion was captured, with a catch-up starting before the
+    /// next capture: the catch-up moves it to its next generation rather than removing it.
+    @Test
+    func `A favorite added again survives a catch-up that starts before the next capture`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let context = a.app
+        let favorite = FavoriteSubstance(substance: "Caffeine")
+        context.insert(favorite)
+        try context.save()
+        try home.send(a, to: b, at: 1)
+        context.delete(favorite)
+        try context.save()
+        try home.send(a, to: b, at: 2)
+
+        context.insert(FavoriteSubstance(substance: "Caffeine"))
+        try context.save()
+        try home.reconcile(a, with: b, at: 3)
+
+        #expect(try FavoriteSubstance.fetchAllForSync(in: a.app).map(\.syncGeneration) == [1])
+        try home.send(a, to: b, at: 4)
+        #expect(try FavoriteSubstance.fetchAllForSync(in: b.app).map(\.substance) == ["Caffeine"])
+    }
+
+    /// A stock item already low when it reaches a new device was announced where it crossed its
+    /// threshold; the recompute after the merge acknowledges it without a second alert.
+    @Test
+    func `A stock item that arrives low raises no alert on the receiving device`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let item = InventoryItem(substance: "Caffeine", lowStockThreshold: 5, baselineQuantity: 2)
+        item.lowStockNotified = true
+        a.app.insertAndSave(item)
+        try home.send(a, to: b, at: 1)
+
+        let context = b.app
+        let fired = InventoryService.recompute(forSubstances: ["Caffeine"], in: context, notify: true)
+        let received = try #require(InventoryItem.fetchForSync([item.id], in: context).first)
+        #expect(fired.isEmpty)
+        #expect(received.currentQuantity <= 5)
+        #expect(received.lowStockNotified)
+    }
+
     /// A phone restored from an older backup holds a dose the others have since edited, and one
     /// they never had. It sends nothing until it has caught up; then the newer edit wins and only
     /// the dose the others lack goes out.

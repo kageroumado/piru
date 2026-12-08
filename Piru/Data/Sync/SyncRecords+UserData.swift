@@ -198,8 +198,13 @@ extension InventoryItem: SyncRecord {
 
     nonisolated static let syncReferences: [SyncReference<InventoryItem>] = []
 
+    /// Starts with the low-stock latch set: the device that crossed the threshold already
+    /// announced it, so the recompute after the merge acknowledges a low item silently and resets
+    /// the latch for one above its threshold.
     nonisolated static func makeForSync(id: UUID) -> InventoryItem {
-        InventoryItem(id: id, trackingStart: .distantPast, createdAt: .distantPast)
+        let item = InventoryItem(id: id, trackingStart: .distantPast, createdAt: .distantPast)
+        item.lowStockNotified = true
+        return item
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [InventoryItem] {

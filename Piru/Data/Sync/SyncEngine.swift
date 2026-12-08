@@ -216,6 +216,7 @@ final nonisolated class SyncEngine {
         try guarded(now: now) {
             rounds[peer] = nil
             try bindNewRecords()
+            try advanceRecreatedGenerations()
             try capture(store.observeAll(ledger: replica.ledger), now: now)
             return try codec.seal(SyncReconcile.summary(of: view(for: peer), to: peer, types: types))
         }
@@ -385,6 +386,7 @@ final nonisolated class SyncEngine {
         _ inbox: Int64, touched: Set<SyncRecordKey>, now: Int64,
         _ body: (inout SyncReplica) -> (applications: [SyncApplication], done: Bool),
     ) throws -> Bool {
+        try advanceRecreatedGenerations()
         try capture(store.observe(touched), now: now)
         var next = replica
         let (applications, done) = body(&next)
@@ -444,6 +446,7 @@ final nonisolated class SyncEngine {
     private func stateEnvelopes(
         for keys: [SyncRecordKey], requested: [SyncRecordKey], to peer: SyncDeviceID, now: Int64,
     ) throws -> [SyncReply] {
+        try advanceRecreatedGenerations()
         try capture(store.observe(Set(keys)), now: now)
         let visible = try visibleKeys(for: peer)
         let keys = visible.map { visible in keys.filter(visible.contains) } ?? keys
@@ -601,13 +604,14 @@ nonisolated extension SyncEngine {
     /// before each capture; a log screen that makes bound ids leaves nothing for it to do.
     /// Moves each content-keyed record whose id the ledger holds as deleted to its next free
     /// generation (``SyncGenerational``): a favorite added again, a color picked again, a routine
-    /// renamed back. Run before a capture, which would otherwise take the record for one a merged
-    /// deletion left behind and remove it.
+    /// renamed back. Run before every capture, which would otherwise take the record for one a
+    /// merged deletion left behind and remove it. A hidden id (a non-owner's deletion) stays put:
+    /// advancing past it would bring back what the ledger hides.
     func advanceRecreatedGenerations() throws {
         let ledger = replica.ledger
         func advance<Model: SyncGenerational>(_: Model.Type) throws {
             for record in try Model.fetchAllForSync(in: context) {
-                while ledger[record.syncKey]?.isGone == true {
+                while ledger[record.syncKey]?.deleted != nil {
                     record.syncGeneration += 1
                 }
             }

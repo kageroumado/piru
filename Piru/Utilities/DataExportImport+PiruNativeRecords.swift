@@ -25,9 +25,6 @@ nonisolated struct PiruCustomUnitData: Codable {
     var unit: String
     var sortOrder: Double
     var createdAt: Int64
-    /// The sync identity of the record. Optional on decode, so an older file's
-    /// record keeps the fresh id its model mints.
-    var syncID: UUID?
 }
 
 /// One drink preset (``CustomDrinkPreset``). Keyed by substance + name on
@@ -40,9 +37,6 @@ nonisolated struct PiruDrinkPresetData: Codable {
     var substanceName: String
     var sortOrder: Double
     var createdAt: Int64
-    /// The sync identity of the record. Optional on decode, so an older file's
-    /// record keeps the fresh id its model mints.
-    var syncID: UUID?
 }
 
 /// One curated quick-log chip (``QuickLogDose``). Keyed by ``QuickLogDose/key``
@@ -63,9 +57,6 @@ nonisolated struct PiruQuickLogDoseData: Codable {
     var releaseForm: String?
     var saltForm: String?
     var productName: String?
-    /// The sync identity of the record. Optional on decode, so an older file's
-    /// record keeps the fresh id its model mints.
-    var syncID: UUID?
 }
 
 /// One med-slot occurrence (``RoutineOccurrence``). Past days are history the
@@ -226,14 +217,12 @@ extension DataExportImport {
                 PiruCustomUnitData(
                     substanceName: $0.substanceName, label: $0.label, amountPerUnit: $0.amountPerUnit,
                     unit: $0.unit, sortOrder: $0.sortOrder, createdAt: $0.createdAt.msSince1970,
-                    syncID: $0.syncID,
                 )
             },
             drinkPresets: drinks.map {
                 PiruDrinkPresetData(
                     name: $0.name, emoji: $0.emoji, strengthABV: $0.strengthABV, volumeML: $0.volumeML,
                     substanceName: $0.substanceName, sortOrder: $0.sortOrder, createdAt: $0.createdAt.msSince1970,
-                    syncID: $0.syncID,
                 )
             },
             quickLogDoses: chips.map {
@@ -242,7 +231,7 @@ extension DataExportImport {
                     sortOrder: $0.sortOrder, lastUsedAt: $0.lastUsedAt.msSince1970,
                     volumeML: $0.volumeML, abv: $0.abv, drinkName: $0.drinkName, emoji: $0.emoji,
                     substanceUID: $0.substanceUID, isomer: $0.isomer, releaseForm: $0.releaseForm,
-                    saltForm: $0.saltForm, productName: $0.productName, syncID: $0.syncID,
+                    saltForm: $0.saltForm, productName: $0.productName,
                 )
             },
             routineOccurrences: occurrences.map {
@@ -314,12 +303,10 @@ extension DataExportImport {
         }
         var seen = try Set(context.fetch(FetchDescriptor<CustomUnitPreset>()).map { key($0.substanceName, $0.label) })
         for unit in list where seen.insert(key(unit.substanceName, unit.label)).inserted {
-            let preset = CustomUnitPreset(
+            context.insert(CustomUnitPreset(
                 substanceName: unit.substanceName, label: unit.label, amountPerUnit: unit.amountPerUnit,
                 unit: unit.unit, sortOrder: unit.sortOrder, createdAt: Date(ms: unit.createdAt),
-            )
-            if let syncID = unit.syncID { preset.syncID = syncID }
-            context.insert(preset)
+            ))
         }
     }
 
@@ -329,12 +316,10 @@ extension DataExportImport {
         }
         var seen = try Set(context.fetch(FetchDescriptor<CustomDrinkPreset>()).map { key($0.substanceName, $0.name) })
         for preset in list where seen.insert(key(preset.substanceName, preset.name)).inserted {
-            let drink = CustomDrinkPreset(
+            context.insert(CustomDrinkPreset(
                 name: preset.name, emoji: preset.emoji, strengthABV: preset.strengthABV, volumeML: preset.volumeML,
                 substanceName: preset.substanceName, sortOrder: preset.sortOrder, createdAt: Date(ms: preset.createdAt),
-            )
-            if let syncID = preset.syncID { drink.syncID = syncID }
-            context.insert(drink)
+            ))
         }
     }
 
@@ -349,7 +334,6 @@ extension DataExportImport {
                 saltForm: chip.saltForm, productName: chip.productName,
             )
             guard seen.insert(dose.key).inserted else { continue }
-            if let syncID = chip.syncID { dose.syncID = syncID }
             context.insert(dose)
         }
     }
