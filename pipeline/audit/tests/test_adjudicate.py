@@ -762,6 +762,41 @@ class Corroboration(unittest.TestCase):
         self.assertEqual(by_source["piru-stored"].features.get("sole_dissenter", 0.0), 0.0)
         self.assertEqual(by_source["dosewiki-api"].features.get("sole_dissenter", 0.0), 0.0)
 
+    def test_a_two_against_two_split_settles_nothing(self):
+        for first, second in (("50-00-0", "64-17-5"), ("64-17-5", "50-00-0")):
+            subject = cell(
+                column="chemistry",
+                key="chemistry|cas",
+                values=[
+                    value("a", text=first),
+                    value("b", text=first),
+                    value("c", text=second),
+                    value("d", text=second),
+                ],
+            )
+            _mod.cluster_values(subject, WEIGHTS)
+            _mod.score_cell(subject, _substance(), dict.fromkeys("abcd", 1.0), {}, WEIGHTS)
+            self.assertIn("unresolved_disagreement", subject.flags)
+            for v in subject.values:
+                self.assertEqual(v.features.get("sole_dissenter", 0.0), 0.0)
+            self.assertEqual(len({round(v.probability, 6) for v in subject.values}), 1)
+
+    def test_a_flat_key_backs_neither_stereoisomer(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|inchikey",
+            values=[
+                value("a", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                value("b", text="AAAAAAAAAAAAAA-ZETCQYMHSA-N"),
+                value("c", text="AAAAAAAAAAAAAA-UHFFFAOYSA-N"),
+            ],
+        )
+        _mod.cluster_values(subject, WEIGHTS)
+        _mod.score_cell(subject, _substance(), dict.fromkeys("abc", 1.0), {}, WEIGHTS)
+        self.assertIn("unresolved_disagreement", subject.flags)
+        for v in subject.values:
+            self.assertEqual(v.features.get("sole_dissenter", 0.0), 0.0)
+
 
 class ConsensusWithout(unittest.TestCase):
     def test_each_value_records_the_consensus_with_it_left_out(self):

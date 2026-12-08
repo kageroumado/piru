@@ -334,7 +334,7 @@ def describe_key(key: str) -> str:
 def adjudicated_rows(
     cells: list[dict], sources: tuple[str, ...]
 ) -> tuple[list[str], list[str], list[str]]:
-    """(probable errors, unclear, unsettled one-against-one) as table rows.
+    """(probable errors, unclear, unsettled disputes) as table rows.
 
     A cell flagged `unresolved_disagreement` is a standoff the data cannot
     settle — two claims, nothing corroborating either, no tiebreaker. The
@@ -362,7 +362,8 @@ def adjudicated_rows(
         # otherwise be reported to both maintainers as theirs).
         if cell.get("independent_clusters", 0) < 2:
             continue
-        if any(other["probability"] >= p for other in others):
+        unresolved = "unresolved_disagreement" in cell.get("flags", [])
+        if not unresolved and any(other["probability"] >= p for other in others):
             continue
         unit = cell.get("unit") or ""
         competing = "; ".join(
@@ -377,7 +378,7 @@ def adjudicated_rows(
             f"| {p:.2f} | {cell['substance']} | {describe_key(cell['key'])} | **{mine_text} {unit}** "
             f"| {competing} | {why} |"
         )
-        if "unresolved_disagreement" in cell.get("flags", []):
+        if unresolved:
             unsettled.append((p, row))
         elif p >= 0.5:
             errors.append((p, row))
@@ -594,7 +595,7 @@ def main(argv: list[str] | None = None) -> int:
     lines += ["## B. Values the other sources contradict", ""]
     lines += section(
         "Probable errors (P ≥ 0.5)",
-        "Your value against everything else Piru holds for the same quantity, where at least two other independent sources settle on a different value. `slip_10x` means the ratio to the consensus is almost exactly 10 (a decimal or unit slip); `sole_dissenter` means every independent source agrees against this value; `route_order_violation` means the ladder needs more drug by a more direct route.",
+        "Your value against everything else Piru holds for the same quantity, where the other sources settle on a different value or your row carries a defect of its own. `slip_10x` means the ratio to the consensus is almost exactly 10 (a decimal or unit slip); `sole_dissenter` means every independent source agrees against this value; `route_order_violation` means the ladder needs more drug by a more direct route.",
         "| P | substance | quantity | this source | others | why |",
         errors,
         args.limit,
@@ -607,8 +608,8 @@ def main(argv: list[str] | None = None) -> int:
         args.limit,
     )
     lines += section(
-        "Unsettled: one source against one",
-        "A two-way standoff with nothing to break it — one independent source each, no corroborated majority, no internal defect on either side. Both values are shown and neither is marked wrong; P only ranks how far apart they are, and which is right needs a source only you can check.",
+        "Unsettled: no source settles it",
+        "Independent sources disagree and nothing breaks the tie: no corroborated majority, no internal defect on either side. The row is listed for every source in the dispute, with all values shown and none marked wrong; P only ranks how far apart they are, and which is right needs a source only you can check.",
         "| P | substance | quantity | this source | others | why |",
         unsettled,
         args.limit,

@@ -2119,8 +2119,25 @@ def score_cell(
     # independent claims — count the distinct non-derived sources standing on
     # the consensus, or two chemistry sources agreeing against one could never
     # outweigh the dissenter.
+    # The consensus string is a majority only when strictly more independent
+    # sources name it than name any rival. Matching is exact here: a flat
+    # InChIKey is compatible with every stereoisomer of its skeleton, so it
+    # backs none of them in particular, and on a tie the consensus is only the
+    # alphabetical pick `cell_consensus` makes, which settles nothing.
     if isinstance(settled, str):
-        majority = len(backing_sources(cell, settled, weights)) >= 2
+        support = {
+            cluster: len({v.source for v in values if "derived_from" not in v.provenance})
+            for cluster, values in members.items()
+        }
+        named = {
+            cluster
+            for cluster, values in members.items()
+            if any(compare(v, settled) == 0.0 for v in values)
+        }
+        top = max((support[cluster] for cluster in named), default=0)
+        majority = top >= 2 and all(
+            count < top for cluster, count in support.items() if cluster not in named
+        )
     else:
         majority = len(corroborating) >= 2
     unit_basis = any(value.provenance.get("unit_basis_mismatch") for value in cell.values)
@@ -2735,8 +2752,10 @@ def write_calibration(path: Path, cells: list[Cell], top_ids: set[int]) -> None:
             consensus = format_number(float(without))
         elif isinstance(without, str):
             consensus = without
+        elif isinstance(cell.consensus, (int, float)):
+            consensus = format_number(float(cell.consensus))
         else:
-            consensus = "—"
+            consensus = cell.consensus_text or "—"
         lines.append(
             f"| {cell.substance} | {cell.column} | `{cell.key}` | {claims[:240]} | "
             f"{consensus} {cell.unit} | {cell.evidence_level} | {cell.max_probability:.2f} | "
