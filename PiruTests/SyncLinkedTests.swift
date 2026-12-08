@@ -828,6 +828,8 @@ struct SyncLinkedEndToEndTests {
         samPhone.engine.sharedExperienceIDs = { person in
             person == kiri ? [kiriExperience] : []
         }
+        // Sam's two devices are new to the journal: each holds its edits until its first catch-up.
+        try catchUp(samPhone, with: samMac, now: now - 1)
 
         let context = samPhone.app
         let alone = Session(startDate: .now, title: "Alone")
