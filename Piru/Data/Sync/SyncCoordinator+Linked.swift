@@ -351,7 +351,7 @@ extension SyncCoordinator {
     /// pairing or an unpairing here, and to a device that joined since. Readers' devices are
     /// never sent them.
     private func sharePairings(_ running: Running, own: SyncMembershipRecord.Resolved) async {
-        let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
+        let others = own.active.map(\.device).filter { $0 != running.identity.device }.sorted()
         guard !others.isEmpty else { return }
         guard let pairings = await MainActor.run(body: { SyncLinkedMirror.ownPairings() }) else { return }
         do {
