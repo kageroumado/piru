@@ -4126,4 +4126,5 @@ TR: dict[str, str] = {
     "That's everything today.": "Bugünlük bu kadar.",
     "Today's Meds": "Bugünün ilaçları",
     "library.common": "Yaygın",
+    "alcohol.strength": "Güç",
 }

@@ -40,6 +40,7 @@ Settings→설정 · Not medical advice→의학적 조언이 아님.
 
 KO = {
     "library.common": "보통",
+    "alcohol.strength": "함량",
     "In parentheses: estimated blood alcohol, based on %@": "괄호 안: 추정 혈중 알코올 농도, 체중 %@ 기준",
     "In parentheses: estimated blood alcohol": "괄호 안: 추정 혈중 알코올 농도",
     "Add Your Weight": "체중 입력",

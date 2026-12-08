@@ -8,6 +8,7 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 
 PT_BR: dict[str, str] = {
     "library.common": "Comum",
+    "alcohol.strength": "Concentração",
     "In parentheses: estimated blood alcohol, based on %@": "Entre parênteses: alcoolemia estimada, com base em %@",
     "In parentheses: estimated blood alcohol": "Entre parênteses: alcoolemia estimada",
     "Add Your Weight": "Adicione seu peso",
