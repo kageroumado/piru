@@ -158,6 +158,7 @@ private struct ArcadePlayView: View {
                     .contentShape(Rectangle())
                     .gesture(steering)
                     .accessibilityHidden(true)
+                floats(clock: clock)
                 hud(clock: clock)
                 if game.finished {
                     Color.clear.task { leave() }
@@ -182,6 +183,27 @@ private struct ArcadePlayView: View {
             .onEnded { _ in grab = nil }
     }
 
+    /// Points where they were earned, rising and fading: Hebi's floating text.
+    /// Laid over the canvas in its own coordinates, safe area and all.
+    private func floats(clock: Double) -> some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            ForEach(Array(game.floats.enumerated()), id: \.offset) { _, float in
+                let u = (clock - float.at) / ArcadeFloat.life
+                Text(verbatim: float.text)
+                    .font(hudFont)
+                    .foregroundStyle(float.color)
+                    .shadow(color: .black.opacity(0.8), radius: 0, x: 1, y: 1)
+                    .opacity(u < 0.6 ? 1 : max(0, (1 - u) / 0.4))
+                    .fixedSize()
+                    .position(x: float.p.x, y: float.p.y - 26 * u)
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     private func hud(clock: Double) -> some View {
         let arcade = game.arcade
         return VStack(spacing: 0) {
@@ -194,6 +216,15 @@ private struct ArcadePlayView: View {
                         .background(arcade.star.opacity(0.12), in: Circle())
                 }
                 .accessibilityLabel(Text("Leave the game"))
+                // Hebi's pause: the round holds exactly where it is.
+                Button { game.isPaused.toggle() } label: {
+                    Image(systemName: game.isPaused ? "play.fill" : "pause.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(arcade.star)
+                        .frame(width: 36, height: 36)
+                        .background(arcade.star.opacity(0.12), in: Circle())
+                }
+                .accessibilityLabel(game.isPaused ? Text("Resume the game") : Text("Pause the game"))
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Score").textCase(.uppercase).foregroundStyle(arcade.border)
                     Text(verbatim: String(format: "%06d", game.score)).foregroundStyle(arcade.star)
@@ -212,6 +243,23 @@ private struct ArcadePlayView: View {
             .font(hudFont)
             .padding(.horizontal, 16)
             .padding(.top, 6)
+            // Hebi's two readouts, under the score: the combo while one is
+            // running, and a time attack's clock, red in its last ten seconds.
+            HStack(spacing: 14) {
+                if game.comboMultiplier > 1 {
+                    Text(verbatim: "×\(game.comboMultiplier.formatted(.number.precision(.fractionLength(0 ... 1)))) · \(game.comboCount)")
+                        .foregroundStyle(arcade.pow)
+                }
+                if let left = game.timeLeft {
+                    Text(verbatim: String(format: "%d:%02d", Int(left) / 60, Int(left) % 60))
+                        .foregroundStyle(left < 10 ? arcade.raider : arcade.star)
+                }
+                Spacer(minLength: 0)
+            }
+            .font(hudFont)
+            .padding(.leading, 116)
+            .padding(.top, 8)
+            .accessibilityHidden(true)
             Spacer()
             // A pickup's word: pops in large, settles, fades.
             if let callout = game.callout, clock - callout.at < 1.3, !game.isOver {
@@ -225,7 +273,14 @@ private struct ArcadePlayView: View {
                     .accessibilityHidden(true)
                 Spacer()
             }
-            if game.isOver {
+            if game.isPaused, !game.isOver {
+                Text("Paused")
+                    .textCase(.uppercase)
+                    .font(hudFont)
+                    .foregroundStyle(arcade.star)
+                    .scaleEffect(1.8)
+                Spacer()
+            } else if game.isOver {
                 Text("Game over")
                     .textCase(.uppercase)
                     .font(hudFont)

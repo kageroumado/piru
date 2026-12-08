@@ -194,7 +194,7 @@ struct ChemistrySection: View {
                     if substance.formula != nil || showMW {
                         GridRow {
                             if let f = substance.formula {
-                                GridCell("Formula", ChemicalFormula.typeset(f))
+                                GridCell("Formula", f, formula: true)
                             } else { Color.clear }
                             if showMW, let mw = substance.molarMass {
                                 GridCell("Molar mass", "\(mw.doseFormatted) g/mol")

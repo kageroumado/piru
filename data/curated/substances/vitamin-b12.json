@@ -2,68 +2,89 @@
   "name": "Vitamin B12",
   "aliases": [
     "Methylcobalamin",
+    "Mecobalamin",
     "Cyanocobalamin",
+    "Adenosylcobalamin",
+    "Cobamamide",
     "Cobalamin",
     "MeCbl",
     "B12"
   ],
   "category": "Supplement",
-  "defaultRoute": "sublingual",
+  "defaultRoute": "oral",
   "routes": [
-    {
-      "route": "sublingual",
-      "unit": "mcg",
-      "doses": {
-        "threshold": 100,
-        "light": {
-          "lower": 500,
-          "upper": 1000
-        },
-        "common": {
-          "lower": 1000,
-          "upper": 2000
-        },
-        "strong": {
-          "lower": 2000,
-          "upper": 5000
-        },
-        "heavy": 5000
-      }
-    },
     {
       "route": "oral",
       "unit": "mcg",
-      "doses": {
-        "threshold": 500,
-        "light": {
-          "lower": 500,
-          "upper": 1000
-        },
-        "common": {
-          "lower": 1000,
-          "upper": 2500
-        },
-        "strong": {
-          "lower": 2500,
-          "upper": 5000
-        },
-        "heavy": 5000
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 1000,
+        "highAmount": 2000,
+        "frequency": "once daily",
+        "courseDuration": "3–4 months",
+        "notes": "Daily oral doses compared with intramuscular injections in trials of treating deficiency (Cochrane review); a trial regimen, not a recommendation.",
+        "source": "doi:10.1002/14651858.CD004655.pub3"
+      }
+    },
+    {
+      "route": "sublingual",
+      "unit": "mcg",
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 500,
+        "highAmount": 500,
+        "frequency": "once daily",
+        "courseDuration": "4 weeks",
+        "notes": "Regimen of a randomized trial in deficiency, where sublingual and swallowed tablets raised serum B12 equally; a trial regimen, not a recommendation.",
+        "source": "doi:10.1046/j.1365-2125.2003.01907.x"
       }
     }
   ],
   "effects": [
     "Essential for DNA synthesis, nerve myelination, red blood cell formation",
-    "Methylcobalamin is the bioactive form — preferred over cyanocobalamin",
-    "Deficiency causes irreversible neurological damage — vegans and elderly at high risk",
-    "Intrinsic factor required for oral absorption; sublingual bypasses this",
-    "Metformin and PPIs deplete B12 over time",
-    "Generally very safe even at high doses — water-soluble"
+    "Cyanocobalamin, the usual supplement form, is converted in the body to the active methyl- and adenosylcobalamin",
+    "Untreated deficiency can leave lasting nerve damage — risk is greater with no animal foods, after 50, or without intrinsic factor",
+    "Small doses need intrinsic factor; about 1% of a large dose is absorbed without it",
+    "Long-term metformin lowers B12 levels; long-term acid suppressants are linked to deficiency of B12 from food",
+    "No adverse effects from high intakes are known in healthy people; no upper limit has been set"
   ],
-  "halfLifeMinutes": 14400,
+  "mechanismOfAction": {
+    "summary": "Cofactor for Methionine Synthase and Methylmalonyl-CoA Mutase (Essential Nutrient)",
+    "description": "Vitamin B12 (cobalamin) is a cofactor of two human enzymes: methionine synthase uses methylcobalamin to turn homocysteine into methionine, and L-methylmalonyl-CoA mutase uses adenosylcobalamin to turn methylmalonyl-CoA into succinyl-CoA. Cyanocobalamin and hydroxocobalamin act only after conversion to those forms: in a stable-isotope study swallowed cyanocobalamin was completely converted to methylcobalamin, and in vitro the MMACHC protein strips the upper ligand from cyano-, methyl- and adenosylcobalamin before the cofactors are rebuilt. Small amounts are absorbed bound to intrinsic factor in the ileum, and up to about 1% of a large dose without it. Transcobalamin II delivers it to tissues.",
+    "references": [
+      "doi:10.17226/6015",
+      "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+      "doi:10.1093/ajcn/nqaa221",
+      "doi:10.1074/jbc.M109.057877"
+    ]
+  },
+  "description": "Vitamin B12 is the cobalt-containing vitamin needed for DNA synthesis, red blood cell formation and myelin. The body holds a store of about 2–3 mg and loses 0.1–0.2% of it a day, so a deficiency takes years to develop; the liver is the main storage organ. Absorption saturates: about 56% of a 1 µg dose is absorbed, but only about 1.3% of a 1,000 µg dose. In older people with mild deficiency, 647–1,032 µg a day by mouth was associated with 80–90% of the estimated maximum fall in methylmalonic acid, a dose more than 200 times the dietary allowance, and in deficiency 2,000 µg a day by mouth did as well as injections. No adverse effects of high intakes have been found in healthy people, and no upper limit has been set because the data are not sufficient. Nitrous oxide inactivates cobalamin; in heavy recreational users the resulting deficiency is often hidden by a normal serum B12, and spinal cord degeneration has occurred in users who were taking oral B12.",
+  "descriptionReferences": [
+    "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+    "doi:10.17226/6015",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c6436212-9246-4e29-8540-9af992b667eb",
+    "doi:10.1182/blood-2008-03-040253",
+    "doi:10.1001/archinte.165.10.1167",
+    "pmid:9694707",
+    "doi:10.1001/archsurg.1993.01420240099018",
+    "doi:10.1111/1742-6723.13997",
+    "doi:10.1080/15563650.2022.2046772"
+  ],
   "sources": [
     "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
-    "https://pubchem.ncbi.nlm.nih.gov/compound/6365283",
-    "https://en.wikipedia.org/wiki/Vitamin_B12"
+    "Institute of Medicine. Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline. Washington, DC: National Academies Press; 1998. Chapter 9, Vitamin B12; doi:10.17226/6015; https://nap.nationalacademies.org/read/6015/chapter/11",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5311498",
+    "Cyanocobalamin Injection, USP (Meitheal Pharmaceuticals). DailyMed label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c6436212-9246-4e29-8540-9af992b667eb",
+    "Devi S et al. Measuring vitamin B-12 bioavailability with [13C]-cyanocobalamin in humans. Am J Clin Nutr 2020;112(6):1504-1515; doi:10.1093/ajcn/nqaa221",
+    "Kim J et al. A human vitamin B12 trafficking protein uses glutathione transferase activity for processing alkylcobalamins. J Biol Chem 2009;284(48):33418-33424; doi:10.1074/jbc.M109.057877",
+    "Carmel R. How I treat cobalamin (vitamin B12) deficiency. Blood 2008;112(6):2214-2221; doi:10.1182/blood-2008-03-040253",
+    "Eussen SJ et al. Oral cyanocobalamin supplementation in older people with vitamin B12 deficiency: a dose-finding trial. Arch Intern Med 2005;165(10):1167-1172; doi:10.1001/archinte.165.10.1167",
+    "Kuzminski AM et al. Effective treatment of cobalamin deficiency with oral cobalamin. Blood 1998;92(4):1191-1198; https://pubmed.ncbi.nlm.nih.gov/9694707/",
+    "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395; doi:10.1001/archsurg.1993.01420240099018",
+    "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503; doi:10.1111/1742-6723.13997",
+    "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875; doi:10.1080/15563650.2022.2046772",
+    "Wang H et al. Oral vitamin B12 versus intramuscular vitamin B12 for vitamin B12 deficiency. Cochrane Database Syst Rev 2018;3:CD004655; doi:10.1002/14651858.CD004655.pub3",
+    "Sharabi A, Cohen E, Sulkes J, Garty M. Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route. Br J Clin Pharmacol 2003;56(6):635-638; doi:10.1046/j.1365-2125.2003.01907.x"
   ],
   "tags": [
     "supplement",
@@ -73,5 +94,11 @@
     "B-vitamin",
     "neurological",
     "methylation"
-  ]
+  ],
+  "cas": "68-19-9",
+  "pubchemCID": 5311498,
+  "inchikey": "FDJOLVPMNUYSCM-WZHZPDAFSA-L",
+  "formula": "C63H88CoN14O14P",
+  "molarMass": 1355.4,
+  "smiles": "CC1=CC2=C(C=C1C)N(C=N2)[C@@H]3[C@@H]([C@@H]([C@H](O3)CO)OP(=O)([O-])O[C@H](C)CNC(=O)CC[C@@]4([C@H]([C@@H]5[C@]6([C@@]([C@@H](/C(=C(/C7=N/C(=C\\C8=N/C(=C(\\C4=N5)/C)/[C@H](C8(C)C)CCC(=O)N)/[C@H]([C@]7(C)CC(=O)N)CCC(=O)N)\\C)/[N-]6)CCC(=O)N)(C)CC(=O)N)C)CC(=O)N)C)O.[C-]#N.[Co+3]"
 }

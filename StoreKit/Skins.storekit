@@ -163,6 +163,21 @@
       "type": "NonConsumable"
     },
     {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "7C2E05F4",
+      "localizations": [
+        {
+          "description": "A garden grown out of characters",
+          "displayName": "Glyph",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "glass.kagerou.piru.skin.glyph",
+      "referenceName": "Glyph",
+      "type": "NonConsumable"
+    },
+    {
       "displayPrice": "1.99",
       "familyShareable": false,
       "internalID": "6659091C",

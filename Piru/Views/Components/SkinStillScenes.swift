@@ -174,7 +174,10 @@ nonisolated extension SceneRenderer {
             band = (band + 1) % (3 * velvet.stripes.count)
         }
         context.drawLayer { layer in
-            layer.opacity = dark ? 0.22 : 0.28
+            // Lighter by day: the three colors read harder against a pale
+            // ground than against the green night, and the timeline's thin
+            // curves and the gray copy outside cards both lie on them.
+            layer.opacity = dark ? 0.22 : 0.14
             for (i, path) in rows.enumerated() {
                 layer.stroke(path, with: .color(velvet.stripes[i]), style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
             }

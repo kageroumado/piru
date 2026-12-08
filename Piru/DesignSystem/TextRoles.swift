@@ -53,6 +53,15 @@ extension View {
         font(.piru(.headline))
     }
 
+    /// A card's title that is the name of a substance, a product or a
+    /// tolerance class. The card title's face wherever the skin's display face
+    /// sets a name plainly, and the system face where it is lettering
+    /// (``SkinTypeface/setsNames``): of everything on the card, the name is
+    /// the part that has to be read rather than looked at.
+    func substanceTitle() -> some View {
+        font(Skin.current.typeface.setsNames ? .piru(.headline) : .headline)
+    }
+
     /// The title at the top of a screen or a full-width sheet. In the skin's
     /// display face.
     func screenTitle() -> some View {

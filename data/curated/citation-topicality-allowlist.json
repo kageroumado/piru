@@ -30,5 +30,16 @@
  "_all-trans retinoic acid is tretinoin; the abstract states its plasma half-life as 0.8 ± 0.1 h, the row's 48 min",
  "pmid:1559217|Tretinoin",
  "_the label is Diastat's diazepam rectal gel; its 'Product label' title names nothing, while the text states F 90%, peak at 1.5 h and t1/2 about 46 h, the row's values",
- "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1b2848b-b265-4f6f-9141-bf106dec0726|Diazepam"
+ "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1b2848b-b265-4f6f-9141-bf106dec0726|Diazepam",
+ "_interaction: the source is about the other drug of a pair the description names (green tea lowering nadolol, zinc with omeprazole, ciprofloxacin, tetracycline)",
+ "doi:10.1038/clpt.2013.241|Green Tea Extract",
+ "doi:10.1007/s00228-018-2436-2|Green Tea Extract",
+ "https://pubmed.ncbi.nlm.nih.gov/12546170/|Zinc Picolinate",
+ "pmid:12546170|Zinc Picolinate",
+ "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a|Zinc Picolinate",
+ "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664|Zinc Picolinate",
+ "_brand-or-arm: the source names the substance by brand or as one arm of a combination (Nicetile is acetyl-L-carnitine, Thioctacid is thioctic acid, AREDS tested zinc alone and with antioxidants)",
+ "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP|Acetyl-L-Carnitine",
+ "https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf|Alpha-Lipoic Acid",
+ "doi:10.1001/archopht.119.10.1417|Zinc Picolinate"
 ]

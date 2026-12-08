@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("Date comparison")
-struct DateComparisonTests {
+nonisolated struct DateComparisonTests {
     private let instant = Date(timeIntervalSinceReferenceDate: 815_000_000)
 
     @Test
