@@ -248,10 +248,11 @@ nonisolated struct SyncLinksAdversaryTests {
     /// R8-4. What a reader holds and sends: his own record holds his own devices' statements
     /// alone, and his part of the links record holds statements about the people the journal is
     /// shared with now and nobody else: once sharing with Alex stops, Sam's part holds only Alex's
-    /// stop, and Alex's holds Alex alone.
+    /// stop, Alex's holds Alex alone, and the part of Lee, shared with after the stop, never
+    /// names Alex.
     @Test
     func `R8-4: a reader's record holds nothing about anyone else, and his part only the people shared with`() throws {
-        let world = try World(seed: 4)
+        var world = try World(seed: 4)
         let own = try world.own
         var links = try world.shared()
         func people(in part: SyncLinksRecord) -> Set<UUID> {
@@ -267,6 +268,9 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(people(in: samPart) == [world.sam, world.alex])
         let aboutAlex = samPart.statements.values.compactMap(\.statement).filter { $0.person == world.alex }
         #expect(!aboutAlex.isEmpty && aboutAlex.allSatisfy { $0.kind == .stop })
+        let lee = world.mix.uuid()
+        try links.share(with: lee, scope: .sessions, by: world.owners[0], own: own, now: 20)
+        #expect(people(in: links.part(for: lee, in: links.resolve(own))) == [world.sam, lee])
         #expect(people(in: links.part(for: world.alex, in: resolved)) == [world.alex])
         let samOwner = try world.sams.resolve().owner
         let kinds: Set<SyncMembershipStatement.Kind> = [.found, .admit, .remove, .rekey, .present]
