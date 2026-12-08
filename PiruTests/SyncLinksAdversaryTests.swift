@@ -246,15 +246,25 @@ nonisolated struct SyncLinksAdversaryTests {
     }
 
     /// R8-4. What a reader holds and sends: his own record holds his own devices' statements
-    /// alone, and his part of the links record holds statements about him alone.
+    /// alone, and his part of the links record holds statements about the people the journal is
+    /// shared with now and nobody else: once sharing with Alex stops, Sam's part leaves Alex out,
+    /// and Alex's holds Alex alone.
     @Test
-    func `R8-4: a reader's record and part hold nothing about anyone else`() throws {
+    func `R8-4: a reader's record holds nothing about anyone else, and his part only the people shared with`() throws {
         let world = try World(seed: 4)
         let own = try world.own
-        let links = try world.shared()
-        let part = links.projection(for: world.sam)
-        #expect(part.statements.values.allSatisfy { $0.statement?.person == world.sam })
-        #expect(part.resolve(own).people.keys.sorted() == [world.sam])
+        var links = try world.shared()
+        func people(in part: SyncLinksRecord) -> Set<UUID> {
+            Set(part.statements.values.compactMap { $0.statement?.person })
+        }
+        let part = links.part(for: world.sam, in: links.resolve(own))
+        #expect(people(in: part) == [world.sam, world.alex])
+        #expect(Set(part.resolve(own).people.keys) == [world.sam, world.alex])
+        #expect(part.tombstones.isEmpty)
+        try links.stop(sharingWith: world.alex, by: world.owners[1], own: own, now: 10)
+        let resolved = links.resolve(own)
+        #expect(people(in: links.part(for: world.sam, in: resolved)) == [world.sam])
+        #expect(people(in: links.part(for: world.alex, in: resolved)) == [world.alex])
         let samOwner = try world.sams.resolve().owner
         let kinds: Set<SyncMembershipStatement.Kind> = [.found, .admit, .remove, .rekey, .present]
         for statement in world.sams.statements.values.compactMap(\.statement) {
@@ -592,6 +602,133 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(try SyncLinkedFollow.handling(accept(invite: UUID(), share: share), from: world.sam, pending: mine, in: resolved) == .leave)
         #expect(try SyncLinkedFollow.handling(accept(invite: UUID(), share: share), from: world.sam, pending: nil, in: resolved) == .leave)
         #expect(try SyncLinkedFollow.handling(accept(invite: mine.id, share: "older"), from: world.sam, pending: mine, in: resolved) == .drop)
+    }
+
+    // MARK: Round 11
+
+    /// R11-1. A reader's device keeps the other readers' parts beside its own: its membership
+    /// lists Alex's phone and Alex as a reader and writer, so what Alex wrote merges there. Once
+    /// sharing with Alex stops, the next part leaves him out, and his phone goes with him.
+    @Test
+    func `R11-1: a reader's device takes the other readers' devices while they are shared with`() throws {
+        let world = try World(seed: 31)
+        let own = try world.own
+        var links = try world.shared()
+        let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-peers-\(UUID().uuidString)"))
+        let link = SyncLinkedJournal(journal: world.record.journal, sharer: world.kiri, me: world.sam, sharerName: "", sharerKey: Data())
+        try store.save(world.record)
+        #expect(try store.mergeLinked(links.part(for: world.sam, in: links.resolve(own)), link: link))
+        #expect(store.links(for: link.journal).persons == [world.sam])
+        #expect(store.peers(for: link.journal).persons == [world.alex])
+        let before = try #require(store.linkedMembership(link))
+        #expect(before.readers[world.alex] == .sessions)
+        #expect(before.writers.contains(world.alex))
+        #expect(before.devices[world.alexPhone.device]?.retired == false)
+        #expect(before.devices[world.samPhone.device]?.retired == false)
+
+        try links.stop(sharingWith: world.alex, by: world.owners[1], own: own, now: 10)
+        #expect(try store.mergeLinked(links.part(for: world.sam, in: links.resolve(own)), link: link))
+        #expect(store.peers(for: link.journal).persons.isEmpty)
+        let after = try #require(store.linkedMembership(link))
+        #expect(after.readers[world.alex] == nil)
+        #expect(!after.writers.contains(world.alex))
+        #expect(after.devices[world.alexPhone.device] == nil)
+        #expect(after.devices[world.samPhone.device]?.retired == false)
+    }
+
+    /// R11-2. A removed owner device's stop more than ``SyncLinksRecord/maxEpochStep`` above
+    /// every other device's share and stop is never named by its removal, so it never counts once
+    /// the device is out: Sam stays shared with, at the epoch the honest share left, and another
+    /// owner device can share with him again.
+    @Test
+    func `R11-2: a removed device's epoch jump is never named, and the person stays shareable`() throws {
+        var world = try World(seed: 32)
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        let jump = try SyncLinksRecord.forged(SyncMembershipStatement(
+            kind: .stop, journal: world.record.journal, device: mac.device, signer: mac.device, person: world.sam,
+            epoch: SyncLinksRecord.maxEpoch - 1, at: 9, seen: [],
+        ), by: mac)
+        let stop = try #require(jump.statements.keys.first)
+        try links.merge(jump, own: world.own)
+        #expect(try links.resolve(world.own).people[world.sam]?.scope == nil)
+        let heads = links.heads(of: mac.device)
+        #expect(!heads.contains(stop))
+        #expect(!heads.isEmpty)
+        try world.record.remove(mac.device, by: phone, now: 10, links: heads)
+        let own = try world.own
+        let person = try #require(links.resolve(own).people[world.sam])
+        #expect(person.scope == .everything)
+        #expect(person.epoch == 1)
+        try links.share(with: world.sam, scope: .sessions, follows: world.sams.anchor, by: phone, own: own, now: 11)
+        let again = try #require(links.resolve(own).people[world.sam])
+        #expect(again.scope == .sessions)
+        #expect(again.epoch == 2)
+        #expect(links.statements[stop] == nil)
+    }
+
+    /// R11-3. A stopped person who leaves the kept set leaves a tombstone at their stop's epoch:
+    /// a share replayed from before the stop counts for nothing, the tombstone travels between
+    /// owner devices with the record and through its file, never into a reader's copy, and a new
+    /// share signs above it and counts.
+    @Test
+    func `R11-3: a forgotten stop leaves a tombstone that a replayed share never passes`() throws {
+        var world = try World(seed: 33)
+        let own = try world.own
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        let before = links
+        try links.stop(sharingWith: world.sam, by: mac, own: own, now: 5)
+        for index in 0 ..< SyncLinksRecord.maxKeptPeople {
+            let person = world.mix.uuid()
+            try links.share(with: person, scope: .sessions, by: mac, own: own, now: Int64(10 + 2 * index))
+            try links.stop(sharingWith: person, by: mac, own: own, now: Int64(11 + 2 * index))
+        }
+        #expect(links.resolve(own).people[world.sam] == nil)
+        #expect(links.tombstones[world.sam] == 2)
+        let replayed = links.merge(before, own: own)
+        #expect(!replayed)
+        #expect(links.resolve(own).people[world.sam] == nil)
+
+        var other = SyncLinksRecord(journal: world.record.journal)
+        other.merge(links, own: own)
+        #expect(other == links)
+        other.merge(before, own: own)
+        #expect(other.resolve(own).people[world.sam] == nil)
+        var reader = SyncLinksRecord(journal: world.record.journal)
+        reader.merge(links, own: own, takingTombstones: false)
+        #expect(reader.tombstones[world.sam] == nil)
+        let decoded = try JSONDecoder().decode(SyncLinksRecord.self, from: JSONEncoder().encode(links))
+        #expect(decoded == links)
+
+        try links.share(with: world.sam, scope: .everything, follows: world.sams.anchor, by: phone, own: own, now: 100)
+        let person = try #require(links.resolve(own).people[world.sam])
+        #expect(person.scope == .everything)
+        #expect(person.epoch == 3)
+    }
+
+    /// R11-4. A stop for a person whose steward was removed before any accept moved it lists
+    /// none of their devices: it goes to the devices of the record their share in force follows,
+    /// once that record is held here, and to none of the owner's.
+    @Test
+    func `R11-4: a stop for a person with no devices listed goes to the devices of the record followed`() throws {
+        var world = try World(seed: 34)
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        try world.record.remove(mac.device, by: phone, now: 8, links: links.heads(of: mac.device))
+        let own = try world.own
+        try links.stop(sharingWith: world.sam, by: phone, own: own, now: 9)
+        let person = try #require(links.resolve(own).people[world.sam])
+        #expect(person.scope == nil)
+        #expect(person.devices.isEmpty)
+        #expect(person.follows == world.sams.anchor)
+        let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-stop-\(UUID().uuidString)"))
+        #expect(SyncMembershipGossip.stopRecipients(of: person, members: store, own: own).isEmpty)
+        try store.takeFollowed(world.sams)
+        let recipients = SyncMembershipGossip.stopRecipients(of: person, members: store, own: own)
+        #expect(recipients.map(\.device) == [world.samPhone.device, world.samTablet.device].sorted())
+        let shared = try #require(links.resolve(own).people[world.alex])
+        #expect(SyncMembershipGossip.stopRecipients(of: shared, members: store, own: own).isEmpty)
     }
 
     // MARK: Fuzzer

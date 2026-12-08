@@ -447,16 +447,17 @@ nonisolated extension SyncEngine {
         return keys
     }
 
-    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read, less, for
-    /// a linked person's device, the records bound to any other linked person. A linked person's
-    /// devices know the owner's devices and their own alone, so another's writes could never merge
-    /// there.
+    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read, which for
+    /// a linked person's device takes in what the other people the journal is shared with now
+    /// wrote, and leaves out the records bound to anyone it is no longer shared with. A linked
+    /// device learns the devices of the people shared with now alone (``SyncLinksRecord/part(for:in:)``),
+    /// so another writer's changes could never merge there.
     private func view(for peer: SyncDeviceID) throws -> SyncReplica {
         let readable = try readable(by: peer)
         guard let person = membership.devices[peer]?.person, person != membership.owner else {
             return readable.map { replica.restricted(to: $0) } ?? replica
         }
-        let others = membership.writers.subtracting([person])
+        let others = membership.writers.subtracting(membership.readers.keys).subtracting([person])
         guard !others.isEmpty else { return readable.map { replica.restricted(to: $0) } ?? replica }
         let keys = (readable ?? Set(replica.ledger.records.keys)).filter { key in
             !others.contains { SyncAuthorship.isBound(key.id, to: $0) }

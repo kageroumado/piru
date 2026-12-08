@@ -846,6 +846,53 @@ struct SyncLinkedEndToEndTests {
         #expect(try Session.fetchAllForSync(in: kiriPhone.app).map(\.title) == ["Together"])
     }
 
+    /// Readers see each other's entries: a dose Kiri logs into Sam's journal reaches Alex's phone
+    /// in its catch-up with Sam's phone. Once sharing with Kiri stops, a catch-up of Alex's
+    /// tablet brings Sam's new dose and leaves out what Kiri wrote.
+    @Test
+    func `Readers see each other's entries in catch-up while the journal is shared with both`() async throws {
+        let relay = FakeRelay()
+        let journal = UUID(), samPerson = UUID(), kiri = UUID(), alex = UUID()
+        let samPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let kiriPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let alexPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let alexTablet = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        var membership = SyncMembership(owner: samPerson)
+        membership.devices[samPhone.identity.device] = samPhone.identity.member(person: samPerson)
+        membership.devices[kiriPhone.identity.device] = kiriPhone.identity.member(person: kiri)
+        membership.devices[alexPhone.identity.device] = alexPhone.identity.member(person: alex)
+        membership.devices[alexTablet.identity.device] = alexTablet.identity.member(person: alex)
+        membership.writers = [kiri, alex]
+        membership.readers = [kiri: .everything, alex: .everything]
+        for phone in [samPhone, kiriPhone, alexPhone, alexTablet] {
+            phone.use(membership)
+        }
+
+        kiriPhone.app.saving(DoseEntry(substance: "Theanine", amount: 200))
+        try await kiriPhone.sendAsReader(now: now, person: kiri)
+        try await samPhone.receive(now: now + 1)
+        #expect(try samPhone.doses().map(\.substance) == ["Theanine"])
+        try catchUp(alexPhone, with: samPhone, now: now + 2)
+        let theanine = try #require(alexPhone.doses().first)
+        #expect(theanine.substance == "Theanine")
+        #expect(SyncAuthorship.isBound(theanine.id, to: kiri))
+
+        // Stop Sharing with Kiri: she stays a writer on Sam's phone, and Alex's devices no longer
+        // list her.
+        var stopped = membership
+        stopped.readers[kiri] = nil
+        stopped.devices[kiriPhone.identity.device]?.retired = true
+        samPhone.use(stopped)
+        var alexs = stopped
+        alexs.writers = [alex]
+        alexs.devices[kiriPhone.identity.device] = nil
+        alexTablet.use(alexs)
+        samPhone.app.saving(DoseEntry(substance: "Caffeine", amount: 100))
+        try samPhone.engine.captureLocalChanges(now: now + 3)
+        try catchUp(alexTablet, with: samPhone, now: now + 4)
+        #expect(try alexTablet.doses().map(\.substance) == ["Caffeine"])
+    }
+
     /// Runs a whole catch-up from `initiator` to `responder`, handing envelopes over directly.
     private func catchUp(_ initiator: LinkedPhone, with responder: LinkedPhone, now: Int64) throws {
         var crossing = try [initiator.engine.startReconciliation(with: responder.identity.device, now: now)]

@@ -5,7 +5,7 @@ import Foundation
 /// `share` and `stop` statements and linked devices' `admit` and `remove`, each signed by one of
 /// the owner's devices under the links context. It lives beside the journal's membership record,
 /// which it never changes, and travels among the owner's devices; each linked person's devices
-/// get their own part of it (``projection(for:)``).
+/// get their part of it (``part(for:in:)``).
 ///
 /// Resolved against the membership record (`own`):
 ///
@@ -34,6 +34,9 @@ import Foundation
 ///    come first by id. For the rest only stops count. The record keeps ``maxKeptPeople`` people,
 ///    those shared with, then those stopped most recently; of those, the first
 ///    ``maxPeopleWithDevices`` keep their share in force and devices.
+/// 7. **Tombstones.** A stopped person past the kept people leaves their highest stop epoch
+///    behind (``tombstones``), and no share of theirs at or below it counts: a stop is never
+///    forgotten, so an older share an offline device still holds never shares again.
 ///
 /// The record keeps only what can still count (``compacted(_:)``): each kept person's latest
 /// shares and stops, and for those that keep devices, the share in force and the statements read
@@ -62,6 +65,14 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// The highest epoch a share or stop carries. A stop at it still stops sharing, since a stop
     /// comes before a share of its epoch; no share is signed past it.
     static let maxEpoch: Int64 = 1 << 40
+    /// How far above the highest epoch other devices hold for a person a removed device's share or
+    /// stop may stand and still be named by its removal (``heads(of:)``). An honest device moves a
+    /// person's epoch by one per Share or Stop, so it never gets near; a thief that jumps further
+    /// counts for nothing once removed, and ``maxEpoch`` takes 2^20 removed thieves to reach.
+    static let maxEpochStep: Int64 = 1 << 20
+    /// The most people whose stop the record remembers past the kept ones (``tombstones``): the
+    /// highest epochs are kept.
+    static let maxTombstones = 1024
     /// The most bytes the record's statements take: it travels in one sealed envelope.
     static let maxRecordBytes = SyncMembershipRecord.maxRecordBytes
 
@@ -131,6 +142,9 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         let counting: Set<String>
         /// The ids of the statements the record keeps.
         let kept: Set<String>
+        /// The stopped people past the kept ones, with their highest stop epoch: what
+        /// ``compacted(_:)`` turns into tombstones.
+        let forgotten: [UUID: Int64]
 
         var shares: [UUID: Share] {
             people.mapValues { Share(scope: $0.scope, since: $0.since) }
@@ -171,6 +185,10 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     let journal: UUID
     private(set) var statements: [String: SignedSyncMembershipStatement]
+    /// For each stopped person the record no longer keeps, the highest epoch of their stops: a
+    /// share of theirs at or below it never counts (rule 7). Owner devices exchange them with the
+    /// record; a linked person's part never carries them.
+    private(set) var tombstones: [UUID: Int64] = [:]
     /// Each stored statement decoded, by id.
     private var decoded: [String: SyncMembershipStatement] = [:]
     /// The key each statement kept by the last compaction verified with, so a statement is
@@ -188,27 +206,44 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     }
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.journal == rhs.journal && lhs.statements == rhs.statements
+        lhs.journal == rhs.journal && lhs.statements == rhs.statements && lhs.tombstones == rhs.tombstones
     }
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(journal)
         hasher.combine(statements)
+        hasher.combine(tombstones)
     }
 
     var bytes: Int {
         statements.values.reduce(0) { $0 + $1.size }
     }
 
-    /// What identifies the record's content: SHA-256 over its statement ids in order.
+    /// What identifies the record's content: SHA-256 over its statement ids in order, then its
+    /// tombstones, when it has any.
     var digest: Data {
-        Data(SHA256.hash(data: Data(statements.keys.sorted().joined(separator: "\n").utf8)))
+        var lines = statements.keys.sorted()
+        if !tombstones.isEmpty {
+            lines.append("#")
+            lines += tombstones.map { "\($0.key.uuidString)=\($0.value)" }.sorted()
+        }
+        return Data(SHA256.hash(data: Data(lines.joined(separator: "\n").utf8)))
     }
 
-    /// The statements about `person`: what their devices are sent.
+    /// The people the record's statements are about.
+    var persons: Set<UUID> {
+        Set(decoded.values.compactMap(\.person))
+    }
+
+    /// The statements about `person`.
     func projection(for person: UUID) -> Self {
+        projection(for: [person])
+    }
+
+    /// The statements about any of `people`, without the tombstones.
+    func projection(for people: Set<UUID>) -> Self {
         var projection = Self(journal: journal)
-        for (id, statement) in decoded where statement.person == person {
+        for (id, statement) in decoded where statement.person.map({ people.contains($0) }) == true {
             projection.statements[id] = statements[id]
             projection.decoded[id] = statement
             projection.signedWith[id] = signedWith[id]
@@ -216,12 +251,49 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         return projection
     }
 
+    /// What `person`'s devices are sent, as `resolved`, this record resolved, has it: while the
+    /// journal is shared with them, the statements about everyone it is shared with, so their
+    /// devices know the other readers' devices and take what those wrote; once sharing with them
+    /// stopped, the statements about them alone. Nothing about anyone it is not shared with.
+    func part(for person: UUID, in resolved: Resolved) -> Self {
+        guard resolved.people[person]?.scope != nil else { return projection(for: person) }
+        return projection(for: Set(resolved.shared).union([person]))
+    }
+
+    /// The statements of both records, uncompacted and without tombstones: a reader's own part
+    /// beside the other readers' parts it was sent, resolved together.
+    func union(_ other: Self) -> Self {
+        var union = Self(journal: journal)
+        for record in [self, other] where record.journal == journal {
+            for (id, statement) in record.decoded where union.statements[id] == nil {
+                union.statements[id] = record.statements[id]
+                union.decoded[id] = statement
+                union.signedWith[id] = record.signedWith[id]
+            }
+        }
+        return union
+    }
+
     /// The shares and stops `device` signed that the record keeps: what a removal of it names
     /// (``SyncMembershipRecord/remove(_:by:now:links:)``), so they still count once it is out.
     /// A kept record holds at most one latest per person and signer and one share in force per
     /// person with devices, so these are at most ``maxKeptPeople`` + ``maxPeopleWithDevices``.
+    /// One whose epoch is more than ``maxEpochStep`` + 1 above the highest the other devices'
+    /// shares and stops, or a tombstone, hold for its person is left out, so it never counts once
+    /// the device is out: a removed thief never pushes a person to ``maxEpoch``.
     func heads(of device: SyncDeviceID) -> [String] {
-        decoded.filter { $0.value.signer == device && ($0.value.kind == .share || $0.value.kind == .stop) }.keys.sorted()
+        var others: [UUID: Int64] = [:]
+        for statement in decoded.values where statement.signer != device && (statement.kind == .share || statement.kind == .stop) {
+            if let person = statement.person, let epoch = statement.epoch {
+                others[person] = max(others[person] ?? 0, epoch)
+            }
+        }
+        return decoded.filter { _, statement in
+            guard statement.signer == device, statement.kind == .share || statement.kind == .stop,
+                  let person = statement.person, let epoch = statement.epoch
+            else { return false }
+            return epoch <= max(others[person] ?? 0, tombstones[person] ?? 0) + 1 + Self.maxEpochStep
+        }.keys.sorted()
     }
 
     // MARK: Well-formed statements
@@ -296,9 +368,16 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         let stopped = people.values.filter { $0.scope == nil }
             .sorted { ($0.since, $0.person.uuidString) > ($1.since, $1.person.uuidString) }
         var kept: Set<String> = []
+        var forgotten: [UUID: Int64] = [:]
         for (rank, person) in (Self.sharedFirst(people) + stopped).enumerated() {
             guard rank < Self.maxKeptPeople else {
                 people[person.person] = nil
+                if person.scope == nil {
+                    // A stop more than a step above every other signer's latest leaves a tombstone
+                    // at that bound: a thief's stop at the epoch limit leaves the person shareable.
+                    let others = (latest[person.person] ?? []).dropFirst().compactMap { decoded[$0]?.epoch }.max() ?? 0
+                    forgotten[person.person] = min(person.epoch, others + 1 + Self.maxEpochStep)
+                }
                 continue
             }
             kept.formUnion(latest[person.person] ?? [])
@@ -315,7 +394,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
                 people[person.person]?.follows = nil
             }
         }
-        return Resolved(journal: journal, people: people, counting: counting, kept: kept)
+        return Resolved(journal: journal, people: people, counting: counting, kept: kept, forgotten: forgotten)
     }
 
     /// The people shared with now, their shares in force first by id.
@@ -368,11 +447,16 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     /// Rules 2 to 4 for one person, from their counting statements `ids`: the person, their
     /// latest shares and stops, and the statements read under the share in force. `nil` for a
-    /// person with no counting share or stop.
+    /// person with no counting share or stop. A share at or below their tombstone counts for
+    /// nothing (rule 7).
     private func resolve(
         _ person: UUID, ids: [String], own: SyncMembershipRecord.Resolved,
     ) -> (Person, latest: [String], visited: Set<String>)? {
-        let sharing = ids.filter { decoded[$0]?.kind == .share || decoded[$0]?.kind == .stop }
+        let tombstone = tombstones[person] ?? 0
+        let sharing = ids.filter { id in
+            guard let statement = decoded[id] else { return false }
+            return statement.kind == .stop || (statement.kind == .share && (statement.epoch ?? 0) > tombstone)
+        }
         let latest = Self.latest(of: sharing.compactMap { id in decoded[id].map { (id, $0) } })
         guard let first = latest.first.flatMap({ decoded[$0] }) else { return nil }
         let epoch = first.epoch ?? 0
@@ -474,29 +558,53 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     // MARK: Merging
 
-    /// The record holding only what can still count in `own`.
+    /// The record holding only what can still count in `own`, with a tombstone left for each
+    /// stopped person it no longer keeps.
     func compacted(_ own: SyncMembershipRecord.Resolved) -> Self {
-        let kept = resolve(own).kept
+        let resolved = resolve(own)
         var compacted = Self(journal: journal)
-        for id in kept {
+        for id in resolved.kept {
             compacted.statements[id] = statements[id]
             compacted.decoded[id] = decoded[id]
             compacted.signedWith[id] = decoded[id].flatMap { own.members[$0.signer]?.signingKey }
         }
+        compacted.tombstones = Self.bounded(tombstones.merging(resolved.forgotten, uniquingKeysWith: max))
         return compacted
     }
 
+    /// `tombstones` within ``maxTombstones``: the highest epochs, then by person.
+    private static func bounded(_ tombstones: [UUID: Int64]) -> [UUID: Int64] {
+        guard tombstones.count > maxTombstones else { return tombstones }
+        let kept = tombstones.sorted { ($0.value, $1.key.uuidString) > ($1.value, $0.key.uuidString) }.prefix(maxTombstones)
+        return Dictionary(uniqueKeysWithValues: kept.map { ($0.key, $0.value) })
+    }
+
     /// Takes in `other`'s statements, those about `person` alone when it is given, and keeps what
-    /// can still count in `own`. Answers whether the record changed. A result past
-    /// ``maxRecordBytes`` is refused whole; the caps keep a compacted record within it.
+    /// can still count in `own`. With `takingTombstones`, and no `person`, it takes `other`'s
+    /// tombstones too: only from another of the owner's active devices, since nothing signs them.
+    /// A tombstone more than ``maxEpochStep`` + 1 above the highest epoch held for its person is
+    /// left out. Answers
+    /// whether the record changed. A result past ``maxRecordBytes`` is refused whole; the caps
+    /// keep a compacted record within it.
     @discardableResult
-    mutating func merge(_ other: Self, own: SyncMembershipRecord.Resolved, person: UUID? = nil) -> Bool {
+    mutating func merge(_ other: Self, own: SyncMembershipRecord.Resolved, person: UUID? = nil, takingTombstones: Bool = true) -> Bool {
         guard other.journal == journal else { return false }
         var union = self
         for (id, signed) in other.statements where union.statements[id] == nil {
             guard let statement = other.decoded[id], person.map({ statement.person == $0 }) ?? true else { continue }
             union.statements[id] = signed
             union.decoded[id] = statement
+        }
+        if takingTombstones, person == nil {
+            var held: [UUID: Int64] = [:]
+            for statement in union.decoded.values {
+                if let about = statement.person, let epoch = statement.epoch {
+                    held[about] = max(held[about] ?? 0, epoch)
+                }
+            }
+            for (about, epoch) in other.tombstones where epoch <= (held[about] ?? 0) + 1 + Self.maxEpochStep {
+                union.tombstones[about] = max(union.tombstones[about] ?? 0, epoch)
+            }
         }
         let compacted = union.compacted(own)
         guard compacted != self, compacted.bytes <= Self.maxRecordBytes else { return false }
@@ -520,7 +628,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         try checkSigner(identity, own: own)
         let resolved = resolve(own)
         let current = resolved.people[person]
-        let epoch = current?.epoch ?? 0
+        let epoch = max(current?.epoch ?? 0, tombstones[person] ?? 0)
         guard current?.scope != nil || resolved.shared.count < Self.maxSharedPeople, epoch < Self.maxEpoch else {
             throw SignError.full
         }
@@ -617,19 +725,35 @@ nonisolated extension SyncLinksRecord: Codable {
     private enum CodingKeys: String, CodingKey {
         case journal
         case statements
+        case tombstones
     }
 
+    /// Tombstones travel as `{person: epoch}`; one whose epoch is outside 1 … ``maxEpoch`` is
+    /// dropped, and past ``maxTombstones`` the highest are kept.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         try self.init(
             journal: container.decode(UUID.self, forKey: .journal),
             statements: container.decode([String: SignedSyncMembershipStatement].self, forKey: .statements),
         )
+        let stored = try container.decodeIfPresent([String: Int64].self, forKey: .tombstones) ?? [:]
+        var tombstones: [UUID: Int64] = [:]
+        for (person, epoch) in stored where 1 ... Self.maxEpoch ~= epoch {
+            if let person = UUID(uuidString: person) {
+                tombstones[person] = epoch
+            }
+        }
+        self.tombstones = Self.bounded(tombstones)
     }
 
     func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(journal, forKey: .journal)
         try container.encode(statements, forKey: .statements)
+        if !tombstones.isEmpty {
+            try container.encode(
+                Dictionary(uniqueKeysWithValues: tombstones.map { ($0.key.uuidString, $0.value) }), forKey: .tombstones,
+            )
+        }
     }
 }

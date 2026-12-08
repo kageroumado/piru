@@ -122,11 +122,13 @@ extension SyncCoordinator {
 
     // MARK: Control
 
-    /// Takes a control envelope about linking: the records of a journal shared with the owner,
-    /// the own record of a person the owner's journal follows (``SyncLinkedFollow``), the owner's
-    /// links record from another owner device, or another owner device's word of a new link.
-    /// Answers whether anything changed.
-    func takeLinked(_ control: SyncControlEnvelope?, running: Running) async -> Bool {
+    /// Takes a control envelope about linking from `sender`: the records of a journal shared with
+    /// the owner, the own record of a person the owner's journal follows (``SyncLinkedFollow``),
+    /// the owner's links record from another owner device, or another owner device's word of a new
+    /// link. The owner's links record brings tombstones only from an active owner device, and a
+    /// shared journal's links record only from one of its sharer's active devices, since it
+    /// replaces the other readers' parts kept. Answers whether anything changed.
+    func takeLinked(_ control: SyncControlEnvelope?, from sender: SyncDeviceID?, running: Running) async -> Bool {
         let journal = running.engine.replica.journal
         do {
             switch control {
@@ -138,12 +140,16 @@ extension SyncCoordinator {
                 return try running.members.takeFollowed(record)
             case let .links(links) where links.journal == journal:
                 guard let own = try running.members.record(for: journal)?.resolve() else { return false }
+                let fromOwner = sender.map { own.members[$0]?.person == own.owner && own.isActive($0) } ?? false
                 var kept = running.members.links(for: journal)
-                guard kept.merge(links, own: own) else { return false }
+                guard kept.merge(links, own: own, takingTombstones: fromOwner) else { return false }
                 try running.members.saveLinks(kept)
                 return true
             case let .links(links):
-                guard let link = running.members.linked(links.journal) else { return false }
+                guard let link = running.members.linked(links.journal),
+                      let sharer = try running.members.record(for: links.journal)?.resolve(),
+                      sender.map({ sharer.members[$0]?.person == sharer.owner && sharer.isActive($0) }) ?? true
+                else { return false }
                 return try running.members.mergeLinked(links, link: link)
             case let .linked(signed):
                 guard let own = try running.members.record(for: journal)?.resolve(), let notice = signed.open(own: own) else {
@@ -301,9 +307,9 @@ extension SyncCoordinator {
             let owed = others.subtracting(running.members.linkNoticesSent(link.journal))
             guard !owed.isEmpty, let record = try? running.members.record(for: link.journal) else { continue }
             do {
+                let links = running.members.links(for: link.journal).union(running.members.peers(for: link.journal))
                 let notice = try SignedSyncLinkNotice.sign(
-                    .init(journal: own.journal, link: link, record: record, links: running.members.links(for: link.journal)),
-                    identity: running.identity,
+                    .init(journal: own.journal, link: link, record: record, links: links), identity: running.identity,
                 )
                 try await running.transport.send(SyncControlEnvelope.linked(notice).encoded, to: owed.sorted())
                 try running.members.linkNoticeSent(to: owed, journal: link.journal)
@@ -457,8 +463,9 @@ extension SyncCoordinator {
         relay: SyncRelayTransport, members: SyncMembershipStore,
     ) async throws {
         guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox() else { throw LinkingError.notPaired }
-        let invite = SyncPersonLink.Invite(
-            id: id, journal: record.journal, record: record, links: members.links(for: record.journal).projection(for: peer.person),
+        let links = members.links(for: record.journal)
+        let invite = try SyncPersonLink.Invite(
+            id: id, journal: record.journal, record: record, links: links.part(for: peer.person, in: links.resolve(record.resolve())),
             share: share, scope: scope,
         )
         let blob = try SyncPersonLink.seal(.invite(invite), from: peer.identity, to: peer.person, key: key)

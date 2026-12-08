@@ -73,22 +73,45 @@ nonisolated extension SyncMembershipStore {
         return true
     }
 
-    /// Takes in the part of a shared journal's links record about this device's owner, checked
-    /// against the sharer's record kept here. Answers whether it brought anything new.
+    /// Takes in what a sharer's device sent of a shared journal's links record, checked against
+    /// the sharer's record kept here: the statements about this device's owner go into its links
+    /// record, and those about the other people it is shared with replace the other readers' parts
+    /// kept (``peers(for:)``), as far as each is still sent: a person no longer in it is no longer
+    /// shared with. Answers whether it brought anything new.
     @discardableResult
     func mergeLinked(_ incoming: SyncLinksRecord, link: SyncLinkedJournal) throws -> Bool {
         guard let sharer = try? record(for: link.journal)?.resolve() else { return false }
         var links = links(for: link.journal)
-        guard links.merge(incoming, own: sharer, person: link.me) else { return false }
-        try saveLinks(links)
+        let mine = links.merge(incoming, own: sharer, person: link.me)
+        if mine {
+            try saveLinks(links)
+        }
+        let others = incoming.persons.subtracting([link.me])
+        let kept = peers(for: link.journal)
+        var peers = kept.projection(for: others)
+        peers.merge(incoming.projection(for: others), own: sharer, takingTombstones: false)
+        guard peers != kept else { return mine }
+        try writeJSON(peers, to: peersFile(link.journal))
         return true
     }
 
-    /// What a shared journal's engine merges under: the sharer's devices and this device's
-    /// owner's, as the sharer's records kept here resolve them.
+    /// What a shared journal's engine merges under: the sharer's devices, this device's owner's
+    /// and the other readers', as the sharer's records kept here resolve them. The other readers'
+    /// devices let it take what they wrote, which the sharer's devices pass on in catch-up.
     func linkedMembership(_ link: SyncLinkedJournal) -> SyncMembership? {
         guard let sharer = try? record(for: link.journal)?.resolve() else { return nil }
-        return links(for: link.journal).resolve(sharer).membership(over: sharer)
+        return links(for: link.journal).union(peers(for: link.journal)).resolve(sharer).membership(over: sharer)
+    }
+
+    private func peersFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).peers.json")
+    }
+
+    /// The parts of a shared journal's links record about the other people it is shared with, as
+    /// the sharer's devices last sent them. Empty when there are none or they do not decode.
+    func peers(for journal: UUID) -> SyncLinksRecord {
+        (try? Data(contentsOf: peersFile(journal))).flatMap { try? JSONDecoder().decode(SyncLinksRecord.self, from: $0) }
+            ?? SyncLinksRecord(journal: journal)
     }
 
     /// Forgets a journal shared with this device: the link, its records and its sync state.
@@ -101,6 +124,7 @@ nonisolated extension SyncMembershipStore {
             directory.appending(path: "\(journal.uuidString).json"),
             directory.appending(path: "\(journal.uuidString).shared"),
             linksFile(journal),
+            peersFile(journal),
             toldFile(journal),
             ownSentFile(journal),
             stateDirectory.appending(path: journal.uuidString),

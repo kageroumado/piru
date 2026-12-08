@@ -453,7 +453,7 @@ final class SyncCoordinator {
                           record.journal == engine.replica.journal || followed.contains(record.anchor)
                     else { continue }
                 }
-                if await takeLinked(control, running: running) || take(control, running: running) {
+                if await takeLinked(control, from: item.sender, running: running) || take(control, running: running) {
                     passAgain = true
                     guard token == generation else { return }
                     refreshMembership(&running)

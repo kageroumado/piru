@@ -135,9 +135,11 @@ nonisolated enum SyncMembershipGossip {
     }
 
     /// Sends the links record to the owner's other active devices, and each linked person's part
-    /// of it to their devices (those active, and for a person sharing stopped with, those they had
-    /// then), whenever it or the membership record changed since. Only an active owner device
-    /// sends it.
+    /// of it (``SyncLinksRecord/part(for:in:)``) to their devices (those active, and for a person
+    /// sharing stopped with, those they had then), whenever it or the membership record changed
+    /// since. Only an active owner device sends it. A person stopped with who has no devices listed,
+    /// since their steward was removed before an accept moved it, is sent the record and their part
+    /// at the devices of the record their share in force follows (``stopRecipients(of:members:own:)``).
     private static func shareLinks(
         _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
         transport: any SyncTransport,
@@ -156,19 +158,45 @@ nonisolated enum SyncMembershipGossip {
             }
             try members.linksSent(links, record: record, to: nil)
         }
-        for person in links.resolve(own).people.values.sorted(by: { $0.person.uuidString < $1.person.uuidString }) {
-            let projection = links.projection(for: person.person)
-            guard members.linksNeedSending(projection, record: record, to: person.person) else { continue }
+        let resolved = links.resolve(own)
+        for person in resolved.people.values.sorted(by: { $0.person.uuidString < $1.person.uuidString }) {
+            let part = links.part(for: person.person, in: resolved)
+            guard members.linksNeedSending(part, record: record, to: person.person) else { continue }
             let devices = person.devices.values.filter { person.scope == nil || $0.active }.map(\.device).sorted()
-            if !devices.isEmpty {
-                do {
-                    try await transport.send(SyncControlEnvelope.links(projection).encoded, to: devices)
-                } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
-                    continue
+            let stranded = person.scope == nil && devices.isEmpty
+            do {
+                if !devices.isEmpty {
+                    try await transport.send(SyncControlEnvelope.links(part).encoded, to: devices)
+                } else if stranded, let relay = transport as? SyncRelayTransport {
+                    let recipients = stopRecipients(of: person, members: members, own: own)
+                    if !recipients.isEmpty {
+                        try await relay.send(SyncControlEnvelope.membership(record).encoded, sealedFor: recipients)
+                        try await relay.send(SyncControlEnvelope.links(part).encoded, sealedFor: recipients)
+                    }
                 }
+            } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+                continue
             }
-            try members.linksSent(projection, record: record, to: person.person)
+            try members.linksSent(part, record: record, to: person.person)
         }
+    }
+
+    /// Where a stop goes for `person` when no device of theirs is listed: the active devices of
+    /// the record their share in force follows, held here, each whose id is its key's and none of
+    /// the owner's. Those devices still know this journal's devices from the records they were
+    /// last sent, so they open the envelopes, verify the stop against the record sent first, and
+    /// end the link. A pin a removed thief set takes the stop to its own devices, which learn only
+    /// that sharing stopped.
+    static func stopRecipients(
+        of person: SyncLinksRecord.Person, members: SyncMembershipStore, own: SyncMembershipRecord.Resolved,
+    ) -> [SyncRelayTransport.Recipient] {
+        guard person.scope == nil, let anchor = person.follows,
+              let theirs = try? members.followedRecord(anchor: anchor)?.resolve()
+        else { return [] }
+        return theirs.ownerDevices
+            .filter { $0.device == .derived(from: $0.signingKey) && own.members[$0.device] == nil }
+            .sorted { $0.device < $1.device }
+            .map { SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey) }
     }
 
     /// Sends each device owed a welcome its welcome, once; one no longer active is owed nothing.
