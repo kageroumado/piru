@@ -1,6 +1,7 @@
 // Device settings the Swift side reads from Java (Android/Platform/Locale+Android.swift): the
 // time zone by its IANA identifier, the language list, the 12/24-hour clock, and a listener for
-// zone changes; and which store installed the app (Android/Views/Support+Android.swift).
+// zone changes; which store installed the app (Android/Views/Support+Android.swift); and the
+// name the device goes by (Android/Platform/DeviceName+Android.swift).
 package piru.module
 
 import android.content.BroadcastReceiver
@@ -32,6 +33,15 @@ class AndroidPlatform {
         fun languageTags(): String {
             val app = AppCompatDelegate.getApplicationLocales()
             return if (!app.isEmpty) app.toLanguageTags() else LocaleList.getAdjustedDefault().toLanguageTags()
+        }
+
+        /// The name the user gave the device (Settings ▸ About phone ▸ Device name), else the
+        /// manufacturer's model name.
+        @JvmStatic
+        fun deviceName(): String {
+            val context = ProcessInfo.processInfo.androidContext
+            val named = runCatching { android.provider.Settings.Global.getString(context.contentResolver, "device_name") }.getOrNull()
+            return if (!named.isNullOrBlank()) named else Build.MODEL
         }
 
         /// Whether the Play Store installed this copy. A failed lookup answers yes, the answer

@@ -256,7 +256,7 @@ enum SyncDeviceInfo {
         #elseif os(macOS)
             Host.current().localizedName ?? "Mac"
         #else
-            "Android"
+            AndroidDeviceName.current
         #endif
     }
 
