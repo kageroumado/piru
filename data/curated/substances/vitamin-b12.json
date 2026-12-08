@@ -20,7 +20,7 @@
       "protocolDosing": {
         "lowAmount": 1000,
         "highAmount": 2000,
-        "frequency": "1×/day",
+        "frequency": "once daily",
         "courseDuration": "3–4 months",
         "notes": "Daily oral doses compared with intramuscular injections in trials of treating deficiency (Cochrane review); a trial regimen, not a recommendation.",
         "source": "doi:10.1002/14651858.CD004655.pub3"
@@ -33,7 +33,7 @@
       "protocolDosing": {
         "lowAmount": 500,
         "highAmount": 500,
-        "frequency": "1×/day",
+        "frequency": "once daily",
         "courseDuration": "4 weeks",
         "notes": "Regimen of a randomized trial in deficiency, where sublingual and swallowed tablets raised serum B12 equally; a trial regimen, not a recommendation.",
         "source": "doi:10.1046/j.1365-2125.2003.01907.x"
