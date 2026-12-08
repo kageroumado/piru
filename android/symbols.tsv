@@ -175,7 +175,9 @@ iphone.slash	mobile_off	0
 key	key	0
 key.horizontal	key	0
 key.icloud	cloud_lock	0
+keyboard	keyboard	0
 ladybug	bug_report	0
+laptopcomputer	laptop_mac	0
 leaf	eco	0
 leaf.fill	eco	1
 lifepreserver	support	0
@@ -262,6 +264,7 @@ shippingbox.fill	package_2	1
 sidebar.left	left_panel_open	0
 slider.horizontal.3	tune	0
 slider.horizontal.below.square.filled.and.square	tune	0
+smartphone	smartphone	0
 snowflake	ac_unit	0
 sparkles	auto_awesome	0
 square.and.arrow.down	download	0
@@ -297,6 +300,7 @@ touchid	fingerprint	0
 trash	delete	0
 trash.fill	delete	1
 tray	inbox	0
+tray.and.arrow.down	move_to_inbox	0
 tray.full	inbox	0
 triangle.fill	change_history	1
 viewfinder	center_focus_weak	0

@@ -139,36 +139,6 @@ final nonisolated class AndroidDateComponentsFormatter {
     }
 }
 
-extension UserDefaults {
-    /// AndroidUserDefaults marks `stringArray(forKey:)` unavailable; the array is stored as JSON
-    /// by ``set(_:forKey:)-([String])``.
-    nonisolated func androidStringArray(forKey key: String) -> [String]? {
-        guard let json = object(forKey: key) as? String, let data = json.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode([String].self, from: data)
-    }
-
-    /// Skip's SharedPreferences-backed defaults silently drop an array, so a string array is
-    /// stored as its JSON text. More specific than `set(_: Any?, forKey:)`, so every call site
-    /// passing a `[String]` lands here.
-    nonisolated func set(_ value: [String], forKey key: String) {
-        guard let data = try? JSONEncoder().encode(value) else { return }
-        set(String(decoding: data, as: UTF8.self) as Any?, forKey: key)
-    }
-
-    /// AndroidUserDefaults marks `dictionary(forKey:)` unavailable; the stored value is the
-    /// dictionary.
-    nonisolated func androidDictionary(forKey key: String) -> [String: Any]? {
-        object(forKey: key) as? [String: Any]
-    }
-
-    /// The app-group suite on Android: the standard store, where the Settings UI writes
-    /// (substitutions.txt, the `UserDefaults(suiteName:)` rule). Optional, as the suite
-    /// initializer it replaces is.
-    nonisolated static var androidAppGroup: UserDefaults? {
-        .standard
-    }
-}
-
 /// `Measurement.formatted(.measurement(...))`, which Android's Foundation does not implement:
 /// the value in the style's number format, then the unit's symbol.
 nonisolated struct AndroidMeasurementFormat {
