@@ -420,7 +420,7 @@ struct SyncEngineStateTests {
     @Test
     func `The sync state folder is kept out of device backups`() throws {
         let folder = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
-        defer { try? FileManager.default.trashItem(at: folder, resultingItemURL: nil) }
+        defer { try? FileManager.default.removeItem(at: folder) }
         _ = try SyncStateStore(url: folder.appending(path: "state.sqlite"))
         #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
     }
@@ -477,7 +477,7 @@ struct SyncEngineStateTests {
     @Test
     func `A sync state file reopens with everything in it`() throws {
         let url = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)/state.sqlite")
-        defer { try? FileManager.default.trashItem(at: url.deletingLastPathComponent(), resultingItemURL: nil) }
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let journal = UUID(), device = SyncDeviceID(), owner = UUID()
         var membership = SyncMembership(owner: owner)
         membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())

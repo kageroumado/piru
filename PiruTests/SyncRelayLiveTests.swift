@@ -28,6 +28,7 @@ struct SyncRelayLiveTests {
         }
         var transport = SyncRelayTransport(base: base, identity: me, membership: membership)
         transport.held = SyncRelayHeldItems()
+        transport.clockOffset = SyncRelayClockOffset()
         return transport
     }
 
@@ -51,7 +52,6 @@ struct SyncRelayLiveTests {
     func `A device signing ten minutes ahead learns the relay's clock in one retry`() async throws {
         let mac = identity()
         var ahead = transport(mac, members: [mac])
-        ahead.clockOffset = SyncRelayClockOffset()
         ahead.clock = { Date().addingTimeInterval(600) }
         #expect(try await ahead.incoming().isEmpty)
         #expect(abs(ahead.clockOffset.seconds + 600) <= 30)

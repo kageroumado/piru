@@ -103,16 +103,23 @@ struct SyncPushTests {
     // MARK: Waking
 
     /// Passes with the coordinator's rule: one asked for while another runs makes the running one
-    /// go round again.
+    /// go round again. A pass lasts until ``open`` is set, so a test decides when it ends.
     @DatabaseActor
     private final class Passes {
         var inFlight = false
         var again = false
+        var asked = 0
         var started = 0
         var running = 0
         var mostAtOnce = 0
+        var open: Bool
+
+        init(open: Bool = true) {
+            self.open = open
+        }
 
         func pass() async {
+            asked += 1
             guard !inFlight else {
                 again = true
                 return
@@ -124,10 +131,23 @@ struct SyncPushTests {
                 started += 1
                 running += 1
                 mostAtOnce = max(mostAtOnce, running)
-                try? await Task.sleep(for: .milliseconds(30))
+                while !open {
+                    try? await Task.sleep(for: .milliseconds(1))
+                }
                 running -= 1
             } while again
         }
+    }
+
+    /// Waits until `condition` holds, for at most `limit`; answers whether it held.
+    @DatabaseActor
+    private func eventually(within limit: Duration = .seconds(10), _ condition: () -> Bool) async -> Bool {
+        let deadline = ContinuousClock.now + limit
+        while !condition() {
+            guard ContinuousClock.now < deadline else { return false }
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        return true
     }
 
     @Test @DatabaseActor
@@ -140,13 +160,16 @@ struct SyncPushTests {
 
     @Test @DatabaseActor
     func `A push during a pass joins it, and pushes never run passes side by side`() async {
-        let passes = Passes()
+        let passes = Passes(open: false)
         let running = Task { @DatabaseActor in await passes.pass() }
-        try? await Task.sleep(for: .milliseconds(5))
-        #expect(passes.inFlight)
+        let began = await eventually { passes.inFlight }
+        #expect(began)
 
         async let first: Void = SyncWake.passAndWait(pass: { await passes.pass() }, inFlight: { passes.inFlight }, poll: .milliseconds(5))
         async let second: Void = SyncWake.passAndWait(pass: { await passes.pass() }, inFlight: { passes.inFlight }, poll: .milliseconds(5))
+        let joined = await eventually { passes.asked == 3 }
+        #expect(joined, "both pushes asked while the first pass ran")
+        passes.open = true
         _ = await (first, second)
         await running.value
 
@@ -157,14 +180,16 @@ struct SyncPushTests {
 
     @Test
     func `A wake past its limit answers nil and lets the work finish`() async {
-        let finished = await SyncWake.within(.milliseconds(500)) { true }
+        let finished = await SyncWake.within(.seconds(10)) { true }
         #expect(finished == true)
 
+        let (release, released) = AsyncStream<Void>.makeStream()
         let late = await SyncWake.within(.milliseconds(20)) {
-            try? await Task.sleep(for: .milliseconds(300))
+            for await _ in released {}
             return true
         }
         #expect(late == nil)
+        release.finish()
     }
 
     // MARK: APNs environment

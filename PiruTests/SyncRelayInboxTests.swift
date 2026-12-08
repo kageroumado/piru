@@ -24,6 +24,7 @@ private final class RelayPhone {
         transport = SyncRelayTransport(base: relay.base, identity: identity, membership: membership)
         transport.session = RelayStub.session()
         transport.held = SyncRelayHeldItems()
+        transport.clockOffset = SyncRelayClockOffset()
     }
 
     var mailbox: String {
@@ -32,10 +33,11 @@ private final class RelayPhone {
 
     func setMembership(_ membership: SyncMembership) {
         engine.membership = membership
-        let held = transport.held
+        let held = transport.held, clockOffset = transport.clockOffset
         transport = SyncRelayTransport(base: transport.base, identity: identity, membership: membership)
         transport.session = RelayStub.session()
         transport.held = held
+        transport.clockOffset = clockOffset
     }
 
     /// The coordinator's pass: capture, send the outbox, take the inbox and answer it.
