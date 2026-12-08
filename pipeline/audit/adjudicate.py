@@ -365,7 +365,8 @@ def load_substances(conn: sqlite3.Connection) -> dict[int, Substance]:
     out: dict[int, Substance] = {}
     for row in conn.execute(
         "SELECT id, substance_uid, canonical_name, popularity, inchikey, cas, formula, "
-        "molecular_weight, smiles, drug_class, active_ingredient_substance_id FROM substances"
+        "molecular_weight, smiles, drug_class, active_ingredient_substance_id FROM substances "
+        "ORDER BY id"
     ):
         out[row[0]] = Substance(
             id=row[0],
@@ -382,17 +383,20 @@ def load_substances(conn: sqlite3.Connection) -> dict[int, Substance]:
         )
     for substance_id, slug in conn.execute(
         "SELECT sc.substance_id, cc.slug FROM substance_classes sc "
-        "JOIN class_contexts cc ON cc.id = sc.class_context_id"
+        "JOIN class_contexts cc ON cc.id = sc.class_context_id "
+        "ORDER BY sc.substance_id, cc.slug"
     ):
         if substance_id in out:
             out[substance_id].classes.append(slug)
     for substance_id, drug_class in conn.execute(
         "SELECT substance_id, drug_class FROM substance_interaction_classes "
-        "WHERE substance_id IS NOT NULL"
+        "WHERE substance_id IS NOT NULL ORDER BY substance_id, drug_class"
     ):
         if substance_id in out:
             out[substance_id].interaction_classes.append(drug_class)
-    for substance_id, category in conn.execute("SELECT substance_id, category FROM categories"):
+    for substance_id, category in conn.execute(
+        "SELECT substance_id, category FROM categories ORDER BY substance_id, category"
+    ):
         if substance_id in out and category not in out[substance_id].categories:
             out[substance_id].categories.append(category)
     return out
@@ -607,7 +611,7 @@ def build_dose_cells(
     rows = list(
         conn.execute(
             f"SELECT id, substance_id, route, source_id, unit, salt_form, isomer, "  # noqa: S608
-            f"dose_context, citation_id, {columns} FROM dose_ranges"
+            f"dose_context, citation_id, {columns} FROM dose_ranges ORDER BY id"
         )
     )
     cells: dict[tuple[int, str], Cell] = {}
@@ -674,7 +678,7 @@ def build_dose_cells(
         }
         violations = ladder_violations(ladder)
         route_violation = route_order_violation(
-            substance_id, route, ladder, resolved, rows, sources, substances
+            substance_id, route, salt, isomer, context, ladder, rows, sources, substances
         )
         context_conflict = (
             context == "therapeutic"
@@ -769,22 +773,42 @@ def mark_unit_basis(cells: list[Cell], substances: dict[int, Substance]) -> None
     disagreement about the *basis* into a hundredfold disagreement about a dose.
     The fix is to settle which unit the row should carry, so it must not be
     scored as though someone typed a wrong number.
+
+    A basis difference is a *qualified* unit (`mg THC`, `mg (salt)`) beside a
+    plain one, two different qualifiers, or a preparation dosed against its own
+    active ingredient. Plain metric mass spellings (`mg`, `µg`, `g`) all reduce
+    to one basis after normalization, so `0.25 mg` against `250 µg` is one
+    quantity written two ways, not two quantities — scoring it as a mismatch
+    both forces unanimous cells to `needs_manual` and disarms the slip detector
+    on a genuine tenfold error like MK-801.
     """
     for cell in cells:
-        units = {
-            (value.provenance.get("unit") or "").strip().lower()
-            for value in cell.values
-            if value.provenance.get("unit")
-        }
+        bases: set[str] = set()
+        for value in cell.values:
+            unit = (value.provenance.get("unit") or "").strip()
+            if not unit:
+                continue
+            dimension, _factor, qualified = normalize_unit(unit)
+            # A qualified unit names the thing it measures; two different names
+            # are two bases. A plain unit collapses to its dimension, so every
+            # metric mass spelling is the one "mass" basis.
+            bases.add(unit.lower() if qualified else (dimension or unit.lower()))
         substance = substances.get(cell.substance_id)
         preparation = bool(substance and substance.active_ingredient_id)
         # Clustering has not run yet, so the preparation arm reads the raw
         # spread: two claims about a preparation that are far apart are the
         # plant and the molecule, not two opinions about the plant.
-        if len(units) > 1 or (preparation and cell.spread >= 2.0):
+        if len(bases) > 1 or (preparation and cell.spread >= 2.0):
+            stored_units = sorted(
+                {
+                    (value.provenance.get("unit") or "").strip().lower()
+                    for value in cell.values
+                    if value.provenance.get("unit")
+                }
+            )
             for value in cell.values:
                 value.provenance["unit_basis_mismatch"] = True
-                value.provenance["stored_units"] = sorted(units)
+                value.provenance["stored_units"] = stored_units
 
 
 def attach_context_alternatives(cells: list[Cell]) -> None:
@@ -871,8 +895,10 @@ def ladder_violations(ladder: dict[str, float]) -> dict[str, set[str]]:
 def route_order_violation(
     substance_id: int,
     route: str,
+    salt: str | None,
+    isomer: str | None,
+    context: str,
     ladder: dict[str, float],
-    resolved: dict,
     rows: list,
     sources: dict,
     substances: dict,
@@ -880,7 +906,11 @@ def route_order_violation(
     """True when this route's common tier exceeds a *less* bioavailable route's.
 
     The ordering table is `dose_sanity.ROUTE_RANK` — a route that reaches the
-    blood more completely cannot need more drug.
+    blood more completely cannot need more drug. The comparison is only against
+    rows that measure the same quantity: same salt form, same isomer, same dose
+    context (a therapeutic oral ladder and a recreational nasal one are not a
+    bioavailability pair), from an enabled source, and not a pair
+    `dose_sanity.ROUTE_EXCEPTIONS` records as real pharmacology.
     """
     rank = dose_sanity.ROUTE_RANK.get(route)
     if rank is None:
@@ -888,19 +918,27 @@ def route_order_violation(
     mine = tier_midpoint(ladder, "common_lower", "common_upper")
     if mine is None:
         return False
+    substance = substances.get(substance_id)
+    name = substance.name.split(" · ")[0].lower() if substance else ""
     for other in rows:
         if other[1] != substance_id:
+            continue
+        if other[5] != salt or other[6] != isomer or other[7] != context:
+            continue
+        if not sources.get(other[3], (None, None, False))[2]:
             continue
         other_route = dose_sanity.normalize_route(other[2])
         other_rank = dose_sanity.ROUTE_RANK.get(other_route)
         if other_rank is None or other_rank <= rank:
             continue
+        if (name, route, other_route) in dose_sanity.ROUTE_EXCEPTIONS:
+            continue
         dimension, factor, _ = normalize_unit(other[4])
         if dimension != "mass":
             continue
         other_ladder = {
-            name: float(value) * factor
-            for name, value in zip(dose_sanity.LADDER, other[9:], strict=True)
+            name_: float(value) * factor
+            for name_, value in zip(dose_sanity.LADDER, other[9:], strict=True)
             if value is not None
         }
         theirs = tier_midpoint(other_ladder, "common_lower", "common_upper")
@@ -947,7 +985,7 @@ def build_duration_cells(
 
     for row in conn.execute(
         "SELECT id, substance_id, route, source_id, phase, min_minutes, max_minutes, "
-        "salt_form, isomer, citation_id FROM durations"
+        "salt_form, isomer, citation_id FROM durations ORDER BY id"
     ):
         (
             row_id,
@@ -1060,7 +1098,7 @@ def build_halflife_cells(
 
     for substance_id, source_id, minutes, citation_id in conn.execute(
         "SELECT substance_id, source_id, half_life_minutes, citation_id FROM half_lives "
-        "WHERE half_life_minutes > 0"
+        "WHERE half_life_minutes > 0 ORDER BY substance_id, source_id, half_life_minutes"
     ):
         cell = cell_for(substance_id)
         if cell is None:
@@ -1148,7 +1186,7 @@ def build_binding_cells(
 
     for row in conn.execute(
         "SELECT id, substance_id, target, action, ki_nm, ec50_nm, ic50_nm, source_id, "
-        "citation_id, is_review, confidence, species, assay_system FROM bindings"
+        "citation_id, is_review, confidence, species, assay_system FROM bindings ORDER BY id"
     ):
         (
             row_id,
@@ -1493,42 +1531,86 @@ def cluster_values(cell: Cell, weights: Weights) -> int:
     `rdkit-smiles` is recomputed from `piru-stored`'s own SMILES and can only
     ever restate or contradict it, never corroborate it independently.
     """
-    tolerance = float(weights.clustering["relative_tolerance"])
-    representatives: list[tuple[float | None, str | None]] = []
-    for value in cell.values:
-        placed = False
-        for index, (number, text) in enumerate(representatives):
-            if value.numeric is not None and number is not None:
-                if number > 0 and abs(value.numeric - number) / number <= tolerance:
-                    value.cluster = index
-                    placed = True
-                    break
-                if number == 0 and value.numeric == 0:
-                    value.cluster = index
-                    placed = True
-                    break
-            elif value.text is not None and text is not None:
-                if cell.key.endswith("|inchikey"):
-                    if same_inchikey_claim(value.text, text):
+    if cell.key.endswith("|inchikey"):
+        cluster_inchikey_values(cell)
+    else:
+        tolerance = float(weights.clustering["relative_tolerance"])
+        representatives: list[tuple[float | None, str | None]] = []
+        for value in cell.values:
+            placed = False
+            for index, (number, text) in enumerate(representatives):
+                if value.numeric is not None and number is not None:
+                    if number > 0 and abs(value.numeric - number) / number <= tolerance:
                         value.cluster = index
                         placed = True
                         break
-                    continue
-                left = value.text.strip()
-                right = text.strip()
-                if weights.clustering.get("string_case_insensitive"):
-                    left, right = left.lower(), right.lower()
-                if left == right:
-                    value.cluster = index
-                    placed = True
-                    break
-        if not placed:
-            value.cluster = len(representatives)
-            representatives.append((value.numeric, value.text))
+                    if number == 0 and value.numeric == 0:
+                        value.cluster = index
+                        placed = True
+                        break
+                elif value.text is not None and text is not None:
+                    left = value.text.strip()
+                    right = text.strip()
+                    if weights.clustering.get("string_case_insensitive"):
+                        left, right = left.lower(), right.lower()
+                    if left == right:
+                        value.cluster = index
+                        placed = True
+                        break
+            if not placed:
+                value.cluster = len(representatives)
+                representatives.append((value.numeric, value.text))
     fold_same_source(cell)
     fold_dependents(cell, weights)
     cell.n_clusters = len({value.cluster for value in cell.values})
     return cell.n_clusters
+
+
+def cluster_inchikey_values(cell: Cell) -> None:
+    """Cluster InChIKeys by claim, stereo-specified keys first.
+
+    `same_inchikey_claim` is not transitive — a flat key is one claim with both
+    the R and the S key of a skeleton, which are two claims with each other. If
+    the flat key is clustered first it bridges the two stereoisomers into one
+    claim and the conflict vanishes; whether it does depends on row order. So a
+    distinct (skeleton, stereo) block is settled as its own claim first, and a
+    flat key joins a skeleton only when that skeleton carries exactly one stereo
+    block. A skeleton with two stereo blocks keeps its flat keys in their own
+    claim and never bridges the two.
+    """
+    next_cluster = 0
+    stereo_index: dict[tuple[str | None, str | None], int] = {}
+    block1_stereo: dict[str, set[int]] = defaultdict(set)
+    for value in cell.values:
+        text = value.text
+        if not text or not stereo_specified(text):
+            continue
+        block1 = inchikey_block1(text)
+        skey = (block1, inchikey_block2(text))
+        if skey not in stereo_index:
+            stereo_index[skey] = next_cluster
+            next_cluster += 1
+        value.cluster = stereo_index[skey]
+        if block1:
+            block1_stereo[block1].add(stereo_index[skey])
+    flat_index: dict[str, int] = {}
+    for value in cell.values:
+        text = value.text
+        if text and stereo_specified(text):
+            continue
+        block1 = inchikey_block1(text) if text else None
+        stereo_here = block1_stereo.get(block1 or "", set())
+        if block1 and len(stereo_here) == 1:
+            value.cluster = next(iter(stereo_here))
+            continue
+        if block1:
+            if block1 not in flat_index:
+                flat_index[block1] = next_cluster
+                next_cluster += 1
+            value.cluster = flat_index[block1]
+            continue
+        value.cluster = next_cluster
+        next_cluster += 1
 
 
 def fold_same_source(cell: Cell) -> None:
@@ -1599,12 +1681,13 @@ def backing_sources(cell: Cell, settled: float | str | None, weights: Weights) -
     if settled is None:
         return frozenset()
     threshold = float(weights.reliability["outlier_log_delta"])
+    inchikey = cell.key.endswith("|inchikey")
     return frozenset(
         value.source
         for value in cell.values
         if "derived_from" not in value.provenance
-        and (compare(value, settled) or 0.0) <= threshold
-        and compare(value, settled) is not None
+        and compare(value, settled, inchikey) is not None
+        and compare(value, settled, inchikey) <= threshold
     )
 
 
@@ -1618,11 +1701,27 @@ def cluster_members(cell: Cell) -> dict[int, list[Value]]:
 def cluster_weight(
     members: list[Value], source_weights: dict[str, float], weights: Weights
 ) -> float:
-    """One vote for the claim, plus a small increment for each repetition."""
+    """One vote for the claim, plus a small increment for each repetition.
+
+    A derived value carries no information its parent does not, so it never adds
+    to the parent's vote; and one source counts once per upstream record, so a
+    source that lists a value twice in one article does not earn a second
+    increment for repeating itself.
+    """
     increment = float(weights.clustering["copy_vote_increment"])
-    scores = sorted((source_weights.get(value.source, 1.0) for value in members), reverse=True)
+    seen: set[tuple[str, Any]] = set()
+    scores: list[float] = []
+    for value in members:
+        if "derived_from" in value.provenance:
+            continue
+        key = (value.source, value.provenance.get("slug"))
+        if key in seen:
+            continue
+        seen.add(key)
+        scores.append(source_weights.get(value.source, 1.0))
     if not scores:
         return 0.0
+    scores.sort(reverse=True)
     return scores[0] + increment * sum(scores[1:])
 
 
@@ -1714,7 +1813,9 @@ def build_class_priors(
     carries who stands behind its number, because a distribution assembled out
     of one source's rows cannot be used to judge that source.
     """
-    out: dict[tuple[str, str, str], dict[int, tuple[float, frozenset[str]]]] = defaultdict(dict)
+    gathered: dict[tuple[str, str, str], dict[int, list[tuple[float, frozenset[str]]]]] = (
+        defaultdict(lambda: defaultdict(list))
+    )
     for cell in cells:
         if cell.consensus is None or cell.consensus <= 0:
             continue
@@ -1723,10 +1824,19 @@ def build_class_priors(
             continue
         key = prior_cell_key(cell)
         for level, class_key in class_keys(substance, weights):
-            out[(level, class_key, key)][cell.substance_id] = (
-                cell.consensus,
-                cell.consensus_sources,
+            gathered[(level, class_key, key)][cell.substance_id].append(
+                (cell.consensus, cell.consensus_sources)
             )
+    # One peer per (class, cell, substance): binding folds every subunit and
+    # site variant of a receptor onto one base key, so a substance can land
+    # here several times. Take the median of its values and the union of their
+    # backing, rather than whichever cell happened to be visited last.
+    out: dict[tuple[str, str, str], dict[int, tuple[float, frozenset[str]]]] = defaultdict(dict)
+    for prior_key, peers in gathered.items():
+        for substance_id, entries in peers.items():
+            consensus = statistics.median(sorted(value for value, _backing in entries))
+            backing: frozenset[str] = frozenset().union(*(b for _value, b in entries))
+            out[prior_key][substance_id] = (consensus, backing)
     return out
 
 
@@ -1751,37 +1861,44 @@ def class_prior_for(
 ) -> ClassPrior | None:
     """The peer distribution for this cell, and how many peers stand apart from it.
 
-    `members` counts only peers that are not simply this argument's own
-    participants restated. Heroin's intravenous come-up has five classical-opioid
-    peers, and three of them are a number drug.community published alone — a
-    prior fitted on those then rules for drug.community against the two sources
-    contradicting it, which is the source deciding its own case. Such a peer is
-    dropped from the count, and a class left thin says `class_signal_thin`
-    instead of scoring anybody.
+    The distribution is fitted on *independent* peers only — peers that are not
+    simply this argument's own participants restated. Heroin's intravenous
+    come-up has five classical-opioid peers, and three of them are a number
+    drug.community published alone; a prior fitted on those then rules for
+    drug.community against the two sources contradicting it, which is the source
+    deciding its own case. The cascade prefers the most specific level with at
+    least `min_class_members` independent peers; a level with enough to fit
+    (`min_members`) but too few to trust is kept only as a fallback, so a thin
+    specific class does not block a richer broader one, and it says
+    `class_signal_thin` instead of scoring anybody.
     """
     minimum = int(weights.class_prior["min_members"])
+    enough = int(weights.class_prior["min_class_members"])
     floor = float(weights.class_prior["mad_floor_decades"])
     parties = {value.source for value in cell.values}
     key = prior_cell_key(cell)
+    fallback: ClassPrior | None = None
     for level, class_key in class_keys(substance, weights):
         peers = priors.get((level, class_key, key))
         if not peers:
             continue
         values: list[float] = []
-        independent = 0
         for substance_id, (value, backing) in peers.items():
             if substance_id == cell.substance_id or value <= 0:
                 continue
-            values.append(math.log10(value))
             if len(backing) > 1 or not backing or not backing <= parties:
-                independent += 1
+                values.append(math.log10(value))
         if len(values) < minimum:
             continue
         median = statistics.median(values)
         deviations = [abs(value - median) for value in values]
         mad = max(statistics.median(deviations), floor)
-        return ClassPrior(level=level, members=independent, median_log=median, mad_log=mad)
-    return None
+        prior = ClassPrior(level=level, members=len(values), median_log=median, mad_log=mad)
+        if len(values) >= enough:
+            return prior
+        if fallback is None:
+            fallback = prior
+    return fallback
 
 
 # --------------------------------------------------------- reliability weights
@@ -1806,9 +1923,15 @@ def iterate_reliability(
     prior_outliers = float(settings["prior_outliers"])
     prior_observations = float(settings["prior_observations"])
 
+    derived_sources = set(weights.dependencies)
     out: dict[str, dict[str, dict[str, float]]] = {}
     for column, cells in cells_by_column.items():
-        sources = sorted({value.source for cell in cells for value in cell.values})
+        # A derived source (rdkit-smiles) restates its parent, so it earns no
+        # reliability weight of its own: giving it one lets a recomputation of
+        # piru-stored vote a second time in every chemistry consensus.
+        sources = sorted(
+            {value.source for cell in cells for value in cell.values} - derived_sources
+        )
         source_weights = dict.fromkeys(sources, 1.0)
         counts: dict[str, tuple[int, int]] = {}
         for _round in range(iterations):
@@ -1823,7 +1946,8 @@ def iterate_reliability(
                 # both sides the outlier from the other — which would tell every
                 # source it is always wrong and drive every weight to the floor.
                 reference = cell_consensus(cell, source_weights, weights, None)
-                deltas = {id(value): compare(value, reference) for value in cell.values}
+                inchikey = cell.key.endswith("|inchikey")
+                deltas = {id(value): compare(value, reference, inchikey) for value in cell.values}
                 # Only a cell whose consensus more than one source stands behind
                 # can teach anything about a source. Where two claims simply
                 # disagree, whichever side the median falls on is an artifact of
@@ -1844,6 +1968,8 @@ def iterate_reliability(
                 if len(agreeing) < 2:
                     continue
                 for value in cell.values:
+                    if "derived_from" in value.provenance:
+                        continue
                     delta = deltas[id(value)]
                     if delta is None:
                         continue
@@ -1878,8 +2004,14 @@ def iterate_reliability(
     return out
 
 
-def compare(value: Value, reference: float | str | None) -> float | None:
-    """Distance from a consensus, in decades for a number and 0/1 for a string."""
+def compare(value: Value, reference: float | str | None, inchikey: bool = False) -> float | None:
+    """Distance from a consensus, in decades for a number and 0/1 for a string.
+
+    For an InChIKey the match is by claim, not by spelling: a flat key and a
+    stereo-specified key of one skeleton are one claim (the tolerance
+    `same_inchikey_claim` draws), so a flat key standing on a stereo consensus is
+    not an outlier from it.
+    """
     if reference is None:
         return None
     if value.numeric is not None and isinstance(reference, int | float):
@@ -1887,6 +2019,8 @@ def compare(value: Value, reference: float | str | None) -> float | None:
             return None
         return abs(math.log10(value.numeric / reference))
     if value.text is not None and isinstance(reference, str):
+        if inchikey:
+            return 0.0 if same_inchikey_claim(value.text, reference) else 1.0
         return 0.0 if value.text.strip().lower() == reference.strip().lower() else 1.0
     return None
 
@@ -1968,21 +2102,40 @@ def score_cell(
     # calling each of them the odd one out is a verdict the data cannot support.
     settled = cell_consensus(cell, source_weights, weights, None)
     outlier_threshold = float(weights.reliability["outlier_log_delta"])
+    inchikey = cell.key.endswith("|inchikey")
     corroborating = {
         cluster
         for cluster, values in members.items()
         if any(
-            (compare(v, settled) or 0.0) <= outlier_threshold
+            compare(v, settled, inchikey) is not None
+            and compare(v, settled, inchikey) <= outlier_threshold
             for v in values
-            if compare(v, settled) is not None
         )
     }
-    majority = len(corroborating) >= 2
+    # Corroboration is independent claims, not clusters. For numbers, near-equal
+    # values are copies folded into one cluster on purpose, so a cluster is one
+    # claim and the cluster count measures it. For identifier strings,
+    # independent sources that agree collapse into one cluster yet are several
+    # independent claims — count the distinct non-derived sources standing on
+    # the consensus, or two chemistry sources agreeing against one could never
+    # outweigh the dissenter.
+    if isinstance(settled, str):
+        majority = len(backing_sources(cell, settled, weights)) >= 2
+    else:
+        majority = len(corroborating) >= 2
     unit_basis = any(value.provenance.get("unit_basis_mismatch") for value in cell.values)
 
     for value in cell.values:
         reference = cell_consensus(cell, source_weights, weights, value.cluster)
-        delta = compare(value, reference)
+        # What the *other* claims settle on with this value (and its copies)
+        # left out — the leave-one-out consensus P is already measured against,
+        # recorded so a reader never mistakes the all-in `cell.consensus` for
+        # "what everyone else says".
+        if isinstance(reference, int | float):
+            value.provenance["consensus_without"] = round(float(reference), 6)
+        elif isinstance(reference, str):
+            value.provenance["consensus_without"] = reference
+        delta = compare(value, reference, inchikey)
         ratio = None
         if (
             value.numeric
@@ -2054,23 +2207,7 @@ def score_cell(
 
         value.features = features
         value.probability = logistic(features, weights)
-        scored = [
-            name
-            for name, magnitude in sorted(
-                features.items(), key=lambda item: -item[1] * weights.features.get(item[0], 0.0)
-            )
-            if magnitude > 0 and weights.features.get(name, 0.0) > 0
-        ][:4]
-        # A feature weighted zero still belongs in `why`: it explains the gap
-        # rather than blaming anyone for it, and a reader who cannot see
-        # `assay_context_differs` reads a rat number against a human one as a
-        # typo and corrects the wrong row.
-        explanatory = [
-            name
-            for name, magnitude in sorted(features.items())
-            if magnitude > 0 and weights.features.get(name, 0.0) == 0
-        ]
-        value.reasons = scored + explanatory
+        value.reasons = top_features(features, weights)
 
     cell.consensus = None
     cell.consensus_text = None
@@ -2175,17 +2312,32 @@ def symmetrize(cell: Cell, weights: Weights) -> None:
     "undetermined" and not quietly rank them by how a source scored elsewhere.
     A reliability weight is a prior about a source, not evidence about this
     value, and letting it decide here manufactures a verdict out of an average.
+
+    The equalized value is the mean over *clusters*, so three copies of one side
+    cannot pull the shared prior three times harder than the lone other side.
+    The raw features stay on each value for a later refit; the probability and
+    its `why` are recomputed from the equalized vector, and the overrides are
+    recorded under `symmetrized_features` rather than written over the raw ones.
     """
     if not cell.values:
         return
-    shared = {
-        name: sum(value.features.get(name, 0.0) for value in cell.values) / len(cell.values)
-        for name in SOURCE_PRIOR_FEATURES
-    }
+    members = cluster_members(cell)
+    shared: dict[str, float] = {}
+    for name in SOURCE_PRIOR_FEATURES:
+        per_cluster = [
+            sum(value.features.get(name, 0.0) for value in values) / len(values)
+            for values in members.values()
+        ]
+        shared[name] = sum(per_cluster) / len(per_cluster)
     for value in cell.values:
-        value.features.update(shared)
-        value.probability = logistic(value.features, weights)
+        effective = dict(value.features)
+        effective.update(shared)
+        value.probability = logistic(effective, weights)
+        value.reasons = top_features(effective, weights)
         value.provenance["symmetrized"] = True
+        value.provenance["symmetrized_features"] = {
+            name: round(magnitude, 5) for name, magnitude in shared.items()
+        }
 
 
 def tie_broken(cell: Cell, weights: Weights) -> bool:
@@ -2213,8 +2365,8 @@ def tie_broken(cell: Cell, weights: Weights) -> bool:
                     "route_order_violation",
                     "point_estimate",
                     "within_source_disagreement",
-                    "slip_1000x",
-                    "slip_10x",
+                    "cas_checkdigit_fail",
+                    "inchikey_smiles_mismatch",
                 )
             ),
         )
@@ -2235,6 +2387,28 @@ def logistic(features: dict[str, float], weights: Weights) -> float:
     for name, magnitude in features.items():
         total += weights.features.get(name, 0.0) * magnitude
     return round(1.0 / (1.0 + math.exp(-total)), 4)
+
+
+def top_features(features: dict[str, float], weights: Weights) -> list[str]:
+    """The `why` behind a probability: the few weighted features that fired
+    most, then every explanatory (zero-weight) feature that fired."""
+    scored = [
+        name
+        for name, magnitude in sorted(
+            features.items(), key=lambda item: -item[1] * weights.features.get(item[0], 0.0)
+        )
+        if magnitude > 0 and weights.features.get(name, 0.0) > 0
+    ][:4]
+    # A feature weighted zero still belongs in `why`: it explains the gap rather
+    # than blaming anyone for it, and a reader who cannot see
+    # `assay_context_differs` reads a rat number against a human one as a typo
+    # and corrects the wrong row.
+    explanatory = [
+        name
+        for name, magnitude in sorted(features.items())
+        if magnitude > 0 and weights.features.get(name, 0.0) == 0
+    ]
+    return scored + explanatory
 
 
 # ------------------------------------------------------------------- outputs
@@ -2282,7 +2456,10 @@ def cell_payload(cell: Cell) -> dict:
                     name: number for name, number in value.provenance.items() if name != "citation"
                 },
             }
-            for value in sorted(cell.values, key=lambda v: (-v.probability, v.source))
+            for value in sorted(
+                cell.values,
+                key=lambda v: (-v.probability, v.source, v.provenance.get("slug") or "", v.display),
+            )
         ],
     }
 
@@ -2316,7 +2493,6 @@ def write_summary(
     reliability: dict,
     weights: Weights,
     top_ids: set[int],
-    elapsed: float,
     notes: list[str],
 ) -> None:
     flagged = [cell for cell in cells if "needs_manual" in cell.flags]
@@ -2327,10 +2503,12 @@ def write_summary(
     lines: list[str] = []
     lines.append("# Adjudication summary")
     lines.append("")
+    # No elapsed time here: summary.md is a deterministic artifact two runs can
+    # diff byte-for-byte. The run time is printed to stdout instead.
     lines.append(
         f"{len(cells):,} cells over {len({cell.substance_id for cell in cells}):,} substances; "
         f"{len(flagged):,} flagged `needs_manual` "
-        f"({len(flagged) / max(len(cells), 1):.1%}). Computed in {elapsed:.1f}s."
+        f"({len(flagged) / max(len(cells), 1):.1%})."
     )
     lines.append("")
     for note in notes:
@@ -2418,12 +2596,12 @@ def write_summary(
     lines.append("|---|---|---:|---|---:|")
     widest = sorted(
         (cell for cell in cells if cell.n_clusters >= 2 and cell.column != "chemistry"),
-        key=lambda cell: -cell.spread,
+        key=lambda cell: (-cell.spread, cell.substance, cell.key),
     )[:25]
     for cell in widest:
         claims = "; ".join(
             f"{value.source} {value.display}"
-            for value in sorted(cell.values, key=lambda v: v.source)
+            for value in sorted(cell.values, key=lambda v: (v.source, v.display))
         )
         lines.append(
             f"| {cell.substance} | `{cell.key}` | {cell.spread:.0f}x | {claims[:160]} | "
@@ -2478,7 +2656,7 @@ def write_summary(
         lines.append("")
         lines.append("| source | weight | outlier in / contested | rate |")
         lines.append("|---|---:|---:|---:|")
-        for source, entry in sorted(table.items(), key=lambda item: -item[1]["weight"]):
+        for source, entry in sorted(table.items(), key=lambda item: (-item[1]["weight"], item[0])):
             rate = entry["outlier_rate"]
             lines.append(
                 f"| {source} | {entry['weight']:.3f} | {entry['outlier_in']:,} / "
@@ -2497,8 +2675,8 @@ def write_source_reports(directory: Path, cells: list[Cell], weights: Weights) -
         for value in cell.values:
             if value.probability >= minimum:
                 by_source[value.source].append((cell, value))
-    for source, entries in by_source.items():
-        entries.sort(key=lambda pair: -pair[1].probability)
+    for source, entries in sorted(by_source.items()):
+        entries.sort(key=lambda pair: (-pair[1].probability, pair[0].substance, pair[0].key))
         slug = re.sub(r"[^a-z0-9._-]+", "-", source.lower())
         lines = [f"# {source} — probable errors", ""]
         lines.append(
@@ -2511,7 +2689,7 @@ def write_source_reports(directory: Path, cells: list[Cell], weights: Weights) -
         for cell, value in entries[:500]:
             competing = "; ".join(
                 f"{other.source} {other.display}"
-                for other in sorted(cell.values, key=lambda v: v.source)
+                for other in sorted(cell.values, key=lambda v: (v.source, v.display))
                 if other is not value
             )
             lines.append(
@@ -2543,19 +2721,22 @@ def write_calibration(path: Path, cells: list[Cell], top_ids: set[int]) -> None:
         f"{len(flagged):,} flagged cell(s) over "
         f"{len({cell.substance_id for cell in flagged})} substance(s).",
         "",
-        "| substance | column | cell | claims | consensus | evidence | P | flags | verdict | note |",
+        "| substance | column | cell | claims | consensus (others) | evidence | P | flags | verdict | note |",
         "|---|---|---|---|---|---|---:|---|---|---|",
     ]
     for cell in flagged:
-        claims = "; ".join(
-            f"**{value.source}** {value.display}"
-            for value in sorted(cell.values, key=lambda v: -v.probability)
-        )
-        consensus = (
-            cell.consensus_text
-            if cell.consensus_text
-            else (format_number(cell.consensus) if cell.consensus is not None else "—")
-        )
+        ordered = sorted(cell.values, key=lambda v: (-v.probability, v.source))
+        claims = "; ".join(f"**{value.source}** {value.display}" for value in ordered)
+        # What the other sources settle on with the worst value left out — the
+        # leave-one-out consensus its P is measured against, not the all-in
+        # `cell.consensus`, which includes the value under judgement.
+        without = ordered[0].provenance.get("consensus_without") if ordered else None
+        if isinstance(without, (int, float)):
+            consensus = format_number(float(without))
+        elif isinstance(without, str):
+            consensus = without
+        else:
+            consensus = "—"
         lines.append(
             f"| {cell.substance} | {cell.column} | `{cell.key}` | {claims[:240]} | "
             f"{consensus} {cell.unit} | {cell.evidence_level} | {cell.max_probability:.2f} | "
@@ -2576,7 +2757,10 @@ def write_resolution_candidates(path: Path, cells: list[Cell]) -> None:
         "cells": {},
     }
     for cell in sorted(cells, key=lambda c: c.cell_id):
-        best = min(cell.values, key=lambda value: (value.probability, value.source))
+        best = min(
+            cell.values,
+            key=lambda value: (value.probability, value.source, value.provenance.get("slug") or ""),
+        )
         payload["cells"][cell.cell_id] = {
             "column": cell.column,
             "key": cell.key,
@@ -2666,7 +2850,7 @@ def main(argv: list[str] | None = None) -> int:
     target_map: dict[str, TargetName] = {}
 
     if args.write_target_map:
-        for (raw,) in conn.execute("SELECT DISTINCT target FROM bindings"):
+        for (raw,) in conn.execute("SELECT DISTINCT target FROM bindings ORDER BY target"):
             target_map[raw] = normalize_target(raw)
         records, _origin = load_dosewiki(weights, conn)
         for record in records:
@@ -2825,7 +3009,6 @@ def main(argv: list[str] | None = None) -> int:
             reliability,
             weights,
             top_ids,
-            time.time() - started,
             notes,
         )
         write_source_reports(out / "sources", selected, weights)

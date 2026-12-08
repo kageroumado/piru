@@ -14,7 +14,9 @@ Run from the repo root:
 
 import importlib.util
 import json
+import math
 import sqlite3
+import statistics
 import sys
 import unittest
 from pathlib import Path
@@ -260,27 +262,73 @@ class ThinClassPrior(unittest.TestCase):
         priors = {("class_context", "classical-opioids", subject.key): peers}
         return _mod.class_prior_for(subject, substance, priors, WEIGHTS)
 
-    def test_peers_echoing_one_party_do_not_count_as_evidence(self):
-        # Three of heroin's five classical-opioid peers are a number
-        # drug.community published alone; a prior fitted on those then rules for
-        # drug.community against the two sources contradicting it.
+    def test_peers_echoing_one_party_do_not_count_and_do_not_fit(self):
+        # Three of heroin's classical-opioid peers are a number drug.community
+        # published alone; a prior fitted on those then rules for drug.community
+        # against the sources contradicting it. The echoes are dropped from both
+        # the count and the distribution, so the median is the independent
+        # peers' and nothing else.
         echoes = frozenset({"drug.community"})
-        peers = {
-            2: (4.5, echoes),
-            3: (10.0, echoes),
-            4: (28.2, echoes),
-            5: (20.0, frozenset({"dosewiki", "psychonautwiki"})),
-            6: (5.0, frozenset({"dosewiki", "psychonautwiki"})),
-        }
+        own = frozenset({"dosewiki", "psychonautwiki"})
+        independent = {5: 20.0, 6: 5.0, 7: 18.0, 8: 6.0}
+        peers = {2: (1e6, echoes), 3: (1e6, echoes), 4: (1e6, echoes)}
+        peers |= {sid: (number, own) for sid, number in independent.items()}
         prior = self._prior(peers)
         self.assertIsNotNone(prior)
+        self.assertEqual(prior.members, 4)  # the echoes are not peers
         self.assertLess(prior.members, int(WEIGHTS.class_prior["min_class_members"]))
+        self.assertAlmostEqual(
+            prior.median_log,
+            statistics.median([math.log10(v) for v in independent.values()]),
+        )
+
+    def test_too_few_independent_peers_yield_no_prior(self):
+        # Two independent peers is not a distribution, however many single-party
+        # echoes surround them.
+        echoes = frozenset({"drug.community"})
+        own = frozenset({"dosewiki", "psychonautwiki"})
+        peers = {2: (1e6, echoes), 3: (1e6, echoes), 4: (1e6, echoes)}
+        peers |= {5: (20.0, own), 6: (5.0, own)}
+        self.assertIsNone(self._prior(peers))
 
     def test_peers_with_their_own_backing_do_count(self):
         outside = frozenset({"tripsit", "medtap"})
         peers = {index: (float(index), outside) for index in range(2, 9)}
         prior = self._prior(peers)
         self.assertGreaterEqual(prior.members, int(WEIGHTS.class_prior["min_class_members"]))
+
+    def test_the_cascade_falls_through_a_thin_class_to_a_richer_one(self):
+        # A specific class with four independent peers can fit but not score; a
+        # broader class with enough to score is preferred rather than stalling.
+        subject = cell(
+            column="duration",
+            key="duration|intravenous|||comeup|max",
+            values=[value("a", 5.0)],
+        )
+        substance = _mod.Substance(
+            id=1,
+            uid=None,
+            name="Heroin",
+            popularity=0.9,
+            inchikey=None,
+            cas=None,
+            formula=None,
+            molecular_weight=None,
+            smiles=None,
+            drug_class=None,
+            classes=["classical-opioids"],
+            interaction_classes=["opioid"],
+        )
+        own = frozenset({"tripsit", "medtap"})
+        priors = {
+            ("class_context", "classical-opioids", subject.key): {
+                i: (float(i), own) for i in range(2, 6)
+            },
+            ("interaction_class", "opioid", subject.key): {i: (float(i), own) for i in range(2, 8)},
+        }
+        prior = _mod.class_prior_for(subject, substance, priors, WEIGHTS)
+        self.assertEqual(prior.level, "interaction_class")
+        self.assertEqual(prior.members, 6)
 
 
 class DerivedSources(unittest.TestCase):
@@ -543,6 +591,235 @@ class DoseWikiJoin(unittest.TestCase):
             WEIGHTS,
         )
         self.assertEqual(picked[7].slug, "a-slug")
+
+
+def _substance(**kwargs):
+    base = {
+        "id": 1,
+        "uid": "TESTKEY",
+        "name": "Test",
+        "popularity": 0.5,
+        "inchikey": None,
+        "cas": None,
+        "formula": None,
+        "molecular_weight": None,
+        "smiles": None,
+        "drug_class": None,
+    }
+    base.update(kwargs)
+    return _mod.Substance(**base)
+
+
+class UnitBasis(unittest.TestCase):
+    def _mark(self, subject, preparation=False):
+        substance = _substance(active_ingredient_id=2 if preparation else None)
+        _mod.mark_unit_basis([subject], {1: substance})
+        return subject
+
+    def test_micrograms_against_milligrams_are_one_basis(self):
+        # MK-801's oral common tier: 0.1 mg (100 µg) twice against 1.0 mg. The
+        # units differ in spelling, not in basis, so the tenfold error must not
+        # be hidden behind unit_basis_mismatch.
+        subject = cell(
+            values=[
+                value("tripsit", 0.1, unit="µg"),
+                value("dosewiki-api", 0.1, unit="µg"),
+                value("drug.community", 1.0, unit="mg"),
+            ]
+        )
+        self._mark(subject)
+        self.assertFalse(any(v.provenance.get("unit_basis_mismatch") for v in subject.values))
+
+    def test_a_unanimous_microgram_milligram_cell_is_not_flagged(self):
+        # Fluclotizolam's 0.25 mg written once as mg and once as 250 µg.
+        subject = cell(values=[value("a", 0.25, unit="mg"), value("b", 0.25, unit="µg")])
+        self._mark(subject)
+        self.assertFalse(any(v.provenance.get("unit_basis_mismatch") for v in subject.values))
+
+    def test_a_qualified_unit_beside_a_plain_one_is_a_basis_mismatch(self):
+        subject = cell(values=[value("a", 10.0, unit="mg"), value("b", 10.0, unit="mg THC")])
+        self._mark(subject)
+        self.assertTrue(all(v.provenance.get("unit_basis_mismatch") for v in subject.values))
+
+    def test_two_different_qualifiers_are_a_basis_mismatch(self):
+        subject = cell(values=[value("a", 5.0, unit="mg THC"), value("b", 5.0, unit="mg CBD")])
+        self._mark(subject)
+        self.assertTrue(all(v.provenance.get("unit_basis_mismatch") for v in subject.values))
+
+    def test_a_preparation_dosed_against_its_alkaloid_is_a_basis_mismatch(self):
+        # Mushrooms in grams against psilocybin in milligrams — same "mass"
+        # basis by unit, but a preparation, so the wide spread is the giveaway.
+        subject = cell(values=[value("a", 2500.0, unit="mg"), value("b", 2.5, unit="mg")])
+        self._mark(subject, preparation=True)
+        self.assertTrue(all(v.provenance.get("unit_basis_mismatch") for v in subject.values))
+
+
+class ClusterWeightDedup(unittest.TestCase):
+    def test_a_recomputation_adds_no_weight_to_its_parent(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|inchikey",
+            values=[
+                value("piru-stored", text="BQJCRHHNABKAKU-NOSXKOESSA-N"),
+                value("rdkit-smiles", text="BQJCRHHNABKAKU-NOSXKOESSA-N"),
+                value("dosewiki-api", text="BQJCRHHNABKAKU-KBQPJGBKSA-N"),
+            ],
+        )
+        _mod.cluster_values(subject, WEIGHTS)
+        uniform = dict.fromkeys(("piru-stored", "rdkit-smiles", "dosewiki-api"), 1.0)
+        weights_by_cluster = [
+            _mod.cluster_weight(values, uniform, WEIGHTS)
+            for values in _mod.cluster_members(subject).values()
+        ]
+        # Not 1.15: the derived recomputation of piru-stored's own SMILES adds
+        # nothing to piru-stored's vote.
+        self.assertEqual(max(weights_by_cluster), 1.0)
+
+    def test_one_source_listing_a_value_twice_votes_once(self):
+        one_record = [value("a", 10.0, slug="s"), value("a", 10.0, slug="s")]
+        self.assertEqual(_mod.cluster_weight(one_record, {"a": 1.0}, WEIGHTS), 1.0)
+        two_records = [value("a", 10.0, slug="s1"), value("a", 10.0, slug="s2")]
+        self.assertAlmostEqual(_mod.cluster_weight(two_records, {"a": 1.0}, WEIGHTS), 1.15)
+
+
+class ReliabilityExcludesDerived(unittest.TestCase):
+    def test_a_derived_source_earns_no_reliability_weight(self):
+        cells = [
+            cell(
+                column="chemistry",
+                key="chemistry|inchikey",
+                values=[
+                    value("piru-stored", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                    value("rdkit-smiles", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                    value("dosewiki-api", text="AAAAAAAAAAAAAA-ZETCQYMHSA-N"),
+                ],
+            )
+        ]
+        for subject in cells:
+            _mod.cluster_values(subject, WEIGHTS)
+        reliability = _mod.iterate_reliability({"chemistry": cells}, WEIGHTS)
+        self.assertNotIn("rdkit-smiles", reliability["chemistry"])
+        self.assertIn("piru-stored", reliability["chemistry"])
+
+
+class CompareInChIKey(unittest.TestCase):
+    def test_a_flat_key_is_the_stereo_claim_only_when_asked(self):
+        flat = value("a", text="AAAAAAAAAAAAAA-UHFFFAOYSA-N")
+        stereo = "AAAAAAAAAAAAAA-SSDOTTSWSA-N"
+        self.assertEqual(_mod.compare(flat, stereo, inchikey=True), 0.0)
+        self.assertEqual(_mod.compare(flat, stereo, inchikey=False), 1.0)
+
+
+class InChIKeyClustering(unittest.TestCase):
+    FLAT = "AAAAAAAAAAAAAA-UHFFFAOYSA-N"
+    S1 = "AAAAAAAAAAAAAA-SSDOTTSWSA-N"
+    S2 = "AAAAAAAAAAAAAA-ZETCQYMHSA-N"
+
+    def test_a_flat_key_never_bridges_two_stereo_blocks(self):
+        for order in (
+            [self.FLAT, self.S1, self.S2],
+            [self.S1, self.S2, self.FLAT],
+            [self.S2, self.FLAT, self.S1],
+        ):
+            subject = cell(
+                column="chemistry",
+                key="chemistry|inchikey",
+                values=[value(f"s{i}", text=key) for i, key in enumerate(order)],
+            )
+            self.assertEqual(_mod.cluster_values(subject, WEIGHTS), 3, order)
+            by_cluster = {}
+            for v in subject.values:
+                by_cluster.setdefault(v.cluster, set()).add(v.text)
+            # No cluster holds two distinct stereo keys.
+            for texts in by_cluster.values():
+                self.assertLessEqual(len({t for t in texts if _mod.stereo_specified(t)}), 1)
+
+    def test_a_flat_key_joins_the_only_stereo_block(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|inchikey",
+            values=[value("a", text=self.FLAT), value("b", text=self.S1)],
+        )
+        self.assertEqual(_mod.cluster_values(subject, WEIGHTS), 1)
+
+
+class Corroboration(unittest.TestCase):
+    def test_two_chemistry_sources_agreeing_outvote_a_third(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|inchikey",
+            values=[
+                value("piru-stored", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                value("dosewiki-api", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                value("chembl-cache", text="AAAAAAAAAAAAAA-ZETCQYMHSA-N"),
+            ],
+        )
+        _mod.cluster_values(subject, WEIGHTS)
+        uniform = dict.fromkeys(("piru-stored", "dosewiki-api", "chembl-cache"), 1.0)
+        _mod.score_cell(subject, _substance(), uniform, {}, WEIGHTS)
+        by_source = {v.source: v for v in subject.values}
+        self.assertEqual(by_source["chembl-cache"].features["sole_dissenter"], 1.0)
+        self.assertEqual(by_source["piru-stored"].features.get("sole_dissenter", 0.0), 0.0)
+        self.assertEqual(by_source["dosewiki-api"].features.get("sole_dissenter", 0.0), 0.0)
+
+
+class ConsensusWithout(unittest.TestCase):
+    def test_each_value_records_the_consensus_with_it_left_out(self):
+        # found-defects #2: cell.consensus includes the judged value; the
+        # leave-one-out is what P measures against and what a reader needs.
+        subject = cell(values=[value("dosewiki-api", 20.0), value("drug.community", 200.0)])
+        _mod.cluster_values(subject, WEIGHTS)
+        uniform = {"dosewiki-api": 1.0, "drug.community": 1.0}
+        _mod.score_cell(subject, _substance(), uniform, {}, WEIGHTS)
+        by_source = {v.source: v for v in subject.values}
+        self.assertEqual(by_source["dosewiki-api"].provenance["consensus_without"], 200.0)
+        self.assertEqual(by_source["drug.community"].provenance["consensus_without"], 20.0)
+
+
+class TieBreaking(unittest.TestCase):
+    def test_a_symmetric_slip_no_longer_masks_a_one_sided_defect(self):
+        subject = cell(values=[value("a", 10.0), value("b", 100.0)])
+        _mod.cluster_values(subject, WEIGHTS)
+        subject.values[0].features = {"ladder_break": 1.0, "slip_10x": 1.0}
+        subject.values[1].features = {"slip_10x": 1.0}
+        self.assertTrue(_mod.tie_broken(subject, WEIGHTS))
+
+    def test_a_failing_cas_check_digit_breaks_a_tie(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|cas",
+            values=[value("a", text="57-27-2"), value("b", text="57-27-3")],
+        )
+        _mod.cluster_values(subject, WEIGHTS)
+        subject.values[0].features = {}
+        subject.values[1].features = {"cas_checkdigit_fail": 1.0}
+        self.assertTrue(_mod.tie_broken(subject, WEIGHTS))
+
+
+class SymmetrizeRawFeatures(unittest.TestCase):
+    def test_raw_features_survive_and_the_prior_averages_over_clusters(self):
+        subject = cell(
+            column="chemistry",
+            key="chemistry|inchikey",
+            values=[
+                value("piru-stored", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                value("copy", text="AAAAAAAAAAAAAA-SSDOTTSWSA-N"),
+                value("dosewiki-api", text="AAAAAAAAAAAAAA-ZETCQYMHSA-N"),
+            ],
+        )
+        _mod.cluster_values(subject, WEIGHTS)
+        for v in subject.values:
+            su = 0.9 if v.source == "dosewiki-api" else 0.1
+            v.features = {"source_unreliability": su, "citation_missing": 1.0}
+        _mod.symmetrize(subject, WEIGHTS)
+        piru = next(v for v in subject.values if v.source == "piru-stored")
+        # Raw features are untouched for a later refit.
+        self.assertEqual(piru.features["source_unreliability"], 0.1)
+        # The equalized value is the mean over two clusters (0.1, 0.9) = 0.5,
+        # not the mean over three values (0.1, 0.1, 0.9) = 0.3667.
+        self.assertAlmostEqual(piru.provenance["symmetrized_features"]["source_unreliability"], 0.5)
+        # All three end on one probability.
+        self.assertEqual(len({v.probability for v in subject.values}), 1)
 
 
 if __name__ == "__main__":
