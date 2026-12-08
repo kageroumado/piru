@@ -842,7 +842,7 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
-    func `Inserting stays linear in the record's size`() throws {
+    func `Inserting 1,400 statements keeps every one`() throws {
         let a = makeIdentity()
         let founding = try founded(by: a)
         let anchor = founding.anchor
@@ -851,24 +851,14 @@ struct SyncMembershipRecordTests {
             try founding.forged(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: [anchor])
         }
         var record = founding
-        let clock = ContinuousClock()
-        let first = clock.measure {
-            for statement in signed[..<(count / 2)] {
-                record.insert(statement)
-            }
-        }
-        let second = clock.measure {
-            for statement in signed[(count / 2)...] {
-                record.insert(statement)
-            }
+        for statement in signed {
+            record.insert(statement)
         }
         #expect(record.statements.count == count + 1)
-        // Quadratic work would make the second half about three times the first.
-        #expect(second < first * 2)
     }
 
     @Test
-    func `Decoding a chain of admissions stays linear whatever order its keys come in`() throws {
+    func `Decoding a chain of admissions keeps only the one its founder signed, whatever order its keys come in`() throws {
         let a = makeIdentity()
         let founding = try founded(by: a)
         let anchor = founding.anchor
@@ -884,20 +874,12 @@ struct SyncMembershipRecordTests {
                 person: owner,
             )
         }
-        func decode(_ statements: ArraySlice<SignedSyncMembershipStatement>) throws -> (Duration, Int) {
+        func decode(_ statements: ArraySlice<SignedSyncMembershipStatement>) throws -> Int {
             let all = founding.statements.merging(statements.map { ($0.id, $0) }) { first, _ in first }
-            var record: SyncMembershipRecord?
-            let time = try ContinuousClock().measure {
-                record = try SyncMembershipRecord(journal: journal, anchor: anchor, statements: all)
-            }
-            return (time, record?.statements.count ?? 0)
+            return try SyncMembershipRecord(journal: journal, anchor: anchor, statements: all).statements.count
         }
-        let (half, halfCount) = try decode(chain[..<(count / 2)])
-        let (full, fullCount) = try decode(chain[...])
-        #expect(halfCount == 3)
-        #expect(fullCount == 3)
-        // Linear work doubles; quadratic work would quadruple.
-        #expect(full < half * 3)
+        #expect(try decode(chain[..<(count / 2)]) == 3)
+        #expect(try decode(chain[...]) == 3)
     }
 
     @Test

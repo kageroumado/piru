@@ -162,11 +162,11 @@ private nonisolated func gossip(_ replicas: inout [SyncLinksRecord], among indic
 nonisolated struct SyncLinksAdversaryTests {
     // MARK: Round 8's findings
 
-    /// R8-1. The record a steward follows is pinned by the share in force: Sam's new journal,
+    /// The record a steward follows is pinned by the share in force: Sam's new journal,
     /// accepted, moves it with a new share, and his old record, sent again by a thief on his
     /// phone or held by a replica that saw only the older share, never pulls it back.
     @Test
-    func `R8-1: the anchor followed moves only with a new share, and never back`() throws {
+    func `The anchor followed moves only with a new share, and never back`() throws {
         let world = try World(seed: 1)
         let own = try world.own
         let mac = world.owners[0]
@@ -188,12 +188,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(older.resolve(own).people[world.sam]?.follows == fresh.anchor)
     }
 
-    /// R8-2. Three owner devices share with Sam at once, each following him on its own replica:
+    /// Three owner devices share with Sam at once, each following him on its own replica:
     /// once they gossip they hold the same record, one of them is Sam's steward, its admissions
     /// are the ones that count, the others sign nothing, the record stays within the bound, and a
     /// stop from any of them signs.
     @Test
-    func `R8-2: concurrent shares from three owner devices converge on one steward`() throws {
+    func `Concurrent shares from three owner devices converge on one steward`() throws {
         let world = try World(seed: 2, owners: 3)
         let own = try world.own
         var replicas = world.owners.map { _ in SyncLinksRecord(journal: world.record.journal) }
@@ -219,12 +219,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(replicas.allSatisfy { $0.resolve(own).people[world.sam]?.scope == nil })
     }
 
-    /// R8-3. Alex, a malicious reader, writes into his own record Sam's tablet with its real keys
+    /// Alex, a malicious reader, writes into his own record Sam's tablet with its real keys
     /// and a device of his own keys under Sam's phone's id, and shows that one's key: neither
     /// comes in under him, Sam keeps both his devices, and an accept Alex signs for Sam's record
     /// is refused.
     @Test
-    func `R8-3: a reader copying another reader's ids never takes their devices`() throws {
+    func `A reader copying another reader's ids never takes their devices`() throws {
         var world = try World(seed: 3)
         let own = try world.own
         var links = try world.shared()
@@ -245,12 +245,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(!squatted.isSigned)
     }
 
-    /// R8-4. What a reader holds and sends: his own record holds his own devices' statements
+    /// What a reader holds and sends: his own record holds his own devices' statements
     /// alone, and his part of the links record holds statements about the people the journal is
     /// shared with now and nobody else: once sharing with Alex stops, Sam's part holds only Alex's
     /// stop, and Alex's holds Alex alone.
     @Test
-    func `R8-4: a reader's record holds nothing about anyone else, and his part only the people shared with`() throws {
+    func `A reader's record holds nothing about anyone else, and his part only the people shared with`() throws {
         let world = try World(seed: 4)
         let own = try world.own
         var links = try world.shared()
@@ -276,10 +276,10 @@ nonisolated struct SyncLinksAdversaryTests {
         }
     }
 
-    /// R8-5. Devices that joined Sam's record by its admission key, on two forks at once, are
+    /// Devices that joined Sam's record by its admission key, on two forks at once, are
     /// followed once each has shown its key, and a removal of one is followed too.
     @Test
-    func `R8-5: devices that joined by an admission key, concurrently, are followed`() throws {
+    func `Devices that joined by an admission key, concurrently, are followed`() throws {
         var world = try World(seed: 5)
         let own = try world.own
         let key = world.mix.admissionKey()
@@ -304,11 +304,11 @@ nonisolated struct SyncLinksAdversaryTests {
 
     // MARK: Round 9's findings
 
-    /// R9-1. Stop Sharing holds against an accept in flight: an accept of the share stopped is
+    /// Stop Sharing holds against an accept in flight: an accept of the share stopped is
     /// refused and changes nothing, the pending invite tied to it goes, and once Sam is shared
     /// with again only an accept of the new share counts.
     @Test
-    func `R9-1: an accept answers its share only while it is in force`() throws {
+    func `An accept answers its share only while it is in force`() throws {
         let world = try World(seed: 11)
         let own = try world.own
         let mac = world.owners[0], phone = world.owners[1]
@@ -330,6 +330,7 @@ nonisolated struct SyncLinksAdversaryTests {
         }
         #expect(links == stopped)
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-invites-\(UUID().uuidString)"))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
         try store.setPendingInvite(invite, for: world.sam)
         #expect(try store.dropStaleInvites(links.resolve(own)).isEmpty)
         #expect(store.pendingInvites.isEmpty)
@@ -345,11 +346,11 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(links.active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device])
     }
 
-    /// R9-1. One owner device takes Sam's accept while another stops sharing with him, both at
+    /// One owner device takes Sam's accept while another stops sharing with him, both at
     /// one epoch: once they gossip the stop holds on both, since a stop comes before a share of
     /// its epoch.
     @Test
-    func `R9-1: a stop beats an accept taken at the same time`() throws {
+    func `A stop beats an accept taken at the same time`() throws {
         let world = try World(seed: 12)
         let own = try world.own
         var replicas = try [world.shared(), SyncLinksRecord(journal: world.record.journal)]
@@ -367,12 +368,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(replicas[0].resolve(own).membership(over: own).readers[world.sam] == nil)
     }
 
-    /// R9-2. A thief on the Mac, Sam's steward, pins a journal of its own with a puppet in it
+    /// A thief on the Mac, Sam's steward, pins a journal of its own with a puppet in it
     /// and admits the puppet; the phone removes the Mac, naming its shares. Sam stays shared with,
     /// the puppet is out, nobody follows the thief's pin, and once the phone takes Sam's accept
     /// of a new invite under the share in force his real devices are back.
     @Test
-    func `R9-2: a removed steward's pin is never followed, and an accept of a new invite moves it`() throws {
+    func `A removed steward's pin is never followed, and an accept of a new invite moves it`() throws {
         var world = try World(seed: 13)
         let mac = world.owners[0], phone = world.owners[1]
         var links = try world.shared()
@@ -403,13 +404,13 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(links.resolve(own).membership(over: own).devices[puppet.device]?.retired != false)
     }
 
-    /// R9-2, honest. Sam's steward, the Mac, is lost and removed, and Sam adds a laptop: his
+    /// Sam's steward, the Mac, is lost and removed, and Sam adds a laptop: his
     /// device list does not freeze. Both other owner devices invite him again and each takes his
     /// accept at once, signing two shares of one epoch; once they gossip one is steward, only its
     /// chain is kept, it follows his record, laptop included, and a later accept of the old share
     /// is dropped.
     @Test
-    func `R9-2: a lost steward passes to the device whose accept is taken, one at a time`() throws {
+    func `A lost steward passes to the device whose accept is taken, one at a time`() throws {
         var world = try World(seed: 14, owners: 3)
         let mac = world.owners[0]
         var replicas = try [world.shared(), SyncLinksRecord(journal: world.record.journal), SyncLinksRecord(journal: world.record.journal)]
@@ -445,10 +446,10 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(SyncLinkedFollow.handling(late, from: world.sam, pending: nil, in: replicas[1].resolve(own)) == .drop)
     }
 
-    /// R9-4. Epochs stay within ``SyncLinksRecord/maxEpoch``: a share or stop past it, or below
+    /// Epochs stay within ``SyncLinksRecord/maxEpoch``: a share or stop past it, or below
     /// one, is never stored; a share at it is refused; and a stop at it signs and stops sharing.
     @Test
-    func `R9-4: an epoch at the limit never traps, and a stop there still stops`() throws {
+    func `An epoch at the limit never traps, and a stop there still stops`() throws {
         let world = try World(seed: 15)
         let own = try world.own
         let mac = world.owners[0], phone = world.owners[1]
@@ -477,11 +478,11 @@ nonisolated struct SyncLinksAdversaryTests {
         }
     }
 
-    /// R9-5. Two owner devices, apart, each share with five people: merged in either order they
+    /// Two owner devices, apart, each share with five people: merged in either order they
     /// hold one record, sharing with the eight whose shares come first by id and holding nothing
     /// of the other two, and no ninth share signs.
     @Test
-    func `R9-5: the cap on people holds in the record, whatever order shares arrive in`() throws {
+    func `The cap on people holds in the record, whatever order shares arrive in`() throws {
         var world = try World(seed: 16)
         let own = try world.own
         var first = SyncLinksRecord(journal: world.record.journal), second = first
@@ -505,19 +506,18 @@ nonisolated struct SyncLinksAdversaryTests {
         }
     }
 
-    /// R9-5. The largest record the caps let through, every statement at its longest, stays
+    /// The largest record the caps let through, every statement at its longest, stays
     /// within ``SyncLinksRecord/maxRecordBytes``.
     @Test
-    func `R9-5: the record's worst case stays within its byte bound`() {
+    func `The record's worst case stays within its byte bound`() {
         let bound = SyncLinksTestBound.record
-        print("The links record at the caps: at most \(bound) bytes of \(SyncLinksRecord.maxRecordBytes)")
         #expect(bound <= SyncLinksRecord.maxRecordBytes)
     }
 
     /// R9 lows. A removal that names none of the Mac's statements leaves the phone's earlier
     /// share in force: compaction kept it, as the phone's latest.
     @Test
-    func `R9-low: compaction keeps the share that is in force once a later one is voided`() throws {
+    func `Compaction keeps the share that is in force once a later one is voided`() throws {
         var world = try World(seed: 17)
         let mac = world.owners[0], phone = world.owners[1]
         var links = SyncLinksRecord(journal: world.record.journal)
@@ -538,7 +538,7 @@ nonisolated struct SyncLinksAdversaryTests {
     /// R9 lows. However many people the Mac shared with and stopped, what a removal of it names
     /// fits in a statement, and with it named nothing about sharing changes.
     @Test
-    func `R9-low: a removal names every share and stop of the removed device that is kept`() throws {
+    func `A removal names every share and stop of the removed device that is kept`() throws {
         var world = try World(seed: 18)
         let mac = world.owners[0], phone = world.owners[1]
         var links = try world.shared()
@@ -561,7 +561,7 @@ nonisolated struct SyncLinksAdversaryTests {
     /// R9 lows. A device listed under two people, retired under one and active under the other,
     /// joins the merged membership under the one it is active for, whichever person sorts first.
     @Test(arguments: 19 ..< 23)
-    func `R9-low: the membership lists a device under the person it is active for`(seed: UInt64) throws {
+    func `The membership lists a device under the person it is active for`(seed: UInt64) throws {
         var world = try World(seed: seed)
         let own = try world.own
         var links = try world.shared()
@@ -577,16 +577,17 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(device?.retired == false)
     }
 
-    /// R9-6. A followed record goes to each owner device that has not had it as it is, so one
+    /// A followed record goes to each owner device that has not had it as it is, so one
     /// that becomes steward later holds it too; an accept answering another owner device's
     /// invite under the share in force is left for that device, and one answering an older
     /// share is dropped.
     @Test
-    func `R9-6: followed records go to each owner device, and another device's accept is left for it`() throws {
+    func `Followed records go to each owner device, and another device's accept is left for it`() throws {
         var world = try World(seed: 23, owners: 3)
         let own = try world.own
         let links = try world.shared()
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-followed-\(UUID().uuidString)"))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
         let others = world.owners.dropFirst().map(\.device)
         #expect(store.followedOwed(world.sams, to: others) == others)
         try store.followedShared(world.sams, with: [others[0]])
@@ -609,17 +610,18 @@ nonisolated struct SyncLinksAdversaryTests {
 
     // MARK: Round 11
 
-    /// R11-1. A reader's device keeps the other readers' parts beside its own: its membership
+    /// A reader's device keeps the other readers' parts beside its own: its membership
     /// lists Alex's phone and Alex as a reader and writer, so what Alex wrote merges there. Once
     /// sharing with Alex stops, the next part carries his stop and his phone is retired: what it
     /// sent before still verifies, anything it sends now is refused, and a part from before the
     /// stop arriving late never makes it active again.
     @Test
-    func `R11-1: a reader's device takes the other readers' devices while they are shared with`() throws {
+    func `A reader's device takes the other readers' devices while they are shared with`() throws {
         let world = try World(seed: 31)
         let own = try world.own
         var links = try world.shared()
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-peers-\(UUID().uuidString)"))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
         let link = SyncLinkedJournal(journal: world.record.journal, sharer: world.kiri, me: world.sam, sharerName: "", sharerKey: Data())
         try store.save(world.record)
         let early = links.part(for: world.sam, in: links.resolve(own))
@@ -645,12 +647,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(late.devices[world.alexPhone.device]?.retired == true)
     }
 
-    /// R11-2. A removed owner device's stop more than ``SyncLinksRecord/maxEpochStep`` above
+    /// A removed owner device's stop more than ``SyncLinksRecord/maxEpochStep`` above
     /// every other device's share and stop is never named by its removal, so it never counts once
     /// the device is out: Sam stays shared with, at the epoch the honest share left, and another
     /// owner device can share with him again.
     @Test
-    func `R11-2: a removed device's epoch jump is never named, and the person stays shareable`() throws {
+    func `A removed device's epoch jump is never named, and the person stays shareable`() throws {
         var world = try World(seed: 32)
         let mac = world.owners[0], phone = world.owners[1]
         var links = try world.shared()
@@ -676,12 +678,12 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(links.statements[stop] == nil)
     }
 
-    /// R11-3. A stopped person who leaves the kept set leaves a tombstone at their stop's epoch:
+    /// A stopped person who leaves the kept set leaves a tombstone at their stop's epoch:
     /// a share replayed from before the stop counts for nothing, the tombstone travels between
     /// owner devices with the record and through its file, never into a reader's copy, and a new
     /// share signs above it and counts.
     @Test
-    func `R11-3: a forgotten stop leaves a tombstone that a replayed share never passes`() throws {
+    func `A forgotten stop leaves a tombstone that a replayed share never passes`() throws {
         var world = try World(seed: 33)
         let own = try world.own
         let mac = world.owners[0], phone = world.owners[1]
@@ -716,15 +718,16 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(person.epoch == 3)
     }
 
-    /// R11-5. A reader's device that forgets a stopped reader past ``SyncLinksRecord/maxKeptPeople``
+    /// A reader's device that forgets a stopped reader past ``SyncLinksRecord/maxKeptPeople``
     /// keeps the tombstone its compaction left through every later merge, so a part from before
     /// the stop, replayed after it, never shares that reader again there.
     @Test
-    func `R11-5: a reader keeps the tombstone of a stop its own copy forgot`() throws {
+    func `A reader keeps the tombstone of a stop its own copy forgot`() throws {
         var world = try World(seed: 35)
         let own = try world.own
         var links = try world.shared()
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-tombstones-\(UUID().uuidString)"))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
         let link = SyncLinkedJournal(journal: world.record.journal, sharer: world.kiri, me: world.sam, sharerName: "", sharerKey: Data())
         try store.save(world.record)
         func send() throws {
@@ -752,11 +755,11 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(late.devices[world.alexPhone.device]?.retired != false)
     }
 
-    /// R11-4. A stop for a person whose steward was removed before any accept moved it lists
+    /// A stop for a person whose steward was removed before any accept moved it lists
     /// none of their devices: it goes to the devices of the record their share in force follows,
     /// once that record is held here, and to none of the owner's.
     @Test
-    func `R11-4: a stop for a person with no devices listed goes to the devices of the record followed`() throws {
+    func `A stop for a person with no devices listed goes to the devices of the record followed`() throws {
         var world = try World(seed: 34)
         let mac = world.owners[0], phone = world.owners[1]
         var links = try world.shared()
@@ -768,6 +771,7 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(person.devices.isEmpty)
         #expect(person.follows == world.sams.anchor)
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-stop-\(UUID().uuidString)"))
+        defer { try? FileManager.default.removeItem(at: store.directory) }
         #expect(SyncMembershipGossip.stopRecipients(of: person, members: store, own: own).isEmpty)
         try store.takeFollowed(world.sams)
         let recipients = SyncMembershipGossip.stopRecipients(of: person, members: store, own: own)

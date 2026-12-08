@@ -217,7 +217,7 @@ struct SyncLinksRecordTests {
         #expect(try !home.follow(by: home.phone))
     }
 
-    /// R8-3's root. A device whose own key signed nothing in Sam's record is not taken, whoever
+    /// A device whose own key signed nothing in Sam's record is not taken, whoever
     /// admitted it there, until it signs its `present`.
     @Test
     func `A device comes in only once it has shown its key`() throws {
@@ -250,7 +250,7 @@ struct SyncLinksRecordTests {
         #expect(home.links == before)
     }
 
-    /// R8-6. An id the owner's membership record holds is never a linked device: the steward does
+    /// An id the owner's membership record holds is never a linked device: the steward does
     /// not sign it, a forged admission of it counts for nothing, and an owner admission after a
     /// linked one of the same id takes it.
     @Test
@@ -491,7 +491,6 @@ struct SyncLinksRecordTests {
         }
         let bytes = home.links.projection(for: home.sam).bytes
         let bound = SyncLinksTestBound.perPerson(owners: 2)
-        print("A person's part at the caps: \(bytes) bytes, bound \(bound)")
         #expect(bytes <= bound, "\(bytes) of \(bound)")
         #expect(try home.resolved.people[home.sam]?.epoch == 6)
         #expect(home.links.statements.count == 2 + 2 * SyncLinksRecord.maxAdmissions - 2)
