@@ -15,12 +15,15 @@ nonisolated enum SyncPersonLink {
     static let magic = Data("PIRULINK".utf8)
 
     /// Share My Journal: the sharer's journal, its membership record, the part of its links record
-    /// about the recipient (which already shares with them), and what the recipient reads.
+    /// about the recipient (which already shares with them), the share it was sent under, and what
+    /// the recipient reads.
     struct Invite: Codable, Hashable, Sendable {
         let id: UUID
         let journal: UUID
         let record: SyncMembershipRecord
         let links: SyncLinksRecord
+        /// The id of the share it was sent under, which the accept answers.
+        let share: String
         let scope: SyncShareScope
     }
 
@@ -33,17 +36,22 @@ nonisolated enum SyncPersonLink {
 
         let invite: UUID
         let journal: UUID
+        /// The id of the share the invite was sent under: the accept counts only while it is in
+        /// force.
+        let share: String
         let record: SyncMembershipRecord
         /// The answering device.
         let device: SyncDeviceID
-        /// Its Ed25519 signature over ``signingContext``, the invite id, the sharer's journal and
-        /// the record's anchor.
+        /// Its Ed25519 signature over ``signingContext``, the invite id, the sharer's journal,
+        /// the share's id, a newline and the record's anchor.
         let signature: Data
 
-        fileprivate static func signed(invite: UUID, journal: UUID, anchor: String) -> Data {
+        fileprivate static func signed(invite: UUID, journal: UUID, share: String, anchor: String) -> Data {
             var data = signingContext
             withUnsafeBytes(of: invite.uuid) { data.append(contentsOf: $0) }
             withUnsafeBytes(of: journal.uuid) { data.append(contentsOf: $0) }
+            data.append(Data(share.utf8))
+            data.append(Data("\n".utf8))
             data.append(Data(anchor.utf8))
             return data
         }
@@ -55,7 +63,7 @@ nonisolated enum SyncPersonLink {
                   member.person == resolved.owner,
                   let key = try? Curve25519.Signing.PublicKey(rawRepresentation: member.signingKey)
             else { return false }
-            return key.isValidSignature(signature, for: Self.signed(invite: invite, journal: journal, anchor: record.anchor))
+            return key.isValidSignature(signature, for: Self.signed(invite: invite, journal: journal, share: share, anchor: record.anchor))
         }
     }
 
@@ -125,11 +133,11 @@ nonisolated enum SyncPersonLink {
 }
 
 nonisolated extension SyncPersonLink.Accept {
-    /// The answer to `invite` from `identity`, a device `record` holds active.
-    init(invite: UUID, journal: UUID, record: SyncMembershipRecord, identity: SyncIdentity) throws {
+    /// The answer to `invite`, sent under `share`, from `identity`, a device `record` holds active.
+    init(invite: UUID, journal: UUID, share: String, record: SyncMembershipRecord, identity: SyncIdentity) throws {
         try self.init(
-            invite: invite, journal: journal, record: record, device: identity.device,
-            signature: identity.signingKey.signature(for: Self.signed(invite: invite, journal: journal, anchor: record.anchor)),
+            invite: invite, journal: journal, share: share, record: record, device: identity.device,
+            signature: identity.signingKey.signature(for: Self.signed(invite: invite, journal: journal, share: share, anchor: record.anchor)),
         )
     }
 }

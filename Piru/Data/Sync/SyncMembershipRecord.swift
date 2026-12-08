@@ -803,9 +803,9 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// so a removed device holding a key cannot admit itself again until a rekey names a fresh
     /// one: its `seen` holds the `found` or `rekey` of every current key whatever a flood of
     /// concurrent heads leaves out, less those `device` signed, which fall with it. `links` names
-    /// the latest links statements of `device` this device holds, one per person
-    /// (``SyncLinksRecord/heads(of:)``): those and what came before them in its chains still
-    /// count once it is out, and nothing it signs there later does.
+    /// the shares and stops of `device` this device's links record keeps
+    /// (``SyncLinksRecord/heads(of:)``, at most 40): those still count once it is out, and nothing
+    /// else it signed there does.
     mutating func remove(_ device: SyncDeviceID, by identity: SyncIdentity, now: Int64, links: [String] = []) throws {
         let resolved = try resolve()
         guard let me = resolved.members[identity.device], !me.removed,

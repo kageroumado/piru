@@ -10,11 +10,14 @@ import Foundation
 /// Resolved against the membership record (`own`):
 ///
 /// 1. **Signers.** A statement counts when its signature verifies under its signer's key in
-///    `own` and the signer is active there, or removed by standing removals that each name in
-///    their `links` a statement of the signer's whose `prior` chain holds it.
-/// 2. **Sharing.** A person's latest statements are their counting `share`s and `stop`s of the
-///    highest `epoch`. A `stop` among them stops sharing; otherwise the journal is shared in the
-///    narrowest scope among them, since the earliest of them.
+///    `own` and the signer is active there. A removed signer's `share` or `stop` counts when
+///    every standing removal of it names it in its `links`; its `admit`s and `remove`s never
+///    count.
+/// 2. **Sharing.** Each signer's latest share or stop about a person is the one of its highest
+///    epoch (a stop before a share, then the first by id). The person's latest are the first
+///    ``maxLatest`` of those by epoch, highest first, stops first, then by id; those of the
+///    highest epoch decide. A `stop` among them stops sharing; otherwise the journal is shared in
+///    the narrowest scope among them, since the earliest of them.
 /// 3. **Steward.** The person's share in force is the first by id of their shares of the
 ///    highest epoch among shares. Its signer is their steward, the one device that signs their
 ///    devices in and out, and its `follows` the anchor of their own journal's record it follows.
@@ -22,13 +25,20 @@ import Foundation
 ///    share in force leave, read along the steward's `prior` chain from that share. A device
 ///    whose latest statements on every branch are admissions with one set of keys is theirs,
 ///    active while the journal is shared with them. Past ``maxAdmissions`` admissions on a
-///    branch, or ``maxChain`` statements under a share, the rest count for nothing.
+///    branch, or ``maxChain`` statements under a share, the rest count for nothing. A removed
+///    steward admits nobody: the person has no devices until a share from an active owner device
+///    is in force, which the person's accept of a new invite signs (``SyncLinkedFollow``).
 /// 5. **Ids.** An id the membership record holds is no linked device's, and an id active under
 ///    two people is active under neither.
+/// 6. **Caps.** At most ``maxSharedPeople`` people are shared with: those whose shares in force
+///    come first by id. For the rest only stops count. The record keeps ``maxKeptPeople`` people,
+///    those shared with, then those stopped most recently; of those, the first
+///    ``maxPeopleWithDevices`` keep their share in force and devices.
 ///
-/// The record keeps only what can still count (``compacted(_:)``): a person's latest shares and
-/// stops, their share in force and the statements under it, and for a person sharing stopped
-/// with only while fewer than ``maxPeopleWithDevices`` people's devices are kept.
+/// The record keeps only what can still count (``compacted(_:)``): each kept person's latest
+/// shares and stops, and for those that keep devices, the share in force and the statements read
+/// under it. Every replica computes the same from the same statements, so the caps hold in the
+/// record itself, and its bytes stay within ``maxRecordBytes``.
 nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// The most active devices of one person a steward admits.
     static let maxDevices = 16
@@ -39,21 +49,29 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     static let maxChain = 2 * maxAdmissions
     /// The most people the journal is shared with at once.
     static let maxSharedPeople = 8
-    /// The most people whose devices the record keeps, those it is shared with first, then those
-    /// sharing stopped with most recently: whose devices are sent the stop.
+    /// The most people whose share in force and devices the record keeps: those shared with,
+    /// then those sharing stopped with most recently, whose devices are sent the stop.
     static let maxPeopleWithDevices = 8
-    /// The bytes past which no share is signed. A stop is always signed: it leaves the person's
-    /// devices at most where they were.
-    static let shareCeiling = maxRecordBytes - 64 * 1024
+    /// The most people the record keeps at all; a person past it is forgotten, stop and all. It
+    /// also bounds what a removal of an owner device names (``heads(of:)``): its latest share or
+    /// stop for each person kept and the shares in force of those with devices, at most 40, within
+    /// ``SyncMembershipRecord/maxSeenCount``.
+    static let maxKeptPeople = 32
+    /// The most of a person's latest shares and stops, one per signer, that count and are kept.
+    static let maxLatest = 4
+    /// The highest epoch a share or stop carries. A stop at it still stops sharing, since a stop
+    /// comes before a share of its epoch; no share is signed past it.
+    static let maxEpoch: Int64 = 1 << 40
     /// The most bytes the record's statements take: it travels in one sealed envelope.
     static let maxRecordBytes = SyncMembershipRecord.maxRecordBytes
 
     enum SignError: Error, Equatable {
         /// The signer is not an active device of the membership record.
         case notAMember
-        /// The journal is not shared with the person now.
+        /// The journal is not shared with the person now, or not under the share named.
         case notShared
-        /// The record is full, or the journal is shared with ``maxSharedPeople`` people.
+        /// The journal is shared with ``maxSharedPeople`` people, or the person's epoch is at
+        /// ``maxEpoch``.
         case full
         /// The id is an owner device's, or is not derived from its signing key.
         case deviceTaken
@@ -82,9 +100,10 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         var scope: SyncShareScope?
         /// When the latest shares were signed (the earliest of them), or sharing stopped.
         var since: Int64
-        /// The highest epoch of their shares and stops.
+        /// The highest epoch of their latest shares and stops.
         var epoch: Int64
         /// The share in force: the first by id of the shares of the highest epoch among shares.
+        /// `nil` for a person stopped with whose devices the record does not keep.
         var share: String?
         /// The share in force's signer.
         var steward: SyncDeviceID?
@@ -108,7 +127,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     struct Resolved: Hashable, Sendable {
         let journal: UUID
         let people: [UUID: Person]
-        /// The ids of the statements that count.
+        /// The ids of the statements whose signers count (rule 1).
         let counting: Set<String>
         /// The ids of the statements the record keeps.
         let kept: Set<String>
@@ -128,21 +147,23 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         }
 
         /// What the engine merges under: `own`'s membership, every linked device listed (retired
-        /// when not active), every person it was ever shared with as a writer, and those it is
-        /// shared with now as readers.
+        /// when not active; under the person it is active for when two people list it), every
+        /// person it was ever shared with as a writer, and those it is shared with now as readers.
         func membership(over own: SyncMembershipRecord.Resolved) -> SyncMembership {
             var membership = own.membership
-            for person in people.values {
+            let people = people.values.sorted { $0.person.uuidString < $1.person.uuidString }
+            for person in people {
                 membership.writers.insert(person.person)
                 if let scope = person.scope {
                     membership.readers[person.person] = scope
                 }
-                for device in person.devices.values where membership.devices[device.device] == nil {
-                    membership.devices[device.device] = SyncMembership.Device(
-                        person: device.person, signingKey: device.signingKey, agreementKey: device.agreementKey,
-                        retired: !device.active,
-                    )
-                }
+            }
+            let listed = people.flatMap { $0.devices.values.sorted { $0.device < $1.device } }
+            for device in listed.filter(\.active) + listed.filter({ !$0.active }) where membership.devices[device.device] == nil {
+                membership.devices[device.device] = SyncMembership.Device(
+                    person: device.person, signingKey: device.signingKey, agreementKey: device.agreementKey,
+                    retired: !device.active,
+                )
             }
             return membership
         }
@@ -195,12 +216,12 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         return projection
     }
 
-    /// The latest links statements `device` signed, one per branch of each person's chain: what
-    /// a removal of it names (``SyncMembershipRecord/remove(_:by:now:links:)``).
+    /// The shares and stops `device` signed that the record keeps: what a removal of it names
+    /// (``SyncMembershipRecord/remove(_:by:now:links:)``), so they still count once it is out.
+    /// A kept record holds at most one latest per person and signer and one share in force per
+    /// person with devices, so these are at most ``maxKeptPeople`` + ``maxPeopleWithDevices``.
     func heads(of device: SyncDeviceID) -> [String] {
-        let own = decoded.filter { $0.value.signer == device }
-        let named = Set(own.values.compactMap(\.prior))
-        return own.keys.filter { !named.contains($0) }.sorted()
+        decoded.filter { $0.value.signer == device && ($0.value.kind == .share || $0.value.kind == .stop) }.keys.sorted()
     }
 
     // MARK: Well-formed statements
@@ -212,12 +233,13 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
               statement.admissionKey == nil, statement.admissionAgreementKey == nil,
               [statement.follows, statement.under, statement.prior].allSatisfy({ ($0?.utf8.count ?? 0) <= SyncMembershipRecord.maxSeenIDBytes })
         else { return false }
+        let epoch = statement.epoch.map { 1 ... maxEpoch ~= $0 } ?? false
         switch statement.kind {
         case .share:
-            return statement.device == statement.signer && (statement.epoch ?? 0) > 0 && statement.under == nil
+            return statement.device == statement.signer && epoch && statement.under == nil
                 && statement.scope.flatMap(SyncShareScope.init(rawValue:)) != nil && statement.signingKey == nil
         case .stop:
-            return statement.device == statement.signer && (statement.epoch ?? 0) > 0 && statement.under == nil
+            return statement.device == statement.signer && epoch && statement.under == nil
                 && statement.scope == nil && statement.follows == nil && statement.signingKey == nil
         case .admit:
             guard let signingKey = statement.signingKey, signingKey.count == 32,
@@ -236,20 +258,27 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// The record as `own`, its journal's membership record resolved, makes it.
     func resolve(_ own: SyncMembershipRecord.Resolved) -> Resolved {
         let counting = counting(own)
-        var people: [UUID: Person] = [:]
-        var kept: Set<String> = []
         var byPerson: [UUID: [String]] = [:]
         for id in counting.sorted() {
             if let person = decoded[id]?.person {
                 byPerson[person, default: []].append(id)
             }
         }
-        var visitedByPerson: [UUID: Set<String>] = [:]
+        var people: [UUID: Person] = [:]
+        var latest: [UUID: [String]] = [:]
+        var visited: [UUID: Set<String>] = [:]
+        func take(_ person: UUID, ids: [String]) {
+            let resolved = resolve(person, ids: ids, own: own)
+            people[person] = resolved?.0
+            latest[person] = resolved?.latest
+            visited[person] = resolved?.visited
+        }
         for (person, ids) in byPerson {
-            guard let (resolved, latest, visited) = resolve(person, ids: ids, own: own) else { continue }
-            people[person] = resolved
-            kept.formUnion(latest)
-            visitedByPerson[person] = visited
+            take(person, ids: ids)
+        }
+        // Rule 6: the first people by share in force are shared with; for the rest only stops count.
+        for person in Self.sharedFirst(people).dropFirst(Self.maxSharedPeople) {
+            take(person.person, ids: byPerson[person.person, default: []].filter { decoded[$0]?.kind == .stop })
         }
         // Rule 5: an id active under two people is active under neither.
         var activeUnder: [SyncDeviceID: Int] = [:]
@@ -263,22 +292,36 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
                 people[person]?.devices[device]?.active = false
             }
         }
-        // The people whose devices are kept: those shared with, then those stopped most recently.
-        let stopped = people.values.filter { $0.scope == nil }.sorted { ($0.since, $0.person.uuidString) > ($1.since, $1.person.uuidString) }
-        let slots = max(0, Self.maxPeopleWithDevices - people.values.count { $0.scope != nil })
-        let dropped = Set(stopped.dropFirst(slots).map(\.person))
-        for person in people.keys {
-            if dropped.contains(person) {
-                people[person]?.devices = [:]
-                people[person]?.admissions = 0
-            } else {
-                kept.formUnion(visitedByPerson[person] ?? [])
-                if let share = people[person]?.share {
+        // Rule 6: the people kept, those shared with, then those stopped most recently.
+        let stopped = people.values.filter { $0.scope == nil }
+            .sorted { ($0.since, $0.person.uuidString) > ($1.since, $1.person.uuidString) }
+        var kept: Set<String> = []
+        for (rank, person) in (Self.sharedFirst(people) + stopped).enumerated() {
+            guard rank < Self.maxKeptPeople else {
+                people[person.person] = nil
+                continue
+            }
+            kept.formUnion(latest[person.person] ?? [])
+            if rank < Self.maxPeopleWithDevices {
+                kept.formUnion(visited[person.person] ?? [])
+                if let share = person.share {
                     kept.insert(share)
                 }
+            } else {
+                people[person.person]?.devices = [:]
+                people[person.person]?.admissions = 0
+                people[person.person]?.share = nil
+                people[person.person]?.steward = nil
+                people[person.person]?.follows = nil
             }
         }
         return Resolved(journal: journal, people: people, counting: counting, kept: kept)
+    }
+
+    /// The people shared with now, their shares in force first by id.
+    private static func sharedFirst(_ people: [UUID: Person]) -> [Person] {
+        people.values.filter { $0.scope != nil }
+            .sorted { ($0.share ?? "", $0.person.uuidString) < ($1.share ?? "", $1.person.uuidString) }
     }
 
     /// Rule 1: the ids of the statements that count.
@@ -298,28 +341,29 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
                 counting.formUnion(ids)
                 continue
             }
-            guard !member.removalLinks.isEmpty else { continue }
-            var endorsed: Set<String>?
-            for links in member.removalLinks {
-                var chains: Set<String> = []
-                for head in links {
-                    chains.formUnion(chain(from: head, signer: signer))
-                }
-                endorsed = endorsed.map { $0.intersection(chains) } ?? chains
-            }
-            counting.formUnion(Set(ids).intersection(endorsed ?? []))
+            // Named by every standing removal of it, and never through a `prior` chain, whose
+            // links compaction may drop: what counts must not change as the record compacts.
+            let endorsed = member.removalLinks.dropFirst().reduce(Set(member.removalLinks.first ?? [])) { $0.intersection($1) }
+            counting.formUnion(ids.filter { id in
+                endorsed.contains(id) && (decoded[id]?.kind == .share || decoded[id]?.kind == .stop)
+            })
         }
         return counting
     }
 
-    /// `head` and every statement before it in its signer's chain about the same person.
-    private func chain(from head: String, signer: SyncDeviceID) -> Set<String> {
-        var chain: Set<String> = []
-        var next: String? = head
-        while let id = next, let statement = decoded[id], statement.signer == signer, chain.insert(id).inserted {
-            next = statement.prior.flatMap { prior in decoded[prior]?.person == statement.person ? prior : nil }
+    /// Rule 2: each signer's latest share or stop among `sharing`, then the first ``maxLatest``
+    /// of those, highest epoch first, a stop before a share, then by id.
+    private static func latest(of sharing: [(id: String, statement: SyncMembershipStatement)]) -> [String] {
+        func precedes(_ lhs: (id: String, statement: SyncMembershipStatement), _ rhs: (id: String, statement: SyncMembershipStatement)) -> Bool {
+            let left = (lhs.statement.epoch ?? 0, lhs.statement.kind == .stop ? 1 : 0)
+            let right = (rhs.statement.epoch ?? 0, rhs.statement.kind == .stop ? 1 : 0)
+            return left == right ? lhs.id < rhs.id : left > right
         }
-        return chain
+        var bySigner: [SyncDeviceID: (id: String, statement: SyncMembershipStatement)] = [:]
+        for entry in sharing where bySigner[entry.statement.signer].map({ precedes(entry, $0) }) ?? true {
+            bySigner[entry.statement.signer] = entry
+        }
+        return bySigner.values.sorted(by: precedes).prefix(maxLatest).map(\.id)
     }
 
     /// Rules 2 to 4 for one person, from their counting statements `ids`: the person, their
@@ -327,25 +371,25 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// person with no counting share or stop.
     private func resolve(
         _ person: UUID, ids: [String], own: SyncMembershipRecord.Resolved,
-    ) -> (Person, latest: Set<String>, visited: Set<String>)? {
+    ) -> (Person, latest: [String], visited: Set<String>)? {
         let sharing = ids.filter { decoded[$0]?.kind == .share || decoded[$0]?.kind == .stop }
-        guard !sharing.isEmpty else { return nil }
-        let epoch = sharing.compactMap { decoded[$0]?.epoch }.max() ?? 0
-        let latest = sharing.filter { decoded[$0]?.epoch == epoch }
-        let latestShares = latest.filter { decoded[$0]?.kind == .share }
-        let stopped = latest.contains { decoded[$0]?.kind == .stop } || latestShares.isEmpty
+        let latest = Self.latest(of: sharing.compactMap { id in decoded[id].map { (id, $0) } })
+        guard let first = latest.first.flatMap({ decoded[$0] }) else { return nil }
+        let epoch = first.epoch ?? 0
+        let top = latest.filter { decoded[$0]?.epoch == epoch }
+        let stopped = first.kind == .stop
         let shares = sharing.filter { decoded[$0]?.kind == .share }
         let shareEpoch = shares.compactMap { decoded[$0]?.epoch }.max()
         let inForce = shares.filter { decoded[$0]?.epoch == shareEpoch }.min()
         var resolved = Person(person: person, scope: nil, since: 0, epoch: epoch)
         if stopped {
-            resolved.since = latest.filter { decoded[$0]?.kind == .stop }.compactMap { decoded[$0]?.at }.max() ?? 0
+            resolved.since = top.filter { decoded[$0]?.kind == .stop }.compactMap { decoded[$0]?.at }.max() ?? 0
         } else {
-            resolved.scope = latestShares.compactMap { decoded[$0]?.scope.flatMap(SyncShareScope.init(rawValue:)) }
+            resolved.scope = top.compactMap { decoded[$0]?.scope.flatMap(SyncShareScope.init(rawValue:)) }
                 .reduce(SyncShareScope.everything) { $0.narrowed(by: $1) }
-            resolved.since = latestShares.compactMap { decoded[$0]?.at }.min() ?? 0
+            resolved.since = top.compactMap { decoded[$0]?.at }.min() ?? 0
         }
-        guard let inForce, let share = decoded[inForce] else { return (resolved, Set(latest), []) }
+        guard let inForce, let share = decoded[inForce] else { return (resolved, latest, []) }
         resolved.share = inForce
         resolved.steward = share.signer
         resolved.follows = share.follows
@@ -378,7 +422,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
             )
         }
         resolved.admissions = walk.mostAdmissions
-        return (resolved, Set(latest), walk.visited)
+        return (resolved, latest, walk.visited)
     }
 
     /// Rule 4's reading of the steward's chain under a share: depth first, children by id, each
@@ -444,7 +488,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     /// Takes in `other`'s statements, those about `person` alone when it is given, and keeps what
     /// can still count in `own`. Answers whether the record changed. A result past
-    /// ``maxRecordBytes`` is refused whole.
+    /// ``maxRecordBytes`` is refused whole; the caps keep a compacted record within it.
     @discardableResult
     mutating func merge(_ other: Self, own: SyncMembershipRecord.Resolved, person: UUID? = nil) -> Bool {
         guard other.journal == journal else { return false }
@@ -463,33 +507,39 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     // MARK: Signing
 
     /// Share My Journal: shares the journal with `person` in `scope` on `identity`'s signature,
-    /// following `follows`, the anchor of their own record, when it is known; the person's share
-    /// in force's when it is `nil`. The signer becomes their steward.
+    /// following `follows`, the anchor of their own record their accept brought. With `nil` it
+    /// keeps the anchor of the share in force only when the signer is already their steward: a pin
+    /// another device set may be a thief's, so a share from any other device follows nothing until
+    /// the person's accept of its invite signs one that does. The signer becomes their steward.
+    /// Answers the share's id.
+    @discardableResult
     mutating func share(
         with person: UUID, scope: SyncShareScope, follows: String? = nil, by identity: SyncIdentity,
         own: SyncMembershipRecord.Resolved, now: Int64,
-    ) throws {
+    ) throws -> String {
         try checkSigner(identity, own: own)
         let resolved = resolve(own)
         let current = resolved.people[person]
-        guard current?.scope != nil || resolved.shared.count < Self.maxSharedPeople, bytes <= Self.shareCeiling else {
+        let epoch = current?.epoch ?? 0
+        guard current?.scope != nil || resolved.shared.count < Self.maxSharedPeople, epoch < Self.maxEpoch else {
             throw SignError.full
         }
-        try sign(SyncMembershipStatement(
+        return try sign(SyncMembershipStatement(
             kind: .share, journal: journal, device: identity.device, signer: identity.device, person: person,
-            scope: scope.rawValue, follows: follows ?? current?.follows, epoch: (current?.epoch ?? 0) + 1,
+            scope: scope.rawValue, follows: follows ?? (current?.steward == identity.device ? current?.follows : nil), epoch: epoch + 1,
             prior: head(of: identity.device, about: person), at: now, seen: [],
         ), with: identity, own: own)
     }
 
     /// Stop Sharing: nothing more is sealed to `person`'s devices. Always signed while the
-    /// signer is active: it drops what was under the person's earlier shares.
+    /// signer is active: it comes first among the person's latest, at ``maxEpoch`` too.
     mutating func stop(sharingWith person: UUID, by identity: SyncIdentity, own: SyncMembershipRecord.Resolved, now: Int64) throws {
         try checkSigner(identity, own: own)
         guard let current = resolve(own).people[person], current.scope != nil else { throw SignError.notShared }
         try sign(SyncMembershipStatement(
             kind: .stop, journal: journal, device: identity.device, signer: identity.device, person: person,
-            epoch: current.epoch + 1, prior: head(of: identity.device, about: person), at: now, seen: [],
+            epoch: current.epoch < Self.maxEpoch ? current.epoch + 1 : Self.maxEpoch,
+            prior: head(of: identity.device, about: person), at: now, seen: [],
         ), with: identity, own: own)
     }
 
@@ -540,7 +590,8 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         return own.keys.filter { !named.contains($0) }.min()
     }
 
-    private mutating func sign(_ statement: SyncMembershipStatement, with identity: SyncIdentity, own: SyncMembershipRecord.Resolved) throws {
+    @discardableResult
+    private mutating func sign(_ statement: SyncMembershipStatement, with identity: SyncIdentity, own: SyncMembershipRecord.Resolved) throws -> String {
         let signed = try SignedSyncMembershipStatement.sign(statement, with: identity.signingKey, context: SignedSyncMembershipStatement.linksContext)
         guard Self.isWellFormed(statement, signed: signed, journal: journal) else { throw SignError.full }
         var copy = self
@@ -549,6 +600,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         let compacted = copy.compacted(own)
         guard compacted.statements[signed.id] != nil else { throw SignError.full }
         self = compacted
+        return signed.id
     }
 
     /// `text` with control characters, quotes and backslashes taken out, cut to `bytes`: what a

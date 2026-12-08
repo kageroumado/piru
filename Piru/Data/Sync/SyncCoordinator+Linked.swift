@@ -259,34 +259,34 @@ extension SyncCoordinator {
         }
         let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
         let anchors = Set(resolved.people.values.compactMap(\.follows))
-        for followedRecord in running.members.followedRecords
-            where anchors.contains(followedRecord.anchor) && running.members.followedNeedsSharing(followedRecord) {
+        for followedRecord in running.members.followedRecords where anchors.contains(followedRecord.anchor) {
+            let owed = running.members.followedOwed(followedRecord, to: others)
+            guard !owed.isEmpty else { continue }
             do {
-                if !others.isEmpty {
-                    try await running.transport.send(SyncControlEnvelope.membership(followedRecord).encoded, to: others)
-                }
-                try running.members.followedShared(followedRecord)
+                try await running.transport.send(SyncControlEnvelope.membership(followedRecord).encoded, to: owed)
+                try running.members.followedShared(followedRecord, with: owed)
             } catch {
                 log.error("Followed record not shared: \(String(describing: error), privacy: .public)")
             }
         }
     }
 
-    /// Sends the owner's own record to the sharer's devices of each journal shared with the owner
-    /// whenever it changed since: what the owner's steward there follows to keep the owner's
-    /// devices in that journal. It holds the owner's own devices alone.
+    /// Sends the owner's own record to each of the sharer's devices of each journal shared with
+    /// the owner that has not had it as it is: what the owner's steward there follows to keep the
+    /// owner's devices in that journal. It holds the owner's own devices alone.
     private func sendOwnRecordToSharers(_ running: Running) async {
         guard let own = try? running.members.record(for: running.engine.replica.journal) else { return }
         let digest = SyncMembershipStore.digest(own)
-        for link in running.members.linkedJournals where running.members.ownRecordSent(link.journal) != digest {
+        for link in running.members.linkedJournals {
             guard let sharer = try? running.members.record(for: link.journal)?.resolve(),
                   running.members.links(for: link.journal).resolve(sharer).people[link.me]?.scope != nil
             else { continue }
-            let devices = sharer.ownerDevices.map(\.device).sorted()
+            let sent = running.members.ownRecordSent(link.journal)
+            let devices = sharer.ownerDevices.map(\.device).filter { sent[$0] != digest }.sorted()
             guard !devices.isEmpty else { continue }
             do {
                 try await running.transport.send(SyncControlEnvelope.membership(own).encoded, to: devices)
-                try running.members.setOwnRecordSent(digest, journal: link.journal)
+                try running.members.setOwnRecordSent(digest, to: devices, journal: link.journal)
             } catch {
                 log.error("Own record not sent to a sharer: \(String(describing: error), privacy: .public)")
             }
@@ -347,27 +347,54 @@ extension SyncCoordinator {
                     membership: SyncMembership(owner: own.owner),
                 )
                 let items = try await inbox.inbox(after: nil, wait: 0)
+                var done: [String] = []
                 for item in items {
                     guard let blob = Data(base64URLEncoded: item.blob),
                           let message = try? SyncPersonLink.open(blob, with: peer.identity, from: peer.person, key: peer.key)
-                    else { continue }
-                    await take(message, from: peer, running: running, relay: relay, own: own)
+                    else {
+                        done.append(item.id)
+                        continue
+                    }
+                    if await take(message, from: peer, running: running, relay: relay, own: own) {
+                        done.append(item.id)
+                    }
                 }
-                try await inbox.acknowledge(items.map(\.id))
-                if let invite = running.members.pendingInvites[peer.person], Self.now - invite.sentAt >= Self.inviteResendMillis,
-                   let record = try running.members.record(for: invite.journal) {
-                    try await sendInvite(id: invite.id, record: record, scope: invite.scope, to: peer, relay: relay, members: running.members)
+                if !done.isEmpty {
+                    try await inbox.acknowledge(done)
                 }
+                try await inviteIfOwed(peer, running: running, relay: relay)
             } catch {
                 log.error("Paired mailbox not read: \(String(describing: error), privacy: .public)")
             }
         }
     }
 
+    /// Sends `peer` the invite this device owes them: its pending one again, a day after it went
+    /// out unanswered, while its share is in force; or a new one under the share in force when
+    /// their steward is no active owner device (``SyncLinkedFollow/needsInvite(_:own:)``). Pending
+    /// invites whose share is no longer in force are dropped first.
+    private func inviteIfOwed(_ peer: SyncPairedPeer, running: Running, relay: SyncRelayTransport) async throws {
+        let journal = running.engine.replica.journal
+        guard let record = try running.members.record(for: journal) else { return }
+        let own = try record.resolve()
+        let resolved = running.members.links(for: journal).resolve(own)
+        if let pending = try running.members.dropStaleInvites(resolved)[peer.person] {
+            guard Self.now - pending.sentAt >= Self.inviteResendMillis else { return }
+            try await sendInvite(
+                id: pending.id, share: pending.share, record: record, scope: pending.scope, to: peer, relay: relay, members: running.members,
+            )
+        } else if let person = resolved.people[peer.person], SyncLinkedFollow.needsInvite(person, own: own),
+                  let share = person.share, let scope = person.scope {
+            try await sendInvite(id: UUID(), share: share, record: record, scope: scope, to: peer, relay: relay, members: running.members)
+        }
+    }
+
+    /// Takes a message from a paired person's mailbox. Answers whether it is done with, and is
+    /// acknowledged: every message but an accept that another owner device's invite awaits.
     private func take(
         _ message: SyncPersonLink.Message, from peer: SyncPairedPeer, running: Running, relay: SyncRelayTransport,
         own: SyncMembershipRecord.Resolved,
-    ) async {
+    ) async -> Bool {
         switch message {
         case let .invite(invite):
             let link = SyncLinkedJournal(
@@ -377,31 +404,41 @@ extension SyncCoordinator {
             guard invite.record.journal == invite.journal,
                   await installLink(link, record: invite.record, links: invite.links, running: running)
                   || running.members.linked(invite.journal) != nil
-            else { return }
+            else { return true }
             do {
                 guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox(),
                       var record = try running.members.record(for: own.journal)
-                else { return }
+                else { return true }
                 if try record.present(by: running.identity, now: Self.now) {
                     try running.members.save(record)
                 }
-                let accept = try SyncPersonLink.Accept(invite: invite.id, journal: invite.journal, record: record, identity: running.identity)
+                let accept = try SyncPersonLink.Accept(
+                    invite: invite.id, journal: invite.journal, share: invite.share, record: record, identity: running.identity,
+                )
                 let blob = try SyncPersonLink.seal(.accept(accept), from: peer.identity, to: peer.person, key: key)
                 try await relay.send(blob: blob, toMailboxes: [mailbox])
             } catch {
                 log.error("Invite not answered: \(String(describing: error), privacy: .public)")
             }
             passAgain = true
+            return true
         case let .accept(accept):
-            guard let invite = running.members.pendingInvites[peer.person], invite.id == accept.invite,
-                  accept.journal == running.engine.replica.journal, accept.record.journal != accept.journal, accept.isSigned,
-                  let record = try? running.members.record(for: accept.journal)
-            else { return }
+            let journal = running.engine.replica.journal
+            guard accept.journal == journal, accept.record.journal != accept.journal, accept.isSigned,
+                  let resolved = try? running.members.record(for: journal)?.resolve()
+            else { return true }
+            var links = running.members.links(for: journal)
+            switch SyncLinkedFollow.handling(
+                accept, from: peer.person, pending: running.members.pendingInvites[peer.person], in: links.resolve(resolved),
+            ) {
+            case .drop: return true
+            case .leave: return false
+            case .take: break
+            }
             do {
                 try running.members.takeFollowed(accept.record)
-                var links = running.members.links(for: accept.journal)
                 try SyncLinkedFollow.accept(
-                    accept.record, from: peer.person, scope: invite.scope, links: &links, own: record.resolve(),
+                    accept.record, from: peer.person, answering: accept.share, links: &links, own: resolved,
                     followed: running.members.followedRecord(anchor: accept.record.anchor), by: running.identity, now: Self.now,
                 )
                 try running.members.saveLinks(links)
@@ -410,21 +447,25 @@ extension SyncCoordinator {
                 log.error("Linked devices not admitted: \(String(describing: error), privacy: .public)")
             }
             passAgain = true
+            return true
         }
     }
 
+    /// Sends `peer` an invite under `share` and keeps it pending, tied to that share.
     private func sendInvite(
-        id: UUID, record: SyncMembershipRecord, scope: SyncShareScope, to peer: SyncPairedPeer, relay: SyncRelayTransport,
-        members: SyncMembershipStore,
+        id: UUID, share: String, record: SyncMembershipRecord, scope: SyncShareScope, to peer: SyncPairedPeer,
+        relay: SyncRelayTransport, members: SyncMembershipStore,
     ) async throws {
         guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox() else { throw LinkingError.notPaired }
         let invite = SyncPersonLink.Invite(
             id: id, journal: record.journal, record: record, links: members.links(for: record.journal).projection(for: peer.person),
-            scope: scope,
+            share: share, scope: scope,
         )
         let blob = try SyncPersonLink.seal(.invite(invite), from: peer.identity, to: peer.person, key: key)
         try await relay.send(blob: blob, toMailboxes: [mailbox])
-        try members.setPendingInvite(SyncPendingInvite(id: id, journal: record.journal, scope: scope, sentAt: Self.now), for: peer.person)
+        try members.setPendingInvite(
+            SyncPendingInvite(id: id, journal: record.journal, share: share, scope: scope, sentAt: Self.now), for: peer.person,
+        )
     }
 
     // MARK: Linked outboxes and catch-ups
@@ -526,9 +567,9 @@ extension SyncCoordinator {
         guard let peer = peers.first(where: { $0.person == person }) else { throw LinkingError.notPaired }
         guard let record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
         var links = running.members.links(for: record.journal)
-        try links.share(with: person, scope: scope, by: running.identity, own: record.resolve(), now: Self.now)
+        let share = try links.share(with: person, scope: scope, by: running.identity, own: record.resolve(), now: Self.now)
         try running.members.saveLinks(links)
-        try await sendInvite(id: UUID(), record: record, scope: scope, to: peer, relay: relay, members: running.members)
+        try await sendInvite(id: UUID(), share: share, record: record, scope: scope, to: peer, relay: relay, members: running.members)
         await pass()
     }
 

@@ -15,10 +15,14 @@ nonisolated struct SyncLinkedJournal: Codable, Hashable, Sendable {
     let sharerKey: Data
 }
 
-/// An invite the sharer sent and the other person has not answered yet.
+/// An invite this device sent and the other person has not answered yet, tied to the share it
+/// was sent under: once that share is no longer in force, on a stop or a newer share from any
+/// owner device, it is dropped (``SyncLinkedFollow/isInForce(_:for:in:)``).
 nonisolated struct SyncPendingInvite: Codable, Hashable, Sendable {
     let id: UUID
     let journal: UUID
+    /// The id of the share it was sent under.
+    let share: String
     let scope: SyncShareScope
     /// When it went out, in milliseconds: an invite unanswered for a day is sent again, since the
     /// relay keeps an item for a mailbox nobody has read for 24 hours.
@@ -155,6 +159,18 @@ nonisolated extension SyncMembershipStore {
         try writeJSON(invites, to: invitesFile)
     }
 
+    /// Drops each pending invite whose share is no longer in force in `resolved`, the owner's
+    /// links record. Answers the invites left.
+    @discardableResult
+    func dropStaleInvites(_ resolved: SyncLinksRecord.Resolved) throws -> [UUID: SyncPendingInvite] {
+        let invites = pendingInvites
+        let kept = invites.filter { SyncLinkedFollow.isInForce($0.value, for: $0.key, in: resolved) }
+        if kept != invites {
+            try writeJSON(kept, to: invitesFile)
+        }
+        return kept
+    }
+
     // MARK: Link notices
 
     private func toldFile(_ journal: UUID) -> URL {
@@ -176,21 +192,25 @@ nonisolated extension SyncMembershipStore {
         directory.appending(path: "\(journal.uuidString).own")
     }
 
-    /// The digest (``digest(_:)``) of the owner's own record as last sent to the sharer's devices
-    /// of the linked `journal`.
-    func ownRecordSent(_ journal: UUID) -> Data? {
-        try? Data(contentsOf: ownSentFile(journal))
+    /// The digest (``digest(_:)``) of the owner's own record as last sent to each of the sharer's
+    /// devices of the linked `journal`, so a device the sharer adds later is sent it too.
+    func ownRecordSent(_ journal: UUID) -> [SyncDeviceID: Data] {
+        (try? Data(contentsOf: ownSentFile(journal))).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
     }
 
-    func setOwnRecordSent(_ digest: Data, journal: UUID) throws {
-        try writeData(digest, to: ownSentFile(journal))
+    func setOwnRecordSent(_ digest: Data, to devices: [SyncDeviceID], journal: UUID) throws {
+        var sent = ownRecordSent(journal)
+        for device in devices {
+            sent[device] = digest
+        }
+        try writeJSON(sent, to: ownSentFile(journal))
     }
 
     // MARK: Followed records
 
     /// Where the own records of the people the owner's journal is shared with are kept, each by
     /// its journal and anchor (`<journal>.<anchor>.record`) beside the digest last sent of it to
-    /// the owner's other devices (`.shared`).
+    /// each of the owner's other devices (`.shared`).
     private var followedDirectory: URL {
         directory.appending(path: "followed")
     }
@@ -232,14 +252,25 @@ nonisolated extension SyncMembershipStore {
         return true
     }
 
-    /// Whether `record` holds anything this device has not sent the owner's other devices.
-    func followedNeedsSharing(_ record: SyncMembershipRecord) -> Bool {
+    /// The digest of `record` as last sent to each of the owner's other devices.
+    private func followedSent(_ record: SyncMembershipRecord) -> [SyncDeviceID: Data] {
         (try? Data(contentsOf: followedFile(journal: record.journal, anchor: record.anchor, "shared")))
-            != SyncMembershipStore.digest(record)
+            .flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
     }
 
-    func followedShared(_ record: SyncMembershipRecord) throws {
-        try writeData(SyncMembershipStore.digest(record), to: followedFile(journal: record.journal, anchor: record.anchor, "shared"))
+    /// Those of `devices`, the owner's other devices, that have not been sent `record` as it is:
+    /// a device that became steward, or joined, since the last send is sent it too.
+    func followedOwed(_ record: SyncMembershipRecord, to devices: [SyncDeviceID]) -> [SyncDeviceID] {
+        let sent = followedSent(record), digest = SyncMembershipStore.digest(record)
+        return devices.filter { sent[$0] != digest }
+    }
+
+    func followedShared(_ record: SyncMembershipRecord, with devices: [SyncDeviceID]) throws {
+        var sent = followedSent(record)
+        for device in devices {
+            sent[device] = SyncMembershipStore.digest(record)
+        }
+        try writeJSON(sent, to: followedFile(journal: record.journal, anchor: record.anchor, "shared"))
     }
 
     private func writeJSON(_ value: some Encodable, to file: URL) throws {

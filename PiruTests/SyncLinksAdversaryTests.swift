@@ -143,10 +143,16 @@ private nonisolated struct World {
 
 /// Every replica among `indices` takes every other's statements, twice round.
 private nonisolated func gossip(_ replicas: inout [SyncLinksRecord], among indices: [Int], own: SyncMembershipRecord.Resolved) {
+    gossip(&replicas, among: indices, owns: replicas.map { _ in own })
+}
+
+/// Every replica among `indices` takes every other's statements, twice round, each under its own
+/// view of the membership record, `owns[index]`.
+private nonisolated func gossip(_ replicas: inout [SyncLinksRecord], among indices: [Int], owns: [SyncMembershipRecord.Resolved]) {
     for _ in 0 ..< 2 {
         for from in indices {
             for to in indices where to != from {
-                replicas[to].merge(replicas[from], own: own)
+                replicas[to].merge(replicas[from], own: owns[to])
             }
         }
     }
@@ -169,7 +175,8 @@ nonisolated struct SyncLinksAdversaryTests {
         let fresh = try SyncMembershipRecord.found(
             journal: UUID(), person: UUID(), identity: world.samPhone, name: "Phone", platform: "iOS", now: 5,
         )
-        try SyncLinkedFollow.accept(fresh, from: world.sam, scope: .everything, links: &links, own: own, followed: nil, by: mac, now: 6)
+        let share = try #require(links.resolve(own).people[world.sam]?.share)
+        try SyncLinkedFollow.accept(fresh, from: world.sam, answering: share, links: &links, own: own, followed: nil, by: mac, now: 6)
         #expect(links.resolve(own).people[world.sam]?.follows == fresh.anchor)
         #expect(links.active(world.sam, own: own) == [world.samPhone.device])
         #expect(!SyncLinkedFollow.follow(world.sam, links: &links, own: own, followed: world.sams, by: mac, now: 7))
@@ -227,9 +234,14 @@ nonisolated struct SyncLinksAdversaryTests {
         SyncLinkedFollow.follow(world.alex, links: &links, own: own, followed: world.alexs, by: world.owners[0], now: 12)
         #expect(links.active(world.alex, own: own) == [world.alexPhone.device])
         #expect(links.active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device])
-        let accept = try SyncPersonLink.Accept(invite: UUID(), journal: world.record.journal, record: world.sams, identity: world.alexPhone)
+        let share = try #require(links.resolve(own).people[world.sam]?.share)
+        let accept = try SyncPersonLink.Accept(
+            invite: UUID(), journal: world.record.journal, share: share, record: world.sams, identity: world.alexPhone,
+        )
         #expect(!accept.isSigned)
-        let squatted = try SyncPersonLink.Accept(invite: UUID(), journal: world.record.journal, record: world.sams, identity: squat)
+        let squatted = try SyncPersonLink.Accept(
+            invite: UUID(), journal: world.record.journal, share: share, record: world.sams, identity: squat,
+        )
         #expect(!squatted.isSigned)
     }
 
@@ -277,13 +289,321 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(links.active(world.sam, own: own) == [world.samPhone.device, second.device])
     }
 
+    // MARK: Round 9's findings
+
+    /// R9-1. Stop Sharing holds against an accept in flight: an accept of the share stopped is
+    /// refused and changes nothing, the pending invite tied to it goes, and once Sam is shared
+    /// with again only an accept of the new share counts.
+    @Test
+    func `R9-1: an accept answers its share only while it is in force`() throws {
+        let world = try World(seed: 11)
+        let own = try world.own
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        let first = try #require(links.resolve(own).people[world.sam]?.share)
+        let invite = SyncPendingInvite(id: UUID(), journal: world.record.journal, share: first, scope: .everything, sentAt: 0)
+        let accept = try SyncPersonLink.Accept(
+            invite: invite.id, journal: world.record.journal, share: first, record: world.sams, identity: world.samPhone,
+        )
+        #expect(SyncLinkedFollow.handling(accept, from: world.sam, pending: invite, in: links.resolve(own)) == .take)
+        try links.stop(sharingWith: world.sam, by: phone, own: own, now: 10)
+        let stopped = links
+        #expect(!SyncLinkedFollow.isInForce(invite, for: world.sam, in: links.resolve(own)))
+        #expect(SyncLinkedFollow.handling(accept, from: world.sam, pending: invite, in: links.resolve(own)) == .drop)
+        #expect(throws: SyncLinksRecord.SignError.notShared) {
+            try SyncLinkedFollow.accept(
+                world.sams, from: world.sam, answering: first, links: &links, own: own, followed: nil, by: mac, now: 11,
+            )
+        }
+        #expect(links == stopped)
+        let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-invites-\(UUID().uuidString)"))
+        try store.setPendingInvite(invite, for: world.sam)
+        #expect(try store.dropStaleInvites(links.resolve(own)).isEmpty)
+        #expect(store.pendingInvites.isEmpty)
+        let second = try links.share(with: world.sam, scope: .everything, by: mac, own: own, now: 12)
+        #expect(throws: SyncLinksRecord.SignError.notShared) {
+            try SyncLinkedFollow.accept(
+                world.sams, from: world.sam, answering: first, links: &links, own: own, followed: nil, by: mac, now: 13,
+            )
+        }
+        try SyncLinkedFollow.accept(
+            world.sams, from: world.sam, answering: second, links: &links, own: own, followed: nil, by: mac, now: 14,
+        )
+        #expect(links.active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device])
+    }
+
+    /// R9-1. One owner device takes Sam's accept while another stops sharing with him, both at
+    /// one epoch: once they gossip the stop holds on both, since a stop comes before a share of
+    /// its epoch.
+    @Test
+    func `R9-1: a stop beats an accept taken at the same time`() throws {
+        let world = try World(seed: 12)
+        let own = try world.own
+        var replicas = try [world.shared(), SyncLinksRecord(journal: world.record.journal)]
+        replicas[1].merge(replicas[0], own: own)
+        let share = try #require(replicas[1].resolve(own).people[world.sam]?.share)
+        try replicas[0].stop(sharingWith: world.sam, by: world.owners[0], own: own, now: 10)
+        try SyncLinkedFollow.accept(
+            world.sams, from: world.sam, answering: share, links: &replicas[1], own: own, followed: nil, by: world.owners[1], now: 10,
+        )
+        #expect(replicas[1].resolve(own).people[world.sam]?.steward == world.owners[1].device)
+        #expect(replicas[0].resolve(own).people[world.sam]?.epoch == replicas[1].resolve(own).people[world.sam]?.epoch)
+        gossip(&replicas, among: [0, 1], own: own)
+        #expect(replicas[0] == replicas[1])
+        #expect(replicas[0].resolve(own).people[world.sam]?.scope == nil)
+        #expect(replicas[0].resolve(own).membership(over: own).readers[world.sam] == nil)
+    }
+
+    /// R9-2. A thief on the Mac, Sam's steward, pins a journal of its own with a puppet in it
+    /// and admits the puppet; the phone removes the Mac, naming its shares. Sam stays shared with,
+    /// the puppet is out, nobody follows the thief's pin, and once the phone takes Sam's accept
+    /// of a new invite under the share in force his real devices are back.
+    @Test
+    func `R9-2: a removed steward's pin is never followed, and an accept of a new invite moves it`() throws {
+        var world = try World(seed: 13)
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        let puppet = world.mix.identity()
+        let fake = try SyncMembershipRecord.found(
+            journal: world.mix.uuid(), person: world.mix.uuid(), identity: puppet, name: "", platform: "iOS", now: 5,
+        )
+        try links.share(with: world.sam, scope: .everything, follows: fake.anchor, by: mac, own: world.own, now: 6)
+        try SyncLinkedFollow.follow(world.sam, links: &links, own: world.own, followed: fake, by: mac, now: 7)
+        #expect(try links.active(world.sam, own: world.own) == [puppet.device])
+        try world.record.remove(mac.device, by: phone, now: 8, links: links.heads(of: mac.device))
+        let own = try world.own
+        let person = try #require(links.resolve(own).people[world.sam])
+        #expect(person.scope == .everything)
+        #expect(person.steward == mac.device)
+        #expect(links.active(world.sam, own: own).isEmpty)
+        #expect(SyncLinkedFollow.needsInvite(person, own: own))
+        #expect(try SyncLinkedFollow.needsInvite(#require(links.resolve(own).people[world.alex]), own: own))
+        #expect(!SyncLinkedFollow.follow(world.sam, links: &links, own: own, followed: fake, by: phone, now: 9))
+        try SyncLinkedFollow.accept(
+            world.sams, from: world.sam, answering: #require(person.share), links: &links, own: own, followed: nil, by: phone, now: 10,
+        )
+        let after = try #require(links.resolve(own).people[world.sam])
+        #expect(after.steward == phone.device)
+        #expect(after.follows == world.sams.anchor)
+        #expect(!SyncLinkedFollow.needsInvite(after, own: own))
+        #expect(links.active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device])
+        #expect(links.resolve(own).membership(over: own).devices[puppet.device]?.retired != false)
+    }
+
+    /// R9-2, honest. Sam's steward, the Mac, is lost and removed, and Sam adds a laptop: his
+    /// device list does not freeze. Both other owner devices invite him again and each takes his
+    /// accept at once, signing two shares of one epoch; once they gossip one is steward, only its
+    /// chain is kept, it follows his record, laptop included, and a later accept of the old share
+    /// is dropped.
+    @Test
+    func `R9-2: a lost steward passes to the device whose accept is taken, one at a time`() throws {
+        var world = try World(seed: 14, owners: 3)
+        let mac = world.owners[0]
+        var replicas = try [world.shared(), SyncLinksRecord(journal: world.record.journal), SyncLinksRecord(journal: world.record.journal)]
+        try gossip(&replicas, among: [0, 1, 2], own: world.own)
+        try world.record.remove(mac.device, by: world.owners[1], now: 8, links: replicas[0].heads(of: mac.device))
+        let own = try world.own
+        let laptop = world.mix.identity()
+        try world.sams.join(laptop, by: world.samPhone, now: 9)
+        let share = try #require(replicas[1].resolve(own).people[world.sam]?.share)
+        for index in [1, 2] {
+            #expect(try SyncLinkedFollow.needsInvite(#require(replicas[index].resolve(own).people[world.sam]), own: own))
+            try SyncLinkedFollow.accept(
+                world.sams, from: world.sam, answering: share, links: &replicas[index], own: own, followed: nil,
+                by: world.owners[index], now: 10,
+            )
+        }
+        gossip(&replicas, among: [1, 2], own: own)
+        #expect(replicas[1] == replicas[2])
+        let person = try #require(replicas[1].resolve(own).people[world.sam])
+        let steward = try #require([1, 2].first { world.owners[$0].device == person.steward })
+        let other = steward == 1 ? 2 : 1
+        #expect(person.follows == world.sams.anchor)
+        #expect(replicas[1].active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device, laptop.device])
+        #expect(!SyncLinkedFollow.follow(
+            world.sam, links: &replicas[other], own: own, followed: world.sams, by: world.owners[other], now: 11,
+        ))
+        let chain = replicas[1].statements.values.compactMap(\.statement)
+            .filter { $0.person == world.sam && ($0.kind == .admit || $0.kind == .remove) }
+        #expect(Set(chain.map(\.signer)) == [world.owners[steward].device])
+        let late = try SyncPersonLink.Accept(
+            invite: UUID(), journal: world.record.journal, share: share, record: world.sams, identity: world.samPhone,
+        )
+        #expect(SyncLinkedFollow.handling(late, from: world.sam, pending: nil, in: replicas[1].resolve(own)) == .drop)
+    }
+
+    /// R9-4. Epochs stay within ``SyncLinksRecord/maxEpoch``: a share or stop past it, or below
+    /// one, is never stored; a share at it is refused; and a stop at it signs and stops sharing.
+    @Test
+    func `R9-4: an epoch at the limit never traps, and a stop there still stops`() throws {
+        let world = try World(seed: 15)
+        let own = try world.own
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        func share(epoch: Int64) throws -> SyncLinksRecord {
+            try .forged(SyncMembershipStatement(
+                kind: .share, journal: world.record.journal, device: mac.device, signer: mac.device, person: world.sam,
+                scope: SyncShareScope.everything.rawValue, epoch: epoch, at: 9, seen: [],
+            ), by: mac)
+        }
+        for epoch in [Int64.max, SyncLinksRecord.maxEpoch + 1, 0, -1, .min] {
+            #expect(try share(epoch: epoch).statements.isEmpty, "epoch \(epoch)")
+        }
+        try links.merge(share(epoch: SyncLinksRecord.maxEpoch), own: own)
+        #expect(links.resolve(own).people[world.sam]?.epoch == SyncLinksRecord.maxEpoch)
+        #expect(throws: SyncLinksRecord.SignError.full) {
+            try links.share(with: world.sam, scope: .sessions, by: phone, own: own, now: 10)
+        }
+        try links.stop(sharingWith: world.sam, by: phone, own: own, now: 11)
+        let person = links.resolve(own).people[world.sam]
+        #expect(person?.scope == nil)
+        #expect(person?.epoch == SyncLinksRecord.maxEpoch)
+        #expect(links.resolve(own).membership(over: own).readers[world.sam] == nil)
+        #expect(throws: SyncLinksRecord.SignError.notShared) {
+            try links.stop(sharingWith: world.sam, by: mac, own: own, now: 12)
+        }
+    }
+
+    /// R9-5. Two owner devices, apart, each share with five people: merged in either order they
+    /// hold one record, sharing with the eight whose shares come first by id and holding nothing
+    /// of the other two, and no ninth share signs.
+    @Test
+    func `R9-5: the cap on people holds in the record, whatever order shares arrive in`() throws {
+        var world = try World(seed: 16)
+        let own = try world.own
+        var first = SyncLinksRecord(journal: world.record.journal), second = first
+        var shares: [UUID: String] = [:]
+        for index in 0 ..< 5 {
+            let one = world.mix.uuid(), other = world.mix.uuid()
+            shares[one] = try first.share(with: one, scope: .sessions, by: world.owners[0], own: own, now: Int64(10 + index))
+            shares[other] = try second.share(with: other, scope: .sessions, by: world.owners[1], own: own, now: Int64(10 + index))
+        }
+        var forward = first, backward = second
+        forward.merge(second, own: own)
+        backward.merge(first, own: own)
+        #expect(forward == backward)
+        let resolved = forward.resolve(own)
+        let ordered = shares.sorted { $0.value < $1.value }.map(\.key)
+        #expect(Set(resolved.shared) == Set(ordered.prefix(SyncLinksRecord.maxSharedPeople)))
+        #expect(ordered.dropFirst(SyncLinksRecord.maxSharedPeople).allSatisfy { resolved.people[$0] == nil })
+        #expect(forward.statements.count == SyncLinksRecord.maxSharedPeople)
+        #expect(throws: SyncLinksRecord.SignError.full) {
+            try forward.share(with: UUID(), scope: .sessions, by: world.owners[0], own: own, now: 20)
+        }
+    }
+
+    /// R9-5. The largest record the caps let through, every statement at its longest, stays
+    /// within ``SyncLinksRecord/maxRecordBytes``.
+    @Test
+    func `R9-5: the record's worst case stays within its byte bound`() {
+        let bound = SyncLinksTestBound.record
+        print("The links record at the caps: at most \(bound) bytes of \(SyncLinksRecord.maxRecordBytes)")
+        #expect(bound <= SyncLinksRecord.maxRecordBytes)
+    }
+
+    /// R9 lows. A removal that names none of the Mac's statements leaves the phone's earlier
+    /// share in force: compaction kept it, as the phone's latest.
+    @Test
+    func `R9-low: compaction keeps the share that is in force once a later one is voided`() throws {
+        var world = try World(seed: 17)
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = SyncLinksRecord(journal: world.record.journal)
+        let fallback = try links.share(with: world.sam, scope: .everything, follows: world.sams.anchor, by: phone, own: world.own, now: 3)
+        try SyncLinkedFollow.follow(world.sam, links: &links, own: world.own, followed: world.sams, by: phone, now: 4)
+        try links.share(with: world.sam, scope: .sessions, by: mac, own: world.own, now: 5)
+        #expect(links.statements[fallback] != nil)
+        try world.record.remove(mac.device, by: phone, now: 6)
+        let own = try world.own
+        let person = try #require(links.resolve(own).people[world.sam])
+        #expect(person.share == fallback)
+        #expect(person.steward == phone.device)
+        #expect(person.scope == .everything)
+        #expect(SyncLinkedFollow.follow(world.sam, links: &links, own: own, followed: world.sams, by: phone, now: 7))
+        #expect(links.active(world.sam, own: own) == [world.samPhone.device, world.samTablet.device])
+    }
+
+    /// R9 lows. However many people the Mac shared with and stopped, what a removal of it names
+    /// fits in a statement, and with it named nothing about sharing changes.
+    @Test
+    func `R9-low: a removal names every share and stop of the removed device that is kept`() throws {
+        var world = try World(seed: 18)
+        let mac = world.owners[0], phone = world.owners[1]
+        var links = try world.shared()
+        for index in 0 ..< 40 {
+            let person = world.mix.uuid()
+            try links.share(with: person, scope: .sessions, by: mac, own: world.own, now: Int64(10 + 2 * index))
+            try links.stop(sharingWith: person, by: mac, own: world.own, now: Int64(11 + 2 * index))
+        }
+        let before = try links.resolve(world.own)
+        #expect(before.people.count == SyncLinksRecord.maxKeptPeople)
+        let heads = links.heads(of: mac.device)
+        #expect(heads.count <= SyncLinksRecord.maxKeptPeople + SyncLinksRecord.maxPeopleWithDevices)
+        #expect(heads.count <= SyncMembershipRecord.maxSeenCount)
+        try world.record.remove(mac.device, by: phone, now: 100, links: heads)
+        let after = try links.resolve(world.own)
+        #expect(after.shares == before.shares)
+        #expect(Set(heads).isSubset(of: after.kept))
+    }
+
+    /// R9 lows. A device listed under two people, retired under one and active under the other,
+    /// joins the merged membership under the one it is active for, whichever person sorts first.
+    @Test(arguments: 19 ..< 23)
+    func `R9-low: the membership lists a device under the person it is active for`(seed: UInt64) throws {
+        var world = try World(seed: seed)
+        let own = try world.own
+        var links = try world.shared()
+        try world.sams.remove(world.samTablet.device, by: world.samPhone, now: 10)
+        SyncLinkedFollow.follow(world.sam, links: &links, own: own, followed: world.sams, by: world.owners[0], now: 11)
+        try world.alexs.join(world.samTablet, by: world.alexPhone, now: 12)
+        SyncLinkedFollow.follow(world.alex, links: &links, own: own, followed: world.alexs, by: world.owners[0], now: 13)
+        let resolved = links.resolve(own)
+        #expect(resolved.people[world.sam]?.devices[world.samTablet.device]?.active == false)
+        #expect(resolved.people[world.alex]?.devices[world.samTablet.device]?.active == true)
+        let device = resolved.membership(over: own).devices[world.samTablet.device]
+        #expect(device?.person == world.alex)
+        #expect(device?.retired == false)
+    }
+
+    /// R9-6. A followed record goes to each owner device that has not had it as it is, so one
+    /// that becomes steward later holds it too; an accept answering another owner device's
+    /// invite under the share in force is left for that device, and one answering an older
+    /// share is dropped.
+    @Test
+    func `R9-6: followed records go to each owner device, and another device's accept is left for it`() throws {
+        var world = try World(seed: 23, owners: 3)
+        let own = try world.own
+        let links = try world.shared()
+        let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-followed-\(UUID().uuidString)"))
+        let others = world.owners.dropFirst().map(\.device)
+        #expect(store.followedOwed(world.sams, to: others) == others)
+        try store.followedShared(world.sams, with: [others[0]])
+        #expect(store.followedOwed(world.sams, to: others) == [others[1]])
+        let laptop = world.mix.identity()
+        try world.sams.join(laptop, by: world.samPhone, now: 10)
+        #expect(store.followedOwed(world.sams, to: others) == others)
+
+        let share = try #require(links.resolve(own).people[world.sam]?.share)
+        let mine = SyncPendingInvite(id: UUID(), journal: world.record.journal, share: share, scope: .everything, sentAt: 0)
+        func accept(invite: UUID, share: String) throws -> SyncPersonLink.Accept {
+            try SyncPersonLink.Accept(invite: invite, journal: world.record.journal, share: share, record: world.sams, identity: world.samPhone)
+        }
+        let resolved = links.resolve(own)
+        #expect(try SyncLinkedFollow.handling(accept(invite: mine.id, share: share), from: world.sam, pending: mine, in: resolved) == .take)
+        #expect(try SyncLinkedFollow.handling(accept(invite: UUID(), share: share), from: world.sam, pending: mine, in: resolved) == .leave)
+        #expect(try SyncLinkedFollow.handling(accept(invite: UUID(), share: share), from: world.sam, pending: nil, in: resolved) == .leave)
+        #expect(try SyncLinkedFollow.handling(accept(invite: mine.id, share: "older"), from: world.sam, pending: mine, in: resolved) == .drop)
+    }
+
     // MARK: Fuzzer
 
-    /// Random histories: two or three owner devices, each with its own links replica and its own
-    /// copy of Sam's and Alex's records; a thief on one of Sam's devices admitting puppets with
-    /// junk names, removing his tablet and forking, fed to each owner device separately; Alex
-    /// squatting Sam's ids and forging links statements; steward moves; and an owner device
-    /// removed, which then forges. 8 × 4 seeds, off the main actor; a failure names its seed.
+    /// Random histories: two or three owner devices, each with its own links replica, its own
+    /// view of the membership record and its own copy of Sam's and Alex's records; a thief on one
+    /// of Sam's devices admitting puppets with junk names, removing his tablet and forking, fed
+    /// to each owner device separately; Alex squatting Sam's ids and forging links statements;
+    /// steward moves, each taking the accept of its invite or not; and an owner device that,
+    /// before its removal, becomes Sam's steward following a journal of its own with a puppet in
+    /// it, then is removed on one device while the others learn of it late, and forges after.
+    /// 8 × 4 seeds, off the main actor; a failure names its seed.
     @Test(arguments: 0 ..< 8)
     func `Random attacks by a thief on a reader's device and a malicious reader keep the links invariants`(batch: UInt64) throws {
         for seed in batch * 4 ..< (batch + 1) * 4 {
@@ -293,11 +613,14 @@ nonisolated struct SyncLinksAdversaryTests {
 
     /// One history and its checks:
     /// 1. the owner devices' replicas converge on one links record;
-    /// 2. each person's part stays within ``SyncLinksTestBound/perPerson(owners:)``;
-    /// 3. once Sam's phone removes the thief, Sam's active devices are his honest ones active in
-    ///    his record, and his part resolves the same on his devices;
+    /// 2. each person's part stays within ``SyncLinksTestBound/perPerson(owners:)``, and the
+    ///    record within ``SyncLinksRecord/maxRecordBytes``;
+    /// 3. once Sam's phone removes the thief, and each person whose steward is out or who
+    ///    follows nothing has answered an invite under the share in force, Sam's active devices
+    ///    are his honest ones active in his record, and his part resolves the same on his devices;
     /// 4. Alex's active devices are his phone alone: none of Sam's ids and nothing he squatted;
-    /// 5. no statement Alex or the removed owner device forged is kept anywhere;
+    /// 5. no statement Alex forged, nor any admission or removal the removed owner device
+    ///    signed, is kept anywhere, and no puppet it pinned is listed active;
     /// 6. a stop from any owner device signs, and reaches every replica and Sam's part.
     static func fuzz(seed: UInt64) throws {
         var world = try World(seed: seed, owners: seed.isMultiple(of: 2) ? 3 : 2)
@@ -305,16 +628,18 @@ nonisolated struct SyncLinksAdversaryTests {
         let owners = world.owners
         let thief = world.mix.identity()
         try world.sams.join(thief, by: world.samPhone, now: 3)
-        var own = try world.own
+        var views = owners.map { _ in world.record }
+        var owns = try views.map { try $0.resolve() }
         var replicas = owners.map { _ in SyncLinksRecord(journal: world.record.journal) }
         replicas[0] = try world.shared()
         var samCopies = owners.map { _ in world.sams }
         var alexCopies = owners.map { _ in world.alexs }
         var honest = Array(owners.indices)
-        gossip(&replicas, among: honest, own: own)
+        gossip(&replicas, among: honest, owns: owns)
         var forks = [world.sams]
         var puppets: [SyncIdentity] = []
         var laptops: [SyncIdentity] = []
+        var pinned: [SyncIdentity] = []
         var junk: Set<String> = []
         var removedOwner: Int?
         let longName = String(repeating: "\u{1}\"\\é", count: 40)
@@ -322,13 +647,13 @@ nonisolated struct SyncLinksAdversaryTests {
 
         func deliver(_ links: SyncLinksRecord, to index: Int) {
             junk.formUnion(links.statements.keys)
-            replicas[index].merge(links, own: own)
+            replicas[index].merge(links, own: owns[index])
         }
 
         for _ in 0 ..< Int.random(in: 20 ... 40, using: &world.mix) {
             clock += 1
             let index = try #require(honest.randomElement(using: &world.mix))
-            switch Int.random(in: 0 ..< 11, using: &world.mix) {
+            switch Int.random(in: 0 ..< 12, using: &world.mix) {
             case 0, 1:
                 let fork = Int.random(in: forks.indices, using: &world.mix)
                 let puppet = world.mix.identity()
@@ -353,19 +678,26 @@ nonisolated struct SyncLinksAdversaryTests {
                 }
                 alexCopies[index].merge(world.alexs)
             case 6:
-                SyncLinkedFollow.follow(sam, links: &replicas[index], own: own, followed: samCopies[index], by: owners[index], now: clock)
-                SyncLinkedFollow.follow(alex, links: &replicas[index], own: own, followed: alexCopies[index], by: owners[index], now: clock)
+                SyncLinkedFollow.follow(sam, links: &replicas[index], own: owns[index], followed: samCopies[index], by: owners[index], now: clock)
+                SyncLinkedFollow.follow(alex, links: &replicas[index], own: owns[index], followed: alexCopies[index], by: owners[index], now: clock)
             case 7:
-                try? replicas[index].share(with: sam, scope: .everything, by: owners[index], own: own, now: clock)
+                // Share My Journal from this device, whose accept arrives now or later.
+                if let share = try? replicas[index].share(with: sam, scope: .everything, by: owners[index], own: owns[index], now: clock),
+                   Bool.random(using: &world.mix) {
+                    try? SyncLinkedFollow.accept(
+                        samCopies[index], from: sam, answering: share, links: &replicas[index], own: owns[index], followed: nil,
+                        by: owners[index], now: clock,
+                    )
+                }
             case 8:
                 let to = try #require(honest.randomElement(using: &world.mix))
-                replicas[to].merge(replicas[index], own: own)
+                replicas[to].merge(replicas[index], own: owns[to])
             case 9:
                 switch Int.random(in: 0 ..< 3, using: &world.mix) {
                 case 0: try? world.alexs.claim(world.samTablet, by: world.alexPhone, now: clock)
                 case 1: try? world.alexs.join(world.mix.squatting(world.samPhone.device), by: world.alexPhone, now: clock)
                 default:
-                    let share = replicas[index].resolve(own).people[sam]?.share
+                    let share = replicas[index].resolve(owns[index]).people[sam]?.share
                     try deliver(.forged(SyncMembershipStatement(
                         kind: .stop, journal: world.record.journal, device: world.alexPhone.device, signer: world.alexPhone.device,
                         person: sam, epoch: 1000, at: clock, seen: [],
@@ -375,31 +707,58 @@ nonisolated struct SyncLinksAdversaryTests {
                         person: sam, under: share ?? "x", prior: share ?? "x", at: clock, seen: [],
                     ), by: world.alexPhone), to: index)
                 }
+            case 10:
+                // The membership record reaches another owner device.
+                let to = try #require(honest.randomElement(using: &world.mix))
+                views[to].merge(views[index])
+                owns[to] = try views[to].resolve()
             default:
                 if owners.count == 3, removedOwner == nil {
                     let target = try #require(honest.filter { $0 != index }.randomElement(using: &world.mix))
-                    try world.record.remove(
+                    // Before its removal the thief on the target becomes Sam's steward following
+                    // a journal of its own, admits the puppet in it, and gossips to the remover.
+                    let puppet = world.mix.identity()
+                    let fake = try SyncMembershipRecord.found(
+                        journal: world.mix.uuid(), person: world.mix.uuid(), identity: puppet, name: "", platform: "iOS", now: clock,
+                    )
+                    if (try? replicas[target].share(
+                        with: sam, scope: .everything, follows: fake.anchor, by: owners[target], own: owns[target], now: clock,
+                    )) != nil {
+                        SyncLinkedFollow.follow(sam, links: &replicas[target], own: owns[target], followed: fake, by: owners[target], now: clock)
+                        pinned.append(puppet)
+                    }
+                    replicas[index].merge(replicas[target], own: owns[index])
+                    try views[index].remove(
                         owners[target].device, by: owners[index], now: clock, links: replicas[index].heads(of: owners[target].device),
                     )
-                    own = try world.own
+                    owns[index] = try views[index].resolve()
                     honest.removeAll { $0 == target }
                     removedOwner = target
                     // The thief on the removed device signs on: a stop and an admission of a puppet.
-                    let share = replicas[index].resolve(own).people[sam]?.share
+                    let share = replicas[index].resolve(owns[index]).people[sam]?.share
                     let head = replicas[target].heads(of: owners[target].device).first
-                    let puppet = world.mix.identity()
+                    let late = world.mix.identity()
                     try deliver(.forged(SyncMembershipStatement(
                         kind: .stop, journal: world.record.journal, device: owners[target].device, signer: owners[target].device,
                         person: sam, epoch: 1000, prior: head, at: clock, seen: [],
                     ), by: owners[target]), to: index)
                     try deliver(.forged(SyncMembershipStatement(
-                        kind: .admit, journal: world.record.journal, device: puppet.device, signer: owners[target].device, person: sam,
-                        signingKey: puppet.signingKey.publicKey.rawRepresentation, agreementKey: puppet.agreementKey.publicKey.rawRepresentation,
+                        kind: .admit, journal: world.record.journal, device: late.device, signer: owners[target].device, person: sam,
+                        signingKey: late.signingKey.publicKey.rawRepresentation, agreementKey: late.agreementKey.publicKey.rawRepresentation,
                         name: "", platform: "iOS", under: share ?? "x", prior: share ?? "x", at: clock, seen: [],
                     ), by: owners[target]), to: index)
                 }
             }
         }
+
+        // Every owner device learns of the removal.
+        for index in honest {
+            for other in honest {
+                views[index].merge(views[other])
+            }
+        }
+        let own = try views[honest[0]].resolve()
+        owns = owners.map { _ in own }
 
         // Everything reaches Sam's phone, which removes the thief and its puppets.
         for fork in forks {
@@ -418,9 +777,11 @@ nonisolated struct SyncLinksAdversaryTests {
             alexCopies[index].merge(world.alexs)
         }
 
-        // The owner devices follow and gossip until nothing changes. The first shares again when
-        // a person's steward is out or their share's admissions ran out short of their devices.
-        var shares = 0
+        // The owner devices follow and gossip until nothing changes. A person whose steward is
+        // out, or whose share in force follows no record of theirs, answers the invite it owes
+        // them, and the first owner device takes the accept; the first shares again only when
+        // sharing stopped or a share's admissions ran out short of their devices.
+        var shares = 0, accepts = 0
         for _ in 0 ..< 8 {
             let before = replicas
             clock += 1
@@ -430,15 +791,21 @@ nonisolated struct SyncLinksAdversaryTests {
             }
             gossip(&replicas, among: honest, own: own)
             let resolved = replicas[honest[0]].resolve(own)
-            for (person, expected, anchor) in [(sam, expectedSam, world.sams.anchor), (alex, expectedAlex, world.alexs.anchor)] {
-                let current = resolved.people[person]
-                let stalled = current.map {
-                    $0.scope == nil || !own.isActive($0.steward ?? SyncDeviceID())
+            for (person, expected, record) in [(sam, expectedSam, world.sams), (alex, expectedAlex, world.alexs)] {
+                let scope: SyncShareScope = person == sam ? .everything : .sessions
+                if let current = resolved.people[person], current.scope != nil, let share = current.share,
+                   SyncLinkedFollow.needsInvite(current, own: own) || current.follows != record.anchor {
+                    try SyncLinkedFollow.accept(
+                        record, from: person, answering: share, links: &replicas[honest[0]], own: own, followed: nil,
+                        by: owners[honest[0]], now: clock,
+                    )
+                    accepts += 1
+                } else if resolved.people[person].map({
+                    $0.scope == nil || $0.share == nil
                         || ($0.admissions >= SyncLinksRecord.maxAdmissions && Set($0.activeDevices.map(\.device)) != expected)
-                } ?? true
-                if stalled {
+                }) ?? true {
                     try replicas[honest[0]].share(
-                        with: person, scope: person == sam ? .everything : .sessions, follows: anchor, by: owners[honest[0]], own: own, now: clock,
+                        with: person, scope: scope, follows: record.anchor, by: owners[honest[0]], own: own, now: clock,
                     )
                     shares += 1
                 }
@@ -451,7 +818,7 @@ nonisolated struct SyncLinksAdversaryTests {
         let label = "seed \(seed)"
         let settled = replicas[honest[0]]
         #expect(honest.allSatisfy { replicas[$0] == settled }, "\(label): replicas diverge")
-        #expect(shares <= 4, "\(label): shared again \(shares) times")
+        #expect(shares + accepts <= 4, "\(label): shared again \(shares) times, accepted \(accepts) times")
         for person in [sam, alex] {
             let bytes = settled.projection(for: person).bytes
             #expect(bytes <= SyncLinksTestBound.perPerson(owners: owners.count), "\(label): \(bytes) bytes")
@@ -461,6 +828,13 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(settled.projection(for: sam).active(sam, own: own) == expectedSam, "\(label): Sam's part")
         #expect(settled.active(alex, own: own) == expectedAlex, "\(label): Alex's devices")
         #expect(junk.isDisjoint(with: honest.flatMap { replicas[$0].statements.keys }), "\(label): a forgery kept")
+        if let removedOwner {
+            let signed = honest.flatMap { replicas[$0].statements.values.compactMap(\.statement) }
+                .filter { $0.signer == owners[removedOwner].device && ($0.kind == .admit || $0.kind == .remove) }
+            #expect(signed.isEmpty, "\(label): the removed device's chain kept")
+        }
+        let membership = settled.resolve(own).membership(over: own)
+        #expect(pinned.allSatisfy { membership.devices[$0.device].map(\.retired) ?? true }, "\(label): a pinned puppet listed active")
 
         let stopper = try #require(honest.randomElement(using: &world.mix))
         try replicas[stopper].stop(sharingWith: sam, by: owners[stopper], own: own, now: clock + 1)

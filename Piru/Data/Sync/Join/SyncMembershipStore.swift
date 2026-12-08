@@ -106,7 +106,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// Signs `device`'s removal into the journal's record on `identity`'s signature, retiring the
-    /// journal's admission keys and naming the device's latest links statements held here, and
+    /// journal's admission keys and naming the device's shares and stops held here, and
     /// notes that the removed device is owed one last copy of the record, so it learns it was
     /// removed (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the
     /// record.

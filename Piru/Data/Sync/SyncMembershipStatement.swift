@@ -68,9 +68,9 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     var under: String?
     /// On a links statement: the signer's previous links statement about the same person.
     var prior: String?
-    /// On a membership removal of an owner device: the latest links statements of the removed
-    /// device, one per person, that the remover held. The removed device's links statements count
-    /// only when every standing removal of it names them or a later one of its own.
+    /// On a membership removal of an owner device: the removed device's shares and stops that the
+    /// remover's links record kept. Those count once it is out, when every standing removal of it
+    /// names them; nothing else it signed in the links record does.
     var links: [String]?
     /// The signer's wall clock in milliseconds. Shown as the added date; never ordered by.
     let at: Int64

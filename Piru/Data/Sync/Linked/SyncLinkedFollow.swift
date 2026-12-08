@@ -7,6 +7,13 @@ import Foundation
 ///
 /// - The record followed is the one whose anchor the share in force names (`follows`). It changes
 ///   only with a new share: an accept the owner's device takes signs one.
+/// - An accept answers one share by its id, and is taken only while that share is in force, by
+///   the device that sent its invite. It never shares with a person sharing stopped with.
+/// - A removed steward's admissions count for nothing, and nobody follows for it: the pin it set
+///   may be a thief's. Each owner device paired with the person invites them again under the
+///   share in force; the first accept taken shares again following the anchor it brings, and
+///   that device is steward from then on. Concurrent accepts on two devices sign two shares of
+///   one epoch, and only the first by id is in force, so one chain counts.
 /// - A device comes in when that record holds it active under its owner, its id is derived from
 ///   its signing key, and the record holds a verified statement it signed with that key: its
 ///   admission of another device, a removal, a rekey or its `present`. An id the owner's
@@ -48,21 +55,56 @@ nonisolated enum SyncLinkedFollow {
         return changed
     }
 
-    /// Takes `person`'s accept, which brought `record`, their own journal's: unless their share in
-    /// force already follows its anchor, `identity` shares again in the scope they read (`scope`,
-    /// the invite's, when the journal is not shared with them), following it, and so becomes their
-    /// steward. Then follows `followed`, this device's copy of that record.
+    /// Takes `person`'s accept of the invite sent under `share`, which brought `record`, their
+    /// own journal's. Throws ``SyncLinksRecord/SignError/notShared`` unless `share` is the
+    /// person's share in force and the journal is shared with them. Unless `identity` is already
+    /// their steward following that record's anchor, it shares again in the scope they read,
+    /// following it, and so becomes their steward. Then follows `followed`, this device's copy of
+    /// that record.
     static func accept(
-        _ record: SyncMembershipRecord, from person: UUID, scope: SyncShareScope, links: inout SyncLinksRecord,
+        _ record: SyncMembershipRecord, from person: UUID, answering share: String, links: inout SyncLinksRecord,
         own: SyncMembershipRecord.Resolved, followed: SyncMembershipRecord?, by identity: SyncIdentity, now: Int64,
     ) throws {
-        let current = links.resolve(own).people[person]
-        if current?.scope == nil || current?.follows != record.anchor {
-            try links.share(
-                with: person, scope: current?.scope ?? scope, follows: record.anchor, by: identity, own: own, now: now,
-            )
+        guard let current = links.resolve(own).people[person], let scope = current.scope, current.share == share else {
+            throw SyncLinksRecord.SignError.notShared
+        }
+        if current.steward != identity.device || current.follows != record.anchor {
+            try links.share(with: person, scope: scope, follows: record.anchor, by: identity, own: own, now: now)
         }
         follow(person, links: &links, own: own, followed: followed ?? record, by: identity, now: now)
+    }
+
+    /// Whether `person` is shared with under a share whose signer is no active device of `own`:
+    /// then no one follows for them, and each owner device paired with them invites them again
+    /// under that share.
+    static func needsInvite(_ person: SyncLinksRecord.Person, own: SyncMembershipRecord.Resolved) -> Bool {
+        person.scope != nil && person.share != nil && !(person.steward.map(own.isActive) ?? false)
+    }
+
+    /// Whether `invite`, sent to `person`, is still answerable: its share is their share in force
+    /// and the journal is shared with them. One that is not is dropped, and an accept of it is
+    /// refused.
+    static func isInForce(_ invite: SyncPendingInvite, for person: UUID, in resolved: SyncLinksRecord.Resolved) -> Bool {
+        resolved.people[person].map { $0.scope != nil && $0.share == invite.share } ?? false
+    }
+
+    /// What a device reading the link mailbox does with an accept from `person`.
+    enum AcceptHandling: Equatable {
+        /// It answers this device's invite, under the share in force: take it.
+        case take
+        /// It answers the share in force under an invite another owner device sent: leave it in
+        /// the mailbox for that device.
+        case leave
+        /// It answers a share no longer in force: acknowledge it and take nothing.
+        case drop
+    }
+
+    static func handling(
+        _ accept: SyncPersonLink.Accept, from person: UUID, pending: SyncPendingInvite?, in resolved: SyncLinksRecord.Resolved,
+    ) -> AcceptHandling {
+        guard let current = resolved.people[person], current.scope != nil, current.share == accept.share else { return .drop }
+        guard let pending, pending.id == accept.invite, pending.share == accept.share else { return .leave }
+        return .take
     }
 
     /// Signs with `body` into a copy of `links`, kept when the signature went in.
