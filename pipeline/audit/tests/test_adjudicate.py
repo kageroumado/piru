@@ -822,5 +822,38 @@ class SymmetrizeRawFeatures(unittest.TestCase):
         self.assertEqual(len({v.probability for v in subject.values}), 1)
 
 
+class RouteOrder(unittest.TestCase):
+    def _row(self, route, common, context="recreational", salt=None, isomer=None, source_id=1):
+        # id, substance_id, route, source_id, unit, salt, isomer, context, citation, then 8 bands.
+        bands = [None, None, None, common, common, None, None, None]
+        return (10, 1, route, source_id, "mg", salt, isomer, context, None, *bands)
+
+    def _call(self, rows, sources):
+        return _mod.route_order_violation(
+            1,
+            "intravenous",
+            None,
+            None,
+            "recreational",
+            {"common_lower": 10.0, "common_upper": 10.0},
+            rows,
+            sources,
+            {},
+        )
+
+    def test_a_more_direct_route_needing_more_is_a_violation(self):
+        # Intravenous common 10 mg against oral common 1 mg: the most direct
+        # route cannot need ten times the least direct one.
+        self.assertTrue(self._call([self._row("oral", 1.0)], {1: ("tripsit", 5, True)}))
+
+    def test_a_different_context_is_not_compared(self):
+        self.assertFalse(
+            self._call([self._row("oral", 1.0, context="therapeutic")], {1: ("tripsit", 5, True)})
+        )
+
+    def test_a_disabled_source_is_not_compared(self):
+        self.assertFalse(self._call([self._row("oral", 1.0)], {1: ("tripsit", 5, False)}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
