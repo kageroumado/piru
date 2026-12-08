@@ -21822,59 +21822,6 @@
         }
       }
     },
-    "A removed device gets no new changes. What it already has stays on it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo eliminado no recibe cambios nuevos. Lo que ya tiene se queda en él."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo eliminado no recibe cambios nuevos. Lo que ya tiene se queda en él."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un appareil retiré ne reçoit plus les nouvelles modifications. Ce qu’il a déjà y reste."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "제거된 기기는 새 변경 사항을 받지 않아요. 이미 있는 내용은 그 기기에 남아요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um dispositivo removido não recebe novas alterações. O que ele já tem continua nele."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалённое устройство больше не получает новые изменения. То, что на нём уже есть, остаётся."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "被移除的设备不再收到新的更改，已有的内容仍留在设备上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "被移除的裝置不再收到新的更改，已有的內容仍留在裝置上。"
-          }
-        }
-      }
-    },
     "A report helps fix it. It holds how Piru closed and its own log, nothing from your journal, and you choose where it goes." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -64642,59 +64589,6 @@
         }
       }
     },
-    "Devices" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dispositivos"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dispositivos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appareils"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기기"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dispositivos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Устройства"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设备"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "裝置"
-          }
-        }
-      }
-    },
     "Dextrorphan blocks NMDA receptors more strongly than DXM itself does. It's the more dissociative species, and the main reason the character shifts at higher doses rather than simply lasting longer." : {
       "localizations" : {
         "es" : {
@@ -71054,58 +70948,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。"
-          }
-        }
-      }
-    },
-    "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave AES-256-GCM, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave AES-256-GCM, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque modification est signée avec Ed25519 et chiffrée avec sa propre clé AES-256-GCM, scellée pour chaque appareil destinataire avec HPKE (X25519). Les clés d’un appareil ne le quittent jamais."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 변경 사항은 Ed25519로 서명되고 고유한 AES-256-GCM 키로 암호화되며, 그 키는 HPKE(X25519)로 각 수신 기기에 맞춰 봉인됩니다. 기기의 키는 그 기기를 떠나지 않습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada alteração é assinada com Ed25519 e criptografada com sua própria chave AES-256-GCM, que é selada para cada dispositivo destinatário com HPKE (X25519). As chaves de um dispositivo nunca saem dele."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каждое изменение подписывается Ed25519 и шифруется собственным ключом AES-256-GCM, который запечатывается для каждого устройства-получателя через HPKE (X25519). Ключи устройства никогда его не покидают."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每项更改都用 Ed25519 签名，并用它自己的 AES-256-GCM 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每項更改都用 Ed25519 簽署，並用它自己的 AES-256-GCM 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。"
           }
         }
       }
@@ -96429,59 +96271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果%@還沒掃描你的配對碼，現在給對方看，讓對方也能傳送場次給你。"
-          }
-        }
-      }
-    },
-    "If %@ shows the same three words, tap They Match there." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si %@ muestra las mismas tres palabras, toca Coinciden allí."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si %@ muestra las mismas tres palabras, toca Coinciden allí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si %@ affiche les trois mêmes mots, touche Ils correspondent sur cet appareil."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@에 같은 세 단어가 보이면 그 기기에서 일치해요를 탭하세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se %@ mostrar as mesmas três palavras, toque em São iguais nele."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если %@ показывает те же три слова, нажми там «Совпадают»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果 %@ 显示的是同样的三个词，就在那台设备上轻点“一致”。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "如果 %@ 顯示的是同樣的三個詞，就在那台裝置上點一下「一致」。"
           }
         }
       }
@@ -133438,59 +133227,6 @@
         }
       }
     },
-    "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivada hasta que la actives. Cada cambio se cifra en este dispositivo y se sella para tus otros dispositivos y las personas con las que compartes. El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactivada hasta que la actives. Cada cambio se cifra en este dispositivo y se sella para tus otros dispositivos y las personas con las que compartes. El relé de Piru solo transmite cambios sellados y borra cada uno en cuanto se entrega, así que ni Piru ni nadie en medio puede leerlos ni modificarlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactivée tant que tu ne l’actives pas. Chaque modification est chiffrée sur cet appareil et scellée pour tes autres appareils et les personnes avec qui tu partages. Le relais de Piru ne fait que transmettre les modifications scellées et supprime chacune dès qu’elle est livrée, donc ni Piru ni personne entre les deux ne peut les lire ou les modifier."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "직접 켜기 전까지는 꺼져 있습니다. 모든 변경 사항은 이 기기에서 암호화되고, 내 다른 기기와 공유한 사람만 열 수 있도록 봉인됩니다. Piru의 릴레이는 봉인된 변경 사항을 전달만 하고 전달되면 바로 삭제하므로, Piru도 중간의 누구도 읽거나 바꿀 수 없습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desativada até você ativá-la. Cada alteração é criptografada neste dispositivo e selada para seus outros dispositivos e as pessoas com quem você compartilha. O relay do Piru só repassa alterações seladas e apaga cada uma assim que é entregue, então nem o Piru nem ninguém no caminho pode lê-las ou alterá-las."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выключена, пока ты её не включишь. Каждое изменение шифруется на этом устройстве и запечатывается для других твоих устройств и людей, с которыми ты делишься. Ретранслятор Piru только передаёт запечатанные изменения и удаляет каждое сразу после доставки, поэтому ни Piru, ни кто-либо по пути не может их прочитать или изменить."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "默认关闭，由你决定是否开启。每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預設關閉，由你決定是否開啟。每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。"
-          }
-        }
-      }
-    },
     "Off until you turn it on. Your journal is encrypted on this device before it's uploaded. The key stays in your iCloud Keychain or comes from your passphrase, so neither Apple nor Piru can read it." : {
       "localizations" : {
         "es" : {
@@ -133955,59 +133691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %1$lld 台裝置上 · 已與%2$@共享"
-          }
-        }
-      }
-    },
-    "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Datos y copia de seguridad ▸ Añadir un dispositivo para obtener un código."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Datos y copia de seguridad ▸ Añadir un dispositivo para obtener un código."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur un appareil qui a ton journal, va dans Réglages ▸ Données et sauvegarde ▸ Ajouter un appareil pour obtenir un code."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저널이 있는 기기에서 설정 ▸ 데이터 및 백업 ▸ 기기 추가로 가서 코드를 받으세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Em um dispositivo que tem seu diário, vá em Ajustes ▸ Dados e backup ▸ Adicionar um dispositivo para obter um código."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На устройстве, где есть твой журнал, открой «Настройки ▸ Данные и резервные копии ▸ Добавить устройство», чтобы получить код."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在已有你日记的设备上，前往“设置 ▸ 数据与备份 ▸ 添加设备”获取代码。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在已有你日記的裝置上，前往「設定 ▸ 資料與備份 ▸ 加入裝置」取得代碼。"
           }
         }
       }
@@ -195748,58 +195431,6 @@
         }
       }
     },
-    "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con todo lo demás que Piru tiene aquí, al diario de %@, y sus dispositivos los reciben."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con todo lo demás que Piru tiene aquí, al diario de %@, y sus dispositivos los reciben."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet appareil a déjà des entrées. En rejoignant, elles sont ajoutées, avec tout le reste de Piru ici, au journal de %@, et ses appareils les reçoivent."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 기기에는 이미 기록이 있어요. 참여하면 기록과 이 기기의 다른 Piru 데이터가 %@의 저널에 합쳐지고, 그 저널의 기기들도 받게 돼요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este dispositivo já tem registros. Ao entrar, eles e todo o resto do Piru aqui são adicionados ao diário de %@, e os dispositivos dele recebem tudo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На этом устройстве уже есть записи. При присоединении они и всё остальное из Piru здесь добавятся в журнал %@, и его устройства их получат."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这台设备上已有记录。加入后，这些记录以及 Piru 在这里的其他内容都会并入“%@”的日记，它的设备也会收到。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這台裝置上已有紀錄。加入後，這些紀錄以及 Piru 在這裡的其他內容都會併入「%@」的日記，它的裝置也會收到。"
-          }
-        }
-      }
-    },
     "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device." : {
       "localizations" : {
         "es" : {
@@ -218402,6 +218033,422 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
+          }
+        }
+      }
+    },
+    "To share your journal, open someone you've paired with in Profiles." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para compartir tu diario, abre en Perfiles a alguien con quien te hayas vinculado."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para compartir tu diario, abre en Perfiles a alguien con quien te hayas vinculado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour partager ton journal, ouvre une personne associée dans Profils."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널을 공유하려면 프로필에서 연결한 사람을 여세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para compartilhar seu diário, abra em Perfis alguém com quem você se vinculou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы поделиться журналом, открой в разделе «Профили» человека, с которым ты сопряжён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要共享你的日记，请在“个人资料”中打开一位已配对的人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要共享你的日記，請在「個人檔案」中打開一位已配對的人。"
+          }
+        }
+      }
+    },
+    "That didn't work. Check your connection and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No funcionó. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No funcionó. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça n’a pas fonctionné. Vérifie ta connexion et réessaie."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실패했습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não funcionou. Verifique sua conexão e tente de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось. Проверь подключение и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成功。请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未成功。請檢查網路連線後再試一次。"
+          }
+        }
+      }
+    },
+    "Leave Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir del diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir del diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널 나가기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair do diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из журнала"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出日記"
+          }
+        }
+      }
+    },
+    "Leave %@'s Journal?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir del diario de %@?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir del diario de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le journal de %@ ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 저널에서 나갈까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair do diário de %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из журнала %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要退出%@的日记吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要退出%@的日記嗎？"
+          }
+        }
+      }
+    },
+    "Their journal is removed from this device. Entries you logged in it stay, in a new profile." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su diario se quita de este dispositivo. Los registros que hiciste en él se quedan, en un perfil nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su diario se quita de este dispositivo. Los registros que hiciste en él se quedan, en un perfil nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son journal est retiré de cet appareil. Les entrées que tu y as notées restent, dans un nouveau profil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대방의 저널이 이 기기에서 삭제됩니다. 내가 그 안에 기록한 내용은 새 프로필에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O diário dela é removido deste dispositivo. Os registros que você fez nele ficam, em um novo perfil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его журнал будет удалён с этого устройства. Записи, которые ты в нём сделал, останутся в новом профиле."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方的日记会从这台设备上移除。你在其中记录的内容会保留在一个新的个人资料里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方的日記會從這台裝置上移除。你在其中記錄的內容會保留在一個新的個人檔案裡。"
+          }
+        }
+      }
+    },
+    "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario y sus ajustes se sincronizan entre tus dispositivos. Las personas con las que compartes reciben solo tus dosis, sesiones y notas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario y sus ajustes se sincronizan entre tus dispositivos. Las personas con las que compartes reciben solo tus dosis, sesiones y notas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton journal et ses réglages se synchronisent entre tes appareils. Les personnes avec qui tu partages reçoivent seulement tes doses, sessions et notes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 저널과 설정은 내 기기끼리 동기화됩니다. 공유한 사람은 복용량, 세션, 메모만 받습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu diário e seus ajustes são sincronizados entre seus dispositivos. As pessoas com quem você compartilha recebem apenas suas doses, sessões e notas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой журнал и его настройки синхронизируются между твоими устройствами. Люди, с которыми ты делишься, получают только дозы, сессии и заметки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日记及其设置会在你的设备之间同步。你共享的对象只能看到你的剂量、会话和备注。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的日記及其設定會在你的裝置之間同步。你分享的對象只會拿到你的劑量、工作階段和備註。"
+          }
+        }
+      }
+    },
+    "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con los medicamentos, las existencias y los ajustes de este dispositivo, al diario de %@, y sus dispositivos los reciben."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ya tiene registros. Al unirte, se añaden, junto con los medicamentos, las existencias y los ajustes de este dispositivo, al diario de %@, y sus dispositivos los reciben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a déjà des entrées. En rejoignant, elles sont ajoutées, avec les médicaments, le stock et les réglages de cet appareil, au journal de %@, et ses appareils les reçoivent."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에는 이미 기록이 있어요. 참여하면 기록과 이 기기의 약, 재고, 설정이 %@의 저널에 합쳐지고, 그 저널의 기기들도 받게 돼요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo já tem registros. Ao entrar, eles, junto com os medicamentos, o estoque e os ajustes deste dispositivo, são adicionados ao diário de %@, e os dispositivos dele recebem tudo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве уже есть записи. При присоединении они вместе с лекарствами, запасами и настройками этого устройства добавятся в журнал %@, и его устройства их получат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台设备上已有记录。加入后，这些记录以及这台设备的药物、库存和设置都会并入“%@”的日记，它的设备也会收到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這台裝置上已有紀錄。加入後，這些紀錄以及這台裝置的藥物、庫存和設定都會併入「%@」的日記，它的裝置也會收到。"
+          }
+        }
+      }
+    },
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave ChaCha20-Poly1305, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio se firma con Ed25519 y se cifra con su propia clave ChaCha20-Poly1305, que se sella para cada dispositivo receptor con HPKE (X25519). Las claves de un dispositivo nunca salen de él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque modification est signée avec Ed25519 et chiffrée avec sa propre clé ChaCha20-Poly1305, scellée pour chaque appareil destinataire avec HPKE (X25519). Les clés d’un appareil ne le quittent jamais."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 변경 사항은 Ed25519로 서명되고 고유한 ChaCha20-Poly1305 키로 암호화되며, 그 키는 HPKE(X25519)로 각 수신 기기에 맞춰 봉인됩니다. 기기의 키는 그 기기를 떠나지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada alteração é assinada com Ed25519 e criptografada com sua própria chave ChaCha20-Poly1305, que é selada para cada dispositivo destinatário com HPKE (X25519). As chaves de um dispositivo nunca saem dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое изменение подписывается Ed25519 и шифруется собственным ключом ChaCha20-Poly1305, который запечатывается для каждого устройства-получателя через HPKE (X25519). Ключи устройства никогда его не покидают."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每项更改都用 Ed25519 签名，并用它自己的 ChaCha20-Poly1305 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每項更改都用 Ed25519 簽署，並用它自己的 ChaCha20-Poly1305 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。"
           }
         }
       }
