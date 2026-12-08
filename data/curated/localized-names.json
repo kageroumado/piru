@@ -3328,6 +3328,10 @@
       "ko": "그라니세트론"
     },
     {
+      "substance": "Green Tea Extract",
+      "ru": "Экстракт зелёного чая"
+    },
+    {
       "substance": "Griseofulvin",
       "es": "Griseofulvina",
       "fr": "Griséofulvine",
@@ -3897,6 +3901,10 @@
       "zh-Hant": "卡痛葉"
     },
     {
+      "substance": "L-Arginine",
+      "ru": "L-аргинин"
+    },
+    {
       "substance": "L-Carnitine",
       "es": "L-carnitina",
       "ko": "L-카르니틴",
@@ -3905,6 +3913,10 @@
       "tr": "L-karnitin",
       "zh-Hans": "左旋肉碱",
       "zh-Hant": "左旋肉鹼"
+    },
+    {
+      "substance": "L-Citrulline",
+      "ru": "L-цитруллин"
     },
     {
       "substance": "L-Theanine",

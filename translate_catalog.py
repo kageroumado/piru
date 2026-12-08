@@ -21,6 +21,23 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     "library.common": ("中等", "中等"),
+    "In parentheses: estimated blood alcohol, based on %@": (
+        "括号内：估算的血液酒精浓度，按 %@ 计算",
+        "括號內：估算的血液酒精濃度，按 %@ 計算",
+    ),
+    "In parentheses: estimated blood alcohol": (
+        "括号内：估算的血液酒精浓度",
+        "括號內：估算的血液酒精濃度",
+    ),
+    "Add Your Weight": ("添加你的体重", "新增你的體重"),
+    "Blood alcohol uses the average %@ until you do.": (
+        "在你添加之前，血液酒精浓度按平均体重 %@ 计算。",
+        "在你新增之前，血液酒精濃度按平均體重 %@ 計算。",
+    ),
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": (
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精浓度 %4$@",
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精濃度 %4$@",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -154,6 +171,16 @@ T = {
     "Bomb!": ("炸弹！", "炸彈！"),
     "Laser!": ("激光！", "雷射！"),
     "Snake charmed!": ("蛇被驯服了！", "蛇被馴服了！"),
+    "Speed!": ("加速！", "加速！"),
+    "Ghost!": ("幽灵！", "幽靈！"),
+    "Magnet!": ("磁铁！", "磁鐵！"),
+    "Slow-mo!": ("慢动作！", "慢動作！"),
+    "Maze!": ("迷宫！", "迷宮！"),
+    "Rivals!": ("对手来了！", "對手來了！"),
+    "Time attack!": ("限时挑战！", "限時挑戰！"),
+    "Paused": ("已暂停", "已暫停"),
+    "Pause the game": ("暂停游戏", "暫停遊戲"),
+    "Resume the game": ("继续游戏", "繼續遊戲"),
     "Limitations": ("局限性", "局限性"),
     # Settings → substance names in the app language, or English
     "English Substance Names": ("英文物质名称", "英文物質名稱"),
@@ -526,6 +553,7 @@ T = {
     # Romanized Japanese app names stay as they are, like Tsuki / Yuki / Kumo.
     "Hanabi": ("Hanabi", "Hanabi"),
     "Kaleidoscope": ("万花筒", "萬花筒"),
+    "Glyph": ("字形", "字形"),
     "Fractal": ("分形", "碎形"),
     "Halls": ("回廊", "迴廊"),
     "Detail": ("细节", "細節"),
@@ -9409,6 +9437,17 @@ if __name__ == "__main__":
         "Bomb!",
         "Laser!",
         "Snake charmed!",
+        "Speed!",
+        "Ghost!",
+        "Magnet!",
+        "Slow-mo!",
+        "Maze!",
+        "Rivals!",
+        "Time attack!",
+        "Paused",
+        "Pause the game",
+        "Glyph",
+        "Resume the game",
         "Rename Tab",
         "Tab name",
         "Use Original Name",
@@ -11196,6 +11235,15 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "In parentheses: estimated blood alcohol, based on %@",
+            "In parentheses: estimated blood alcohol",
+            "Add Your Weight",
+            "Blood alcohol uses the average %@ until you do.",
+            "%@ of %@ %@ remaining, estimated blood alcohol %@",
         }
     )
     print("--- Piru main app catalog ---")

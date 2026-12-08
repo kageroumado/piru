@@ -27,19 +27,20 @@ import Foundation
 ///   single-char substitution and nearly all adjacent transpositions, so a
 ///   truncated or mistyped PSID fails fast instead of silently resolving to a
 ///   *different* valid substance.
-enum PSID {
+nonisolated enum PSID {
     static let scheme = "P1"
     static let unspecifiedFacet = "0"
 
     /// ISO 7064 radix-36 alphabet: a character's value is its index (0-9, then A-Z).
     private static let alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    private static let radixValues = Dictionary(uniqueKeysWithValues: zip(alphabet, alphabet.indices))
     private static let m = 36 // radix
     private static let n = 37 // modulus (m + 1)
     private static let familyLength = 14
 
     /// Value of a radix-36 alphabet character, or `nil` when out of alphabet.
     private static func value(of ch: Character) -> Int? {
-        alphabet.firstIndex(of: ch)
+        radixValues[ch]
     }
 
     /// ISO 7064 MOD 37,36 hybrid check character over `body` (all chars in the
@@ -131,7 +132,7 @@ enum PSID {
     }
 }
 
-private extension Character {
+private nonisolated extension Character {
     /// ASCII A–Z, matching the pipeline's `isalpha() and isupper()` gate for the
     /// FAMILY alphabet without pulling in lowercase or Unicode letters.
     var isUppercaseASCIILetter: Bool {

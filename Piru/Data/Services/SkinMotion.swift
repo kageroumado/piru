@@ -22,6 +22,38 @@ final class SkinMotion {
     /// each frame just picks up the latest value.
     @ObservationIgnored private(set) var tilt: CGPoint = .zero
 
+    /// How the screen is turned against the device the accelerometer is fixed
+    /// in. The accelerometer reports in the device's own frame, x to the right
+    /// and y to the top of the phone held upright; the scene slides in the
+    /// screen's. They are the same frame only in portrait. On a screen turned
+    /// on its side (an iPad, an iPhone Duo's inner screen, which opens to
+    /// landscape) a tilt to the left arrives on the device's y, and read
+    /// unturned it lifts the scene a few points instead of sliding it.
+    nonisolated enum Facing: Sendable {
+        case portrait
+        case upsideDown
+        /// The device's bottom is at the screen's left.
+        case bottomLeft
+        /// The device's bottom is at the screen's right.
+        case bottomRight
+
+        /// A vector in the device's frame, in the screen's: x to the screen's
+        /// right, y to its top.
+        func onScreen(x: Double, y: Double) -> (x: Double, y: Double) {
+            switch self {
+            case .portrait: (x, y)
+            case .upsideDown: (-x, -y)
+            case .bottomLeft: (y, -x)
+            case .bottomRight: (-y, x)
+            }
+        }
+    }
+
+    private var facing = Facing.portrait
+    /// Samples since the screen's turn was last read: it is asked of UIKit
+    /// twice a second, not twenty times.
+    private var samplesSinceFacing = Int.max
+
     private var rest: (x: Double, y: Double)?
     private var users = 0
     #if os(iOS)
@@ -56,13 +88,43 @@ final class SkinMotion {
         rest = nil
         gravity = nil
         tilt = .zero
+        samplesSinceFacing = .max
     }
+
+    #if os(iOS)
+        /// The turn of the scene in front.
+        private static func currentFacing() -> Facing {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+            return switch scene?.effectiveGeometry.interfaceOrientation {
+            case .portraitUpsideDown: .upsideDown
+            case .landscapeLeft: .bottomLeft
+            case .landscapeRight: .bottomRight
+            default: .portrait
+            }
+        }
+    #endif
 
     /// Raw acceleration smoothed into a gravity estimate (≈0.15 s to settle),
     /// so a footstep or a tap reads as a nudge, not a lurch.
     private var gravity: (x: Double, y: Double)?
 
-    private func ingest(x rawX: Double, y rawY: Double) {
+    private func ingest(x deviceX: Double, y deviceY: Double) {
+        #if os(iOS)
+            if samplesSinceFacing >= 10 {
+                samplesSinceFacing = 0
+                let now = Self.currentFacing()
+                if now != facing {
+                    // The frame turned under the reference: start it again
+                    // rather than read the turn as a tilt.
+                    facing = now
+                    rest = nil
+                    gravity = nil
+                }
+            }
+            samplesSinceFacing += 1
+        #endif
+        let (rawX, rawY) = facing.onScreen(x: deviceX, y: deviceY)
         let g = gravity.map { (x: $0.x + (rawX - $0.x) * 0.3, y: $0.y + (rawY - $0.y) * 0.3) } ?? (x: rawX, y: rawY)
         gravity = g
         let x = g.x, y = g.y

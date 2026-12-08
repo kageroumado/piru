@@ -61,10 +61,20 @@ extension BodyLevelsManager {
                 // plots as a slow depot decay rather than a fast base-drug spike.
                 let isDepot = entry.isDepot
                 if !isDepot, !entry.hasModeledRelease { continue }
-                guard let halfLife = entry.halfLifeMinutes(substance: substance, isDepot: isDepot) else { continue }
-                let kinetics = PKResolver.kinetics(
-                    for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot,
-                )
+                let kinetics: DoseKinetics
+                if let halfLife = entry.halfLifeMinutes(substance: substance, isDepot: isDepot) {
+                    kinetics = PKResolver.kinetics(
+                        for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot,
+                    )
+                } else if let substance,
+                          let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
+                              forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+                          ),
+                          let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) {
+                    kinetics = .zeroOrder(zeroOrder, doseMg: doseMg)
+                } else {
+                    continue
+                }
 
                 let name = substance?.name ?? entry.substance
                 let key = SeriesKey(name: name, family: dose.family)

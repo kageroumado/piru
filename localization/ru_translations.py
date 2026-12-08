@@ -14,6 +14,11 @@ Glossary and full register: localization/RU_STYLE.md.
 
 RU = {
     "library.common": "Обычная",
+    "In parentheses: estimated blood alcohol, based on %@": "В скобках: расчётный уровень алкоголя в крови для веса %@",
+    "In parentheses: estimated blood alcohol": "В скобках: расчётный уровень алкоголя в крови",
+    "Add Your Weight": "Укажи свой вес",
+    "Blood alcohol uses the average %@ until you do.": "Пока ты не укажешь вес, уровень алкоголя в крови считается для среднего веса %@.",
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": "Осталось %@ из %@ %@, расчётный уровень алкоголя в крови %@",
     "Times since last dose": "Время с последней дозы",
     "How pleasant it is likely to feel. Below the baseline is a comedown.": "Насколько приятно, вероятно, будет ощущаться. Ниже исходного уровня — спад.",
     "How pleasant it is likely to feel. It settles back to the baseline as the effect wears off.": "Насколько приятно, вероятно, будет ощущаться. По мере того как эффект проходит, ощущение возвращается к исходному уровню.",
@@ -4100,6 +4105,17 @@ RU = {
     "Unavailable": "Недоступно",
     "You already paired with %@": "Сопряжение с %@ уже есть",
     "This is from a different phone. Add it only if you know who sent it.": "Это пришло с другого телефона. Добавляй, только если знаешь, кто это отправил.",
+    "Speed!": "Скорость!",
+    "Ghost!": "Призрак!",
+    "Magnet!": "Магнит!",
+    "Slow-mo!": "Замедление!",
+    "Maze!": "Лабиринт!",
+    "Rivals!": "Соперники!",
+    "Time attack!": "На время!",
+    "Paused": "Пауза",
+    "Pause the game": "Поставить игру на паузу",
+    "Resume the game": "Продолжить игру",
+    "Glyph": "Глиф",
 }
 
 

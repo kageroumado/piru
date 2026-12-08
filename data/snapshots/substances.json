@@ -12330,15 +12330,14 @@
     "aliases": [
       "ALCAR",
       "Acetylcarnitine",
-      "L-Acetylcarnitine"
+      "L-Acetylcarnitine",
+      "Levacecarnine"
     ],
     "category": "Supplement",
     "display_class": "otc",
     "tags": [
       "OTC",
       "amino-acid-derivative",
-      "cholinergic",
-      "mitochondrial-support",
       "nootropic",
       "supplement"
     ],
@@ -12346,22 +12345,33 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
-    "has_protocol_dosing": false,
-    "half_life_minutes": 285.0,
-    "mechanism_summary": "",
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": true,
+    "half_life_minutes": 252.0,
+    "mechanism_summary": "Acetyl Ester of L-Carnitine; Acetyl-Group Carrier",
     "effects": [],
     "references": [
-      "https://en.wikipedia.org/wiki/Acetylcarnitine",
-      "https://examine.com/supplements/acetyl-l-carnitine/"
+      "Nicetile 500 mg compresse gastroresistenti / polvere per soluzione orale / polvere e solvente per soluzione iniettabile, Riassunto delle caratteristiche del prodotto, Alfasigma S.p.A., AIC 025369, documento reso disponibile da AIFA il 05/01/2022",
+      "Kwon OS, Chung YB. HPLC determination and pharmacokinetics of endogenous acetyl-L-carnitine (ALC) in human volunteers orally administered a single dose of ALC. Arch Pharm Res 2004;27(6):676-681",
+      "NIH Office of Dietary Supplements. Carnitine: Fact Sheet for Health Professionals. Updated April 17, 2023",
+      "Krims-Davis K, Ozola M, Razzivina V, et al. Low Bioavailability and High TMAO Production: Novel Insights Into Acetylcarnitine and Carnitine Metabolism. Mol Nutr Food Res 2025;69(24):e70316",
+      "Baek SM, Zheng R, Seo EJ, et al. Pharmacokinetic comparisons of two acetyl-L-carnitine formulations in healthy Korean volunteers. Int J Clin Pharmacol Ther 2015;53(11):980-986",
+      "Herzmann C, Whiting SJ, Thomas M, et al. Pharmacokinetics of Acetyl-L-Carnitine Given in Single or Multiple Doses to HIV-1 Infected Patients with Toxic Peripheral Polyneuropathy. Open AIDS J 2008;2:39-42",
+      "Parnetti L, Gaiti A, Mecocci P, et al. Pharmacokinetics of IV and oral acetyl-L-carnitine in a multiple dose regimen in patients with senile dementia of Alzheimer type. Eur J Clin Pharmacol 1992;42(1):89-93",
+      "Rebouche CJ. Kinetics, pharmacokinetics, and regulation of L-carnitine and acetyl-L-carnitine metabolism. Ann N Y Acad Sci 2004;1033:30-41",
+      "White HL, Scates PW. Acetyl-L-carnitine as a precursor of acetylcholine. Neurochem Res 1990;15(6):597-601",
+      "Imperato A, Ramacci MT, Angelucci L. Acetyl-L-carnitine enhances acetylcholine release in the striatum and hippocampus of awake freely moving rats. Neurosci Lett 1989;107(1-3):251-255",
+      "Rolim LC, da Silva EM, Flumignan RL, et al. Acetyl-L-carnitine for the treatment of diabetic peripheral neuropathy. Cochrane Database Syst Rev 2019;6:CD011265",
+      "Hudson S, Tabet N. Acetyl-L-carnitine for dementia. Cochrane Database Syst Rev 2003;(2):CD003158",
+      "Veronese N, Stubbs B, Solmi M, et al. Acetyl-L-Carnitine Supplementation and the Treatment of Depressive Symptoms: A Systematic Review and Meta-Analysis. Psychosom Med 2018;80(2):154-159",
+      "Hershman DL, Unger JM, Crew KD, et al. Randomized double-blind placebo-controlled trial of acetyl-L-carnitine for the prevention of taxane-induced neuropathy in women undergoing adjuvant breast cancer therapy. J Clin Oncol 2013;31(20):2627-2633",
+      "Hershman DL, Unger JM, Crew KD, et al. Two-Year Trends of Taxane-Induced Neuropathy in Women Enrolled in a Randomized Trial of Acetyl-L-Carnitine (SWOG S0715). J Natl Cancer Inst 2018;110(6):669-676",
+      "MedlinePlus Genetics. Trimethylaminuria. Last updated September 8, 2021",
+      "Goodison G, Overeem K, de Monte V, Siskind D. Mania associated with self-prescribed acetyl-l-carnitine in a man with bipolar I disorder. Australas Psychiatry 2017;25(1):13-14"
     ],
-    "data_gaps": [
-      "mechanism_of_action"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Acetyldihydrocodeine",
@@ -14005,30 +14015,39 @@
     "tags": [
       "OTC",
       "antioxidant",
-      "insulin-sensitizer",
-      "neuroprotective",
       "supplement"
     ],
     "default_route": "oral",
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
-    "has_protocol_dosing": false,
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": true,
     "half_life_minutes": 30.0,
-    "mechanism_summary": "",
+    "mechanism_summary": "Mitochondrial Enzyme Cofactor; Lipoic/Dihydrolipoic Acid Redox Pair",
     "effects": [],
     "references": [
-      "https://ods.od.nih.gov/factsheets/Antioxidants-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Lipoic_acid"
+      "Thioctacid 600 mg Filmtabletten, Fachinformation (SmPC), Viatris Austria GmbH, Zulassungsnummer 1-23434, Stand der Information Jänner 2024",
+      "EFSA NDA Panel. Scientific opinion on the relationship between intake of alpha-lipoic acid (thioctic acid) and the risk of insulin autoimmune syndrome. EFSA J 2021;19(6):e06577",
+      "Shay KP, Moreau RF, Smith EJ, Smith AR, Hagen TM. Alpha-lipoic acid as a dietary supplement: molecular mechanisms and therapeutic potential. Biochim Biophys Acta 2009;1790(10):1149-1160",
+      "Thioctacid 600 HR, Fachinformation, Viatris Healthcare GmbH, Zulassungsnummer 6372026.01.00, Stand der Information Juli 2022",
+      "Petersen Shay K, Moreau RF, Smith EJ, Hagen TM. Is alpha-lipoic acid a scavenger of reactive oxygen species in vivo? IUBMB Life 2008;60(6):362-367",
+      "Packer L, Witt EH, Tritschler HJ. alpha-Lipoic acid as a biological antioxidant. Free Radic Biol Med 1995;19(2):227-250",
+      "Teichert J, Kern J, Tritschler HJ, Ulrich H, Preiss R. Investigations on the pharmacokinetics of alpha-lipoic acid in healthy volunteers. Int J Clin Pharmacol Ther 1998;36(12):625-628",
+      "Breithaupt-Grögler K, Niebch G, Schneider E, Erb K, Hermann R, Blume HH, Schug BS, Belz GG. Dose-proportionality of oral thioctic acid - coincidence of assessments via pooled plasma and individual data. Eur J Pharm Sci 1999;8(1):57-65",
+      "Zárate E, Bravo-Lamicq C, Ocampo-Gutiérrez de Velasco DA, Arias-Carrión O. Pharmacokinetics and safety of a fixed-dose combination of pregabalin and thioctic acid in healthy volunteers: a randomized, open-label, phase 1 crossover study. Front Pharmacol 2025;16:1692519",
+      "Hermann R, Mungo J, Cnota PJ, Ziegler D. Enantiomer-selective pharmacokinetics, oral bioavailability, and sex effects of various alpha-lipoic acid dosage forms. Clin Pharmacol 2014;6:195-204",
+      "Cameron M, Taylor C, Lapidus J, Ramsey K, Koop D, Spain R. Gastrointestinal tolerability and absorption of R- versus R,S-lipoic acid in progressive multiple sclerosis: a randomized crossover trial. J Clin Pharmacol 2020;60(8):1099-1106",
+      "Ziegler D, Ametov A, Barinov A, et al. Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial. Diabetes Care 2006;29(11):2365-2370",
+      "Baicus C, Purcarea A, von Elm E, Delcea C, Furtunescu FL. Alpha-lipoic acid for diabetic peripheral neuropathy. Cochrane Database Syst Rev 2024;1:CD012967",
+      "Jacob S, Ruus P, Hermann R, et al. Oral administration of RAC-alpha-lipoic acid modulates insulin sensitivity in patients with type-2 diabetes mellitus: a placebo-controlled pilot trial. Free Radic Biol Med 1999;27(3-4):309-314",
+      "Jibril AT, Jayedi A, Shab-Bidar S. Efficacy and safety of oral alpha-lipoic acid supplementation for type 2 diabetes management: a systematic review and dose-response meta-analysis of randomized trials. Endocr Connect 2022;11(10):e220322",
+      "Heerfordt IM, et al. Alpha-lipoic acid: high risk, little reward. A case of severe intoxication. Clin Nutr ESPEN 2026;72:102936",
+      "PMID 9876998"
     ],
-    "data_gaps": [
-      "mechanism_of_action"
-    ]
+    "data_gaps": []
   },
   {
     "name": "alpha-N,N-trimethyltryptamine",
@@ -23196,6 +23215,7 @@
       "CoQ",
       "Coenzyme Q",
       "Coenzyme Q10",
+      "Ubidecarenone",
       "Ubiquinol",
       "Ubiquinone"
     ],
@@ -23213,24 +23233,30 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
-    "has_protocol_dosing": false,
+    "has_protocol_dosing": true,
     "half_life_minutes": 1991.0,
-    "mechanism_summary": "",
+    "mechanism_summary": "Mitochondrial Electron Carrier and Membrane Antioxidant (Endogenous Role)",
     "effects": [],
     "references": [
+      "Mortensen SA et al. The effect of coenzyme Q10 on morbidity and mortality in chronic heart failure: results from Q-SYMBIO: a randomized double-blind trial. JACC Heart Fail 2014;2(6):641-649",
       "Pharmacokinetic study of deuterium-labelled coenzyme Q10 in man.",
-      "https://ods.od.nih.gov/factsheets/Coenzyme-Q10-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Coenzyme_Q10"
+      "Spindler M, Beal MF, Henchcliffe C. Coenzyme Q10 effects in neurodegenerative disease. Neuropsychiatr Dis Treat 2009;5:597-610",
+      "https://www.nccih.nih.gov/health/coenzyme-q10",
+      "https://www.cancer.gov/about-cancer/treatment/cam/hp/coenzyme-q10-pdq",
+      "Crane FL. Biochemical functions of coenzyme Q10. J Am Coll Nutr 2001;20(6):591-598",
+      "Mohr D, Bowry VW, Stocker R. Dietary supplementation with coenzyme Q10 results in increased levels of ubiquinol-10 within circulating lipoproteins and increased resistance of human low-density lipoprotein to the initiation of lipid peroxidation. Biochim Biophys Acta 1992;1126(3):247-254",
+      "Svensson M et al. Effect of Q10 supplementation on tissue Q10 levels and adenine nucleotide catabolism during high-intensity exercise. Int J Sport Nutr 1999;9(2):166-180",
+      "Rosenfeldt F et al. Coenzyme Q10 therapy before cardiac surgery improves mitochondrial function and in vitro contractility of myocardial tissue. J Thorac Cardiovasc Surg 2005;129(1):25-32",
+      "Zhang Y, Turunen M, Appelkvist EL. Restricted uptake of dietary coenzyme Q is in contrast to the unrestricted uptake of alpha-tocopherol into rat organs and cells. J Nutr 1996;126(9):2089-2097",
+      "Tomono Y et al. Pharmacokinetic study of deuterium-labelled coenzyme Q10 in man. Int J Clin Pharmacol Ther Toxicol 1986;24(10):536-541",
+      "López-Lluch G et al. Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization. Nutrition 2019;57:133-140",
+      "Parkinson Study Group QE3 Investigators, Beal MF et al. A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit. JAMA Neurol 2014;71(5):543-552",
+      "Shults CW, Beal MF, Song D, Fontaine D. Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease. Exp Neurol 2004;188(2):491-494"
     ],
-    "data_gaps": [
-      "duration_by_route",
-      "mechanism_of_action"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Cordyceps",
@@ -33981,8 +34007,8 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://ods.od.nih.gov/factsheets/Antioxidants-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Glutathione"
+      "https://en.wikipedia.org/wiki/Glutathione",
+      "https://ods.od.nih.gov/factsheets/Antioxidants-HealthProfessional/"
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -34215,6 +34241,67 @@
       "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes"
+    ]
+  },
+  {
+    "name": "Green Tea Extract",
+    "display_name": "",
+    "aliases": [
+      "Camellia sinensis",
+      "GTE",
+      "Green Tea Catechins",
+      "Polyphenon E"
+    ],
+    "category": "Supplement",
+    "display_class": "otc",
+    "tags": [
+      "OTC",
+      "hepatotoxicity-risk",
+      "herbal",
+      "polyphenol",
+      "supplement"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 204.0,
+    "mechanism_summary": "Catechin Polyphenol Mixture (EGCG); Caffeine Unless Decaffeinated",
+    "effects": [],
+    "references": [
+      "PMID 12376503",
+      "Ullmann U, Haller J, Decourt J, et al. A single ascending dose study of epigallocatechin gallate in healthy volunteers. J Int Med Res 2003;31(2):88-101",
+      "EFSA Panel on Food Additives and Nutrient Sources added to Food (ANS). Scientific opinion on the safety of green tea catechins. EFSA J 2018;16(4):5239",
+      "Commission Regulation (EU) 2022/2340, Annex (green tea extracts containing (-)-epigallocatechin-3-gallate), Official Journal of the European Union, 2022",
+      "European Medicines Agency, HMPC. Community herbal monograph on Camellia sinensis (L.) Kuntze, non fermentatum folium (EMA/HMPC/283630/2012)",
+      "Oketch-Rabah HA, Roe AL, Rider CV, et al. United States Pharmacopeia (USP) comprehensive review of the hepatotoxicity of green tea extracts. Toxicol Rep 2020;7:386-402",
+      "Lee MJ, Maliakal P, Chen L, et al. Pharmacokinetics of tea catechins after ingestion of green tea and (-)-epigallocatechin-3-gallate by humans: formation of different metabolites and individual variability. Cancer Epidemiol Biomarkers Prev 2002;11(10 Pt 1):1025-1032",
+      "Chow HHS, Hakim IA, Vining DR, et al. Effects of dosing condition on the oral bioavailability of green tea catechins after single-dose administration of Polyphenon E in healthy individuals. Clin Cancer Res 2005;11(12):4627-4633",
+      "Chow HH, Cai Y, Hakim IA, et al. Pharmacokinetics and safety of green tea polyphenols after multiple-dose administration of epigallocatechin gallate and Polyphenon E in healthy individuals. Clin Cancer Res 2003;9(9):3312-3319",
+      "Chow HHS, Hakim IA, Vining DR, et al. Effects of repeated green tea catechin administration on human cytochrome P450 activity. Cancer Epidemiol Biomarkers Prev 2006;15(12):2473-2476",
+      "Lu H, Meng X, Yang CS. Enzymology of methylation of tea catechins and inhibition of catechol-O-methyltransferase by (-)-epigallocatechin gallate. Drug Metab Dispos 2003;31(5):572-579",
+      "Misaka S, Yatabe J, Muller F, et al. Green tea ingestion greatly reduces plasma concentrations of nadolol in healthy subjects. Clin Pharmacol Ther 2014;95(4):432-438",
+      "Abe O, Ono T, Sato H, et al. Role of (-)-epigallocatechin gallate in the pharmacokinetic interaction between nadolol and green tea in healthy volunteers. Eur J Clin Pharmacol 2018;74(6):775-783",
+      "Misaka S, Ono Y, Uchida A, et al. Impact of green tea catechin ingestion on the pharmacokinetics of lisinopril in healthy volunteers. Clin Transl Sci 2021;14(2):476-480",
+      "Misaka S, Ono Y, Taudte RV, et al. Exposure of fexofenadine, but not pseudoephedrine, is markedly decreased by green tea extract in healthy volunteers. Clin Pharmacol Ther 2022;112(3):627-634",
+      "Dulloo AG, Duret C, Rohrer D, et al. Efficacy of a green tea extract rich in catechin polyphenols and caffeine in increasing 24-h energy expenditure and fat oxidation in humans. Am J Clin Nutr 1999;70(6):1040-1045",
+      "Janssens PL, Hursel R, Westerterp-Plantenga MS. Long-term green tea extract supplementation does not affect fat absorption, resting energy expenditure, and body composition in adults. J Nutr 2015;145(5):864-870",
+      "Yu Z, Samavat H, Dostal AM, et al. Effect of green tea supplements on liver enzyme elevation: results from a randomized intervention study in the United States. Cancer Prev Res 2017;10(10):571-579",
+      "Hoofnagle JH, Bonkovsky HL, Phillips EJ, et al. HLA-B*35:01 and green tea-induced liver injury. Hepatology 2021;73(6):2484-2493",
+      "Pisters KM, Newman RA, Coldman B, et al. Phase I trial of oral green tea extract in adult patients with solid tumors. J Clin Oncol 2001;19(6):1830-1838",
+      "Jurgens TM, Whelan AM, Killian L, et al. Green tea for weight loss and weight maintenance in overweight or obese adults. Cochrane Database Syst Rev 2012;(12):CD008650",
+      "Hursel R, Viechtbauer W, Westerterp-Plantenga MS. The effects of green tea on weight loss and weight maintenance: a meta-analysis. Int J Obes 2009;33(9):956-961",
+      "Scholey A, Downey LA, Ciorciari J, et al. Acute neurocognitive effects of epigallocatechin gallate (EGCG). Appetite 2012;58(2):767-770",
+      "Wightman EL, Haskell CF, Forster JS, Veasey RC, Kennedy DO. Epigallocatechin gallate, cerebral blood flow parameters, cognitive performance and mood in healthy humans: a double-blind, placebo-controlled, crossover investigation. Hum Psychopharmacol 2012;27(2):177-186",
+      "10.1016/j.ejphar.2014.06.014",
+      "PMID 11251015",
+      "PMID 12960117"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
     ]
   },
   {
@@ -38277,6 +38364,54 @@
     "data_gaps": []
   },
   {
+    "name": "L-Arginine",
+    "display_name": "",
+    "aliases": [
+      "Arginine",
+      "L-Arg"
+    ],
+    "category": "Supplement",
+    "display_class": "otc",
+    "tags": [
+      "OTC",
+      "amino-acid",
+      "athletic-performance",
+      "supplement"
+    ],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": true,
+    "half_life_minutes": 77.5,
+    "mechanism_summary": "Nitric Oxide Synthase Substrate; Urea Cycle Amino Acid",
+    "effects": [],
+    "references": [
+      "ARGININE VEYRON, solution buvable en flacon (chlorhydrate de L-arginine), Résumé des Caractéristiques du Produit, Pierre Fabre Médicament, CIS 68869347, ANSM, avis de la Commission de la Transparence du 06/07/2016, mis à jour le 12/06/2026",
+      "Bode-Böger SM, Böger RH, Galland A, Tsikas D, Frölich JC. L-arginine-induced vasodilation in healthy humans: pharmacokinetic-pharmacodynamic relationship. Br J Clin Pharmacol 1998;46(5):489-497",
+      "Schwedhelm E, Maas R, Freese R, et al. Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism. Br J Clin Pharmacol 2008;65(1):51-59",
+      "Tangphao O, Grossmann M, Chalon S, Hoffman BB, Blaschke TF. Pharmacokinetics of intravenous and oral L-arginine in normal volunteers. Br J Clin Pharmacol 1999;47(3):261-266",
+      "Böger RH. Asymmetric dimethylarginine, an endogenous inhibitor of nitric oxide synthase, explains the \"L-arginine paradox\" and acts as a novel cardiovascular risk factor. J Nutr 2004;134(10 Suppl):2842S-2847S",
+      "SARGENOR 1 g/5 ml, solution buvable (aspartate d'arginine), Résumé des Caractéristiques du Produit, CIS 64556465, ANSM, mis à jour le 26/09/2025",
+      "R-GENE 10 (arginine hydrochloride injection), prescribing information, Pharmacia & Upjohn Company LLC, DailyMed setid 6accf33f-9841-4327-8923-93c42020ef12, revised 08/2023",
+      "EFSA NDA Panel. Scientific Opinion on the substantiation of health claims related to L-arginine and \"immune system functions\", growth or maintenance of muscle mass, normal red blood cell formation, maintenance of normal blood pressure, improvement of endothelium-dependent vasodilation, \"physical performance and condition\", \"système nerveux\", maintenance of normal erectile function, contribution to normal spermatogenesis, \"function of the intestinal tract\", and maintenance of normal ammonia clearance pursuant to Article 13(1) of Regulation (EC) No 1924/2006. EFSA Journal 2011;9(4):2051",
+      "Dong JY, Qin LQ, Zhang Z, et al. Effect of oral L-arginine supplementation on blood pressure: a meta-analysis of randomized, double-blind, placebo-controlled trials. Am Heart J 2011;162(6):959-965",
+      "Shiraseb F, Asbaghi O, Bagheri R, et al. Effect of l-Arginine Supplementation on Blood Pressure in Adults: A Systematic Review and Dose-Response Meta-analysis of Randomized Clinical Trials. Adv Nutr 2022;13(4):1226-1242",
+      "Shi Y, Liu Y, Zhou Z, Xu S, Luo P. Reassessment of the effect of oral l-arginine on blood pressure: A systematic review and meta-analysis based on ambulatory blood pressure monitoring. Nitric Oxide 2026;164:60-68",
+      "Rhim HC, Kim MS, Park YJ, et al. The Potential Role of Arginine Supplements on Erectile Dysfunction: A Systemic Review and Meta-Analysis. J Sex Med 2019;16(2):223-234",
+      "Xu Z, Liu C, Liu S, Zhou Z. Comparison of efficacy and safety of daily oral L-arginine and PDE5Is alone or combination in treating erectile dysfunction: A systematic review and meta-analysis of randomised controlled trials. Andrologia 2021;53(4):e14007",
+      "Brooks JR, Oketch-Rabah H, Low Dog T, et al. Safety and performance benefits of arginine supplements for military personnel: a systematic review. Nutr Rev 2016;74(11):708-721",
+      "Schulman SP, Becker LC, Kass DA, et al. L-arginine therapy in acute myocardial infarction: the Vascular Interaction With Age in Myocardial Infarction (VINTAGE MI) randomized clinical trial. JAMA 2006;295(1):58-64",
+      "Wilson AM, Harada R, Nair N, Balasubramanian N, Cooke JP. L-arginine supplementation in peripheral arterial disease: no benefit and possible harm. Circulation 2007;116(2):188-195",
+      "Grimble GK. Adverse gastrointestinal effects of arginine and related amino acids. J Nutr 2007;137(6 Suppl 2):1693S-1701S",
+      "Bushinsky DA, Gennari FJ. Life-threatening hyperkalemia induced by arginine. Ann Intern Med 1978;89(5 Pt 1):632-634"
+    ],
+    "data_gaps": []
+  },
+  {
     "name": "L-Carnitine",
     "display_name": "",
     "aliases": [
@@ -38306,12 +38441,59 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "NIH Office of Dietary Supplements. Carnitine: Fact Sheet for Health Professionals. Updated April 17, 2023",
       "FDA label for Carnitor (levocarnitine), Pharmacokinetics - 20 mg/kg IV bolus, plasma concentrations uncorrected for endogenous levocarnitine",
-      "https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
       "https://en.wikipedia.org/wiki/Carnitine"
     ],
     "data_gaps": [
       "mechanism_of_action"
+    ]
+  },
+  {
+    "name": "L-Citrulline",
+    "display_name": "",
+    "aliases": [
+      "Citrulline"
+    ],
+    "category": "Supplement",
+    "display_class": "otc",
+    "tags": [
+      "OTC",
+      "amino-acid",
+      "arginine-precursor",
+      "athletic-performance",
+      "supplement"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": 51.49757275833493,
+    "mechanism_summary": "Arginine Precursor; Nitric Oxide Cycle Intermediate",
+    "effects": [],
+    "references": [
+      "Schwedhelm E, Maas R, Freese R, et al. Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism. Br J Clin Pharmacol 2008;65(1):51-59",
+      "Moinard C, Nicolis I, Neveux N, Darquy S, Bénazeth S, Cynober L. Dose-ranging effects of citrulline administration on plasma amino acids and hormonal patterns in healthy subjects: the Citrudose pharmacokinetic study. Br J Nutr 2008;99(4):855-862",
+      "Rashid J, Kumar SS, Job KM, et al. Therapeutic Potential of Citrulline as an Arginine Supplement: A Clinical Pharmacology Review. Paediatr Drugs 2020;22(3):279-293",
+      "Windmueller HG, Spaeth AE. Source and fate of circulating citrulline. Am J Physiol 1981;241(6):E473-E480",
+      "STIMOL, solution buvable en sachet (malate de citrulline 1 g), Résumé des Caractéristiques du Produit, Biocodex, CIS 67643377, ANSM, mis à jour le 05/08/2024",
+      "EFSA NDA Panel. Scientific Opinion on the substantiation of a health claim related to citrulline-malate and faster recovery from muscle fatigue after exercise pursuant to Article 13(5) of Regulation (EC) No 1924/2006. EFSA Journal 2012;10(5):2699",
+      "Chappell AJ, Allwood DM, Johns R, et al. Citrulline malate supplementation does not improve German Volume Training performance or reduce muscle soreness in moderately trained males and females. J Int Soc Sports Nutr 2018;15:42",
+      "Häberle J, Boddaert N, Burlina A, et al. Suggested guidelines for the diagnosis and management of urea cycle disorders. Orphanet J Rare Dis 2012;7:32",
+      "Trexler ET, Persky AM, Ryan ED, et al. Acute Effects of Citrulline Supplementation on High-Intensity Strength and Power Performance: A Systematic Review and Meta-Analysis. Sports Med 2019;49(5):707-718",
+      "Vårvik FT, Bjørnsen T, Gonzalez AM. Acute Effect of Citrulline Malate on Repetition Performance During Strength Training: A Systematic Review and Meta-Analysis. Int J Sport Nutr Exerc Metab 2021;31(4):350-358",
+      "Harnden CS, Agu J, Gascoyne T. Effects of citrulline on endurance performance in young healthy adults: a systematic review and meta-analysis. J Int Soc Sports Nutr 2023;20(1):2209056",
+      "Aguiar AF, Casonatto J. Effects of Citrulline Malate Supplementation on Muscle Strength in Resistance-Trained Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. J Diet Suppl 2022;19(6):772-790",
+      "Wang X, Fan X, Chang J, et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881",
+      "Mirenayat MS, Moradi S, Mohammadi H, Rouhani MH. Effect of L-Citrulline Supplementation on Blood Pressure: a Systematic Review and Meta-Analysis of Clinical Trials. Curr Hypertens Rep 2018;20(11):98",
+      "Luo P, Chen J, Liu K, Zhang J. Does l-citrulline supplementation and watermelon intake reduce blood pressure in middle-aged and older adults? A systematic review and meta-analysis of randomized controlled trials. Clin Nutr ESPEN 2025;69:653-664",
+      "Miura N, Morishita K, Yasuda T, Akiduki S, Matsumoto H. Subchronic tolerance trials of graded oral supplementation with ornithine hydrochloride or citrulline in healthy adults. Amino Acids 2023;55(3):299-311"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
     ]
   },
   {
@@ -44289,6 +44471,7 @@
       "Adhansia XR",
       "Aptensio XR",
       "Attenade",
+      "Azstarys",
       "Biphentin",
       "Biphentin/Equasym XL/Medikinet XL",
       "Concerta",
@@ -57212,15 +57395,15 @@
     "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 702.0,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b5e716-5564-4bbd-acaf-df2bc45a5663"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -62432,11 +62615,14 @@
     "name": "Vitamin B12",
     "display_name": "",
     "aliases": [
+      "Adenosylcobalamin",
       "B12",
       "B12 Inject Kit",
       "Cobalamin",
+      "Cobamamide",
       "Cyanocobalamin",
       "MeCbl",
+      "Mecobalamin",
       "Methylcobalamin"
     ],
     "category": "Supplement",
@@ -62450,28 +62636,36 @@
       "vitamin",
       "water-soluble"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral",
-      "sublingual"
-    ],
-    "routes_with_dose": [
-      "oral",
-      "sublingual"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": 14400.0,
-    "mechanism_summary": "",
+    "half_life_minutes": null,
+    "mechanism_summary": "Cofactor for Methionine Synthase and Methylmalonyl-CoA Mutase (Essential Nutrient)",
     "effects": [],
     "references": [
+      "Wang H et al. Oral vitamin B12 versus intramuscular vitamin B12 for vitamin B12 deficiency. Cochrane Database Syst Rev 2018;3:CD004655",
+      "Sharabi A, Cohen E, Sulkes J, Garty M. Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route. Br J Clin Pharmacol 2003;56(6):635-638",
+      "10.17226/6015",
       "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Vitamin_B12"
+      "Institute of Medicine. Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline. Washington, DC: National Academies Press; 1998. Chapter 9, Vitamin B12; doi:10.17226/6015",
+      "Cyanocobalamin Injection, USP (Meitheal Pharmaceuticals). DailyMed label",
+      "Devi S et al. Measuring vitamin B-12 bioavailability with [13C]-cyanocobalamin in humans. Am J Clin Nutr 2020;112(6):1504-1515",
+      "Kim J et al. A human vitamin B12 trafficking protein uses glutathione transferase activity for processing alkylcobalamins. J Biol Chem 2009;284(48):33418-33424",
+      "Carmel R. How I treat cobalamin (vitamin B12) deficiency. Blood 2008;112(6):2214-2221",
+      "Eussen SJ et al. Oral cyanocobalamin supplementation in older people with vitamin B12 deficiency: a dose-finding trial. Arch Intern Med 2005;165(10):1167-1172",
+      "Kuzminski AM et al. Effective treatment of cobalamin deficiency with oral cobalamin. Blood 1998;92(4):1191-1198",
+      "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
+      "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
+      "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
+      "10.1182/blood.v92.4.1191"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
-      "mechanism_of_action"
+      "half_life_minutes"
     ]
   },
   {
@@ -62626,22 +62820,32 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
-    "has_protocol_dosing": false,
-    "half_life_minutes": 34560.0,
-    "mechanism_summary": "",
+    "has_protocol_dosing": true,
+    "half_life_minutes": null,
+    "mechanism_summary": "Prohormone of Calcitriol, the Vitamin D Receptor Ligand (Essential Nutrient)",
     "effects": [],
     "references": [
+      "Manson JE et al. Vitamin D supplements and prevention of cancer and cardiovascular disease. N Engl J Med 2019;380(1):33-44",
       "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Cholecalciferol"
+      "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. Chapter 3, Overview of Vitamin D; Chapter 6, Tolerable Upper Intake Levels; doi:10.17226/13050",
+      "Bikle DD. Vitamin D metabolism, mechanism of action, and clinical applications. Chem Biol 2014;21(3):319-329",
+      "Dawson-Hughes B et al. Dietary fat increases vitamin D-3 absorption. J Acad Nutr Diet 2015;115(2):225-230",
+      "Best CM et al. Vitamin D kinetics in nonpregnant and pregnant women after a single oral dose of trideuterated vitamin D3. J Steroid Biochem Mol Biol 2022;216:106034",
+      "Jones KS et al. 25(OH)D2 half-life is shorter than 25(OH)D3 half-life and is influenced by DBP concentration and genotype. J Clin Endocrinol Metab 2014;99(9):3373-3381",
+      "Vieth R, Chan PC, MacFarlane GD. Efficacy and safety of vitamin D3 intake exceeding the lowest observed adverse effect level. Am J Clin Nutr 2001;73(2):288-294",
+      "Kara C et al. Vitamin D intoxication due to an erroneously manufactured dietary supplement in seven children. Pediatrics 2014;133(1):e240-e244",
+      "LeBoff MS et al. Supplemental vitamin D and incident fractures in midlife and older adults. N Engl J Med 2022;387(4):299-309",
+      "Okereke OI et al. Effect of long-term vitamin D3 supplementation vs placebo on risk of depression or clinically relevant depressive symptoms and on change in mood scores. JAMA 2020;324(5):471-480",
+      "Neale RE et al. The D-Health Trial: a randomised controlled trial of the effect of vitamin D on mortality. Lancet Diabetes Endocrinol 2022;10(2):120-128",
+      "Sanders KM et al. Annual high-dose oral vitamin D and falls and fractures in older women: a randomized controlled trial. JAMA 2010;303(18):1815-1822",
+      "Burt LA et al. Effect of high-dose vitamin D supplementation on volumetric bone density and bone strength: a randomized clinical trial. JAMA 2019;322(8):736-745",
+      "10.17226/13050"
     ],
     "data_gaps": [
-      "duration_by_route",
-      "mechanism_of_action"
+      "half_life_minutes"
     ]
   },
   {
@@ -63251,8 +63455,7 @@
     "aliases": [
       "Zinc",
       "Zinc Bisglycinate",
-      "Zinc Gluconate",
-      "Zinc L-Carnosine"
+      "Zinc Gluconate"
     ],
     "category": "Supplement",
     "display_class": "otc",
@@ -63261,29 +63464,39 @@
       "antioxidant",
       "immune",
       "mineral",
-      "supplement",
-      "testosterone"
+      "supplement"
     ],
     "default_route": "oral",
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
-    "has_protocol_dosing": false,
-    "half_life_minutes": 1440.0,
-    "mechanism_summary": "",
+    "has_protocol_dosing": true,
+    "half_life_minutes": null,
+    "mechanism_summary": "Essential Trace Element: Catalytic, Structural and Regulatory Cofactor (Essential Nutrient)",
     "effects": [],
     "references": [
+      "Age-Related Eye Disease Study Research Group. A randomized, placebo-controlled, clinical trial of high-dose supplementation with vitamins C and E, beta carotene, and zinc for age-related macular degeneration and vision loss: AREDS report no. 8. Arch Ophthalmol 2001;119(10):1417-1436",
+      "10.17226/10026",
       "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
-      "https://en.wikipedia.org/wiki/Zinc_picolinate"
+      "Institute of Medicine. Dietary Reference Intakes for Vitamin A, Vitamin K, Arsenic, Boron, Chromium, Copper, Iodine, Iron, Manganese, Molybdenum, Nickel, Silicon, Vanadium, and Zinc. Washington, DC: National Academy Press; 2001. Chapter 12, Zinc; doi:10.17226/10026",
+      "Scientific Committee on Food. Opinion on the Tolerable Upper Intake Level of Zinc (expressed 5 March 2002). In: EFSA, Tolerable Upper Intake Levels for Vitamins and Minerals, 2006",
+      "GALZIN (zinc acetate) capsules, prescribing information, Eton Pharmaceuticals, revised 09/2025",
+      "Wegmüller R, Tay F, Zeder C, Brnic M, Hurrell RF. Zinc absorption by young adults from supplemental zinc citrate is comparable with that from zinc gluconate and higher than from zinc oxide. J Nutr 2014;144(2):132-136",
+      "Ozutemiz AO, Aydin HH, Isler M, Celik HA, Batur Y. Effect of omeprazole on plasma zinc levels after oral zinc administration. Indian J Gastroenterol 2002;21(6):216-218",
+      "Xiao M, Dou T, Ji J, et al. Pharmacokinetics and safety of polaprezinc granules oral administration in healthy Chinese volunteers under fasting and fed conditions. Clin Transl Sci 2025;18(7):e70278",
+      "Nault D, Machingo TA, Shipper AG, et al. Zinc for prevention and treatment of the common cold. Cochrane Database Syst Rev 2024;5:CD014914",
+      "Prasad AS, Mantzoros CS, Beck FW, Hess JW, Brewer GJ. Zinc status and serum testosterone levels of healthy adults. Nutrition 1996;12(5):344-348",
+      "Koehler K, Parr MK, Geyer H, Mester J, Schänzer W. Serum testosterone and urinary excretion of steroid hormone metabolites after administration of a high-dose zinc supplement. Eur J Clin Nutr 2009;63(1):65-70",
+      "Ciprofloxacin tablets, prescribing information (DailyMed)",
+      "Tetracycline hydrochloride capsules, prescribing information (DailyMed)",
+      "Penicillamine capsules, prescribing information (DailyMed)",
+      "PMID 12546170"
     ],
     "data_gaps": [
-      "duration_by_route",
-      "mechanism_of_action"
+      "half_life_minutes"
     ]
   },
   {

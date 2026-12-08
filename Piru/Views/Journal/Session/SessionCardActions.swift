@@ -143,7 +143,7 @@ private struct MoveDosesSheet: View {
                                     .frame(width: 12, height: 12)
                                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                                     Text(titles[dose.id] ?? CustomSubstanceStore.shared.displayName(for: dose.substance))
-                                        .cardTitle()
+                                        .substanceTitle()
                                     Text(dose.timestamp.formatted(Self.clock))
                                         .captionSecondary()
                                 }

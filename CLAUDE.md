@@ -42,7 +42,7 @@ Voice governs register; these govern *claims*. Each was gotten wrong at least on
 
 ```bash
 xcodebuild build-for-testing -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2'
-pipeline/run-tests.sh                  # full suite, ~20s healthy
+pipeline/run-tests.sh                  # full suite, ~75s healthy
 pipeline/run-tests.sh -only SomeSuite  # one suite (repeatable; use the Swift type name)
 ```
 

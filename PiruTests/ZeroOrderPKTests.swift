@@ -47,6 +47,102 @@ struct ZeroOrderPKTests {
     // MARK: - Core shape
 
     @Test
+    func `The active list pools mixed-unit drinks instead of dropping each cleared drink`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let start = Date(timeIntervalSince1970: 0)
+        let entries = [
+            DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: start),
+            DoseEntry(substance: "Ethanol", amount: 14_000, unit: "mg", timestamp: start),
+        ]
+        let now = start.addingTimeInterval(4 * 3_600)
+        let active = try #require(ActiveSubstanceCalculator.compute(from: entries, colorMap: [:], now: now).first)
+        #expect(active.doses.count == 2)
+        #expect(abs(active.totalDosed - 28) < 1e-9)
+        #expect(active.totalRemaining > 2)
+        #expect(active.doses.allSatisfy { $0.remaining == nil })
+        let until = try #require(active.activeUntil)
+        #expect(until > now)
+        #expect(ActiveSubstanceCalculator.compute(from: entries, colorMap: [:], now: until.addingTimeInterval(60)).isEmpty)
+    }
+
+    @Test
+    func `Old occasions and future drinks do not dilute the current amount`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let now = Date(timeIntervalSince1970: 10 * 86_400)
+        let recent = DoseEntry(substance: "Alcohol", amount: 28, unit: "g", timestamp: now.addingTimeInterval(-3_600))
+        let old = DoseEntry(substance: "Alcohol", amount: 140, unit: "g", timestamp: now.addingTimeInterval(-7 * 86_400))
+        let future = DoseEntry(substance: "Alcohol", amount: 140, unit: "g", timestamp: now.addingTimeInterval(86_400))
+        let current = try #require(ActiveSubstanceCalculator.compute(from: [recent], colorMap: [:], now: now).first)
+        let history = try #require(ActiveSubstanceCalculator.compute(from: [future, recent, old], colorMap: [:], now: now).first)
+        #expect(abs(history.totalDosed - current.totalDosed) < 1e-9)
+        #expect(abs(history.totalRemaining - current.totalRemaining) < 1e-9)
+        #expect(history.doses.count == 1)
+    }
+
+    @Test
+    func `The historic sampler and current amount read the same pool`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let start = Date(timeIntervalSince1970: 0)
+        let entries = [
+            DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: start),
+            DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: start.addingTimeInterval(3_600)),
+        ]
+        let now = start.addingTimeInterval(4 * 3_600)
+        let active = try #require(ActiveSubstanceCalculator.compute(from: entries, colorMap: [:], now: now).first)
+        let plan = try #require(BodyLevelsManager.Plan.build(entries: entries.map(BodyLoadEntry.init), colorMap: [:], range: .sevenDays, now: now))
+        let sampled = BodyLevelsManager.sample(doses: plan.doses, dates: [now], seriesCount: plan.meta.count)
+        #expect(abs(sampled[0][0] - active.totalRemaining) < 1e-9)
+    }
+
+    @Test
+    func `Both timeline engines retain the shared tail after individual drinks clear`() {
+        let one = alcohol(grams: 14)
+        let group = [one, one]
+        let earliest = one.doseTimestamp
+        let independentEnd = TimelineCurveModel.curveExtent(for: one)
+        let range = TimelineCurveModel.stackedGroupRange(group, earliestDose: earliest)
+        #expect(range.end > independentEnd * 1.8)
+        #expect(TimelineCurveModel.stackedIntensity(atGlobalMinutes: 240, group: group, earliestDose: earliest) > 0)
+        #expect(TimelineStripBuilder.effectValue(at: earliest.addingTimeInterval(240 * 60), states: group, weights: [0.6, 0.6], ends: [independentEnd, independentEnd]) > 0)
+    }
+
+    @Test
+    func `Alcohol state magnitudes stay proportional below the visibility floor and above heavy`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        func state(_ grams: Double) throws -> ActiveSubstanceState {
+            try #require(ActiveSubstanceState.from(
+                entry: DoseEntry(substance: "Alcohol", amount: grams, unit: "g"), tint: .neutral,
+            ))
+        }
+        let sip = try state(1)
+        let drink = try state(14)
+        let heavy = try state(56)
+        #expect(abs(sip.doseMagnitude * 14 - drink.doseMagnitude) < 1e-12)
+        #expect(abs(drink.doseMagnitude * 4 - heavy.doseMagnitude) < 1e-12)
+        #expect(sip.doseIntensity >= ActiveSubstanceState.minimumIntensity)
+    }
+
+    @Test
+    func `Journal dose-strength scaling ignores cleared and future alcohol occasions`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let start = Date(timeIntervalSince1970: 0)
+        func state(_ grams: Double, at date: Date) throws -> ActiveSubstanceState {
+            try #require(ActiveSubstanceState.from(
+                entry: DoseEntry(substance: "Alcohol", amount: grams, unit: "g", timestamp: date), tint: .neutral,
+            ))
+        }
+        let recent = try state(14, at: start)
+        let old = try state(140, at: start.addingTimeInterval(-7 * 86_400))
+        let future = try state(140, at: start.addingTimeInterval(7 * 86_400))
+        let current = try #require(TimelineCurveModel.zeroOrderDisplayCurve(for: [recent], weights: [recent.doseMagnitude]))
+        let history = try #require(TimelineCurveModel.zeroOrderDisplayCurve(
+            for: [old, recent, future], weights: [old.doseMagnitude, recent.doseMagnitude, future.doseMagnitude],
+        ))
+        let now = start.addingTimeInterval(3_600)
+        #expect(abs(current.value(at: now) - history.value(at: now)) < 1e-12)
+    }
+
+    @Test
     func `Normalized shape starts at zero, peaks at one, returns to zero`() throws {
         let peakT = PKModel.zeroOrderPeakMinutes(doseMg: oneDrinkMg, kinetics: ethanol)
         #expect(peakT > 0)

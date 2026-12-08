@@ -299,19 +299,34 @@ final class BodyLevelsManager {
         return built
     }
 
-    /// The pure sampler: at each sample date, sum each dose's remaining fraction
-    /// into its series. `nonisolated` + `Sendable` inputs, so it runs off-main.
+    /// The pure sampler: at each sample date, sum independent first-order doses
+    /// and pool doses with shared zero-order clearance. `nonisolated` + `Sendable`
+    /// inputs, so it runs off-main.
     /// Doses are only summed at or after their own timestamp (causality); `dates`
     /// is ascending, so a per-dose lower bound skips the leading zero span.
     nonisolated static func sample(doses: [BodyLoadDose], dates: [Date], seriesCount: Int) -> [[Double]] {
         var out = Array(repeating: [Double](repeating: 0, count: dates.count), count: seriesCount)
         guard !dates.isEmpty else { return out }
-        for dose in doses {
+        for dose in doses where dose.kinetics.zeroOrder == nil {
             let start = lowerBound(dates, dose.timestamp)
             guard start < dates.count else { continue }
             for i in start ..< dates.count {
                 let elapsed = dates[i].timeIntervalSince(dose.timestamp) / 60
                 out[dose.seriesIndex][i] += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
+            }
+        }
+        let pooled = Dictionary(grouping: doses.filter { $0.kinetics.zeroOrder != nil }, by: \.seriesIndex)
+        for (index, doses) in pooled {
+            guard let first = doses.first, let zeroOrder = first.kinetics.zeroOrder else { continue }
+            let course = PKModel.ZeroOrderCourse(
+                doses: doses.compactMap { dose in
+                    dose.kinetics.zeroOrder.map { PKModel.ZeroOrderCourse.Dose(timestamp: dose.timestamp, amountMg: $0.doseMg) }
+                },
+                kinetics: zeroOrder.kinetics,
+            )
+            let unitsPerMg = first.amount / zeroOrder.doseMg / zeroOrder.kinetics.bioavailability
+            for (i, date) in dates.enumerated() {
+                out[index][i] = course.content(at: date).remainingMg * unitsPerMg
             }
         }
         return out
@@ -330,9 +345,8 @@ final class BodyLevelsManager {
     // MARK: Cache key
 
     /// The cache key for `range` over a log with this identity. Hourly-bucketed
-    /// so decay refreshes at most ~hourly and never on mere navigation. Body
-    /// weight is absent: the first-order `fractionRemainingInBody` used here
-    /// doesn't depend on it.
+    /// so decay refreshes at most ~hourly and never on mere navigation. Weight
+    /// changes invalidate alcohol's weight-scaled clearance.
     private static func key(
         range: UsageTimeRange, entryCount: Int, newestTimestamp: Date?, colorSignature: Int, now: Date,
     ) -> BodyLevelsTrailCache.Key {
@@ -346,6 +360,7 @@ final class BodyLevelsManager {
             customSignature: LaunchCacheInputs.customSubstanceSignature,
             databaseSignature: LaunchCacheInputs.databaseSignature,
             appBuild: LaunchCacheInputs.appBuild,
+            bodyWeightKg: UserProfileStore.shared.effectiveWeightKg,
         )
     }
 }

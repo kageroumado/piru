@@ -8,6 +8,11 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 
 PT_BR: dict[str, str] = {
     "library.common": "Comum",
+    "In parentheses: estimated blood alcohol, based on %@": "Entre parênteses: alcoolemia estimada, com base em %@",
+    "In parentheses: estimated blood alcohol": "Entre parênteses: alcoolemia estimada",
+    "Add Your Weight": "Adicione seu peso",
+    "Blood alcohol uses the average %@ until you do.": "A alcoolemia usa a média de %@ até você adicionar o seu.",
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": "Restam %@ de %@ %@, alcoolemia estimada %@",
     "": "",
     '"%@" already names a substance. Choose another name for this product.': "“%@” já é o nome de uma substância. Escolha outro nome para este produto.",
     '"How is it going?" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session.': "“Como está indo?” em momentos definidos da sessão, cada um abrindo uma nota com horário. Fica desativado até você ativar, para uma sessão ou para todas.",
@@ -4114,4 +4119,15 @@ PT_BR: dict[str, str] = {
     "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty.": "Os backups deste dispositivo não incluem nada do Piru. Se você perder ou apagar este dispositivo, o Piru recomeça do zero.",
     "Everything Piru stores in the app on this device.": "Tudo o que o Piru guarda no app neste dispositivo.",
     "Unavailable": "Indisponível",
+    "Speed!": "Velocidade!",
+    "Ghost!": "Fantasma!",
+    "Magnet!": "Ímã!",
+    "Slow-mo!": "Câmera lenta!",
+    "Maze!": "Labirinto!",
+    "Rivals!": "Rivais!",
+    "Time attack!": "Contra o relógio!",
+    "Paused": "Em pausa",
+    "Pause the game": "Pausar o jogo",
+    "Resume the game": "Retomar o jogo",
+    "Glyph": "Glifo",
 }

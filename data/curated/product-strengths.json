@@ -17,6 +17,7 @@
 
     { "parent": "Methylphenidate", "product": "Focalin", "form": "tablet", "strengths_mg": [2.5, 5, 10] },
     { "parent": "Methylphenidate", "product": "Focalin XR", "form": "capsule", "strengths_mg": [5, 10, 15, 20, 25, 30, 35, 40] },
+    { "parent": "Methylphenidate", "product": "Azstarys", "form": "capsule", "strengths_mg": [20, 30, 40] },
 
     { "parent": "Amphetamine", "product": "Adderall", "form": "tablet", "strengths_mg": [5, 7.5, 10, 12.5, 15, 20, 30] },
     { "parent": "Amphetamine", "product": "Adderall XR", "form": "capsule", "strengths_mg": [5, 10, 15, 20, 25, 30] },

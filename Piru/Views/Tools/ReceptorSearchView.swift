@@ -128,7 +128,7 @@ private struct BindingHitRow: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack {
                 Text(hit.substanceName)
-                    .cardTitle()
+                    .substanceTitle()
                 Spacer()
                 if let ki = hit.kiNm {
                     Text("Ki \(formatNm(ki)) nM")

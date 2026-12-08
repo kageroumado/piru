@@ -13,7 +13,7 @@
     { "parent": "Amphetamine",    "variants": [
       { "name": "Dextroamphetamine", "isomer": "D", "displayName": "Dextroamphetamine", "brands": ["Amfexa", "Attentin", "Dexedrine", "Dexedrine Spansule", "Dextrostat", "ProCentra", "Xelstrym", "Zenzedi"], "synonyms": ["Dexamfetamine", "S-(+)-amphetamine"] } ] },
     { "parent": "Methylphenidate", "variants": [
-      { "name": "Dexmethylphenidate", "isomer": "D", "displayName": "Dexmethylphenidate", "brands": ["Focalin"], "synonyms": ["d-threo-methylphenidate"] } ] },
+      { "name": "Dexmethylphenidate", "isomer": "D", "displayName": "Dexmethylphenidate", "brands": ["Focalin", "Azstarys"],"synonyms": ["d-threo-methylphenidate"] } ] },
     { "parent": "Modafinil",      "variants": [
       { "name": "Armodafinil", "isomer": "R", "displayName": "Armodafinil", "brands": ["Nuvigil"] } ] },
     { "parent": "Citalopram",     "variants": [
