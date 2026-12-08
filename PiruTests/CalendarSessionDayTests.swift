@@ -15,6 +15,17 @@ struct CalendarSessionDayTests {
         return (cal, cal.date(from: comps)!)
     }
 
+    @Test
+    func `French weekday labels preserve the journal grid order`() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.firstWeekday = 1
+        let french = Locale(identifier: "fr_FR")
+        #expect(calendar.orderedShortWeekdaySymbols(locale: french).first?.hasPrefix("dim") == true)
+        calendar.firstWeekday = 2
+        #expect(calendar.orderedShortWeekdaySymbols(locale: french).first?.hasPrefix("lun") == true)
+    }
+
     /// Override the App Group UserDefaults key for the test, defer cleanup.
     private func withBoundaryHour(_ hour: Int, _ work: () -> Void) {
         let suite = UserDefaults(suiteName: AppIdentity.appGroup)
