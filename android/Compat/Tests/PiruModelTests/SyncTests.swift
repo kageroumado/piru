@@ -145,3 +145,41 @@ struct SyncTests {
         }
     }
 }
+
+private extension SyncStore {
+    /// Merges a batch and writes the result, the way a receiving device does: local edits to
+    /// the records the batch touches are captured first, the merge is applied and saved
+    /// (rolled back on failure, so pending edits survive for the next capture), and the
+    /// references a merged deletion clears are captured after the save. `outgoing` holds what
+    /// to send, in order.
+    func merge(
+        _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
+    ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
+        if context.hasChanges { try context.save() }
+        var outgoing: [SyncBatch] = []
+        var next = replica
+        let touched = Set(batch.changes.map(\.record))
+        if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
+            outgoing += next.split(pending)
+        }
+        let outcome = next.merge(batch, membership: membership, now: now)
+        guard case let .applied(applications, _) = outcome else {
+            replica = next
+            return (outcome, outgoing)
+        }
+        let causes: [SyncRecordKey: SyncCause]
+        do {
+            causes = try applyWithoutSaving(applications, to: &next)
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        replica = next
+        let observed = try observe(Set(causes.keys))
+        if let followUp = replica.capture(observed, membership: membership, now: now, causes: causes).batch {
+            outgoing += replica.split(followUp)
+        }
+        return (outcome, outgoing)
+    }
+}

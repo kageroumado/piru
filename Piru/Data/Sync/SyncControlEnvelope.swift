@@ -162,7 +162,7 @@ nonisolated enum SyncMembershipGossip {
         guard own.members[identity.device]?.person == own.owner, own.isActive(identity.device) else { return }
         let links = members.links(for: record.journal)
         if members.linksNeedSending(links, record: record, to: nil) {
-            let others = own.ownerDevices.map(\.device).filter { $0 != identity.device }.sorted()
+            let others = own.active.map(\.device).filter { $0 != identity.device }.sorted()
             if !others.isEmpty {
                 do {
                     try await transport.send(SyncControlEnvelope.links(links).encoded, to: others)
@@ -207,7 +207,7 @@ nonisolated enum SyncMembershipGossip {
         guard person.scope == nil, let anchor = person.follows,
               let theirs = try? members.followedRecord(anchor: anchor)?.resolve()
         else { return [] }
-        return theirs.ownerDevices
+        return theirs.active
             .filter { $0.device == .derived(from: $0.signingKey) && own.members[$0.device] == nil }
             .sorted { $0.device < $1.device }
             .map { SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey) }

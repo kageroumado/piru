@@ -85,12 +85,12 @@ private nonisolated extension SyncMembershipRecord {
         )
     }
 
-    /// Admits `device` as one of `person`'s on `signer`'s signature.
+    /// Admits `device` as one of the owner's devices on `signer`'s signature.
     mutating func admit(
-        _ device: SyncIdentity, person: UUID, name: String = "", platform: String = "iOS", by signer: SyncIdentity, now: Int64,
+        _ device: SyncIdentity, name: String = "", platform: String = "iOS", by signer: SyncIdentity, now: Int64,
     ) throws {
         try admit(
-            device.device, person: person, signingKey: device.signingKey.publicKey.rawRepresentation,
+            device.device, signingKey: device.signingKey.publicKey.rawRepresentation,
             agreementKey: device.agreementKey.publicKey.rawRepresentation, name: name, platform: platform, by: signer, now: now,
         )
     }
@@ -121,7 +121,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         )
         try record.admit(
             a.device,
-            person: forger.owner,
             signingKey: a.signingKey.publicKey.rawRepresentation,
             agreementKey: a.agreementKey.publicKey.rawRepresentation,
             name: "A",
@@ -166,7 +165,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         )
         try record.admit(
             h.device,
-            person: forger.owner,
             signingKey: h.signingKey.publicKey.rawRepresentation,
             agreementKey: h.agreementKey.publicKey.rawRepresentation,
             name: "H",
@@ -205,7 +203,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         for (device, at) in [(a, Int64(2)), (d, 3)] {
             try record.admit(
                 device.device,
-                person: forger.owner,
                 signingKey: device.signingKey.publicKey.rawRepresentation,
                 agreementKey: device.agreementKey.publicKey.rawRepresentation,
                 name: "",
@@ -235,7 +232,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         for (index, device) in [r, d, g].enumerated() {
             try record.admit(
                 device.device,
-                person: forger.owner,
                 signingKey: device.signingKey.publicKey.rawRepresentation,
                 agreementKey: device.agreementKey.publicKey.rawRepresentation,
                 name: "",
@@ -259,7 +255,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         let newcomer = mix.identity()
         try onG.admit(
             newcomer.device,
-            person: forger.owner,
             signingKey: newcomer.signingKey.publicKey.rawRepresentation,
             agreementKey: newcomer.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -279,7 +274,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
         try record.admit(
             b.device,
-            person: forger.owner,
             signingKey: b.signingKey.publicKey.rawRepresentation,
             agreementKey: b.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -298,7 +292,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         let newcomer = mix.identity()
         try record.admit(
             newcomer.device,
-            person: forger.owner,
             signingKey: newcomer.signingKey.publicKey.rawRepresentation,
             agreementKey: newcomer.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -321,7 +314,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         for (device, at) in [(a, Int64(2)), (d, 3)] {
             try record.admit(
                 device.device,
-                person: forger.owner,
                 signingKey: device.signingKey.publicKey.rawRepresentation,
                 agreementKey: device.agreementKey.publicKey.rawRepresentation,
                 name: "",
@@ -347,7 +339,6 @@ nonisolated struct SyncMembershipAdversaryTests {
 
         try record.admit(
             x.device,
-            person: forger.owner,
             signingKey: x.signingKey.publicKey.rawRepresentation,
             agreementKey: x.agreementKey.publicKey.rawRepresentation,
             name: "X",
@@ -360,7 +351,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         let y = mix.identity()
         try record.admit(
             y.device,
-            person: forger.owner,
             signingKey: y.signingKey.publicKey.rawRepresentation,
             agreementKey: y.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -384,7 +374,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
         try record.admit(
             b.device,
-            person: forger.owner,
             signingKey: b.signingKey.publicKey.rawRepresentation,
             agreementKey: b.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -395,7 +384,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         var onB = record
         try record.admit(
             x.device,
-            person: forger.owner,
             signingKey: x.signingKey.publicKey.rawRepresentation,
             agreementKey: x.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -405,7 +393,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         )
         try onB.admit(
             x.device,
-            person: forger.owner,
             signingKey: other.signingKey.publicKey.rawRepresentation,
             agreementKey: other.agreementKey.publicKey.rawRepresentation,
             name: "",
@@ -436,7 +423,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         )
         try record.admit(
             d.device,
-            person: forger.owner,
             signingKey: d.signingKey.publicKey.rawRepresentation,
             agreementKey: d.agreementKey.publicKey.rawRepresentation,
             name: "D",
@@ -470,7 +456,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         for (device, at) in [(h, Int64(2)), (d, 3)] {
             try record.admit(
                 device.device,
-                person: forger.owner,
                 signingKey: device.signingKey.publicKey.rawRepresentation,
                 agreementKey: device.agreementKey.publicKey.rawRepresentation,
                 name: "",
@@ -483,7 +468,6 @@ nonisolated struct SyncMembershipAdversaryTests {
         try record.remove(d.device, by: h, now: 4)
         try record.admit(
             x.device,
-            person: forger.owner,
             signingKey: x.signingKey.publicKey.rawRepresentation,
             agreementKey: x.agreementKey.publicKey.rawRepresentation,
             name: "X",
@@ -516,7 +500,7 @@ nonisolated struct SyncMembershipAdversaryTests {
         var record = try SyncMembershipRecord.found(
             journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1,
         )
-        try record.admit(a, person: forger.owner, by: f, now: 2)
+        try record.admit(a, by: f, now: 2)
         let absent = try forger.remove(SyncDeviceID(mix.uuid()), by: a, seen: record.resolve().frontier)
         let waiting = try (0 ..< 24).map { _ in try forger.remove(SyncDeviceID(mix.uuid()), by: a, seen: [absent.id]) }
         let all = Array(record.statements.values) + waiting
@@ -547,8 +531,8 @@ nonisolated struct SyncMembershipAdversaryTests {
             journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS",
             admission: key.publicKeys, now: 1,
         )
-        try record.admit(a.device, person: forger.owner, signingKey: a.signingKey.publicKey.rawRepresentation, agreementKey: a.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 2)
-        try record.admit(d.device, person: forger.owner, signingKey: d.signingKey.publicKey.rawRepresentation, agreementKey: d.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 3)
+        try record.admit(a.device, signingKey: a.signingKey.publicKey.rawRepresentation, agreementKey: a.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 2)
+        try record.admit(d.device, signingKey: d.signingKey.publicKey.rawRepresentation, agreementKey: d.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: 3)
         let thiefSaw = try record.resolve().frontier
         try record.rekey(to: fresh.publicKeys, by: f, now: 4)
         let rekey = try #require(record.statements.first { $0.value.statement?.kind == .rekey }?.key)
@@ -575,7 +559,7 @@ nonisolated struct SyncMembershipAdversaryTests {
         let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
         var record = try SyncMembershipRecord.found(journal: forger.journal, person: forger.owner, identity: f, name: "F", platform: "macOS", now: 1)
         for (index, device) in [a, r, d].enumerated() {
-            try record.admit(device.device, person: forger.owner, signingKey: device.signingKey.publicKey.rawRepresentation, agreementKey: device.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: Int64(2 + index))
+            try record.admit(device.device, signingKey: device.signingKey.publicKey.rawRepresentation, agreementKey: device.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: f, now: Int64(2 + index))
         }
         let thiefSaw = try record.resolve().frontier
         let past = record.statements.values.filter { _ in true }
@@ -652,7 +636,6 @@ nonisolated struct SyncMembershipAdversaryTests {
             } else if let admitter = admitters.randomElement(using: &mix) {
                 try record.admit(
                     device.device,
-                    person: forger.owner,
                     signingKey: device.signingKey.publicKey.rawRepresentation,
                     agreementKey: device.agreementKey.publicKey.rawRepresentation,
                     name: "",
@@ -892,7 +875,6 @@ nonisolated struct SyncMembershipAdversaryTests {
                 #expect(throws: Never.self, context) {
                     try copy.admit(
                         newcomer.device,
-                        person: forger.owner,
                         signingKey: newcomer.signingKey.publicKey.rawRepresentation,
                         agreementKey: newcomer.agreementKey.publicKey.rawRepresentation,
                         name: "",

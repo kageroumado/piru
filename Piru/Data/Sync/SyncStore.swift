@@ -73,43 +73,6 @@ nonisolated struct SyncStore {
         return observed
     }
 
-    /// Merges trusted content and writes the result into the store. Local edits to the records
-    /// the batch touches are captured first, so a merge never overwrites one that was never sent.
-    /// Pending local edits are saved before applying remote changes, so rollback preserves
-    /// them for the next capture. A merged deletion clears the references to the deleted
-    /// record (its doses and notes lose their session); those changes are captured after the
-    /// save. `outgoing` holds what to send, in order.
-    func merge(
-        _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
-    ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
-        if context.hasChanges { try context.save() }
-        var outgoing: [SyncBatch] = []
-        var next = replica
-        let touched = Set(batch.changes.map(\.record))
-        if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
-            outgoing += next.split(pending)
-        }
-        let outcome = next.merge(batch, membership: membership, now: now)
-        guard case let .applied(applications, _) = outcome else {
-            replica = next
-            return (outcome, outgoing)
-        }
-        let causes: [SyncRecordKey: SyncCause]
-        do {
-            causes = try applyWithoutSaving(applications, to: &next)
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-        replica = next
-        let observed = try observe(Set(causes.keys))
-        if let followUp = replica.capture(observed, membership: membership, now: now, causes: causes).batch {
-            outgoing += replica.split(followUp)
-        }
-        return (outcome, outgoing)
-    }
-
     /// Writes merged values that an older build could not hold, now that this one may.
     func retryUnapplied(in replica: inout SyncReplica) throws {
         var next = replica

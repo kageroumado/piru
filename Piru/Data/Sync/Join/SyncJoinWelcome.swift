@@ -144,7 +144,7 @@ nonisolated enum SyncJoinAdmission {
         let owner = try record.resolve().owner
         let guest = confirmation.guest
         try record.admit(
-            guest.device, person: owner, signingKey: guest.signingKey, agreementKey: guest.agreementKey,
+            guest.device, signingKey: guest.signingKey, agreementKey: guest.agreementKey,
             name: guest.name, platform: guest.platform, by: identity, now: now,
         )
         return try SignedSyncJoinWelcome.seal(SyncJoinWelcome(

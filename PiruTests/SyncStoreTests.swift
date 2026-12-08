@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import SwiftData
 import Testing
@@ -26,30 +25,6 @@ struct SyncStoreTests {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
         )
         return ModelContext(container)
-    }
-
-    @Test
-    func `Verified receipt checks membership before capturing local edits`() throws {
-        let context = try makeContext()
-        let entry = DoseEntry(substance: "Caffeine", amount: 100)
-        context.insert(entry)
-        try context.save()
-        var replica = SyncReplica(journal: journal, device: deviceA)
-        let before = replica
-        let store = SyncStore(context: context)
-        let admitted = Curve25519.Signing.PrivateKey(), stranger = Curve25519.Signing.PrivateKey()
-        var members = membership
-        members.devices[deviceB]?.signingKey = admitted.publicKey.rawRepresentation
-        let batch = creation(entry.syncKey, entry.syncValues, at: now - 1, by: deviceB)
-        let forged = try SignedSyncBatch.seal(batch, with: stranger).open(signingKeys: { _ in stranger.publicKey })
-        let refused = try store.receive(forged, into: &replica, membership: members, now: now)
-        #expect(refused.outcome == .refused && refused.outgoing.isEmpty)
-        #expect(replica == before)
-        #expect(entry.amount == 100)
-        let valid = try SignedSyncBatch.seal(batch, with: admitted).open(signingKeys: { _ in admitted.publicKey })
-        let applied = try store.receive(valid, into: &replica, membership: members, now: now)
-        #expect(applied.outgoing.count == 1)
-        #expect(replica.ledger[entry.syncKey]?.isLive == true)
     }
 
     @Test
@@ -542,5 +517,43 @@ private struct Fixture {
 private extension SyncRecord {
     static var syncFieldNames: [String] {
         syncFields.map(\.name) + syncReferences.map(\.name)
+    }
+}
+
+private extension SyncStore {
+    /// Merges a batch and writes the result, the way a receiving device does: local edits to
+    /// the records the batch touches are captured first, the merge is applied and saved
+    /// (rolled back on failure, so pending edits survive for the next capture), and the
+    /// references a merged deletion clears are captured after the save. `outgoing` holds what
+    /// to send, in order.
+    func merge(
+        _ batch: SyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
+    ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
+        if context.hasChanges { try context.save() }
+        var outgoing: [SyncBatch] = []
+        var next = replica
+        let touched = Set(batch.changes.map(\.record))
+        if let pending = try next.capture(observe(touched), membership: membership, now: now).batch {
+            outgoing += next.split(pending)
+        }
+        let outcome = next.merge(batch, membership: membership, now: now)
+        guard case let .applied(applications, _) = outcome else {
+            replica = next
+            return (outcome, outgoing)
+        }
+        let causes: [SyncRecordKey: SyncCause]
+        do {
+            causes = try applyWithoutSaving(applications, to: &next)
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        replica = next
+        let observed = try observe(Set(causes.keys))
+        if let followUp = replica.capture(observed, membership: membership, now: now, causes: causes).batch {
+            outgoing += replica.split(followUp)
+        }
+        return (outcome, outgoing)
     }
 }

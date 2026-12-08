@@ -10,9 +10,9 @@ private func makeIdentity() -> SyncIdentity {
 }
 
 private extension SyncMembershipRecord {
-    mutating func admit(_ identity: SyncIdentity, by admitter: SyncIdentity, person: UUID, now: Int64) throws {
+    mutating func admit(_ identity: SyncIdentity, by admitter: SyncIdentity, now: Int64) throws {
         try admit(
-            identity.device, person: person, signingKey: identity.signingKey.publicKey.rawRepresentation,
+            identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
             agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS",
             by: admitter, now: now,
         )
@@ -93,7 +93,7 @@ struct SyncAdmissionKeyTests {
             device: SyncAdmissionKey.random().publicKeys.signer, signingKey: b.signingKey, agreementKey: b.agreementKey,
         )
         #expect(shaped.device.isAdmissionKey && !a.device.isAdmissionKey)
-        try? record.admit(shaped, by: a, person: owner, now: 4)
+        try? record.admit(shaped, by: a, now: 4)
         #expect(try record.resolve().active.map(\.device) == [a.device, b.device])
     }
 
@@ -131,7 +131,7 @@ struct SyncAdmissionKeyTests {
     func `A removal that names no new key revokes the old one`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), key = SyncAdmissionKey.random()
         var record = try founded(by: a, key: key)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         try record.remove(b.device, by: a, now: 3)
         #expect(try record.resolve().admissionKeys.isEmpty)
         try record.forgeAdmission(of: c, with: key, person: owner)
@@ -144,7 +144,7 @@ struct SyncAdmissionKeyTests {
         let old = SyncAdmissionKey.random()
         var record = try founded(by: a, key: old)
         try record.admit(b, name: "", platform: "iOS", with: old, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(c, by: a, now: 3)
         try record.remove(c.device, by: a, now: 4)
         #expect(try record.resolve().active.map(\.device) == [a.device, b.device])
     }
@@ -155,7 +155,7 @@ struct SyncAdmissionKeyTests {
         var record = try founded(by: a, key: key)
         try record.admit(b, name: "", platform: "iOS", with: key, now: 2)
         // It is a member: it admits by its own signature, and removes.
-        try record.admit(c, by: b, person: owner, now: 3)
+        try record.admit(c, by: b, now: 3)
         #expect(try record.resolve().members[c.device]?.addedBy == b.device)
 
         let new = SyncAdmissionKey.random()
@@ -197,8 +197,8 @@ struct SyncAdmissionKeyTests {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         let k0 = SyncAdmissionKey.random(), k1 = SyncAdmissionKey.random(), k2 = SyncAdmissionKey.random()
         var record = try founded(by: a, key: k0)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         var other = record
         try record.remove(c.device, by: a, now: 4)
         try record.rekey(to: k1.publicKeys, by: a, now: 4)
@@ -298,7 +298,7 @@ struct SyncSameAccountTests {
         )
         let key = try #require(try SyncSameAccount.usable(in: account)).key.publicKeys
         try record.admit(
-            phone.device, person: owner, signingKey: phone.signingKey.publicKey.rawRepresentation,
+            phone.device, signingKey: phone.signingKey.publicKey.rawRepresentation,
             agreementKey: phone.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: mac, now: 2,
         )
         SyncSameAccount.refresh(record, in: account)

@@ -57,7 +57,7 @@ private nonisolated extension SyncMembershipRecord {
     /// `present`: a device that joined and showed its key.
     mutating func join(_ device: SyncIdentity, name: String = "", by signer: SyncIdentity, now: Int64) throws {
         try admit(
-            device.device, person: resolve().owner, signingKey: device.signingKey.publicKey.rawRepresentation,
+            device.device, signingKey: device.signingKey.publicKey.rawRepresentation,
             agreementKey: device.agreementKey.publicKey.rawRepresentation, name: name, platform: "iOS", by: signer, now: now,
         )
         try present(by: device, now: now)
@@ -67,7 +67,7 @@ private nonisolated extension SyncMembershipRecord {
     /// device whose key they do not hold.
     mutating func claim(_ device: SyncIdentity, by signer: SyncIdentity, now: Int64) throws {
         try admit(
-            device.device, person: resolve().owner, signingKey: device.signingKey.publicKey.rawRepresentation,
+            device.device, signingKey: device.signingKey.publicKey.rawRepresentation,
             agreementKey: device.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: signer, now: now,
         )
     }
@@ -110,7 +110,7 @@ private nonisolated struct World {
         record = try .found(journal: mix.uuid(), person: kiri, identity: owners[0], name: "Mac", platform: "macOS", now: 1)
         for owner in owners.dropFirst() {
             try record.admit(
-                owner.device, person: kiri, signingKey: owner.signingKey.publicKey.rawRepresentation,
+                owner.device, signingKey: owner.signingKey.publicKey.rawRepresentation,
                 agreementKey: owner.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: owners[0], now: 2,
             )
         }

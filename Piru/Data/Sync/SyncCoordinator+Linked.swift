@@ -290,7 +290,7 @@ extension SyncCoordinator {
             }
             passAgain = true
         }
-        let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
+        let others = own.active.map(\.device).filter { $0 != running.identity.device }.sorted()
         let anchors = Set(resolved.people.values.compactMap(\.follows))
         for followedRecord in running.members.followedRecords where anchors.contains(followedRecord.anchor) {
             let owed = running.members.followedOwed(followedRecord, to: others)
@@ -315,7 +315,7 @@ extension SyncCoordinator {
                   running.members.links(for: link.journal).resolve(sharer).people[link.me]?.scope != nil
             else { continue }
             let sent = running.members.ownRecordSent(link.journal)
-            let devices = sharer.ownerDevices.map(\.device).filter { sent[$0] != digest }.sorted()
+            let devices = sharer.active.map(\.device).filter { sent[$0] != digest }.sorted()
             guard !devices.isEmpty else { continue }
             do {
                 try await running.transport.send(SyncControlEnvelope.membership(own).encoded, to: devices)
@@ -328,7 +328,7 @@ extension SyncCoordinator {
 
     /// Sends each of the owner's other devices each link it has not been told of.
     private func tellOwnDevicesOfLinks(_ running: Running, own: SyncMembershipRecord.Resolved) async {
-        let others = Set(own.ownerDevices.map(\.device)).subtracting([running.identity.device])
+        let others = Set(own.active.map(\.device)).subtracting([running.identity.device])
         guard !others.isEmpty else { return }
         for link in running.members.linkedJournals {
             let owed = others.subtracting(running.members.linkNoticesSent(link.journal))
@@ -351,7 +351,7 @@ extension SyncCoordinator {
     /// pairing or an unpairing here, and to a device that joined since. Readers' devices are
     /// never sent them.
     private func sharePairings(_ running: Running, own: SyncMembershipRecord.Resolved) async {
-        let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
+        let others = own.active.map(\.device).filter { $0 != running.identity.device }.sorted()
         guard !others.isEmpty else { return }
         guard let pairings = await MainActor.run(body: { SyncLinkedMirror.ownPairings() }) else { return }
         do {
@@ -698,7 +698,7 @@ extension SyncCoordinator {
         }
         return SyncLinkedStatus(
             shares: running.members.links(for: resolved.journal).resolve(resolved).shares, pending: running.members.pendingInvites,
-            linked: running.members.linkedJournals, ownerDevices: resolved.ownerDevices.count,
+            linked: running.members.linkedJournals, ownerDevices: resolved.active.count,
         )
     }
 }

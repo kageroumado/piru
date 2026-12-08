@@ -105,29 +105,11 @@ nonisolated struct ShareEnvelope: Codable, Equatable, Sendable {
             let keyBytes = try hpke.open(mine.sealedKey, authenticating: Self.keyAAD(header: aad, body: body))
             let box = try ChaChaPoly.SealedBox(combined: body)
             let compressed = try ChaChaPoly.open(box, using: SymmetricKey(data: keyBytes), authenticating: aad)
-            guard let plaintext = Self.inflate(compressed, limit: Self.maxBodyBytes) else { throw EnvelopeError.damaged }
+            guard let plaintext = RawInflate.inflate(compressed, limit: Self.maxBodyBytes) else { throw EnvelopeError.damaged }
             return plaintext
         } catch {
             throw EnvelopeError.damaged
         }
-    }
-
-    /// Raw-deflate `data` into at most `limit` bytes; `nil` when it is empty,
-    /// malformed, or would inflate past `limit`.
-    private static func inflate(_ data: Data, limit: Int) -> Data? {
-        guard !data.isEmpty else { return nil }
-        var output = Data(count: limit + 1)
-        let written = output.withUnsafeMutableBytes { destination in
-            data.withUnsafeBytes { source in
-                guard let out = destination.bindMemory(to: UInt8.self).baseAddress,
-                      let input = source.bindMemory(to: UInt8.self).baseAddress
-                else { return 0 }
-                return compression_decode_buffer(out, limit + 1, input, data.count, nil, COMPRESSION_ZLIB)
-            }
-        }
-        guard written > 0, written <= limit else { return nil }
-        output.count = written
-        return output
     }
 
     func encoded() throws -> Data {
@@ -144,5 +126,42 @@ nonisolated struct ShareEnvelope: Codable, Equatable, Sendable {
     /// SHA-256, which ties the key to the one body the sender sealed with it.
     static func keyAAD(header: Data, body: Data) -> Data {
         header + Data(SHA256.hash(data: body))
+    }
+}
+
+/// Raw DEFLATE (Apple's `COMPRESSION_ZLIB`) inflated under a cap: how a share's body
+/// (``ShareEnvelope``) and a sync payload (``SyncSealedEnvelope``) are opened.
+nonisolated enum RawInflate {
+    /// The first output buffer: most bodies inflate within it.
+    private static let initialBytes = 64 * 1024
+
+    /// `data` inflated into at most `limit` bytes; `nil` when it is empty, malformed, or would
+    /// inflate past `limit`. The output buffer starts at ``initialBytes`` (or four times the
+    /// input, if larger) and doubles while the stream fills it, up to `limit` + 1 bytes, so a
+    /// small body never allocates the cap. Each try decodes from the start, since
+    /// `compression_decode_buffer`, the one call Android shims, has no streaming state.
+    static func inflate(_ data: Data, limit: Int) -> Data? {
+        guard !data.isEmpty, limit > 0 else { return nil }
+        var capacity = min(limit + 1, max(initialBytes, data.count * 4))
+        while true {
+            var output = Data(count: capacity)
+            let size = capacity
+            let written = output.withUnsafeMutableBytes { destination in
+                data.withUnsafeBytes { source in
+                    guard let out = destination.bindMemory(to: UInt8.self).baseAddress,
+                          let input = source.bindMemory(to: UInt8.self).baseAddress
+                    else { return 0 }
+                    return compression_decode_buffer(out, size, input, data.count, nil, COMPRESSION_ZLIB)
+                }
+            }
+            guard written > 0 else { return nil }
+            if written < capacity {
+                output.count = written
+                return output
+            }
+            // The stream filled the buffer: it may go on past it.
+            guard capacity <= limit else { return nil }
+            capacity = min(limit + 1, capacity * 2)
+        }
     }
 }

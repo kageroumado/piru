@@ -54,7 +54,7 @@ nonisolated extension SyncMembershipStore {
     func leave(_ link: SyncLinkedJournal, stateDirectory: URL) throws {
         let sharer = try? record(for: link.journal)?.resolve()
         let share = sharer.flatMap { links(for: link.journal).resolve($0).people[link.me]?.share }
-        let owed = (sharer?.ownerDevices ?? []).map {
+        let owed = (sharer?.active ?? []).map {
             Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
         }
         var left = leftJournals

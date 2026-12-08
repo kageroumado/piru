@@ -82,7 +82,7 @@ final class SyncDevicesModel {
         do {
             let record = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
             let resolved = try record.resolve()
-            devices = resolved.ownerDevices
+            devices = resolved.active
             thisDevice = context.identity.device
             joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
         } catch {
@@ -302,7 +302,7 @@ struct SyncJoinSetup {
             if let prior = members.joinedJournal, prior != verified.welcome.record.journal,
                let oldRecord = try? members.record(for: prior),
                let resolved = try? oldRecord.resolve(),
-               resolved.ownerDevices.count <= 1 {
+               resolved.active.count <= 1 {
                 SyncSameAccount.forget(prior)
             }
             try members.install(verified, device: identity.device, stateDirectory: stateDirectory)

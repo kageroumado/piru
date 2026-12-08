@@ -9,9 +9,9 @@ private func makeIdentity() -> SyncIdentity {
 }
 
 private extension SyncMembershipRecord {
-    mutating func admit(_ identity: SyncIdentity, person: UUID, name: String = "", by signer: SyncIdentity, now: Int64) throws {
+    mutating func admit(_ identity: SyncIdentity, name: String = "", by signer: SyncIdentity, now: Int64) throws {
         try admit(
-            identity.device, person: person, signingKey: identity.signingKey.publicKey.rawRepresentation,
+            identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
             agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: name, platform: "iOS", by: signer, now: now,
         )
     }
@@ -61,9 +61,9 @@ private struct Home {
 
     init(scope: SyncShareScope = .everything, tabletPresent: Bool = true) throws {
         record = try .found(journal: UUID(), person: kiri, identity: mac, name: "Mac", platform: "macOS", now: 1)
-        try record.admit(phone, person: kiri, by: mac, now: 2)
+        try record.admit(phone, by: mac, now: 2)
         sams = try .found(journal: UUID(), person: samOwner, identity: samPhone, name: "Phone", platform: "iOS", now: 1)
-        try sams.admit(samTablet, person: samOwner, name: "Tablet", by: samPhone, now: 2)
+        try sams.admit(samTablet, name: "Tablet", by: samPhone, now: 2)
         if tabletPresent {
             try sams.present(by: samTablet, now: 3)
         }
@@ -208,7 +208,7 @@ struct SyncLinksRecordTests {
         #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
         #expect(try !home.follow())
         let laptop = makeIdentity()
-        try home.sams.admit(laptop, person: home.samOwner, by: home.samPhone, now: 5)
+        try home.sams.admit(laptop, by: home.samPhone, now: 5)
         try home.sams.present(by: laptop, now: 6)
         try home.sams.remove(home.samTablet.device, by: home.samPhone, now: 7)
         #expect(try home.follow())
@@ -236,7 +236,7 @@ struct SyncLinksRecordTests {
         let foreign = SyncIdentity(
             device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey(),
         )
-        try home.sams.admit(foreign, person: home.samOwner, by: home.samPhone, now: 5)
+        try home.sams.admit(foreign, by: home.samPhone, now: 5)
         try home.sams.present(by: foreign, now: 6)
         try home.follow()
         #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
@@ -256,7 +256,7 @@ struct SyncLinksRecordTests {
     @Test
     func `An owner device's id never goes to a linked person`() throws {
         var home = try Home()
-        try home.sams.admit(home.phone, person: home.samOwner, by: home.samPhone, now: 5)
+        try home.sams.admit(home.phone, by: home.samPhone, now: 5)
         try home.sams.present(by: home.phone, now: 6)
         try home.follow()
         #expect(try home.active() == [home.samPhone.device, home.samTablet.device])
@@ -264,7 +264,7 @@ struct SyncLinksRecordTests {
             try home.links.admit(#require(home.own.members[home.phone.device]), person: home.sam, by: home.mac, own: home.own, now: 20)
         }
         // The tablet joins Kiri's journal too: from then on it is hers alone.
-        try home.record.admit(home.samTablet, person: home.kiri, by: home.mac, now: 30)
+        try home.record.admit(home.samTablet, by: home.mac, now: 30)
         #expect(try home.active() == [home.samPhone.device])
         #expect(try home.own.isActive(home.samTablet.device))
         #expect(try home.resolved.membership(over: home.own).devices[home.samTablet.device]?.person == home.kiri)
@@ -368,7 +368,7 @@ struct SyncLinksRecordTests {
         var devices: [SyncIdentity] = []
         for index in 0 ..< 20 {
             let device = makeIdentity()
-            try home.sams.admit(device, person: home.samOwner, by: home.samPhone, now: Int64(10 + index))
+            try home.sams.admit(device, by: home.samPhone, now: Int64(10 + index))
             try home.sams.present(by: device, now: Int64(40 + index))
             devices.append(device)
         }
@@ -384,7 +384,7 @@ struct SyncLinksRecordTests {
         while try #require(home.resolved.people[home.sam]?.admissions) < SyncLinksRecord.maxAdmissions {
             try home.sams.remove(extras.removeFirst().device, by: home.samPhone, now: 100 + churned)
             let fresh = makeIdentity()
-            try home.sams.admit(fresh, person: home.samOwner, by: home.samPhone, now: 100 + churned)
+            try home.sams.admit(fresh, by: home.samPhone, now: 100 + churned)
             try home.sams.present(by: fresh, now: 100 + churned)
             extras.append(fresh)
             try home.follow(now: 100 + churned)
@@ -394,7 +394,7 @@ struct SyncLinksRecordTests {
         #expect(churned == 16)
         try home.sams.remove(extras.removeFirst().device, by: home.samPhone, now: 199)
         let late = makeIdentity()
-        try home.sams.admit(late, person: home.samOwner, by: home.samPhone, now: 200)
+        try home.sams.admit(late, by: home.samPhone, now: 200)
         try home.sams.present(by: late, now: 201)
         try home.follow(now: 202)
         #expect(try !home.active().contains(late.device))
@@ -482,7 +482,7 @@ struct SyncLinksRecordTests {
         var index = 0
         while try #require(home.resolved.people[home.sam]?.admissions) < SyncLinksRecord.maxAdmissions {
             let device = makeIdentity()
-            try home.sams.admit(device, person: home.samOwner, name: longName, by: home.samPhone, now: Int64(100 + index))
+            try home.sams.admit(device, name: longName, by: home.samPhone, now: Int64(100 + index))
             try home.sams.present(by: device, now: Int64(100 + index))
             try home.follow(by: home.phone, now: Int64(100 + index))
             try home.sams.remove(device.device, by: home.samPhone, now: Int64(100 + index))
@@ -697,7 +697,7 @@ struct SyncLinkedEndToEndTests {
             journal: journal, person: samPerson, identity: samPhone.identity, name: "Sam's iPhone", platform: "iOS", now: 1,
         )
         try record.admit(
-            samMac.identity.device, person: samPerson, signingKey: samMac.identity.signingKey.publicKey.rawRepresentation,
+            samMac.identity.device, signingKey: samMac.identity.signingKey.publicKey.rawRepresentation,
             agreementKey: samMac.identity.agreementKey.publicKey.rawRepresentation, name: "Mac", platform: "macOS",
             by: samPhone.identity, now: 2,
         )
