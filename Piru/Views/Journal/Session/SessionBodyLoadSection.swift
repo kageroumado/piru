@@ -133,7 +133,7 @@ struct BodyLoadRowLabel: View {
 /// doses that have all worn off shows nothing.
 ///
 /// The model is built here, in a body that holds no state, so it is rebuilt
-/// when the entries, colors, physiology or current minute change. The fold state
+/// when the entries, colors or physiology change. The fold state
 /// lives in ``SessionBodyLoadRows``, so expanding a curve re-renders the rows without
 /// rebuilding the model.
 struct SessionBodyLoadSection: View {
@@ -149,14 +149,12 @@ struct SessionBodyLoadSection: View {
     var activeOnly = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { _ in
-            let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap)
-            SessionBodyLoadRows(
-                model: model,
-                header: header,
-                isShown: !model.isEmpty && !(activeOnly && model.active.isEmpty),
-            )
-        }
+        let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap)
+        SessionBodyLoadRows(
+            model: model,
+            header: header,
+            isShown: !model.isEmpty && !(activeOnly && model.active.isEmpty),
+        )
     }
 }
 

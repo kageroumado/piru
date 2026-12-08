@@ -7,8 +7,10 @@ struct AlcoholBACReadout: View {
     let active: ActiveSubstance
 
     var body: some View {
-        if active.name.lowercased() == "alcohol", let course = active.zeroOrderCourse,
-           let vd = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: active.name).vdLPerKg {
+        if let substance = SubstanceLibrary.lookup(active.name),
+           let alcohol = SubstanceLibrary.lookup("Alcohol"), substance.id == alcohol.id,
+           let course = active.zeroOrderCourse,
+           let vd = SubstanceLibrary.distributionVolumeLitersPerKilogram(for: substance) {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let profile = UserProfileStore.shared
                 if let bac = course.bloodAlcoholGramsPerDeciliter(at: context.date, weightKg: profile.effectiveWeightKg, vdLitersPerKg: vd) {

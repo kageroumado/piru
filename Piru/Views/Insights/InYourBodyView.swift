@@ -146,10 +146,9 @@ struct InYourBodyView: View {
                     .sectionHeader()
                     .padding(.leading, Spacing.xs)
 
-                TimelineView(.periodic(from: .now, by: 60)) { context in
-                    let current = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: substanceColors.colorMap, now: context.date)
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
                     VStack(spacing: Spacing.xl) {
-                        ForEach(current) { active in
+                        ForEach(activeSubstances) { active in
                             activeSubstanceCard(active)
                         }
                     }
