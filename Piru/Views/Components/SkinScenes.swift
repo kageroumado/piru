@@ -423,8 +423,6 @@ nonisolated struct HebiCity: Sendable {
     }
 }
 
-nonisolated extension SceneRenderer {}
-
 nonisolated extension SceneRenderer {
     // MARK: - Selenia: the engraved wheel
 
