@@ -14045,7 +14045,7 @@
       "Jacob S, Ruus P, Hermann R, et al. Oral administration of RAC-alpha-lipoic acid modulates insulin sensitivity in patients with type-2 diabetes mellitus: a placebo-controlled pilot trial. Free Radic Biol Med 1999;27(3-4):309-314",
       "Jibril AT, Jayedi A, Shab-Bidar S. Efficacy and safety of oral alpha-lipoic acid supplementation for type 2 diabetes management: a systematic review and dose-response meta-analysis of randomized trials. Endocr Connect 2022;11(10):e220322",
       "Heerfordt IM, et al. Alpha-lipoic acid: high risk, little reward. A case of severe intoxication. Clin Nutr ESPEN 2026;72:102936",
-      "PMID 9876998"
+      "Investigations on the pharmacokinetics of alpha-lipoic acid in healthy volunteers."
     ],
     "data_gaps": []
   },
@@ -34271,7 +34271,7 @@
     "mechanism_summary": "Catechin Polyphenol Mixture (EGCG); Caffeine Unless Decaffeinated",
     "effects": [],
     "references": [
-      "PMID 12376503",
+      "Pharmacokinetics of tea catechins after ingestion of green tea and (-)-epigallocatechin-3-gallate by humans: formation of different metabolites and individual variability.",
       "Ullmann U, Haller J, Decourt J, et al. A single ascending dose study of epigallocatechin gallate in healthy volunteers. J Int Med Res 2003;31(2):88-101",
       "EFSA Panel on Food Additives and Nutrient Sources added to Food (ANS). Scientific opinion on the safety of green tea catechins. EFSA J 2018;16(4):5239",
       "Commission Regulation (EU) 2022/2340, Annex (green tea extracts containing (-)-epigallocatechin-3-gallate), Official Journal of the European Union, 2022",
@@ -34295,9 +34295,9 @@
       "Hursel R, Viechtbauer W, Westerterp-Plantenga MS. The effects of green tea on weight loss and weight maintenance: a meta-analysis. Int J Obes 2009;33(9):956-961",
       "Scholey A, Downey LA, Ciorciari J, et al. Acute neurocognitive effects of epigallocatechin gallate (EGCG). Appetite 2012;58(2):767-770",
       "Wightman EL, Haskell CF, Forster JS, Veasey RC, Kennedy DO. Epigallocatechin gallate, cerebral blood flow parameters, cognitive performance and mood in healthy humans: a double-blind, placebo-controlled, crossover investigation. Hum Psychopharmacol 2012;27(2):177-186",
-      "10.1016/j.ejphar.2014.06.014",
-      "PMID 11251015",
-      "PMID 12960117"
+      "The activity of catechol-O-methyltransferase (COMT) is not impaired by high doses of epigallocatechin-3-gallate (EGCG) in vivo",
+      "Phase I trial of oral green tea extract in adult patients with solid tumors.",
+      "Pharmacokinetics and safety of green tea polyphenols after multiple-dose administration of epigallocatechin gallate and polyphenon E in healthy individuals."
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -62648,7 +62648,7 @@
     "references": [
       "Wang H et al. Oral vitamin B12 versus intramuscular vitamin B12 for vitamin B12 deficiency. Cochrane Database Syst Rev 2018;3:CD004655",
       "Sharabi A, Cohen E, Sulkes J, Garty M. Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route. Br J Clin Pharmacol 2003;56(6):635-638",
-      "10.17226/6015",
+      "Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline",
       "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
       "Institute of Medicine. Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline. Washington, DC: National Academies Press; 1998. Chapter 9, Vitamin B12; doi:10.17226/6015",
       "Cyanocobalamin Injection, USP (Meitheal Pharmaceuticals). DailyMed label",
@@ -62660,7 +62660,7 @@
       "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
       "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
       "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
-      "10.1182/blood.v92.4.1191"
+      "Effective treatment of cobalamin deficiency with oral cobalamin"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -62842,7 +62842,7 @@
       "Neale RE et al. The D-Health Trial: a randomised controlled trial of the effect of vitamin D on mortality. Lancet Diabetes Endocrinol 2022;10(2):120-128",
       "Sanders KM et al. Annual high-dose oral vitamin D and falls and fractures in older women: a randomized controlled trial. JAMA 2010;303(18):1815-1822",
       "Burt LA et al. Effect of high-dose vitamin D supplementation on volumetric bone density and bone strength: a randomized clinical trial. JAMA 2019;322(8):736-745",
-      "10.17226/13050"
+      "Dietary Reference Intakes for Calcium and Vitamin D"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -63479,7 +63479,7 @@
     "effects": [],
     "references": [
       "Age-Related Eye Disease Study Research Group. A randomized, placebo-controlled, clinical trial of high-dose supplementation with vitamins C and E, beta carotene, and zinc for age-related macular degeneration and vision loss: AREDS report no. 8. Arch Ophthalmol 2001;119(10):1417-1436",
-      "10.17226/10026",
+      "Dietary Reference Intakes for Vitamin A, Vitamin K, Arsenic, Boron, Chromium, Copper, Iodine, Iron, Manganese, Molybdenum, Nickel, Silicon, Vanadium, and Zinc",
       "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
       "Institute of Medicine. Dietary Reference Intakes for Vitamin A, Vitamin K, Arsenic, Boron, Chromium, Copper, Iodine, Iron, Manganese, Molybdenum, Nickel, Silicon, Vanadium, and Zinc. Washington, DC: National Academy Press; 2001. Chapter 12, Zinc; doi:10.17226/10026",
       "Scientific Committee on Food. Opinion on the Tolerable Upper Intake Level of Zinc (expressed 5 March 2002). In: EFSA, Tolerable Upper Intake Levels for Vitamins and Minerals, 2006",
@@ -63493,7 +63493,7 @@
       "Ciprofloxacin tablets, prescribing information (DailyMed)",
       "Tetracycline hydrochloride capsules, prescribing information (DailyMed)",
       "Penicillamine capsules, prescribing information (DailyMed)",
-      "PMID 12546170"
+      "Effect of omeprazole on plasma zinc levels after oral zinc administration"
     ],
     "data_gaps": [
       "half_life_minutes"
