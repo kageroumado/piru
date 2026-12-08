@@ -4,14 +4,7 @@ import Testing
 /// The shared name-key mechanism the hardcoded pharmacology tables funnel
 /// through, and the cross-table guarantees the unification rests on.
 @Suite("PharmacologyNameKey")
-@MainActor
-struct PharmacologyNameKeyTests {
-    /// `isCalibratedTrigger` resolves against the `model-calibrated` flag installed at index build, so
-    /// this suite needs the store up rather than relying on another suite having warmed it.
-    init() {
-        _ = SubstanceStore.shared
-    }
-
+nonisolated struct PharmacologyNameKeyTests {
     @Test
     func `fold lowercases and trims whitespace and newlines`() {
         #expect(PharmacologyNameKey.fold("  Caffeine\n") == "caffeine")
@@ -64,7 +57,10 @@ struct PharmacologyNameKeyTests {
     /// own name, while `SubstanceModelDatabase` aliases it to amphetamine because it must inherit
     /// amphetamine's model scalars. A merged table would break one side or the other.
     @Test
+    @MainActor
     func `The shared and model tables keep their own alias relations`() {
+        // The store installs the model-calibrated flags when it builds its indexes.
+        _ = SubstanceStore.shared
         #expect(PharmacologyNameKey.sharedAliases["lisdexamfetamine"] == nil)
         #expect(SubstanceModelDatabase.isCalibratedTrigger("lisdexamfetamine"))
     }
@@ -87,7 +83,7 @@ struct PharmacologyNameKeyTests {
 /// The receptor-target fold shared by the display canonicalizer, the binding
 /// dedup key, and the signature-axis matcher.
 @Suite("ReceptorTargetKey")
-struct ReceptorTargetKeyTests {
+nonisolated struct ReceptorTargetKeyTests {
     @Test
     func `display strips qualifiers, enantiomer prefixes, and receptor suffixes`() {
         #expect(ReceptorTargetKey.display("NMDA receptor (PCP site)") == "NMDA")

@@ -57,9 +57,13 @@ struct SkinTypeTests {
     func `A skin with a custom face has no root font design`() {
         // A root `.fontDesign` replaces every SwiftUI font in the tree, wrapped
         // custom faces included; only UIKit's navigation bar escapes it.
-        for skin in Skin.allCases where skin.typeface.display != nil || skin.typeface.label != nil {
+        // Glyph is the exception, on purpose: it wants one monospace
+        // everywhere and its blackletter only where the bar draws it.
+        for skin in Skin.allCases where skin != .glyph && (skin.typeface.display != nil || skin.typeface.label != nil) {
             #expect(skin.fontDesign == nil, "\(skin.rawValue) sets fontDesign, which would erase its custom faces")
         }
+        #expect(Skin.glyph.fontDesign == .monospaced)
+        #expect(Skin.glyph.typeface.display != nil && Skin.glyph.typeface.label == nil)
     }
 
     @Test

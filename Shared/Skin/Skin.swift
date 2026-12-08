@@ -57,14 +57,17 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// Paper garden — Origami's washi and Kaze's raked sand: matte paper,
     /// washi red, stones and moss, sakura petals.
     case paperGarden
-    /// Aurora — from the author's ambient-art app Hotaru. Fireflies over a
-    /// dark meadow, an aurora at the top.
+    /// Aurora — from the author's ambient-art app Hotaru. A lake in the
+    /// north under an aurora that sweeps the whole sky and lies again in the
+    /// water, with Hotaru's fireflies on the near bank.
     ///
     /// The case, the raw value and the catalog namespace all stay `hotaru`:
     /// the raw value is the persisted choice, so renaming it would drop this
     /// skin for anyone already wearing it. Only the picker name is Aurora.
     case hotaru
-    /// Yuki — the author's Pomodoro. Periwinkle, snow and frost, dual.
+    /// Yuki — the author's Pomodoro, as a window in winter. Periwinkle, snow
+    /// and frost on frosted glass, and a scene that keeps the timer's own
+    /// rhythm on the wall clock: twenty-five minutes of snow, five of clear sky.
     case yuki
     /// Hebi arcade — the snake game's Neon City: magenta and cyan phosphor,
     /// a perspective grid, a pixel face.
@@ -76,9 +79,10 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// Piru in its sidebar. Their black ground, paper ink, cyan and signal
     /// lime; square hairline panels, nothing moving.
     case substanceWiki
-    /// Hanabi (花火) — the co-op card game. Its night sky over a festival, and
-    /// its five card suits as the semantic pairs; fireworks climb and burst
-    /// behind everything.
+    /// Hanabi (花火) — the co-op card game's colors, on the night a whole
+    /// valley lights its own fireworks. Indigo night and sodium lamplight;
+    /// the five card suits are the semantic pairs, and behind everything is
+    /// a hillside of house lights with powder going up from every barrio.
     case hanabi
     /// Selenia — the natal-chart app (its folder is still the pre-rename
     /// Ecliptica). Engraved gold on a plum night, its four elements as the
@@ -89,6 +93,14 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// pairs, storybook lettering, cards of frosted glass, and a fractal
     /// of light folded through mirrors drifting behind everything.
     case kaleidoscope
+    /// Glyph — a garden drawn out of characters, after the author's Glyph
+    /// Garden theme for Discord and the look of ely.pink since its glyph
+    /// world. A near-black ground, iris lilac leading the pinks, panels that
+    /// are nothing but four corner brackets, everything set in one monospace
+    /// face under blackletter page names, and behind it all flowers whose
+    /// petals are digits: a bed along the bottom, wisteria from the top,
+    /// petals falling. The older ``elyPink`` is the site as it was, and stays.
+    case glyph
     /// Gatsby — black lacquer and champagne gold, gold-foil Limelight titles,
     /// gilded buttons, and a supercar under a skyline behind everything.
     case gatsby
@@ -118,7 +130,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// palettes last.
     private static let shelf: [Skin] = [
         .piru, .doseWiki,
-        .tsuki, .hebi, .gatsby, .kaleidoscope, .kumo, .jellyfish, .selenia, .hanabi, .yuki, .astrelia, .hotaru, .irie,
+        .tsuki, .hebi, .gatsby, .kaleidoscope, .glyph, .kumo, .jellyfish, .selenia, .hanabi, .yuki, .astrelia, .hotaru, .irie,
         .elyPink, .substanceWiki,
         .graphite, .linen, .slate,
     ]
@@ -141,9 +153,10 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .linen, .slate: .palette
         // Partnership skins: ely.pink is the author's homepage, dose.wiki and
         // substance.wiki the partner encyclopedias. They advertise someone
-        // else, so they are never sold.
+        // else, so they are never sold. Glyph is the site's look too, but a
+        // skin in its own right with a scene of its own, and it is sold.
         case .elyPink, .doseWiki, .substanceWiki: .free
-        case .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .hanabi, .selenia, .kaleidoscope: .animated
+        case .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .hanabi, .selenia, .kaleidoscope, .glyph: .animated
         case .gatsby, .irie: .vanity
         }
     }
@@ -174,6 +187,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .hanabi: "Hanabi"
         case .selenia: "Selenia"
         case .kaleidoscope: "Kaleidoscope"
+        case .glyph: "Glyph"
         case .gatsby: "Gatsby"
         case .irie: "Irie"
         }
@@ -224,6 +238,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .hanabi: .hanabi
         case .selenia: .selenia
         case .kaleidoscope: Self.kaleidoscopeLookProvider?().palette ?? .kaleidoscope
+        case .glyph: .glyph
         case .gatsby: .gatsby
         case .irie: .irie
         }
@@ -389,17 +404,30 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 scene: .fireflies(SkinFireflies(
                     core: .Skin.Hotaru.Night.core, glow: .Skin.Hotaru.Night.glow,
                     fog: .Skin.Hotaru.Night.fog, tree: .Skin.Hotaru.Night.tree,
+                    peak: .Skin.Hotaru.Night.peak, snow: .Skin.Hotaru.Night.snow,
+                    water: .Skin.Hotaru.Night.water, pearl: .Skin.Hotaru.Night.pearl,
                     aurora: [.Skin.Hotaru.Night.aurora1, .Skin.Hotaru.Night.aurora2, .Skin.Hotaru.Night.aurora3, .Skin.Hotaru.Night.aurora4],
                 )),
-                glyphs: [SkinGlyph("✦", .Skin.Hotaru.Night.core), SkinGlyph("✧", .Skin.Hotaru.Night.glow), SkinGlyph("·", .Skin.Hotaru.Night.core)],
+                // No loose stickers: the stars are the scene's own, and a
+                // glyph drifting over the lake reads as a thing in the sky.
+                glyphs: [],
                 frameCorners: nil,
                 tapGlyph: SkinGlyph("✦", .Skin.Hotaru.Night.glow),
             )
         case .yuki:
+            // A window in winter that keeps Yuki's 25 and 5 on the wall clock:
+            // see `YukiScene.swift`.
             SkinDecorations(
-                scene: .snow(SkinSnow(flake: .Skin.Yuki.Snow.flake, frost: .Skin.Yuki.Snow.frost)),
-                glyphs: [SkinGlyph("❄", .Skin.Yuki.Snow.flake), SkinGlyph("✻", .Skin.Yuki.Snow.frost), SkinGlyph("❅", accentMark)],
-                frameCorners: (SkinGlyph("❄", .Skin.Yuki.Snow.flake), SkinGlyph("✻", .Skin.Yuki.Snow.frost)),
+                scene: .snow(SkinSnow(
+                    flake: .Skin.Yuki.Snow.flake, frost: .Skin.Yuki.Snow.frost,
+                    hill: .Skin.Yuki.Snow.hill, drift: .Skin.Yuki.Snow.drift, pine: .Skin.Yuki.Snow.pine,
+                    moon: .Skin.Yuki.Snow.moon, window: .Skin.Yuki.Snow.window,
+                )),
+                // No loose stickers and no corner glyphs: the scene grows its
+                // own crystals, and a glyph snowflake beside one reads as clip
+                // art.
+                glyphs: [],
+                frameCorners: nil,
                 tapGlyph: SkinGlyph("❄", .Skin.Yuki.Snow.flake),
             )
         case .hebi:
@@ -436,8 +464,8 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 tapGlyph: SkinGlyph("✦", semantic(.caution, .accent)),
             )
         case .hanabi:
-            // The game's menu: a static star field under drifting sparkles,
-            // and its `FireworkScene` bursts in the five card suits.
+            // A valley firing from every barrio at once, after Medellín's
+            // Alborada: see `HanabiScene.swift`.
             SkinDecorations(
                 scene: .fireworks(SkinFireworks(
                     suits: [
@@ -446,14 +474,14 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                     ],
                     spark: .Skin.Hanabi.Burst.spark,
                     star: .Skin.Hanabi.Burst.star,
+                    lamp: .Skin.Hanabi.Valley.lamp,
+                    hill: .Skin.Hanabi.Valley.hill,
+                    haze: .Skin.Hanabi.Valley.haze,
+                    smoke: .Skin.Hanabi.Valley.smoke,
                 )),
-                // Four-point sparks only: ✳ / ✲ read as asterisks against copy,
-                // which is the same trap ely.pink's blinkies fell into.
-                glyphs: [
-                    SkinGlyph("✦", .Skin.Hanabi.Burst.spark), SkinGlyph("✧", accentMark),
-                    SkinGlyph("✦", semantic(.caution, .accent)), SkinGlyph("✧", semantic(.danger, .accent)),
-                    SkinGlyph("⋆", semantic(.success, .accent)),
-                ],
+                // No loose stickers: the sky belongs to the powder, and a
+                // spark drifting through it reads as a dud.
+                glyphs: [],
                 frameCorners: (SkinGlyph("✦", semantic(.caution, .accent)), SkinGlyph("✧", accentMark)),
                 tapGlyph: SkinGlyph("✦", semantic(.caution, .accent)),
             )
@@ -476,6 +504,23 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 ],
                 frameCorners: (SkinGlyph("✦", accentMark), SkinGlyph("☾", .Skin.Selenia.Wheel.star)),
                 tapGlyph: SkinGlyph("✦", accentMark),
+            )
+        case .glyph:
+            // The Glyph Garden theme's flowers: see `GlyphGarden.swift`.
+            SkinDecorations(
+                // The theme's inks, in the order `GlyphGarden.inkNames`
+                // gives them.
+                scene: .glyphGarden(SkinGlyphGarden(inks: [
+                    .Skin.Glyph.Garden.red, .Skin.Glyph.Garden.deep, .Skin.Glyph.Garden.wine, .Skin.Glyph.Garden.rose,
+                    .Skin.Glyph.Garden.pink, .Skin.Glyph.Garden.pale, .Skin.Glyph.Garden.white, .Skin.Glyph.Garden.cream,
+                    .Skin.Glyph.Garden.gold, .Skin.Glyph.Garden.mauve, .Skin.Glyph.Garden.violet, .Skin.Glyph.Garden.lilac,
+                    .Skin.Glyph.Garden.blue, .Skin.Glyph.Garden.stem, .Skin.Glyph.Garden.leaf, .Skin.Glyph.Garden.moss,
+                    .Skin.Glyph.Garden.twig,
+                ])),
+                // No stickers: the petals that fall are the garden's own.
+                glyphs: [],
+                frameCorners: nil,
+                tapGlyph: SkinGlyph("✿", .Skin.Glyph.Garden.violet),
             )
         case .kaleidoscope:
             // The window is the whole scene. No stickers: loose glyphs
@@ -536,8 +581,17 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     var cardInsetDash: Color? {
         switch self {
         case .elyPink: accentMark
-        case .piru, .graphite, .linen, .slate, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .kaleidoscope, .gatsby, .irie: nil
+        case .piru, .graphite, .linen, .slate, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .kaleidoscope, .glyph, .gatsby, .irie: nil
         }
+    }
+
+    /// Corner brackets in place of a card's edge: the site's `--brackets`.
+    /// A panel there has no fill and no outline, only a short square mark at
+    /// each of its four corners, and the page shows through it. A treatment
+    /// of the edged surface, as the inset dash is. `nil` for skins whose
+    /// cards carry a whole edge.
+    var cardBrackets: Color? {
+        self == .glyph ? palette.stroke : nil
     }
 
     /// Liquid glass on a soft skin's cards: the card is a tinted material the
@@ -555,7 +609,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 .Skin.Kaleidoscope.Glass.orchid, .Skin.Kaleidoscope.Glass.grape,
                 .Skin.Kaleidoscope.Glass.dragonfruit,
             ])
-        case .piru, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .gatsby, .irie: nil
+        case .piru, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .doseWiki, .substanceWiki, .hanabi, .selenia, .glyph, .gatsby, .irie: nil
         }
     }
 
@@ -566,8 +620,8 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .elyPink, .astrelia: 3
         case .paperGarden: 2
-        // substance.wiki sets `--radius: 0`.
-        case .hebi, .substanceWiki: 0
+        // substance.wiki sets `--radius: 0`, and nothing on ely.pink is rounded.
+        case .hebi, .substanceWiki, .glyph: 0
         case .piru, .graphite, .linen, .slate, .tsuki, .jellyfish, .hotaru, .yuki, .kumo, .doseWiki, .hanabi, .selenia, .kaleidoscope, .gatsby, .irie: nil
         }
     }
@@ -600,6 +654,13 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .tsuki, .jellyfish, .hotaru, .yuki, .kumo, .doseWiki, .hanabi: SkinTitleOutline(
                 fill: nil, stroke: nil,
                 shadow: palette.titleShadow, shadowOffset: .zero, shadowBlur: 14,
+            )
+        // The site's `--text-bloom`, the pink its big names sit in, held
+        // close to the letters: on a ground this dark a wide glow shows
+        // where the bar's label cuts it off, as a faint box.
+        case .glyph: SkinTitleOutline(
+                fill: palette.titleFill, stroke: nil,
+                shadow: palette.titleShadow.opacity(0.6), shadowOffset: .zero, shadowBlur: 5,
             )
         // Ink with a hard sakura drop, no outline: a stamp on paper.
         case .paperGarden: SkinTitleOutline(
@@ -660,9 +721,14 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         // glass's own colors. Never `.frosted`: that card has no material, and
         // copy set on a card the scene shows through sharp cannot be read.
         case .kaleidoscope: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 14)
+        // The site's panels: flat, no shadow. A card draws its corners and
+        // nothing else (`cardBrackets`); a capsule keeps this hairline.
+        case .glyph: .edged(stroke: palette.stroke.opacity(0.5), strokeWidth: 1, shadow: .clear, shadowOffset: .zero)
         case .jellyfish: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 18)
         case .hotaru: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 16)
-        case .yuki: .soft(stroke: palette.stroke, glow: palette.shadow, glowRadius: 12)
+        // Frosted: the cards are panes of the same window, and the snow
+        // goes on falling behind them.
+        case .yuki: .frosted(stroke: palette.stroke, highlight: palette.shadow)
         case .paperGarden: .paper(stroke: palette.stroke, grain: palette.shadow)
         case .hebi: .neon(stroke: palette.stroke, glow: palette.shadow)
         case .kumo: .frosted(stroke: palette.stroke, highlight: palette.shadow)
@@ -692,6 +758,12 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     var fontDesign: Font.Design? {
         switch self {
         case .piru, .graphite, .linen, .slate, .elyPink, .astrelia, .paperGarden, .hotaru, .hebi, .kumo, .doseWiki, .substanceWiki, .kaleidoscope, .gatsby, .irie: nil
+        // Glyph is the one skin with both a design and a face, and wants what
+        // the rule above warns of: the site is set in one monospace
+        // throughout, with only its page names in blackletter. The design
+        // makes every SwiftUI font monospace, and the face survives where
+        // the site has it, in the navigation bar's large titles.
+        case .glyph: .monospaced
         // Selenia sets its plates in system serif — engraved, with Roman
         // numerals on a plate.
         case .selenia: .serif
@@ -711,7 +783,11 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .piru, .graphite, .linen, .slate, .tsuki, .jellyfish, .yuki, .hotaru, .kumo, .substanceWiki, .hanabi, .selenia: SkinTypeface(display: nil, label: nil)
         // Henny Penny (OFL): storybook lettering that bounces off its
         // baseline and curls at the ends, a Wonderland title page.
-        case .kaleidoscope: SkinTypeface(display: "Henny Penny", label: nil)
+        case .kaleidoscope: SkinTypeface(display: "Henny Penny", label: nil, setsNames: false)
+        // UnifrakturCook (OFL, 43 KB), the site's `--f-display`, for its page
+        // names. Everything else is the system monospace, through
+        // ``fontDesign``, standing in for the site's IBM Plex Mono.
+        case .glyph: SkinTypeface(display: "UnifrakturCook", label: nil, displayScale: 1.08, setsNames: false)
         // Fredoka (variable, 159 KB) for titles; DotGothic16 (2 MB, includes
         // kana + JIS kanji) for chips and badges. Both SIL OFL, in Piru/Fonts.
         case .elyPink: SkinTypeface(display: "Fredoka", label: "DotGothic16")
@@ -736,7 +812,9 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
 
     /// Titles cut from gold: the navigation bar's and every SwiftUI hero
     /// title, painted with ``SkinGilding/titleStops`` over a dark drop.
-    /// Replaces ``titleOutline``'s fill and shadow where it is set.
+    /// Replaces ``titleOutline``'s fill and shadow at night only: gold leaf
+    /// has nothing to shine against on a day sky or on cream, so by day the
+    /// title is ``titleOutline``'s ink.
     var titleFoil: SkinGilding? {
         self == .gatsby ? gilding : nil
     }
@@ -757,7 +835,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
                 ink: .Skin.Irie.Gilt.ink,
                 stripe: [.Skin.Irie.Stripe.red, .Skin.Irie.Stripe.gold, .Skin.Irie.Stripe.green],
             )
-        case .piru, .doseWiki, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .substanceWiki, .hanabi, .selenia, .kaleidoscope: nil
+        case .piru, .doseWiki, .graphite, .linen, .slate, .elyPink, .tsuki, .astrelia, .jellyfish, .paperGarden, .hotaru, .yuki, .hebi, .kumo, .substanceWiki, .hanabi, .selenia, .kaleidoscope, .glyph: nil
         }
     }
 }
@@ -949,6 +1027,18 @@ struct SkinPalette: Sendable {
         info: (.Skin.Selenia.Semantic.Info.text, .Skin.Selenia.Semantic.Info.accent),
     )
 
+    static let glyph = SkinPalette(
+        accent: .Skin.Glyph.Accent.text, accentMark: .Skin.Glyph.Accent.mark, onAccent: .Skin.Glyph.Accent.on,
+        secondaryLabel: .Skin.Glyph.Text.secondary,
+        background: .Skin.Glyph.Surface.background, cardBackground: .Skin.Glyph.Surface.card, inputBackground: .Skin.Glyph.Surface.input,
+        eyebrow: .Skin.Glyph.eyebrow, stroke: .Skin.Glyph.stroke, shadow: .Skin.Glyph.shadow,
+        titleFill: .Skin.Glyph.Title.fill, titleStroke: .Skin.Glyph.Title.stroke, titleShadow: .Skin.Glyph.Title.shadow,
+        danger: (.Skin.Glyph.Semantic.Danger.text, .Skin.Glyph.Semantic.Danger.accent),
+        caution: (.Skin.Glyph.Semantic.Caution.text, .Skin.Glyph.Semantic.Caution.accent),
+        success: (.Skin.Glyph.Semantic.Success.text, .Skin.Glyph.Semantic.Success.accent),
+        info: (.Skin.Glyph.Semantic.Info.text, .Skin.Glyph.Semantic.Info.accent),
+    )
+
     static let kaleidoscope = SkinPalette(
         accent: .Skin.Kaleidoscope.Accent.text, accentMark: .Skin.Kaleidoscope.Accent.mark, onAccent: .Skin.Kaleidoscope.Accent.on,
         secondaryLabel: .Skin.Kaleidoscope.Text.secondary,
@@ -1055,6 +1145,11 @@ struct SkinTypeface: Equatable, Sendable {
     /// Multiplies the display face's point size: a face set wide (a pixel
     /// face) needs less than the style's size to fit the same line.
     var displayScale: CGFloat = 1
+    /// Whether the display face may set a substance's name at card-title
+    /// size (`substanceTitle()`). `false` for a script or a storybook hand:
+    /// its swashes carry a word the reader already knows ("My Meds") and blur
+    /// one they have to read letter by letter ("Psilocybin mushrooms").
+    var setsNames = true
 }
 
 /// The L1 status roles. A closed set — see `design-system/README.md`.
@@ -1102,7 +1197,8 @@ enum SkinScene: Sendable {
     case underwater(SkinUnderwater)
     /// Washi paper, raked sand around stones, sakura petals.
     case paper(SkinPaperGarden)
-    /// A dark meadow: fireflies, fog, a tree line, an aurora.
+    /// A northern lake: peaks, spruce, an aurora and its reflection,
+    /// fireflies on the bank. By day, nacreous cloud.
     case fireflies(SkinFireflies)
     /// Falling snow and frost at the corners.
     case snow(SkinSnow)
@@ -1112,15 +1208,19 @@ enum SkinScene: Sendable {
     case sky(SkinSky)
     /// dose.wiki: their page halos and their molecule ring, faint and slow.
     case molecule(SkinMolecule)
-    /// Hanabi: a festival night — a static star field, then rockets that rise
-    /// on a fading trail and burst in the game's five suits.
+    /// Hanabi: a hillside of house lights at night, fireworks going up
+    /// from all over it in the game's five suits, and shells from the street
+    /// below opening over the ridge.
     case fireworks(SkinFireworks)
     /// Selenia: an engraved chart wheel turning under a faint dome.
     case ephemeris(SkinEphemeris)
     /// Kaleidoscope: light in a folded space, seen through mirrors and
-    /// flown through, its colors going slowly round the wheel. Drawn by a
+    /// flown through, its colors travelling slowly along the wheel. Drawn by a
     /// shader under the canvas, which carries only the stickers.
     case kaleidoscope
+    /// Glyph: flowers drawn out of characters. A bed along the bottom,
+    /// wisteria from the top, petals falling, all of it in the wind.
+    case glyphGarden(SkinGlyphGarden)
     /// Gatsby: a supercar under a skyline — at night in dark mode, at dusk in
     /// light. Still.
     case nocturne(SkinNocturne)
@@ -1141,7 +1241,9 @@ enum SkinScene: Sendable {
     /// see `KaleidoscopeScene.frameRate`. Every other scene runs at 30.
     var frameRate: Double {
         switch self {
-        case .stickers: 20
+        // Wind in a garden is slow: nothing in it moves fast enough to
+        // want more.
+        case .stickers, .glyphGarden: 20
         case .kaleidoscope: 15
         case .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris, .nocturne, .velvet: 30
         }
@@ -1152,7 +1254,7 @@ enum SkinScene: Sendable {
     var followsTilt: Bool {
         switch self {
         case .nocturne, .velvet, .kaleidoscope: false
-        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris: true
+        case .glyphGarden, .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris: true
         }
     }
 
@@ -1161,7 +1263,7 @@ enum SkinScene: Sendable {
     var isStill: Bool {
         switch self {
         case .nocturne, .velvet: true
-        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris, .kaleidoscope: false
+        case .stickers, .nightSky, .underwater, .paper, .fireflies, .snow, .arcade, .sky, .molecule, .fireworks, .ephemeris, .kaleidoscope, .glyphGarden: false
         }
     }
 }
@@ -1227,11 +1329,28 @@ struct SkinEphemeris: Sendable {
 /// Hanabi's night. The five suits are the game's own `Theme.cardColor`
 /// values at full saturation — art, not UI roles, so they are never gated.
 struct SkinFireworks: Sendable {
+    /// Red, yellow, green, blue, white: the game's order.
     let suits: [Color]
-    /// The white core every burst ends on, and the rocket's trail.
+    /// The white core every burst opens on.
     let spark: Color
-    /// The menu's static 50-star field behind everything.
     let star: Color
+    /// The valley's lamps: sodium gold by night, amber at first light. Also
+    /// a rocket's tail and a willow's strands.
+    let lamp: Color
+    /// The hills and the roofs, as silhouettes.
+    let hill: Color
+    /// The powder's smoke lying over the valley.
+    let haze: Color
+    /// The smoke a shell leaves, and a daytime rocket's thread.
+    let smoke: Color
+}
+
+/// The Glyph Garden theme's inks (`P` in its `src/flowers.js`), in the
+/// order the garden's data names them: reds and pinks for petals, cream and
+/// gold for anthers, the lilacs of the iris and the wisteria, three greens
+/// for stem, leaf and moss, and the vine's twig.
+struct SkinGlyphGarden: Sendable {
+    let inks: [Color]
 }
 
 struct SkinMolecule: Sendable {
@@ -1255,17 +1374,38 @@ struct SkinPaperGarden: Sendable {
 }
 
 struct SkinFireflies: Sendable {
+    /// A firefly's core and its glow; the core is also the stars.
     let core: Color
     let glow: Color
+    /// Mist on the water.
     let fog: Color
+    /// The spruce and the near bank.
     let tree: Color
-    /// Green, cyan, purple, pink — cycled along the ribbons.
+    /// The range across the lake, and the snow on it.
+    let peak: Color
+    let snow: Color
+    let water: Color
+    /// The warm band of a nacreous cloud, and the sun behind the range.
+    let pearl: Color
+    /// Green, cyan, purple, pink: an aurora from its hem to its crown, and
+    /// by day the bands of the mother-of-pearl.
     let aurora: [Color]
 }
 
 struct SkinSnow: Sendable {
+    /// What falls, and by day the frost and the glitter too.
     let flake: Color
+    /// Frost on the glass, the overcast, and the stars when it clears.
     let frost: Color
+    /// The far hill and the near one, which is fresh snow.
+    let hill: Color
+    let drift: Color
+    /// The pines and the cabin, in silhouette.
+    let pine: Color
+    /// The moon by night, the low sun by day.
+    let moon: Color
+    /// The cabin's lit window.
+    let window: Color
 }
 
 struct SkinArcade: Sendable {
@@ -1360,6 +1500,14 @@ struct SkinTitleOutline: Sendable {
     /// `nil` for no outline. Only the SwiftUI hero draws it — see
     /// `SkinNavigationTitles` for why the bar never strokes.
     let stroke: Color?
+
+    /// The outline for an appearance. It is there to hold a pale fill off a
+    /// dark ground, so it is drawn at night only: by day the fill is the
+    /// skin's own ink, and an edge in the same ink only fattens the letters
+    /// until they close.
+    func stroke(in scheme: ColorScheme) -> Color? {
+        scheme == .dark ? stroke : nil
+    }
     let shadow: Color
     let shadowOffset: CGSize
     /// 0 for a hard drop; larger for a glow.

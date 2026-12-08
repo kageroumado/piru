@@ -34,7 +34,7 @@ enum PKModel {
     ///   - ka: absorption rate constant (per minute).
     ///   - minutes: time since administration.
     /// - Returns: concentration in **mg/L** (≡ µg/mL). For ethanol dosed in mg with `vdPerKg ≈ 0.6`
-    ///   this is the Widmark blood-alcohol concentration in mg/L (÷1000 for g/L, ×100 for g/dL).
+    ///   this is the Widmark blood-alcohol concentration in mg/L (÷1000 for g/L, ÷10_000 for g/dL).
     nonisolated static func concentrationAbsolute(
         dose: Double,
         bioavailability: Double,

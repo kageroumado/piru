@@ -74,7 +74,7 @@ struct ToleranceCardHeader: View {
         HStack(spacing: Spacing.md) {
             LegendDot(color: color, size: .large)
             Text(name)
-                .cardTitle()
+                .substanceTitle()
             Spacer(minLength: 8)
             Text(tolerancePercentText(level * 100))
                 .cardTitle()

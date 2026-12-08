@@ -3,7 +3,9 @@ import Foundation
 /// How an extended-release product lets its dose into the blood, as authored in
 /// `product_release`: each input's share of the dose, the lag before it starts, and
 /// how it releases. Concerta is a 22% overcoat absorbed like a tablet plus a 78%
-/// osmotic core released at a steady rate; Ritalin LA is two halves four hours apart.
+/// osmotic core released at a steady rate; Ritalin LA is two halves four hours apart;
+/// Azstarys is 30% dexmethylphenidate absorbed like a tablet plus 70% prodrug that
+/// releases it slowly over the day.
 ///
 /// This is the plasma side of the product. Its effect envelope (how long it works)
 /// is the separate ``DoseEntry/productDuration``. ``PKResolver`` turns a release into
@@ -16,6 +18,13 @@ struct ProductRelease: Hashable {
             /// plasma Tmax this input reaches on its own; `nil` means the parent's own
             /// immediate-release absorption.
             case firstOrder(timeToPeakMinutes: Double?)
+            /// Absorbed first-order with an absorption half-life of `minutes`, for an
+            /// input that enters more slowly than the parent is cleared: a prodrug
+            /// converted gradually in the gut (Azstarys's serdexmethylphenidate). Its
+            /// rate is slower than elimination, so the plasma tail follows it, and a
+            /// Tmax cannot name it (``PKModel/estimateKa(timeToPeak:ke:)`` only finds
+            /// the faster of the two rates that share one Tmax).
+            case firstOrderHalfLife(minutes: Double)
             /// Released at a constant rate across `minutes`.
             case zeroOrder(minutes: Double)
         }

@@ -17,6 +17,8 @@ struct TimelineStripBuilder {
     /// duration data have no state and appear as dots/cards only, exactly as
     /// they render as markers elsewhere.
     private let statesBySubstance: [String: [ActiveSubstanceState]]
+    /// Resolved once per log, rather than rebuilding a clearance pool per chart pixel.
+    private let zeroOrderDisplayCurvesBySubstance: [String: ZeroOrderDisplayCurve]
     /// Every state in ``statesBySubstance``, by dose time: a slice's
     /// milestones and the live edge's word read the few states near them by
     /// binary search, never the whole log per slice.
@@ -275,6 +277,7 @@ struct TimelineStripBuilder {
         let grouped = Dictionary(grouping: states) { $0.substanceName.lowercased() }
             .mapValues { $0.sorted { $0.doseTimestamp < $1.doseTimestamp } }
         statesBySubstance = grouped
+        let zeroOrderCourses = grouped.compactMapValues { TimelineCurveModel.zeroOrderCourse(for: $0) }
         statesByTime = states.sorted { $0.doseTimestamp < $1.doseTimestamp }
         longestWindowSeconds = states.map { Self.milestoneWindow($0).duration }.max() ?? 0
         let relative: [String: [Double]] = if let lookback = curveScale.lookback, !style.pkMode {
@@ -283,16 +286,28 @@ struct TimelineStripBuilder {
             [:]
         }
         relativeWeightsBySubstance = relative
-        let curveEnds = grouped.mapValues { $0.map(Self.drawMinutes(for:)) }
+        let curveEnds = Dictionary(uniqueKeysWithValues: grouped.map { key, states in
+            var ends = states.map(Self.drawMinutes(for:))
+            if let end = zeroOrderCourses[key]?.circulationEnd, let last = states.last {
+                ends[ends.count - 1] = max(ends[ends.count - 1], end.timeIntervalSince(last.doseTimestamp) / 60)
+            }
+            return (key, ends)
+        })
         let effectWeights: [String: [Double]] = style.pkMode ? [:] : Dictionary(uniqueKeysWithValues: grouped.map { key, substanceStates in
             let base = relative[key] ?? substanceStates.map(\.doseIntensity)
+            if zeroOrderCourses[key] != nil { return (key, relative[key] ?? substanceStates.map(\.doseMagnitude)) }
             let ends = curveEnds[key] ?? substanceStates.map(Self.drawMinutes(for:))
             let divisors = Self.stackDivisors(states: substanceStates, weights: base, ends: ends)
             return (key, zip(base, divisors).map { $0 / $1 })
         })
         effectWeightsBySubstance = effectWeights
+        zeroOrderDisplayCurvesBySubstance = Dictionary(uniqueKeysWithValues: zeroOrderCourses.map { key, course in
+            let weights = effectWeights[key] ?? grouped[key, default: []].map(\.doseMagnitude)
+            return (key, ZeroOrderDisplayCurve(course: course, weights: weights))
+        })
         let drawnEnds: [String: [Double]] = Dictionary(uniqueKeysWithValues: grouped.map { key, substanceStates in
             let ends = curveEnds[key] ?? substanceStates.map(Self.drawMinutes(for:))
+            if zeroOrderCourses[key] != nil { return (key, ends) }
             guard let weights = effectWeights[key] else { return (key, ends) }
             return (key, substanceStates.indices.map { i in
                 Self.visibleDrawMinutes(for: substanceStates[i], weight: weights[i], drawEnd: ends[i])
@@ -1033,6 +1048,18 @@ struct TimelineStripBuilder {
     private mutating func effectSeries(slice: Slice, grid: [(t: Date, y: CGFloat)]) -> [TimelineDayLayout.CurveSeries] {
         var result: [TimelineDayLayout.CurveSeries] = []
         for (key, states) in statesBySubstance {
+            if let curve = zeroOrderDisplayCurvesBySubstance[key], let first = states.first {
+                let values = grid.map { curve.value(at: $0.t) }
+                guard (values.max() ?? 0) > Self.minimumVisibleIntensity else { continue }
+                result.append(TimelineDayLayout.CurveSeries(
+                    color: SubstancePalette.color(for: first.canonicalName, colorMap: colorMap),
+                    points: Self.trimmed(zip(grid, values).map { TimelineDayLayout.CurvePoint(y: $0.y, v: min($1, 1)) }),
+                    isUnscaled: relativeWeightsBySubstance[key] == nil && states.allSatisfy(\.doseIsUnscaled),
+                    label: first.displayLabel(),
+                    valueBelow: min(curve.value(at: slice.bottomTime.addingTimeInterval(-60)), 1),
+                ))
+                continue
+            }
             let ends = curveEndsBySubstance[key] ?? states.map(Self.drawMinutes(for:))
             // Only states whose drawn curve overlaps this slice contribute.
             let indices = states.indices.filter { i in
@@ -1180,6 +1207,9 @@ struct TimelineStripBuilder {
     /// summed, each drawn up to `ends[i]` minutes past its dose. Unit weight
     /// would send every dose to the lane cap and flatten the peaks.
     nonisolated static func effectValue(at t: Date, states: [ActiveSubstanceState], weights: [Double], ends: [Double]) -> Double {
+        if let curve = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights) {
+            return curve.value(at: t)
+        }
         var total = 0.0
         for i in states.indices where i < weights.count && i < ends.count {
             let minutes = t.timeIntervalSince(states[i].doseTimestamp) / 60
@@ -1437,14 +1467,16 @@ struct TimelineStripBuilder {
     /// is cleared or not modeled. Reads the same ``DoseEntry/modeledKinetics(substance:)``
     /// as ``ActiveSubstanceCalculator`` (supplements and unmodeled forms contribute
     /// nothing; ≤3% counts as cleared) so the card badge and the In Your System
-    /// readout can never disagree about what is active — depot doses included, on
-    /// their long depot half-life. `substance` is the catalog's
+    /// readout agree for independently cleared doses — depot doses included, on
+    /// their long depot half-life. Alcohol has a shared remainder, shown in the
+    /// aggregate body-load readout instead. `substance` is the catalog's
     /// resolve of `entry.substance`.
     static func remainingFraction(of entry: DoseEntry, substance: Substance?, now: Date) -> Double? {
         // An unknown dose has no amount to eliminate; its bubble shows no
         // remaining percentage.
         guard !entry.isUnknownDose else { return nil }
         guard let modeled = entry.modeledKinetics(substance: substance) else { return nil }
+        guard modeled.kinetics.zeroOrder == nil else { return nil }
 
         let elapsed = now.timeIntervalSince(entry.timestamp) / 60
         let horizon = modeled.kinetics.tailMinutes(halfLives: 6)

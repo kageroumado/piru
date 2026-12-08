@@ -127,8 +127,10 @@ enum PKResolver {
     ///   slow release is the rate.
     /// - A product with an authored ``ProductRelease`` sums its inputs on the dose's
     ///   `ke`. An input with no Tmax of its own absorbs at the rate fitted to
-    ///   `baseDuration` (the parent's immediate-release profile), and a meal holds
-    ///   every input back by `mealDelayMinutes`, as it holds back the stomach.
+    ///   `baseDuration` (the parent's immediate-release profile); one with an
+    ///   absorption half-life absorbs at that rate, slower than elimination if it
+    ///   says so; and a meal holds every input back by `mealDelayMinutes`, as it
+    ///   holds back the stomach.
     /// - Anything else is one input fitted to `duration`: the product's effect
     ///   envelope or the base profile, the meal already applied.
     static func kinetics(
@@ -154,6 +156,8 @@ enum PKResolver {
                 .firstOrder(ka: PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke))
             case .firstOrder:
                 .firstOrder(ka: immediateKa)
+            case let .firstOrderHalfLife(minutes):
+                .firstOrder(ka: PKModel.ke(fromHalfLifeMinutes: minutes))
             case let .zeroOrder(minutes):
                 .zeroOrder(minutes: minutes)
             }

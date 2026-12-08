@@ -86,7 +86,9 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
     /// magnitudes (`4×0.7 → 2.8`) and a single combined dose of the same total
     /// (`80 mg → 2.8`) lands identically, so the merged curve passes one
     /// saturating Hill link and `4×20 mg ≡ 1×80 mg` falls out for free. Floored
-    /// at `minimumIntensity`; defaults to ``doseIntensity`` when not supplied.
+    /// at `minimumIntensity` for independent doses; shared zero-order pools keep
+    /// the linear magnitude without that floor. Defaults to ``doseIntensity``
+    /// when not supplied.
     let doseMagnitude: Double
 
     /// Where the substance's **sourced** heavy-dose bound falls on the

@@ -20,7 +20,7 @@ set -uo pipefail
 # Swift Testing prints its verdict with ✔/✘; under a C locale grep cannot match them and the line goes silent.
 export LC_ALL=en_US.UTF-8
 
-RUN_TIMEOUT="${RUN_TIMEOUT:-180}"     # whole-run wall clock, seconds (healthy ≈ 17s)
+RUN_TIMEOUT="${RUN_TIMEOUT:-180}"     # whole-run wall clock, seconds (healthy ≈ 75s, one test at a time)
 STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-45}"  # seconds of silence before calling it wedged
 TEST_TIMEOUT="${TEST_TIMEOUT:-60}"    # per-test allowance, seconds
 SIM_NAME="${SIM_NAME:-iPhone 18 Pro Max}"
@@ -114,6 +114,7 @@ run_suite() {
   xcodebuild test-without-building \
     -xctestrun "$xctestrun" \
     -destination "platform=iOS Simulator,id=$udid" \
+    -parallel-testing-enabled NO \
     -test-timeouts-enabled YES \
     -default-test-execution-time-allowance "$TEST_TIMEOUT" \
     ${only_args[@]+"${only_args[@]}"} >"$log" 2>&1 &

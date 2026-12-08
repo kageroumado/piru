@@ -20,6 +20,23 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "In parentheses: estimated blood alcohol, based on %@": (
+        "括号内：估算的血液酒精浓度，按 %@ 计算",
+        "括號內：估算的血液酒精濃度，按 %@ 計算",
+    ),
+    "In parentheses: estimated blood alcohol": (
+        "括号内：估算的血液酒精浓度",
+        "括號內：估算的血液酒精濃度",
+    ),
+    "Add Your Weight": ("添加你的体重", "新增你的體重"),
+    "Blood alcohol uses the average %@ until you do.": (
+        "在你添加之前，血液酒精浓度按平均体重 %@ 计算。",
+        "在你新增之前，血液酒精濃度按平均體重 %@ 計算。",
+    ),
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": (
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精浓度 %4$@",
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精濃度 %4$@",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -153,6 +170,16 @@ T = {
     "Bomb!": ("炸弹！", "炸彈！"),
     "Laser!": ("激光！", "雷射！"),
     "Snake charmed!": ("蛇被驯服了！", "蛇被馴服了！"),
+    "Speed!": ("加速！", "加速！"),
+    "Ghost!": ("幽灵！", "幽靈！"),
+    "Magnet!": ("磁铁！", "磁鐵！"),
+    "Slow-mo!": ("慢动作！", "慢動作！"),
+    "Maze!": ("迷宫！", "迷宮！"),
+    "Rivals!": ("对手来了！", "對手來了！"),
+    "Time attack!": ("限时挑战！", "限時挑戰！"),
+    "Paused": ("已暂停", "已暫停"),
+    "Pause the game": ("暂停游戏", "暫停遊戲"),
+    "Resume the game": ("继续游戏", "繼續遊戲"),
     "Limitations": ("局限性", "局限性"),
     # Settings → substance names in the app language, or English
     "English Substance Names": ("英文物质名称", "英文物質名稱"),
@@ -525,6 +552,7 @@ T = {
     # Romanized Japanese app names stay as they are, like Tsuki / Yuki / Kumo.
     "Hanabi": ("Hanabi", "Hanabi"),
     "Kaleidoscope": ("万花筒", "萬花筒"),
+    "Glyph": ("字形", "字形"),
     "Fractal": ("分形", "碎形"),
     "Halls": ("回廊", "迴廊"),
     "Detail": ("细节", "細節"),
@@ -2157,19 +2185,7 @@ T = {
     "See your heart rate here": ("在这里查看你的心率", "在這裡查看你的心率"),
     "Turn On Apple Health": ("开启“健康”", "開啟「健康」"),
     # Apple Health settings: weight footnotes by source.
-    "Synced from Apple Health. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已从“健康”同步。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已從「健康」同步。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Entered manually. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已手动输入。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已手動輸入。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Using the average 60 kg. Set yours above so estimates fit your body, since the same dose hits harder the less you weigh.": (
-        "正使用平均值 60 kg。在上方设置你的体重，让估算贴合你自己，因为越轻，同样的剂量作用越强。",
-        "正使用平均值 60 kg。在上方設定你的體重，讓估算貼合你自己，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Use the average (60 kg)": ("使用平均值（60 kg）", "使用平均值（60 kg）"),
+    "Use the average (%@)": ("使用平均值（%@）", "使用平均值（%@）"),
     "Show heart data on sessions": (
         "在场次中显示心脏数据",
         "在場次中顯示心臟資料",
@@ -9399,6 +9415,17 @@ if __name__ == "__main__":
         "Bomb!",
         "Laser!",
         "Snake charmed!",
+        "Speed!",
+        "Ghost!",
+        "Magnet!",
+        "Slow-mo!",
+        "Maze!",
+        "Rivals!",
+        "Time attack!",
+        "Paused",
+        "Pause the game",
+        "Glyph",
+        "Resume the game",
         "Rename Tab",
         "Tab name",
         "Use Original Name",
@@ -11186,6 +11213,16 @@ if __name__ == "__main__":
             "Support Piru",
             "Ko-fi, Throne, Monero or Bitcoin",
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "In parentheses: estimated blood alcohol, based on %@",
+            "In parentheses: estimated blood alcohol",
+            "Add Your Weight",
+            "Blood alcohol uses the average %@ until you do.",
+            "%@ of %@ %@ remaining, estimated blood alcohol %@",
+            "Use the average (%@)",
         }
     )
     print("--- Piru main app catalog ---")

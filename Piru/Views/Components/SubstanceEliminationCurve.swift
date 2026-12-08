@@ -251,6 +251,7 @@ private struct CurveKey: Equatable {
     let name: String
     let halfLifeMinutes: Double?
     let doses: [Dose]
+    let zeroOrderCourse: PKModel.ZeroOrderCourse?
     let projectionIntervalHours: Double?
     let projectionMedianDose: Double?
     let minute: Int
@@ -259,6 +260,7 @@ private struct CurveKey: Equatable {
         name = active.name
         halfLifeMinutes = active.halfLifeMinutes
         doses = active.doses.map { Dose(amount: $0.amount, timestamp: $0.timestamp, kinetics: $0.kinetics) }
+        zeroOrderCourse = active.zeroOrderCourse
         projectionIntervalHours = projection?.intervalHours
         projectionMedianDose = projection?.medianDose
         minute = Int(now.timeIntervalSinceReferenceDate / 60)
@@ -302,7 +304,8 @@ private struct CurveData {
         let tailMinutes = releases.map {
             $0.minutesUntilConcentration(0.03, maxMinutes: $0.tailMinutes(halfLives: 8))
         }.max() ?? 0
-        let actualEndMinutes = max(1, latestOffset + tailMinutes)
+        let pooledEnd = active.zeroOrderCourse?.circulationEnd.map { $0.timeIntervalSince(earliest) / 60 }
+        let actualEndMinutes = max(1, pooledEnd ?? (latestOffset + tailMinutes))
 
         let realDoses: [(amount: Double, offset: Double, kinetics: DoseKinetics)] = sortedDoses.map {
             ($0.amount, $0.timestamp.timeIntervalSince(earliest) / 60, $0.kinetics)
@@ -336,7 +339,10 @@ private struct CurveData {
 
         /// The amount in circulation at `t`, summed over `doses`.
         func circulating(at t: Double, _ doses: [(amount: Double, offset: Double, kinetics: DoseKinetics)]) -> Double {
-            doses.reduce(0) { sum, dose in
+            if active.zeroOrderCourse != nil {
+                return active.circulating(at: earliest.addingTimeInterval(t * 60))
+            }
+            return doses.reduce(0) { sum, dose in
                 let elapsed = t - dose.offset
                 return elapsed >= 0 ? sum + dose.amount * dose.kinetics.concentration(at: elapsed) : sum
             }

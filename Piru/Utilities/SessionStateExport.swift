@@ -152,10 +152,11 @@ extension SessionStateExport {
         // `liveWindowHours`), not merely one still inside its modeled window: a
         // long-acting compound (a vitamin, a depot) can read as "active" for
         // weeks, which must not make a days-old session render as happening now.
-        let active = InteractionChecker.activeEntries(from: allEntries)
+        let logged = allEntries.filter { $0.timestamp <= now }
+        let active = InteractionChecker.activeEntries(from: logged, at: now)
         let mostRecentActive = active.map(\.timestamp).max()
         let isLive = mostRecentActive.map { now.timeIntervalSince($0) < liveWindowHours * 3_600 } ?? false
-        let working = isLive ? active : allEntries
+        let working = isLive ? active : logged
         guard !working.isEmpty else { return nil }
         let tintMap = colors.tintMap
 
@@ -176,8 +177,17 @@ extension SessionStateExport {
         // brand can't title a total that isn't all that brand.
         var order: [String] = []
         var groups: [String: (name: String, entries: [DoseEntry], products: Set<String>)] = [:]
-        for entry in working {
-            let name = SubstanceLibrary.lookup(entry.substance)?.displayTitle ?? entry.substance
+        let workingIDs = Set(working.map(\.id))
+        for entry in logged {
+            let substance = SubstanceLibrary.lookup(entry.substance)
+            // A shared pool retains mass from drinks outside their individual
+            // effect windows. Only independent elimination follows that filter.
+            if isLive, !workingIDs.contains(entry.id),
+               SubstanceStore.shared.zeroOrderKinetics(
+                   forSubstanceName: substance?.name ?? entry.substance,
+                   weightKg: UserProfileStore.shared.effectiveWeightKg,
+               ) == nil { continue }
+            let name = substance?.displayTitle ?? entry.substance
             let key = name.lowercased()
             if groups[key] == nil { order.append(key); groups[key] = (name, [], []) }
             groups[key]?.entries.append(entry)
@@ -204,7 +214,7 @@ extension SessionStateExport {
                 )
             }
 
-        let start = states.map(\.doseTimestamp).min() ?? now
+        let start = (states.map(\.doseTimestamp) + eliminations.map(\.groupStart)).min() ?? now
         let ontology = SubjectiveEffectOntology.shared
         let noteLines = notes
             .filter { $0.kind != .summary && $0.hasContent }
@@ -394,15 +404,19 @@ extension SessionStateExport {
 
     private static func zeroOrderGroup(name: String, kinetics: PKModel.ZeroOrderKinetics, doses: [ZeroOrderDose], groupStart: Date, doseCount: Int, now: Date) -> EliminationGroup {
         let totalGrams = doses.reduce(0.0) { $0 + $1.doseMg } / 1_000
+        let course = PKModel.ZeroOrderCourse(
+            doses: doses.map { PKModel.ZeroOrderCourse.Dose(timestamp: groupStart.addingTimeInterval($0.offsetMinutes * 60), amountMg: $0.doseMg) },
+            kinetics: kinetics,
+        )
         func body(_ global: Double) -> Double { // grams
-            doses.reduce(0.0) { acc, dose in
-                let t = global - dose.offsetMinutes
-                return t >= 0 ? acc + PKModel.zeroOrderBodyContent(doseMg: dose.doseMg, at: t, kinetics: kinetics) / 1_000 : acc
-            }
+            course.content(at: groupStart.addingTimeInterval(global * 60)).remainingMg / kinetics.bioavailability / 1_000
         }
         let maxOffset = doses.map(\.offsetMinutes).max() ?? 0
         let cap = maxOffset + totalGrams * 1_000 / kinetics.vmaxMgPerMin + 180
-        let cross = crossings(body: body, total: totalGrams, targets: [0.5, 0.1, 0.02], cap: cap)
+        let cross = [0.5, 0.1, 0.02].map { fraction in
+            course.dateUntilRemaining(fraction * totalGrams * 1_000 * kinetics.bioavailability)
+                .map { $0.timeIntervalSince(groupStart) / 60 } ?? cap
+        }
         let horizon = max(cross[2], 1)
         let nowGlobal = max(0, now.timeIntervalSince(groupStart) / 60)
         let remaining = body(nowGlobal)

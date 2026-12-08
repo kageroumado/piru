@@ -8,7 +8,7 @@ import Testing
 /// filled from it. A wedge that stops short of a corner, or does not fit the
 /// layer it is drawn into, leaves a hole in the picture.
 @Suite("Kaleidoscope wedge")
-struct KaleidoscopeWedgeTests {
+nonisolated struct KaleidoscopeWedgeTests {
     private nonisolated static let middle = SIMD2<Float>(0.5, 0.5)
     private nonisolated static let layers = [CGSize(width: 131, height: 284), CGSize(width: 155, height: 226), CGSize(width: 223, height: 317), CGSize(width: 340, height: 250)]
 

@@ -3,7 +3,8 @@
   "aliases": [
     "ALCAR",
     "Acetylcarnitine",
-    "L-Acetylcarnitine"
+    "L-Acetylcarnitine",
+    "Levacecarnine"
   ],
   "category": "Supplement",
   "defaultRoute": "oral",
@@ -11,62 +12,78 @@
     {
       "route": "oral",
       "unit": "mg",
-      "doses": {
-        "threshold": 250,
-        "light": {
-          "lower": 500,
-          "upper": 1000
-        },
-        "common": {
-          "lower": 1000,
-          "upper": 2000
-        },
-        "strong": {
-          "lower": 2000,
-          "upper": 3000
-        },
-        "heavy": 4000
-      },
-      "duration": {
-        "onset": {
-          "min": 30,
-          "max": 90
-        },
-        "peak": {
-          "min": 60,
-          "max": 180
-        },
-        "offset": {
-          "min": 240,
-          "max": 480
-        },
-        "total": {
-          "min": 360,
-          "max": 720
-        }
+      "doses": {},
+      "protocolDosing": {
+        "frequency": "two or three times daily",
+        "notes": "The labeled daily total of Nicetile is 0.5 to 1.5 g, split into two or three doses; each tablet or sachet contains 500 mg. Acetyl-L-carnitine as the inner salt; 590 mg of the hydrochloride carries 500 mg. Nicetile is a prescription medicine in Italy for mechanical and inflammatory injury of peripheral nerve trunks and roots. A label regimen, not a recommendation.",
+        "source": "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP"
       }
     }
   ],
-  "effects": [
-    "Crosses blood-brain barrier — donates acetyl group for acetylcholine synthesis",
-    "Mitochondrial fatty acid transport support",
-    "Investigated for cognitive decline, neuropathy, and depression (modest evidence)",
-    "May improve sperm motility and male fertility",
-    "Can cause fishy body odor (TMAO metabolism)",
-    "Stimulating at higher doses — may worsen insomnia"
+  "halfLifeMinutes": 252,
+  "halfLifeSource": "doi:10.1007/BF02980169",
+  "halfLifeNotes": "4.2 h after a single 500 mg oral tablet in 8 healthy volunteers, with each sample corrected by subtracting the concentration in blank plasma; sampling appears to have run about 8 h (AUC0-8), under two half-lives, so the terminal phase is poorly defined. A dose raises plasma acetyl-L-carnitine by up to about 50% over its endogenous baseline (Baek 2015; Krims-Davis 2025), and the kinetics are likely affected by that baseline (Herzmann 2008, in people with HIV and neuropathy).",
+  "pubchemCID": 7045767,
+  "inchikey": "RDHQFKQIGNGIED-MRVPVSSYSA-N",
+  "smiles": "CC(=O)O[C@H](CC(=O)[O-])C[N+](C)(C)C",
+  "cas": "3040-38-8",
+  "formula": "C9H17NO4",
+  "molarMass": 203.24,
+  "mechanismOfAction": {
+    "summary": "Acetyl Ester of L-Carnitine; Acetyl-Group Carrier",
+    "description": "Acetyl-L-carnitine is the acetyl ester of L-carnitine and the body's most abundant carnitine ester. Mitochondrial carnitine acetyltransferase makes and breaks it, storing acetyl groups that can return to CoA; carnitine itself carries long-chain fatty acids into mitochondria. In the one study to estimate it, little of an oral dose was absorbed: most ended up as carnitine or, after gut bacteria broke it down, as TMAO. In Alzheimer's disease, oral and intravenous dosing raised it in cerebrospinal fluid in step with plasma. Its acetyl group fed acetylcholine synthesis in rat brain preparations and it raised acetylcholine release in rats; its label's neurotrophic effects come from animal work.",
+    "primaryTargets": [
+      "Carnitine acetyltransferase (substrate)"
+    ],
+    "references": [
+      "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP",
+      "doi:10.1196/annals.1320.003",
+      "doi:10.1007/BF00973749",
+      "https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
+      "doi:10.1002/mnfr.70316",
+      "doi:10.1007/BF00314926",
+      "doi:10.1016/0304-3940(89)90826-4"
+    ]
+  },
+  "description": "Acetyl-L-carnitine (ALCAR) is the acetyl ester of L-carnitine, which the body makes from lysine and methionine and also gets from meat and dairy. In Italy it is a prescription medicine for injury and inflammation of peripheral nerves, labeled at 0.5 to 1.5 g a day split into two or three doses; in the US it is sold as a dietary supplement. Amounts here are of the inner salt; 590 mg of the hydrochloride carries 500 mg. Its bioavailability has not been well studied: in one small study an estimated less than 5% of an oral dose was absorbed, and up to about 90% was estimated to leave the body as TMAO, which the liver makes from trimethylamine that gut bacteria split off from it. A dose of 0.5 to 1.5 g lifts plasma acetyl-L-carnitine by up to about 50% over its own baseline, peaking 3 to 4 hours after the dose. Trials have used 1.5 to 3 g a day for months. In diabetic nerve pain, pooled trials found less pain than placebo, mainly at more than 1.5 g a day, but the certainty of that evidence is very low; in Alzheimer's disease, a Cochrane review found benefit only on clinicians' overall impression, possibly by chance, and none on objective measures; pooled small trials in depression found fewer symptoms than placebo, with large differences between trials. In women on taxane chemotherapy for breast cancer, 3 g a day for 24 weeks made neuropathy symptoms worse than placebo, and they stayed worse on average over two years of follow-up. Nausea and diarrhea are the common side effects on the label; insomnia, headache and an abnormal skin odor are uncommon, and mild excitation that resolved at a lower dose has been reported. About 3 g a day of carnitine supplements can cause a fishy body odor; trimethylamine smells of fish, and TMAO has no odor. A man with bipolar disorder relapsed into mania while taking it, recovering a few days after stopping.",
+  "descriptionReferences": [
+    "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP",
+    "https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
+    "doi:10.1002/mnfr.70316",
+    "doi:10.5414/CP202381",
+    "doi:10.1007/BF02980169",
+    "doi:10.1002/14651858.CD011265.pub2",
+    "doi:10.1002/14651858.CD003158",
+    "doi:10.1097/PSY.0000000000000537",
+    "doi:10.1200/JCO.2012.44.8738",
+    "doi:10.1093/jnci/djx259",
+    "https://medlineplus.gov/genetics/condition/trimethylaminuria/",
+    "doi:10.1177/1039856216658831"
   ],
-  "halfLifeMinutes": 285,
   "sources": [
     "https://pubchem.ncbi.nlm.nih.gov/compound/7045767",
-    "https://en.wikipedia.org/wiki/Acetylcarnitine",
-    "https://examine.com/supplements/acetyl-l-carnitine/"
+    "Nicetile 500 mg compresse gastroresistenti / polvere per soluzione orale / polvere e solvente per soluzione iniettabile, Riassunto delle caratteristiche del prodotto, Alfasigma S.p.A., AIC 025369, documento reso disponibile da AIFA il 05/01/2022; https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP",
+    "NIH Office of Dietary Supplements. Carnitine: Fact Sheet for Health Professionals. Updated April 17, 2023; https://ods.od.nih.gov/factsheets/Carnitine-HealthProfessional/",
+    "Krims-Davis K, Ozola M, Razzivina V, et al. Low Bioavailability and High TMAO Production: Novel Insights Into Acetylcarnitine and Carnitine Metabolism. Mol Nutr Food Res 2025;69(24):e70316; doi:10.1002/mnfr.70316",
+    "Kwon OS, Chung YB. HPLC determination and pharmacokinetics of endogenous acetyl-L-carnitine (ALC) in human volunteers orally administered a single dose of ALC. Arch Pharm Res 2004;27(6):676-681; doi:10.1007/BF02980169",
+    "Baek SM, Zheng R, Seo EJ, et al. Pharmacokinetic comparisons of two acetyl-L-carnitine formulations in healthy Korean volunteers. Int J Clin Pharmacol Ther 2015;53(11):980-986; doi:10.5414/CP202381",
+    "Herzmann C, Whiting SJ, Thomas M, et al. Pharmacokinetics of Acetyl-L-Carnitine Given in Single or Multiple Doses to HIV-1 Infected Patients with Toxic Peripheral Polyneuropathy. Open AIDS J 2008;2:39-42; doi:10.2174/1874613600802010039",
+    "Parnetti L, Gaiti A, Mecocci P, et al. Pharmacokinetics of IV and oral acetyl-L-carnitine in a multiple dose regimen in patients with senile dementia of Alzheimer type. Eur J Clin Pharmacol 1992;42(1):89-93; doi:10.1007/BF00314926",
+    "Rebouche CJ. Kinetics, pharmacokinetics, and regulation of L-carnitine and acetyl-L-carnitine metabolism. Ann N Y Acad Sci 2004;1033:30-41; doi:10.1196/annals.1320.003",
+    "White HL, Scates PW. Acetyl-L-carnitine as a precursor of acetylcholine. Neurochem Res 1990;15(6):597-601; doi:10.1007/BF00973749",
+    "Imperato A, Ramacci MT, Angelucci L. Acetyl-L-carnitine enhances acetylcholine release in the striatum and hippocampus of awake freely moving rats. Neurosci Lett 1989;107(1-3):251-255; doi:10.1016/0304-3940(89)90826-4",
+    "Rolim LC, da Silva EM, Flumignan RL, et al. Acetyl-L-carnitine for the treatment of diabetic peripheral neuropathy. Cochrane Database Syst Rev 2019;6:CD011265; doi:10.1002/14651858.CD011265.pub2",
+    "Hudson S, Tabet N. Acetyl-L-carnitine for dementia. Cochrane Database Syst Rev 2003;(2):CD003158; doi:10.1002/14651858.CD003158",
+    "Veronese N, Stubbs B, Solmi M, et al. Acetyl-L-Carnitine Supplementation and the Treatment of Depressive Symptoms: A Systematic Review and Meta-Analysis. Psychosom Med 2018;80(2):154-159; doi:10.1097/PSY.0000000000000537",
+    "Hershman DL, Unger JM, Crew KD, et al. Randomized double-blind placebo-controlled trial of acetyl-L-carnitine for the prevention of taxane-induced neuropathy in women undergoing adjuvant breast cancer therapy. J Clin Oncol 2013;31(20):2627-2633; doi:10.1200/JCO.2012.44.8738",
+    "Hershman DL, Unger JM, Crew KD, et al. Two-Year Trends of Taxane-Induced Neuropathy in Women Enrolled in a Randomized Trial of Acetyl-L-Carnitine (SWOG S0715). J Natl Cancer Inst 2018;110(6):669-676; doi:10.1093/jnci/djx259",
+    "MedlinePlus Genetics. Trimethylaminuria. Last updated September 8, 2021; https://medlineplus.gov/genetics/condition/trimethylaminuria/",
+    "Goodison G, Overeem K, de Monte V, Siskind D. Mania associated with self-prescribed acetyl-l-carnitine in a man with bipolar I disorder. Australas Psychiatry 2017;25(1):13-14; doi:10.1177/1039856216658831"
   ],
   "tags": [
     "supplement",
     "nootropic",
     "OTC",
-    "amino-acid-derivative",
-    "mitochondrial-support",
-    "cholinergic"
+    "amino-acid-derivative"
   ]
 }
