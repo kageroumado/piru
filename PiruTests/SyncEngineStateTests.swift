@@ -366,6 +366,26 @@ struct SyncEngineStateTests {
         }
     }
 
+    /// A phone that joined a journal whose only other device is gone for good (a new phone
+    /// restored from the old one's backup). It holds its edits while that device counts; once the
+    /// device is removed there is nothing to catch up with, and its edits go out.
+    @Test
+    func `A phone stops waiting for its catch-up when its only other device is removed`() throws {
+        var home = try Household(count: 1)
+        let gone = home.phones[0]
+        let restored = try Phone(journal: home.journal, membership: gone.engine.membership)
+        restored.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
+        home.join(restored)
+        try restored.engine.captureLocalChanges(now: home.now + 1)
+        #expect(restored.engine.replica.awaitingCatchUp)
+        #expect(try restored.engine.outbox().isEmpty)
+
+        restored.engine.membership.devices[gone.device]?.retired = true
+        try restored.engine.captureLocalChanges(now: home.now + 2)
+        #expect(!restored.engine.replica.awaitingCatchUp)
+        #expect(try !restored.engine.outbox().isEmpty)
+    }
+
     @Test
     func `A batch from a phone not admitted yet waits, then merges once it is`() throws {
         let home = try Household(count: 2)

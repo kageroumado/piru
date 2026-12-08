@@ -5,12 +5,14 @@ import os
 /// of its own joins the account's journal with its admission key, and the device that founds a
 /// journal leaves the key for the others.
 ///
-/// While a device that joined this way waits for a welcome, ``sameAccountSinceKey`` holds when it
-/// joined, so Settings ▸ Sharing and onboarding can say it is waiting for another device.
+/// While a device that joined this way waits for a welcome or its first catch-up,
+/// ``sameAccountSinceKey`` holds when it joined, so Settings ▸ Sharing and onboarding can say it
+/// is waiting for another device.
 extension SyncCoordinator {
     /// The id of the statement this device admitted itself with, until a welcome answers it.
     nonisolated static let sameAccountAdmissionKey = "sync.sameAccount.admission"
-    /// When this device admitted itself, in seconds since 1970, until a welcome answers it.
+    /// When this device admitted itself, in seconds since 1970, until a welcome answers it or
+    /// its first catch-up ends.
     nonisolated static let sameAccountSinceKey = "sync.sameAccount.since"
     /// Whether the journal's devices were sent this device's admission.
     private nonisolated static let sameAccountAnnouncedKey = "sync.sameAccount.announced"
@@ -34,6 +36,15 @@ extension SyncCoordinator {
 
     func clearSameAccountWait() {
         Self.clearSameAccountWait()
+    }
+
+    /// Stops saying this device waits for another once its first catch-up is over: one of the
+    /// owner's devices answered it, or none is left to. The admission stays awaited, so a welcome
+    /// that arrives later is still taken.
+    func endSameAccountWaitIfCaughtUp(_ engine: SyncEngine) {
+        guard !engine.replica.awaitingCatchUp, UserDefaults.standard.object(forKey: Self.sameAccountSinceKey) != nil
+        else { return }
+        UserDefaults.standard.removeObject(forKey: Self.sameAccountSinceKey)
     }
 
     /// Before the engine starts: when sync is on and this device holds no record for the journal

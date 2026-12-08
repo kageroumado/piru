@@ -538,6 +538,7 @@ final class SyncCoordinator {
             }
             try engine.processInbox(now: Self.now)
             try engine.captureLocalChanges(now: Self.now)
+            endSameAccountWaitIfCaughtUp(engine)
             await announce(engine)
             guard token == generation else { return }
             await foundForAccount(running)
@@ -642,6 +643,7 @@ final class SyncCoordinator {
             }
             try await sendOutbox(running, token: token)
             await sendLinkedOutboxes(running, token: token)
+            endSameAccountWaitIfCaughtUp(engine)
             SyncActivity.record(passAt: Self.now, heard: engine.heard)
         } catch {
             await announce(engine)
