@@ -325,6 +325,49 @@ extension View {
     }
 }
 
+// MARK: - Appearance of presented sheets
+
+extension View {
+    /// Carries a change of the app's light or dark into whatever is presented
+    /// over it. `preferredColorScheme` at the root reaches a sheet once: as it
+    /// is presented, SwiftUI writes the scheme into the sheet's hosting
+    /// controller and into its presentation controller's trait overrides, and
+    /// never writes to either again. Change the scheme while a sheet is up
+    /// (the Skins sheet's own Light and Dark) and the app behind turns while
+    /// the sheet keeps the old one until it is opened again. The same
+    /// modifier inside the sheet turns it for Light and Dark and leaves it
+    /// stuck on the way back to Follow System, which has no scheme to state.
+    /// So both overrides are rewritten where SwiftUI left them; one alone
+    /// leaves the other holding the sheet.
+    func presentedAppearance(_ scheme: ColorScheme?) -> some View {
+        #if os(iOS)
+            onChange(of: scheme) { _, scheme in
+                let style: UIUserInterfaceStyle = switch scheme {
+                case .light: .light
+                case .dark: .dark
+                default: .unspecified
+                }
+                for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                    for window in scene.windows {
+                        var presented = window.rootViewController?.presentedViewController
+                        while let controller = presented {
+                            controller.overrideUserInterfaceStyle = style
+                            if style == .unspecified {
+                                controller.presentationController?.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+                            } else {
+                                controller.presentationController?.traitOverrides.userInterfaceStyle = style
+                            }
+                            presented = controller.presentedViewController
+                        }
+                    }
+                }
+            }
+        #else
+            self
+        #endif
+    }
+}
+
 // MARK: - Toolbar Placement Shims
 
 extension ToolbarItemPlacement {

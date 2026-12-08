@@ -69,14 +69,32 @@ struct KaleidoscopeMotionTests {
         #expect(abs(swayed.fold.x - start.fold.x) < 1e-5)
         let turned = KaleidoscopeMotion(time: 1000 + KaleidoscopeMotion.turnPeriod, wallTime: 1000 + KaleidoscopeMotion.turnPeriod, scene: .resting)
         #expect(abs(turned.rotation - start.rotation) < 1e-4)
-        let colored = KaleidoscopeMotion(time: 1000 + KaleidoscopeMotion.huePeriod, wallTime: 1000 + KaleidoscopeMotion.huePeriod, scene: .resting)
+        let colored = KaleidoscopeMotion(time: 1000 + KaleidoscopeMotion.hueRound, wallTime: 1000 + KaleidoscopeMotion.hueRound, scene: .resting)
         #expect(abs(colored.hue - start.hue) < 1e-6)
     }
 
     @Test
+    func `The travelling colors never show green, and never jump`() {
+        let green = 120.0 ... 170.0
+        var last = KaleidoscopeMotion.hue(at: 0)
+        #expect(abs(last - KaleidoscopeMotion.hueRest) < 1e-9)
+        for second in stride(from: 0.0, through: KaleidoscopeMotion.hueRound, by: 1) {
+            let hue = KaleidoscopeMotion.hue(at: second)
+            // The picture's arc, the two grounds and the accent, each ahead of the hue.
+            for ahead in [0, 25, KaleidoscopeLight.span, 65, KaleidoscopePalette.accentTurn] {
+                #expect(!green.contains((hue + ahead).truncatingRemainder(dividingBy: 360)), "hue \(hue) shows green \(ahead) ahead")
+            }
+            let step = abs(hue - last)
+            #expect(min(step, 360 - step) < 1)
+            last = hue
+        }
+    }
+
+    @Test
     func `The colors go round the wheel too slowly to see move`() {
-        let a = KaleidoscopeMotion(time: 1000, wallTime: 1000, scene: .resting)
-        let b = KaleidoscopeMotion(time: 1060, wallTime: 1060, scene: .resting)
+        // On the way out, clear of both turns.
+        let a = KaleidoscopeMotion(time: 100, wallTime: 100, scene: .resting)
+        let b = KaleidoscopeMotion(time: 160, wallTime: 160, scene: .resting)
         // A minute moves the arc by a fifth of its own width.
         #expect(abs((b.hue - a.hue) - 360 * 60 / KaleidoscopeMotion.huePeriod) < 1e-6)
         #expect(b.hue - a.hue < KaleidoscopeLight.span / 4)

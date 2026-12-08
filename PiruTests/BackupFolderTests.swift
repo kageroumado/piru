@@ -146,7 +146,11 @@ struct BackupFolderTests {
     func `What a picked folder already holds`() async throws {
         let folder = try Self.temporaryFolder()
         #expect(await BackupManager.contents(of: folder) == .empty)
-        let foreign = try BackupCrypto.encryptWithPassphrase(Data("{}".utf8), passphrase: "another passphrase")
+        let foreign = try BackupCrypto.encryptWithPassphrase(
+            Data("{}".utf8),
+            passphrase: "another passphrase",
+            rounds: 100_000,
+        )
         try foreign.write(to: folder.appendingPathComponent(BackupManager.backupFilename))
         #expect(await BackupManager.contents(of: folder) == .otherBackup)
     }

@@ -46,7 +46,7 @@ struct ArcadeSnakeTests {
             let open = turns.contains { snake.inside($0) && !snake.blocked($0) }
             let ownBody = turns.contains { snake.inside($0) && snake.blocked($0) }
             switch snake.step(toward: snake.food ?? (16, 15), rng: &rng) {
-            case .moved: #expect(open)
+            case .moved, .bit: #expect(open)
             case .ate:
                 #expect(open)
                 snake.placeFood(&rng)

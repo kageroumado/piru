@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("Pack Count Parser")
-struct PackCountParserTests {
+nonisolated struct PackCountParserTests {
     @Test
     func `English tablets`() {
         #expect(PackCountParser.parse("28 tablets") == PackCount(count: 28, unit: .tablet))

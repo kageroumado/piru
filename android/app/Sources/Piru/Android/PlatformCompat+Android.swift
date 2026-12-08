@@ -106,6 +106,10 @@ extension View {
         self
     }
 
+    func presentedAppearance(_: ColorScheme?) -> some View {
+        self
+    }
+
     func compactListSectionSpacing() -> some View {
         self
     }

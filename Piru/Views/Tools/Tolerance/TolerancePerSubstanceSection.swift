@@ -82,7 +82,7 @@ struct ToleranceSubstanceCard: View {
             HStack(spacing: Spacing.md) {
                 LegendDot(color: topColor, size: .large)
                 Text(group.displayName)
-                    .cardTitle()
+                    .substanceTitle()
                 Spacer(minLength: 8)
             }
 
