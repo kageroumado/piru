@@ -25,6 +25,9 @@ nonisolated struct PiruCustomUnitData: Codable {
     var unit: String
     var sortOrder: Double
     var createdAt: Int64
+    /// The sync identity of the record. Optional on decode, so an older file's
+    /// record keeps the fresh id its model mints.
+    var syncID: UUID?
 }
 
 /// One drink preset (``CustomDrinkPreset``). Keyed by substance + name on
@@ -37,6 +40,9 @@ nonisolated struct PiruDrinkPresetData: Codable {
     var substanceName: String
     var sortOrder: Double
     var createdAt: Int64
+    /// The sync identity of the record. Optional on decode, so an older file's
+    /// record keeps the fresh id its model mints.
+    var syncID: UUID?
 }
 
 /// One curated quick-log chip (``QuickLogDose``). Keyed by ``QuickLogDose/key``
@@ -57,6 +63,9 @@ nonisolated struct PiruQuickLogDoseData: Codable {
     var releaseForm: String?
     var saltForm: String?
     var productName: String?
+    /// The sync identity of the record. Optional on decode, so an older file's
+    /// record keeps the fresh id its model mints.
+    var syncID: UUID?
 }
 
 /// One med-slot occurrence (``RoutineOccurrence``). Past days are history the
@@ -71,6 +80,9 @@ nonisolated struct PiruRoutineOccurrenceData: Codable {
     var state: String
     var satisfyingEntryID: UUID?
     var slotMinutes: Int?
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// The profile singleton (``UserProfileRecord``).
@@ -80,6 +92,9 @@ nonisolated struct PiruProfileData: Codable, Equatable {
     var weightSource: String
     var grapefruitLoggingEnabled: Bool
     var aldh2Deficient: Bool
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// The notification-preferences singleton (``NotificationPreferences``).
@@ -102,6 +117,9 @@ nonisolated struct PiruNotificationPreferencesData: Codable, Equatable {
     /// `nil` when the cadence was never edited, so the importing install keeps
     /// reading the built-in default rather than a frozen copy of it.
     var askAgainDefaultMinutes: [Int]?
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 // MARK: - Mapping
@@ -113,6 +131,7 @@ extension PiruProfileData {
         weightSource = record.weightSourceRaw
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
+        syncGeneration = record.syncGeneration
     }
 
     func apply(to record: UserProfileRecord) {
@@ -121,6 +140,7 @@ extension PiruProfileData {
         record.weightSourceRaw = weightSource
         record.grapefruitLoggingEnabled = grapefruitLoggingEnabled
         record.aldh2Deficient = aldh2Deficient
+        if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }
 
@@ -142,6 +162,7 @@ extension PiruNotificationPreferencesData {
         routineFollowUpTimeSensitive = record.routineFollowUpTimeSensitive
         cumulativeTimeSensitive = record.cumulativeTimeSensitive
         askAgainDefaultMinutes = record.askAgainDefaultData.isEmpty ? nil : record.askAgainDefaultMinutes
+        syncGeneration = record.syncGeneration
     }
 
     func apply(to record: NotificationPreferences) {
@@ -165,6 +186,7 @@ extension PiruNotificationPreferencesData {
         } else {
             record.askAgainDefaultData = Data()
         }
+        if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }
 
@@ -204,12 +226,14 @@ extension DataExportImport {
                 PiruCustomUnitData(
                     substanceName: $0.substanceName, label: $0.label, amountPerUnit: $0.amountPerUnit,
                     unit: $0.unit, sortOrder: $0.sortOrder, createdAt: $0.createdAt.msSince1970,
+                    syncID: $0.syncID,
                 )
             },
             drinkPresets: drinks.map {
                 PiruDrinkPresetData(
                     name: $0.name, emoji: $0.emoji, strengthABV: $0.strengthABV, volumeML: $0.volumeML,
                     substanceName: $0.substanceName, sortOrder: $0.sortOrder, createdAt: $0.createdAt.msSince1970,
+                    syncID: $0.syncID,
                 )
             },
             quickLogDoses: chips.map {
@@ -218,7 +242,7 @@ extension DataExportImport {
                     sortOrder: $0.sortOrder, lastUsedAt: $0.lastUsedAt.msSince1970,
                     volumeML: $0.volumeML, abv: $0.abv, drinkName: $0.drinkName, emoji: $0.emoji,
                     substanceUID: $0.substanceUID, isomer: $0.isomer, releaseForm: $0.releaseForm,
-                    saltForm: $0.saltForm, productName: $0.productName,
+                    saltForm: $0.saltForm, productName: $0.productName, syncID: $0.syncID,
                 )
             },
             routineOccurrences: occurrences.map {
@@ -226,6 +250,7 @@ extension DataExportImport {
                     routineName: $0.routineName, substance: $0.substance, substanceUID: $0.substanceUID,
                     route: $0.routeRaw, dueDay: $0.dueDay.msSince1970, state: $0.stateRaw,
                     satisfyingEntryID: $0.satisfyingEntryID, slotMinutes: $0.slotMinutes,
+                    syncGeneration: $0.syncGeneration,
                 )
             },
             profile: profile.map(PiruProfileData.init),
@@ -289,10 +314,12 @@ extension DataExportImport {
         }
         var seen = try Set(context.fetch(FetchDescriptor<CustomUnitPreset>()).map { key($0.substanceName, $0.label) })
         for unit in list where seen.insert(key(unit.substanceName, unit.label)).inserted {
-            context.insert(CustomUnitPreset(
+            let preset = CustomUnitPreset(
                 substanceName: unit.substanceName, label: unit.label, amountPerUnit: unit.amountPerUnit,
                 unit: unit.unit, sortOrder: unit.sortOrder, createdAt: Date(ms: unit.createdAt),
-            ))
+            )
+            if let syncID = unit.syncID { preset.syncID = syncID }
+            context.insert(preset)
         }
     }
 
@@ -302,10 +329,12 @@ extension DataExportImport {
         }
         var seen = try Set(context.fetch(FetchDescriptor<CustomDrinkPreset>()).map { key($0.substanceName, $0.name) })
         for preset in list where seen.insert(key(preset.substanceName, preset.name)).inserted {
-            context.insert(CustomDrinkPreset(
+            let drink = CustomDrinkPreset(
                 name: preset.name, emoji: preset.emoji, strengthABV: preset.strengthABV, volumeML: preset.volumeML,
                 substanceName: preset.substanceName, sortOrder: preset.sortOrder, createdAt: Date(ms: preset.createdAt),
-            ))
+            )
+            if let syncID = preset.syncID { drink.syncID = syncID }
+            context.insert(drink)
         }
     }
 
@@ -320,6 +349,7 @@ extension DataExportImport {
                 saltForm: chip.saltForm, productName: chip.productName,
             )
             guard seen.insert(dose.key).inserted else { continue }
+            if let syncID = chip.syncID { dose.syncID = syncID }
             context.insert(dose)
         }
     }
@@ -346,6 +376,7 @@ extension DataExportImport {
             occurrence.routeRaw = data.route
             occurrence.stateRaw = data.state
             occurrence.satisfyingEntryID = data.satisfyingEntryID
+            if let syncGeneration = data.syncGeneration { occurrence.syncGeneration = syncGeneration }
             context.insert(occurrence)
         }
     }

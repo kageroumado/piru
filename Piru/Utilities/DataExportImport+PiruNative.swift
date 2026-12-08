@@ -285,6 +285,9 @@ nonisolated struct PiruDailyDoseData: Codable {
     /// The N of an every-N-days schedule. Optional on decode, so an older
     /// file imports with the model's default.
     var frequencyIntervalDays: Int?
+    /// The sync identity of the med. Optional on decode, so an older file's
+    /// med keeps the fresh id its model mints.
+    var syncID: UUID?
 }
 
 /// One picked color. Format 2 writes `p3`; format 1 files carry `hexColor`, an
@@ -293,6 +296,9 @@ nonisolated struct PiruColorData: Codable {
     var substance: String
     var p3: P3Color?
     var hexColor: String?
+    /// Which life of this color's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 
     var tint: P3Color? {
         p3 ?? hexColor.map(LegacyColorImport.p3(fromSRGBHex:))
@@ -309,6 +315,9 @@ nonisolated struct PiruFavoriteData: Codable {
     var releaseForm: String?
     var saltForm: String?
     var productName: String?
+    /// Which life of this favorite's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// Everything needed to reconstruct an inventory item's stock. `currentQuantity`
@@ -428,6 +437,7 @@ extension DataExportImport {
                 askAgainOverrideMinutes: item.askAgainOverrideMinutes,
                 isQuiet: item.isQuiet, isAsNeeded: item.isAsNeeded, maxPerDay: item.maxPerDay,
                 frequencyIntervalDays: item.frequencyIntervalDays,
+                syncID: item.syncID,
             )
         }
         let records = try makeNativeRecords(context: context)
@@ -441,12 +451,12 @@ extension DataExportImport {
             dailyDoseItems: daily,
             substanceColors: colors
                 .filter { !$0.usesDefault || $0.isLegacy }
-                .map { PiruColorData(substance: $0.substance, p3: $0.tint) },
+                .map { PiruColorData(substance: $0.substance, p3: $0.tint, syncGeneration: $0.syncGeneration) },
             favorites: favorites.map {
                 PiruFavoriteData(
                     substance: $0.substance, createdAt: $0.createdAt.msSince1970, sortOrder: $0.sortOrder,
                     substanceUID: $0.substanceUID, isomer: $0.isomer, releaseForm: $0.releaseForm,
-                    saltForm: $0.saltForm, productName: $0.productName,
+                    saltForm: $0.saltForm, productName: $0.productName, syncGeneration: $0.syncGeneration,
                 )
             },
             customSubstances: stores.customSubstances,
@@ -618,7 +628,9 @@ extension DataExportImport {
         var importedColors = Set(((try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []).map { $0.substance.lowercased() })
         for color in file.substanceColors {
             guard let tint = color.tint, importedColors.insert(color.substance.lowercased()).inserted else { continue }
-            context.insert(SubstanceColor(substance: color.substance, tint: tint, usesDefault: false))
+            let record = SubstanceColor(substance: color.substance, tint: tint, usesDefault: false)
+            if let generation = color.syncGeneration { record.syncGeneration = generation }
+            context.insert(record)
         }
 
         // Favorites — dedup by substance.
@@ -630,6 +642,7 @@ extension DataExportImport {
                 saltForm: fav.saltForm, productName: fav.productName,
             )
             favorite.createdAt = Date(ms: fav.createdAt)
+            if let generation = fav.syncGeneration { favorite.syncGeneration = generation }
             context.insert(favorite)
         }
 
@@ -650,6 +663,7 @@ extension DataExportImport {
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
             )
             med.askAgainOverrideMinutes = item.askAgainOverrideMinutes
+            if let syncID = item.syncID { med.syncID = syncID }
             context.insert(med)
         }
 
