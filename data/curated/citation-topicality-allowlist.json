@@ -37,5 +37,9 @@
  "https://pubmed.ncbi.nlm.nih.gov/12546170/|Zinc Picolinate",
  "pmid:12546170|Zinc Picolinate",
  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a|Zinc Picolinate",
- "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664|Zinc Picolinate"
+ "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664|Zinc Picolinate",
+ "_brand-or-arm: the source names the substance by brand or as one arm of a combination (Nicetile is acetyl-L-carnitine, Thioctacid is thioctic acid, AREDS tested zinc alone and with antioxidants)",
+ "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP|Acetyl-L-Carnitine",
+ "https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf|Alpha-Lipoic Acid",
+ "doi:10.1001/archopht.119.10.1417|Zinc Picolinate"
 ]
