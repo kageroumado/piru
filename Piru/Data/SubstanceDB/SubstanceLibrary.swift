@@ -20,6 +20,11 @@ import Foundation
 /// substance is found wherever a catalog one is.
 @MainActor
 enum SubstanceLibrary {
+    /// The catalog's blood-based distribution volume for a resolved substance.
+    static func distributionVolumeLitersPerKilogram(for substance: Substance) -> Double? {
+        SubstanceStore.shared.pharmacologyParameters(forSubstanceName: substance.name).vdLPerKg
+    }
+
     static var all: [Substance] {
         overlayAll(SubstanceStore.shared.all)
     }

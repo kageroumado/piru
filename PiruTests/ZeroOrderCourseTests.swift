@@ -57,15 +57,16 @@ struct ZeroOrderCourseTests {
     }
 
     @Test
-    func `Unabsorbed alcohol contributes to remaining content independently of circulation`() {
+    func `Unabsorbed alcohol counts as remaining but never as BAC`() throws {
         let pooled = course([(0, 14_000)])
         #expect(pooled.content(at: start).remainingMg == 14_000)
         #expect(pooled.content(at: start).circulatingMg == 0)
+        #expect(try #require(pooled.bloodAlcoholGramsPerDeciliter(at: start, weightKg: 60, vdLitersPerKg: 0.7)) == 0)
         #expect(pooled.content(at: date(30)).circulatingMg > 0)
     }
 
     @Test
-    func `A dose adds mass at its timestamp without an instantaneous circulation jump`() {
+    func `A dose adds mass at its timestamp without an instantaneous BAC jump`() {
         let pooled = course([(0, 28_000), (60, 14_000), (60, 14_000)])
         let before = pooled.content(at: date(60), includingDosesAtDate: false)
         let after = pooled.content(at: date(60))
@@ -99,6 +100,17 @@ struct ZeroOrderCourseTests {
     }
 
     @Test
+    func `BAC converts circulating mg into g per deciliter using body weight`() throws {
+        let pooled = course([(0, 40_000)])
+        let mg = pooled.content(at: date(100)).circulatingMg
+        let bac = try #require(pooled.bloodAlcoholGramsPerDeciliter(at: date(100), weightKg: 60, vdLitersPerKg: 0.7))
+        #expect(abs(bac - mg / (0.7 * 60) / 10_000) < 1e-12)
+        #expect(bac > 0.06 && bac < 0.07)
+        let heavier = try #require(pooled.bloodAlcoholGramsPerDeciliter(at: date(100), weightKg: 120, vdLitersPerKg: 0.7))
+        #expect(abs(heavier * 2 - bac) < 1e-12)
+    }
+
+    @Test
     func `Bioavailability applies once and total body content cannot exceed input`() {
         let k = PKModel.ZeroOrderKinetics(bioavailability: 0.8, vmaxMgPerMin: 95, ka: 0.026)
         let pooled = PKModel.ZeroOrderCourse(doses: [.init(timestamp: start, amountMg: 14_000)], kinetics: k)
@@ -111,10 +123,14 @@ struct ZeroOrderCourseTests {
     }
 
     @Test
-    func `An empty course has no remaining content or clearance threshold`() {
+    func `Missing or invalid inputs produce no invented BAC`() {
         let empty = course([])
         #expect(empty.content(at: start).remainingMg == 0)
         #expect(empty.end == nil)
         #expect(empty.dateUntilRemaining(1) == nil)
+        for weight in [0, -1, Double.nan, Double.infinity] {
+            #expect(empty.bloodAlcoholGramsPerDeciliter(at: start, weightKg: weight, vdLitersPerKg: 0.7) == nil)
+        }
+        #expect(empty.bloodAlcoholGramsPerDeciliter(at: start, weightKg: 60, vdLitersPerKg: 0) == nil)
     }
 }

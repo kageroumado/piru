@@ -133,8 +133,8 @@ struct BodyLoadRowLabel: View {
 /// doses that have all worn off shows nothing.
 ///
 /// The model is built here, in a body that holds no state, so it is rebuilt
-/// only when the entries or colors change. The fold state lives in
-/// ``SessionBodyLoadRows``, so expanding a curve re-renders the rows without
+/// when the entries, colors or physiology change. The fold state
+/// lives in ``SessionBodyLoadRows``, so expanding a curve re-renders the rows without
 /// rebuilding the model.
 struct SessionBodyLoadSection: View {
     let entries: [DoseEntry]
@@ -243,6 +243,7 @@ private struct SessionBodyLoadRows: View {
         .accessibilityElement(children: .combine)
         .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
         .accessibilityHint(isOpen ? Text("Hides the elimination curve") : Text("Shows the elimination curve"))
+        AlcoholBACReadout(active: row.active)
         if isOpen {
             SubstanceEliminationCurve(active: row.active, displayName: row.displayName)
                 .padding(.top, Spacing.xs)

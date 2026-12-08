@@ -213148,6 +213148,162 @@
           }
         }
       }
+    },
+    "Estimated BAC: %@ g/dL" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcoholemia estimada: %@ g/dL"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcoholemia estimada: %@ g/dL"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcoolémie estimée : %@ g/dL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추정 혈중 알코올 농도: %@ g/dL"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcoolemia estimada: %@ g/dL"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётная концентрация алкоголя в крови: %@ г/дл"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算血液酒精浓度：%@ g/dL"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算血液酒精濃度：%@ g/dL"
+          }
+        }
+      }
+    },
+    "Based on %@ kg and logged drinks. A model, not a measurement." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según %@ kg y las bebidas registradas. Es un modelo, no una medición."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según %@ kg y las bebidas registradas. Es un modelo, no una medición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après un poids de %@ kg et les boissons enregistrées. Un modèle, pas une mesure."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체중 %@ kg과 기록된 음주량을 바탕으로 합니다. 측정값이 아닌 모델입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base em %@ kg e nas bebidas registradas. Um modelo, não uma medição."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На основе веса %@ кг и записанных напитков. Это модель, а не измерение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据 %@ kg 体重及已记录的饮酒量估算。这是模型，不是测量结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據 %@ kg 體重及已記錄的飲酒量估算。這是模型，不是測量結果。"
+          }
+        }
+      }
+    },
+    "Using the average 60 kg. Set your weight in Your Body for a personal estimate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa el promedio de 60 kg. Configura tu peso en Tu cuerpo para una estimación personal."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa el promedio de 60 kg. Configura tu peso en Tu cuerpo para una estimación personal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poids moyen de 60 kg est utilisé. Renseigne ton poids dans Ton corps pour une estimation personnelle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균 체중 60 kg을 사용합니다. 개인별 추정치를 보려면 내 몸에서 체중을 설정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usando a média de 60 kg. Defina seu peso em Seu corpo para uma estimativa pessoal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется средний вес 60 кг. Укажите свой вес в разделе «Ваше тело» для персонального расчёта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前使用平均体重 60 kg。在“你的身体”中设置体重，获得个人估算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前使用平均體重 60 kg。在「你的身體」中設定體重，取得個人估算。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
