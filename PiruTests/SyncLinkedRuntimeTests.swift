@@ -10,9 +10,9 @@ private func makeDevice() -> SyncIdentity {
 }
 
 private extension SyncMembershipRecord {
-    mutating func admitDevice(_ identity: SyncIdentity, person: UUID, by signer: SyncIdentity, now: Int64) throws {
+    mutating func admitDevice(_ identity: SyncIdentity, by signer: SyncIdentity, now: Int64) throws {
         try admit(
-            identity.device, person: person, signingKey: identity.signingKey.publicKey.rawRepresentation,
+            identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
             agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: signer, now: now,
         )
     }
@@ -133,7 +133,7 @@ struct SyncLinkedRuntimeTests {
         var sams = try SyncMembershipRecord.found(
             journal: UUID(), person: samPerson, identity: samPhone, name: "Phone", platform: "iOS", now: 1,
         )
-        try sams.admitDevice(samMac, person: samPerson, by: samPhone, now: 2)
+        try sams.admitDevice(samMac, by: samPhone, now: 2)
         let kiris = try SyncMembershipRecord.found(
             journal: UUID(), person: UUID(), identity: kiriPhone, name: "Phone", platform: "iOS", now: 1,
         )
@@ -209,7 +209,7 @@ struct SyncLinkedRuntimeTests {
 
         let mac = makeDevice(), phone = makeDevice(), kiri = UUID()
         var record = try SyncMembershipRecord.found(journal: UUID(), person: kiri, identity: mac, name: "Mac", platform: "macOS", now: 1)
-        try record.admitDevice(phone, person: kiri, by: mac, now: 2)
+        try record.admitDevice(phone, by: mac, now: 2)
         let phoneIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
         let phoneProfiles = try scratchDirectory(identities: phoneIdentities)
         _ = try phoneIdentities.identity(for: phoneProfiles.owner.id)
@@ -254,8 +254,8 @@ struct SyncLinkedRuntimeTests {
     func `Pairings from a reader's device, a removed device or no sender are refused`() throws {
         let mac = makeDevice(), phone = makeDevice(), tablet = makeDevice(), reader = makeDevice(), owner = UUID()
         var record = try SyncMembershipRecord.found(journal: UUID(), person: owner, identity: mac, name: "Mac", platform: "macOS", now: 1)
-        try record.admitDevice(phone, person: owner, by: mac, now: 2)
-        try record.admitDevice(tablet, person: owner, by: mac, now: 3)
+        try record.admitDevice(phone, by: mac, now: 2)
+        try record.admitDevice(tablet, by: mac, now: 3)
         try record.remove(tablet.device, by: mac, now: 4)
         let own = try record.resolve()
 
@@ -302,13 +302,13 @@ struct SyncLinkedRuntimeTests {
         try await gossip()
         #expect(transport.records(sentTo: samPhone.device).count == 1)
 
-        try record.admitDevice(phone, person: kiri, by: mac, now: 4)
+        try record.admitDevice(phone, by: mac, now: 4)
         try members.save(record)
         try await gossip()
         #expect(try transport.records(sentTo: phone.device).last?.resolve().isActive(phone.device) == true)
         #expect(try transport.records(sentTo: samPhone.device).last?.resolve().isActive(phone.device) == true)
 
-        try sams.admitDevice(samTablet, person: samOwner, by: samPhone, now: 5)
+        try sams.admitDevice(samTablet, by: samPhone, now: 5)
         try sams.present(by: samTablet, now: 6)
         let own = try record.resolve()
         #expect(SyncLinkedFollow.follow(sam, links: &links, own: own, followed: sams, by: mac, now: 7))
