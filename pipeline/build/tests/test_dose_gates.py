@@ -102,6 +102,15 @@ class ToxicFloors(unittest.TestCase):
         self.assertEqual(["a", "d"], sorted(h.source for h in result.hits))
 
 
+class MicroSign(unittest.TestCase):
+    def test_both_micro_signs_are_micrograms(self):
+        # The sources mix U+00B5 (µ) and U+03BC (μ); a row carrying the one the
+        # table lacks returns None and slips past every ceiling and floor.
+        self.assertEqual(dose_gates.mg_factor("µg"), 0.001)
+        self.assertEqual(dose_gates.mg_factor("μg"), 0.001)
+        self.assertIsNone(dose_gates.mg_factor("mL"))
+
+
 class CrossSourceOutliers(unittest.TestCase):
     def test_tenfold_from_three_sources_goes(self):
         con = _db(

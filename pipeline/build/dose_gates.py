@@ -107,7 +107,9 @@ ABSORBED_ROUTES = ("oral", "sublingual", "buccal", "rectal", "transdermal", "ins
 ABSORPTION_FLOOR_MINUTES = 1.0
 
 #: Mass units the ceilings are compared in, as multiples of one milligram.
-_MG_PER_UNIT = {"mg": 1.0, "µg": 0.001, "ug": 0.001, "mcg": 0.001, "g": 1000.0}
+#: Both micro signs appear in the sources — U+00B5 (µ) and U+03BC (μ) — and a
+#: row carrying the one that is missing here slips past every ceiling and floor.
+_MG_PER_UNIT = {"mg": 1.0, "µg": 0.001, "μg": 0.001, "ug": 0.001, "mcg": 0.001, "g": 1000.0}
 
 TIERS = (
     "threshold",
