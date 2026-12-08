@@ -447,9 +447,21 @@ nonisolated extension SyncEngine {
         return keys
     }
 
-    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read.
+    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read, less, for
+    /// a linked person's device, the records bound to any other linked person. A linked person's
+    /// devices know the owner's devices and their own alone, so another's writes could never merge
+    /// there.
     private func view(for peer: SyncDeviceID) throws -> SyncReplica {
-        try readable(by: peer).map { replica.restricted(to: $0) } ?? replica
+        let readable = try readable(by: peer)
+        guard let person = membership.devices[peer]?.person, person != membership.owner else {
+            return readable.map { replica.restricted(to: $0) } ?? replica
+        }
+        let others = membership.writers.subtracting([person])
+        guard !others.isEmpty else { return readable.map { replica.restricted(to: $0) } ?? replica }
+        let keys = (readable ?? Set(replica.ledger.records.keys)).filter { key in
+            !others.contains { SyncAuthorship.isBound(key.id, to: $0) }
+        }
+        return replica.restricted(to: keys)
     }
 
     /// `envelope`, an outbox batch, as a reader of `keys` gets it: the same batch number, signed

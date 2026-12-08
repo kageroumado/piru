@@ -106,13 +106,14 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// Signs `device`'s removal into the journal's record on `identity`'s signature, retiring the
-    /// journal's admission keys, and notes that the removed device is owed one
-    /// last copy of the record, so it learns it was removed
-    /// (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the record.
+    /// journal's admission keys and naming the device's latest links statements held here, and
+    /// notes that the removed device is owed one last copy of the record, so it learns it was
+    /// removed (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the
+    /// record.
     @discardableResult
     func remove(_ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64) throws -> SyncMembershipRecord {
         guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.unknownDevice }
-        try record.remove(device, by: identity, now: now)
+        try record.remove(device, by: identity, now: now, links: links(for: journal).heads(of: device))
         try save(record)
         try saveDevices(removalNotices(journal).union([device]), to: noticesFile(journal))
         return record
@@ -189,13 +190,14 @@ nonisolated struct SyncMembershipStore: Sendable {
         return resolved.admissionKeys.mapValues { SyncAdmissionKey.courier($0, owner: resolved.owner) }
     }
 
-    /// What the engine merges under: the record's members, plus any device `link` lists that the
-    /// record has never heard of (the development folder registers devices without joining).
-    /// With no record it is `link`'s; a record that is there and does not resolve throws.
+    /// What the engine merges under: the record's members and the people its links record shares
+    /// it with (``SyncLinksRecord``), plus any device `link` lists that the record has never heard
+    /// of (the development folder registers devices without joining). With no record it is
+    /// `link`'s; a record that is there and does not resolve throws.
     func membership(for journal: UUID, link: SyncMembership) throws -> SyncMembership {
         guard let record = try record(for: journal) else { return link }
         guard let resolved = try? record.resolve() else { throw Unreadable() }
-        var membership = resolved.membership
+        var membership = links(for: journal).resolve(resolved).membership(over: resolved)
         for (device, entry) in link.devices where membership.devices[device] == nil {
             membership.devices[device] = entry
         }

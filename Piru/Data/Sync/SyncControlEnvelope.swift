@@ -1,20 +1,23 @@
 import Foundation
 
 /// What travels between devices besides the engine's batches and catch-up steps: the journal's
-/// membership record, and the welcome the old device sends a new one. It shares the engine
-/// envelope's JSON shape, one key naming the kind (`{"membership":…}`, `{"welcome":…}` beside
-/// `{"batch":…}` and `{"reconcile":…}`), so a build that reads only engine envelopes refuses it as
-/// one it cannot read and acknowledges it.
+/// membership and links records, the welcome the old device sends a new one, and a link notice.
+/// It shares the engine envelope's JSON shape, one key naming the kind (`{"membership":…}`,
+/// `{"links":…}`, `{"welcome":…}`, `{"linked":…}` beside `{"batch":…}` and `{"reconcile":…}`), so
+/// a build that reads only engine envelopes refuses it as one it cannot read and acknowledges it.
 ///
-/// Neither kind needs a signature of its own: every statement of a record is signed by a member,
-/// and a welcome is signed by the old device under the join context.
+/// None needs a signature of its own: every statement of a record is signed by a member, a
+/// welcome by the old device under the join context, and a notice under the linked context.
 nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case membership(SyncMembershipRecord)
+    /// A journal's links record (``SyncLinksRecord``): whole among the owner's devices, the part
+    /// about one person to that person's devices.
+    case links(SyncLinksRecord)
     case welcome(SignedSyncJoinWelcome)
     /// A journal another person shares with the owner, told by one owner device to the others.
     case linked(SignedSyncLinkNotice)
 
-    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#, #"{"linked":"#].map { Data($0.utf8) }
+    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#].map { Data($0.utf8) }
 
     /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin
     /// with a control key are decoded, so a batch is parsed once, by the engine.
@@ -40,19 +43,22 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     }
 }
 
-/// How the journal's membership record travels with sync traffic. Each pass sends the record to
-/// every other active member whenever it holds a statement this device has not sent yet (an
-/// admission or removal signed here, or one that arrived from another device), and merges every
-/// record that arrives. A device forwards what is new to it, so every member converges on the same
-/// record, and a removed device's peers learn of the removal and stop sealing to it. The device
-/// that signed a removal also sends the removed device that record once, so it learns it is out.
-/// A device that admitted itself with the journal's admission key is sent a welcome by each device
-/// that learns of it.
+/// How the journal's membership and links records travel with sync traffic. Each pass sends the
+/// membership record to every other active device, the owner's and the linked people's, whenever
+/// it holds a statement this device has not sent yet (an admission or removal signed here, or one
+/// that arrived from another device), and merges every record that arrives. A device forwards what
+/// is new to it, so every member converges on the same record, and a removed device's peers learn
+/// of the removal and stop sealing to it. The device that signed a removal also sends the removed
+/// device that record once, so it learns it is out. A device that admitted itself with the
+/// journal's admission key is sent a welcome by each device that learns of it. The links record
+/// goes whole to the owner's other active devices, and each linked person's part of it to that
+/// person's devices, whenever it or the membership record changed since: the part about a person
+/// sharing stopped with reaches the devices they had then, their last word from this journal.
 nonisolated enum SyncMembershipGossip {
     /// Sends `journal`'s record to its other active members when it changed since the last send,
-    /// to each device this one removed that has not been told yet, and a welcome to each device
-    /// that admitted itself with the admission key since. Each of the three goes ahead when
-    /// another fails; the first failure is thrown once all three have run.
+    /// to each device this one removed that has not been told yet, a welcome to each device that
+    /// admitted itself with the admission key since, and the links record as it is owed. Each of
+    /// the four goes ahead when another fails; the first failure is thrown once all four have run.
     static func share(
         journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
     ) async throws {
@@ -69,12 +75,12 @@ nonisolated enum SyncMembershipGossip {
             failure = failure ?? error
         }
         do {
-            try await tellStopped(record, members: members, identity: identity, transport: transport)
+            try await shareRecord(record, members: members, identity: identity, transport: transport)
         } catch {
             failure = failure ?? error
         }
         do {
-            try await shareRecord(record, members: members, identity: identity, transport: transport)
+            try await shareLinks(record, members: members, identity: identity, transport: transport)
         } catch {
             failure = failure ?? error
         }
@@ -88,9 +94,11 @@ nonisolated enum SyncMembershipGossip {
         transport: any SyncTransport,
     ) async throws {
         guard members.needsSharing(record) else { return }
-        // The owner's devices and those of the people the journal is shared with now; a person
-        // sharing stopped with learns of it once, from ``tellStopped``.
-        let peers = try record.resolve().membership.recipients(besides: identity.device)
+        // The owner's devices and those of the people the journal is shared with now, who check
+        // the links statements they are sent against it.
+        let resolved = try record.resolve()
+        let peers = members.links(for: record.journal).resolve(resolved).membership(over: resolved)
+            .recipients(besides: identity.device)
         if !peers.isEmpty {
             do {
                 try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
@@ -126,26 +134,40 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
-    /// Sends the devices of each person sharing stopped with the `stop` and its past, once per
-    /// `stop`: their last word from this journal. Only an owner device sends it.
-    private static func tellStopped(
+    /// Sends the links record to the owner's other active devices, and each linked person's part
+    /// of it to their devices (those active, and for a person sharing stopped with, those they had
+    /// then), whenever it or the membership record changed since. Only an active owner device
+    /// sends it.
+    private static func shareLinks(
         _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
         transport: any SyncTransport,
     ) async throws {
-        let resolved = try record.resolve()
-        guard resolved.members[identity.device]?.person == resolved.owner, resolved.isActive(identity.device) else { return }
-        let sent = members.stopNoticesSent(record.journal)
-        for (person, share) in resolved.shares where share.scope == nil {
-            guard let (stop, notice) = record.stopNotice(for: person), !sent.contains(stop) else { continue }
-            let devices = resolved.members.values.filter { $0.person == person && !$0.removed }.map(\.device).sorted()
+        let own = try record.resolve()
+        guard own.members[identity.device]?.person == own.owner, own.isActive(identity.device) else { return }
+        let links = members.links(for: record.journal)
+        if members.linksNeedSending(links, record: record, to: nil) {
+            let others = own.ownerDevices.map(\.device).filter { $0 != identity.device }.sorted()
+            if !others.isEmpty {
+                do {
+                    try await transport.send(SyncControlEnvelope.links(links).encoded, to: others)
+                } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
+                    return
+                }
+            }
+            try members.linksSent(links, record: record, to: nil)
+        }
+        for person in links.resolve(own).people.values.sorted(by: { $0.person.uuidString < $1.person.uuidString }) {
+            let projection = links.projection(for: person.person)
+            guard members.linksNeedSending(projection, record: record, to: person.person) else { continue }
+            let devices = person.devices.values.filter { person.scope == nil || $0.active }.map(\.device).sorted()
             if !devices.isEmpty {
                 do {
-                    try await transport.send(SyncControlEnvelope.membership(notice).encoded, to: devices)
+                    try await transport.send(SyncControlEnvelope.links(projection).encoded, to: devices)
                 } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
                     continue
                 }
             }
-            try members.stopNoticeSent(stop, journal: record.journal)
+            try members.linksSent(projection, record: record, to: person.person)
         }
     }
 

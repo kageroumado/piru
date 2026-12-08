@@ -8,6 +8,10 @@ import Foundation
 /// say which of the removed device's statements stand. An admission may
 /// instead be signed by the journal's admission key (``SyncAdmissionKey``), which the founding
 /// statement and each `rekey` name, and every removal retires.
+///
+/// The same shape carries the journal's links (``SyncLinksRecord``) under the links context:
+/// `share`, `stop`, and linked devices' `admit` and `remove`, ordered by `epoch`, `under` and
+/// `prior` with an empty `seen`.
 nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     enum Kind: String, Codable, Sendable {
         /// The journal's first device, signed by itself. A record trusts exactly one: its anchor.
@@ -17,10 +21,13 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
         /// A fresh admission key, signed by an active device about itself: Turn On Automatic
         /// Joining, after a removal retired the journal's key.
         case rekey
-        /// The journal shared with a linked person (`person`) in a `scope`, signed by an owner
-        /// device: Share My Journal (rule 7).
+        /// A device's own statement in its journal's record, signed with its key, changing
+        /// nothing: what shows a sharer that the device holds the key it was admitted with.
+        case present
+        /// In the links record: the journal shared with a linked person (`person`) in a `scope`,
+        /// signed by an owner device. Share My Journal.
         case share
-        /// Sharing with `person` stopped, signed by an owner device: Stop Sharing (rule 7).
+        /// In the links record: sharing with `person` stopped, signed by an owner device.
         case stop
     }
 
@@ -32,7 +39,7 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     /// admission key it is that key's ``SyncDeviceID/admission(_:)`` id.
     let signer: SyncDeviceID
     /// The person the device belongs to (`found`, `admit`), or the person shared with (`share`,
-    /// `stop`).
+    /// `stop`, and a linked device's `remove`).
     var person: UUID?
     /// Ed25519, raw representation (`found`, `admit`).
     var signingKey: Data?
@@ -50,25 +57,36 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     var admissionAgreementKey: Data?
     /// What a `share` lets the person read: ``SyncShareScope``'s raw value.
     var scope: String?
-    /// On an owner device's admission of a linked person's device: the anchor of that person's
-    /// own journal record, the record the admission follows (rule 7).
+    /// On a `share`: the anchor of the person's own journal record whose devices the share's
+    /// signer admits (``SyncLinkedFollow``).
     var follows: String?
-    /// On a follower's admission or removal of a linked person's device: the copy of their own
-    /// record it was decided from, as how many statements there each active device of theirs and
-    /// each current admission key had signed, by signer id (rule 7).
-    var basis: [String: Int]?
+    /// On a `share` or `stop`: one more than the highest epoch of the person's shares and stops
+    /// its signer held. The latest are those of the highest epoch.
+    var epoch: Int64?
+    /// On a linked device's `admit` or `remove`: the `share` it is signed under, whose signer is
+    /// the person's steward.
+    var under: String?
+    /// On a links statement: the signer's previous links statement about the same person.
+    var prior: String?
+    /// On a membership removal of an owner device: the latest links statements of the removed
+    /// device, one per person, that the remover held. The removed device's links statements count
+    /// only when every standing removal of it names them or a later one of its own.
+    var links: [String]?
     /// The signer's wall clock in milliseconds. Shown as the added date; never ordered by.
     let at: Int64
     /// The frontier of what the signer's record held when it signed, sorted: the ids of the
     /// statements no other statement it held had seen. The statement's past is these and,
-    /// transitively, everything they saw.
+    /// transitively, everything they saw. Empty on a links statement.
     let seen: [String]
 }
 
 /// A statement as it travels and is stored: the canonical encoding and the signer's signature
-/// over the membership context and those bytes.
+/// over the membership context (or the links context) and those bytes.
 nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
     static let signingContext = Data("glass.kagerou.piru.sync.membership.v1\n".utf8)
+    /// What links statements (``SyncLinksRecord``) are signed under, so neither record takes the
+    /// other's statements.
+    static let linksContext = Data("glass.kagerou.piru.sync.links.v1\n".utf8)
 
     let payload: Data
     let signature: Data
@@ -78,13 +96,15 @@ nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
         Data(SHA256.hash(data: payload)).base64URLEncoded
     }
 
-    static func sign(_ statement: SyncMembershipStatement, with key: Curve25519.Signing.PrivateKey) throws -> Self {
+    static func sign(
+        _ statement: SyncMembershipStatement, with key: Curve25519.Signing.PrivateKey, context: Data = signingContext,
+    ) throws -> Self {
         let payload = try canonicalEncoder.encode(statement)
-        return try Self(payload: payload, signature: key.signature(for: signingContext + payload))
+        return try Self(payload: payload, signature: key.signature(for: context + payload))
     }
 
     /// The statement, when the payload is the one encoding of what it decodes to. The signature is
-    /// checked by ``isSigned(by:)`` once the signer's key is known from the record.
+    /// checked by ``isSigned(by:context:)`` once the signer's key is known from the record.
     var statement: SyncMembershipStatement? {
         guard let statement = try? JSONDecoder().decode(SyncMembershipStatement.self, from: payload),
               (try? Self.canonicalEncoder.encode(statement)) == payload
@@ -100,29 +120,28 @@ nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
     /// Whether `statement`, which this payload decodes to, keeps the statement limits: its name
     /// and platform within ``SyncMembershipRecord/maxNameBytes`` and
     /// ``SyncMembershipRecord/maxPlatformBytes``, at most ``SyncMembershipRecord/maxSeenCount``
-    /// `seen` ids, each within ``SyncMembershipRecord/maxSeenIDBytes``, at most
-    /// ``SyncMembershipRecord/maxBasisHeads`` `basis` entries, and the payload beside its `seen`
-    /// ids within ``SyncMembershipRecord/maxStatementBytes``.
+    /// `seen` ids and as many `links` ids, each within ``SyncMembershipRecord/maxSeenIDBytes``,
+    /// and the payload beside those ids within ``SyncMembershipRecord/maxStatementBytes``.
     func keepsLimits(_ statement: SyncMembershipStatement) -> Bool {
         typealias Record = SyncMembershipRecord
         guard (statement.name?.utf8.count ?? 0) <= Record.maxNameBytes,
               (statement.platform?.utf8.count ?? 0) <= Record.maxPlatformBytes,
               statement.seen.count <= Record.maxSeenCount,
-              (statement.basis?.count ?? 0) <= Record.maxBasisHeads,
+              (statement.links?.count ?? 0) <= Record.maxSeenCount,
               signature.count == 64
         else { return false }
-        var seenBytes = 0
-        for id in statement.seen {
+        var idBytes = 0
+        for id in statement.seen + (statement.links ?? []) {
             guard id.utf8.count <= Record.maxSeenIDBytes else { return false }
             // The id, its quotes and its comma.
-            seenBytes += id.utf8.count + 3
+            idBytes += id.utf8.count + 3
         }
-        return payload.count - seenBytes <= Record.maxStatementBytes
+        return payload.count - idBytes <= Record.maxStatementBytes
     }
 
-    func isSigned(by key: Data) -> Bool {
+    func isSigned(by key: Data, context: Data = signingContext) -> Bool {
         guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: key) else { return false }
-        return key.isValidSignature(signature, for: Self.signingContext + payload)
+        return key.isValidSignature(signature, for: context + payload)
     }
 
     static var canonicalEncoder: JSONEncoder {

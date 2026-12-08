@@ -23,18 +23,18 @@ private extension SyncMembershipRecord {
     @discardableResult
     mutating func forge(
         _ kind: SyncMembershipStatement.Kind, about device: SyncDeviceID, keys: SyncIdentity?, signer: SyncIdentity,
-        seen: [String]? = nil, person: UUID = UUID(),
+        seen: [String]? = nil, person: UUID? = nil,
     ) throws -> Bool {
         try insert(forged(kind, about: device, keys: keys, signer: signer, seen: seen, person: person))
     }
 
     func forged(
         _ kind: SyncMembershipStatement.Kind, about device: SyncDeviceID, keys: SyncIdentity?, signer: SyncIdentity,
-        seen: [String]? = nil, person: UUID = UUID(),
+        seen: [String]? = nil, person: UUID? = nil,
     ) throws -> SignedSyncMembershipStatement {
-        let statement = SyncMembershipStatement(
+        let statement = try SyncMembershipStatement(
             kind: kind, journal: journal, device: device, signer: signer.device,
-            person: keys == nil ? nil : person, signingKey: keys?.signingKey.publicKey.rawRepresentation,
+            person: keys == nil ? nil : person ?? resolve().owner, signingKey: keys?.signingKey.publicKey.rawRepresentation,
             agreementKey: keys?.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", at: 9,
             seen: seen ?? statements.keys.sorted(),
         )
@@ -1196,33 +1196,34 @@ struct SyncMembershipStoreTests {
         #expect(try Data(contentsOf: file) == garbage)
     }
 
-    /// Sam's own record binds its anchor to Sam. A record from Alex under that anchor is refused,
-    /// a record of the same journal under another anchor is kept apart, and a kept file that does
-    /// not decode throws.
+    /// Followed records are kept by journal and anchor: a record of the same journal under
+    /// another anchor is kept apart, a later copy merges into the one kept, and a kept file that
+    /// does not decode throws.
     @Test
-    func `Followed records are kept by journal and anchor, bound to the person who brought them`() throws {
+    func `Followed records are kept by journal and anchor`() throws {
         let (store, _) = try makeStore()
         defer { try? FileManager.default.removeItem(at: store.directory.deletingLastPathComponent()) }
-        let sam = UUID(), alex = UUID(), samOwner = UUID(), samPhone = makeIdentity(), squatter = makeIdentity()
+        let samOwner = UUID(), samPhone = makeIdentity(), squatter = makeIdentity()
         var sams = try SyncMembershipRecord.found(journal: journal, person: samOwner, identity: samPhone, name: "", platform: "iOS", now: 1)
         let squat = try SyncMembershipRecord.found(journal: journal, person: UUID(), identity: squatter, name: "", platform: "iOS", now: 1)
-        let taken = try store.takeFollowed(sams, person: sam)
+        let taken = try store.takeFollowed(sams)
         #expect(taken)
         let tablet = makeIdentity()
         try sams.admit(
             tablet.device, person: samOwner, signingKey: tablet.signingKey.publicKey.rawRepresentation,
             agreementKey: tablet.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: samPhone, now: 2,
         )
-        let fromAlex = try store.takeFollowed(sams, person: alex)
-        #expect(!fromAlex)
-        let squatted = try store.takeFollowed(squat, person: alex)
+        let later = try store.takeFollowed(sams)
+        #expect(later)
+        let again = try store.takeFollowed(sams)
+        #expect(!again)
+        let squatted = try store.takeFollowed(squat)
         #expect(squatted)
-        #expect(store.followedRecords(of: sam).map(\.anchor) == [sams.anchor])
-        #expect(store.followedRecords(of: sam).first?.statements.count == 1)
-        #expect(store.followedRecords(of: alex).map(\.anchor) == [squat.anchor])
+        #expect(store.followedRecord(anchor: sams.anchor)?.statements.count == 2)
+        #expect(store.followedRecord(anchor: squat.anchor)?.statements.count == 1)
         let file = store.directory.appending(path: "followed/\(journal.uuidString).\(sams.anchor).record")
         try Data("{".utf8).write(to: file)
-        #expect(throws: SyncMembershipStore.Unreadable.self) { try store.takeFollowed(sams, person: sam) }
+        #expect(throws: SyncMembershipStore.Unreadable.self) { try store.takeFollowed(sams) }
     }
 }
 

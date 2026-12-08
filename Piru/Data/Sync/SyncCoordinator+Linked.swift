@@ -12,7 +12,7 @@ nonisolated struct LinkedRunning {
 /// What Sharing ▸ People and a paired person's page show of linking.
 nonisolated struct SyncLinkedStatus: Sendable {
     /// The people the owner's journal is shared with, or was, by pairing person id.
-    var shares: [UUID: SyncMembershipRecord.Share] = [:]
+    var shares: [UUID: SyncLinksRecord.Share] = [:]
     /// The invites the owner sent that nobody has answered yet, by person.
     var pending: [UUID: SyncPendingInvite] = [:]
     /// The journals shared with the owner.
@@ -24,16 +24,18 @@ nonisolated struct SyncLinkedStatus: Sendable {
 /// Linked people (relay protocol, "Linked people"): sharing the owner's journal with a paired
 /// person, and mirroring the journals paired people share with the owner.
 ///
-/// - The sharer signs a `share` naming the person's pairing id and scope into their record, and
-///   sends an invite through the mailbox only the two paired devices can name
-///   (``SyncPersonLink``). The person's paired device installs the link, empties the sharer's
-///   profile store for the mirror, answers with its own journal's record, and tells the owner's
-///   other devices (``SignedSyncLinkNotice``). The sharer admits the devices that record resolves
-///   under the person, following it (``SyncLinkedFollow``).
+/// - The sharer signs a `share` naming the person's pairing id and scope into the journal's
+///   links record (``SyncLinksRecord``), and sends an invite through the mailbox only the two
+///   paired devices can name (``SyncPersonLink``). The person's paired device installs the link,
+///   empties the sharer's profile store for the mirror, answers with its own journal's record,
+///   signed, and tells the owner's other devices (``SignedSyncLinkNotice``). The owner device that
+///   takes the answer shares again, following that record, and becomes the person's steward,
+///   which admits the devices that record holds (``SyncLinkedFollow``).
 /// - A reader device sends its own journal's record to the sharer's devices whenever it changes,
-///   and the sharer's devices keep the person's devices in step with it. Only the sharer's
-///   devices sign the sharer's record. A reader device seals what it logs into the mirror to the
-///   sharer's devices and its own.
+///   and the steward keeps the person's devices in step with it. The sharer's devices send each
+///   reader device the sharer's membership record and the part of the links record about its
+///   person. A reader device seals what it logs into the mirror to the sharer's devices and its
+///   own.
 /// - `stop` ends it: the reader keeps what it wrote as a local profile and forgets the rest.
 extension SyncCoordinator {
     /// How often a pass reads the mailboxes paired people write to.
@@ -51,14 +53,14 @@ extension SyncCoordinator {
     // MARK: Engines
 
     /// An engine for each journal shared with the owner, kept from the last pass or made, each
-    /// over its sharer's store and under the membership its record says now.
+    /// over its sharer's store and under the membership its records say now.
     func linkedEngines(_ running: Running) async -> [UUID: LinkedRunning] {
         guard let stateDirectory = lastStart?.stateDirectory else { return [:] }
         var engines: [UUID: LinkedRunning] = [:]
         for link in running.members.linkedJournals {
-            guard let resolved = try? running.members.record(for: link.journal)?.resolve() else { continue }
+            guard let membership = running.members.linkedMembership(link) else { continue }
             if let existing = running.linked[link.journal] {
-                existing.engine.membership = resolved.membership
+                existing.engine.membership = membership
                 engines[link.journal] = existing
                 continue
             }
@@ -66,7 +68,7 @@ extension SyncCoordinator {
             do {
                 let state = try SyncStateStore(url: Self.stateFile("state.sqlite", journal: link.journal, in: stateDirectory))
                 let engine = SyncEngine(
-                    container: container, state: state, codec: running.identity.codec, membership: resolved.membership,
+                    container: container, state: state, codec: running.identity.codec, membership: membership,
                     journal: link.journal, device: running.identity.device,
                 )
                 try engine.recover(now: Self.now)
@@ -120,45 +122,65 @@ extension SyncCoordinator {
 
     // MARK: Control
 
-    /// Takes a control envelope about another journal: the record of a journal shared with the
-    /// owner, the own record of a person the owner's journal follows (``SyncLinkedFollow``), or
-    /// another owner device's word of a new link. Answers whether anything changed.
+    /// Takes a control envelope about linking: the records of a journal shared with the owner,
+    /// the own record of a person the owner's journal follows (``SyncLinkedFollow``), the owner's
+    /// links record from another owner device, or another owner device's word of a new link.
+    /// Answers whether anything changed.
     func takeLinked(_ control: SyncControlEnvelope?, running: Running) async -> Bool {
-        switch control {
-        case let .membership(record) where record.journal != running.engine.replica.journal:
-            do {
+        let journal = running.engine.replica.journal
+        do {
+            switch control {
+            case let .membership(record) where record.journal != journal:
                 if running.members.linked(record.journal) != nil {
                     return try running.members.merge(record, identity: running.identity)
                 }
-                guard let own = try running.members.record(for: running.engine.replica.journal),
-                      let person = own.person(following: record.anchor)
-                else { return false }
-                return try running.members.takeFollowed(record, person: person)
-            } catch {
-                log.error("Linked record not merged: \(String(describing: error), privacy: .public)")
+                guard followedAnchors(running).contains(record.anchor) else { return false }
+                return try running.members.takeFollowed(record)
+            case let .links(links) where links.journal == journal:
+                guard let own = try running.members.record(for: journal)?.resolve() else { return false }
+                var kept = running.members.links(for: journal)
+                guard kept.merge(links, own: own) else { return false }
+                try running.members.saveLinks(kept)
+                return true
+            case let .links(links):
+                guard let link = running.members.linked(links.journal) else { return false }
+                return try running.members.mergeLinked(links, link: link)
+            case let .linked(signed):
+                guard let own = try running.members.record(for: journal)?.resolve(), let notice = signed.open(own: own) else {
+                    return false
+                }
+                return await installLink(notice.link, record: notice.record, links: notice.links, running: running)
+            default:
                 return false
             }
-        case let .linked(signed):
-            guard let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
-                  let notice = signed.open(own: own)
-            else { return false }
-            return await installLink(notice.link, record: notice.record, running: running)
-        default:
+        } catch {
+            log.error("Linked control not taken: \(String(describing: error), privacy: .public)")
             return false
         }
     }
 
-    /// Installs a journal shared with the owner and readies its mirror, or merges its record when
+    /// The anchors of the people's own records the owner's journal follows: what each share in
+    /// force names (``SyncLinksRecord``, rule 3).
+    func followedAnchors(_ running: Running) -> Set<String> {
+        let journal = running.engine.replica.journal
+        guard let own = try? running.members.record(for: journal)?.resolve() else { return [] }
+        return Set(running.members.links(for: journal).resolve(own).people.values.compactMap(\.follows))
+    }
+
+    /// Installs a journal shared with the owner and readies its mirror, or merges its records when
     /// the link is here already. Answers whether anything changed.
-    private func installLink(_ link: SyncLinkedJournal, record: SyncMembershipRecord, running: Running) async -> Bool {
+    private func installLink(
+        _ link: SyncLinkedJournal, record: SyncMembershipRecord, links: SyncLinksRecord, running: Running,
+    ) async -> Bool {
         guard link.journal != running.engine.replica.journal, record.journal == link.journal,
-              let resolved = try? record.resolve(), resolved.shares[link.me]?.scope != nil
+              let resolved = try? record.resolve(), links.resolve(resolved).people[link.me]?.scope != nil
         else { return false }
         if running.members.linked(link.journal) != nil {
-            return (try? running.members.merge(record, identity: running.identity)) ?? false
+            let merged = (try? running.members.merge(record, identity: running.identity)) ?? false
+            return ((try? running.members.mergeLinked(links, link: link)) ?? false) || merged
         }
         do {
-            guard try running.members.installLinked(link, record: record) else { return false }
+            guard try running.members.installLinked(link, record: record, links: links) else { return false }
             try await MainActor.run { try SyncLinkedMirror.startMirror(link) }
             return true
         } catch {
@@ -169,48 +191,64 @@ extension SyncCoordinator {
 
     // MARK: The pass
 
-    /// Linking's share of a pass: keeps the people the owner's journal is shared with in step with
-    /// their own records, sends the owner's own record to the journals shared with the owner, tells
-    /// the owner's other devices of links, ends what was stopped, sends each linked record on, and
-    /// reads the paired people's mailboxes once a minute.
+    /// Linking's share of a pass: shows the sharers this device holds its key, keeps the people
+    /// this device is steward of in step with their own records, sends the owner's own record to
+    /// the journals shared with the owner, tells the owner's other devices of links, ends what was
+    /// stopped, and reads the paired people's mailboxes once a minute.
     func linkedPass(_ running: Running) async {
         guard let relay = running.transport as? SyncRelayTransport,
               let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
               own.members[running.identity.device]?.person == own.owner, own.isActive(running.identity.device)
         else { return }
+        signPresence(running)
         await followLinkedPeople(running, own: own)
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
-        for link in running.members.linkedJournals {
-            do {
-                try await SyncMembershipGossip.share(
-                    journal: link.journal, members: running.members, identity: running.identity, transport: running.transport,
-                )
-            } catch {
-                log.error("Linked record not shared: \(String(describing: error), privacy: .public)")
-            }
-        }
         await endStoppedLinks(running)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
     }
 
-    /// Keeps each shared person's devices in the owner's record in step with their own record
-    /// (``SyncLinkedFollow``), shares what that signed, and sends each followed record this device
-    /// took something new into on to the owner's other devices, so each follows from the same.
+    /// Signs this device's `present` into its own record once a journal is shared with the owner:
+    /// what a sharer's steward asks of a device before admitting it.
+    private func signPresence(_ running: Running) {
+        guard !running.members.linkedJournals.isEmpty,
+              var record = try? running.members.record(for: running.engine.replica.journal)
+        else { return }
+        do {
+            if try record.present(by: running.identity, now: Self.now) {
+                try running.members.save(record)
+            }
+        } catch {
+            log.error("Presence not signed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Keeps the devices of each person this device is steward of in step with their own record
+    /// (``SyncLinkedFollow``), skipping a person whose links, followed and membership records are
+    /// all as they were last time, shares what that signed, and sends each followed record this
+    /// device took something new into on to the owner's other devices, so a device that becomes
+    /// steward follows from the same.
     private func followLinkedPeople(_ running: Running, own: SyncMembershipRecord.Resolved) async {
         let journal = running.engine.replica.journal
-        guard var record = try? running.members.record(for: journal) else { return }
-        let followed = running.members.followedRecords
+        guard let record = try? running.members.record(for: journal) else { return }
+        var links = running.members.links(for: journal)
+        let resolved = links.resolve(own)
         var changed = false
-        for person in own.shares.filter({ $0.value.scope != nil }).keys.sorted(by: { $0.uuidString < $1.uuidString }) {
-            let theirs = followed.filter { $0.person == person }.map(\.record)
-            changed = SyncLinkedFollow.follow(person, in: &record, own: theirs, by: running.identity, now: Self.now) || changed
+        for person in resolved.people.values where person.scope != nil && person.steward == running.identity.device {
+            let followed = person.follows.flatMap(running.members.followedRecord(anchor:))
+            let digests = links.digest + SyncMembershipStore.digest(record) + (followed.map(SyncMembershipStore.digest) ?? Data())
+            guard followedFrom[person.person] != digests else { continue }
+            changed = SyncLinkedFollow.follow(
+                person.person, links: &links, own: own, followed: followed, by: running.identity, now: Self.now,
+            ) || changed
+            followedFrom[person.person] = links.digest + SyncMembershipStore.digest(record)
+                + (followed.map(SyncMembershipStore.digest) ?? Data())
         }
         if changed {
             do {
-                try running.members.save(record)
+                try running.members.saveLinks(links)
                 try await SyncMembershipGossip.share(
                     journal: journal, members: running.members, identity: running.identity, transport: running.transport,
                 )
@@ -220,8 +258,8 @@ extension SyncCoordinator {
             passAgain = true
         }
         let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
-        let anchors = record.followedAnchors
-        for (_, followedRecord) in followed
+        let anchors = Set(resolved.people.values.compactMap(\.follows))
+        for followedRecord in running.members.followedRecords
             where anchors.contains(followedRecord.anchor) && running.members.followedNeedsSharing(followedRecord) {
             do {
                 if !others.isEmpty {
@@ -235,15 +273,14 @@ extension SyncCoordinator {
     }
 
     /// Sends the owner's own record to the sharer's devices of each journal shared with the owner
-    /// whenever it changed since: what those devices follow to keep the owner's devices in that
-    /// journal. Sent from a device the sharer's record removed too, whose record the sharer's
-    /// devices still take, so the answer of a device a thief removed there arrives.
+    /// whenever it changed since: what the owner's steward there follows to keep the owner's
+    /// devices in that journal. It holds the owner's own devices alone.
     private func sendOwnRecordToSharers(_ running: Running) async {
         guard let own = try? running.members.record(for: running.engine.replica.journal) else { return }
         let digest = SyncMembershipStore.digest(own)
         for link in running.members.linkedJournals where running.members.ownRecordSent(link.journal) != digest {
             guard let sharer = try? running.members.record(for: link.journal)?.resolve(),
-                  sharer.shares[link.me]?.scope != nil
+                  running.members.links(for: link.journal).resolve(sharer).people[link.me]?.scope != nil
             else { continue }
             let devices = sharer.ownerDevices.map(\.device).sorted()
             guard !devices.isEmpty else { continue }
@@ -265,7 +302,8 @@ extension SyncCoordinator {
             guard !owed.isEmpty, let record = try? running.members.record(for: link.journal) else { continue }
             do {
                 let notice = try SignedSyncLinkNotice.sign(
-                    .init(journal: own.journal, link: link, record: record), identity: running.identity,
+                    .init(journal: own.journal, link: link, record: record, links: running.members.links(for: link.journal)),
+                    identity: running.identity,
                 )
                 try await running.transport.send(SyncControlEnvelope.linked(notice).encoded, to: owed.sorted())
                 try running.members.linkNoticeSent(to: owed, journal: link.journal)
@@ -276,14 +314,14 @@ extension SyncCoordinator {
     }
 
     /// Ends each link whose sharer stopped sharing with the owner: what the owner wrote stays as a
-    /// local profile, and the rest of the mirror goes. A device the sharer's record removed keeps
+    /// local profile, and the rest of the mirror goes. A device the sharer's steward removed keeps
     /// its link, dormant: it comes back when its own record holds it active again, and a device its
     /// own journal removed leaves every link as it resets.
     private func endStoppedLinks(_ running: Running) async {
         guard let stateDirectory = lastStart?.stateDirectory else { return }
         for link in running.members.linkedJournals {
-            guard let record = try? running.members.record(for: link.journal), let resolved = try? record.resolve(),
-                  resolved.shares[link.me].map({ $0.scope == nil }) ?? false
+            guard let sharer = try? running.members.record(for: link.journal)?.resolve(),
+                  let person = running.members.links(for: link.journal).resolve(sharer).people[link.me], person.scope == nil
             else { continue }
             self.running?.linked[link.journal] = nil
             do {
@@ -336,16 +374,18 @@ extension SyncCoordinator {
                 journal: invite.journal, sharer: peer.person, me: peer.identity.personID, sharerName: peer.name,
                 sharerKey: peer.key,
             )
-            guard invite.record.journal == invite.journal else { return }
-            if running.members.linked(invite.journal) == nil {
-                guard await installLink(link, record: invite.record, running: running) else { return }
-            }
-            _ = try? running.members.merge(invite.record, identity: running.identity)
+            guard invite.record.journal == invite.journal,
+                  await installLink(link, record: invite.record, links: invite.links, running: running)
+                  || running.members.linked(invite.journal) != nil
+            else { return }
             do {
                 guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox(),
-                      let record = try running.members.record(for: own.journal)
+                      var record = try running.members.record(for: own.journal)
                 else { return }
-                let accept = SyncPersonLink.Accept(invite: invite.id, journal: invite.journal, record: record)
+                if try record.present(by: running.identity, now: Self.now) {
+                    try running.members.save(record)
+                }
+                let accept = try SyncPersonLink.Accept(invite: invite.id, journal: invite.journal, record: record, identity: running.identity)
                 let blob = try SyncPersonLink.seal(.accept(accept), from: peer.identity, to: peer.person, key: key)
                 try await relay.send(blob: blob, toMailboxes: [mailbox])
             } catch {
@@ -354,20 +394,17 @@ extension SyncCoordinator {
             passAgain = true
         case let .accept(accept):
             guard let invite = running.members.pendingInvites[peer.person], invite.id == accept.invite,
-                  accept.journal == running.engine.replica.journal, accept.record.journal != accept.journal,
-                  (try? accept.record.resolve()) != nil, var record = try? running.members.record(for: accept.journal)
+                  accept.journal == running.engine.replica.journal, accept.record.journal != accept.journal, accept.isSigned,
+                  let record = try? running.members.record(for: accept.journal)
             else { return }
             do {
-                // The accept came through the pairing mailbox, so its record is the person's own
-                // journal's: the anchor every admission of theirs follows from now on.
-                guard try running.members.takeFollowed(accept.record, person: peer.person)
-                    || running.members.followedRecords(of: peer.person).contains(where: { $0.anchor == accept.record.anchor })
-                else { return }
-                SyncLinkedFollow.follow(
-                    peer.person, in: &record, own: running.members.followedRecords(of: peer.person), pins: [accept.record.anchor],
-                    by: running.identity, now: Self.now,
+                try running.members.takeFollowed(accept.record)
+                var links = running.members.links(for: accept.journal)
+                try SyncLinkedFollow.accept(
+                    accept.record, from: peer.person, scope: invite.scope, links: &links, own: record.resolve(),
+                    followed: running.members.followedRecord(anchor: accept.record.anchor), by: running.identity, now: Self.now,
                 )
-                try running.members.save(record)
+                try running.members.saveLinks(links)
                 try running.members.setPendingInvite(nil, for: peer.person)
             } catch {
                 log.error("Linked devices not admitted: \(String(describing: error), privacy: .public)")
@@ -381,7 +418,10 @@ extension SyncCoordinator {
         members: SyncMembershipStore,
     ) async throws {
         guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox() else { throw LinkingError.notPaired }
-        let invite = SyncPersonLink.Invite(id: id, journal: record.journal, record: record, scope: scope)
+        let invite = SyncPersonLink.Invite(
+            id: id, journal: record.journal, record: record, links: members.links(for: record.journal).projection(for: peer.person),
+            scope: scope,
+        )
         let blob = try SyncPersonLink.seal(.invite(invite), from: peer.identity, to: peer.person, key: key)
         try await relay.send(blob: blob, toMailboxes: [mailbox])
         try members.setPendingInvite(SyncPendingInvite(id: id, journal: record.journal, scope: scope, sentAt: Self.now), for: peer.person)
@@ -478,25 +518,28 @@ extension SyncCoordinator {
     // MARK: Sharing the owner's journal
 
     /// Share My Journal: shares the owner's journal with the paired `person` in `scope` and sends
-    /// them the invite. Sharing with someone already shared with changes what they read.
+    /// them the invite. Sharing with someone already shared with changes what they read. This
+    /// device becomes their steward.
     func share(with person: UUID, scope: SyncShareScope) async throws {
         guard let running, let relay = running.transport as? SyncRelayTransport else { throw LinkingError.notRunning }
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
         guard let peer = peers.first(where: { $0.person == person }) else { throw LinkingError.notPaired }
-        guard var record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
-        try record.share(with: person, scope: scope, by: running.identity, now: Self.now)
-        try running.members.save(record)
+        guard let record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
+        var links = running.members.links(for: record.journal)
+        try links.share(with: person, scope: scope, by: running.identity, own: record.resolve(), now: Self.now)
+        try running.members.saveLinks(links)
         try await sendInvite(id: UUID(), record: record, scope: scope, to: peer, relay: relay, members: running.members)
         await pass()
     }
 
     /// Stop Sharing: nothing new is sealed to `person`'s devices, which learn of it once.
     func stopSharing(with person: UUID) async throws {
-        guard let running, var record = try running.members.record(for: running.engine.replica.journal) else {
+        guard let running, let record = try running.members.record(for: running.engine.replica.journal) else {
             throw LinkingError.notRunning
         }
-        try record.stopSharing(with: person, by: running.identity, now: Self.now)
-        try running.members.save(record)
+        var links = running.members.links(for: record.journal)
+        try links.stop(sharingWith: person, by: running.identity, own: record.resolve(), now: Self.now)
+        try running.members.saveLinks(links)
         try running.members.setPendingInvite(nil, for: person)
         await pass()
     }
@@ -508,8 +551,8 @@ extension SyncCoordinator {
             return nil
         }
         return SyncLinkedStatus(
-            shares: resolved.shares, pending: running.members.pendingInvites, linked: running.members.linkedJournals,
-            ownerDevices: resolved.ownerDevices.count,
+            shares: running.members.links(for: resolved.journal).resolve(resolved).shares, pending: running.members.pendingInvites,
+            linked: running.members.linkedJournals, ownerDevices: resolved.ownerDevices.count,
         )
     }
 }

@@ -9,6 +9,19 @@ nonisolated struct SyncIdentity: Sendable {
     let signingKey: Curve25519.Signing.PrivateKey
     let agreementKey: Curve25519.KeyAgreement.PrivateKey
 
+    /// A fresh identity whose device id is its key's (``SyncDeviceID/derived(from:)``).
+    init(signingKey: Curve25519.Signing.PrivateKey, agreementKey: Curve25519.KeyAgreement.PrivateKey) {
+        self.init(
+            device: .derived(from: signingKey.publicKey.rawRepresentation), signingKey: signingKey, agreementKey: agreementKey,
+        )
+    }
+
+    init(device: SyncDeviceID, signingKey: Curve25519.Signing.PrivateKey, agreementKey: Curve25519.KeyAgreement.PrivateKey) {
+        self.device = device
+        self.signingKey = signingKey
+        self.agreementKey = agreementKey
+    }
+
     /// The membership entry another device needs to admit this one.
     func member(person: UUID) -> SyncMembership.Device {
         SyncMembership.Device(
@@ -44,10 +57,7 @@ nonisolated struct SyncIdentity: Sendable {
                 agreementKey: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: stored.agreement),
             )
         }
-        let identity = Self(
-            device: SyncDeviceID(), signingKey: Curve25519.Signing.PrivateKey(),
-            agreementKey: Curve25519.KeyAgreement.PrivateKey(),
-        )
+        let identity = Self(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
         try storage.write(JSONEncoder().encode(Stored(
             device: identity.device, signing: identity.signingKey.rawRepresentation,
             agreement: identity.agreementKey.rawRepresentation,

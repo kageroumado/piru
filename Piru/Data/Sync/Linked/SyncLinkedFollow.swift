@@ -1,168 +1,75 @@
 import Foundation
 
-/// How an owner device keeps a linked person's devices in the owner's record in step with the
-/// person's own record (relay protocol, "Linked people"). Only the owner's devices sign the
-/// owner's record, so a linked person's devices enter and leave it by what their own journal
-/// resolves, under the own-device rules: their record is the authority on which devices are
-/// theirs, and an owner device copies it.
+/// How a linked person's steward (``SyncLinksRecord``, rule 3) keeps their devices in the links
+/// record in step with their own journal's membership record (relay protocol, "Linked people").
+/// Their record is the authority on which devices are theirs, and the steward copies it: one
+/// device signs each person's changes, so they form one chain and nothing races.
 ///
-/// - Each admission names the anchor of the record it follows (`follows`), which the accept
-///   answering the owner's invite carried through the pairing mailbox. The latest admissions'
-///   anchors are the ones followed; a device admitted under another anchor goes once one of
-///   theirs is active.
-/// - A device their record does not hold active under its owner goes: one it removed, one under
-///   another person, and one it does not hold at all, such as a device whose admission fell and
-///   was dropped. One it holds active comes in, or back in after a removal, up to
-///   ``SyncMembershipRecord/maxLinkedDevices`` active and
-///   ``SyncMembershipRecord/maxLinkedAdmissions`` admissions since the owner last shared with
-///   them. A device an owner removed by hand stays out until the owner shares with them again.
-/// - Each admission and removal names the copy it was decided from (`basis`): how many
-///   statements each of the person's active devices and admission keys had signed there. A copy
-///   covers it when it holds at least as many of each signer's, or the signer is not active
-///   there. A statement a copy lacks then counts for nothing in it: whatever an active signer
-///   admitted is in its own chain, and a device the copy has not heard of was admitted by one. A device absent from a copy goes only when the copy
-///   covers its admission's basis, and one a follower removed comes back only from a copy
-///   covering that removal's. So a copy older than another owner device's neither removes what
-///   that one admitted nor admits again what that one removed; it waits until the owner devices,
-///   which send each other the records they follow, bring it up to date.
-/// - Admissions stop past ``admissionCeiling`` and removals past ``removalCeiling``, so Stop
-///   Sharing always has room.
-///
-/// The statements are the owner device's own, checked against the record before signing, so an
-/// owner device that already holds the intent signs nothing, and concurrent owner devices sign at
-/// most one copy each.
+/// - The record followed is the one whose anchor the share in force names (`follows`). It changes
+///   only with a new share: an accept the owner's device takes signs one.
+/// - A device comes in when that record holds it active under its owner, its id is derived from
+///   its signing key, and the record holds a verified statement it signed with that key: its
+///   admission of another device, a removal, a rekey or its `present`. An id the owner's
+///   membership record holds, or that is active under another person, stays out.
+/// - A device the followed record does not hold so goes, first, making room under the caps:
+///   ``SyncLinksRecord/maxDevices`` active and ``SyncLinksRecord/maxAdmissions`` admissions under
+///   one share.
 nonisolated enum SyncLinkedFollow {
-    /// The settled bytes past which no linked admission is signed: what is left holds removals,
-    /// Stop Sharing and the owner's own devices.
-    static let admissionCeiling = settledCapacity - 64 * 1024
-    /// The settled bytes past which no linked removal is signed: what is left holds Stop Sharing.
-    static let removalCeiling = settledCapacity - 8 * 1024
-
-    private static let settledCapacity = SyncMembershipRecord.maxRecordBytes - SyncMembershipRecord.maxHeldBytes
-
-    /// Signs into `record`, on `identity`'s signature, what brings `person`'s devices there in
-    /// step with `own`, the records of their own journal this device holds. `pins` names the
-    /// anchors to follow, the ones the record's latest admissions of `person` follow when `nil`:
-    /// an accept passes the anchor it carries. Answers whether the record changed.
+    /// Signs into `links`, on `identity`'s signature, what brings `person`'s devices in step with
+    /// `followed`, the copy of their own record this device holds. Signs nothing unless `identity`
+    /// is the person's steward and `followed` is the record the share in force follows. Answers
+    /// whether `links` changed.
     @discardableResult
     static func follow(
-        _ person: UUID, in record: inout SyncMembershipRecord, own: [SyncMembershipRecord], pins: Set<String>? = nil,
+        _ person: UUID, links: inout SyncLinksRecord, own: SyncMembershipRecord.Resolved, followed: SyncMembershipRecord?,
         by identity: SyncIdentity, now: Int64,
     ) -> Bool {
-        guard let resolved = try? record.resolve(), resolved.shares[person]?.scope != nil,
-              let me = resolved.members[identity.device], !me.removed, me.person == resolved.owner
+        let resolved = links.resolve(own)
+        guard let current = resolved.people[person], current.scope != nil, current.steward == identity.device,
+              let followed, followed.anchor == current.follows, let theirs = try? followed.resolve()
         else { return false }
-        let pins = pins ?? record.follows(of: person)
-        var views: [String: View] = [:]
-        for followed in own where pins.contains(followed.anchor) && views[followed.anchor] == nil {
-            if let resolved = try? followed.resolve() {
-                views[followed.anchor] = View(resolved: resolved, counts: followed.signedCounts(resolved))
-            }
-        }
-        guard !views.isEmpty else { return false }
+        let desired = Dictionary(theirs.ownerDevices.filter { device in
+            device.device == .derived(from: device.signingKey) && theirs.provers.contains(device.device)
+                && own.members[device.device] == nil
+                && resolved.person(of: device.device).map { $0 == person } ?? true
+        }.map { ($0.device, $0) }, uniquingKeysWith: { first, _ in first })
         var changed = false
-        // What their record removed goes first, making room under the caps.
-        for member in linked(person, in: resolved) {
-            guard let anchor = member.follows, let view = views[anchor], isDisowned(member, in: view) else { continue }
-            let basis = view.basis.count <= SyncMembershipRecord.maxBasisHeads ? view.basis : nil
-            changed = sign(&record, within: removalCeiling) {
-                try $0.remove(member.device, by: identity, now: now, follows: anchor, basis: basis)
-            } || changed
+        for device in current.devices.values.filter(\.admitted).sorted(by: { $0.device < $1.device })
+            where desired[device.device].map({ $0.agreementKey != device.agreementKey }) ?? true {
+            changed = sign(&links) { try $0.remove(device.device, person: person, by: identity, own: own, now: now) } || changed
         }
-        changed = admit(person, into: &record, views: views, by: identity, now: now) || changed
-        // A device admitted under an anchor no longer followed goes once one following the
-        // current anchors is active, so a share answered from a fresh journal moves the person.
-        guard let current = try? record.resolve(),
-              linked(person, in: current).contains(where: { $0.follows.map(pins.contains) == true })
-        else { return changed }
-        for member in linked(person, in: current) where !(member.follows.map(pins.contains) ?? false) {
-            changed = sign(&record, within: removalCeiling) {
-                try $0.remove(member.device, by: identity, now: now, follows: member.follows ?? "")
-            } || changed
+        let candidates = desired.values.sorted { ($0.addedAt, $0.device) < ($1.addedAt, $1.device) }
+        for device in candidates {
+            guard let held = links.resolve(own).people[person] else { break }
+            if held.devices[device.device]?.admitted == true { continue }
+            guard held.activeDevices.count < SyncLinksRecord.maxDevices, held.admissions < SyncLinksRecord.maxAdmissions else { break }
+            changed = sign(&links) { try $0.admit(device, person: person, by: identity, own: own, now: now) } || changed
         }
         return changed
     }
 
-    /// Admits each device `views` hold active under their owner that is not active in `record`,
-    /// earliest first, within the caps: one an owner removed by hand since the last share stays
-    /// out, and one a follower removed comes back only from a copy covering that removal's basis.
-    /// A copy whose basis is longer than ``SyncMembershipRecord/maxBasisHeads`` admits nothing.
-    private static func admit(
-        _ person: UUID, into record: inout SyncMembershipRecord, views: [String: View], by identity: SyncIdentity,
-        now: Int64,
-    ) -> Bool {
-        var candidates: [(device: SyncMembershipRecord.Member, anchor: String)] = []
-        var named: Set<SyncDeviceID> = []
-        for (anchor, view) in views.sorted(by: { $0.key < $1.key }) where view.basis.count <= SyncMembershipRecord.maxBasisHeads {
-            for device in view.resolved.ownerDevices where named.insert(device.device).inserted {
-                candidates.append((device, anchor))
-            }
+    /// Takes `person`'s accept, which brought `record`, their own journal's: unless their share in
+    /// force already follows its anchor, `identity` shares again in the scope they read (`scope`,
+    /// the invite's, when the journal is not shared with them), following it, and so becomes their
+    /// steward. Then follows `followed`, this device's copy of that record.
+    static func accept(
+        _ record: SyncMembershipRecord, from person: UUID, scope: SyncShareScope, links: inout SyncLinksRecord,
+        own: SyncMembershipRecord.Resolved, followed: SyncMembershipRecord?, by identity: SyncIdentity, now: Int64,
+    ) throws {
+        let current = links.resolve(own).people[person]
+        if current?.scope == nil || current?.follows != record.anchor {
+            try links.share(
+                with: person, scope: current?.scope ?? scope, follows: record.anchor, by: identity, own: own, now: now,
+            )
         }
-        candidates.sort { ($0.device.addedAt, $0.device.device) < ($1.device.addedAt, $1.device.device) }
-        var changed = false
-        for (device, anchor) in candidates {
-            guard let current = try? record.resolve(), let view = views[anchor] else { break }
-            if let held = current.members[device.device] {
-                guard held.removed, !record.isRemovedByOwner(device.device, person: person) else { continue }
-                if held.removalFollows == anchor, !view.covers(held.removalBasis) { continue }
-            }
-            let active = linked(person, in: current).count { $0.follows.map(views.keys.contains) == true }
-            guard active < SyncMembershipRecord.maxLinkedDevices,
-                  record.linkedAdmissionsSinceShare(of: person) < SyncMembershipRecord.maxLinkedAdmissions
-            else { break }
-            changed = sign(&record, within: admissionCeiling) {
-                try $0.admitLinked(device, person: person, follows: anchor, basis: view.basis, by: identity, now: now)
-            } || changed
-        }
-        return changed
+        follow(person, links: &links, own: own, followed: followed ?? record, by: identity, now: now)
     }
 
-    /// A copy of a followed record as resolved, with how many statements each signer has there.
-    private struct View {
-        let resolved: SyncMembershipRecord.Resolved
-        let counts: [String: Int]
-
-        /// What a statement decided from this copy names in `basis`: the counts of its active
-        /// signers.
-        var basis: [String: Int] {
-            counts.filter { signs($0.key) }
-        }
-
-        /// Whether `id` names an active device of the copy's owner or a current admission key.
-        func signs(_ id: String) -> Bool {
-            guard let device = UUID(uuidString: id).map(SyncDeviceID.init) else { return false }
-            return resolved.isActive(device) && resolved.members[device]?.person == resolved.owner
-                || resolved.admissionKeys[device] != nil
-        }
-
-        /// Whether this copy is at least as new as the one `basis` names: it holds as many
-        /// statements of each signer there, or the signer is not active here.
-        func covers(_ basis: [String: Int]?) -> Bool {
-            (basis ?? [:]).allSatisfy { signer, count in (counts[signer] ?? 0) >= count || !signs(signer) }
-        }
-    }
-
-    /// `person`'s active devices in `resolved`, by id.
-    private static func linked(_ person: UUID, in resolved: SyncMembershipRecord.Resolved) -> [SyncMembershipRecord.Member] {
-        resolved.members.values.filter { $0.person == person && !$0.removed }.sorted { $0.device < $1.device }
-    }
-
-    /// Whether `view`, the copy of the record `member`'s admission follows, does not hold `member`
-    /// as an active device of its owner: it removed it, holds it under another person, or holds
-    /// no admission of it while covering the basis that admission was decided from.
-    private static func isDisowned(_ member: SyncMembershipRecord.Member, in view: View) -> Bool {
-        guard let held = view.resolved.members[member.device] else { return view.covers(member.basis) }
-        return held.removed || held.person != view.resolved.owner
-    }
-
-    /// Signs with `body` into a copy of `record`, and keeps the copy when it changed and its
-    /// settled statements stay within `ceiling`.
-    private static func sign(
-        _ record: inout SyncMembershipRecord, within ceiling: Int, _ body: (inout SyncMembershipRecord) throws -> Void,
-    ) -> Bool {
-        var copy = record
-        guard (try? body(&copy)) != nil, copy != record, copy.settledBytes <= ceiling else { return false }
-        record = copy
+    /// Signs with `body` into a copy of `links`, kept when the signature went in.
+    private static func sign(_ links: inout SyncLinksRecord, _ body: (inout SyncLinksRecord) throws -> Void) -> Bool {
+        var copy = links
+        guard (try? body(&copy)) != nil, copy != links else { return false }
+        links = copy
         return true
     }
 }

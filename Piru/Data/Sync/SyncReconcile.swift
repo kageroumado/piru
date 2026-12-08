@@ -335,7 +335,10 @@ nonisolated extension SyncReplica {
 
     /// Merges a peer's state. Each change must carry the writes of one person. An owner device
     /// may forward anyone's writes, since the owner may change anything anyway; a linked person's
-    /// device forwards only their own, so it can never pass off a write as the owner's.
+    /// device forwards only their own, so it can never pass off a write as the owner's. A change
+    /// an owner device forwards whose devices are all unknown here, a linked person's devices the
+    /// links record no longer lists, is the writer's its record id is bound to
+    /// (``SyncAuthorship``).
     mutating func mergeState(_ state: SyncReconcile.State, from forwarder: SyncDeviceID, membership: SyncMembership, now: Int64) -> StateOutcome {
         var outcome = StateOutcome()
         guard state.journal == journal, state.device == forwarder, forwarder != device,
@@ -349,7 +352,11 @@ nonisolated extension SyncReplica {
             return outcome
         }
         for change in state.changes {
-            let people = Set(change.stamps.map { membership.devices[$0.device]?.person })
+            var people = Set(change.stamps.map { membership.devices[$0.device]?.person })
+            if people == [nil], forwardedBy == membership.owner,
+               let writer = membership.writers.first(where: { SyncAuthorship.isBound(change.record.id, to: $0) }) {
+                people = [writer]
+            }
             guard people.count == 1, let only = people.first, let person = only else {
                 if people.contains(nil) { outcome.deferred += 1 } else { outcome.refused += 1 }
                 continue

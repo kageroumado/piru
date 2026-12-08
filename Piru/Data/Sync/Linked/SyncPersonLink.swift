@@ -4,7 +4,7 @@ import Foundation
 /// How two paired people's devices reach each other to share a journal, with no code: through
 /// a relay mailbox only the two paired devices can name, carrying messages sealed with their
 /// pairing keys (``ShareEnvelope``, HPKE auth mode), so a message proves it came from the person
-/// paired with (relay protocol, "Linked people").
+/// paired with (relay protocol, "Linked people"), and an accept also from which of their devices.
 ///
 /// The mailbox for messages to person R from person S is the Ed25519 key whose seed is
 /// `HKDF-SHA256(ikm: X25519(S, R), salt: empty, info: "glass.kagerou.piru.sync.link.mailbox.v1\n" ‖ R)`,
@@ -14,22 +14,49 @@ nonisolated enum SyncPersonLink {
     static let purpose = "glass.kagerou.piru.sync.link.v1"
     static let magic = Data("PIRULINK".utf8)
 
-    /// Share My Journal: the sharer's journal, its membership record (which already shares with
-    /// the recipient) and what the recipient reads.
+    /// Share My Journal: the sharer's journal, its membership record, the part of its links record
+    /// about the recipient (which already shares with them), and what the recipient reads.
     struct Invite: Codable, Hashable, Sendable {
         let id: UUID
         let journal: UUID
         let record: SyncMembershipRecord
+        let links: SyncLinksRecord
         let scope: SyncShareScope
     }
 
     /// The recipient's answer to an invite: their own journal's membership record, whose devices
-    /// the sharer admits and follows from then on (``SyncLinkedFollow``). It comes from the
-    /// person paired with, so its anchor is theirs.
+    /// the sharer admits and follows from then on (``SyncLinkedFollow``), signed by the answering
+    /// device, which that record holds active. It comes from the person paired with, so its
+    /// anchor is theirs.
     struct Accept: Codable, Hashable, Sendable {
+        static let signingContext = Data("glass.kagerou.piru.sync.accept.v1\n".utf8)
+
         let invite: UUID
         let journal: UUID
         let record: SyncMembershipRecord
+        /// The answering device.
+        let device: SyncDeviceID
+        /// Its Ed25519 signature over ``signingContext``, the invite id, the sharer's journal and
+        /// the record's anchor.
+        let signature: Data
+
+        fileprivate static func signed(invite: UUID, journal: UUID, anchor: String) -> Data {
+            var data = signingContext
+            withUnsafeBytes(of: invite.uuid) { data.append(contentsOf: $0) }
+            withUnsafeBytes(of: journal.uuid) { data.append(contentsOf: $0) }
+            data.append(Data(anchor.utf8))
+            return data
+        }
+
+        /// Whether the answering device is an active device of the record's owner there, and
+        /// signed this answer with the key the record holds for it.
+        var isSigned: Bool {
+            guard let resolved = try? record.resolve(), let member = resolved.members[device], !member.removed,
+                  member.person == resolved.owner,
+                  let key = try? Curve25519.Signing.PublicKey(rawRepresentation: member.signingKey)
+            else { return false }
+            return key.isValidSignature(signature, for: Self.signed(invite: invite, journal: journal, anchor: record.anchor))
+        }
     }
 
     enum Message: Codable, Hashable, Sendable {
@@ -94,6 +121,16 @@ nonisolated enum SyncPersonLink {
         let wrapped = try JSONDecoder().decode(Wrapped.self, from: envelope.open(with: identity))
         guard wrapped.purpose == purpose else { throw LinkError.malformed }
         return wrapped.message
+    }
+}
+
+nonisolated extension SyncPersonLink.Accept {
+    /// The answer to `invite` from `identity`, a device `record` holds active.
+    init(invite: UUID, journal: UUID, record: SyncMembershipRecord, identity: SyncIdentity) throws {
+        try self.init(
+            invite: invite, journal: journal, record: record, device: identity.device,
+            signature: identity.signingKey.signature(for: Self.signed(invite: invite, journal: journal, anchor: record.anchor)),
+        )
     }
 }
 

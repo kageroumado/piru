@@ -51,6 +51,9 @@ final class SyncCoordinator {
     var passAgain = false
     /// When this device last read the mailboxes its paired people write to (``linkedPass(_:)``).
     var linkPolledAt: Int64 = 0
+    /// For each person this device is steward of, the links, followed and membership records'
+    /// digests it last followed from: nothing new to follow while all three are unchanged.
+    var followedFrom: [UUID: Data] = [:]
     private var watchers: [Task<Void, Never>] = []
     /// The relay long-poll, while the app is in the foreground (``listen()``).
     var listener: Task<Void, Never>?
@@ -435,7 +438,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
             var taken: [String] = []
             var replies: [SyncReply] = []
-            let followed = (try? running.members.record(for: engine.replica.journal))?.followedAnchors ?? []
+            let followed = followedAnchors(running)
             for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
                 taken.append(item.id)
                 // Opened under the membership the pass started with: a record merged since may
@@ -516,9 +519,9 @@ final class SyncCoordinator {
               let current = try? membership(running.members, journal: engine.replica.journal, link: link.membership)
         else { return }
         engine.membership = current
-        for (journal, entry) in running.linked {
-            if let resolved = try? running.members.record(for: journal)?.resolve() {
-                entry.engine.membership = resolved.membership
+        for entry in running.linked.values {
+            if let membership = running.members.linkedMembership(entry.link) {
+                entry.engine.membership = membership
             }
         }
         running.transport = Self.transport(

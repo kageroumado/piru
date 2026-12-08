@@ -1,7 +1,9 @@
+import CryptoKit
 import Foundation
 
 /// One device taking part in a journal's sync. Its id breaks ties between hybrid timestamps
-/// and names the device's mailbox, so it is random per install and never reused.
+/// and names the device's mailbox, so it is never reused: an install's id is derived from its
+/// signing key (``derived(from:)``), which is random per install.
 nonisolated struct SyncDeviceID: Hashable, Comparable, Codable, Sendable, CustomStringConvertible {
     let rawValue: UUID
 
@@ -24,6 +26,19 @@ nonisolated struct SyncDeviceID: Hashable, Comparable, Codable, Sendable, Custom
 
     var description: String {
         String(rawValue.uuidString.prefix(8))
+    }
+
+    /// The id of the device whose Ed25519 key is `signingKey` (raw): the first 16 bytes of
+    /// `SHA-256("glass.kagerou.piru.sync.device.v1\n" ‖ key)` as a version 4 UUID. A device's id
+    /// names its key, so nobody can bring another device's id under a key of their own.
+    static func derived(from signingKey: Data) -> Self {
+        var bytes = Array(SHA256.hash(data: Data("glass.kagerou.piru.sync.device.v1\n".utf8) + signingKey).prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x40
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        return Self(UUID(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15],
+        )))
     }
 }
 
