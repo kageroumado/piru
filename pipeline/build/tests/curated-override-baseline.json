@@ -270,8 +270,6 @@
  "vitamin-a.json | oral | IU | doses",
  "vitamin-b1.json | oral | mg | doses",
  "vitamin-b1.json | oral | mg | duration",
- "vitamin-b12.json | oral | mcg | doses",
- "vitamin-b12.json | sublingual | mcg | doses",
  "vitamin-b3.json | oral | mg | doses",
  "vitamin-b3.json | oral | mg | duration",
  "vitamin-b6.json | oral | mg | doses",
