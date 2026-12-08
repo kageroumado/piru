@@ -362,6 +362,19 @@ final class ToleranceStore {
         let substance: String
         let dose: DoseQuantity
         let timestamp: Date
+
+        var replayDose: SimDose {
+            SimDose(substance: substance, amountMg: ToleranceStore.replayMilligrams(dose, for: substance), timestamp: timestamp)
+        }
+    }
+
+    /// Piru's curated Cannabis ladder records active THC mass as "mg THC".
+    /// Accept that basis only when the modeled compound is THC; other qualified
+    /// units (and counts such as puffs) still have no implicit mass conversion.
+    private nonisolated static func replayMilligrams(_ dose: DoseQuantity, for substance: String) -> Double? {
+        if let milligrams = dose.milligrams { return milligrams }
+        guard SubstanceStore.routePreparation(substance).name.caseInsensitiveCompare("THC") == .orderedSame else { return nil }
+        return dose.value(in: "mg THC")
     }
 
     /// The replay's view of a dose log: every dose that carries a number. An
@@ -400,9 +413,7 @@ final class ToleranceStore {
         if signature == lastSignature { return }
 
         // Sendable replay values + resolve each unique substance once (kills the per-dose N+1).
-        let doses = entries.map {
-            SimDose(substance: $0.substance, amountMg: $0.dose.milligrams, timestamp: $0.timestamp)
-        }
+        let doses = entries.map(\.replayDose)
         let params = await parameters(for: doses)
 
         let computed = await Self.computeOffMain(doses: doses, params: params, now: now, weightKg: weightKg)
@@ -447,9 +458,7 @@ final class ToleranceStore {
         let signature = Self.signature(entries: snapshots, weightKg: weightKg, now: now)
         if signature == perSubstanceSignature { return }
 
-        let doses = snapshots.map {
-            SimDose(substance: $0.substance, amountMg: $0.dose.milligrams, timestamp: $0.timestamp)
-        }
+        let doses = snapshots.map(\.replayDose)
         // One pharmacology read shared across the per-substance replays, as the joint recompute does.
         let params = await parameters(for: doses)
 
@@ -541,7 +550,7 @@ final class ToleranceStore {
     static func scheduledMed(
         from item: DailyDoseItem, startDate: Date? = nil, takenTodaySlots: Set<Int> = [],
     ) -> ScheduledMedSnapshot? {
-        guard !item.isAsNeeded, let milligrams = DoseQuantity(item.amount, unit: item.unit).milligrams else { return nil }
+        guard !item.isAsNeeded, let milligrams = replayMilligrams(DoseQuantity(item.amount, unit: item.unit), for: item.substance) else { return nil }
         return ScheduledMedSnapshot(
             substance: item.substance, doseMg: milligrams, startDate: startDate ?? item.startDate,
             frequency: item.frequency, frequencyDays: item.frequencyDays,
@@ -684,9 +693,7 @@ final class ToleranceStore {
         let future = Self.futureDoses(scheduledMeds, from: now, horizonMinutes: Self.projectionHorizonMinutes)
         var computed: Projections = ([:], [:])
         if !future.isEmpty {
-            let doses = snapshots.map {
-                SimDose(substance: $0.substance, amountMg: $0.dose.milligrams, timestamp: $0.timestamp)
-            }
+            let doses = snapshots.map(\.replayDose)
             let params = await parameters(for: doses, alsoResolving: future.map(\.substance))
             computed = await Self.computeProjectionsOffMain(
                 doses: doses, future: future, cycleDays: Self.cycleDays(of: scheduledMeds), params: params,
@@ -1204,9 +1211,7 @@ final class ToleranceStore {
         representativeNames: [String] = [],
         resolve: (String) -> PharmacologyParameters?,
     ) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
-        let doses = snapshots(of: entries).map {
-            SimDose(substance: $0.substance, amountMg: $0.dose.milligrams, timestamp: $0.timestamp)
-        }
+        let doses = snapshots(of: entries).map(\.replayDose)
         var params: [String: PharmacologyParameters] = [:]
         var resolved = Set<String>()
         for dose in doses where resolved.insert(dose.substance).inserted {
