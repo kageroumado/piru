@@ -31,7 +31,7 @@
   "molarMass": 203.24,
   "mechanismOfAction": {
     "summary": "Acetyl Ester of L-Carnitine; Acetyl-Group Carrier",
-    "description": "Acetyl-L-carnitine is the acetyl ester of L-carnitine and the most abundant carnitine ester in the body. Carnitine acetyltransferase in mitochondria makes and breaks it, so it stores acetyl groups that can return to coenzyme A; carnitine itself carries long-chain fatty acids into mitochondria. In the one study to estimate it, little of an oral dose was absorbed: most ended up as carnitine or, after gut bacteria broke it down, as TMAO. In people with Alzheimer's disease, oral and intravenous dosing raised it in cerebrospinal fluid in step with plasma. That its acetyl group feeds acetylcholine synthesis and release was shown in rats; its label's neurotrophic effects come from animal work.",
+    "description": "Acetyl-L-carnitine is the acetyl ester of L-carnitine and the body's most abundant carnitine ester. Mitochondrial carnitine acetyltransferase makes and breaks it, storing acetyl groups that can return to CoA; carnitine itself carries long-chain fatty acids into mitochondria. In the one study to estimate it, little of an oral dose was absorbed: most ended up as carnitine or, after gut bacteria broke it down, as TMAO. In Alzheimer's disease, oral and intravenous dosing raised it in cerebrospinal fluid in step with plasma. Its acetyl group fed acetylcholine synthesis in rat brain preparations and it raised acetylcholine release in rats; its label's neurotrophic effects come from animal work.",
     "primaryTargets": [
       "Carnitine acetyltransferase (substrate)"
     ],

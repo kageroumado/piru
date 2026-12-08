@@ -35,7 +35,7 @@
   "molarMass": 206.3,
   "mechanismOfAction": {
     "summary": "Mitochondrial Enzyme Cofactor; Lipoic/Dihydrolipoic Acid Redox Pair",
-    "description": "As lipoamide on mitochondrial enzymes, R-lipoic acid is the cofactor of pyruvate and 2-oxoglutarate dehydrogenases and of glycine cleavage, which the body seems to make enough of. Supplements are free lipoic acid, usually racemic, which cells reduce to dihydrolipoic acid; taken by mouth it may not serve as the cofactor. The pair scavenges oxidants in chemical and cell systems, but free lipoic acid leaves tissues quickly, so a direct antioxidant role is questioned; cell and animal work points to Nrf2, AMPK and PI3K signaling. In type 2 diabetes a small pilot found 27% more insulin-stimulated glucose disposal than placebo; pooled trials found glucose-marker changes below clinical importance.",
+    "description": "As lipoamide on mitochondrial enzymes, R-lipoic acid is the cofactor of pyruvate and 2-oxoglutarate dehydrogenases and of glycine cleavage; the body seems to make enough itself. Supplements are free lipoic acid, usually racemic, which cells reduce to dihydrolipoic acid; taken by mouth it may not serve as the cofactor. The pair scavenges oxidants in chemical and cell systems, but free lipoic acid leaves tissues quickly, so a direct antioxidant role is questioned; cell and animal work points to Nrf2, AMPK and PI3K signaling. In type 2 diabetes a small pilot found 27% more insulin-stimulated glucose disposal than placebo; pooled trials found glucose-marker changes below clinical importance.",
     "primaryTargets": [
       "Pyruvate dehydrogenase complex (as lipoamide cofactor)",
       "2-Oxoglutarate dehydrogenase complex (as lipoamide cofactor)"
