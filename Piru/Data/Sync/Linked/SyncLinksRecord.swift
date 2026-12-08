@@ -253,11 +253,36 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     /// What `person`'s devices are sent, as `resolved`, this record resolved, has it: while the
     /// journal is shared with them, the statements about everyone it is shared with, so their
-    /// devices know the other readers' devices and take what those wrote; once sharing with them
-    /// stopped, the statements about them alone. Nothing about anyone it is not shared with.
+    /// devices know the other readers' devices and take what those wrote, and the stops of
+    /// everyone sharing with stopped, which a reader's device keeps (``stops()``) so an older part
+    /// that still shares a stopped reader never brings them back there; once sharing with them
+    /// stopped, the statements about them alone.
     func part(for person: UUID, in resolved: Resolved) -> Self {
         guard resolved.people[person]?.scope != nil else { return projection(for: person) }
-        return projection(for: Set(resolved.shared).union([person]))
+        let stopped = Set(resolved.people.values.filter { $0.scope == nil }.map(\.person))
+        return projection(for: Set(resolved.shared).union([person])).union(stops().projection(for: stopped))
+    }
+
+    /// The stops the record holds, without the tombstones.
+    func stops() -> Self {
+        var stops = Self(journal: journal)
+        for (id, statement) in decoded where statement.kind == .stop {
+            stops.statements[id] = statements[id]
+            stops.decoded[id] = statement
+            stops.signedWith[id] = signedWith[id]
+        }
+        return stops
+    }
+
+    /// This record with the tombstones of `records` added, the highest epoch for each person, so a
+    /// reader's device keeps those its compaction left when it rebuilds from projections.
+    func keepingTombstones(of records: Self...) -> Self {
+        var kept = self
+        for record in records where record.journal == journal {
+            kept.tombstones.merge(record.tombstones, uniquingKeysWith: max)
+        }
+        kept.tombstones = Self.bounded(kept.tombstones)
+        return kept
     }
 
     /// The statements of both records, uncompacted and without tombstones: a reader's own part

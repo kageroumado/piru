@@ -867,6 +867,8 @@ struct SyncLinkedEndToEndTests {
         for phone in [samPhone, kiriPhone, alexPhone, alexTablet] {
             phone.use(membership)
         }
+        // Each reader device's first catch-up, with one of the owner's devices.
+        try catchUp(kiriPhone, with: samPhone, now: now - 3)
 
         kiriPhone.app.saving(DoseEntry(substance: "Theanine", amount: 200))
         try await kiriPhone.sendAsReader(now: now, person: kiri)

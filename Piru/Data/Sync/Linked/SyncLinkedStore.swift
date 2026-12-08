@@ -77,7 +77,8 @@ nonisolated extension SyncMembershipStore {
     /// the sharer's record kept here: the statements about this device's owner go into its links
     /// record, and those about the other people it is shared with replace the other readers' parts
     /// kept (``peers(for:)``), as far as each is still sent: a person no longer in it is no longer
-    /// shared with. Answers whether it brought anything new.
+    /// shared with. Every stop and tombstone kept stays, so an older part never shares a stopped
+    /// reader again here. Answers whether it brought anything new.
     @discardableResult
     func mergeLinked(_ incoming: SyncLinksRecord, link: SyncLinkedJournal) throws -> Bool {
         guard let sharer = try? record(for: link.journal)?.resolve() else { return false }
@@ -88,7 +89,7 @@ nonisolated extension SyncMembershipStore {
         }
         let others = incoming.persons.subtracting([link.me])
         let kept = peers(for: link.journal)
-        var peers = kept.projection(for: others)
+        var peers = kept.projection(for: others).union(kept.stops()).keepingTombstones(of: kept)
         peers.merge(incoming.projection(for: others), own: sharer, takingTombstones: false)
         guard peers != kept else { return mine }
         try writeJSON(peers, to: peersFile(link.journal))
@@ -100,7 +101,9 @@ nonisolated extension SyncMembershipStore {
     /// devices let it take what they wrote, which the sharer's devices pass on in catch-up.
     func linkedMembership(_ link: SyncLinkedJournal) -> SyncMembership? {
         guard let sharer = try? record(for: link.journal)?.resolve() else { return nil }
-        return links(for: link.journal).union(peers(for: link.journal)).resolve(sharer).membership(over: sharer)
+        let mine = links(for: link.journal)
+        let peers = peers(for: link.journal)
+        return mine.union(peers).keepingTombstones(of: mine, peers).resolve(sharer).membership(over: sharer)
     }
 
     private func peersFile(_ journal: UUID) -> URL {

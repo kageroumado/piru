@@ -127,7 +127,9 @@ extension SyncCoordinator {
     /// the owner's links record from another owner device, or another owner device's word of a new
     /// link. The owner's links record brings tombstones only from an active owner device, and a
     /// shared journal's links record only from one of its sharer's active devices, since it
-    /// replaces the other readers' parts kept. Answers whether anything changed.
+    /// replaces the other readers' parts kept; over the relay a part without a sender is refused,
+    /// and only a folder transport, which names no sender, takes one. Answers whether anything
+    /// changed.
     func takeLinked(_ control: SyncControlEnvelope?, from sender: SyncDeviceID?, running: Running) async -> Bool {
         let journal = running.engine.replica.journal
         do {
@@ -148,7 +150,8 @@ extension SyncCoordinator {
             case let .links(links):
                 guard let link = running.members.linked(links.journal),
                       let sharer = try running.members.record(for: links.journal)?.resolve(),
-                      sender.map({ sharer.members[$0]?.person == sharer.owner && sharer.isActive($0) }) ?? true
+                      sender.map({ sharer.members[$0]?.person == sharer.owner && sharer.isActive($0) })
+                      ?? !(running.transport is SyncRelayTransport)
                 else { return false }
                 return try running.members.mergeLinked(links, link: link)
             case let .linked(signed):

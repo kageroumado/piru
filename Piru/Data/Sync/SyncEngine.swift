@@ -450,8 +450,9 @@ nonisolated extension SyncEngine {
     /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read, which for
     /// a linked person's device takes in what the other people the journal is shared with now
     /// wrote, and leaves out the records bound to anyone it is no longer shared with. A linked
-    /// device learns the devices of the people shared with now alone (``SyncLinksRecord/part(for:in:)``),
-    /// so another writer's changes could never merge there.
+    /// device holds the devices of the people shared with now as active and those of the people
+    /// stopped as retired (``SyncLinksRecord/part(for:in:)``), so another writer's changes from
+    /// after a stop never merge there.
     private func view(for peer: SyncDeviceID) throws -> SyncReplica {
         let readable = try readable(by: peer)
         guard let person = membership.devices[peer]?.person, person != membership.owner else {

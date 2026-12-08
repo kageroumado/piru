@@ -247,8 +247,8 @@ nonisolated struct SyncLinksAdversaryTests {
 
     /// R8-4. What a reader holds and sends: his own record holds his own devices' statements
     /// alone, and his part of the links record holds statements about the people the journal is
-    /// shared with now and nobody else: once sharing with Alex stops, Sam's part leaves Alex out,
-    /// and Alex's holds Alex alone.
+    /// shared with now and nobody else: once sharing with Alex stops, Sam's part holds only Alex's
+    /// stop, and Alex's holds Alex alone.
     @Test
     func `R8-4: a reader's record holds nothing about anyone else, and his part only the people shared with`() throws {
         let world = try World(seed: 4)
@@ -263,7 +263,10 @@ nonisolated struct SyncLinksAdversaryTests {
         #expect(part.tombstones.isEmpty)
         try links.stop(sharingWith: world.alex, by: world.owners[1], own: own, now: 10)
         let resolved = links.resolve(own)
-        #expect(people(in: links.part(for: world.sam, in: resolved)) == [world.sam])
+        let samPart = links.part(for: world.sam, in: resolved)
+        #expect(people(in: samPart) == [world.sam, world.alex])
+        let aboutAlex = samPart.statements.values.compactMap(\.statement).filter { $0.person == world.alex }
+        #expect(!aboutAlex.isEmpty && aboutAlex.allSatisfy { $0.kind == .stop })
         #expect(people(in: links.part(for: world.alex, in: resolved)) == [world.alex])
         let samOwner = try world.sams.resolve().owner
         let kinds: Set<SyncMembershipStatement.Kind> = [.found, .admit, .remove, .rekey, .present]
@@ -608,7 +611,9 @@ nonisolated struct SyncLinksAdversaryTests {
 
     /// R11-1. A reader's device keeps the other readers' parts beside its own: its membership
     /// lists Alex's phone and Alex as a reader and writer, so what Alex wrote merges there. Once
-    /// sharing with Alex stops, the next part leaves him out, and his phone goes with him.
+    /// sharing with Alex stops, the next part carries his stop and his phone is retired: what it
+    /// sent before still verifies, anything it sends now is refused, and a part from before the
+    /// stop arriving late never makes it active again.
     @Test
     func `R11-1: a reader's device takes the other readers' devices while they are shared with`() throws {
         let world = try World(seed: 31)
@@ -617,7 +622,8 @@ nonisolated struct SyncLinksAdversaryTests {
         let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-peers-\(UUID().uuidString)"))
         let link = SyncLinkedJournal(journal: world.record.journal, sharer: world.kiri, me: world.sam, sharerName: "", sharerKey: Data())
         try store.save(world.record)
-        #expect(try store.mergeLinked(links.part(for: world.sam, in: links.resolve(own)), link: link))
+        let early = links.part(for: world.sam, in: links.resolve(own))
+        #expect(try store.mergeLinked(early, link: link))
         #expect(store.links(for: link.journal).persons == [world.sam])
         #expect(store.peers(for: link.journal).persons == [world.alex])
         let before = try #require(store.linkedMembership(link))
@@ -628,12 +634,15 @@ nonisolated struct SyncLinksAdversaryTests {
 
         try links.stop(sharingWith: world.alex, by: world.owners[1], own: own, now: 10)
         #expect(try store.mergeLinked(links.part(for: world.sam, in: links.resolve(own)), link: link))
-        #expect(store.peers(for: link.journal).persons.isEmpty)
         let after = try #require(store.linkedMembership(link))
         #expect(after.readers[world.alex] == nil)
-        #expect(!after.writers.contains(world.alex))
-        #expect(after.devices[world.alexPhone.device] == nil)
+        #expect(after.devices[world.alexPhone.device]?.retired == true)
         #expect(after.devices[world.samPhone.device]?.retired == false)
+
+        try store.mergeLinked(early, link: link)
+        let late = try #require(store.linkedMembership(link))
+        #expect(late.readers[world.alex] == nil)
+        #expect(late.devices[world.alexPhone.device]?.retired == true)
     }
 
     /// R11-2. A removed owner device's stop more than ``SyncLinksRecord/maxEpochStep`` above
@@ -705,6 +714,42 @@ nonisolated struct SyncLinksAdversaryTests {
         let person = try #require(links.resolve(own).people[world.sam])
         #expect(person.scope == .everything)
         #expect(person.epoch == 3)
+    }
+
+    /// R11-5. A reader's device that forgets a stopped reader past ``SyncLinksRecord/maxKeptPeople``
+    /// keeps the tombstone its compaction left through every later merge, so a part from before
+    /// the stop, replayed after it, never shares that reader again there.
+    @Test
+    func `R11-5: a reader keeps the tombstone of a stop its own copy forgot`() throws {
+        var world = try World(seed: 35)
+        let own = try world.own
+        var links = try world.shared()
+        let store = SyncMembershipStore(directory: URL.temporaryDirectory.appending(path: "piru-tombstones-\(UUID().uuidString)"))
+        let link = SyncLinkedJournal(journal: world.record.journal, sharer: world.kiri, me: world.sam, sharerName: "", sharerKey: Data())
+        try store.save(world.record)
+        func send() throws {
+            try store.mergeLinked(links.part(for: world.sam, in: links.resolve(own)), link: link)
+        }
+        let early = links.part(for: world.sam, in: links.resolve(own))
+        try store.mergeLinked(early, link: link)
+        try links.stop(sharingWith: world.alex, by: world.owners[1], own: own, now: 10)
+        try send()
+        for index in 0 ..< SyncLinksRecord.maxKeptPeople {
+            let person = world.mix.uuid()
+            try links.share(with: person, scope: .sessions, by: world.owners[0], own: own, now: Int64(20 + 2 * index))
+            try links.stop(sharingWith: person, by: world.owners[0], own: own, now: Int64(21 + 2 * index))
+            if index == SyncLinksRecord.maxKeptPeople / 2 {
+                try send()
+            }
+        }
+        try send()
+        #expect(store.peers(for: link.journal).tombstones[world.alex] != nil)
+
+        try store.mergeLinked(early, link: link)
+        #expect(store.peers(for: link.journal).tombstones[world.alex] != nil)
+        let late = try #require(store.linkedMembership(link))
+        #expect(late.readers[world.alex] == nil)
+        #expect(late.devices[world.alexPhone.device]?.retired != false)
     }
 
     /// R11-4. A stop for a person whose steward was removed before any accept moved it lists
