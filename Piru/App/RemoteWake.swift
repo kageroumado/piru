@@ -30,20 +30,14 @@ enum RemoteWake {
         log.error("No push token: \(String(describing: error), privacy: .public)")
     }
 
-    /// A push arrived: answers whether a pass finished, or `nil` when none could run in time (the
-    /// journal locked or unopened, or the limit passed).
+    /// A push arrived: answers whether new data landed in time, `false` when the pass ran with no
+    /// new changes, or `nil` when none could run in time (the journal locked, unopened, or limit
+    /// passed).
     static func woken() async -> Bool? {
         guard SyncCoordinator.isConfigured, !AppIdentity.isLegacy,
               let container = ProfileDirectory.shared.openedActiveContainer
         else { return nil }
-        let finished = await SyncWake.within(limit) { await AppLaunch.syncWoken(container: container) }
-        #if canImport(UIKit)
-            // A launch in the background for the push started the foreground long-poll with sync.
-            if UIApplication.shared.applicationState != .active {
-                await SyncCoordinator.shared.stopListening()
-            }
-        #endif
-        return finished
+        return await SyncWake.within(limit) { await AppLaunch.syncWoken(container: container) }
     }
 }
 

@@ -40,6 +40,9 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
         } catch let SyncRelayError.unavailable(_, retryAfter) {
             try await Task.sleep(for: min(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(25)))
             return []
+        } catch let SyncRelayError.rateLimited(retryAfter) {
+            try await Task.sleep(for: min(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(25)))
+            return []
         }
         guard let read = try? JSONDecoder().decode(ReadAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
         return try read.msgs.map { message in
@@ -63,13 +66,17 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
     /// Reads the mailbox for an item from the old device's mailbox that opens with its agreement
     /// key as a welcome, acknowledges it and answers it. Every other item stays for sync passes.
     func takeWelcome(for confirmation: SyncJoinConfirmation) async throws -> SignedSyncJoinWelcome? {
+        try await takeWelcome(for: confirmation, wait: 0)
+    }
+
+    func takeWelcome(for confirmation: SyncJoinConfirmation, wait: Int) async throws -> SignedSyncJoinWelcome? {
         let host = confirmation.host
         guard let hostKey = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: host.agreementKey) else {
             return nil
         }
         var cursor: String?
-        for _ in 0 ..< SyncRelayTransport.maxPages {
-            let items = try await relay.inbox(after: cursor, wait: 0)
+        for page in 0 ..< SyncRelayTransport.maxPages {
+            let items = try await relay.inbox(after: cursor, wait: page == 0 ? wait : 0)
             for item in items where item.from == host.mailbox {
                 guard let blob = Data(base64URLEncoded: item.blob),
                       let (payload, sender) = try? SyncSealedEnvelope.open(blob, with: relay.identity, senderKey: {
@@ -79,7 +86,6 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
                       case let .welcome(welcome) = SyncControlEnvelope.peek(payload)
                 else { continue }
                 try await relay.acknowledge([item.id])
-                relay.held.release([item.id])
                 return welcome
             }
             guard let last = items.last else { break }

@@ -104,6 +104,10 @@ final class DailyDoseItem {
     // Every daily-dose surface (settings, quick-log, the item form) fetches sorted by `sortOrder`.
     #Index<DailyDoseItem>([\.sortOrder])
 
+    /// Stable identity for sync across devices. Defaulted and non-unique for lightweight
+    /// migration; `StoreRecovery.backfillDuplicateEntryIDs` uniquifies pre-existing rows.
+    var syncID: UUID = UUID()
+
     /// The substance's display name.
     var substance: String
     /// Quantity of one dose in ``unit``.

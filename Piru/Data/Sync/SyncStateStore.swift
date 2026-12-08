@@ -53,9 +53,11 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
         case storeSave
     }
 
-    /// Runs before each of those writes. A test makes one fail by throwing, as a crash or a full
-    /// disk would.
-    var fault: ((Step) throws -> Void)?
+    #if DEBUG
+        /// Runs before each of those writes. A test makes one fail by throwing, as a crash or a
+        /// full disk would.
+        var fault: ((Step) throws -> Void)?
+    #endif
 
     private let queue: DatabaseQueue
 
@@ -66,10 +68,12 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
         configuration.observesSuspensionNotifications = true
         if let url {
             var folder = url.deletingLastPathComponent()
+            var root = folder.deletingLastPathComponent()
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             #if canImport(Darwin)
                 var values = URLResourceValues()
                 values.isExcludedFromBackup = true
+                try? root.setResourceValues(values)
                 try folder.setResourceValues(values)
             #endif
             queue = try DatabaseQueue(path: url.path, configuration: configuration)
@@ -178,11 +182,30 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
         }
     }
 
+    /// Resets the ledger, outbox, inbox, applying marker, and receipt tracker for a backup replace
+    /// restore while preserving the device's `clock` and `sentSequence` (so this device stays in
+    /// the membership under its existing identity and its future batch numbers never collide with
+    /// already-applied ones on peers), and sets `awaitingCatchUp = true`.
+    func resetLedgerForReplace(journal: UUID, device: SyncDeviceID) throws {
+        var existing = try load(journal: journal, device: device)
+        existing.resetForReplace()
+        let header = try JSONEncoder().encode(existing.header)
+        try queue.write { db in
+            try db.execute(sql: "DELETE FROM sync_ledger")
+            try db.execute(sql: "DELETE FROM sync_outbox")
+            try db.execute(sql: "DELETE FROM sync_inbox")
+            try db.execute(sql: "DELETE FROM sync_applying")
+            try db.execute(sql: "INSERT OR REPLACE INTO sync_header (slot, header) VALUES (1, ?)", arguments: [header])
+        }
+    }
+
     /// Writes the replica's header and changed ledger records, then `rest`, in one transaction.
     private func save(_ replica: inout SyncReplica, step: Step, _ rest: (Database) throws -> Void) throws {
         let changed = replica.takeChangedRecords()
         do {
-            try fault?(step)
+            #if DEBUG
+                try fault?(step)
+            #endif
             let header = try JSONEncoder().encode(replica.header)
             try queue.write { db in
                 try db.execute(sql: "INSERT OR REPLACE INTO sync_header (slot, header) VALUES (1, ?)", arguments: [header])

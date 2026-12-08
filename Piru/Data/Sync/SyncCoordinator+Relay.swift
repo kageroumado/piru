@@ -64,7 +64,11 @@ extension SyncCoordinator {
         }
         relay.membership = accepted
         if let own {
-            relay.lateRecordSenders = Set(own.devices.filter { $0.value.retired && $0.value.person != own.owner }.keys)
+            // Only retired devices of people *currently* shared with may still forward their
+            // person's own membership record (e.g. during recovery from a thief's removal).
+            relay.lateRecordSenders = Set(own.devices.filter {
+                $0.value.retired && $0.value.person != own.owner && own.readers[$0.value.person] != nil
+            }.keys)
         }
         if let held {
             relay.held = held
@@ -107,9 +111,15 @@ extension SyncCoordinator {
         }
     }
 
+    /// Clears the device-local relay journal and owner defaults during Delete Everything.
+    nonisolated static func clearRelayDefaults() {
+        UserDefaults.standard.removeObject(forKey: relayJournalKey)
+        UserDefaults.standard.removeObject(forKey: relayOwnerKey)
+    }
+
     /// A transport for this device's saved identity while sync is not running, or `nil` when no
     /// relay is in use or the device never made an identity.
-    private nonisolated static func idleRelay() -> SyncRelayTransport? {
+    nonisolated static func idleRelay() -> SyncRelayTransport? {
         guard let base = relayURL, (try? SyncIdentity.storage.read()) != nil,
               let identity = try? SyncIdentity.load()
         else { return nil }

@@ -42,6 +42,9 @@ extension SyncCoordinator {
     /// that journal and waits for a catch-up, and the next pass tells the journal's devices.
     func joinSameAccountIfAlone(stateDirectory: URL) async {
         guard Self.joinsByAccount, Self.isEnabled else { return }
+        // Read before the check, so nothing awaits between finding no record and installing one:
+        // a `foundRecord` that ran in that gap would found a second journal on the account.
+        let name = await MainActor.run { SyncDeviceInfo.name }
         applyPendingReplacement(stateDirectory: stateDirectory)
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let journal = members.joinedJournal ?? Self.relayJournal().journal
@@ -51,10 +54,16 @@ extension SyncCoordinator {
         } catch {
             return
         }
-        guard let usable = try? SyncSameAccount.usable() else { return }
+        let usable: SyncSameAccount.Usable?
+        do {
+            usable = try SyncSameAccount.usable()
+        } catch {
+            // Keychain locked: neither join nor found a split-brain local journal until unlocked.
+            return
+        }
+        guard let usable else { return }
         do {
             let identity = try SyncIdentity.load(renew: true)
-            let name = await MainActor.run { SyncDeviceInfo.name }
             let record = try SyncSameAccount.admit(
                 identity, into: usable, name: name, platform: SyncDeviceInfo.platform, now: HybridClock.millis(Date()),
             )
@@ -70,10 +79,20 @@ extension SyncCoordinator {
     }
 
     /// The running journal's record, founded here with an admission key when there is none, and
-    /// the key left for the account when this build joins through it. Every founding goes through
-    /// here, on this actor and with no await inside, so two callers never found one journal twice.
+    /// the key left for the account when this build joins through it. Refuses to found a fresh
+    /// local journal while iCloud Keychain is locked or already holds another usable journal
+    /// (preventing a UI race from founding a split-brain journal before `joinSameAccountIfAlone`).
     func foundRecord(_ context: JoinContext, name: String) throws -> SyncMembershipRecord {
-        try SyncSameAccount.foundIfNeeded(
+        if let existing = try context.members.record(for: context.journal) {
+            return existing
+        }
+        if Self.joinsByAccount {
+            if let usable = try SyncSameAccount.usable(), usable.account.journal != context.journal {
+                Task(name: "Join the account's journal") { await self.restart() }
+                return usable.account.record
+            }
+        }
+        return try SyncSameAccount.foundIfNeeded(
             in: context.members, journal: context.journal, owner: context.owner, identity: context.identity,
             name: name, platform: SyncDeviceInfo.platform, now: HybridClock.millis(Date()),
             storage: Self.joinsByAccount ? SyncSameAccount.storage : NoSecretStorage(),
@@ -131,8 +150,8 @@ extension SyncCoordinator {
             if !recipients.isEmpty {
                 try await courier.send(SyncControlEnvelope.membership(record).encoded, sealedFor: recipients)
             }
-        } catch let error as SyncRelayError where error.isUndelivered {
-            // The others have it, and whoever has it forwards the record.
+        } catch let SyncRelayError.undelivered(failed) where failed.count < recipients.count {
+            // At least one other active device received it and will forward the record.
         } catch {
             log.error("Admission not sent: \(String(describing: error), privacy: .public)")
             return

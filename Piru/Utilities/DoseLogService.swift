@@ -115,9 +115,19 @@ final class DoseLogService {
     ) {
         guard !doses.isEmpty else { return }
         var colors = colors
+        let linkedAuthor = SyncLinkedSharers.me(for: ProfileScope.currentID)
         for (entry, _) in doses {
+            if let linkedAuthor, !SyncAuthorship.isBound(entry.id, to: linkedAuthor) {
+                entry.id = SyncAuthorship.id(for: linkedAuthor)
+            }
             context.insert(entry)
             SessionService.assignSession(for: entry, in: context)
+            // A session this dose opened is the linked author's too: bound to them, so the sharer's
+            // devices accept it from their device and Stop Sharing moves it with their doses.
+            if let linkedAuthor, let session = entry.session, !SyncAuthorship.isBound(session.id, to: linkedAuthor),
+               context.insertedModelsArray.contains(where: { $0.persistentModelID == session.persistentModelID }) {
+                session.id = SyncAuthorship.id(for: linkedAuthor)
+            }
             // A brand-new substance gets its class-color row up front, tracked
             // in the local snapshot so the live session picks it up without a
             // store round-trip.

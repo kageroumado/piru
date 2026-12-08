@@ -14,7 +14,7 @@ extension DoseEntry: SyncRecord {
 
     nonisolated static let syncFields: [SyncField<DoseEntry>] = [
         .string("substance", \.substance),
-        .double("amount", \.amount),
+        .double("amount", \.amount, min: 0),
         .string("unit", \.unit),
         .raw("route", \.route),
         .string("saltForm", \.saltForm),
@@ -35,10 +35,10 @@ extension DoseEntry: SyncRecord {
         .bool("hadGrapefruit", \.hadGrapefruit),
         .string("mealRaw", \.mealRaw),
         .bool("isApproximate", \.isApproximate),
-        .double("amountDeviation", \.amountDeviation),
+        .double("amountDeviation", \.amountDeviation, min: 0),
         .bool("isUnknownDose", \.isUnknownDose),
-        .double("volumeML", \.volumeML),
-        .double("abv", \.abv),
+        .double("volumeML", \.volumeML, min: 0),
+        .double("abv", \.abv, min: 0),
         .string("drinkName", \.drinkName),
         .string("combinationName", \.combinationName),
         .string("injectionSiteRaw", \.injectionSiteRaw),
@@ -53,7 +53,7 @@ extension DoseEntry: SyncRecord {
     ]
 
     nonisolated static func makeForSync(id: UUID) -> DoseEntry {
-        let entry = DoseEntry(substance: "", amount: 0, timeZoneIdentifier: nil)
+        let entry = DoseEntry(substance: "", amount: 0, timestamp: .distantPast, timeZoneIdentifier: nil)
         entry.id = id
         return entry
     }
@@ -135,7 +135,7 @@ extension SessionNote: SyncRecord {
     ]
 
     nonisolated static func makeForSync(id: UUID) -> SessionNote {
-        SessionNote(id: id)
+        SessionNote(id: id, timestamp: .distantPast)
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [SessionNote] {

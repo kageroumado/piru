@@ -353,8 +353,9 @@ nonisolated extension SyncReplica {
         }
         for change in state.changes {
             var people = Set(change.stamps.map { membership.devices[$0.device]?.person })
-            if people == [nil], forwardedBy == membership.owner,
-               let writer = membership.writers.first(where: { SyncAuthorship.isBound(change.record.id, to: $0) }) {
+            if people.contains(nil), forwardedBy == membership.owner,
+               let writer = SyncAuthorship.author(of: change.record.id, among: membership.writers),
+               people.allSatisfy({ $0 == nil || $0 == writer }) {
                 people = [writer]
             }
             guard people.count == 1, let only = people.first, let person = only else {

@@ -104,6 +104,15 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         return copy
     }
 
+    /// Resets the ledger and receipt tracker for a replace-restore while keeping `clock` and
+    /// `sentSequence` monotonic so this device's future batches never collide on peers, and marks
+    /// the replica as waiting for a catch-up before capturing local edits.
+    mutating func resetForReplace() {
+        ledger = SyncLedger()
+        tracker = SyncSequenceTracker()
+        awaitingCatchUp = true
+    }
+
     /// The ledger records changed since the last call, for saving.
     mutating func takeChangedRecords() -> [SyncRecordKey: SyncLedger.Entry] {
         ledger.takeChanged()

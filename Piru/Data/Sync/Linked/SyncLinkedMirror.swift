@@ -17,6 +17,27 @@ enum SyncLinkedMirror {
         }
     }
 
+    /// Read-only containers for paired people currently shared with in `.sessions` scope, so
+    /// ``SyncEngine`` can check which `sharedExperienceID`s each person actually participates in.
+    static func readableContainers(for people: [UUID], directory: ProfileDirectory = .shared) -> [UUID: ModelContainer] {
+        guard !directory.owner.isDecoy else { return [:] }
+        var containers: [UUID: ModelContainer] = [:]
+        for person in people {
+            if let container = directory.container(for: person, writable: false) {
+                containers[person] = container
+            }
+        }
+        return containers
+    }
+
+    /// Reads the non-nil `Session.sharedExperienceID`s held in `container` (a paired person's
+    /// store). Safe off the main actor on a `Sendable` `ModelContainer`.
+    nonisolated static func sharedExperienceIDs(in container: ModelContainer) -> Set<UUID> {
+        let context = ModelContext(container)
+        let sessions = (try? context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.sharedExperienceID != nil }))) ?? []
+        return Set(sessions.compactMap(\.sharedExperienceID))
+    }
+
     /// The sharer's store, writable. A device of the owner's that never paired with the sharer
     /// files them as a person first, under the name and key the link carries. `nil` while the
     /// files cannot be read, or while the decoy journal shows.

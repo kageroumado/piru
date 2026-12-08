@@ -6,13 +6,35 @@ import SwiftData
 nonisolated struct SyncStore {
     /// Every synced model, targets before the records that refer to them, so a batch that
     /// creates a session and its doses links them in one pass.
-    static let recordTypes: [any SyncRecord.Type] = [Session.self, DoseEntry.self, SessionNote.self]
+    static let recordTypes: [any SyncRecord.Type] = [
+        Session.self,
+        DoseEntry.self,
+        SessionNote.self,
+        DailyDoseItem.self,
+        DoseRoutine.self,
+        RoutineOccurrence.self,
+        InventoryItem.self,
+        CustomSubstanceRecord.self,
+        LabMeasurement.self,
+        UserProfileRecord.self,
+        NotificationPreferences.self,
+        SubstanceColor.self,
+        FavoriteSubstance.self,
+        QuickLogDose.self,
+        CustomDrinkPreset.self,
+        CustomUnitPreset.self,
+    ]
 
-    static var syncTypes: Set<String> {
-        // A key path on an existential metatype crashes SILGen (Swift 6.4.2), so keep the closure.
-        // swiftformat:disable:next preferKeyPath
-        Set(recordTypes.map { $0.syncType })
-    }
+    /// `PiruSchema.models` entries intentionally excluded from sync. Every model in `PiruSchema`
+    /// must appear in either `recordTypes` or `excludedRecordTypes` (enforced by `SyncStoreTests`).
+    /// - `ToleranceState`: purely derived cache recomputed from `DoseEntry` replay.
+    static let excludedRecordTypes: [any PersistentModel.Type] = [
+        ToleranceState.self,
+    ]
+
+    // A key path on an existential metatype crashes SILGen (Swift 6.4.2), so keep the closure.
+    // swiftformat:disable:next preferKeyPath
+    static let syncTypes = Set(recordTypes.map { $0.syncType })
 
     let context: ModelContext
 
@@ -110,7 +132,6 @@ nonisolated struct SyncStore {
         }
     }
 
-    /// Deletes records a merged deletion removed that the store still holds.
     /// Deletes records a merged deletion removed that the store still holds, as a merged deletion
     /// does: dependents are detached, never cascaded. Answers the references cleared, for capture.
     func removeStale(_ keys: [SyncRecordKey], from replica: inout SyncReplica) throws -> [SyncRecordKey: SyncCause] {
@@ -146,7 +167,7 @@ nonisolated struct SyncStore {
         case let .delete(key, stamp):
             try delete(key, stamp: stamp, replica: &replica, causes: &causes)
         case let .create(key, values):
-            let record = try fetch(key) ?? insertNew(type, id: key.id)
+            guard let record = try fetch(key) ?? insertNew(type, id: key.id, values: values) else { return }
             try write(values, into: record, key: key, replica: &replica)
             try linkWaiting(on: key, to: record, replica: &replica)
         case let .update(key, values):
@@ -187,10 +208,44 @@ nonisolated struct SyncStore {
         open(dependent.record)
     }
 
-    private func insertNew(_ type: any SyncRecord.Type, id: UUID) -> any SyncRecord {
-        let record = type.makeForSync(id: id)
+    private func insertNew(_ type: any SyncRecord.Type, id: UUID, values: [String: SyncValue]) -> (any SyncRecord)? {
+        guard let record = type.makeForSync(id: id, values: values) else { return nil }
         context.insert(record)
         return record
+    }
+
+    /// Widens any session whose attached doses extend beyond its stored `startDate`/`lastDoseDate`
+    /// after a remote merge (for example, two devices concurrently adding doses to one session).
+    /// Monotonic min/max widening converges cleanly without overwriting explicit narrower tests.
+    func widenSessionBounds(for applications: [SyncApplication]) throws {
+        var sessionIDs: Set<UUID> = []
+        var doseIDs: [UUID] = []
+        for application in applications {
+            switch application.record.type {
+            case Session.syncType:
+                sessionIDs.insert(application.record.id)
+            case DoseEntry.syncType:
+                doseIDs.append(application.record.id)
+            default:
+                break
+            }
+        }
+        if !doseIDs.isEmpty {
+            for dose in try DoseEntry.fetchForSync(doseIDs, in: context) {
+                if let id = dose.session?.id { sessionIDs.insert(id) }
+            }
+        }
+        guard !sessionIDs.isEmpty else { return }
+        for session in try Session.fetchForSync(Array(sessionIDs), in: context) {
+            let live = (session.doses ?? []).filter { !$0.isDeleted }
+            guard let earliest = live.map(\.timestamp).min(), let latest = live.map(\.timestamp).max() else { continue }
+            if earliest < session.startDate { session.startDate = earliest }
+            if let existingLast = session.lastDoseDate {
+                if latest > existingLast { session.lastDoseDate = latest }
+            } else {
+                session.lastDoseDate = latest
+            }
+        }
     }
 
     private func write(

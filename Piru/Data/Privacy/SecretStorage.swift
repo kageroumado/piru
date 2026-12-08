@@ -17,18 +17,40 @@ nonisolated enum SecretStorageError: Error, Equatable {
     case failure(OSStatus)
 }
 
-/// A generic-password item readable only while this device is unlocked, kept
-/// out of iCloud Keychain and out of every backup.
+/// A generic-password item in the data-protection keychain, kept out of every backup. This
+/// device only and readable while unlocked unless `availability` and `synchronizable` say
+/// otherwise.
 nonisolated struct KeychainSecretStorage: SecretStorage {
+    /// When the item can be read.
+    enum Availability: Sendable {
+        /// While this device is unlocked; never leaves it.
+        case whenUnlockedThisDevice
+        /// From the first unlock after boot, so a push can wake work on a locked phone; never
+        /// leaves this device.
+        case afterFirstUnlockThisDevice
+        /// From the first unlock after boot, and carried by iCloud Keychain when synchronizable.
+        case afterFirstUnlock
+
+        var attribute: CFString {
+            switch self {
+            case .whenUnlockedThisDevice: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            case .afterFirstUnlockThisDevice: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            case .afterFirstUnlock: kSecAttrAccessibleAfterFirstUnlock
+            }
+        }
+    }
+
     let service: String
     let account: String
+    var availability = Availability.whenUnlockedThisDevice
+    var synchronizable = false
 
     private var query: [CFString: Any] {
         [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
             kSecAttrAccount: account,
-            kSecAttrSynchronizable: false,
+            kSecAttrSynchronizable: synchronizable,
             kSecUseDataProtectionKeychain: true,
         ]
     }
@@ -50,10 +72,13 @@ nonisolated struct KeychainSecretStorage: SecretStorage {
     func write(_ data: Data) throws(SecretStorageError) {
         var item = query
         item[kSecValueData] = data
-        item[kSecAttrAccessible] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        item[kSecAttrAccessible] = availability.attribute
         var status = SecItemAdd(item as CFDictionary, nil)
         if status == errSecDuplicateItem {
-            status = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
+            status = SecItemUpdate(
+                query as CFDictionary,
+                [kSecValueData: data, kSecAttrAccessible: availability.attribute] as CFDictionary,
+            )
         }
         switch status {
         case errSecSuccess: return
@@ -72,59 +97,29 @@ nonisolated struct KeychainSecretStorage: SecretStorage {
     }
 }
 
-/// A generic-password item that iCloud Keychain carries to the user's other Apple devices on the
-/// same account, end to end encrypted, readable after the first unlock since boot. It lives in the
-/// data protection keychain under the app's default access group, the one every build of the
-/// app on the account shares.
+/// A generic-password item carried by iCloud Keychain to the user's other Apple devices on the
+/// same account, readable after first unlock. Thin facade over ``KeychainSecretStorage``.
 nonisolated struct SynchronizableKeychainStorage: SecretStorage {
-    let service: String
-    let account: String
+    private let underlying: KeychainSecretStorage
 
-    private var query: [CFString: Any] {
-        [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: service,
-            kSecAttrAccount: account,
-            kSecAttrSynchronizable: true,
-            kSecUseDataProtectionKeychain: true,
-        ]
+    init(service: String, account: String) {
+        underlying = KeychainSecretStorage(
+            service: service,
+            account: account,
+            availability: .afterFirstUnlock,
+            synchronizable: true,
+        )
     }
 
     func read() throws(SecretStorageError) -> Data? {
-        var query = query
-        query[kSecReturnData] = true
-        query[kSecMatchLimit] = kSecMatchLimitOne
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        switch status {
-        case errSecSuccess: return item as? Data
-        case errSecItemNotFound: return nil
-        case errSecInteractionNotAllowed: throw .deviceLocked
-        default: throw .failure(status)
-        }
+        try underlying.read()
     }
 
     func write(_ data: Data) throws(SecretStorageError) {
-        var item = query
-        item[kSecValueData] = data
-        item[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
-        var status = SecItemAdd(item as CFDictionary, nil)
-        if status == errSecDuplicateItem {
-            status = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
-        }
-        switch status {
-        case errSecSuccess: return
-        case errSecInteractionNotAllowed: throw .deviceLocked
-        default: throw .failure(status)
-        }
+        try underlying.write(data)
     }
 
     func delete() throws(SecretStorageError) {
-        let status = SecItemDelete(query as CFDictionary)
-        switch status {
-        case errSecSuccess, errSecItemNotFound: return
-        case errSecInteractionNotAllowed: throw .deviceLocked
-        default: throw .failure(status)
-        }
+        try underlying.delete()
     }
 }

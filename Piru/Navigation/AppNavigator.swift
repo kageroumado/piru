@@ -220,9 +220,14 @@ final class AppNavigator {
 
     /// Closes every screen showing one of `ids`, for records another device deleted: each path is
     /// cut at its first route opening one, and the sheet stack at its first sheet showing one, with
-    /// everything over it. The screens before stay.
-    func closeJournalRecords(naming ids: Set<UUID>) {
-        if let depth = sheetStack.firstIndex(where: { !$0.journalRecordIDs.isDisjoint(with: ids) }) {
+    /// everything over it. Also dismisses `.sessionDetail` when `currentSessionID` was deleted,
+    /// and clears deleted records from `recordsBeingEdited`.
+    func closeJournalRecords(naming ids: Set<UUID>, currentSessionID: UUID? = nil) {
+        if let depth = sheetStack.firstIndex(where: { sheet in
+            if !sheet.journalRecordIDs.isDisjoint(with: ids) { return true }
+            if sheet == .sessionDetail, let currentSessionID, ids.contains(currentSessionID) { return true }
+            return false
+        }) {
             truncateSheetStack(to: depth)
         }
         let names = { (route: PushRoute) in route.journalRecordID.map(ids.contains) ?? false }
@@ -236,6 +241,7 @@ final class AppNavigator {
                 sheetPaths[depth] = Array(path[..<first])
             }
         }
+        recordsBeingEdited = recordsBeingEdited.filter { key, _ in !ids.contains(key) }
     }
 
     /// Whether the record open beside a tab's list has an edit in progress.
@@ -302,6 +308,13 @@ final class AppNavigator {
     ///
     /// Quick log presents only at the root: see ``presentAtRoot(_:)``.
     func present(_ sheet: SheetRoute, replacingTop: Bool = false) {
+        switch sheet {
+        case .syncJoin, .syncAddDevice:
+            // Never open sync sheets inside the Decoy journal or a secondary profile.
+            guard ProfileDirectory.shared.offersSync else { return }
+        default:
+            break
+        }
         if sheet.presentsAsFullScreenCover {
             presentAtRoot(sheet)
         } else if replacingTop, !sheetStack.isEmpty {

@@ -40,19 +40,30 @@ final class SyncDevicesModel {
     /// A removal retired the journal's admission key and none is current, on a build that joins
     /// through the account: Your Devices offers Turn On Automatic Joining.
     private(set) var joiningPaused = false
+    /// Whether a device/sync action (remove, turn off, reset, resume) is in flight.
+    private(set) var isBusy = false
+    /// Set when the last device/sync action failed; cleared on the next attempt or load.
+    private(set) var actionFailed = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Turn On Sync: starts sync here and lists this device as the journal's first.
     func turnOn() async {
+        actionFailed = false
         _ = await SyncCoordinator.shared.turnOn()
         await load()
+        await SyncPeopleModel.shared.load()
     }
 
     /// Turn Off Sync: stops sync on this device. Its journal stays; its other devices keep theirs.
     func turnOff() async {
+        guard !isBusy else { return }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
         UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
         await SyncCoordinator.shared.applySwitch()
         await load()
+        await SyncPeopleModel.shared.load()
     }
 
     func loadAccount() async {
@@ -83,29 +94,41 @@ final class SyncDevicesModel {
     /// Signs `device`'s removal into the record, which retires the journal's admission key and
     /// pauses automatic joining. From the next pass on, nothing is sealed to it but the removal
     /// that tells it it was removed.
-    func remove(_ device: SyncDeviceID) async {
-        guard let context = await SyncCoordinator.shared.joinContext else { return }
+    @discardableResult
+    func remove(_ device: SyncDeviceID) async -> Bool {
+        guard !isBusy, let context = await SyncCoordinator.shared.joinContext else { return false }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
         do {
             try SyncSameAccount.remove(
                 device, journal: context.journal, in: context.members, by: context.identity,
                 now: HybridClock.millis(Date()),
             )
+            await load()
+            await SyncCoordinator.shared.pass()
+            return true
         } catch {
+            actionFailed = true
             log.error("Device not removed: \(String(describing: error), privacy: .public)")
+            await load()
+            return false
         }
-        await load()
-        await SyncCoordinator.shared.pass()
     }
 
     /// Turn On Automatic Joining: a fresh admission key, signed here and left in iCloud Keychain,
     /// so the account's devices join with no code again.
     func resumeJoining() async {
-        guard let context = await SyncCoordinator.shared.joinContext else { return }
+        guard !isBusy, let context = await SyncCoordinator.shared.joinContext else { return }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
         do {
             try SyncSameAccount.resumeJoining(
                 journal: context.journal, in: context.members, by: context.identity, now: HybridClock.millis(Date()),
             )
         } catch {
+            actionFailed = true
             log.error("Automatic joining not turned on: \(String(describing: error), privacy: .public)")
         }
         await load()
@@ -114,12 +137,18 @@ final class SyncDevicesModel {
 
     /// Reset Sync: a fresh journal from this device's data, which the other devices join again.
     func reset() async {
+        guard !isBusy else { return }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
         do {
             try await SyncCoordinator.shared.resetSync(leavingAccount: true)
         } catch {
+            actionFailed = true
             log.error("Sync not reset: \(String(describing: error), privacy: .public)")
         }
         await load()
+        await SyncPeopleModel.shared.load()
     }
 }
 
@@ -185,7 +214,9 @@ final class SyncAddDeviceModel {
         }
     }
 
-    /// "They Match": admits the new device and sends it the welcome.
+    /// "They Match": admits the new device and sends it the welcome. Delivers the welcome before
+    /// persisting the admission so a delivery failure never leaves an unjoined ghost device in
+    /// the membership record.
     func match() async {
         guard case let .confirming(confirmation) = phase, let context, let link, let code else { return }
         phase = .adding
@@ -194,17 +225,19 @@ final class SyncAddDeviceModel {
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
             )
-            try context.members.save(record)
             try await link.delivery.deliver(welcome, to: confirmation.guest)
+            try context.members.save(record)
+            SyncSameAccount.refresh(record)
             try? await link.rendezvous.spend(code.slot)
             phase = .added(name: confirmation.guest.name)
+            await SyncDevicesModel.shared.load()
+            await SyncCoordinator.shared.pass()
         } catch {
             log.error("Device not added: \(String(describing: error), privacy: .public)")
             try? await link.rendezvous.spend(code.slot)
             phase = .stopped(.admitting(error, guest: confirmation.guest.name))
+            await SyncDevicesModel.shared.load()
         }
-        await SyncDevicesModel.shared.load()
-        await SyncCoordinator.shared.pass()
     }
 
     /// "They Don't Match": spends the code, so whoever is on the other end gets nothing.
@@ -231,17 +264,16 @@ final class SyncAddDeviceModel {
 
 /// What this device holds that a join must ask about before it goes ahead.
 enum SyncJoinLocalData {
-    /// Whether the store holds any record: one of every kind the journal syncs (doses, sessions,
-    /// session notes, and any kind added to ``SyncStore/recordTypes``), or a My Meds item, a
-    /// scheduled routine dose or a stock item. Only a device with none of them joins a camera-scanned
-    /// code without a last question.
+    /// Whether the store holds any synced record (`SyncStore.recordTypes`). Only a device with none
+    /// joins a camera-scanned code without a last confirmation question.
     static func hasRecords(in context: ModelContext) throws -> Bool {
-        for type in SyncStore.recordTypes where try count(type, in: context) > 0 {
+        // The settings singletons exist on every device that has launched once, and a join takes
+        // the journal's values for them: they are no entries to ask about.
+        let entries = SyncStore.recordTypes.filter { $0 != UserProfileRecord.self && $0 != NotificationPreferences.self }
+        for type in entries where try count(type, in: context) > 0 {
             return true
         }
-        return try context.fetchCount(FetchDescriptor<DailyDoseItem>()) > 0
-            || context.fetchCount(FetchDescriptor<RoutineOccurrence>()) > 0
-            || context.fetchCount(FetchDescriptor<InventoryItem>()) > 0
+        return false
     }
 
     private static func count<Record: SyncRecord>(_: Record.Type, in context: ModelContext) throws -> Int {
@@ -264,8 +296,16 @@ struct SyncJoinSetup {
         else { return nil }
         let me = SyncJoinParty(identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
         return Self(link: link, me: me) { verified in
-            try SyncMembershipStore(stateDirectory: stateDirectory)
-                .install(verified, device: identity.device, stateDirectory: stateDirectory)
+            let members = SyncMembershipStore(stateDirectory: stateDirectory)
+            // If this device was solo in its own journal and is joining another, free the
+            // iCloud Keychain slot so the joined journal can occupy it.
+            if let prior = members.joinedJournal, prior != verified.welcome.record.journal,
+               let oldRecord = try? members.record(for: prior),
+               let resolved = try? oldRecord.resolve(),
+               resolved.ownerDevices.count <= 1 {
+                SyncSameAccount.forget(prior)
+            }
+            try members.install(verified, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
             SyncCoordinator.clearRemoval()
             SyncCoordinator.clearSameAccountWait()
@@ -306,6 +346,7 @@ final class SyncJoinModel {
     private var joinTask: Task<Void, Never>?
     private var deadline = ContinuousClock.now
     private var setup: SyncJoinSetup?
+    private var activeCode: SyncJoinCode?
     private let makeSetup: () async -> SyncJoinSetup?
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
@@ -320,18 +361,31 @@ final class SyncJoinModel {
         }
     }
 
+    /// Resets back to the code-entry screen so the user can retry after a failure or decline.
+    func resetForRetry() {
+        cancel()
+        activeCode = nil
+        invalidCode = false
+        phase = .entering
+    }
+
     /// The person tapped Join: meets the other device at the code's slot. `scanned` is the invite
     /// a QR code or link filled the field with; its secret counts only while the field still holds
-    /// its code. A scanned code joins without a last question only when this device's camera read
-    /// it and the device holds no entries: a link could have come from anyone, so it always ends at
-    /// the host's name.
+    /// its code. Pasting a full `piru://sync-join?...#k=...` URL into the text field preserves its
+    /// secret too (always asking first, since only an in-app camera scan on an empty device skips
+    /// the final confirmation).
     func join(_ text: String, scanned: SyncJoinInvite? = nil, hasEntries: Bool = false) {
-        guard let code = SyncJoinCode(parsing: text) else {
+        let parsedInvite = SyncJoinInvite(parsing: text)
+        guard let code = parsedInvite?.code ?? SyncJoinCode(parsing: text) else {
             invalidCode = true
             return
         }
-        let invite = SyncJoinInvite(code: code, secret: scanned?.code == code ? scanned?.secret : nil)
+        task?.cancel()
+        joinTask?.cancel()
+        let secret = scanned?.code == code ? scanned?.secret : parsedInvite?.secret
+        let invite = SyncJoinInvite(code: code, secret: secret)
         let asksFirst = hasEntries || scanned?.source != .camera
+        activeCode = code
         invalidCode = false
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
@@ -345,15 +399,28 @@ final class SyncJoinModel {
         joinTask = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
     }
 
-    /// The person tapped They Don't Match: nothing is installed, and a welcome that arrives is left unread.
+    /// The person tapped They Don't Match: spends the code, nothing is installed, and a welcome
+    /// that arrives is left unread.
     func decline() {
+        spendActiveSlot()
         cancel()
         phase = .declined
     }
 
     func cancel() {
+        spendActiveSlot()
         task?.cancel()
         joinTask?.cancel()
+    }
+
+    private func spendActiveSlot() {
+        switch phase {
+        case .joined, .declined, .stopped: return
+        default: break
+        }
+        guard let rendezvous = setup?.link.rendezvous, let slot = activeCode?.slot else { return }
+        activeCode = nil
+        Task.detached(name: "Spend guest join slot") { try? await rendezvous.spend(slot) }
     }
 
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
@@ -422,7 +489,7 @@ final class SyncJoinModel {
         switch error {
         case is CancellationError:
             return
-        case SyncJoinFailure.expired:
+        case SyncJoinFailure.expired, SyncRelayError.refused(status: 409):
             phase = .stopped(.expired)
         case SyncJoinFailure.proofMismatch:
             phase = .declined
@@ -434,16 +501,27 @@ final class SyncJoinModel {
         }
     }
 
-    /// Waits for the other device's welcome and checks it against the words both showed. A
-    /// welcome that fails the check ends the join; the code is spent by then.
+    /// Waits for the other device's welcome and checks it against the words both showed. Uses
+    /// long-polling when supported and retries transient network/relay errors until `deadline`.
     private func welcome(
         for confirmation: SyncJoinConfirmation, from inbox: any SyncJoinWelcomeInbox,
     ) async throws -> VerifiedSyncJoinWelcome {
+        var failures = 0
         while ContinuousClock.now < deadline {
-            if let signed = try await inbox.takeWelcome(for: confirmation) {
-                return try signed.open(confirmation)
+            let left = ContinuousClock.now.duration(to: deadline)
+            let wait = min(25, max(1, Int(left.components.seconds)))
+            do {
+                if let signed = try await inbox.takeWelcome(for: confirmation, wait: wait) {
+                    return try signed.open(confirmation)
+                }
+                failures = 0
+                try await Task.sleep(for: .milliseconds(250))
+            } catch let error as SyncRelayError where error.isTransient {
+                failures += 1
+                let backoff = SyncRelayTransport.listenerBackoff(failures: failures, after: error)
+                let sleepFor = min(backoff, ContinuousClock.now.duration(to: deadline))
+                if sleepFor > .zero { try await Task.sleep(for: sleepFor) }
             }
-            try await Task.sleep(for: .seconds(1))
         }
         throw SyncJoinFailure.expired
     }

@@ -536,28 +536,43 @@ extension SyncCoordinator {
         }
     }
 
-    /// Who gets the owner's batches, and in which form: whole for the owner's devices and the
-    /// people who read everything, and for each person who reads sessions alone, the batch
-    /// narrowed to what they read (``SyncEngine/envelope(_:restrictedTo:)``), each with its own
-    /// account of partial sends.
+    /// Who gets the owner's batches, and in which form:
+    /// - Owner's own devices get every synced model whole.
+    /// - Linked readers with `.everything` scope get only journal types
+    ///   (``SyncMembership/linkedRecordTypes``: doses, sessions, notes).
+    /// - Linked readers with `.sessions` scope get only records in sessions shared with *that*
+    ///   person (plus records bound to them).
+    /// Each group keeps its own partial-delivery tracker.
     nonisolated static func audiences(of engine: SyncEngine, stateDirectory: URL?) throws -> [SyncOutboxDelivery.Audience] {
         let membership = engine.membership
         let journal = engine.replica.journal
         func undelivered(_ name: String) -> SyncUndeliveredStore {
             stateDirectory.map { SyncUndeliveredStore(file: stateFile(name, journal: journal, in: $0)) } ?? SyncUndeliveredStore()
         }
-        var whole: [SyncDeviceID] = []
+        var ownerDevices: [SyncDeviceID] = []
+        var linkedEverything: [SyncDeviceID] = []
         var partial: [UUID: [SyncDeviceID]] = [:]
         for device in membership.recipients(besides: engine.replica.device) {
+            guard let member = membership.devices[device], !member.retired else { continue }
+            if member.person == membership.owner {
+                ownerDevices.append(device)
+                continue
+            }
             switch membership.scope(of: device) {
-            case .everything: whole.append(device)
-            case .sessions: membership.devices[device].map { partial[$0.person, default: []].append(device) }
+            case .everything: linkedEverything.append(device)
+            case .sessions: partial[member.person, default: []].append(device)
             case nil: break
             }
         }
-        var audiences = [SyncOutboxDelivery.Audience(recipients: whole, undelivered: undelivered("undelivered.json"))]
+        var audiences = [SyncOutboxDelivery.Audience(recipients: ownerDevices, undelivered: undelivered("undelivered.json"))]
+        if !linkedEverything.isEmpty {
+            audiences.append(SyncOutboxDelivery.Audience(
+                recipients: linkedEverything, undelivered: undelivered("undelivered-linked.json"),
+                transform: { try engine.envelope($0, restrictedToTypes: SyncMembership.linkedRecordTypes) },
+            ))
+        }
         for (person, devices) in partial.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
-            guard let first = devices.first, let keys = try engine.readable(by: first) else { continue }
+            let keys = try engine.outboxKeys(for: person)
             audiences.append(SyncOutboxDelivery.Audience(
                 recipients: devices, undelivered: undelivered("undelivered-\(person.uuidString).json"),
                 transform: { try engine.envelope($0, restrictedTo: keys) },

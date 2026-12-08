@@ -247,21 +247,38 @@ nonisolated enum StoreRecovery {
     static func backfillDuplicateEntryIDs(container: ModelContainer) {
         let context = container.mainContext
         do {
-            let entries = try context.fetch(FetchDescriptor<DoseEntry>())
-            var seen = Set<UUID>()
-            seen.reserveCapacity(entries.count)
             var reassigned = 0
-            for entry in entries where !seen.insert(entry.id).inserted {
-                entry.id = UUID()
-                seen.insert(entry.id)
-                reassigned += 1
-            }
+            reassigned += try uniquify(DoseEntry.self, id: \.id, in: context)
+            reassigned += try uniquify(DailyDoseItem.self, id: \.syncID, in: context)
+            reassigned += try uniquify(QuickLogDose.self, id: \.syncID, in: context)
+            reassigned += try uniquify(CustomDrinkPreset.self, id: \.syncID, in: context)
+            reassigned += try uniquify(CustomUnitPreset.self, id: \.syncID, in: context)
+            reassigned += try uniquify(InventoryItem.self, id: \.id, in: context)
+            reassigned += try uniquify(CustomSubstanceRecord.self, id: \.id, in: context)
+            reassigned += try uniquify(LabMeasurement.self, id: \.id, in: context)
             guard reassigned > 0 else { return }
             try context.save()
-            Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate DoseEntry ids")
+            Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate record sync ids")
         } catch {
-            Logger.storeRecovery.error("DoseEntry id backfill failed: \(error.localizedDescription, privacy: .public)")
+            Logger.storeRecovery.error("Record id backfill failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    @MainActor
+    private static func uniquify<M: PersistentModel>(
+        _: M.Type, id keyPath: ReferenceWritableKeyPath<M, UUID>, in context: ModelContext,
+    ) throws -> Int {
+        let rows = try context.fetch(FetchDescriptor<M>())
+        var seen = Set<UUID>()
+        seen.reserveCapacity(rows.count)
+        var reassigned = 0
+        for row in rows where !seen.insert(row[keyPath: keyPath]).inserted {
+            let fresh = UUID()
+            row[keyPath: keyPath] = fresh
+            seen.insert(fresh)
+            reassigned += 1
+        }
+        return reassigned
     }
 
     /// The data-bearing recovery candidate with the most rows, or `nil` if none
@@ -584,6 +601,7 @@ nonisolated enum StoreRecovery {
     /// relaunched afterwards so a fresh `ModelContainer` opens the restored store.
     static func restore(from sidecar: URL) throws {
         let canonical = ownerStoreURL()
+        SyncCoordinator.journalWillBeReplaced(.replace)
         if anyFileExists(at: canonical) {
             backUpStore(at: canonical, reason: "before-manual-restore")
         }

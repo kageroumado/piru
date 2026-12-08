@@ -41,13 +41,21 @@ enum PrivacyEffects {
     /// for. Runs when the choice changes, at every store open and on every
     /// move to the background: SQLite's sidecars are made again unsealed.
     static func applySeal() {
+        Task.detached(name: "Apply journal file protection", priority: .utility) {
+            await applySealNow()
+        }
+    }
+
+    /// Awaited variant used at the end of background sync/backup so SQLite WAL/SHM sidecars
+    /// created during those passes are sealed before suspension.
+    static func applySealNow() async {
         let sealed = PrivacySettings.sealsWhenLocked()
         let container = ProfileDirectory.shared.containerURL
-        Task.detached(name: "Apply journal file protection", priority: .utility) {
+        await Task.detached(name: "Apply journal file protection", priority: .utility) {
             StoreSeal.apply(
                 sealed: sealed, container: container, caches: JournalCacheFile.folder, backup: BackupManager.localBackupURL,
             )
-        }
+        }.value
     }
 
     /// The phone unlocked: a journal that was sealed shut at launch opens

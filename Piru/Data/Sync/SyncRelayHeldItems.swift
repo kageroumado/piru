@@ -51,14 +51,25 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
     /// Holds `id`, sent from the relay mailbox `from`, first seen now unless it already waits.
     /// Answers `false` once it has waited ``maxAge``: the caller drops it, and it is held no longer.
     func hold(_ id: String, from: String, now: Date) -> Bool {
-        update { items in
-            let item = items[id] ?? Item(from: from, first: now)
-            guard now.timeIntervalSince(item.first) < Self.maxAge else {
-                items[id] = nil
-                return false
+        holdBatch([(id: id, from: from)], now: now).isEmpty
+    }
+
+    /// Holds a page of `(id, from)` items in one atomic disk write, returning the ids that have
+    /// already exceeded ``maxAge`` and should be dropped.
+    func holdBatch(_ batch: [(id: String, from: String)], now: Date) -> [String] {
+        guard !batch.isEmpty else { return [] }
+        return update { items in
+            var dropped: [String] = []
+            for entry in batch {
+                let item = items[entry.id] ?? Item(from: entry.from, first: now)
+                if now.timeIntervalSince(item.first) >= Self.maxAge {
+                    items[entry.id] = nil
+                    dropped.append(entry.id)
+                } else {
+                    items[entry.id] = item
+                }
             }
-            items[id] = item
-            return true
+            return dropped
         }
     }
 

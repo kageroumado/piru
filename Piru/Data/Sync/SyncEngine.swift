@@ -6,19 +6,27 @@ nonisolated struct SyncStoreChanges: Hashable, Sendable {
     var changed = false
     /// Ids of the records it deleted.
     var deleted: Set<UUID> = []
+    /// Sync types (`SyncRecord.syncType`) touched by creates, updates, or deletions.
+    var types: Set<String> = []
 
     mutating func record(_ applications: [SyncApplication]) {
         guard !applications.isEmpty else { return }
         changed = true
-        for case let .delete(key, _) in applications {
-            deleted.insert(key.id)
+        for application in applications {
+            types.insert(application.record.type)
+            if case let .delete(key, _) = application {
+                deleted.insert(key.id)
+            }
         }
     }
 
     mutating func recordDeleted(_ keys: [SyncRecordKey]) {
         guard !keys.isEmpty else { return }
         changed = true
-        deleted.formUnion(keys.map(\.id))
+        for key in keys {
+            types.insert(key.type)
+            deleted.insert(key.id)
+        }
     }
 }
 
@@ -67,6 +75,10 @@ final nonisolated class SyncEngine {
     let codec: any SyncEnvelopeCodec
     /// Who takes part. After it changes, ``processInbox(now:)`` merges what was waiting on it.
     var membership: SyncMembership
+    /// Returns the `Session.sharedExperienceID`s that linked person `person` participates in.
+    /// `nil` fails closed (no shared experiences) so a `.sessions` reader never receives sessions
+    /// shared with another person.
+    var sharedExperienceIDs: (@Sendable (UUID) -> Set<UUID>)?
     /// The engine's own context, so rolling it back never touches edits made elsewhere.
     let context: ModelContext
     private(set) var replica: SyncReplica
@@ -180,8 +192,8 @@ final nonisolated class SyncEngine {
                 guard !send.isEmpty || !request.isEmpty else { return [] }
                 return try stateEnvelopes(for: send, requested: request, to: sender, now: now)
             case .deferred:
-                let id = try state.enqueue(envelope, now: now, verified: false)
-                return try processInboxItems(now: now, replyingTo: id)
+                _ = try state.enqueue(envelope, now: now, verified: false)
+                return []
             case .batch, .reconcile(.state, _):
                 let id = try state.enqueue(envelope, now: now, verified: true)
                 return try processInboxItems(now: now, replyingTo: id)
@@ -243,6 +255,7 @@ final nonisolated class SyncEngine {
         if let applying = try state.applying() {
             var next = replica
             var causes = try store.applyWithoutSaving(applying.applications, to: &next)
+            try store.widenSessionBounds(for: applying.applications)
             for row in applying.causes where causes[row.record] == nil {
                 causes[row.record] = row.cause
             }
@@ -251,6 +264,16 @@ final nonisolated class SyncEngine {
                 storeChanges.record(applying.applications)
             }
             try finish(&next, inbox: applying.inbox, done: applying.done, touched: [], causes: causes, now: now)
+        }
+        if !replica.ledger.unappliedValues.isEmpty {
+            var next = replica
+            let before = next.ledger.unappliedValues.count
+            try store.retryUnapplied(in: &next)
+            if next.ledger.unappliedValues.count != before {
+                try state.commit(&next)
+                replica = next
+                storeChanges.changed = true
+            }
         }
         recovered = true
     }
@@ -364,9 +387,12 @@ final nonisolated class SyncEngine {
         var next = replica
         let (applications, done) = body(&next)
         let causes = try store.applyWithoutSaving(applications, to: &next)
+        try store.widenSessionBounds(for: applications)
         if context.hasChanges {
             try state.beginApplying(&next, inbox: inbox, done: done, applications: applications, causes: causes)
-            try state.fault?(.storeSave)
+            #if DEBUG
+                try state.fault?(.storeSave)
+            #endif
             try context.save()
             storeChanges.record(applications)
         }
@@ -410,12 +436,13 @@ final nonisolated class SyncEngine {
     }
 
     /// This device's state of `keys`, sealed, after capturing any local edit to them so the
-    /// store and the ledger agree.
+    /// store and the ledger agree. Applies the same visibility rules as ``view(for:)`` so stopped
+    /// writers' records and owner-only models are never served to a linked peer.
     private func stateEnvelopes(
         for keys: [SyncRecordKey], requested: [SyncRecordKey], to peer: SyncDeviceID, now: Int64,
     ) throws -> [SyncReply] {
         try capture(store.observe(Set(keys)), now: now)
-        let visible = try readable(by: peer)
+        let visible = try visibleKeys(for: peer)
         let keys = visible.map { visible in keys.filter(visible.contains) } ?? keys
         let observed = try store.observe(Set(keys))
         return try SyncReconcile.stateMessages(for: keys, requested: requested, replica: replica, observed: observed, to: peer)
@@ -426,56 +453,138 @@ final nonisolated class SyncEngine {
 // MARK: - Linked people
 
 nonisolated extension SyncEngine {
-    /// The records `peer` may read, or `nil` for all of them: for a device of a person the
-    /// journal is shared with in sessions alone, the sessions marked shared with their doses and
-    /// notes, and every record bound to that person (``SyncAuthorship``), which they wrote.
+    /// The records `peer` may read, or `nil` for all synced models (the owner's own devices):
+    /// - A linked reader with `.everything` scope reads only journal types
+    ///   (``SyncMembership/linkedRecordTypes``: doses, sessions, notes) and never owner-only models
+    ///   such as inventory, meds, user profile, labs, or preferences.
+    /// - A linked reader with `.sessions` scope reads only sessions shared *with that specific
+    ///   person* (via `sharedExperienceIDs`, or containing records bound to them), their doses and
+    ///   notes, and every journal record bound to that person.
+    /// - A retired or unknown device reads nothing.
     func readable(by peer: SyncDeviceID) throws -> Set<SyncRecordKey>? {
-        guard membership.scope(of: peer) == .sessions, let person = membership.devices[peer]?.person else { return nil }
-        return try sharedSessionRecords().union(
-            replica.ledger.records.keys.filter { SyncAuthorship.isBound($0.id, to: person) },
+        guard let member = membership.devices[peer], !member.retired else { return [] }
+        if member.person == membership.owner { return nil }
+        guard let scope = membership.scope(of: peer) else { return [] }
+        switch scope {
+        case .everything:
+            return try journalKeys()
+        case .sessions:
+            return try sharedSessionRecords(for: member.person, includeDeleted: false).union(
+                replica.ledger.records.keys.filter {
+                    SyncMembership.linkedRecordTypes.contains($0.type) && SyncAuthorship.isBound($0.id, to: member.person)
+                },
+            )
+        }
+    }
+
+    /// Keys of journal records (`dose`, `session`, `sessionNote`) visible to a `.sessions` reader,
+    /// including deleted records that belonged to a session shared with `person` so deletions of
+    /// shared records propagate without leaking deletions of private ones.
+    func outboxKeys(for person: UUID) throws -> Set<SyncRecordKey> {
+        try sharedSessionRecords(for: person, includeDeleted: true).union(
+            replica.ledger.records.keys.filter {
+                SyncMembership.linkedRecordTypes.contains($0.type) && SyncAuthorship.isBound($0.id, to: person)
+            },
         )
     }
 
-    /// The sessions marked shared (``Session/sharedExperienceID`` set), their doses and notes.
-    func sharedSessionRecords() throws -> Set<SyncRecordKey> {
-        let sessions = try context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.sharedExperienceID != nil }))
-        var keys = Set(sessions.map(\.syncKey))
-        for session in sessions {
-            keys.formUnion((session.doses ?? []).map(\.syncKey))
-            keys.formUnion((session.notes ?? []).map(\.syncKey))
+    private func journalKeys() throws -> Set<SyncRecordKey> {
+        var keys = Set(replica.ledger.records.keys.filter { SyncMembership.linkedRecordTypes.contains($0.type) })
+        for session in try Session.fetchAllForSync(in: context) {
+            keys.insert(session.syncKey)
+        }
+        for dose in try DoseEntry.fetchAllForSync(in: context) {
+            keys.insert(dose.syncKey)
+        }
+        for note in try SessionNote.fetchAllForSync(in: context) {
+            keys.insert(note.syncKey)
         }
         return keys
     }
 
-    /// The replica as a catch-up with `peer` sees it: restricted to what `peer` may read, which for
-    /// a linked person's device takes in what the other people the journal is shared with now
-    /// wrote, and leaves out the records bound to anyone it is no longer shared with. A linked
-    /// device holds the devices of the people shared with now as active and those of the people
-    /// stopped as retired (``SyncLinksRecord/part(for:in:)``), so another writer's changes from
-    /// after a stop never merge there.
-    private func view(for peer: SyncDeviceID) throws -> SyncReplica {
-        let readable = try readable(by: peer)
-        guard let person = membership.devices[peer]?.person, person != membership.owner else {
-            return readable.map { replica.restricted(to: $0) } ?? replica
+    /// The sessions shared with `person` (matching an experience id in `sharedExperienceIDs(person)`
+    /// or authored by `person`), their doses and notes. When `includeDeleted` is set, also includes
+    /// tombstoned sessions/doses/notes whose winning ledger digests match those shared sessions.
+    func sharedSessionRecords(for person: UUID, includeDeleted: Bool = false) throws -> Set<SyncRecordKey> {
+        let allowed = sharedExperienceIDs?(person) ?? []
+        let sessions = try Session.fetchAllForSync(in: context)
+        var matchedSessionIDs: Set<UUID> = []
+        var keys: Set<SyncRecordKey> = []
+        for session in sessions {
+            let sharedWithPerson = session.sharedExperienceID.map(allowed.contains) ?? false
+            let authoredByPerson = SyncAuthorship.isBound(session.id, to: person)
+                || (session.doses ?? []).contains { SyncAuthorship.isBound($0.id, to: person) }
+                || (session.notes ?? []).contains { SyncAuthorship.isBound($0.id, to: person) }
+            guard sharedWithPerson || authoredByPerson else { continue }
+            matchedSessionIDs.insert(session.id)
+            keys.insert(session.syncKey)
+            keys.formUnion((session.doses ?? []).map(\.syncKey))
+            keys.formUnion((session.notes ?? []).map(\.syncKey))
         }
-        let others = membership.writers.subtracting(membership.readers.keys).subtracting([person])
-        guard !others.isEmpty else { return readable.map { replica.restricted(to: $0) } ?? replica }
-        let keys = (readable ?? Set(replica.ledger.records.keys)).filter { key in
+        guard includeDeleted else { return keys }
+        let allowedDigests = Set(allowed.map { SyncValue.uuid($0).digest })
+        for (key, entry) in replica.ledger.records where key.type == Session.syncType {
+            if let digest = entry.fields["sharedExperienceID"]?.digest, allowedDigests.contains(digest) {
+                matchedSessionIDs.insert(key.id)
+                keys.insert(key)
+            }
+        }
+        guard !matchedSessionIDs.isEmpty else { return keys }
+        let sessionDigests = Set(matchedSessionIDs.map { SyncValue.uuid($0).digest })
+        for (key, entry) in replica.ledger.records
+            where key.type == DoseEntry.syncType || key.type == SessionNote.syncType {
+            if let digest = entry.fields["session"]?.digest, sessionDigests.contains(digest) {
+                keys.insert(key)
+            }
+        }
+        return keys
+    }
+
+    /// The keys visible in catch-up with `peer`, or `nil` for the whole replica (owner ↔ owner).
+    /// Excludes stopped writers' records on both sides of an owner ↔ linked-reader catch-up so
+    /// remaining readers and the owner agree on the same buckets without thrashing.
+    private func visibleKeys(for peer: SyncDeviceID) throws -> Set<SyncRecordKey>? {
+        let readable = try readable(by: peer)
+        let peerPerson = membership.devices[peer]?.person
+        let myPerson = membership.devices[replica.device]?.person
+        let linkedPerson: UUID? = if let peerPerson, peerPerson != membership.owner {
+            peerPerson
+        } else if let myPerson, myPerson != membership.owner {
+            myPerson
+        } else {
+            nil
+        }
+        guard let linkedPerson else { return readable }
+        let others = membership.writers.subtracting(membership.readers.keys).subtracting([linkedPerson])
+        let base = readable ?? Set(replica.ledger.records.keys.filter { SyncMembership.linkedRecordTypes.contains($0.type) })
+        guard !others.isEmpty else { return base }
+        return base.filter { key in
             !others.contains { SyncAuthorship.isBound(key.id, to: $0) }
         }
+    }
+
+    /// The replica as a catch-up with `peer` sees it.
+    private func view(for peer: SyncDeviceID) throws -> SyncReplica {
+        guard let keys = try visibleKeys(for: peer) else { return replica }
         return replica.restricted(to: keys)
     }
 
-    /// `envelope`, an outbox batch, as a reader of `keys` gets it: the same batch number, signed
-    /// again, holding the changes to `keys` and every deletion of a record a linked person may
-    /// hold. `nil` when nothing in it is for them; the gap is one their receipt ranges allow.
+    /// `envelope`, an outbox batch, narrowed to changes whose record is in `keys`. `nil` when
+    /// nothing in it is for the recipient; the gap is one their receipt ranges allow.
     func envelope(_ envelope: Data, restrictedTo keys: Set<SyncRecordKey>) throws -> Data? {
         guard case let .batch(signed) = try JSONDecoder().decode(SyncEnvelope.self, from: envelope) else { return nil }
         let batch = try SyncBatch.decodePayload(signed.payload)
-        let changes = batch.changes.filter { change in
-            keys.contains(change.record)
-                || (change.deleted != nil && SyncMembership.linkedRecordTypes.contains(change.record.type))
-        }
+        let changes = batch.changes.filter { keys.contains($0.record) }
+        guard !changes.isEmpty else { return nil }
+        return try codec.seal(SyncBatch(journal: batch.journal, device: batch.device, sequence: batch.sequence, changes: changes))
+    }
+
+    /// `envelope`, an outbox batch, narrowed to changes whose record type is in `types` (used for
+    /// `.everything`-scoped linked readers so owner-only models never leave for linked devices).
+    func envelope(_ envelope: Data, restrictedToTypes types: Set<String>) throws -> Data? {
+        guard case let .batch(signed) = try JSONDecoder().decode(SyncEnvelope.self, from: envelope) else { return nil }
+        let batch = try SyncBatch.decodePayload(signed.payload)
+        let changes = batch.changes.filter { types.contains($0.record.type) }
         guard !changes.isEmpty else { return nil }
         return try codec.seal(SyncBatch(journal: batch.journal, device: batch.device, sequence: batch.sequence, changes: changes))
     }

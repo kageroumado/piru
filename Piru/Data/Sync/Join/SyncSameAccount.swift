@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// A journal's admission key: what lets a device signed into the same Apple Account admit itself
 /// with no code. The founding statement names it, every removal retires it, and Turn On Automatic
@@ -246,17 +247,28 @@ nonisolated enum SyncSameAccount {
     }
 
     /// The id of the statement that admitted `device` on an admission key's signature: what that
-    /// device's welcome is bound to.
+    /// device's welcome is bound to. Deterministic order, preferring a standing admission.
     static func admission(of device: SyncDeviceID, in record: SyncMembershipRecord) -> String? {
-        record.statements.first { _, signed in
-            guard let statement = signed.statement else { return false }
+        let matching = record.statements.keys.sorted().filter { id in
+            guard let statement = record.statements[id]?.statement else { return false }
             return statement.kind == .admit && statement.device == device && statement.signer.isAdmissionKey
-        }?.key
+        }
+        if let resolved = try? record.resolve(),
+           let standing = matching.first(where: { resolved.standing.contains($0) }) {
+            return standing
+        }
+        return matching.first
     }
+
+    private static let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     private static func write(_ account: SyncAccountJournal, to storage: any SecretStorage) {
         guard let data = try? JSONEncoder().encode(account) else { return }
-        try? storage.write(data)
+        do {
+            try storage.write(data)
+        } catch {
+            log.error("Account journal not saved to Keychain (\(data.count, privacy: .public) B): \(String(describing: error), privacy: .public)")
+        }
     }
 }
 

@@ -45,11 +45,25 @@ nonisolated enum StoreSeal {
                 .filter(include).map { folder.appendingPathComponent($0) }
         }
         let held = container.appendingPathComponent(ShareInbox.heldFolderName, isDirectory: true)
-        var journal = files(in: container, where: isJournalFile) + files(in: held) { _ in true }
+        let sync = container.appendingPathComponent("Sync", isDirectory: true)
+        var journal = files(in: container, where: isJournalFile) + files(in: held) { _ in true } + allFiles(under: sync)
         if let caches {
             journal += files(in: caches) { isJournalFile($0) || JournalCacheFile.isCacheFile($0) }
         }
         return journal
+    }
+
+    private static func allFiles(under folder: URL) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(
+            at: folder, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsPackageDescendants],
+        ) else { return [] }
+        var result: [URL] = []
+        for case let url as URL in enumerator {
+            if (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                result.append(url)
+            }
+        }
+        return result
     }
 
     /// Give every journal file (``journalFiles(container:caches:)``), and the

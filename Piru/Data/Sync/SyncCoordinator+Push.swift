@@ -1,14 +1,19 @@
 import Foundation
 import os
+import SwiftData
 
 /// Waking through push while sync runs over the relay: the relay pushes a content-free wake when
 /// something arrives in this device's mailbox, and the device runs a pass.
 extension SyncCoordinator {
-    /// Asks the host's push provider for this device's token while sync runs over the relay. The
-    /// token arrives through ``pushTokenArrived(_:)``.
+    /// Asks the host's push provider for this device's token while sync runs over the relay, and
+    /// immediately retries registering any already-cached token (e.g. after an earlier offline
+    /// launch or `turnOn()`).
     func wantPush() async {
         guard running?.transport is SyncRelayTransport, Self.isEnabled else { return }
         await MainActor.run { SyncPushHost.provider?.requestToken() }
+        if SyncPushRegistration.shared.token != nil {
+            await registerPush()
+        }
     }
 
     /// The system issued a push token: the relay gets it unless it already has it from this launch.
@@ -36,12 +41,32 @@ extension SyncCoordinator {
         }
     }
 
-    /// A push arrived: one pass, joined with a pass already running. Answers whether a pass
-    /// finished.
+    /// Handles a silent push wake in the background without starting foreground `watch()` or
+    /// `listen()` loops, running a single pass (joined with any pass already in flight) and
+    /// answering whether new data actually landed.
+    func runBackgroundPushPass(container: ModelContainer, eligible: Bool, stateDirectory: URL) async -> Bool {
+        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+        guard eligible, Self.isEnabled else { return false }
+        let wasRunning = running != nil
+        if running?.container != ObjectIdentifier(container) {
+            stop()
+            await joinSameAccountIfAlone(stateDirectory: stateDirectory)
+            guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return false }
+            await announce(engine)
+        }
+        await SyncWake.passAndWait(pass: { await self.pass() }, inFlight: { self.passInFlight })
+        let merged = lastPassMergedChanges
+        if !wasRunning {
+            stopListening()
+        }
+        return merged
+    }
+
+    /// A push arrived while sync is already running: one pass, joined with a pass already running.
+    /// Answers whether any new data landed.
     func pushArrived() async -> Bool {
         guard running != nil else { return false }
-        let before = SyncActivity.lastPass
         await SyncWake.passAndWait(pass: { await self.pass() }, inFlight: { self.passInFlight })
-        return SyncActivity.lastPass != before
+        return lastPassMergedChanges
     }
 }

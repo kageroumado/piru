@@ -18,6 +18,9 @@ import SwiftData
 /// stays identical across the app, widget, and Live Activity targets.
 @Model
 final class CustomDrinkPreset {
+    /// Stable identity for sync across devices. Defaulted and non-unique for lightweight
+    /// migration; `StoreRecovery.backfillDuplicateEntryIDs` uniquifies pre-existing rows.
+    var syncID: UUID = UUID()
     /// User-facing drink name ("Beer", "IPA", "House red"). Not localized once
     /// saved — it's user content.
     var name: String = ""

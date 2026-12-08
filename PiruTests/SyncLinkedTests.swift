@@ -805,50 +805,86 @@ struct SyncLinkedEndToEndTests {
         #expect(try samMac.doses().contains { $0.substance == "Melatonin" })
     }
 
-    /// Sessions together: a session not marked shared, and its doses, never reach Kiri, in a live
-    /// batch or a catch-up; a shared one does.
+    /// Sessions together: only sessions shared with *this* reader reach them; sessions shared with
+    /// someone else, private sessions, private deletions, and owner-only models never leak.
     @Test
     func `Sessions together never seals an unshared session to the reader`() async throws {
         let relay = FakeRelay()
-        let journal = UUID(), samPerson = UUID(), kiri = UUID()
+        let journal = UUID(), samPerson = UUID(), kiri = UUID(), alex = UUID()
         let samPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let samMac = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
         let kiriPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let alexPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
         var membership = SyncMembership(owner: samPerson)
         membership.devices[samPhone.identity.device] = samPhone.identity.member(person: samPerson)
+        membership.devices[samMac.identity.device] = samMac.identity.member(person: samPerson)
         membership.devices[kiriPhone.identity.device] = kiriPhone.identity.member(person: kiri)
-        membership.writers = [kiri]
-        membership.readers = [kiri: .sessions]
-        samPhone.use(membership)
-        kiriPhone.use(membership)
+        membership.devices[alexPhone.identity.device] = alexPhone.identity.member(person: alex)
+        membership.writers = [kiri, alex]
+        membership.readers = [kiri: .sessions, alex: .everything]
+        for phone in [samPhone, samMac, kiriPhone, alexPhone] {
+            phone.use(membership)
+        }
+        let kiriExperience = UUID(), otherExperience = UUID()
+        samPhone.engine.sharedExperienceIDs = { person in
+            person == kiri ? [kiriExperience] : []
+        }
 
         let context = samPhone.app
         let alone = Session(startDate: .now, title: "Alone")
         let together = Session(startDate: .now, title: "Together")
-        together.sharedExperienceID = UUID()
+        together.sharedExperienceID = kiriExperience
+        let withOther = Session(startDate: .now, title: "With Bob")
+        withOther.sharedExperienceID = otherExperience
         context.insert(alone)
         context.insert(together)
+        context.insert(withOther)
         let private1 = DoseEntry(substance: "Private", amount: 1)
         private1.session = alone
         let shared1 = DoseEntry(substance: "Shared", amount: 1)
         shared1.session = together
+        let otherDose = DoseEntry(substance: "OtherPerson", amount: 1)
+        otherDose.session = withOther
+        let inventory = InventoryItem(substance: "Caffeine", unit: "mg")
+        let profile = UserProfileRecord(bodyWeightKg: 65)
         context.insert(private1)
         context.insert(shared1)
+        context.insert(otherDose)
+        context.insert(inventory)
+        context.insert(profile)
         try context.save()
 
         try await samPhone.send(now: now)
+        try await samMac.receive(now: now + 1)
         try await kiriPhone.receive(now: now + 1)
+        try await alexPhone.receive(now: now + 1)
         #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
         #expect(try Session.fetchAllForSync(in: kiriPhone.app).map(\.title) == ["Together"])
+        #expect(try InventoryItem.fetchAllForSync(in: samMac.app).count == 1)
+        #expect(try UserProfileRecord.fetchAllForSync(in: samMac.app).first?.bodyWeightKg == 65)
+        #expect(try InventoryItem.fetchAllForSync(in: alexPhone.app).isEmpty)
+        #expect(try UserProfileRecord.fetchAllForSync(in: alexPhone.app).isEmpty)
+        #expect(try InventoryItem.fetchAllForSync(in: kiriPhone.app).isEmpty)
 
-        // A catch-up opened by Kiri's phone carries the same view.
-        try catchUp(kiriPhone, with: samPhone, now: now + 2)
+        // Deleting a private dose never leaks a deletion batch to a `.sessions` reader.
+        let beforePrivateDelete = kiriPhone.engine.replica.tracker
+        context.delete(private1)
+        try context.save()
+        try await samPhone.send(now: now + 2)
+        try await kiriPhone.receive(now: now + 3)
+        #expect(kiriPhone.engine.replica.tracker == beforePrivateDelete)
+
+        // A catch-up opened by Kiri's phone carries the same view (neither private nor other-person sessions).
+        try catchUp(kiriPhone, with: samPhone, now: now + 4)
         #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
         #expect(try Session.fetchAllForSync(in: kiriPhone.app).map(\.title) == ["Together"])
     }
 
     /// Readers see each other's entries: a dose Kiri logs into Sam's journal reaches Alex's phone
-    /// in its catch-up with Sam's phone. Once sharing with Kiri stops, a catch-up of Alex's
-    /// tablet brings Sam's new dose and leaves out what Kiri wrote.
+    /// in its catch-up with Sam's phone. Once sharing with Kiri stops, both Sam and Alex keep Kiri
+    /// in `writers` with retired devices (production `SyncLinksRecord.part` behavior); a catch-up of
+    /// Alex's tablet brings Sam's new dose without Kiri's, and a catch-up of Alex's phone settles
+    /// without thrashing over Kiri's historical entry.
     @Test
     func `Readers see each other's entries in catch-up while the journal is shared with both`() async throws {
         let relay = FakeRelay()
@@ -879,24 +915,34 @@ struct SyncLinkedEndToEndTests {
         #expect(theanine.substance == "Theanine")
         #expect(SyncAuthorship.isBound(theanine.id, to: kiri))
 
-        // Stop Sharing with Kiri: she stays a writer on Sam's phone, and Alex's devices no longer
-        // list her.
+        // Stop Sharing with Kiri: production `part(for: alex)` keeps Kiri in `writers` with retired
+        // devices on both Sam and Alex.
         var stopped = membership
         stopped.readers[kiri] = nil
         stopped.devices[kiriPhone.identity.device]?.retired = true
         samPhone.use(stopped)
-        var alexs = stopped
-        alexs.writers = [alex]
-        alexs.devices[kiriPhone.identity.device] = nil
-        alexTablet.use(alexs)
+        alexPhone.use(stopped)
+        alexTablet.use(stopped)
         samPhone.app.saving(DoseEntry(substance: "Caffeine", amount: 100))
         try samPhone.engine.captureLocalChanges(now: now + 3)
         try catchUp(alexTablet, with: samPhone, now: now + 4)
         #expect(try alexTablet.doses().map(\.substance) == ["Caffeine"])
+
+        // Alex's phone already holds Kiri's Theanine; catching up with Sam pulls Caffeine and settles
+        // cleanly without thrashing over Kiri's stopped-writer entry.
+        try catchUp(alexPhone, with: samPhone, now: now + 5)
+        let rounds = try catchUpRounds(alexPhone, with: samPhone, now: now + 6)
+        #expect(rounds == 2)
+        #expect(try Set(alexPhone.doses().map(\.substance)) == ["Theanine", "Caffeine"])
     }
 
     /// Runs a whole catch-up from `initiator` to `responder`, handing envelopes over directly.
-    private func catchUp(_ initiator: LinkedPhone, with responder: LinkedPhone, now: Int64) throws {
+    @discardableResult
+    private func catchUp(_ initiator: LinkedPhone, with responder: LinkedPhone, now: Int64) throws -> Int {
+        try catchUpRounds(initiator, with: responder, now: now)
+    }
+
+    private func catchUpRounds(_ initiator: LinkedPhone, with responder: LinkedPhone, now: Int64) throws -> Int {
         var crossing = try [initiator.engine.startReconciliation(with: responder.identity.device, now: now)]
         var toResponder = true
         var rounds = 0
@@ -906,6 +952,7 @@ struct SyncLinkedEndToEndTests {
             toResponder.toggle()
             rounds += 1
         }
+        return rounds
     }
 
     private func linkInbox(

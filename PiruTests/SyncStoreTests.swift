@@ -83,15 +83,117 @@ struct SyncStoreTests {
     }
 
     @Test
+    func `Every PiruSchema model is either synced or explicitly excluded`() {
+        let schemaNames = Set(PiruSchema.models.map { String(describing: $0) })
+        let syncedNames = Set(SyncStore.recordTypes.map { String(describing: $0) })
+        let excludedNames = Set(SyncStore.excludedRecordTypes.map { String(describing: $0) })
+        #expect(syncedNames.isDisjoint(with: excludedNames), "Overlap: \(syncedNames.intersection(excludedNames))")
+        let unaccounted = schemaNames.subtracting(syncedNames).subtracting(excludedNames)
+        #expect(unaccounted.isEmpty, "Models missing from SyncStore.recordTypes or excludedRecordTypes: \(unaccounted)")
+        let extra = syncedNames.union(excludedNames).subtracting(schemaNames)
+        #expect(extra.isEmpty, "Unknown models listed in SyncStore: \(extra)")
+    }
+
+    @Test
     func `Every stored attribute and to-one relationship of a synced model is synced`() throws {
         let schema = Schema(PiruSchema.models)
         for type in SyncStore.recordTypes {
             let entity = try #require(schema.entitiesByName[String(describing: type)])
-            let stored = Set(entity.attributes.map(\.name)).subtracting(["id"])
+            let stored = Set(entity.attributes.map(\.name)).subtracting(type.syncIdentityAttributeNames)
                 .union(entity.relationships.filter(\.isToOneRelationship).map(\.name))
             let synced = Set(type.syncFieldNames)
             #expect(stored == synced, "\(type): unsynced \(stored.subtracting(synced)), unknown \(synced.subtracting(stored))")
         }
+    }
+
+    @Test
+    func `Every non-journal user model round-trips across stores unchanged`() throws {
+        let contextA = try makeContext(), contextB = try makeContext()
+        let day = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let med = DailyDoseItem(
+            substance: "Methylphenidate", amount: 18, unit: "mg", route: .oral, sortOrder: 1, category: "Morning",
+            frequency: .specificDays, frequencyDays: [2, 3, 4], frequencyIntervalDays: 3, startDate: day,
+            isBackgroundMed: true, substanceUID: "mph", isomer: "d", releaseForm: "XR", saltForm: "HCl",
+            productName: "Concerta", reminderTimesMinutes: [480, 780], remind: true, isQuiet: false, isAsNeeded: false,
+            maxPerDay: 2,
+        )
+        let routine = DoseRoutine(name: "Morning", sortOrder: 1, timeMinutes: 480, remind: true)
+        routine.followUpMinutes = [15, 30]
+        let occurrence = RoutineOccurrence(
+            routineName: "Morning", substance: "Methylphenidate", substanceUID: "mph", route: .oral, dueDay: day,
+            slotMinutes: 480,
+        )
+        occurrence.state = .skipped
+        let inventory = InventoryItem(
+            substance: "Caffeine", saltForm: nil, isomer: nil, productName: nil, displayNameSnapshot: nil, unit: "mg",
+            trackingStart: day, lowStockThreshold: 500, baselineQuantity: 5000, doseSize: 100, unitStrengthMG: 100,
+            manualEvents: [ManualEvent(kind: .initial, amount: 5000, date: day, note: "Bottle", setsBaseline: true)],
+            createdAt: day, sortOrder: 2,
+        )
+        let custom = CustomSubstanceRecord(
+            name: "Noopept", displayName: "Noopept", categoryRaw: "Nootropic", defaultRouteRaw: "sublingual",
+            unit: "mg", notes: "test", halfLifeMinutes: 60, createdAt: day,
+        )
+        let lab = LabMeasurement(
+            date: day, analyteKey: "estradiol", value: 180, inputUnit: "pg/mL", esterID: "ev",
+            excludedFromCalibration: false, note: "trough", createdAt: day,
+        )
+        let profile = UserProfileRecord(
+            disclosureTierRaw: "harm-reduction", bodyWeightKg: 62.5, weightSourceRaw: "user",
+            grapefruitLoggingEnabled: true, aldh2Deficient: true,
+        )
+        let prefs = NotificationPreferences()
+        prefs.masterEnabled = true
+        prefs.quietHoursEnabled = true
+        prefs.quietHoursStartMinutes = 1380
+        prefs.quietHoursEndMinutes = 420
+        prefs.askAgainDefaultMinutes = [10, 20]
+        let color = SubstanceColor(substance: "MDMA", tint: P3Color(red: 0.9, green: 0.3, blue: 0.5), usesDefault: false)
+        let favorite = FavoriteSubstance(substance: "Caffeine", sortOrder: 1, substanceUID: "caf")
+        let chip = QuickLogDose(
+            substance: "Caffeine", route: .oral, amount: 100, unit: "mg", sortOrder: 1, lastUsedAt: day,
+            substanceUID: "caf",
+        )
+        let drink = CustomDrinkPreset(
+            name: "IPA", emoji: "🍺", strengthABV: 6.5, volumeML: 330, substanceName: "alcohol", sortOrder: 1,
+            createdAt: day,
+        )
+        let unit = CustomUnitPreset(
+            substanceName: "Caffeine", label: "pill", amountPerUnit: 200, unit: "mg", sortOrder: 1, createdAt: day,
+        )
+        for model in [med, routine, occurrence, inventory, custom, lab, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
+            contextA.insert(model)
+        }
+        try contextA.save()
+
+        var replicaA = SyncReplica(journal: journal, device: deviceA)
+        var replicaB = SyncReplica(journal: journal, device: deviceB)
+        let storeA = SyncStore(context: contextA), storeB = SyncStore(context: contextB)
+        try send(&replicaA, storeA, to: &replicaB, storeB, now: now)
+
+        #expect(try DailyDoseItem.fetchAllForSync(in: contextB).first?.productName == "Concerta")
+        #expect(try DoseRoutine.fetchAllForSync(in: contextB).first?.followUpMinutes == [15, 30])
+        #expect(try RoutineOccurrence.fetchAllForSync(in: contextB).first?.state == .skipped)
+        #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)
+        #expect(try CustomSubstanceRecord.fetchAllForSync(in: contextB).first?.name == "Noopept")
+        #expect(try LabMeasurement.fetchAllForSync(in: contextB).first?.value == 180)
+        #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.bodyWeightKg == 62.5)
+        #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.aldh2Deficient == true)
+        #expect(try NotificationPreferences.fetchAllForSync(in: contextB).first?.askAgainDefaultMinutes == [10, 20])
+        #expect(try SubstanceColor.fetchAllForSync(in: contextB).first?.usesDefault == false)
+        #expect(try FavoriteSubstance.fetchAllForSync(in: contextB).first?.substance == "Caffeine")
+        #expect(try QuickLogDose.fetchAllForSync(in: contextB).first?.amount == 100)
+        #expect(try CustomDrinkPreset.fetchAllForSync(in: contextB).first?.strengthABV == 6.5)
+        #expect(try CustomUnitPreset.fetchAllForSync(in: contextB).first?.label == "pill")
+        #expect(try replicaB.capture(storeB.observeAll(ledger: replicaB.ledger), membership: membership, now: now + 1).batch == nil)
+    }
+
+    @Test
+    func `Negative dose amounts are rejected by scalar adapters`() throws {
+        let dose = DoseEntry(substance: "Caffeine", amount: 100)
+        let amount = try #require(DoseEntry.syncFields.first { $0.name == "amount" })
+        #expect(!amount.write(dose, .double(-5)))
+        #expect(dose.amount == 100)
     }
 
     @Test

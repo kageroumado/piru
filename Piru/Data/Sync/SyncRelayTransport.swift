@@ -11,7 +11,7 @@ nonisolated enum SyncRelayError: Error, Equatable {
     case tooLarge
     /// 429: this device or its network sent too much: in the last minute, today's stored bytes,
     /// or new mailboxes this hour.
-    case rateLimited
+    case rateLimited(retryAfter: Duration? = nil)
     /// 507: no recipient's mailbox had room, and the relay stored nothing.
     case mailboxFull
     /// The relay stored the envelope for every recipient but these, whose mailboxes had no room.
@@ -36,7 +36,10 @@ nonisolated enum SyncRelayError: Error, Equatable {
 
     /// How long the relay asked this device to wait before asking again.
     var retryAfter: Duration? {
-        if case let .unavailable(_, retryAfter) = self { retryAfter } else { nil }
+        switch self {
+        case let .unavailable(_, retryAfter), let .rateLimited(retryAfter): retryAfter
+        default: nil
+        }
     }
 
     /// Whether the same request may succeed if sent again shortly.
@@ -54,7 +57,7 @@ nonisolated extension SyncRelayError: CustomStringConvertible {
     var description: String {
         switch self {
         case .tooLarge: "tooLarge"
-        case .rateLimited: "rateLimited"
+        case let .rateLimited(retryAfter): "rateLimited(retryAfter: \(retryAfter.map { "\($0)" } ?? "nil"))"
         case .mailboxFull: "mailboxFull"
         case let .undelivered(devices): "undelivered(\(devices.count) devices)"
         case let .unavailable(status, retryAfter): "unavailable(status: \(status), retryAfter: \(retryAfter.map { "\($0)" } ?? "nil"))"
@@ -93,12 +96,16 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         case fcm
     }
 
+    /// Shared ephemeral session reused across sync passes so TLS/HTTP2 connections stay warm and
+    /// short-lived `SyncRelayTransport` values never leak un-invalidated `URLSession`s.
+    static let sharedSession: URLSession = makeSession()
+
     let base: URL
     let identity: SyncIdentity
     /// Who this device sends to and accepts from: their X25519 keys seal and open envelopes, and
     /// their Ed25519 keys name their mailboxes.
     var membership: SyncMembership
-    var session: URLSession = Self.makeSession()
+    var session: URLSession = Self.sharedSession
     var retry = RetryPolicy()
     /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
     var wait = 0
@@ -199,16 +206,20 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         for page in 0 ..< Self.maxPages {
             let items = try await inbox(after: cursor, wait: page == 0 ? wait : 0)
             var progressed = false
+            var pageWaiting: [(id: String, from: String)] = []
             for item in items {
                 switch open(item) {
                 case let .opened(payload, sender):
                     opened.append(SyncIncoming(id: item.id, envelope: payload, sender: sender))
                     progressed = true
                 case .waiting:
-                    if !held.hold(item.id, from: item.from, now: now) { dropped.append(item.id) }
+                    pageWaiting.append((id: item.id, from: item.from))
                 case .dropped:
                     dropped.append(item.id)
                 }
+            }
+            if !pageWaiting.isEmpty {
+                dropped += held.holdBatch(pageWaiting, now: now)
             }
             held.release(opened.map(\.id) + dropped)
             // A page of held items alone is read past; one that gave something stops here, since
@@ -394,7 +405,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     static func error(status: Int, retryAfter: Duration? = nil) -> SyncRelayError {
         switch status {
         case 413: .tooLarge
-        case 429: .rateLimited
+        case 429: .rateLimited(retryAfter: retryAfter)
         case 507: .mailboxFull
         case 500 ..< 600: .unavailable(status: status, retryAfter: retryAfter)
         default: .refused(status: status)

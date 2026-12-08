@@ -40,7 +40,10 @@ nonisolated struct SyncIdentity: Sendable {
         let agreement: Data
     }
 
-    static let storage = KeychainSecretStorage(service: "glass.kagerou.piru.sync-device", account: "device")
+    /// Readable from the first unlock after boot: a push that wakes a locked phone runs a pass.
+    static let storage = KeychainSecretStorage(
+        service: "glass.kagerou.piru.sync-device", account: "device", availability: .afterFirstUnlockThisDevice,
+    )
 
     /// The saved identity, made and saved on first use, or made anew when `renew` is set. Throws
     /// ``SecretStorageError/deviceLocked`` before the first unlock: sync waits for it.

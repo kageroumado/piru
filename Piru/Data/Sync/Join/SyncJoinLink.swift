@@ -7,6 +7,14 @@ nonisolated protocol SyncJoinWelcomeInbox: Sendable {
     /// The welcome waiting for the new device of `confirmation`, from its old device, if one has
     /// arrived. Takes it out of the inbox.
     func takeWelcome(for confirmation: SyncJoinConfirmation) async throws -> SignedSyncJoinWelcome?
+    /// Waits up to `wait` seconds for a welcome (when the transport supports long-polling).
+    func takeWelcome(for confirmation: SyncJoinConfirmation, wait: Int) async throws -> SignedSyncJoinWelcome?
+}
+
+nonisolated extension SyncJoinWelcomeInbox {
+    func takeWelcome(for confirmation: SyncJoinConfirmation, wait _: Int) async throws -> SignedSyncJoinWelcome? {
+        try await takeWelcome(for: confirmation)
+    }
 }
 
 /// What joining runs over: the code's rendezvous, the way a welcome is sent, and the way it

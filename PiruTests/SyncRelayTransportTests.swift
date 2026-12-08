@@ -355,7 +355,7 @@ struct SyncRelayTransportTests {
         (413, SyncRelayError.tooLarge, 1),
         (507, SyncRelayError.mailboxFull, 1),
         (401, SyncRelayError.refused(status: 401), 1),
-        (429, SyncRelayError.rateLimited, 3),
+        (429, SyncRelayError.rateLimited(retryAfter: .zero), 3),
         (503, SyncRelayError.unavailable(status: 503, retryAfter: .zero), 3),
     ])
     func `Refusals map to typed errors and only transient ones are retried`(

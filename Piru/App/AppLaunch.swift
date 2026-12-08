@@ -1,5 +1,8 @@
 import Foundation
 import SwiftData
+#if os(iOS)
+    import UIKit
+#endif
 
 /// The launch and lifecycle policy every host runs: recovering and opening the
 /// journal store, the passes and migrations after the first frame, and what a
@@ -358,42 +361,60 @@ enum AppLaunch {
         }
     }
 
-    /// A move to the background: the journal files take the protection Seal
-    /// When iPhone Locks asks for, then the automatic encrypted backup runs
-    /// (debounced and change-gated internally). A host that can be suspended
-    /// keeps the process alive until this returns.
+    /// A move to the background: runs the pre-background sync pass and automatic encrypted backup
+    /// (while GRDB is resumed), then gives every journal and sync file the protection Seal When
+    /// iPhone Locks asks for so SQLite WAL/SHM sidecars written by those passes are sealed too.
     static func enteredBackground(container: ModelContainer) async {
-        // Before the phone can lock: the sidecars SQLite made since the last
-        // pass are sealed too.
-        PrivacyEffects.applySeal()
         // A journal sealed shut has nothing to back up from, or to sync.
-        guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
+        guard !StoreLaunchState.shared.sealedUntilUnlock else {
+            await PrivacyEffects.applySealNow()
+            return
+        }
         if SyncCoordinator.isConfigured {
-            await SyncCoordinator.shared.passBeforeBackground()
+            await DatabaseSuspension.withResumed {
+                await SyncCoordinator.shared.passBeforeBackground()
+            }
         }
         await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
+        await PrivacyEffects.applySealNow()
     }
 
     // MARK: - Sync
 
-    /// A push woke the app because something arrived for this device. A launch in the background
-    /// for the push has not started sync yet, so it starts here (with its own pass); then one pass
-    /// more, joined with any already running. Answers whether a pass finished.
+    /// A push woke the app because something arrived for this device. Runs a single background
+    /// sync pass with GRDB resumed and without starting foreground polling or long-polling loops.
+    /// Answers whether any sync data changed.
     static func syncWoken(container: ModelContainer) async -> Bool {
-        guard SyncCoordinator.isConfigured, !StoreLaunchState.shared.sealedUntilUnlock else { return false }
-        if await !SyncCoordinator.shared.isRunning {
-            await startSync(container: container)
+        guard SyncCoordinator.isConfigured,
+              !StoreLaunchState.shared.sealedUntilUnlock,
+              !StoreLaunchState.shared.storeUnavailable,
+              !container.isLaunchFallback
+        else { return false }
+        #if os(iOS)
+            if PrivacySettings.sealsWhenLocked(),
+               !UIApplication.shared.isProtectedDataAvailable || !StoreSeal.canRead(StoreRecovery.ownerStoreURL()) {
+                return false
+            }
+        #endif
+        let directory = ProfileDirectory.shared
+        let eligible = !AppIdentity.isLegacy && directory.lens == .real && directory.activeProfile.isOwner
+        guard eligible else { return false }
+        let stateDirectory = directory.containerURL.appending(path: "Sync")
+        return await DatabaseSuspension.withResumed {
+            await SyncCoordinator.shared.runBackgroundPushPass(
+                container: container, eligible: eligible, stateDirectory: stateDirectory,
+            )
         }
-        return await SyncCoordinator.shared.pushArrived()
     }
 
-    /// Starts sync over the active journal when it is the owner's real journal, open and
-    /// unsealed, and stops it otherwise (another profile, the decoy, a locked launch).
+    /// Starts sync over the active journal when it is the owner's real journal, open, healthy
+    /// (never the empty in-memory launch fallback), and unsealed, and stops it otherwise.
     private static func startSync(container: ModelContainer) async {
         guard SyncCoordinator.isConfigured else { return }
         let directory = ProfileDirectory.shared
         let eligible = !AppIdentity.isLegacy && directory.lens == .real && directory.activeProfile.isOwner
-            && !StoreLaunchState.shared.sealedUntilUnlock
+            && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
+            && !container.isLaunchFallback
         await SyncCoordinator.shared.start(
             container: container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
         )

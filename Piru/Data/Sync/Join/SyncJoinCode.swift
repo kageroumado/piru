@@ -109,9 +109,11 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
     }
 
     init(_ identity: SyncIdentity, name: String, platform: String) {
+        let cleaned = String(PairingCode.cleanName(name).prefix(64))
         self.init(
             device: identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
-            agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: name, platform: platform,
+            agreementKey: identity.agreementKey.publicKey.rawRepresentation,
+            name: cleaned.isEmpty ? "Device" : cleaned, platform: String(platform.prefix(32)),
         )
     }
 
@@ -121,7 +123,7 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
     }
 
     static func mailbox(signingKey: Data) -> String {
-        Data(SHA256.hash(data: signingKey)).base64URLEncoded
+        RelayRequestSigner.mailbox(of: signingKey)
     }
 
     var hasValidKeys: Bool {

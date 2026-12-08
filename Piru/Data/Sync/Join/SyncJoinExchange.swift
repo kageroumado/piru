@@ -352,7 +352,8 @@ nonisolated enum SyncJoinExchange {
                 try Task.checkCancellation()
                 let left = ContinuousClock.now.duration(to: deadline)
                 guard left > .zero else { throw SyncJoinFailure.expired }
-                let wait = min(25, max(0, Int(left.components.seconds)))
+                let remainingSeconds = Int(left.components.seconds) + (left.components.attoseconds > 0 ? 1 : 0)
+                let wait = min(25, max(1, remainingSeconds))
                 for message in try await rendezvous.messages(in: slot, after: seen(), wait: wait) {
                     switch receive(message) {
                     case .wait: continue
@@ -364,7 +365,13 @@ nonisolated enum SyncJoinExchange {
                 }
             }
         } catch {
-            try? await rendezvous.spend(slot)
+            // Spend in an uncancelled task so a user cancel (which cancels this task) still sends
+            // `DELETE /v1/join/{slot}` instead of aborting with `CancellationError`.
+            if Task.isCancelled {
+                Task.detached(name: "Spend cancelled join slot") { try? await rendezvous.spend(slot) }
+            } else {
+                try? await rendezvous.spend(slot)
+            }
             throw error
         }
     }

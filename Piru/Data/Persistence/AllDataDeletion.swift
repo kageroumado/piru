@@ -61,6 +61,12 @@ enum AllDataDeletion {
         await removeNotifications(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()
+        let directory = ProfileDirectory.shared
+        if directory.lens == .real, directory.activeProfile.isOwner {
+            await SyncCoordinator.shared.wipeForDeleteEverything(
+                stateDirectory: directory.containerURL.appending(path: "Sync"),
+            )
+        }
         WidgetCenter.shared.reloadAllTimelines()
         return cleanupErrors
     }

@@ -19,6 +19,9 @@ import SwiftData
 /// widget, and Live Activity targets that open the same store.
 @Model
 final class QuickLogDose {
+    /// Stable identity for sync across devices. Defaulted and non-unique for lightweight
+    /// migration; `StoreRecovery.backfillDuplicateEntryIDs` uniquifies pre-existing rows.
+    var syncID: UUID = UUID()
     /// Substance name as logged (matched case-insensitively against history).
     var substance: String
     /// Route of administration; persisted as `rawValue`.

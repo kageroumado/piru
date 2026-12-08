@@ -1129,7 +1129,21 @@ final class BackupManager {
             guard let chosen = await ProfileRestoreRequest.shared.ask(conflicts) else { return false }
             choices = chosen
         }
-        try apply(plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices)
+        let replacingOwnerReal = strategy == .replace && directory.lens == .real && directory.activeProfile.isOwner
+        if replacingOwnerReal {
+            await SyncCoordinator.shared.prepareForReplacement(.replace)
+        }
+        do {
+            try apply(plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices)
+        } catch {
+            if replacingOwnerReal {
+                await SyncCoordinator.shared.resume()
+            }
+            throw error
+        }
+        if replacingOwnerReal {
+            await SyncCoordinator.shared.resume()
+        }
         return true
     }
 
@@ -1168,8 +1182,12 @@ final class BackupManager {
             try DataExportImport.validate(plaintext)
             // Never wipe without a recoverable copy first.
             StoreRecovery.snapshotStore(reason: "prerestore")
-            // The wipe and the import never go out as edits: sync starts over and catches up.
-            SyncCoordinator.journalWillBeReplaced(.replace)
+            // Only the owner's real journal syncs: secondary profiles and the decoy never touch
+            // the real journal's sync state.
+            let directory = ProfileDirectory.shared
+            if directory.lens == .real, ProfileScope.currentID == directory.owner.id {
+                SyncCoordinator.journalWillBeReplaced(.replace)
+            }
             try DataExportImport.deleteAll(context: context)
             // The custom-substance cache still lists the deleted rows until it
             // reloads, and the importer skips any custom it already lists.

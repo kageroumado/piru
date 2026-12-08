@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 
@@ -36,6 +37,13 @@ nonisolated protocol SyncRecord: PersistentModel {
     var syncID: UUID { get }
     /// An empty record with this id, for the merged fields to fill.
     static func makeForSync(id: UUID) -> Self
+    /// Constructs a new record from `id` and the incoming creation values, returning `nil` when a
+    /// naturally keyed record's incoming values do not match `id`. Models with a random UUID use
+    /// the default implementation calling ``makeForSync(id:)``.
+    static func makeForSync(id: UUID, values: [String: SyncValue]) -> Self?
+    /// Stored SwiftData attribute names excluded from `syncFields` because they carry the record's
+    /// identity rather than mutable content. Checked by the attribute-coverage test.
+    static var syncIdentityAttributeNames: Set<String> { get }
     static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [Self]
     static func fetchAllForSync(in context: ModelContext) throws -> [Self]
     /// Records that refer to this one, each with the referring field.
@@ -43,6 +51,14 @@ nonisolated protocol SyncRecord: PersistentModel {
 }
 
 nonisolated extension SyncRecord {
+    static func makeForSync(id: UUID, values _: [String: SyncValue]) -> Self? {
+        makeForSync(id: id)
+    }
+
+    static var syncIdentityAttributeNames: Set<String> {
+        ["id"]
+    }
+
     var syncDependents: [SyncDependent] {
         []
     }
@@ -97,12 +113,31 @@ nonisolated extension SyncField {
         optional(name, path, encode: SyncValue.string, decode: \.stringValue)
     }
 
-    static func double(_ name: String, _ path: ReferenceWritableKeyPath<Model, Double> & Sendable) -> Self {
-        make(name, path, encode: SyncValue.double, decode: \.doubleValue)
+    static func double(
+        _ name: String, _ path: ReferenceWritableKeyPath<Model, Double> & Sendable, min lower: Double? = nil,
+    ) -> Self {
+        make(name, path, encode: SyncValue.double, decode: { value in
+            guard let number = value.doubleValue, lower.map({ number >= $0 }) ?? true else { return nil }
+            return number
+        })
     }
 
-    static func double(_ name: String, _ path: ReferenceWritableKeyPath<Model, Double?> & Sendable) -> Self {
-        optional(name, path, encode: SyncValue.double, decode: \.doubleValue)
+    static func double(
+        _ name: String, _ path: ReferenceWritableKeyPath<Model, Double?> & Sendable, min lower: Double? = nil,
+    ) -> Self {
+        optional(name, path, encode: SyncValue.double, decode: { value in
+            guard let number = value.doubleValue, lower.map({ number >= $0 }) ?? true else { return nil }
+            return number
+        })
+    }
+
+    static func int(
+        _ name: String, _ path: ReferenceWritableKeyPath<Model, Int> & Sendable, range: ClosedRange<Int>? = nil,
+    ) -> Self {
+        make(name, path, encode: { .int(Int64($0)) }, decode: { value in
+            guard let number = value.intValue, range?.contains(number) ?? true else { return nil }
+            return number
+        })
     }
 
     static func int(
@@ -136,6 +171,10 @@ nonisolated extension SyncField {
 
     static func data(_ name: String, _ path: ReferenceWritableKeyPath<Model, Data> & Sendable) -> Self {
         make(name, path, encode: SyncValue.data, decode: \.dataValue)
+    }
+
+    static func data(_ name: String, _ path: ReferenceWritableKeyPath<Model, Data?> & Sendable) -> Self {
+        optional(name, path, encode: SyncValue.data, decode: \.dataValue)
     }
 
     static func strings(_ name: String, _ path: ReferenceWritableKeyPath<Model, [String]> & Sendable) -> Self {
@@ -187,5 +226,24 @@ nonisolated extension SyncValue {
 
     var stringsValue: [String]? {
         if case let .strings(value) = self { value } else { nil }
+    }
+}
+
+/// Deterministic UUIDs derived from a record type and natural key so singleton and uniquely keyed
+/// SwiftData models converge on one row across devices without `@Attribute(.unique)` collisions.
+nonisolated enum SyncDeterministicID {
+    private static let domain = "glass.kagerou.piru.sync.id.v1\n"
+
+    static func uuid(type: String, key: String) -> UUID {
+        let digest = Array(SHA256.hash(data: Data("\(domain)\(type)\n\(key)".utf8)))
+        var bytes = (
+            digest[0], digest[1], digest[2], digest[3],
+            digest[4], digest[5], digest[6], digest[7],
+            digest[8], digest[9], digest[10], digest[11],
+            digest[12], digest[13], digest[14], digest[15],
+        )
+        bytes.6 = (bytes.6 & 0x0F) | 0x50
+        bytes.8 = (bytes.8 & 0x3F) | 0x80
+        return UUID(uuid: bytes)
     }
 }
