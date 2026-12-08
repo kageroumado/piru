@@ -34,6 +34,9 @@ Piru/Data/Sync/SyncLedger.swift
 Piru/Data/Sync/SyncReplica.swift
 Piru/Data/Sync/SyncRecords.swift
 Piru/Data/Sync/SyncRecords+Journal.swift
+Piru/Data/Sync/SyncRecords+UserData.swift
+Piru/Data/Sync/SyncAuthorship.swift
+Piru/Data/Sync/Linked/SyncShareScope.swift
 Piru/Data/Sync/SyncStore.swift
 Piru/Data/Sync/SyncReconcile.swift
 Piru/Data/Sync/SyncStateStore.swift
