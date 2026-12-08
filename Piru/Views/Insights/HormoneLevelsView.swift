@@ -60,8 +60,9 @@ struct HormoneLevelsView: View {
                     ForEach(visibleCompanions) { companion in
                         CompanionSeriesCard(
                             measurement: companion,
-                            points: companionPoints(companion),
+                            labs: companionLabs(companion),
                             onAdd: { addingCompanion = companion },
+                            onDelete: deleteLab,
                         )
                     }
 
@@ -125,14 +126,13 @@ struct HormoneLevelsView: View {
     /// plus hemoglobin only once it has a point (it rides on the same panel as Hct).
     private var visibleCompanions: [CompanionMeasurement] {
         CompanionMeasurement.companions(for: model.analyte).filter { companion in
-            companion != .hemoglobin || !companionPoints(companion).isEmpty
+            companion != .hemoglobin || !companionLabs(companion).isEmpty
         }
     }
 
-    private func companionPoints(_ companion: CompanionMeasurement) -> [(date: Date, value: Double)] {
+    /// The companion's results, oldest first (`labs` is sorted by date).
+    private func companionLabs(_ companion: CompanionMeasurement) -> [LabMeasurement] {
         labs.filter { $0.analyteKey == companion.analyteKey }
-            .sorted { $0.date < $1.date }
-            .map { (date: $0.date, value: $0.value) }
     }
 
     // MARK: - Sync

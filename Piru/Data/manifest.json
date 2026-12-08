@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-02.1",
-  "generated_at": "2026-12-02T19:41:35.101095+00:00",
+  "content_version": "2026-12-08.4",
+  "generated_at": "2026-12-08T16:30:31.990530+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 6,
   "sources": {
@@ -65,9 +65,9 @@
       "dose_ranges": 0
     },
     "piru-curated": {
-      "bindings": 460,
-      "categories": 658,
-      "dose_ranges": 157
+      "bindings": 469,
+      "categories": 667,
+      "dose_ranges": 150
     },
     "psychonautwiki": {
       "bindings": 0,
@@ -96,7 +96,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "f33a953dfc2c4f1294ae53488875f82ca50f4e4c23ad165a450b7321bd2abbb4",
-  "sqlite_size_bytes": 21733376,
-  "substance_count": 1682
+  "sqlite_sha256": "8e17782046aa5ff5560645aba22a1b608c35907bbc199bf375bd80396163c965",
+  "sqlite_size_bytes": 22007808,
+  "substance_count": 1691
 }

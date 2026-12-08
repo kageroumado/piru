@@ -170,7 +170,7 @@ struct InventoryItemDetailView: View {
                 Text(item.currentQuantity.inventoryFormatted)
                     .font(.heroStat)
                     .foregroundStyle(status.numberColor)
-                Text(item.unit)
+                Text(item.unit.unitDisplay(for: item.currentQuantity))
                     .font(.piru(.title3, weight: .medium))
                     .foregroundStyle(Theme.secondaryLabel)
             }
@@ -206,7 +206,7 @@ struct InventoryItemDetailView: View {
                 glyph: "pills",
                 tint: Theme.secondaryLabel,
                 title: String(localized: "Dose"),
-                amount: "−\(dose.amount.inventoryFormatted) \(dose.unit)",
+                amount: "−\(dose.amount.inventoryFormatted) \(dose.unit.unitDisplay(for: dose.amount))",
                 amountColor: Theme.secondaryLabel,
                 date: dose.timestamp,
                 note: profile.name,
@@ -219,7 +219,7 @@ struct InventoryItemDetailView: View {
                     glyph: "pills",
                     tint: Theme.secondaryLabel,
                     title: String(localized: "Dose"),
-                    amount: "−\(dose.amount.inventoryFormatted) \(dose.unit)",
+                    amount: "−\(dose.amount.inventoryFormatted) \(dose.unit.unitDisplay(for: dose.amount))",
                     amountColor: Theme.secondaryLabel,
                     date: dose.timestamp,
                     note: nil,
@@ -289,9 +289,9 @@ struct InventoryItemDetailView: View {
     // MARK: - Run-out copy
 
     private func basisLine(_ runOut: InventoryMath.RunOut) -> String {
-        let avg = "\(runOut.dailyAvg.inventoryFormatted) \(item.unit)"
+        let avg = "\(runOut.dailyAvg.inventoryFormatted) \(item.unit.unitDisplay(for: runOut.dailyAvg))"
         if let size = item.doseSize, size > 0 {
-            return String(localized: "Single dose \(size.inventoryFormatted) \(item.unit) · daily avg \(avg)")
+            return String(localized: "Single dose \(size.inventoryFormatted) \(item.unit.unitDisplay(for: size)) · daily avg \(avg)")
         }
         return String(localized: "Daily avg \(avg)")
     }
@@ -330,9 +330,9 @@ struct InventoryItemDetailView: View {
         case .out:
             String(localized: "\(item.substance), out of stock")
         case .low:
-            String(localized: "\(item.substance), \(item.currentQuantity.inventoryFormatted) \(item.unit) in stock, low")
+            String(localized: "\(item.substance), \(item.currentQuantity.inventoryFormatted) \(item.unit.unitDisplay(for: item.currentQuantity)) in stock, low")
         case .ok:
-            String(localized: "\(item.substance), \(item.currentQuantity.inventoryFormatted) \(item.unit) in stock")
+            String(localized: "\(item.substance), \(item.currentQuantity.inventoryFormatted) \(item.unit.unitDisplay(for: item.currentQuantity)) in stock")
         }
     }
 }

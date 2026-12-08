@@ -27,7 +27,9 @@ private final class MedFormDraft {
     var schedule: MedScheduleChoice = .frequency(.daily)
     var selectedWeekdays: Set<Int> = []
     var intervalDays = DoseFrequency.defaultIntervalDays
-    var startDate: Date = .now
+    /// The first due day of a cadence that counts from it: today's journal
+    /// day until the user picks another.
+    var startDate: Date = Calendar.current.journalDay(for: .now)
     var maxPerDay: Int?
 
     // Times & reminders
@@ -44,6 +46,10 @@ private final class MedFormDraft {
     /// "done today" check joins — as that form, not the canonical family.
     /// `nil` when they picked the canonical name. See ``QuickLogDose/identityKey``.
     var productName: String?
+    /// The hormone ester the med is taken as ("Valerate"), or a salt carried in
+    /// from an import. Logged onto every dose, so Hormone Levels models the
+    /// ester actually taken.
+    var saltForm: String?
     var availableRoutes: [RouteOfAdministration] = RouteOfAdministration.allCases
 
     // Product — a liquid, or a compound of several substances, is saved as a
@@ -263,12 +269,27 @@ struct MedFormView: View {
                 if let sub = draft.selectedSubstance {
                     draft.unit = sub.unit(for: draft.route)
                 }
+                // Only an ester follows the route; an imported mineral salt stays.
+                if SubstanceStore.shared.isEster(draft.saltForm, forParentUID: draft.selectedSubstance?.substanceUID) {
+                    EsterPicker.revalidate(&draft.saltForm, against: esterForms)
+                }
             }
+            EsterPicker(forms: esterForms, selection: $draft.saltForm, style: .formRow)
         } header: {
             Text("Dosage")
         } footer: {
             Text("Checked off by an entry for the same substance and route.")
         }
+    }
+
+    /// The esters offered for the picked substance on the current route
+    /// (Estradiol → Cypionate / Valerate / Enanthate); empty for a product, a
+    /// custom substance, or a route the esters don't apply to.
+    private var esterForms: [String] {
+        guard !draft.isProduct,
+              draft.route == .oral || draft.route == .intramuscular || draft.route == .subcutaneous,
+              let uid = draft.selectedSubstance?.substanceUID else { return [] }
+        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
     }
 
     private var scheduleSection: some View {
@@ -301,7 +322,7 @@ struct MedFormView: View {
                 }
             }
 
-            if draft.frequency != .daily, draft.frequency != .specificDays, !draft.isAsNeeded {
+            if draft.frequency.countsFromStartDate, !draft.isAsNeeded {
                 DatePicker("Starting from", selection: $draft.startDate, displayedComponents: .date)
             }
 
@@ -403,8 +424,19 @@ struct MedFormView: View {
         Binding(
             get: { draft.schedule },
             set: { newValue in
+                // The first cadence that counts from a start date counts from
+                // today, never from the day the med was first saved. A daily
+                // or weekday schedule hides its start date, so one still ahead
+                // comes back to today rather than hiding the med until then.
+                let countedFromStart = !draft.isAsNeeded && draft.frequency.countsFromStartDate
                 draft.schedule = newValue
                 draft.scheduleTouched = true
+                let today = Calendar.current.journalDay(for: .now)
+                if !draft.isAsNeeded, draft.frequency.countsFromStartDate {
+                    if !countedFromStart { draft.startDate = today }
+                } else {
+                    draft.startDate = min(draft.startDate, today)
+                }
             },
         )
     }
@@ -457,9 +489,17 @@ struct MedFormView: View {
     private func selectSubstance(_ sub: Substance, product: String? = nil) {
         draft.selectedSubstance = sub
         let trimmed = product?.trimmingCharacters(in: .whitespaces)
-        draft.productName = (trimmed?.isEmpty == false) ? trimmed : nil
-        draft.route = sub.defaultRoute
-        draft.unit = sub.unit(for: sub.defaultRoute)
+        let alias = (trimmed?.isEmpty == false) ? trimmed : nil
+        // An ester alias ("Estradiol Valerate") names the ester, not a product,
+        // and starts on the ester's injection route — the split the quick-log
+        // search row makes.
+        let ester = alias.flatMap(SubstanceLibrary.saltForm(for:))
+            .flatMap { SubstanceStore.shared.isEster($0, forParentUID: sub.substanceUID) ? $0 : nil }
+        let named = NamedSubstance(substance: sub, productName: ester == nil ? alias : nil, saltForm: ester)
+        draft.productName = named.productName
+        draft.saltForm = named.saltForm
+        draft.route = named.esterRoute ?? sub.defaultRoute
+        draft.unit = sub.unit(for: draft.route)
         draft.availableRoutes = sub.orderedRoutes
         // Supplements default into the Quiet tier — a smart default only, so
         // it never overrides a choice the user already made.
@@ -470,8 +510,9 @@ struct MedFormView: View {
 
     private func useCustomSubstance() {
         draft.selectedSubstance = nil
-        // A hand-typed custom substance names no catalog product.
+        // A hand-typed custom substance names no catalog product or ester.
         draft.productName = nil
+        draft.saltForm = nil
         draft.availableRoutes = RouteOfAdministration.allCases
     }
 
@@ -501,7 +542,7 @@ struct MedFormView: View {
             draft.schedule = item.isAsNeeded ? .asNeeded : .frequency(item.frequency)
             draft.selectedWeekdays = Set(item.frequencyDays)
             draft.intervalDays = item.frequencyIntervalDays
-            draft.startDate = item.startDate == .distantPast ? .now : item.startDate
+            draft.startDate = item.startDate == .distantPast ? Calendar.current.journalDay(for: .now) : item.startDate
             draft.maxPerDay = item.maxPerDay
             draft.times = item.reminderTimesMinutes.map { MedReminderTime(minutes: $0) }
             draft.remind = item.remind
@@ -509,6 +550,7 @@ struct MedFormView: View {
             draft.userTouchedQuiet = true
             draft.scheduleTouched = true
             draft.productName = item.productName
+            draft.saltForm = item.saltForm
 
             if let product = CustomSubstanceStore.shared.combination(named: item.substance) {
                 draft.product = MedProductDraft(product: product)
@@ -573,7 +615,10 @@ struct MedFormView: View {
         target.frequency = draft.isAsNeeded ? .daily : draft.frequency
         target.frequencyDays = Array(draft.selectedWeekdays)
         target.frequencyIntervalDays = draft.intervalDays
-        target.startDate = draft.startDate
+        target.startDate = MedSchedule.startDateToSave(
+            stored: item?.startDate, picked: draft.startDate, frequency: draft.frequency,
+            isAsNeeded: draft.isAsNeeded, today: Calendar.current.journalDay(for: .now),
+        )
         target.reminderTimesMinutes = draft.isAsNeeded ? [] : sortedTimes
         target.remind = draft.remind
         target.isAsNeeded = draft.isAsNeeded
@@ -586,6 +631,7 @@ struct MedFormView: View {
         target.isomer = identity.isomer
         target.releaseForm = identity.release
         target.productName = identity.product
+        target.saltForm = draft.isProduct ? nil : draft.saltForm
 
         // Reschedule from the saved state — times, remind, quiet grouping,
         // and Ask Again cadence all feed the pending-notification set.

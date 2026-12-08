@@ -99,8 +99,11 @@ def main() -> int:
             checked += 1
             claimed = int(label.group(2))
             actual = int(record["year"])
-            # A one-year gap is routine: online-first vs issue date.
-            if abs(claimed - actual) > 1:
+            # The cached year is the record's earliest (online-first); an issue
+            # can follow it by more than a year (Koehler 2009, online 2007),
+            # never precede it. So a label may run up to two years later, one
+            # earlier.
+            if not -1 <= claimed - actual <= 2:
                 mismatches.append((path.name, text.strip()[:110], ident, claimed, actual))
 
     print("citation-labels:")

@@ -241,15 +241,54 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         /// The substance's display name, written at the curve's peak under
         /// Differentiate Without Color so the curve is named by more than its hue.
         let label: String
+        /// The curve's value a minute before the slice's bottom, in the older
+        /// slice below it. `nil` when unknown.
+        let valueBelow: Double?
 
-        init(color: Color, points: [CurvePoint], isUnscaled: Bool = false, label: String = "") {
+        init(color: Color, points: [CurvePoint], isUnscaled: Bool = false, label: String = "", valueBelow: Double? = nil) {
             self.color = color
             self.points = points
             self.isUnscaled = isUnscaled
             self.label = label
+            self.valueBelow = valueBelow
         }
 
-        private enum CodingKeys: String, CodingKey { case color, points, isUnscaled, label }
+        /// Where ``label`` is written: the highest crest of the curve in this
+        /// slice, so a curve running across a day boundary, drawn in both
+        /// slices and cut there, is named once rather than half on each side
+        /// of the day line.
+        ///
+        /// The cut point is drawn by both slices, and the newer one owns it:
+        /// there it is the bottom point, a crest when the curve falls away
+        /// from it on both sides (``valueBelow`` is the older side). The older
+        /// slice's top point, and any plateau running level into it, is never
+        /// a crest, since the curve goes on above it. `nil` when the slice
+        /// holds no crest of the curve.
+        var labelPeak: CurvePoint? {
+            guard points.count > 1 else { return nil }
+            let last = points.count - 1
+            // The run of points level with a cut at the top, which the newer
+            // slice labels.
+            var topRun = 0
+            if points[0].v > 0 {
+                while topRun <= last, points[topRun].v == points[0].v {
+                    topRun += 1
+                }
+            }
+            var peak: CurvePoint?
+            for i in topRun ..< points.count {
+                let point = points[i]
+                guard point.v > 0, i == 0 || point.v >= points[i - 1].v else { continue }
+                let older = i < last ? points[i + 1].v : valueBelow
+                guard let older, point.v >= older else { continue }
+                if point.v > peak?.v ?? 0 {
+                    peak = point
+                }
+            }
+            return peak
+        }
+
+        private enum CodingKeys: String, CodingKey { case color, points, isUnscaled, label, valueBelow }
 
         /// Points travel as one flat number array — `y` to a tenth of a point,
         /// `v` to four places, the phase as its case index (−1 for none) — a
@@ -271,6 +310,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             points = decoded
             isUnscaled = try c.decodeIfPresent(Bool.self, forKey: .isUnscaled) ?? false
             label = try c.decodeIfPresent(String.self, forKey: .label) ?? ""
+            valueBelow = try c.decodeIfPresent(Double.self, forKey: .valueBelow)
         }
 
         func encode(to encoder: Encoder) throws {
@@ -286,6 +326,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             try c.encode(flat, forKey: .points)
             if isUnscaled { try c.encode(true, forKey: .isUnscaled) }
             if !label.isEmpty { try c.encode(label, forKey: .label) }
+            if let valueBelow { try c.encode((valueBelow * 10_000).rounded() / 10_000, forKey: .valueBelow) }
         }
     }
 
@@ -438,9 +479,12 @@ nonisolated struct TimelineOpeningTarget: Equatable {
     }
 
     /// The slice holding Now and Now's height in it, when Now sits further
-    /// down the strip than ``nowClearance``.
+    /// down the strip than ``nowClearance``. A slice with the axis off stacks
+    /// its bubbles as a list whose height is unrelated to the time layout's
+    /// `nowY` and `totalHeight`, so it has no Now to open at.
     private static func now(in days: [TimelineDayLayout], viewportHeight: CGFloat) -> (index: Int, nowY: CGFloat)? {
         guard viewportHeight > 0, let index = days.firstIndex(where: { $0.nowY != nil }),
+              days[index].style.showsAxis,
               let nowY = days[index].nowY, days[index].totalHeight > 0 else { return nil }
         let precedingHeight = days[..<index].reduce(0) { $0 + $1.totalHeight }
         guard precedingHeight + nowY > nowClearance else { return nil }

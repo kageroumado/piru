@@ -17,8 +17,8 @@ nonisolated enum MedSchedule {
     /// ignore it.
     static func isDue(
         startDate: Date, frequency: DoseFrequency, frequencyDays: [Int], intervalDays: Int, on date: Date,
+        calendar: Calendar = .current,
     ) -> Bool {
-        let calendar = Calendar.current
         let day = calendar.startOfDay(for: date)
         let start = calendar.startOfDay(for: startDate)
 
@@ -47,6 +47,19 @@ nonisolated enum MedSchedule {
             let weekday = calendar.component(.weekday, from: day)
             return frequencyDays.contains(weekday)
         }
+    }
+
+    /// The start date a med is saved with. A cadence that counts from a start
+    /// date takes `picked`. Any other keeps `stored` (an imported med's is the
+    /// distant past, and its history stays due), brought back to `today` at
+    /// most so the med is never hidden until a later day; a new med (`stored`
+    /// `nil`) starts `today`.
+    static func startDateToSave(
+        stored: Date?, picked: Date, frequency: DoseFrequency, isAsNeeded: Bool, today: Date,
+    ) -> Date {
+        if !isAsNeeded, frequency.countsFromStartDate { return picked }
+        guard let stored else { return today }
+        return min(stored, today)
     }
 
     /// Whether a logged dose satisfies a scheduled med: the substance identity

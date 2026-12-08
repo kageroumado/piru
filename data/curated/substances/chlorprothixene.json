@@ -1,0 +1,60 @@
+{
+  "name": "Chlorprothixene",
+  "aliases": [
+    "Chlorprothixen Zentiva",
+    "Truxal",
+    "Taractan",
+    "Cloxan",
+    "Truxaletten",
+    "Chloroprotyksen",
+    "Chlorprotyksen",
+    "Chlorprothixen",
+    "Chlorprothixene hydrochloride"
+  ],
+  "category": "Antipsychotic",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg"
+    }
+  ],
+  "description": "Chlorprothixene is a thioxanthene antipsychotic, close in structure to the phenothiazines. It is sold in Poland as Chlorprothixen Zentiva, in 15 mg and 50 mg tablets, and has been sold elsewhere as Truxal and Taractan. Its Polish label covers psychoses with agitation and aggression, anxiety and insomnia in neuroses and psychosomatic disorders, alcoholic psychoses, and sedation before surgery.\n\nUnlike most thioxanthenes it is strongly sedating. It is absorbed quickly, starts working within 30 minutes, is more than 99% bound to plasma proteins, and is broken down in the liver with a half-life of 8 to 12 hours.\n\nChlorprothixene prolongs the QT interval. The label contraindicates it with a QTc above 450 ms in men or 470 ms in women, and together with other drugs that markedly prolong QT: class Ia and III antiarrhythmics (quinidine, amiodarone, sotalol, dofetilide), thioridazine, erythromycin, terfenadine and astemizole, gatifloxacin and moxifloxacin, cisapride and lithium. It also warns against thiazide diuretics, which lower potassium, and against drugs that raise chlorprothixene's blood levels. CYP2D6 inhibitors such as paroxetine and fluoxetine can raise its levels. It adds to the sedation of alcohol, barbiturates and other CNS depressants, and with lithium it raises the risk of neurotoxicity. Doses of 2.5 to 4 g have killed adults.",
+  "descriptionReferences": [
+    "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/667467"
+  ],
+  "mechanismOfAction": {
+    "summary": "Dopamine D2 and alpha-adrenergic receptor antagonist (thioxanthene)",
+    "description": "According to its label, chlorprothixene acts against psychosis by blocking postsynaptic dopamine receptors in the brain and alpha-adrenergic receptors, and it inhibits the release of most hypothalamic and pituitary hormones. It raises prolactin and has antihistamine and antiemetic effects. The label attributes its strong sedation to damping input to the brainstem reticular formation.",
+    "primaryTargets": [
+      "D2",
+      "α1"
+    ],
+    "references": [
+      "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic"
+    ]
+  },
+  "halfLifeMinutesMin": 480,
+  "halfLifeMinutesMax": 720,
+  "halfLifeSource": "Chlorprothixen Zentiva 50 mg, Polish SmPC (URPL, Zentiva), section 5.2: 'Biologiczny okres półtrwania leku wynosi od 8 do 12 godzin.'; https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic",
+  "inchikey": "WSPOMRSOLSGNFJ-AUWJEWJLSA-N",
+  "smiles": "CN(C)CC/C=C\\1/C2=CC=CC=C2SC3=C1C=C(C=C3)Cl",
+  "formula": "C18H18ClNS",
+  "pubchemCID": 667467,
+  "cas": "113-59-7",
+  "sources": [
+    "Chlorprothixen Zentiva 50 mg tabletki powlekane, Polish SmPC; https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/1401/characteristic",
+    "Chlorprothixen Zentiva 15 mg tabletki powlekane, Polish SmPC; https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/6643/characteristic",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/667467"
+  ],
+  "tags": [
+    "antipsychotic",
+    "typical-antipsychotic",
+    "thioxanthene",
+    "D2-antagonist",
+    "alpha1-blocker",
+    "qt-prolonging",
+    "prescription-only"
+  ]
+}

@@ -333,6 +333,10 @@
         "notes": {
           "type": "string"
         },
+        "source": {
+          "type": "string",
+          "description": "Citation for lowAmount/highAmount — a DOI, PMID, or URL that states the protocol. Recorded as the protocol_dosing row's citation."
+        },
         "titration": {
           "type": "array",
           "items": {

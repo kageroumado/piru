@@ -205,7 +205,7 @@ private struct StagedProductComponentLine: View {
             Text(row.displayTitle)
                 .foregroundStyle(Theme.secondaryLabel)
             Spacer(minLength: 8)
-            Text(verbatim: "\(row.totalAmount.doseFormatted) \(row.unit)")
+            Text(verbatim: "\(row.totalAmount.doseFormatted) \(row.unit.unitDisplay(for: row.totalAmount))")
                 .fontWeight(.semibold)
                 .foregroundStyle(row.doseLevel?.labelColor ?? .primary)
                 .contentTransition(.numericText())

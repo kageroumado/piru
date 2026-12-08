@@ -13,61 +13,77 @@
     {
       "route": "oral",
       "unit": "mg",
-      "doses": {
-        "threshold": 50,
-        "light": {
-          "lower": 100,
-          "upper": 200
-        },
-        "common": {
-          "lower": 200,
-          "upper": 600
-        },
-        "strong": {
-          "lower": 600,
-          "upper": 1200
-        },
-        "heavy": 1800
-      },
-      "duration": {
-        "onset": {
-          "min": 30,
-          "max": 60
-        },
-        "peak": {
-          "min": 60,
-          "max": 120
-        },
-        "offset": {
-          "min": 120,
-          "max": 240
-        },
-        "total": {
-          "min": 180,
-          "max": 360
-        }
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 600,
+        "highAmount": 600,
+        "frequency": "once daily, about 30 minutes before the first meal",
+        "courseDuration": "long-term (the label allows continuous therapy)",
+        "notes": "Racemic thioctic acid. The labeled daily dose of Thioctacid 600 mg, licensed in Austria for the supportive treatment of diabetic polyneuropathy. A label regimen, not a recommendation.",
+        "source": "https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf"
       }
     }
   ],
-  "effects": [
-    "Universal antioxidant — active in both aqueous and lipid compartments",
-    "Regenerates vitamins C and E, glutathione",
-    "Insulin sensitizing — modest evidence for blood glucose reduction",
-    "Investigated for diabetic peripheral neuropathy",
-    "R-isomer has ~3-5x greater bioavailability than racemic ALA",
-    "Nausea on empty stomach; biotin depletion at high chronic doses"
-  ],
   "halfLifeMinutes": 30,
+  "halfLifeSource": "doi:10.2903/j.efsa.2021.6577",
+  "halfLifeNotes": "Apparent plasma half-life after oral racemic alpha-lipoic acid; the label attributes the fast fall to rapid tissue distribution. Reported values: 25.3-32.7 min across 200 and 600 mg oral and 200 mg IV doses (Teichert 1998), about 0.5 h (Breithaupt-Grögler 1999, 50-600 mg; EFSA 2021 notes it found no R/S difference in half-life), 0.37 h (Zárate 2025, 400 mg).",
+  "pubchemCID": 864,
+  "inchikey": "AGBQKNBQESQNJD-UHFFFAOYSA-N",
+  "smiles": "C1CSSC1CCCCC(=O)O",
+  "cas": "1077-28-7",
+  "formula": "C8H14O2S2",
+  "molarMass": 206.3,
+  "mechanismOfAction": {
+    "summary": "Mitochondrial Enzyme Cofactor; Lipoic/Dihydrolipoic Acid Redox Pair",
+    "description": "As lipoamide on mitochondrial enzymes, R-lipoic acid is the cofactor of pyruvate and 2-oxoglutarate dehydrogenases and of glycine cleavage; the body seems to make enough itself. Supplements are free lipoic acid, usually racemic, which cells reduce to dihydrolipoic acid; taken by mouth it may not serve as the cofactor. The pair scavenges oxidants in chemical and cell systems, but free lipoic acid leaves tissues quickly, so a direct antioxidant role is questioned; cell and animal work points to Nrf2, AMPK and PI3K signaling. In type 2 diabetes a small pilot found 27% more insulin-stimulated glucose disposal than placebo; pooled trials found glucose-marker changes below clinical importance.",
+    "primaryTargets": [
+      "Pyruvate dehydrogenase complex (as lipoamide cofactor)",
+      "2-Oxoglutarate dehydrogenase complex (as lipoamide cofactor)"
+    ],
+    "references": [
+      "doi:10.1016/j.bbagen.2009.07.026",
+      "doi:10.2903/j.efsa.2021.6577",
+      "doi:10.1016/0891-5849(95)00017-r",
+      "doi:10.1002/iub.40",
+      "doi:10.1016/s0891-5849(99)00089-1",
+      "doi:10.1530/EC-22-0322"
+    ]
+  },
+  "description": "Alpha-lipoic acid, also called thioctic acid, is a sulfur-containing fatty acid the body makes for itself; food supplies little. Supplements and medicines are mostly the racemic mix of the natural R form and the synthetic S form. In Austria and Germany it is a licensed medicine for diabetic polyneuropathy at 600 mg once a day, taken on an empty stomach. Taken without food it peaks in the blood within about half an hour to an hour; food delays and lowers absorption. Only about 20 to 30% reaches the circulation because the liver removes much of it first, and plasma levels fall with a half-life of about 30 minutes. Within the racemic mix, exposure to the R form is about twice that to the S form; in a small crossover trial of 20 people with progressive multiple sclerosis, 600 mg of R-lipoic acid alone gave the same R exposure as 1,200 mg of the mix. In trials of 600, 1,200 and 1,800 mg a day for five weeks, neuropathy symptoms improved more than on placebo, and about equally at each dose, while nausea, vomiting and vertigo rose with dose; in trials lasting at least six months, symptoms at six months were probably no better than on placebo. Nausea, vomiting and dizziness are common side effects. It can trigger insulin autoimmune syndrome, most often in people with certain HLA types, with episodes of low blood sugar that resolve weeks to months after stopping; no dose below which this cannot happen has been established. It can add to the glucose-lowering effect of insulin and diabetes tablets. In one reported case, 6 g taken by mistake caused a confused state, mild lactic acidosis and seizure-like activity; 10 to 40 g taken with alcohol has caused severe, sometimes fatal poisoning.",
+  "descriptionReferences": [
+    "doi:10.2903/j.efsa.2021.6577",
+    "https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf",
+    "https://www.fachinfo.de/fi/pdf/005970/thioctacid-r-600-hr",
+    "pmid:9876998",
+    "doi:10.2147/CPAA.S71574",
+    "doi:10.1002/jcph.1605",
+    "doi:10.2337/dc06-1216",
+    "doi:10.1002/14651858.CD012967.pub2",
+    "doi:10.1016/j.clnesp.2026.102936",
+    "doi:10.1016/j.bbagen.2009.07.026"
+  ],
   "sources": [
-    "https://ods.od.nih.gov/factsheets/Antioxidants-HealthProfessional/",
     "https://pubchem.ncbi.nlm.nih.gov/compound/864",
-    "https://en.wikipedia.org/wiki/Lipoic_acid"
+    "Thioctacid 600 mg Filmtabletten, Fachinformation (SmPC), Viatris Austria GmbH, Zulassungsnummer 1-23434, Stand der Information Jänner 2024; https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf",
+    "Thioctacid 600 HR, Fachinformation, Viatris Healthcare GmbH, Zulassungsnummer 6372026.01.00, Stand der Information Juli 2022; https://www.fachinfo.de/fi/pdf/005970/thioctacid-r-600-hr",
+    "EFSA NDA Panel. Scientific opinion on the relationship between intake of alpha-lipoic acid (thioctic acid) and the risk of insulin autoimmune syndrome. EFSA J 2021;19(6):e06577; doi:10.2903/j.efsa.2021.6577",
+    "Shay KP, Moreau RF, Smith EJ, Smith AR, Hagen TM. Alpha-lipoic acid as a dietary supplement: molecular mechanisms and therapeutic potential. Biochim Biophys Acta 2009;1790(10):1149-1160; doi:10.1016/j.bbagen.2009.07.026",
+    "Petersen Shay K, Moreau RF, Smith EJ, Hagen TM. Is alpha-lipoic acid a scavenger of reactive oxygen species in vivo? IUBMB Life 2008;60(6):362-367; doi:10.1002/iub.40",
+    "Packer L, Witt EH, Tritschler HJ. alpha-Lipoic acid as a biological antioxidant. Free Radic Biol Med 1995;19(2):227-250; doi:10.1016/0891-5849(95)00017-r",
+    "Teichert J, Kern J, Tritschler HJ, Ulrich H, Preiss R. Investigations on the pharmacokinetics of alpha-lipoic acid in healthy volunteers. Int J Clin Pharmacol Ther 1998;36(12):625-628; https://pubmed.ncbi.nlm.nih.gov/9876998/",
+    "Breithaupt-Grögler K, Niebch G, Schneider E, Erb K, Hermann R, Blume HH, Schug BS, Belz GG. Dose-proportionality of oral thioctic acid - coincidence of assessments via pooled plasma and individual data. Eur J Pharm Sci 1999;8(1):57-65; doi:10.1016/s0928-0987(98)00061-x",
+    "Zárate E, Bravo-Lamicq C, Ocampo-Gutiérrez de Velasco DA, Arias-Carrión O. Pharmacokinetics and safety of a fixed-dose combination of pregabalin and thioctic acid in healthy volunteers: a randomized, open-label, phase 1 crossover study. Front Pharmacol 2025;16:1692519; doi:10.3389/fphar.2025.1692519",
+    "Hermann R, Mungo J, Cnota PJ, Ziegler D. Enantiomer-selective pharmacokinetics, oral bioavailability, and sex effects of various alpha-lipoic acid dosage forms. Clin Pharmacol 2014;6:195-204; doi:10.2147/CPAA.S71574",
+    "Cameron M, Taylor C, Lapidus J, Ramsey K, Koop D, Spain R. Gastrointestinal tolerability and absorption of R- versus R,S-lipoic acid in progressive multiple sclerosis: a randomized crossover trial. J Clin Pharmacol 2020;60(8):1099-1106; doi:10.1002/jcph.1605",
+    "Ziegler D, Ametov A, Barinov A, et al. Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial. Diabetes Care 2006;29(11):2365-2370; doi:10.2337/dc06-1216",
+    "Baicus C, Purcarea A, von Elm E, Delcea C, Furtunescu FL. Alpha-lipoic acid for diabetic peripheral neuropathy. Cochrane Database Syst Rev 2024;1:CD012967; doi:10.1002/14651858.CD012967.pub2",
+    "Jacob S, Ruus P, Hermann R, et al. Oral administration of RAC-alpha-lipoic acid modulates insulin sensitivity in patients with type-2 diabetes mellitus: a placebo-controlled pilot trial. Free Radic Biol Med 1999;27(3-4):309-314; doi:10.1016/s0891-5849(99)00089-1",
+    "Jibril AT, Jayedi A, Shab-Bidar S. Efficacy and safety of oral alpha-lipoic acid supplementation for type 2 diabetes management: a systematic review and dose-response meta-analysis of randomized trials. Endocr Connect 2022;11(10):e220322; doi:10.1530/EC-22-0322",
+    "Heerfordt IM, et al. Alpha-lipoic acid: high risk, little reward. A case of severe intoxication. Clin Nutr ESPEN 2026;72:102936; doi:10.1016/j.clnesp.2026.102936"
   ],
   "tags": [
     "supplement",
     "antioxidant",
-    "OTC",
-    "insulin-sensitizer",
-    "neuroprotective"
+    "OTC"
   ]
 }

@@ -123,7 +123,7 @@ private struct AdherenceTodayCard: View {
                         TodayAdherenceRow(
                             title: itemAdherence.item.productName
                                 ?? CustomSubstanceStore.shared.displayName(for: itemAdherence.item.substance),
-                            doseText: "\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit)",
+                            doseText: "\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit.unitDisplay(for: itemAdherence.item.amount))",
                             takenCount: itemAdherence.takenCount,
                             totalCount: itemAdherence.totalCount,
                         )
@@ -528,7 +528,7 @@ struct AdherenceDayDetailSheet: View {
                                 )
                                 .font(.body)
 
-                                Text("\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit) · \(itemAdherence.item.frequencyShortLabel)")
+                                Text("\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit.unitDisplay(for: itemAdherence.item.amount)) · \(itemAdherence.item.frequencyShortLabel)")
                                     .captionSecondary()
                             }
                         }

@@ -1026,11 +1026,13 @@ final class SubstanceStore {
 
         // Per-product release inputs (`product_release`), read separately for the same
         // degrade-gracefully reason: an older bundled DB predating the table leaves
-        // every product on its envelope-fitted absorption.
+        // every product on its envelope-fitted absorption. `SELECT *` because a DB
+        // built before `absorption_half_life_min` lacks that column, and the read
+        // below takes its absence as NULL rather than losing every product's release.
         do {
             let rows = try substancesDB.read { db in
                 try Row.fetchAll(db, sql: """
-                SELECT product_normalized, fraction, kind, lag_min, tmax_min, duration_min
+                SELECT *
                   FROM product_release
                  ORDER BY product_normalized, input_index
                 """)
@@ -1043,7 +1045,11 @@ final class SubstanceStore {
                     guard let minutes = row["duration_min"] as Double?, minutes > 0 else { continue }
                     kind = .zeroOrder(minutes: minutes)
                 default:
-                    kind = .firstOrder(timeToPeakMinutes: row["tmax_min"] as Double?)
+                    if let minutes = row["absorption_half_life_min"] as Double?, minutes > 0 {
+                        kind = .firstOrderHalfLife(minutes: minutes)
+                    } else {
+                        kind = .firstOrder(timeToPeakMinutes: row["tmax_min"] as Double?)
+                    }
                 }
                 inputs[row["product_normalized"] as String, default: []].append(ProductRelease.Input(
                     fraction: row["fraction"] as Double,

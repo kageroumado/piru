@@ -46,10 +46,18 @@ Piru/Views/Components/ShareSheetPresenter.swift
 # prefill they share stays in the navigation and quick-log code, which Android compiles.
 Piru/Intents/*
 
+# The folder copy holds a security-scoped bookmark, which Android has no form of; Android backs
+# up to a folder through its own grant (Android/Backup/FolderBackup+Android.swift).
+Piru/Views/Settings/FolderCopySection.swift
+
 # Profile photos: PhotosPicker, Vision and ImageIO, none of which SkipUI has. The editor offers
 # Letters and Emoji on Android, and a restored photo draws its monogram.
 Piru/Views/Profiles/ProfilePhoto*.swift
 Piru/Data/Profiles/ProfilePhotoImporter.swift
+
+# The pairing screen's Scan from Photo: PhotosPicker and Core Image's QR detector.
+# Android/Views/PairingPhotoScan+Android.swift reads a picked image with ZXing.
+Piru/Views/Profiles/Sharing/PairingPhotoScan.swift
 
 # The perf pipeline's in-app half (pipeline/perf/): Mach task and thread readings, run-loop
 # observers and UIKit scroll views. Android is measured from outside the process instead.

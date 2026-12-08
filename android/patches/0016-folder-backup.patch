@@ -26,8 +26,8 @@ index b9ec05ef..fa018b02 100644
 +            #if os(Android)
 +                FolderBackupSection()
 +            #else
+             DeviceBackupChoiceSection()
              ICloudBackupSection()
+             FolderCopySection()
 +            #endif
              ExportImportSection(
-                 isGenerating: model.isGenerating,
-                 onExportPlain: exportPlain,

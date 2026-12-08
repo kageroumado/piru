@@ -37,9 +37,9 @@ struct SteadyStateProjectionCard: View {
         HStack(spacing: Spacing.md) {
             LegendDot(color: projection.color, size: .large)
             Text(projection.displayName)
-                .cardTitle()
+                .substanceTitle()
             Spacer()
-            Text("\(projection.medianDose.doseFormatted) \(projection.unit) · \(cadenceText)")
+            Text("\(projection.medianDose.doseFormatted) \(projection.unit.unitDisplay(for: projection.medianDose)) · \(cadenceText)")
                 .captionSecondary()
         }
     }
@@ -70,7 +70,7 @@ struct SteadyStateProjectionCard: View {
                     .foregroundStyle(Theme.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
                     .annotation(position: .top, alignment: .leading, spacing: 2) {
-                        Text("Now \(projection.currentAmount.doseFormatted) \(projection.unit)")
+                        Text("Now \(projection.currentAmount.doseFormatted) \(projection.unit.unitDisplay(for: projection.currentAmount))")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.accent)
                     }
@@ -110,8 +110,8 @@ struct SteadyStateProjectionCard: View {
 
     private var stats: some View {
         HStack(alignment: .top, spacing: 0) {
-            stat("Plateau", "\(result.averageAmount.doseFormatted) \(projection.unit)")
-            stat("Peak", "\(result.peakAmount.doseFormatted) \(projection.unit)")
+            stat("Plateau", "\(result.averageAmount.doseFormatted) \(projection.unit.unitDisplay(for: result.averageAmount))")
+            stat("Peak", "\(result.peakAmount.doseFormatted) \(projection.unit.unitDisplay(for: result.peakAmount))")
             if accumulates {
                 stat("Buildup", "\(result.accumulationRatio.formatted(.number.precision(.fractionLength(1))))×")
                 if projection.isSettled {
@@ -165,11 +165,11 @@ struct SteadyStateProjectionCard: View {
     }
 
     private var summary: String {
-        let plateau = "\(result.averageAmount.doseFormatted) \(projection.unit)"
+        let plateau = "\(result.averageAmount.doseFormatted) \(projection.unit.unitDisplay(for: result.averageAmount))"
         if accumulates {
             let ratio = result.accumulationRatio.formatted(.number.precision(.fractionLength(1)))
             if projection.isSettled {
-                let now = "\(projection.currentAmount.doseFormatted) \(projection.unit)"
+                let now = "\(projection.currentAmount.doseFormatted) \(projection.unit.unitDisplay(for: projection.currentAmount))"
                 return String(localized: "Plateaus around \(plateau), \(ratio)× one dose, reached \(settledText); now \(now)")
             }
             return String(localized: "Plateaus around \(plateau), \(ratio)× one dose, reached in \(daysToSteadyText)")

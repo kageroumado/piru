@@ -1,0 +1,93 @@
+{
+  "name": "L-Arginine",
+  "aliases": [
+    "Arginine",
+    "L-Arg"
+  ],
+  "category": "Supplement",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 759,
+        "highAmount": 759,
+        "frequency": "two or three times daily",
+        "courseDuration": "no more than 4 weeks",
+        "notes": "Arginine as the free base. The label doses the hydrochloride: one 5 mL teaspoon holds 918.4 mg of arginine hydrochloride, which by the label's own composition (13.5562 g of arginine in 16.4 g of the hydrochloride) carries 759 mg of arginine, so 1,518 to 2,277 mg a day at two or three teaspoons. The labeled adult regimen of Arginine Veyron, a nonprescription medicine in France, for adjunct treatment of functional fatigue (asthenia); in 2016 France's health technology assessment body rated its benefit in functional fatigue insufficient. A label regimen, not a recommendation.",
+        "source": "https://base-donnees-publique.medicaments.gouv.fr/medicament/68869347/extrait"
+      }
+    }
+  ],
+  "halfLifeMinutes": 77.5,
+  "halfLifeSource": "doi:10.1046/j.1365-2125.1998.00803.x",
+  "halfLifeNotes": "Terminal half-life of the rise over baseline after a single oral 6 g dose of arginine hydrochloride in capsules in 8 healthy young men, with each concentration corrected by the same time point on a placebo day: 77.5 ± 9.3 min in Table 1 (79.5, range 50 to 121, in the abstract; 76 ± 9 in the results), against 41.6 min after 30 g and 59.6 min after 6 g by vein, which the authors read as dose-dependent, nonlinear elimination (Bode-Böger 1998). Plasma arginine peaked at 90 min (range 60 to 150). After 10 g in solution, a second study could not calculate a half-life, because plasma arginine had not returned to its fluctuating baseline after 8 hours (Tangphao 1999).",
+  "pubchemCID": 6322,
+  "inchikey": "ODKSFYDXXFIFQN-BYPYZUCNSA-N",
+  "smiles": "C(C[C@@H](C(=O)O)N)CN=C(N)N",
+  "cas": "74-79-3",
+  "formula": "C6H14N4O2",
+  "molarMass": 174.2,
+  "mechanismOfAction": {
+    "summary": "Nitric Oxide Synthase Substrate; Urea Cycle Amino Acid",
+    "description": "L-arginine is the amino acid that nitric oxide synthase converts into nitric oxide and citrulline. Taken by mouth, much of it is broken down by arginase in the gut wall and liver before it reaches the circulation. Its normal plasma level is already about 25 times the Michaelis constant of purified endothelial nitric oxide synthase; that supplements have still improved vascular function in some patients, the \"L-arginine paradox\", may be explained by raised ADMA, the body's own inhibitor of the enzyme. In healthy men, 6 g of the hydrochloride by mouth did not significantly change blood pressure or urinary nitrate, while 30 g by vein lowered blood pressure in step with plasma arginine.",
+    "primaryTargets": [
+      "Nitric oxide synthase (substrate)"
+    ],
+    "references": [
+      "doi:10.1111/j.1365-2125.2007.02990.x",
+      "doi:10.1093/jn/134.10.2842S",
+      "doi:10.1046/j.1365-2125.1998.00803.x",
+      "doi:10.1046/j.1365-2125.1999.00883.x"
+    ]
+  },
+  "description": "L-arginine is an amino acid in dietary protein and the substrate from which the body makes nitric oxide. Taken by mouth, much of a dose is broken down in the gut wall and liver before it reaches the blood, and how much gets through is unsettled: 68% after 6 g of the hydrochloride in capsules in eight young men, about 20% (5% to 50% between people) after 10 g in solution in ten healthy adults; the two studies corrected for the body's own arginine differently. Plasma arginine peaked 1 to 1.5 hours after the dose. In healthy volunteers with plasma ADMA in the highest quartile of a screened group, 0.75 g of citrulline twice daily raised plasma arginine about as much as 1.6 g of sustained-release arginine twice daily or 1 g three times daily. The label regimen here is converted to arginine itself (the hydrochloride is 83% arginine by weight); trial doses are as each study reported them. In France, an oral arginine hydrochloride solution is a nonprescription medicine for adjunct treatment of dyspepsia and functional fatigue; the same label also covers congenital hyperammonemia from urea cycle defects, dosed by body weight. In 2016, France's health technology assessment body rated the medicine's benefit insufficient for dyspepsia and functional fatigue, and important for the urea cycle disorders. In the US, the hydrochloride by vein is a diagnostic test of the pituitary's growth hormone reserve, not a treatment. In 2011, the EU food safety authority found a cause-and-effect relationship established only for arginine's contribution to normal ammonia clearance, and not for blood pressure, endothelium-dependent vasodilation, erectile function or muscle mass. Pooled trials report lower blood pressure: about 5 mmHg systolic and 3 mmHg diastolic across 11 trials at 4 to 24 g a day, about 6 and 3 mmHg across 22 trials, graded low-certainty evidence, and about 4 and 3 mmHg in five trials with 24-hour monitoring. In ten trials in mild to moderate erectile dysfunction (540 men, 1.5 to 5 g, alone or with other ingredients), arginine improved erectile function over placebo or no treatment; in a pooled comparison, PDE5 inhibitors alone did better than arginine alone. An expert review for the US Pharmacopeia found that arginine provided little enhancement of athletic performance or recovery. After a first heart attack, 153 patients took arginine (goal 3 g three times a day) or placebo for six months: it did not improve vascular stiffness or ejection fraction, 6 people on arginine (8.6%) died against none on placebo, and the safety monitoring committee closed enrollment; a French arginine aspartate label says that after a recent heart attack it should be taken only under medical supervision. In 133 people with leg pain from peripheral artery disease, 3 g a day for six months did not improve measures of nitric oxide availability, and walking distance improved less than on placebo. Both French labels list diarrhea as a side effect; a review of trials found single doses of 3 to 6 g rarely caused side effects; most of those seen with arginine and N-acetylcysteine occurred at single doses above 9 g in adults, and they seemed to disappear when doses were divided. By vein, arginine hydrochloride has caused life-threatening high potassium in two patients with severe liver disease and moderate kidney insufficiency who had recently taken spironolactone.",
+  "descriptionReferences": [
+    "doi:10.1046/j.1365-2125.1998.00803.x",
+    "doi:10.1046/j.1365-2125.1999.00883.x",
+    "doi:10.1111/j.1365-2125.2007.02990.x",
+    "https://base-donnees-publique.medicaments.gouv.fr/medicament/68869347/extrait",
+    "https://base-donnees-publique.medicaments.gouv.fr/medicament/64556465/extrait",
+    "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=6accf33f-9841-4327-8923-93c42020ef12",
+    "doi:10.2903/j.efsa.2011.2051",
+    "doi:10.1016/j.ahj.2011.09.012",
+    "doi:10.1093/advances/nmab155",
+    "doi:10.1016/j.niox.2026.07.004",
+    "doi:10.1016/j.jsxm.2018.12.002",
+    "doi:10.1111/and.14007",
+    "doi:10.1093/nutrit/nuw040",
+    "doi:10.1001/jama.295.1.58",
+    "doi:10.1161/CIRCULATIONAHA.106.683656",
+    "doi:10.1093/jn/137.6.1693S",
+    "doi:10.7326/0003-4819-89-5-632"
+  ],
+  "sources": [
+    "https://pubchem.ncbi.nlm.nih.gov/compound/6322",
+    "Bode-Böger SM, Böger RH, Galland A, Tsikas D, Frölich JC. L-arginine-induced vasodilation in healthy humans: pharmacokinetic-pharmacodynamic relationship. Br J Clin Pharmacol 1998;46(5):489-497; doi:10.1046/j.1365-2125.1998.00803.x",
+    "Tangphao O, Grossmann M, Chalon S, Hoffman BB, Blaschke TF. Pharmacokinetics of intravenous and oral L-arginine in normal volunteers. Br J Clin Pharmacol 1999;47(3):261-266; doi:10.1046/j.1365-2125.1999.00883.x",
+    "Schwedhelm E, Maas R, Freese R, et al. Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism. Br J Clin Pharmacol 2008;65(1):51-59; doi:10.1111/j.1365-2125.2007.02990.x",
+    "Böger RH. Asymmetric dimethylarginine, an endogenous inhibitor of nitric oxide synthase, explains the \"L-arginine paradox\" and acts as a novel cardiovascular risk factor. J Nutr 2004;134(10 Suppl):2842S-2847S; doi:10.1093/jn/134.10.2842S",
+    "ARGININE VEYRON, solution buvable en flacon (chlorhydrate de L-arginine), Résumé des Caractéristiques du Produit, Pierre Fabre Médicament, CIS 68869347, ANSM, avis de la Commission de la Transparence du 06/07/2016, mis à jour le 12/06/2026; https://base-donnees-publique.medicaments.gouv.fr/medicament/68869347/extrait",
+    "SARGENOR 1 g/5 ml, solution buvable (aspartate d'arginine), Résumé des Caractéristiques du Produit, CIS 64556465, ANSM, mis à jour le 26/09/2025; https://base-donnees-publique.medicaments.gouv.fr/medicament/64556465/extrait",
+    "R-GENE 10 (arginine hydrochloride injection), prescribing information, Pharmacia & Upjohn Company LLC, DailyMed setid 6accf33f-9841-4327-8923-93c42020ef12, revised 08/2023; https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=6accf33f-9841-4327-8923-93c42020ef12",
+    "EFSA NDA Panel. Scientific Opinion on the substantiation of health claims related to L-arginine and \"immune system functions\", growth or maintenance of muscle mass, normal red blood cell formation, maintenance of normal blood pressure, improvement of endothelium-dependent vasodilation, \"physical performance and condition\", \"système nerveux\", maintenance of normal erectile function, contribution to normal spermatogenesis, \"function of the intestinal tract\", and maintenance of normal ammonia clearance pursuant to Article 13(1) of Regulation (EC) No 1924/2006. EFSA Journal 2011;9(4):2051; doi:10.2903/j.efsa.2011.2051",
+    "Dong JY, Qin LQ, Zhang Z, et al. Effect of oral L-arginine supplementation on blood pressure: a meta-analysis of randomized, double-blind, placebo-controlled trials. Am Heart J 2011;162(6):959-965; doi:10.1016/j.ahj.2011.09.012",
+    "Shiraseb F, Asbaghi O, Bagheri R, et al. Effect of l-Arginine Supplementation on Blood Pressure in Adults: A Systematic Review and Dose-Response Meta-analysis of Randomized Clinical Trials. Adv Nutr 2022;13(4):1226-1242; doi:10.1093/advances/nmab155",
+    "Shi Y, Liu Y, Zhou Z, Xu S, Luo P. Reassessment of the effect of oral l-arginine on blood pressure: A systematic review and meta-analysis based on ambulatory blood pressure monitoring. Nitric Oxide 2026;164:60-68; doi:10.1016/j.niox.2026.07.004",
+    "Rhim HC, Kim MS, Park YJ, et al. The Potential Role of Arginine Supplements on Erectile Dysfunction: A Systemic Review and Meta-Analysis. J Sex Med 2019;16(2):223-234; doi:10.1016/j.jsxm.2018.12.002",
+    "Xu Z, Liu C, Liu S, Zhou Z. Comparison of efficacy and safety of daily oral L-arginine and PDE5Is alone or combination in treating erectile dysfunction: A systematic review and meta-analysis of randomised controlled trials. Andrologia 2021;53(4):e14007; doi:10.1111/and.14007",
+    "Brooks JR, Oketch-Rabah H, Low Dog T, et al. Safety and performance benefits of arginine supplements for military personnel: a systematic review. Nutr Rev 2016;74(11):708-721; doi:10.1093/nutrit/nuw040",
+    "Schulman SP, Becker LC, Kass DA, et al. L-arginine therapy in acute myocardial infarction: the Vascular Interaction With Age in Myocardial Infarction (VINTAGE MI) randomized clinical trial. JAMA 2006;295(1):58-64; doi:10.1001/jama.295.1.58",
+    "Wilson AM, Harada R, Nair N, Balasubramanian N, Cooke JP. L-arginine supplementation in peripheral arterial disease: no benefit and possible harm. Circulation 2007;116(2):188-195; doi:10.1161/CIRCULATIONAHA.106.683656",
+    "Grimble GK. Adverse gastrointestinal effects of arginine and related amino acids. J Nutr 2007;137(6 Suppl 2):1693S-1701S; doi:10.1093/jn/137.6.1693S",
+    "Bushinsky DA, Gennari FJ. Life-threatening hyperkalemia induced by arginine. Ann Intern Med 1978;89(5 Pt 1):632-634; doi:10.7326/0003-4819-89-5-632"
+  ],
+  "tags": [
+    "supplement",
+    "OTC",
+    "amino-acid",
+    "athletic-performance"
+  ]
+}

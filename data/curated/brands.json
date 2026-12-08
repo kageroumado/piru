@@ -67,6 +67,9 @@
     { "parent": "Paroxetine", "brand": "Paxil" },
     { "parent": "Fluvoxamine", "brand": "Luvox" },
     { "parent": "Eszopiclone", "brand": "Lunesta" },
-    { "parent": "Carisoprodol", "brand": "Soma" }
+    { "parent": "Carisoprodol", "brand": "Soma" },
+    { "parent": "Emtricitabine-Tenofovir Disoproxil", "brand": "Truvada" },
+    { "parent": "Emtricitabine-Tenofovir Alafenamide", "brand": "Descovy" },
+    { "parent": "Tofisopam", "brand": "Grandaxin" }
   ]
 }

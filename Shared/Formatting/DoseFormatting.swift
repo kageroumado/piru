@@ -13,11 +13,12 @@ nonisolated extension Double {
 
     /// `doseFormatted` with thousands separators — for stock figures, which run
     /// large (a 50,000 mg jar, 124,000 IU). Same rounding tiers as
-    /// ``doseFormatted`` so it reads consistently, just grouped.
+    /// ``doseFormatted`` so it reads consistently, just grouped, with the app
+    /// language's separators ("63 000" in French).
     var inventoryFormatted: String {
         let absV = Swift.abs(self)
         let fraction = absV >= 100 ? 0 : (absV >= 10 ? 1 : 2)
-        return formatted(.number.precision(.fractionLength(0 ... fraction)).grouping(.automatic))
+        return formatted(.number.precision(.fractionLength(0 ... fraction)).grouping(.automatic).locale(AppLanguageRuntime.locale))
     }
 
     /// A dose's deviation as its readout, "± 1": it trails the amount it
@@ -66,15 +67,51 @@ nonisolated extension String {
     /// The plural count units that read singular at exactly one: "units"
     /// (legacy/imported alcohol doses) and the inventory's counted pieces,
     /// which must match `InventoryMath.countUnits` (a test pins the two).
-    static let singularizableCountUnits: Set<String> = ["units", "tabs", "caps"]
+    static let singularizableCountUnits: Set<String> = ["units", "tabs", "caps", "drops"]
 
-    /// Display nicety for a data-driven count unit: exactly one reads "1 tab",
-    /// "1 unit", not "1 tabs". Unit strings are unlocalized data ("mg", "tabs"),
-    /// so this is plain English surgery that keeps the stored casing. Mass,
-    /// volume and every other unit pass through untouched.
+    /// A stored unit as the reader sees it beside an amount. Stored units are
+    /// English data ("mg", "tabs"); the four count units read in the app
+    /// language and agree with the amount as printed ("1 tab", "1,5 comprimé",
+    /// "2 comprimés", "2 片"). A count unit stored with other casing keeps it
+    /// and stays English, and mass, volume and every other unit pass through
+    /// untouched.
     func unitDisplay(for amount: Double) -> String {
-        guard amount == 1, Self.singularizableCountUnits.contains(lowercased()) else { return self }
-        return String(dropLast())
+        guard Self.singularizableCountUnits.contains(lowercased()) else { return self }
+        let localized = self == lowercased()
+        let language = AppLanguageRuntime.localization
+        let belowTwo = localized && (language.hasPrefix("fr") || language.hasPrefix("pt"))
+        let english = Self.takesSingular(amount, singularBelowTwo: belowTwo) ? String(dropLast()) : self
+        guard localized else { return english }
+        return Self.localizedCountUnit(english) ?? english
+    }
+
+    /// Whether a count reads singular, judged on the amount rounded as
+    /// ``Double/doseFormatted`` prints it, so a stored 0.9996 that shows as "1"
+    /// agrees with it. English and Spanish take the singular at one only;
+    /// French and Brazilian Portuguese take it from 0 up to 2 (CLDR "one":
+    /// "1,5 comprimé", "1,5 comprimido").
+    static func takesSingular(_ amount: Double, singularBelowTwo: Bool) -> Bool {
+        let shown = (Swift.abs(amount) * 100).rounded() / 100
+        return singularBelowTwo ? shown < 2 : shown == 1
+    }
+
+    /// The unit as a picker or menu lists it: a count unit in its plural.
+    var unitChoiceLabel: String {
+        unitDisplay(for: 2)
+    }
+
+    private static func localizedCountUnit(_ english: String) -> String? {
+        switch english {
+        case "tab": String(localized: "tab", comment: "Count unit after a number: one tablet")
+        case "tabs": String(localized: "tabs", comment: "Count unit after a number: tablets")
+        case "cap": String(localized: "cap", comment: "Count unit after a number: one capsule")
+        case "caps": String(localized: "caps", comment: "Count unit after a number: capsules")
+        case "drop": String(localized: "drop", comment: "Count unit after a number: one drop")
+        case "drops": String(localized: "drops", comment: "Count unit after a number: drops")
+        case "unit": String(localized: "unit", comment: "Count unit after a number: one unit")
+        case "units": String(localized: "units", comment: "Count unit after a number: units")
+        default: nil
+        }
     }
 }
 

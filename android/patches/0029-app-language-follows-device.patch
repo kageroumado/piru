@@ -76,7 +76,7 @@ index 66033676..bb83cd70 100644
          if let launch = launchArgumentLanguages() { return launch }
          let global = CFPreferencesCopyValue(
              appleLanguagesKey as CFString,
-@@ -136,11 +158,37 @@ nonisolated enum AppLanguageStore {
+@@ -136,11 +158,43 @@ nonisolated enum AppLanguageStore {
              kCFPreferencesAnyHost,
          ) as? [String]
          return global ?? Locale.preferredLanguages
@@ -98,9 +98,15 @@ index 66033676..bb83cd70 100644
 +        /// The device's first language the app ships, read once per process.
 +        static let localization = Bundle.androidPreferredLocalizations.first ?? "en"
 +
-+        static var locale: Locale {
-+            .current
-+        }
++        /// The device's locale in that language, read once per process. swift-foundation fixes
++        /// `Locale.current` at en_001 off Darwin, so it comes from the device's language list.
++        static let locale: Locale = {
++            let language = Locale.Language(identifier: localization)
++            var components = Locale.Components(locale: AndroidPlatform.deviceLocale)
++            components.languageComponents.languageCode = language.languageCode
++            components.languageComponents.script = language.script
++            return Locale(components: components)
++        }()
 +
 +        /// `base`: the device's language is the only one the app runs in.
 +        static func locale(for _: String, base: Locale) -> Locale {
@@ -114,7 +120,7 @@ index 66033676..bb83cd70 100644
  /// Applies a language to the running process. `Bundle.main` is re-classed once so
  /// every localized lookup that goes through it (SwiftUI `Text`, `String(localized:)`,
  /// `NSLocalizedString`) reads the chosen `.lproj`; ``locale`` is the matching
-@@ -301,3 +349,4 @@ private final nonisolated class LanguageOverrideBundle: Bundle, @unchecked Senda
+@@ -301,3 +355,4 @@ private final nonisolated class LanguageOverrideBundle: Bundle, @unchecked Senda
          [AppLanguageRuntime.localization]
      }
  }

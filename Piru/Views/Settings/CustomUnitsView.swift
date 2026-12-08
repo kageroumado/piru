@@ -66,7 +66,7 @@ struct CustomUnitsView: View {
 
     private func unitRow(_ preset: CustomUnitPreset) -> some View {
         // User/data content (label, unit) — verbatim so it mints no catalog key.
-        Text(verbatim: "1 \(preset.label) = \(preset.amountPerUnit.doseFormatted) \(preset.unit)")
+        Text(verbatim: "1 \(preset.label) = \(preset.amountPerUnit.doseFormatted) \(preset.unit.unitDisplay(for: preset.amountPerUnit))")
     }
 
     /// The substance's personal display name if the user relabeled it, else the

@@ -173,7 +173,7 @@ struct ConcentrationThresholdRow: View {
             // a dose. Estimated, and marked as one — see ``DoseEquivalent``.
             if let anchor = hit.doseEquivalent {
                 let amount = anchor.displayAmount
-                Text("≈ \(amount.value.doseFormatted) \(amount.unit) \(anchor.route.displayName.lowercased()) at \(anchor.weightKg.doseFormatted) kg")
+                Text("≈ \(amount.value.doseFormatted) \(amount.unit.unitDisplay(for: amount.value)) \(anchor.route.displayName.lowercased()) at \(anchor.weightKg.doseFormatted) kg")
                     .font(.caption2)
                     .foregroundStyle(Theme.secondaryLabel)
             }

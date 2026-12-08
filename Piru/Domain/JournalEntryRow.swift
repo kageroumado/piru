@@ -19,6 +19,7 @@ nonisolated struct JournalEntryRow: Identifiable, Hashable, Sendable {
     let displayNameSnapshot: String?
     /// ``DoseEntry/amountDisplay``.
     let amountDisplay: String
+    let amount: Double
     let unit: String
     let route: RouteOfAdministration
 
@@ -33,6 +34,7 @@ nonisolated struct JournalEntryRow: Identifiable, Hashable, Sendable {
         saltForm = entry.saltForm
         displayNameSnapshot = entry.displayNameSnapshot
         amountDisplay = entry.amountDisplay
+        amount = entry.amount
         unit = entry.unit
         route = entry.route
     }

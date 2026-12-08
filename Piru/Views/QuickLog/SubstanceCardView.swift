@@ -96,7 +96,7 @@ struct SubstanceCardView: View, Equatable {
             // "Methylphenidate XR"); a plain card keeps the regionalized,
             // relabel-aware display name.
             Text(card.title ?? customSubstanceStore.displayName(for: card.substanceName))
-                .cardTitle()
+                .substanceTitle()
                 .fixedSize(horizontal: badgeInline, vertical: false)
                 .accessibilityAddTraits(.isHeader)
             // PK status as a glanceable badge instead of a two-line card —
@@ -210,7 +210,7 @@ struct SubstanceCardView: View, Equatable {
     private func stockHintText(_ item: InventoryItem) -> String {
         let amount = item.stockStatus == .out
             ? String(localized: "Out of stock")
-            : String(localized: "\(item.currentQuantity.inventoryFormatted) \(item.unit) left")
+            : String(localized: "\(item.currentQuantity.inventoryFormatted) \(item.unit.unitDisplay(for: item.currentQuantity)) left")
         guard let owner = SharedInventory.shared.owner(of: item) else { return amount }
         return "\(SharedOwnerTag.attribution(for: owner)) · \(amount)"
     }
@@ -264,8 +264,10 @@ struct SubstanceCardView: View, Equatable {
                 // The symbol inside `Text`, so it takes the dose chips' text line
                 // box and the pill comes out the same height as its neighbors.
                 // Worded, because every chip is editable once staged: this is
-                // the one that stages an amount of your own.
-                Text("\(Image(systemName: "pencil")) Custom")
+                // the one that stages an amount of your own. The word goes in
+                // translated: Skip drops an interpolated system image from the
+                // catalog key, so "%@ Custom" would miss on Android.
+                Text("\(Image(systemName: "pencil")) \(String(localized: "Custom"))")
                     .font(OneRowChipMetrics.font)
                     .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
                     .padding(.vertical, OneRowChipMetrics.verticalPadding)

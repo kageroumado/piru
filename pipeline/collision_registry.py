@@ -101,7 +101,8 @@ def product_durations_registry() -> list[dict]:
 
 def product_release_registry() -> list[dict]:
     """Curated per-product drug-release profiles (from product-release.json):
-    ``[{parent, product, inputs:[{fraction, kind, lag_min, tmax_min|duration_min}], sources}, ...]``,
+    ``[{parent, product, inputs:[{fraction, kind, lag_min,
+    tmax_min|absorption_half_life_min|duration_min}], sources}, ...]``,
     times in minutes.
 
     The plasma side of an extended-release product: how its dose enters the blood

@@ -531,7 +531,7 @@ struct StagedDosePillCountRow: View {
                 .snappy(duration: 0.15)
             }
             StagedDoseReadout(
-                breakdown: "= \(item.totalAmount.doseFormatted) \(item.unit)",
+                breakdown: "= \(item.totalAmount.doseFormatted) \(item.unit.unitDisplay(for: item.totalAmount))",
                 level: item.doseLevel,
             )
         }

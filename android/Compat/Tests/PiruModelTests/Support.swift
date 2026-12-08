@@ -99,3 +99,11 @@ extension ModelContext {
         try fetch(FetchDescriptor<Session>(sortBy: [SortDescriptor(\.startDate)]))
     }
 }
+
+/// The staged `AppLanguage.swift` asks Android for the user's languages through Skip, which
+/// this package does not link; the model tests run in English.
+extension Bundle {
+    nonisolated static var androidPreferredLocalizations: [String] {
+        ["en"]
+    }
+}

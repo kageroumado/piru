@@ -3271,6 +3271,60 @@
     ]
   },
   {
+    "name": "Lumateperone",
+    "aliases_added": [],
+    "iupac_name": null,
+    "smiles": null,
+    "inchikey": null,
+    "cas": null,
+    "pubchem_cid": null,
+    "pharmacology": {
+      "primary_targets": [],
+      "binding": [],
+      "biased_agonism": [],
+      "receptor_oligomerisation": [],
+      "downstream_signalling": null,
+      "neuroimaging": []
+    },
+    "human_pk": {
+      "routes": [],
+      "concentration_effect": []
+    },
+    "drug_interactions_pk": [],
+    "pharmacogenetics": {
+      "relevant_genes": [],
+      "phenotype_effects": null,
+      "reference": null
+    },
+    "tolerance_and_dependence": {
+      "receptor_downregulation_half_time": null,
+      "cross_tolerance": [],
+      "withdrawal_syndrome": null,
+      "reference": null
+    },
+    "off_targets": [],
+    "demographic_differences": {
+      "sex": null,
+      "age": null,
+      "weight": null,
+      "renal_or_hepatic": null
+    },
+    "tags_to_add": [],
+    "tags_to_remove": [],
+    "confidence": "high",
+    "metabolism": [
+      {
+        "enzyme": "CYP3A4",
+        "fraction_of_clearance_pct": null,
+        "metabolite_name": null,
+        "metabolite_active": null,
+        "metabolite_potency_vs_parent_pct": null,
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=db730b06-6351-47fd-8183-e61e61bbead5",
+        "notes": "\"Lumateperone is extensively metabolized with more than twenty metabolites identified in vivo. ... In vitro studies show that multiple enzymes, including but not limited to uridine 5'-diphospho-glucuronosyltransferases (UDP-glucuronosyltransferase, UGT) 1A1, 1A4, and 2B15, aldoketoreductase (AKR)1C1, 1B10, and 1C4, and cytochrome P450 (CYP) 3A4, 2C8, and 1A2, are involved in the metabolism of lumateperone.\" (FDA label, Clinical Pharmacology 12.3). Itraconazole (strong CYP3A4 inhibitor) raised lumateperone AUCt 3.8-fold and Cmax 3.2-fold, diltiazem (moderate) 2.3-fold and 1.9-fold, and rifampin (strong inducer) lowered AUCt by 98% and Cmax by 92%. The label gives 10.5 mg once daily with strong and 21 mg with moderate CYP3A4 inhibitors and says to avoid CYP3A4 inducers. The UGT inhibitors valproic acid and probenecid had no clinically significant interaction."
+      }
+    ]
+  },
+  {
     "name": "Suvorexant",
     "aliases_added": [],
     "iupac_name": null,

@@ -39,8 +39,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- dose.wiki's links: kagerou.glass/piru/log (the "Log in Piru" pill) and /piru/open (the
-                 header chip), App Links verified against kagerou.glass/.well-known/assetlinks.json.
+            <!-- kagerou.glass/piru/log (dose.wiki's "Log in Piru" pill), /piru/open (its header chip)
+                 and /piru/pair (a pairing link), App Links verified against kagerou.glass/.well-known/assetlinks.json.
                  Unverified, Android hands every tap to the browser. Exact paths, so the app claims no
                  other page under /piru; the query is not part of the match. The trailing-slash forms
                  are the ones DeepLink.decodeWebLink also reads. -->
@@ -54,6 +54,8 @@
                 <data android:path="/piru/log/" />
                 <data android:path="/piru/open" />
                 <data android:path="/piru/open/" />
+                <data android:path="/piru/pair" />
+                <data android:path="/piru/pair/" />
             </intent-filter>
             <!-- piru:// links (DeepLink.swift), read by ContentView's onOpenURL. singleTop hands a link
                  to the running activity through onNewIntent; Main.kt forwards the cases it cannot. -->

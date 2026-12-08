@@ -28,6 +28,44 @@ PALETTE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "palette
 
 TEXT, MARK = 4.5, 3.0
 # name: {light: hex, dark: hex}
+# The Glyph Garden theme's inks: `P` in its src/flowers.js, and the twig of its vine.
+_GARDEN_INKS = {
+    "red": "#ff2848",
+    "deep": "#d21f4b",
+    "wine": "#9c1f44",
+    "rose": "#ff5c8a",
+    "pink": "#ff8fb1",
+    "pale": "#ffc6d6",
+    "white": "#f6e6ea",
+    "cream": "#ffd9aa",
+    "gold": "#ffc27a",
+    "mauve": "#c79cf0",
+    "violet": "#a08cf2",
+    "lilac": "#e3bdf6",
+    "blue": "#93a9f5",
+    "stem": "#46be8c",
+    "leaf": "#37a67c",
+    "moss": "#2e8566",
+    "twig": "#b98a8f",
+}
+
+
+def _pressed(hexv):
+    """An ink of the garden for pale paper. Darkening a bright ink by a share
+    of its lightness makes mud of the pale ones (a pale pink at half its
+    lightness and its own thin chroma is a gray mauve), so each is set to a
+    lightness between .36 and .52 by how light it was among the others, and
+    given at least the chroma a print ink has: a pale pink becomes a rose,
+    and the near-white of a daisy a plum gray that still reads as its petal."""
+    lightness, chroma, hue = oklch(hex_to_rgb(hexv))
+    span = max(0.0, min(1.0, (lightness - 0.55) / 0.40))
+    return (
+        round(0.36 + 0.16 * span, 3),
+        round(0.07 if chroma < 0.04 else min(0.24, max(0.135, chroma * 1.15)), 3),
+        round(hue, 1),
+    )
+
+
 SKINS = {
     "tsuki": {
         "surface/background": ("#ece6f7", "#1f1733"),
@@ -201,8 +239,15 @@ SKINS = {
         "title/shadow": ("#B3E64D", "#FFF2B3"),
         "night/core": ("#FFFFFF", "#FFF2B3"),
         "night/glow": ("#C9DDB0", "#B3E64D"),
-        "night/fog": ("#DDE8D4", "#0D140F"),
-        "night/tree": ("#B8CCAA", "#010302"),
+        "night/fog": ("#F4F8F0", "#16271F"),
+        "night/tree": ("#A9C49B", "#010302"),
+        # The lake: the range across it and its snow (by night what the
+        # aurora lights), the water, and the warm band of the day's
+        # nacreous cloud.
+        "night/peak": ("#C2D3CB", "#06130E"),
+        "night/snow": ("#FFFFFF", "#1B2E27"),
+        "night/water": ("#D5E6E1", "#020705"),
+        "night/pearl": ("#FFC98F", "#FFF2B3"),
         "night/aurora1": ("#1ACC4D", "#1ACC4D"),
         "night/aurora2": ("#1AB3CC", "#1AB3CC"),
         "night/aurora3": ("#8033CC", "#8033CC"),
@@ -232,6 +277,14 @@ SKINS = {
         "title/shadow": ("#E3F2FC", "#7887CC"),
         "snow/flake": ("#7887CC", "#FFFFFF"),
         "snow/frost": ("#FFFFFF", "#E3F2FC"),
+        # The land outside: the far hill, the fresh snow on the near one, pines
+        # and a cabin in silhouette, the moon (a low sun by day) and the
+        # cabin's lit window.
+        "snow/hill": ("#D5DFF3", "#1D2242"),
+        "snow/drift": ("#FFFFFF", "#2B3158"),
+        "snow/pine": ("#8D9CC2", "#0C0F22"),
+        "snow/moon": ("#FFF1C2", "#F1F4FF"),
+        "snow/window": ("#F0A93E", "#FFC766"),
     },
     "hebi": {
         "surface/background": ("#EFE9FF", "#0D0221"),
@@ -285,17 +338,24 @@ SKINS = {
         "title/fill": ("#14203A", "#FFFFFF"),
         "title/stroke": ("#14203A", "#05041A"),
         "title/shadow": ("#66D9F2", "#66D9F2"),
-        "sky/night1": ("#0D0A2B", "#0D0A2B"),
-        "sky/night2": ("#140F40", "#140F40"),
-        "sky/day1": ("#3359B3", "#3359B3"),
-        "sky/day2": ("#80B3F2", "#80B3F2"),
-        "sky/sunset1": ("#8C3366", "#8C3366"),
-        "sky/sunset2": ("#E67340", "#E67340"),
+        # The sky is the ground: titles, chips and gray copy lie straight on it,
+        # and the text roles sit at exactly 4.5:1 on surface/background
+        # (L 0.934). So by day every sky stop is at least that light, and the
+        # hour shows as hue: blue at noon, rose and peach at dusk, lavender at
+        # night. Dark keeps Kumo's own deep sky for all three.
+        "sky/night1": ((0.940, 0.032, 285.0), "#0D0A2B"),
+        "sky/night2": ((0.972, 0.018, 285.0), "#140F40"),
+        "sky/day1": ((0.938, 0.036, 245.0), "#3359B3"),
+        "sky/day2": ((0.975, 0.016, 240.0), "#80B3F2"),
+        "sky/sunset1": ((0.942, 0.036, 350.0), "#8C3366"),
+        "sky/sunset2": ((0.955, 0.045, 70.0), "#E67340"),
         "sky/cloud": ("#FFFFFF", "#FFFFFF"),
-        "sky/star": ("#FFFFFF", "#FFFFFF"),
-        "sky/rain": ("#FFFFFF", "#FFFFFF"),
+        # White marks vanish on a pale sky: by day the stars, the moon and the
+        # rain and snow are drawn in periwinkle ink.
+        "sky/star": ((0.800, 0.070, 285.0), "#FFFFFF"),
+        "sky/rain": ((0.740, 0.080, 250.0), "#FFFFFF"),
         "sky/sun": ("#FFD159", "#FFD159"),
-        "sky/moon": ("#F2F2FF", "#F2F2FF"),
+        "sky/moon": ((0.840, 0.065, 285.0), "#F2F2FF"),
     },
     "jellyfish": {
         "surface/background": ("#bfe9ee", "#041a2a"),
@@ -399,31 +459,31 @@ SKINS = {
     # Hanabi (花火), the co-op card game. Its five card suits are the semantic
     # pairs, as dose.wiki uses its dose-tier ramp, so a Piru warning reads in
     # colors a Hanabi player already knows. Dark is the game's own `Theme`; light
-    # is invented (a daytime festival on paper), since the game ships dark-only.
-    # The accent is the game's blue (0.4/0.6/1.0): 0.131 Oklab dE from the blue
-    # suit, clear of the 0.10 floor, and 3:1 on the card ungated. The wordmark's
-    # gold goes to `title/*`, as on the menu.
+    # is invented (the valley at first light), since the game ships dark-only.
+    # The wordmark's gold goes to `title/*`, as on the menu.
     "hanabi": {
         "surface/background": ("#EFEEF9", "#0F0F1F"),  # Theme.background 0.06/0.06/0.12
         "surface/card": ("#FFFFFF", "#24243D"),  # Theme.cardBackground 0.14/0.14/0.24
         "surface/input": ("#E6E5F3", "#1C1C33"),  # Theme.surface 0.11/0.11/0.20
-        "stroke": ("#C9C7E0", "#454569"),
-        "shadow": ("#6699FF", "#6699FF"),  # the soft surface's glow: Theme.accent
+        # Lamplight on an indigo night: the cards' hairline and glow are
+        # warm, and the accent is persimmon, the color of a sodium lamp.
+        # It sits between the red suit and the yellow one, a clear step from
+        # each, so a button is never read as either.
+        "stroke": ("#E2D6CC", "#4D4257"),
+        "shadow": ("#FF9E3D", "#FF9E3D"),
         "eyebrow": ("#5B5E85", "#9AA6D9"),
         "text/secondary": ("#6A6C8C", "#A8A8C4"),
-        "accent/text": ("#2E5FD9", "#8FB3FF"),
-        "accent/mark": ("#3D74E6", "#6699FF"),  # Theme.accent 0.4/0.6/1.0
-        "accent/on": ("#FFFFFF", "#0F0F1F"),
+        "accent/text": ("#B8501A", "#FFAE70"),
+        "accent/mark": ("#E8742E", "#FF9A4D"),
+        "accent/on": ("#FFFFFF", "#1A0F0A"),
         # The five suits, in Piru's semantic order.
         "semantic/success/text": ("#1E8A3C", "#2EC752"),  # green 0.18/0.78/0.32
         "semantic/success/accent": ("#2EA34A", "#2EC752"),
         "semantic/caution/text": ("#8A6A0F", "#F2C72E"),  # yellow 0.95/0.78/0.18
         "semantic/caution/accent": ("#D9A81E", "#F2C72E"),
-        # In light mode the gate pushes the accent and the blue suit to the same
-        # dark blue (0.03 Oklab dE), so the suit goes a step deeper (the pair
-        # measures 0.135). In dark mode the suit is too dark for copy on the
-        # night card, so the lightened twin is seeded directly: letting the gate
-        # push it lands 2.5% outside P3 and the catalog clips it.
+        # In dark mode the blue suit is too dark for copy on the night card,
+        # so the lightened twin is seeded directly: letting the gate push it
+        # lands 2.5% outside P3 and the catalog clips it.
         "semantic/info/text": ("#17369E", "#5788FB"),  # blue 0.22/0.42/0.95
         "semantic/info/accent": ("#1943C8", "#386BF2"),
         "semantic/danger/text": ("#C42323", "#EB3838"),  # red 0.92/0.22/0.22
@@ -441,7 +501,14 @@ SKINS = {
         "burst/blue": ("#386BF2", "#386BF2"),
         "burst/white": ("#E0E0F0", "#E0E0F0"),
         "burst/spark": ("#FFFFFF", "#FFFFFF"),  # the white core every burst ends on
-        "burst/star": ("#8C93C4", "#FFFFFF"),  # the menu's static 50-star field
+        "burst/star": ("#8C93C4", "#FFFFFF"),
+        # The valley: its lamps (amber at first light, sodium gold by night),
+        # the hills and roofs as silhouettes, the powder's smoke lying over
+        # it, and the smoke one shell leaves.
+        "valley/lamp": ("#D9612A", "#FFB060"),
+        "valley/hill": ("#A9A8C9", "#06060F"),
+        "valley/haze": ("#F6F0F4", "#9A8F99"),
+        "valley/smoke": ("#9C9ABF", "#8A8FB5"),
     },
     # Selenia (the natal-chart app; its source folder is named Ecliptica). Dark
     # is its own Theme; light is invented (the chart as an engraving on vellum),
@@ -566,6 +633,40 @@ SKINS = {
     # wheel clear of the pink accent: blood orange danger, lemon caution, kiwi
     # success, blueberry info. The accent and the danger are the closest pair
     # (0.12 to 0.13 Oklab dE on text, as Hanabi's accent and blue suit are).
+    # Glyph: the author's Glyph Garden theme for Discord
+    # (`~/Developer/tools/glyph-garden-theme`, `src/theme.css` and the ink
+    # palette `P` in `src/flowers.js`), on the bracketed panels of ely.pink's
+    # glyph world. Near-black, iris lilac leading the accents, the theme's own
+    # status colors as the semantic pairs. Dark is the theme's tokens; it has
+    # no light side, so that one is made here: the same garden pressed on pale
+    # paper, every ink brought down until it reads there (`_pressed`).
+    "glyph": {
+        "surface/background": ((0.945, 0.016, 320), "#09070A"),  # --gg-bg-4
+        # A panel has no fill: the card is the ground itself, and its corner
+        # brackets are what says where it is.
+        "surface/card": ((0.945, 0.016, 320), "#09070A"),
+        "surface/input": ((0.910, 0.024, 320), "#140E15"),
+        "stroke": ((0.640, 0.085, 300), "#7F7596"),  # --gg-br, iris-pale, at the theme's strength
+        "shadow": ((0.600, 0.160, 295), "#A995F5"),  # --gg-iris
+        "eyebrow": ((0.450, 0.150, 295), "#CFBFFF"),  # --gg-accent-1
+        "text/secondary": ((0.480, 0.035, 340), "#B3A0AA"),  # --gg-text-4
+        "accent/text": ((0.450, 0.170, 295), "#CFBFFF"),  # --gg-accent-1, links: iris lilac
+        "accent/mark": ((0.560, 0.180, 295), "#A995F5"),  # --gg-iris, the lead accent
+        "accent/on": ("#FFFFFF", "#14090E"),  # --gg-text-on-light
+        "semantic/success/text": ((0.450, 0.100, 165), "#72D8AB"),  # --gg-green-1
+        "semantic/success/accent": ((0.560, 0.110, 165), "#46BE8C"),  # --gg-green-2, the stems
+        "semantic/caution/text": ((0.470, 0.100, 70), "#FFD9AA"),  # --gg-yellow-1
+        "semantic/caution/accent": ((0.640, 0.130, 70), "#FFC27A"),  # --gg-yellow-2, the anthers
+        "semantic/info/text": ((0.450, 0.130, 275), "#BCC7FF"),  # --gg-blue-1
+        "semantic/info/accent": ((0.560, 0.140, 275), "#93A9F5"),  # --gg-blue-2
+        "semantic/danger/text": ((0.480, 0.200, 18), "#FF6F86"),  # --gg-red-1
+        "semantic/danger/accent": ((0.580, 0.220, 18), "#FF4562"),  # --gg-red-2
+        "title/fill": ((0.270, 0.050, 320), "#F3E1E8"),  # --gg-text-2
+        "title/stroke": ((0.270, 0.050, 320), "#09070A"),
+        "title/shadow": ((0.600, 0.160, 295), "#A995F5"),
+        # Scene only: the theme's inks.
+        **{f"garden/{name}": (_pressed(hexv), hexv) for name, hexv in _GARDEN_INKS.items()},
+    },
     "kaleidoscope": {
         "surface/background": ((0.960, 0.025, 345.0), (0.165, 0.050, 305.0)),
         "surface/card": ((0.990, 0.010, 345.0), (0.225, 0.060, 305.0)),

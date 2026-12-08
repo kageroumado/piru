@@ -439,7 +439,7 @@ struct StockAmountText: View {
                     .font(style.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(status.numberColor)
-                Text(item.unit)
+                Text(item.unit.unitDisplay(for: item.currentQuantity))
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryLabel)
             }

@@ -123,6 +123,7 @@ struct DecoyJournalTests {
         let directory = fixture.lens.directory
         let alice = try directory.addProfile(name: "Alice")
         _ = directory.activate(alice.id)
+        PrivacySettings.setAppLockEnabled(true, defaults: fixture.lens.defaults)
         let journal = fixture.journal()
         try await journal.turnOn()
         let decoy = try #require(directory.decoyProfile)
@@ -173,13 +174,18 @@ struct DecoyJournalTests {
     }
 
     @Test
-    func `The shortcut works only while Back Tap is on`() async throws {
+    func `The shortcut works only while Back Tap and App Lock are on`() async throws {
         let fixture = try DecoyFixture()
         let journal = fixture.journal()
         await journal.shortcutRan()
         #expect(!journal.isShowing)
 
         try await journal.turnOn()
+        // With App Lock off there is no way back: the shortcut does nothing.
+        await journal.shortcutRan()
+        #expect(!journal.isShowing)
+
+        PrivacySettings.setAppLockEnabled(true, defaults: fixture.lens.defaults)
         journal.setAllowsShortcut(false)
         await journal.shortcutRan()
         #expect(!journal.isShowing)
@@ -191,6 +197,7 @@ struct DecoyJournalTests {
     @Test
     func `Every Launch opens the decoy on a cold launch and on every lock`() async throws {
         let fixture = try DecoyFixture()
+        PrivacySettings.setAppLockEnabled(true, defaults: fixture.lens.defaults)
         let journal = fixture.journal()
         try await journal.turnOn()
         journal.setShowsEveryLaunch(true)
@@ -219,11 +226,71 @@ struct DecoyJournalTests {
         launched.setShowsEveryLaunch(false)
         launched.prepareLaunch()
         #expect(!launched.isShowing)
+
+        // With App Lock turned off there is no way back: Every Launch opens
+        // nothing.
+        launched.setShowsEveryLaunch(true)
+        PrivacySettings.setAppLockEnabled(false, defaults: fixture.lens.defaults)
+        launched.prepareLaunch()
+        #expect(!launched.isShowing)
+    }
+
+    @Test
+    func `A launch that finds the decoy showing with no real passcode opens the user's own journal`() async throws {
+        let fixture = try DecoyFixture()
+        let directory = fixture.lens.directory
+        let alice = try directory.addProfile(name: "Alice")
+        _ = directory.activate(alice.id)
+        let lock = AppLockStore(
+            vault: fixture.vault, biometrics: { _ in nil }, defaults: fixture.lens.defaults, answerDuration: .zero,
+        )
+        try await lock.enable(passcode: "111111")
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        await journal.opening(.decoy)
+
+        // App Lock turned off from the decoy keeps the real passcode: the
+        // decoy stays, and the way back is turning it on there again.
+        try await lock.disable()
+        let relaunched = fixture.lens.relaunched()
+        let launched = fixture.journal(over: relaunched)
+        var leaves = 0
+        launched.left = { leaves += 1 }
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(launched.isShowing)
+
+        // App Lock that reads as off while the real passcode is still there
+        // was lost, not turned off: the decoy stays.
+        PrivacySettings.setAppLockEnabled(false, defaults: fixture.lens.defaults)
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(launched.isShowing)
+
+        // Nor does a Keychain that can't be read say the passcode is gone,
+        // whatever App Lock reads as: the decoy stays.
+        PrivacySettings.setAppLockEnabled(false, defaults: fixture.lens.defaults)
+        fixture.storage.setDeviceLocked(true)
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(launched.isShowing)
+        fixture.storage.setDeviceLocked(false)
+
+        // App Lock turned off from the user's own journal forgot the real
+        // passcode, and nothing else brings that journal back: the launch does.
+        try await fixture.vault.remove()
+        await lock.reconcile()
+        await launched.finishLaunch()
+        #expect(!launched.isShowing)
+        #expect(leaves == 1)
+        #expect(relaunched.activeProfileID == alice.id)
+        #expect(fixture.lens.relaunched().lens == .real)
     }
 
     @Test
     func `A launch that opens the decoy ends the Live Activity of the user's own journal`() async throws {
         let fixture = try DecoyFixture()
+        PrivacySettings.setAppLockEnabled(true, defaults: fixture.lens.defaults)
         let journal = fixture.journal()
         try await journal.turnOn()
 

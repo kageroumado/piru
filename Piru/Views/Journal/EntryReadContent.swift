@@ -253,7 +253,7 @@ struct EntryReadHero: View {
         if entry.combinationName != nil {
             // Fractions of a milliliter are the point of a liquid, so the
             // volume keeps the dose rounding rather than one decimal.
-            return "\(ml.doseFormatted) mL · \(abv.doseFormatted) \(entry.unit)/mL"
+            return "\(ml.doseFormatted) mL · \(abv.doseFormatted) \(entry.unit.unitDisplay(for: abv))/mL"
         }
         // Percent by volume only for a substance whose own input is ABV
         // (alcohol); any other solution in grams reads as g/mL.

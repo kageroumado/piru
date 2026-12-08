@@ -66,15 +66,12 @@ struct LabCalibrationCard<Controls: View>: View {
     }
 
     private func labRow(_ lab: LabMeasurement) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lab.date, format: .dateTime.year().month(.abbreviated).day())
-                    .font(.subheadline)
-                Text("\(analyte.fromCanonical(lab.value, to: lab.inputUnit).formatted(.number.precision(.fractionLength(1)))) \(lab.inputUnit)")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryLabel)
-            }
-            Spacer()
+        LabResultRow(
+            date: lab.date,
+            value: analyte.fromCanonical(lab.value, to: lab.inputUnit),
+            unit: lab.inputUnit,
+            onDelete: { onDelete(lab) },
+        ) {
             Button {
                 onToggleExclude(lab)
             } label: {
@@ -84,13 +81,46 @@ struct LabCalibrationCard<Controls: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(lab.excludedFromCalibration ? Text("Excluded from calibration") : Text("Included in calibration"))
         }
+    }
+}
+
+// MARK: - Lab result row
+
+/// One lab result in a card: its date and value, an optional trailing control,
+/// and Delete in its context menu. Every lab result Piru lists, calibration or
+/// companion, is a row of this kind, so each one is removed the same way.
+struct LabResultRow<Accessory: View>: View {
+    let date: Date
+    let value: Double
+    let unit: String
+    let onDelete: () -> Void
+    @ViewBuilder let accessory: Accessory
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(date, format: .dateTime.year().month(.abbreviated).day())
+                    .font(.subheadline)
+                Text("\(value.formatted(.number.precision(.fractionLength(1)))) \(unit)")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            Spacer()
+            accessory
+        }
         .padding(.vertical, Spacing.xs)
         .contentShape(.rect)
         // A context menu, never .swipeActions: these rows sit in a card's stack,
         // and a swipe action reaches only List rows, on every platform.
         .contextMenu {
-            Button(role: .destructive) { onDelete(lab) } label: { Label("Delete", systemImage: "trash") }
+            Button(role: .destructive, action: onDelete) { Label("Delete", systemImage: "trash") }
         }
+    }
+}
+
+extension LabResultRow where Accessory == EmptyView {
+    init(date: Date, value: Double, unit: String, onDelete: @escaping () -> Void) {
+        self.init(date: date, value: value, unit: unit, onDelete: onDelete) { EmptyView() }
     }
 }
 

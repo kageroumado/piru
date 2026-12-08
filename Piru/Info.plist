@@ -5,6 +5,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.piru.app.live-activity-refresh</string>
+		<string>com.piru.app.med-reminder-resync</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -51,6 +52,7 @@
 		<string>JosefinSans-Variable.ttf</string>
 		<string>Shrikhand-Regular.ttf</string>
 		<string>HennyPenny-Regular.ttf</string>
+		<string>UnifrakturCook-Bold.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
