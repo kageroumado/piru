@@ -253,23 +253,20 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     /// What `person`'s devices are sent, as `resolved`, this record resolved, has it: while the
     /// journal is shared with them, the statements about everyone it is shared with, so their
-    /// devices know the other readers' devices and take what those wrote, and the stops signed
-    /// since the earliest statement about `person` the record holds, which a reader's device keeps
-    /// (``stops(since:)``) so an older part that still shares a stopped reader never brings them
-    /// back there; once sharing with them stopped, the statements about them alone. A stop from
-    /// before then concerns someone whose part their devices were never sent, so it stays with
-    /// the owner's devices.
+    /// devices know the other readers' devices and take what those wrote, and the stops of
+    /// everyone sharing with stopped, which a reader's device keeps (``stops()``) so an older part
+    /// that still shares a stopped reader never brings them back there; once sharing with them
+    /// stopped, the statements about them alone.
     func part(for person: UUID, in resolved: Resolved) -> Self {
         guard resolved.people[person]?.scope != nil else { return projection(for: person) }
         let stopped = Set(resolved.people.values.filter { $0.scope == nil }.map(\.person))
-        let since = decoded.values.filter { $0.person == person }.map(\.at).min() ?? .max
-        return projection(for: Set(resolved.shared).union([person])).union(stops(since: since).projection(for: stopped))
+        return projection(for: Set(resolved.shared).union([person])).union(stops().projection(for: stopped))
     }
 
-    /// The stops the record holds signed at or after `since`, without the tombstones.
-    func stops(since: Int64 = .min) -> Self {
+    /// The stops the record holds, without the tombstones.
+    func stops() -> Self {
         var stops = Self(journal: journal)
-        for (id, statement) in decoded where statement.kind == .stop && statement.at >= since {
+        for (id, statement) in decoded where statement.kind == .stop {
             stops.statements[id] = statements[id]
             stops.decoded[id] = statement
             stops.signedWith[id] = signedWith[id]
