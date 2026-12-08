@@ -1,13 +1,16 @@
 import Foundation
 
 /// What travels between devices besides the engine's batches and catch-up steps: the journal's
-/// membership and links records, the welcome the old device sends a new one, and a link notice.
-/// It shares the engine envelope's JSON shape, one key naming the kind (`{"membership":…}`,
-/// `{"links":…}`, `{"welcome":…}`, `{"linked":…}` beside `{"batch":…}` and `{"reconcile":…}`), so
-/// a build that reads only engine envelopes refuses it as one it cannot read and acknowledges it.
+/// membership and links records, the welcome the old device sends a new one, a link notice, the
+/// pairings one owner device sends the others, and a reader's leave. It shares the engine
+/// envelope's JSON shape, one key naming the kind (`{"membership":…}`, `{"links":…}`,
+/// `{"welcome":…}`, `{"linked":…}`, `{"pairings":…}`, `{"leave":…}` beside `{"batch":…}` and
+/// `{"reconcile":…}`), so a build that reads only engine envelopes refuses it as one it cannot
+/// read and acknowledges it.
 ///
 /// None needs a signature of its own: every statement of a record is signed by a member, a
-/// welcome by the old device under the join context, and a notice under the linked context.
+/// welcome by the old device under the join context, and a notice under the linked context. The
+/// pairings and a leave are taken only from the sender the relay authenticated.
 nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case membership(SyncMembershipRecord)
     /// A journal's links record (``SyncLinksRecord``): whole among the owner's devices, the part
@@ -16,8 +19,15 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case welcome(SignedSyncJoinWelcome)
     /// A journal another person shares with the owner, told by one owner device to the others.
     case linked(SignedSyncLinkNotice)
+    /// The pairings one owner device made, private keys included, sealed to the owner's other
+    /// active devices alone (``SyncAdoptedPairings``).
+    case pairings([SyncPairing])
+    /// A reader stopped following the journal, sent to the sharer's devices.
+    case leave(SyncLinkedLeave)
 
-    private static let prefixes = [#"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#].map { Data($0.utf8) }
+    private static let prefixes = [
+        #"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#, #"{"pairings":"#, #"{"leave":"#,
+    ].map { Data($0.utf8) }
 
     /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin
     /// with a control key are decoded, so a batch is parsed once, by the engine.
@@ -89,25 +99,29 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
+    /// Sends the record to each of the owner's devices and those of the people the journal is
+    /// shared with now, who check the links statements they are sent against it, that was not sent
+    /// it as it stands: a device admitted since the last send gets it too.
     private static func shareRecord(
         _ record: SyncMembershipRecord, members: SyncMembershipStore, identity: SyncIdentity,
         transport: any SyncTransport,
     ) async throws {
-        guard members.needsSharing(record) else { return }
-        // The owner's devices and those of the people the journal is shared with now, who check
-        // the links statements they are sent against it.
         let resolved = try record.resolve()
-        let peers = members.links(for: record.journal).resolve(resolved).membership(over: resolved)
-            .recipients(besides: identity.device)
-        if !peers.isEmpty {
-            do {
-                try await transport.send(SyncControlEnvelope.membership(record).encoded, to: peers)
-            } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
-                // Sent again whole on a later pass; merging a record twice changes nothing.
-                return
-            }
+        let digest = SyncMembershipStore.digest(record)
+        let sent = members.recordSent(record.journal)
+        let owed = members.links(for: record.journal).resolve(resolved).membership(over: resolved)
+            .recipients(besides: identity.device).filter { sent[$0] != digest }
+        guard !owed.isEmpty else { return }
+        do {
+            try await transport.send(SyncControlEnvelope.membership(record).encoded, to: owed)
+        } catch let SyncRelayError.undelivered(full) {
+            // The others are sent it again on a later pass; merging a record twice changes nothing.
+            try members.recordSent(record, to: owed.filter { !full.contains($0) })
+            return
+        } catch let error as SyncRelayError where error == .mailboxFull {
+            return
         }
-        try members.markShared(record)
+        try members.recordSent(record, to: owed)
     }
 
     /// Sends each device this one removed the removal and the statements it saw, once: its only
@@ -163,16 +177,16 @@ nonisolated enum SyncMembershipGossip {
             let part = links.part(for: person.person, in: resolved)
             guard members.linksNeedSending(part, record: record, to: person.person) else { continue }
             let devices = person.devices.values.filter { person.scope == nil || $0.active }.map(\.device).sorted()
-            let stranded = person.scope == nil && devices.isEmpty
             do {
                 if !devices.isEmpty {
                     try await transport.send(SyncControlEnvelope.links(part).encoded, to: devices)
-                } else if stranded, let relay = transport as? SyncRelayTransport {
+                } else if person.scope == nil {
+                    // A stop with nowhere to go yet stays owed until the record its share follows
+                    // is here.
                     let recipients = stopRecipients(of: person, members: members, own: own)
-                    if !recipients.isEmpty {
-                        try await relay.send(SyncControlEnvelope.membership(record).encoded, sealedFor: recipients)
-                        try await relay.send(SyncControlEnvelope.links(part).encoded, sealedFor: recipients)
-                    }
+                    guard let relay = transport as? SyncRelayTransport, !recipients.isEmpty else { continue }
+                    try await relay.send(SyncControlEnvelope.membership(record).encoded, sealedFor: recipients)
+                    try await relay.send(SyncControlEnvelope.links(part).encoded, sealedFor: recipients)
                 }
             } catch let error as SyncRelayError where error == .mailboxFull || error.isUndelivered {
                 continue

@@ -2,16 +2,16 @@ import Foundation
 import os
 
 /// The people the owner's journal is shared with and the journals shared with the owner, for
-/// Settings ▸ Sharing and a paired person's page, with Share My Journal and Stop Sharing.
+/// Settings ▸ Sharing and a paired person's page, with Share My Journal, Stop Sharing and Leave.
 @Observable
 final class SyncPeopleModel {
     static let shared = SyncPeopleModel()
 
     private(set) var status = SyncLinkedStatus()
-    /// A share or a stop is under way.
-    private(set) var working = false
-    /// The last share or stop failed; cleared by the next.
-    private(set) var failed = false
+    /// The people a share, a stop or a leave is under way for.
+    private(set) var working: Set<UUID> = []
+    /// The people whose last share, stop or leave failed; each is cleared by the next for them.
+    private(set) var failures: Set<UUID> = []
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     func load() async {
@@ -45,9 +45,10 @@ final class SyncPeopleModel {
         status.linked.contains { $0.sharer == person }
     }
 
-    /// Share My Journal, turning sync on first when it is off.
+    /// Share My Journal, turning sync on first when it is off. With someone already shared with,
+    /// it changes what they read to `scope`.
     func share(with person: UUID, scope: SyncShareScope) async {
-        await run("Journal not shared") {
+        await run(for: person, "Journal not shared") {
             var context = await SyncCoordinator.shared.joinContext
             if context == nil {
                 context = await SyncCoordinator.shared.turnOn()
@@ -60,19 +61,45 @@ final class SyncPeopleModel {
     }
 
     func stopSharing(with person: UUID) async {
-        await run("Sharing not stopped") {
+        await run(for: person, "Sharing not stopped") {
             try await SyncCoordinator.shared.stopSharing(with: person)
         }
     }
 
-    private func run(_ failure: String, _ body: () async throws -> Void) async {
-        working = true
-        defer { working = false }
+    /// Leave: stops following the journal `sharer` shares with the owner. What the owner logged
+    /// into it stays with them, and the sharer's devices stop sending.
+    func leave(_ sharer: UUID) async {
+        await run(for: sharer, "Journal not left") {
+            try await SyncCoordinator.shared.leave(sharer)
+        }
+    }
+
+    /// What unpairing `person` asks of sync while they are still paired: sharing with them stops,
+    /// the journal they share is left, and the pairings other owner devices sent for them are
+    /// forgotten here.
+    func unpair(_ person: UUID) async {
+        await load()
+        if scope(of: person) != nil {
+            await stopSharing(with: person)
+        }
+        if sharesWithOwner(person) {
+            await leave(person)
+        }
+        do {
+            try SyncAdoptedPairings.shared.forget(person: person)
+        } catch {
+            log.error("Pairings not forgotten: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func run(for person: UUID, _ failure: String, _ body: () async throws -> Void) async {
+        working.insert(person)
+        defer { working.remove(person) }
         do {
             try await body()
-            failed = false
+            failures.remove(person)
         } catch {
-            failed = true
+            failures.insert(person)
             log.error("\(failure, privacy: .public): \(String(describing: error), privacy: .public)")
         }
         await load()

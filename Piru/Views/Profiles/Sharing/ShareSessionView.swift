@@ -200,9 +200,11 @@ struct PeopleSection: View {
             presenting: unpairing,
         ) { person in
             Button("Unpair", role: .destructive) {
-                try? directory.removePerson(id: person.id)
-                SharedExperienceStore.shared.invalidate()
-                DoseLogService.shared.changed()
+                Task(name: "Unpair a person") {
+                    try? await directory.removePerson(id: person.id)
+                    SharedExperienceStore.shared.invalidate()
+                    DoseLogService.shared.changed()
+                }
             }
         } message: { person in
             Text("The sessions \(person.profile.name) sent are removed from this phone.")
