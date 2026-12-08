@@ -687,7 +687,7 @@ private struct HowEncryptionWorksSection: View {
                 HowItWorksRow(
                     icon: "arrow.triangle.2.circlepath",
                     title: "Sync",
-                    detail: "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+                    detail: "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
                 )
             }
             HowItWorksRow(
