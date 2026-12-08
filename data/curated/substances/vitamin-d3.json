@@ -11,37 +11,104 @@
     {
       "route": "oral",
       "unit": "IU",
-      "doses": {
-        "threshold": 400,
-        "light": {
-          "lower": 1000,
-          "upper": 2000
-        },
-        "common": {
-          "lower": 2000,
-          "upper": 5000
-        },
-        "strong": {
-          "lower": 5000,
-          "upper": 10000
-        },
-        "heavy": 10000
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 2000,
+        "highAmount": 2000,
+        "frequency": "once daily",
+        "courseDuration": "5.3 years (median)",
+        "notes": "Daily dose in VITAL, a randomized trial of 25,871 US adults (men 50 and over, women 55 and over), which did not lower invasive cancer or cardiovascular events; a trial regimen, not a recommendation.",
+        "source": "doi:10.1056/NEJMoa1809944"
       }
     }
   ],
   "effects": [
-    "Fat-soluble secosteroid hormone — activates 200+ genes",
-    "Bone mineralization, immune modulation, mood regulation",
-    "Widespread deficiency — especially at northern latitudes, dark skin, indoor workers",
-    "Optimal serum 25-OH-D: 40–80 ng/mL (expert-dependent)",
-    "Take with fat-containing meal for best absorption",
-    "Toxicity (hypercalcemia) rare below 10,000 IU/day but possible with prolonged high doses; pair with K2"
+    "Inactive itself: the liver and kidney convert it to calcitriol, which acts through the vitamin D receptor",
+    "Increases calcium absorption from the gut; needed for bone mineralization",
+    "Low levels are more likely with little sun, dark skin, older age, obesity or poor fat absorption",
+    "No target blood level is established; 20 ng/mL is enough for most people by the National Academies' cutoff, and levels above 50 ng/mL have been linked to adverse effects",
+    "Absorbed with dietary fat; a fat-containing meal raised peak blood levels of a dose by about a third",
+    "Toxicity is high blood calcium; unlikely below 10,000 IU a day; the adult upper limit is 4,000 IU a day"
   ],
-  "halfLifeMinutes": 34560,
+  "mechanismOfAction": {
+    "summary": "Prohormone of Calcitriol, the Vitamin D Receptor Ligand (Essential Nutrient)",
+    "description": "Cholecalciferol is inactive itself and needs two hydroxylations. In the liver it becomes 25-hydroxyvitamin D (25(OH)D), mainly through CYP2R1, a step with little if any feedback regulation; CYP27B1, chiefly in the kidney, then makes 1,25-dihydroxyvitamin D (calcitriol). Calcitriol binds the vitamin D receptor, a nuclear receptor that usually pairs with RXR to regulate gene transcription. Parathyroid hormone stimulates CYP27B1, while FGF23 and calcitriol itself inhibit it, and calcitriol induces CYP24A1, which breaks down both 25(OH)D and calcitriol. The result is greater calcium absorption from the gut and the calcium and phosphate levels that bone mineralization needs.",
+    "references": [
+      "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+      "doi:10.17226/13050",
+      "doi:10.1016/j.chembiol.2013.12.016"
+    ]
+  },
+  "description": "Vitamin D3 is made in the skin under UVB light and taken in from food and supplements. It is absorbed with dietary fat: a fat-containing meal raised the peak blood level of a single dose by about a third, though some is absorbed without fat. Absorbed cholecalciferol leaves the blood within hours to a day, largely into fat and muscle, and after one oral dose it was undetectable within a week; the 25(OH)D made from it peaks about a week after the dose and has a half-life of about two weeks. Taken daily, it raised blood 25(OH)D to a plateau by about three months. The US dietary allowance is 600 IU a day to age 70 and 800 IU after; the upper limit for adults, 4,000 IU a day, was set from a no-adverse-effect intake of 10,000 IU a day. Toxicity is hypercalcemia, usually with 25(OH)D above 150 ng/mL, and has come from supplements made with many times the labeled amount. In large trials, 2,000 IU a day for about five years did not lower cancer, cardiovascular events, fractures or depression, monthly doses did not lower mortality, and a yearly 500,000 IU dose increased falls and fractures.",
+  "descriptionReferences": [
+    "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+    "doi:10.17226/13050",
+    "doi:10.1016/j.jand.2014.09.014",
+    "doi:10.1016/j.jsbmb.2021.106034",
+    "doi:10.1210/jc.2014-1714",
+    "doi:10.1093/ajcn/73.2.288",
+    "doi:10.1542/peds.2013-0711",
+    "doi:10.1056/NEJMoa1809944",
+    "doi:10.1056/NEJMoa2202106",
+    "doi:10.1001/jama.2020.10224",
+    "doi:10.1016/S2213-8587(21)00345-4",
+    "doi:10.1001/jama.2010.594"
+  ],
+  "misconceptions": [
+    {
+      "claim": "More vitamin D is better, and megadoses are safe",
+      "correction": "Not supported. In a trial of 2,256 women aged 70 and over, a single **500,000 IU** dose each year for 3 to 5 years **increased** falls (incidence rate ratio 1.15, 95% CI 1.02–1.30) and fractures (rate ratio 1.26, 95% CI 1.00–1.59). In 311 healthy adults aged 55 to 70, 3 years of 4,000 or 10,000 IU a day gave statistically significant **lower** radial bone density than 400 IU a day, and tibial density was lower with 10,000 IU a day; bone strength did not differ significantly. The National Academies set the adult upper limit at **4,000 IU a day**, from a no-adverse-effect intake of 10,000 IU a day.",
+      "citations": [
+        {
+          "ref": "doi:10.1001/jama.2010.594",
+          "role": "refutes",
+          "note": "Sanders 2010 · annual 500,000 IU, falls and fractures"
+        },
+        {
+          "ref": "doi:10.1001/jama.2019.11889",
+          "role": "refutes",
+          "note": "Burt 2019 · 4,000 and 10,000 IU/day for 3 years vs 400 IU/day"
+        },
+        {
+          "ref": "doi:10.17226/13050",
+          "role": "refutes",
+          "note": "IOM 2011 · upper limit of 4,000 IU/day and its NOAEL basis"
+        }
+      ]
+    },
+    {
+      "claim": "Vitamin D lifts mood or prevents depression",
+      "correction": "Not shown. In VITAL-DEP, 18,353 adults aged 50 and over took 2,000 IU of vitamin D3 a day or placebo for a median of 5.3 years: vitamin D3 made **no statistically significant difference** in the incidence or recurrence of depression, in clinically relevant depressive symptoms, or in the change in mood scores. The NIH Office of Dietary Supplements likewise notes that supplementation has not been shown to prevent depression or treat depressive symptoms in clinical trials.",
+      "citations": [
+        {
+          "ref": "doi:10.1001/jama.2020.10224",
+          "role": "refutes",
+          "note": "Okereke 2020 · VITAL-DEP, 2,000 IU/day for a median of 5.3 years"
+        },
+        {
+          "ref": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+          "role": "refutes",
+          "note": "NIH ODS fact sheet · no depression benefit shown in trials"
+        }
+      ]
+    }
+  ],
   "sources": [
     "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+    "Institute of Medicine. Dietary Reference Intakes for Calcium and Vitamin D. Washington, DC: National Academies Press; 2011. Chapter 3, Overview of Vitamin D; Chapter 6, Tolerable Upper Intake Levels; doi:10.17226/13050; https://nap.nationalacademies.org/read/13050/chapter/5",
     "https://pubchem.ncbi.nlm.nih.gov/compound/5280795",
-    "https://en.wikipedia.org/wiki/Cholecalciferol"
+    "Bikle DD. Vitamin D metabolism, mechanism of action, and clinical applications. Chem Biol 2014;21(3):319-329; doi:10.1016/j.chembiol.2013.12.016",
+    "Dawson-Hughes B et al. Dietary fat increases vitamin D-3 absorption. J Acad Nutr Diet 2015;115(2):225-230; doi:10.1016/j.jand.2014.09.014",
+    "Best CM et al. Vitamin D kinetics in nonpregnant and pregnant women after a single oral dose of trideuterated vitamin D3. J Steroid Biochem Mol Biol 2022;216:106034; doi:10.1016/j.jsbmb.2021.106034",
+    "Jones KS et al. 25(OH)D2 half-life is shorter than 25(OH)D3 half-life and is influenced by DBP concentration and genotype. J Clin Endocrinol Metab 2014;99(9):3373-3381; doi:10.1210/jc.2014-1714",
+    "Vieth R, Chan PC, MacFarlane GD. Efficacy and safety of vitamin D3 intake exceeding the lowest observed adverse effect level. Am J Clin Nutr 2001;73(2):288-294; doi:10.1093/ajcn/73.2.288",
+    "Kara C et al. Vitamin D intoxication due to an erroneously manufactured dietary supplement in seven children. Pediatrics 2014;133(1):e240-e244; doi:10.1542/peds.2013-0711",
+    "Manson JE et al. Vitamin D supplements and prevention of cancer and cardiovascular disease. N Engl J Med 2019;380(1):33-44; doi:10.1056/NEJMoa1809944",
+    "LeBoff MS et al. Supplemental vitamin D and incident fractures in midlife and older adults. N Engl J Med 2022;387(4):299-309; doi:10.1056/NEJMoa2202106",
+    "Okereke OI et al. Effect of long-term vitamin D3 supplementation vs placebo on risk of depression or clinically relevant depressive symptoms and on change in mood scores. JAMA 2020;324(5):471-480; doi:10.1001/jama.2020.10224",
+    "Neale RE et al. The D-Health Trial: a randomised controlled trial of the effect of vitamin D on mortality. Lancet Diabetes Endocrinol 2022;10(2):120-128; doi:10.1016/S2213-8587(21)00345-4",
+    "Sanders KM et al. Annual high-dose oral vitamin D and falls and fractures in older women: a randomized controlled trial. JAMA 2010;303(18):1815-1822; doi:10.1001/jama.2010.594",
+    "Burt LA et al. Effect of high-dose vitamin D supplementation on volumetric bone density and bone strength: a randomized clinical trial. JAMA 2019;322(8):736-745; doi:10.1001/jama.2019.11889"
   ],
   "tags": [
     "supplement",
@@ -51,5 +118,11 @@
     "immunomodulator",
     "hormonal",
     "bone-health"
-  ]
+  ],
+  "cas": "67-97-0",
+  "pubchemCID": 5280795,
+  "inchikey": "QYSXJUFSXHHAJI-YRZJJWOYSA-N",
+  "formula": "C27H44O",
+  "molarMass": 384.6,
+  "smiles": "C[C@H](CCCC(C)C)[C@H]1CC[C@@H]\\2[C@@]1(CCC/C2=C\\C=C/3\\C[C@H](CCC3=C)O)C"
 }

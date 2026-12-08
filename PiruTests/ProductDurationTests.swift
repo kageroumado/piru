@@ -101,6 +101,24 @@ struct ProductDurationTests {
     }
 
     @Test
+    func `An Azstarys dose draws its envelope and a prodrug-paced body load`() throws {
+        let release = try #require(SubstanceLibrary.productRelease(for: "Azstarys"))
+        #expect(release.inputs.count == 2)
+        #expect(release.inputs.contains { if case .firstOrderHalfLife = $0.kind { true } else { false } })
+        #expect((SubstanceLibrary.productDuration(for: "Azstarys")?.total?.max ?? 0) >= 720)
+        let entry = DoseEntry(
+            substance: "Methylphenidate", amount: 40, unit: "mg", route: .oral, productName: "Azstarys",
+        )
+        #expect(!entry.drawsNoAcuteCurve)
+        let modeled = try #require(entry.modeledKinetics(substance: SubstanceLibrary.lookup("Methylphenidate")))
+        #expect(modeled.kinetics.peakMinutes < 3 * 60, "the immediate 30% peaks first, near the labeled 2 h")
+        #expect(
+            modeled.kinetics.terminalRate < PKModel.ke(fromHalfLifeMinutes: 210),
+            "the prodrug's conversion, not methylphenidate's clearance, sets the tail",
+        )
+    }
+
+    @Test
     func `Jornay PM has a body load without an effect envelope`() {
         let entry = DoseEntry(
             substance: "Methylphenidate", amount: 54, unit: "mg", route: .oral,

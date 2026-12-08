@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("DecimalInput")
-struct DecimalInputTests {
+nonisolated struct DecimalInputTests {
     private static let english = Locale(identifier: "en_US")
     private static let spanish = Locale(identifier: "es_ES")
     private static let chinese = Locale(identifier: "zh_Hans_CN")

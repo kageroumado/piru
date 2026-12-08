@@ -5,13 +5,11 @@ import Testing
 /// (Python pipeline, Swift app) must agree, or a PSID minted by the build fails
 /// to validate here. Pure logic; no built DB needed.
 @Suite("PSID")
-struct PSIDTests {
+nonisolated struct PSIDTests {
     static let alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
     /// The same linear-congruential generator + seed as the Python suite, so the
     /// generated payloads (and thus the exercised bodies) match byte-for-byte.
-    /// A plain value (no `Sequence` conformance — that would cross the project's
-    /// default `@MainActor` isolation).
     struct LCG {
         var x: UInt64
         mutating func next() -> UInt64 {
@@ -49,7 +47,11 @@ struct PSIDTests {
                     var bad = chars
                     bad[i] = c
                     let bodyPart = String(bad.dropLast())
-                    if try String(#require(PSID.iso7064CheckChar(bodyPart))) == String(#require(bad.last)) {
+                    guard let check = PSID.iso7064CheckChar(bodyPart) else {
+                        Issue.record("No check character for a valid mutation: \(String(bad))")
+                        return
+                    }
+                    if check == bad.last {
                         undetected += 1
                     }
                 }
@@ -70,7 +72,11 @@ struct PSIDTests {
                 var bad = chars
                 bad.swapAt(i, i + 1)
                 let bodyPart = String(bad.dropLast())
-                if try String(#require(PSID.iso7064CheckChar(bodyPart))) == String(#require(bad.last)) {
+                guard let check = PSID.iso7064CheckChar(bodyPart) else {
+                    Issue.record("No check character for a valid transposition: \(String(bad))")
+                    return
+                }
+                if check == bad.last {
                     undetected += 1
                 }
             }

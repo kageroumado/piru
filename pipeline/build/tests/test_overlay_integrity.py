@@ -53,11 +53,9 @@ _KNOWN_UNRESOLVED: set[str] = set()
 # them (as clean_curated_overlay.py does when a source exists) would lose all
 # dose/duration data. They need a human to supply per-compound numbers.
 _KNOWN_CROSS_CATEGORY_DOSE = {
-    frozenset({"CBN-O", "Delta-8-THC", "HHC", "Zinc Picolinate"}),
     frozenset({"Magnesium Glycinate", "Phosphatidylserine", "Sabroxy"}),
 }
 _KNOWN_CROSS_CATEGORY_DURATION = {
-    frozenset({"Alpha-Lipoic Acid", "Guaifenesin", "Sumatriptan"}),
     frozenset({"Gepirone", "Thiothixene"}),
     frozenset({"Methocarbamol", "Vitamin C"}),
     # A sole-source peak/offset identical in both files, so a suspected template.

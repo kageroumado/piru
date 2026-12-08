@@ -269,6 +269,15 @@ jobs:
         run: pipeline/fetch-db.sh
       - name: Select latest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            pipeline/fetch/collector/.build
+            ${{ runner.temp }}/SourcePackages
+          key: swift-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pipeline/fetch/collector/Package.swift', 'Piru.xcodeproj/project.pbxproj') }}
+          restore-keys: |
+            swift-spm-${{ runner.os }}-${{ runner.arch }}-
       - name: Build SubstanceCollector (SPM)
         run: swift build --package-path pipeline/fetch/collector
       # Requires a runner Xcode with the iOS 26 SDK + an iPhone 17 Pro simulator.
@@ -283,10 +292,13 @@ jobs:
           xcodebuild -scheme Piru \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
             build-for-testing 2>&1 | tee "$RUNNER_TEMP/build.log" | tail -20 \
             || { grep -E "(error|fatal error): " "$RUNNER_TEMP/build.log" | sort -u | head -60; exit 1; }
-      # A test over its allowance fails on its own and the run continues; the
-      # step limit catches a run in which nothing starts at all.
+      # A test over its allowance fails on its own and the run continues.
+      # The step limit catches a run in which nothing starts at all.
+      # Use the destination directly. Xcode's parallel simulator runner has
+      # hit both the 60-second test allowance and the step limit on hosted CI.
       - name: Test the app
         timeout-minutes: 25
         run: |
@@ -296,11 +308,23 @@ jobs:
           xcodebuild -scheme Piru \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 60 \
             -maximum-test-execution-time-allowance 120 \
+            -resultBundlePath "$RUNNER_TEMP/PiruTests.xcresult" \
             test-without-building 2>&1 | tee "$RUNNER_TEMP/test.log" \
             | awk '/Suite .* started|✘|recorded an issue|error:|Test run with|Testing started/ { print; fflush() }'
       - name: The end of the test log
         if: failure() || cancelled()
         run: tail -80 "$RUNNER_TEMP/test.log" 2>/dev/null || echo "no test log"
+      - name: Upload Swift test diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-test-diagnostics
+          path: |
+            ${{ runner.temp }}/test.log
+            ${{ runner.temp }}/PiruTests.xcresult
+          if-no-files-found: ignore
+          retention-days: 7

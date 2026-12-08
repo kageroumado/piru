@@ -2,9 +2,9 @@
   "name": "Zinc Picolinate",
   "aliases": [
     "Zinc",
-    "Zinc Bisglycinate",
+    "Zinc Citrate",
     "Zinc Gluconate",
-    "Zinc L-Carnosine"
+    "Zinc Bisglycinate"
   ],
   "category": "Supplement",
   "defaultRoute": "oral",
@@ -12,44 +12,69 @@
     {
       "route": "oral",
       "unit": "mg",
-      "doses": {
-        "threshold": 5,
-        "light": {
-          "lower": 10,
-          "upper": 25
-        },
-        "common": {
-          "lower": 25,
-          "upper": 50
-        },
-        "strong": {
-          "lower": 50,
-          "upper": 100
-        },
-        "heavy": 100
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 80,
+        "highAmount": 80,
+        "frequency": "once daily",
+        "courseDuration": "6.3 years (average follow-up)",
+        "notes": "Elemental zinc. Daily zinc in AREDS, 80 mg as zinc oxide with 2 mg of copper, in 3,640 people aged 55 to 80 with age-related macular degeneration ranging from early drusen to advanced disease in one eye; twice the US adult upper limit. A trial regimen, not a recommendation.",
+        "source": "doi:10.1001/archopht.119.10.1417"
       }
     }
   ],
   "effects": [
-    "Essential trace mineral — cofactor for 100+ enzymes, immune function, wound healing",
-    "Picolinate chelate may have superior absorption vs oxide",
-    "Immune function support — reduces cold duration when taken within 24 hours of onset",
-    "Testosterone synthesis cofactor",
-    "Chronic supplementation above 40mg/day depletes copper — pair with copper or monitor",
-    "GI irritation on empty stomach — take with food; nausea common above 50mg"
+    "Essential trace mineral needed for the activity of hundreds of enzymes, immune function and wound healing",
+    "About 61% of zinc from citrate or gluconate was absorbed and about 50% from oxide, from 10 mg taken without food by young adults; picolinate has had little study in humans",
+    "Taken during a cold, zinc (most of the treatment trials used lozenges) may shorten it by about two days (low-certainty evidence); it may do little or nothing to prevent colds",
+    "In nine marginally zinc-deficient older men, zinc raised low testosterone (uncontrolled study); in 14 men with enough zinc taking a zinc-magnesium product, it did not",
+    "Taken for weeks at 50 mg a day or more, zinc can lower copper status; the US adult upper limit, 40 mg a day, was set from this effect",
+    "Nausea, vomiting and stomach pain are the reported acute side effects; stomach upset has been reported at 50 to 150 mg a day"
   ],
-  "halfLifeMinutes": 1440,
+  "mechanismOfAction": {
+    "summary": "Essential Trace Element: Catalytic, Structural and Regulatory Cofactor (Essential Nutrient)",
+    "description": "Zinc's roles fall into three groups. Hundreds of enzymes, among them alcohol dehydrogenase and carbonic anhydrase, need it for catalytic activity; it holds the folded shape of zinc finger proteins, some of them transcription factors such as the vitamin D and retinoic acid receptors, and of copper-zinc superoxide dismutase; and by binding the transcription factor MTF1 it switches on genes such as metallothionein. In the gut, extra zinc induces metallothionein in the lining cells, which binds copper and keeps it from passing into the blood. Zinc acetate treats Wilson disease this way, and the same effect is how long, high zinc intake lowers copper status.",
+    "references": [
+      "doi:10.17226/10026",
+      "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c4fb943-4b2f-273d-e063-6394a90abb47"
+    ]
+  },
+  "description": "Zinc is an essential mineral found in meat, shellfish, legumes and whole grains. Supplement labels state the amount of elemental zinc, not the weight of the salt it comes in, and the doses here are elemental zinc. Absorption falls as a fraction as the dose rises; from 10 mg taken without food, about 61% was absorbed from zinc citrate and from zinc gluconate and about 50% from zinc oxide, while zinc picolinate has had little study in humans. Food reduces absorption, and so did the acid-lowering drug omeprazole in a small study. Over 85% of body zinc sits in muscle and bone and only about 0.1% in plasma, whose level is held in a narrow range. After a single dose of polaprezinc, a zinc compound, the rise in blood zinc faded within hours, but zinc stays in the body: whole-body zinc turns over with half-lives of about 12.5 days and about 300 days. The US dietary allowance for adults is 11 mg a day for men and 8 mg for women. The upper limit is 40 mg a day in the US and 25 mg a day in the EU, both set from effects on copper status: weeks at 50 mg a day or more can lower copper, and copper deficiency from long zinc use has caused anemia, low white cell counts and spinal cord and nerve damage. Nausea, vomiting and stomach pain are the reported acute side effects; stomach upset has been reported at 50 to 150 mg a day. Zinc taken together with quinolone or tetracycline antibiotics, or with penicillamine, lowers their absorption; the ciprofloxacin and penicillamine labels set the doses apart. Thiazide diuretics raise zinc loss in urine.",
+  "descriptionReferences": [
+    "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+    "doi:10.17226/10026",
+    "doi:10.3945/jn.113.181487",
+    "pmid:12546170",
+    "doi:10.1111/cts.70278",
+    "https://www.efsa.europa.eu/sites/default/files/efsa_rep/blobserver_assets/ndatolerableuil.pdf",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c4fb943-4b2f-273d-e063-6394a90abb47",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=594d7a82-af1d-41c4-98ee-0ea6895fc237"
+  ],
   "sources": [
     "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
-    "https://pubchem.ncbi.nlm.nih.gov/compound/73523",
-    "https://en.wikipedia.org/wiki/Zinc_picolinate"
+    "Institute of Medicine. Dietary Reference Intakes for Vitamin A, Vitamin K, Arsenic, Boron, Chromium, Copper, Iodine, Iron, Manganese, Molybdenum, Nickel, Silicon, Vanadium, and Zinc. Washington, DC: National Academy Press; 2001. Chapter 12, Zinc; doi:10.17226/10026; https://nap.nationalacademies.org/read/10026/chapter/14",
+    "Scientific Committee on Food. Opinion on the Tolerable Upper Intake Level of Zinc (expressed 5 March 2002). In: EFSA, Tolerable Upper Intake Levels for Vitamins and Minerals, 2006; https://www.efsa.europa.eu/sites/default/files/efsa_rep/blobserver_assets/ndatolerableuil.pdf",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/9904746",
+    "GALZIN (zinc acetate) capsules, prescribing information, Eton Pharmaceuticals, revised 09/2025; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c4fb943-4b2f-273d-e063-6394a90abb47",
+    "Wegmüller R, Tay F, Zeder C, Brnic M, Hurrell RF. Zinc absorption by young adults from supplemental zinc citrate is comparable with that from zinc gluconate and higher than from zinc oxide. J Nutr 2014;144(2):132-136; doi:10.3945/jn.113.181487",
+    "Ozutemiz AO, Aydin HH, Isler M, Celik HA, Batur Y. Effect of omeprazole on plasma zinc levels after oral zinc administration. Indian J Gastroenterol 2002;21(6):216-218; https://pubmed.ncbi.nlm.nih.gov/12546170/",
+    "Xiao M, Dou T, Ji J, et al. Pharmacokinetics and safety of polaprezinc granules oral administration in healthy Chinese volunteers under fasting and fed conditions. Clin Transl Sci 2025;18(7):e70278; doi:10.1111/cts.70278",
+    "Age-Related Eye Disease Study Research Group. A randomized, placebo-controlled, clinical trial of high-dose supplementation with vitamins C and E, beta carotene, and zinc for age-related macular degeneration and vision loss: AREDS report no. 8. Arch Ophthalmol 2001;119(10):1417-1436; doi:10.1001/archopht.119.10.1417",
+    "Nault D, Machingo TA, Shipper AG, et al. Zinc for prevention and treatment of the common cold. Cochrane Database Syst Rev 2024;5:CD014914; doi:10.1002/14651858.CD014914.pub2",
+    "Prasad AS, Mantzoros CS, Beck FW, Hess JW, Brewer GJ. Zinc status and serum testosterone levels of healthy adults. Nutrition 1996;12(5):344-348; doi:10.1016/s0899-9007(96)80058-x",
+    "Koehler K, Parr MK, Geyer H, Mester J, Schänzer W. Serum testosterone and urinary excretion of steroid hormone metabolites after administration of a high-dose zinc supplement. Eur J Clin Nutr 2009;63(1):65-70; doi:10.1038/sj.ejcn.1602899",
+    "Ciprofloxacin tablets, prescribing information (DailyMed); https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "Tetracycline hydrochloride capsules, prescribing information (DailyMed); https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "Penicillamine capsules, prescribing information (DailyMed); https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=594d7a82-af1d-41c4-98ee-0ea6895fc237"
   ],
   "tags": [
     "supplement",
     "mineral",
     "OTC",
     "immune",
-    "testosterone",
     "antioxidant"
   ]
 }

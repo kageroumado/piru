@@ -5,7 +5,19 @@
   "title": "Prevalence and persistence of psychiatric disorders in youth after detention: a prospective longitudinal study",
   "year": "2012"
  },
+ "doi:10.1001/archinte.165.10.1167": {
+  "journal": "Archives of internal medicine",
+  "subjects": [],
+  "title": "Oral cyanocobalamin supplementation in older people with vitamin B12 deficiency: a dose-finding trial",
+  "year": "2005"
+ },
  "doi:10.1001/archinte.1996.00440170027004": null,
+ "doi:10.1001/archopht.119.10.1417": {
+  "journal": "Archives of Ophthalmology",
+  "subjects": [],
+  "title": "A Randomized, Placebo-Controlled, Clinical Trial of High-Dose Supplementation With Vitamins C and E, Beta Carotene, and Zinc for Age-Related Macular Degeneration and Vision Loss",
+  "year": 2001
+ },
  "doi:10.1001/archpsyc.1993.01820180046005": {
   "journal": "Archives of general psychiatry",
   "subjects": [],
@@ -13,11 +25,47 @@
   "year": "1993"
  },
  "doi:10.1001/archpsyc.55.10.946": null,
+ "doi:10.1001/archsurg.1993.01420240099018": {
+  "journal": "Archives of surgery (Chicago, Ill. : 1960)",
+  "subjects": [],
+  "title": "Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency",
+  "year": "1993"
+ },
  "doi:10.1001/jama.2009.351": {
   "journal": "JAMA",
   "subjects": [],
   "title": "Effects of Modafinil on Dopamine and Dopamine Transporters in the Male Human Brain",
   "year": 2009
+ },
+ "doi:10.1001/jama.2010.594": {
+  "journal": "JAMA",
+  "subjects": [],
+  "title": "Annual High-Dose Oral Vitamin D and Falls and Fractures in Older Women",
+  "year": 2010
+ },
+ "doi:10.1001/jama.2019.11889": {
+  "journal": "JAMA",
+  "subjects": [],
+  "title": "Effect of High-Dose Vitamin D Supplementation on Volumetric Bone Density and Bone Strength",
+  "year": 2019
+ },
+ "doi:10.1001/jama.2020.10224": {
+  "journal": "JAMA",
+  "subjects": [],
+  "title": "Effect of Long-term Vitamin D\n                    <sub>3</sub>\n                    Supplementation vs Placebo on Risk of Depression or Clinically Relevant Depressive Symptoms and on Change in Mood Scores",
+  "year": 2020
+ },
+ "doi:10.1001/jama.295.1.58": {
+  "journal": "JAMA",
+  "subjects": [],
+  "title": "L-Arginine Therapy in Acute Myocardial Infarction",
+  "year": 2006
+ },
+ "doi:10.1001/jamaneurol.2014.131": {
+  "journal": "JAMA neurology",
+  "subjects": [],
+  "title": "A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit",
+  "year": "2014"
  },
  "doi:10.1002/(sici)1098-2396(199809)30:1<49::aid-syn6>3.0.co;2-k": {
   "journal": "Synapse (New York, N.Y.)",
@@ -42,6 +90,42 @@
   "subjects": [],
   "title": "Effect of food on the pharmacokinetics of osmotic controlled-release methylphenidate HCl in healthy subjects",
   "year": "2000"
+ },
+ "doi:10.1002/14651858.cd003158": {
+  "journal": "Cochrane Database of Systematic Reviews",
+  "subjects": [],
+  "title": "Acetyl-l-carnitine for dementia",
+  "year": 2003
+ },
+ "doi:10.1002/14651858.cd004655.pub3": {
+  "journal": "The Cochrane database of systematic reviews",
+  "subjects": [],
+  "title": "Oral vitamin B&lt;sub&gt;12&lt;/sub&gt; versus intramuscular vitamin B&lt;sub&gt;12&lt;/sub&gt; for vitamin B&lt;sub&gt;12&lt;/sub&gt; deficiency",
+  "year": "2018"
+ },
+ "doi:10.1002/14651858.cd008650.pub2": {
+  "journal": "Cochrane Database of Systematic Reviews",
+  "subjects": [],
+  "title": "Green tea for weight loss and weight maintenance in overweight or obese adults",
+  "year": 2012
+ },
+ "doi:10.1002/14651858.cd011265.pub2": {
+  "journal": "Cochrane Database of Systematic Reviews",
+  "subjects": [],
+  "title": "Acetyl-L-carnitine for the treatment of diabetic peripheral neuropathy",
+  "year": 2019
+ },
+ "doi:10.1002/14651858.cd012967.pub2": {
+  "journal": "The Cochrane database of systematic reviews",
+  "subjects": [],
+  "title": "Alpha-lipoic acid for diabetic peripheral neuropathy",
+  "year": "2024"
+ },
+ "doi:10.1002/14651858.cd014914.pub2": {
+  "journal": "Cochrane Database of Systematic Reviews",
+  "subjects": [],
+  "title": "Zinc for prevention and treatment of the common cold",
+  "year": 2024
  },
  "doi:10.1002/1873-3468.12649": {
   "journal": "FEBS letters",
@@ -157,6 +241,12 @@
   "subjects": [],
   "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for <i>CYP2D6</i>, <i>OPRM1</i>, and <i>COMT</i> Genotypes and Select Opioid Therapy",
   "year": 2021
+ },
+ "doi:10.1002/cpt.2682": {
+  "journal": "Clinical Pharmacology &amp; Therapeutics",
+  "subjects": [],
+  "title": "Exposure of Fexofenadine, but Not Pseudoephedrine, Is Markedly Decreased by Green Tea Extract in Healthy Volunteers",
+  "year": 2022
  },
  "doi:10.1002/cpt.2821": {
   "journal": "Clinical Pharmacology &amp; Therapeutics",
@@ -423,6 +513,18 @@
   "title": "In Vitro Metabolism of 1\u2010Benzoyl\u2010Lysergic Acid Diethylamide (1Bz\u2010LSD) and Identification of a Deethylated Metabolite (1Bz\u2010LAE) Using a Synthesized Reference Standard",
   "year": 2026
  },
+ "doi:10.1002/hep.31538": {
+  "journal": "Hepatology",
+  "subjects": [],
+  "title": "HLA\u2010B*35:01 and Green Tea\u2013Induced Liver Injury",
+  "year": 2021
+ },
+ "doi:10.1002/hup.1263": {
+  "journal": "Human Psychopharmacology: Clinical and Experimental",
+  "subjects": [],
+  "title": "Epigallocatechin gallate, cerebral blood flow parameters, cognitive performance and mood in healthy humans: a double\u2010blind, placebo\u2010controlled, crossover investigation",
+  "year": 2012
+ },
  "doi:10.1002/hup.2298": {
   "journal": "Human Psychopharmacology: Clinical and Experimental",
   "subjects": [],
@@ -440,6 +542,12 @@
   "subjects": [],
   "title": "Melanocortin-derived tripeptide KPV has anti-inflammatory potential in murine models of inflammatory bowel disease",
   "year": "2008"
+ },
+ "doi:10.1002/iub.40": {
+  "journal": "IUBMB Life",
+  "subjects": [],
+  "title": "Is \u03b1\u2010lipoic acid a scavenger of reactive oxygen species <i>in vivo</i>? Evidence for its initiation of stress signaling pathways that promote endogenous antioxidant capacity",
+  "year": 2008
  },
  "doi:10.1002/j.1552-4604.1982.tb02662.x": {
   "journal": "Journal of clinical pharmacology",
@@ -470,6 +578,12 @@
   "subjects": [],
   "title": "Diphenhydramine: pharmacokinetics and pharmacodynamics in elderly adults, young adults, and children",
   "year": "1990"
+ },
+ "doi:10.1002/jcph.1605": {
+  "journal": "The Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "Gastrointestinal Tolerability and Absorption of<i>R\u2010</i>Versus<i>R,S\u2010</i>Lipoic Acid in Progressive Multiple Sclerosis: A Randomized Crossover Trial",
+  "year": 2020
  },
  "doi:10.1002/jcph.305": {
   "journal": "Journal of clinical pharmacology",
@@ -554,6 +668,12 @@
   "subjects": [],
   "title": "Modulation of neurotrophic factors in the treatment of dementia, stroke and TBI: Effects of Cerebrolysin",
   "year": 2023
+ },
+ "doi:10.1002/mnfr.70316": {
+  "journal": "Molecular nutrition & food research",
+  "subjects": [],
+  "title": "Low Bioavailability and High TMAO Production: Novel Insights Into Acetylcarnitine and Carnitine Metabolism",
+  "year": "2025"
  },
  "doi:10.1002/phar.2117": {
   "journal": "Pharmacotherapy",
@@ -688,6 +808,12 @@
   "title": "Single and multiple dose pharmacokinetics of etizolam in healthy subjects",
   "year": 1991
  },
+ "doi:10.1007/bf00314926": {
+  "journal": "European Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetics of IV and oral acetyl-L-carnitine in a multiple dose regimen in patients with senile dementia of Alzheimer type",
+  "year": 1992
+ },
  "doi:10.1007/bf00373920": {
   "journal": "Pfl\ufffdgers Archiv European Journal of Physiology",
   "subjects": [],
@@ -718,6 +844,12 @@
   "title": "Pharmacokinetics of the oral narcotic analgesic bezitramide and preliminary observations on its effect on experimentally induced pain",
   "year": "1984"
  },
+ "doi:10.1007/bf00973749": {
+  "journal": "Neurochemical Research",
+  "subjects": [],
+  "title": "Acetyl-l-carnitine as a precursor of acetylcholine",
+  "year": 1990
+ },
  "doi:10.1007/bf01252511": {
   "journal": "Journal of Neural Transmission",
   "subjects": [],
@@ -747,6 +879,12 @@
   "subjects": [],
   "title": "The pharmacokinetics of yohimbine in man",
   "year": "1987"
+ },
+ "doi:10.1007/bf02980169": {
+  "journal": "Archives of pharmacal research",
+  "subjects": [],
+  "title": "HPLC determination and pharmacokinetics of endogenous acetyl-L-carnitine (ALC) in human volunteers orally administered a single dose of ALC",
+  "year": "2004"
  },
  "doi:10.1007/bf03189650": {
   "journal": "European Journal of Drug Metabolism and Pharmacokinetics",
@@ -1012,6 +1150,12 @@
   "title": "Unintended consequences of reducing QT-alert overload in a computerized physician order entry system",
   "year": 2009
  },
+ "doi:10.1007/s00228-018-2436-2": {
+  "journal": "European Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "Role of (\u2212)-epigallocatechin gallate in the pharmacokinetic interaction between nadolol and green tea in healthy volunteers",
+  "year": 2018
+ },
  "doi:10.1007/s00702-010-0507-3": {
   "journal": "Journal of neural transmission (Vienna, Austria : 1996)",
   "subjects": [],
@@ -1023,6 +1167,12 @@
   "subjects": [],
   "title": "9-Methyl-\u03b2-carboline inhibits monoamine oxidase activity and stimulates the expression of neurotrophic factors by astrocytes",
   "year": "2020"
+ },
+ "doi:10.1007/s00726-022-03227-4": {
+  "journal": "Amino Acids",
+  "subjects": [],
+  "title": "Subchronic tolerance trials of graded oral supplementation with ornithine hydrochloride or citrulline in healthy adults",
+  "year": 2022
  },
  "doi:10.1007/s10151-018-1846-6": {
   "journal": "Techniques in coloproctology",
@@ -1114,6 +1264,12 @@
   "title": "Cannabidiol Interactions with Medications, Illicit Substances, and Alcohol: a Comprehensive Review",
   "year": 2021
  },
+ "doi:10.1007/s11906-018-0898-3": {
+  "journal": "Current Hypertension Reports",
+  "subjects": [],
+  "title": "Effect of L-Citrulline Supplementation on Blood Pressure: a Systematic Review and Meta-Analysis of Clinical Trials",
+  "year": 2018
+ },
  "doi:10.1007/s12640-020-00227-8": {
   "journal": "Neurotoxicity Research",
   "subjects": [],
@@ -1203,6 +1359,24 @@
   "subjects": [],
   "title": "Updated Viloxazine Pharmacology: Experiments Establish Norepinephrine Transporter Occupancy and Serotonin 5-HT2C, 5-HT2B, and 5-HT7 Receptor Binding at Therapeutically Relevant Concentrations",
   "year": 2026
+ },
+ "doi:10.1007/s40272-020-00384-5": {
+  "journal": "Pediatric Drugs",
+  "subjects": [],
+  "title": "Therapeutic Potential of Citrulline as an Arginine Supplement: A Clinical Pharmacology Review",
+  "year": 2020
+ },
+ "doi:10.1007/s40279-019-01091-z": {
+  "journal": "Sports Medicine",
+  "subjects": [],
+  "title": "Acute Effects of Citrulline Supplementation on High-Intensity Strength and Power Performance: A Systematic Review and Meta-Analysis",
+  "year": 2019
+ },
+ "doi:10.1016/0005-2760(92)90237-p": {
+  "journal": "Biochimica et biophysica acta",
+  "subjects": [],
+  "title": "Dietary supplementation with coenzyme Q10 results in increased levels of ubiquinol-10 within circulating lipoproteins and increased resistance of human low-density lipoprotein to the initiation of lipid peroxidation",
+  "year": "1992"
  },
  "doi:10.1016/0006-2952(84)90287-9": {
   "journal": "",
@@ -1337,6 +1511,12 @@
   "title": "",
   "year": ""
  },
+ "doi:10.1016/0304-3940(89)90826-4": {
+  "journal": "Neuroscience Letters",
+  "subjects": [],
+  "title": "Acetyl-l-carnitine enhances acetylcholine release in the striatum and hippocampus of awake freely moving rats",
+  "year": 1989
+ },
  "doi:10.1016/0304-3940(95)11343-7": null,
  "doi:10.1016/0304-3959(96)03123-5": {
   "journal": "Pain",
@@ -1349,6 +1529,12 @@
   "subjects": [],
   "title": "The use of caffeine as a metabolic probe for human drug metabolizing enzymes",
   "year": "1996"
+ },
+ "doi:10.1016/0891-5849(95)00017-r": {
+  "journal": "Free Radical Biology and Medicine",
+  "subjects": [],
+  "title": "Alpha-lipoic acid as a biological antioxidant",
+  "year": 1995
  },
  "doi:10.1016/0893-133x(94)00129-n": {
   "journal": "",
@@ -1373,6 +1559,12 @@
   "subjects": [],
   "title": "3,4-Methylenedioxypyrovalerone (MDPV) and metabolites quantification in human and rat plasma by liquid chromatography\u2013high resolution mass spectrometry",
   "year": 2014
+ },
+ "doi:10.1016/j.ahj.2011.09.012": {
+  "journal": "American Heart Journal",
+  "subjects": [],
+  "title": "Effect of oral l-arginine supplementation on blood pressure: A meta-analysis of randomized, double-blind, placebo-controlled trials",
+  "year": 2011
  },
  "doi:10.1016/j.ahj.2014.12.009": {
   "journal": "American heart journal",
@@ -1403,6 +1595,18 @@
   "subjects": [],
   "title": "Acute Toxicity Associated With the Recreational Use of the Novel Psychoactive Benzofuran N -methyl-5-(2 aminopropyl)benzofuran",
   "year": 2017
+ },
+ "doi:10.1016/j.appet.2011.11.016": {
+  "journal": "Appetite",
+  "subjects": [],
+  "title": "Acute neurocognitive effects of epigallocatechin gallate (EGCG)",
+  "year": 2012
+ },
+ "doi:10.1016/j.bbagen.2009.07.026": {
+  "journal": "Biochimica et Biophysica Acta (BBA) - General Subjects",
+  "subjects": [],
+  "title": "Alpha-lipoic acid as a dietary supplement: Molecular mechanisms and therapeutic potential",
+  "year": 2009
  },
  "doi:10.1016/j.bbi.2009.08.004": {
   "journal": "Brain, Behavior, and Immunity",
@@ -1579,11 +1783,29 @@
   "title": "Structure of a Hallucinogen-Activated Gq-Coupled 5-HT2A Serotonin Receptor",
   "year": 2020
  },
+ "doi:10.1016/j.chembiol.2013.12.016": {
+  "journal": "Chemistry &amp; Biology",
+  "subjects": [],
+  "title": "Vitamin D Metabolism, Mechanism of Action, and Clinical Applications",
+  "year": 2014
+ },
  "doi:10.1016/j.clinthera.2014.11.001": {
   "journal": "Clinical therapeutics",
   "subjects": [],
   "title": "Pharmacokinetic properties of single- and repeated-dose sufentanil sublingual tablets in healthy volunteers",
   "year": "2015"
+ },
+ "doi:10.1016/j.clnesp.2025.07.1130": {
+  "journal": "Clinical Nutrition ESPEN",
+  "subjects": [],
+  "title": "Does l-citrulline supplementation and watermelon intake reduce blood pressure in middle-aged and older adults? A systematic review and meta-analysis of randomized controlled trials",
+  "year": 2025
+ },
+ "doi:10.1016/j.clnesp.2026.102936": {
+  "journal": "Clinical nutrition ESPEN",
+  "subjects": [],
+  "title": "Alpha-lipoic acid: High risk, little reward. A case of severe intoxication",
+  "year": "2026"
  },
  "doi:10.1016/j.clpt.2003.08.002": {
   "journal": "Clinical pharmacology and therapeutics",
@@ -1787,6 +2009,12 @@
   "title": "Emodin accentuates atrial natriuretic peptide secretion in cardiac atria",
   "year": 2014
  },
+ "doi:10.1016/j.ejphar.2014.06.014": {
+  "journal": "European journal of pharmacology",
+  "subjects": [],
+  "title": "The activity of catechol-O-methyltransferase (COMT) is not impaired by high doses of epigallocatechin-3-gallate (EGCG) in vivo",
+  "year": "2014"
+ },
  "doi:10.1016/j.ejphar.2019.04.011": {
   "journal": "European Journal of Pharmacology",
   "subjects": [],
@@ -1854,6 +2082,12 @@
   "title": "Corrigendum to \u2018No evidence for clinical efficacy of adjunctive celecoxib with vortioxetine in the treatment of depression: A 6-week double-blind placebo controlled randomized trial\u2019 [European Neuropsychopharmacology 53 (2021) 34\u201346]",
   "year": 2022
  },
+ "doi:10.1016/j.expneurol.2004.05.003": {
+  "journal": "Experimental neurology",
+  "subjects": [],
+  "title": "Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease",
+  "year": "2004"
+ },
  "doi:10.1016/j.expneurol.2021.113836": {
   "journal": "Experimental neurology",
   "subjects": [],
@@ -1908,6 +2142,18 @@
   "title": "Applicability of methylliberine as a salivary marker under postprandial conditions",
   "year": "2026"
  },
+ "doi:10.1016/j.jand.2014.09.014": {
+  "journal": "Journal of the Academy of Nutrition and Dietetics",
+  "subjects": [],
+  "title": "Dietary Fat Increases Vitamin D-3 Absorption",
+  "year": 2015
+ },
+ "doi:10.1016/j.jchf.2014.06.008": {
+  "journal": "JACC. Heart failure",
+  "subjects": [],
+  "title": "The effect of coenzyme Q10 on morbidity and mortality in chronic heart failure: results from Q-SYMBIO: a randomized double-blind trial",
+  "year": "2014"
+ },
  "doi:10.1016/j.jcte.2017.01.004": {
   "journal": "Journal of clinical & translational endocrinology",
   "subjects": [],
@@ -1945,11 +2191,29 @@
   "year": "2021"
  },
  "doi:10.1016/j.jphs.2014.04.001": null,
+ "doi:10.1016/j.jsbmb.2021.106034": {
+  "journal": "The Journal of Steroid Biochemistry and Molecular Biology",
+  "subjects": [],
+  "title": "Vitamin D kinetics in nonpregnant and pregnant women after a single oral dose of trideuterated vitamin D3",
+  "year": 2022
+ },
  "doi:10.1016/j.jsurg.2017.07.006": {
   "journal": "Journal of surgical education",
   "subjects": [],
   "title": "Participation of Colon and Rectal Fellows in Robotic Rectal Cancer Surgery: Effect on Surgical Outcomes",
   "year": "2018"
+ },
+ "doi:10.1016/j.jsxm.2018.12.002": {
+  "journal": "The Journal of Sexual Medicine",
+  "subjects": [],
+  "title": "The Potential Role of Arginine Supplements on Erectile Dysfunction: A Systemic Review and Meta-Analysis",
+  "year": 2019
+ },
+ "doi:10.1016/j.jtcvs.2004.03.034": {
+  "journal": "The Journal of thoracic and cardiovascular surgery",
+  "subjects": [],
+  "title": "Coenzyme Q10 therapy before cardiac surgery improves mitochondrial function and in vitro contractility of myocardial tissue",
+  "year": "2005"
  },
  "doi:10.1016/j.lfs.2006.12.032": {
   "journal": "Life sciences",
@@ -2134,6 +2398,12 @@
   "title": "Enhanced interleukin-16-CD4 signaling in CD3 T cell mediates neuropathic pain via activating astrocytes in female mice",
   "year": 2024
  },
+ "doi:10.1016/j.niox.2026.07.004": {
+  "journal": "Nitric Oxide",
+  "subjects": [],
+  "title": "Reassessment of the effect of oral l-arginine on blood pressure: A systematic review and meta-analysis based on ambulatory blood pressure monitoring",
+  "year": 2026
+ },
  "doi:10.1016/j.ntt.2014.09.003": {
   "journal": "Neurotoxicology and teratology",
   "subjects": [],
@@ -2145,6 +2415,12 @@
   "subjects": [],
   "title": "Seletracetam (UCB 44212)",
   "year": "2007"
+ },
+ "doi:10.1016/j.nut.2018.05.020": {
+  "journal": "Nutrition (Burbank, Los Angeles County, Calif.)",
+  "subjects": [],
+  "title": "Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization",
+  "year": "2019"
  },
  "doi:10.1016/j.pbb.2015.07.014": {
   "journal": "Pharmacology, biochemistry, and behavior",
@@ -2254,6 +2530,12 @@
   "subjects": [],
   "title": "Binding of ligands to the aryl hydrocarbon receptor: An overview of methods",
   "year": 2025
+ },
+ "doi:10.1016/j.toxrep.2020.02.008": {
+  "journal": "Toxicology Reports",
+  "subjects": [],
+  "title": "United States Pharmacopeia (USP) comprehensive review of the hepatotoxicity of green tea extracts",
+  "year": 2020
  },
  "doi:10.1016/j.vascn.2019.106583": {
   "journal": "Journal of Pharmacological and Toxicological Methods",
@@ -2561,6 +2843,12 @@
   "title": "Pharmacokinetics of Hoasca alkaloids in healthy humans",
   "year": "1999"
  },
+ "doi:10.1016/s0891-5849(99)00089-1": {
+  "journal": "Free radical biology & medicine",
+  "subjects": [],
+  "title": "Oral administration of RAC-alpha-lipoic acid modulates insulin sensitivity in patients with type-2 diabetes mellitus: a placebo-controlled pilot trial",
+  "year": "1999"
+ },
  "doi:10.1016/s0893-133x(02)00346-9": {
   "journal": "Neuropsychopharmacology : official publication of the American College of Neuropsychopharmacology",
   "subjects": [],
@@ -2579,6 +2867,18 @@
   "title": "Effect of carbamazepine on the single oral dose pharmacokinetics of alprazolam",
   "year": "1998"
  },
+ "doi:10.1016/s0899-9007(96)80058-x": {
+  "journal": "Nutrition",
+  "subjects": [],
+  "title": "Zinc status and serum testosterone levels of healthy adults",
+  "year": 1996
+ },
+ "doi:10.1016/s0928-0987(98)00061-x": {
+  "journal": "European Journal of Pharmaceutical Sciences",
+  "subjects": [],
+  "title": "Dose-proportionality of oral thioctic acid \u2014 coincidence of assessments via pooled plasma and individual data",
+  "year": 1999
+ },
  "doi:10.1016/s0960-894x(01)00193-7": {
   "journal": "Bioorganic &amp; Medicinal Chemistry Letters",
   "subjects": [],
@@ -2596,6 +2896,18 @@
   "subjects": [],
   "title": "Drug resistance in Trypanosoma brucei spp., the causative agents of sleeping sickness in man and nagana in cattle",
   "year": "2001"
+ },
+ "doi:10.1016/s2213-8587(21)00345-4": {
+  "journal": "The Lancet Diabetes &amp; Endocrinology",
+  "subjects": [],
+  "title": "The D-Health Trial: a randomised controlled trial of the effect of vitamin D on mortality",
+  "year": 2022
+ },
+ "doi:10.1017/s0007114507841110": {
+  "journal": "The British journal of nutrition",
+  "subjects": [],
+  "title": "Dose-ranging effects of citrulline administration on plasma amino acids and hormonal patterns in healthy subjects: the Citrudose pharmacokinetic study",
+  "year": "2008"
  },
  "doi:10.1021/acs.chemrestox.5b00450": {
   "journal": "Chemical Research in Toxicology",
@@ -3202,11 +3514,23 @@
   "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants",
   "year": "2013"
  },
+ "doi:10.1038/clpt.2013.241": {
+  "journal": "Clinical Pharmacology &amp; Therapeutics",
+  "subjects": [],
+  "title": "Green Tea Ingestion Greatly Reduces Plasma Concentrations of Nadolol in Healthy Subjects",
+  "year": 2014
+ },
  "doi:10.1038/clpt.2014.137": {
   "journal": "Clinical Pharmacology &amp; Therapeutics",
   "subjects": [],
   "title": "Design and Anticipated Outcomes of the eMERGE-PGx Project: A Multicenter Pilot for Preemptive Pharmacogenomics in Electronic Health Record Systems",
   "year": 2014
+ },
+ "doi:10.1038/ijo.2009.135": {
+  "journal": "International Journal of Obesity",
+  "subjects": [],
+  "title": "The effects of green tea on weight loss and weight maintenance: a meta-analysis",
+  "year": 2009
  },
  "doi:10.1038/ijo.2010.51": {
   "journal": "International Journal of Obesity",
@@ -3515,6 +3839,12 @@
   "title": "An Assessment of Direct-to-Consumer Advertising of Prescription Drugs",
   "year": 2007
  },
+ "doi:10.1038/sj.ejcn.1602899": {
+  "journal": "European Journal of Clinical Nutrition",
+  "subjects": [],
+  "title": "Serum testosterone and urinary excretion of steroid hormone metabolites after administration of a high-dose zinc supplement",
+  "year": 2007
+ },
  "doi:10.1038/sj.jhh.1001391": {
   "journal": "Journal of human hypertension",
   "subjects": [],
@@ -3667,6 +3997,18 @@
   "title": "The visceral and somatic antinociceptive effects of dihydrocodeine and its metabolite, dihydromorphine. A cross\u2010over study with extensive and quinidine\u2010induced poor metabolizers",
   "year": 1998
  },
+ "doi:10.1046/j.1365-2125.1998.00803.x": {
+  "journal": "British Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "L\u2010arginine\u2010induced vasodilation in healthy humans:pharmacokinetic\u2013pharmacodynamic relationship",
+  "year": 1998
+ },
+ "doi:10.1046/j.1365-2125.1999.00883.x": {
+  "journal": "British Journal of Clinical Pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetics of intravenous and oral L\u2010arginine in normal volunteers",
+  "year": 1999
+ },
  "doi:10.1046/j.1365-2125.1999.00898.x": {
   "journal": "British journal of clinical pharmacology",
   "subjects": [],
@@ -3696,6 +4038,12 @@
   "subjects": [],
   "title": "Pharmacokinetics of cathinone, cathine and norephedrine after the chewing of khat leaves",
   "year": 2003
+ },
+ "doi:10.1046/j.1365-2125.2003.01907.x": {
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route",
+  "year": "2003"
  },
  "doi:10.1046/j.1365-2125.2003.02002.x": {
   "journal": "British Journal of Clinical Pharmacology",
@@ -3782,11 +4130,23 @@
   "title": "\u201cZombie\u201d Outbreak Caused by the Synthetic Cannabinoid AMB-FUBINACA in New York",
   "year": 2017
  },
+ "doi:10.1056/nejmoa1809944": {
+  "journal": "New England Journal of Medicine",
+  "subjects": [],
+  "title": "Vitamin D Supplements and Prevention of Cancer and Cardiovascular Disease",
+  "year": 2019
+ },
  "doi:10.1056/nejmoa2017015": {
   "journal": "New England Journal of Medicine",
   "subjects": [],
   "title": "Muscarinic Cholinergic Receptor Agonist and Peripheral Antagonist for Schizophrenia",
   "year": 2021
+ },
+ "doi:10.1056/nejmoa2202106": {
+  "journal": "New England Journal of Medicine",
+  "subjects": [],
+  "title": "Supplemental Vitamin D and Incident Fractures in Midlife and Older Adults",
+  "year": 2022
  },
  "doi:10.1056/nejmoa2301972": {
   "journal": "New England Journal of Medicine",
@@ -3945,6 +4305,12 @@
   "title": "Two-step processing of human frataxin by mitochondrial processing peptidase. Precursor and intermediate forms are cleaved at different rates",
   "year": "2000"
  },
+ "doi:10.1074/jbc.m109.057877": {
+  "journal": "The Journal of biological chemistry",
+  "subjects": [],
+  "title": "A human vitamin B12 trafficking protein uses glutathione transferase activity for processing alkylcobalamins",
+  "year": "2009"
+ },
  "doi:10.1074/jbc.m414260200": {
   "journal": "Journal of Biological Chemistry",
   "subjects": [],
@@ -3988,6 +4354,12 @@
   "title": "Metabolism of psilocybin and psilocin: clinical and forensic toxicological relevance",
   "year": "2017"
  },
+ "doi:10.1080/07315724.2001.10719063": {
+  "journal": "Journal of the American College of Nutrition",
+  "subjects": [],
+  "title": "Biochemical functions of coenzyme Q10",
+  "year": "2001"
+ },
  "doi:10.1080/08897077.2019.1700584": {
   "journal": "Substance Abuse",
   "subjects": [],
@@ -4002,16 +4374,34 @@
  },
  "doi:10.1080/13880209.2023.2200613": null,
  "doi:10.1080/15389580701552510": null,
+ "doi:10.1080/15502783.2023.2209056": {
+  "journal": "Journal of the International Society of Sports Nutrition",
+  "subjects": [],
+  "title": "Effects of citrulline on endurance performance in young healthy adults: a systematic review and meta-analysis",
+  "year": 2023
+ },
  "doi:10.1080/15502783.2026.2740227": {
   "journal": "Journal of the International Society of Sports Nutrition",
   "subjects": [],
   "title": "Modulating stress and sleep through a multi-compound dietary supplement: a randomized, double-blind, placebo-controlled trial",
   "year": 2026
  },
+ "doi:10.1080/15563650.2022.2046772": {
+  "journal": "Clinical toxicology (Philadelphia, Pa.)",
+  "subjects": [],
+  "title": "Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation",
+  "year": "2022"
+ },
  "doi:10.1080/17425255.2021.1944099": {
   "journal": "Expert Opinion on Drug Metabolism &amp; Toxicology",
   "subjects": [],
   "title": "Evaluating the toxicity and therapeutic potential of ibogaine in the treatment of chronic opioid abuse",
+  "year": 2021
+ },
+ "doi:10.1080/19390211.2021.1939473": {
+  "journal": "Journal of Dietary Supplements",
+  "subjects": [],
+  "title": "Effects of Citrulline Malate Supplementation on Muscle Strength in Resistance-Trained Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials",
   "year": 2021
  },
  "doi:10.1080/20961790.2021.1928821": {
@@ -4068,11 +4458,35 @@
   "title": "Emedastine: a potent, high affinity histamine H1-receptor-selective antagonist for ocular use: receptor binding and second messenger studies",
   "year": "1994"
  },
+ "doi:10.1093/advances/nmab155": {
+  "journal": "Advances in Nutrition",
+  "subjects": [],
+  "title": "Effect of l-Arginine Supplementation on Blood Pressure in Adults: A Systematic Review and Dose\u2013Response Meta-analysis of Randomized Clinical Trials",
+  "year": 2022
+ },
+ "doi:10.1093/ajcn/70.6.1040": {
+  "journal": "The American Journal of Clinical Nutrition",
+  "subjects": [],
+  "title": "Efficacy of a green tea extract rich in catechin polyphenols and caffeine in increasing 24-h energy expenditure and fat oxidation in humans",
+  "year": 1999
+ },
+ "doi:10.1093/ajcn/73.2.288": {
+  "journal": "The American Journal of Clinical Nutrition",
+  "subjects": [],
+  "title": "Efficacy and safety of vitamin D3 intake exceeding the lowest observed adverse effect level",
+  "year": 2001
+ },
  "doi:10.1093/ajcn/78.6.1225": {
   "journal": "The American journal of clinical nutrition",
   "subjects": [],
   "title": "High serum ferritin is not identical to high iron stores",
   "year": "2003"
+ },
+ "doi:10.1093/ajcn/nqaa221": {
+  "journal": "The American journal of clinical nutrition",
+  "subjects": [],
+  "title": "Measuring vitamin B-12 bioavailability with [13C]-cyanocobalamin in humans",
+  "year": "2020"
  },
  "doi:10.1093/ajhp/57.16.1499": {
   "journal": "American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists",
@@ -4297,6 +4711,36 @@
   "subjects": [],
   "title": "Oral Fluid Drug Testing: Analytical Approaches, Issues and Interpretation of Results",
   "year": 2019
+ },
+ "doi:10.1093/jn/126.9.2089": {
+  "journal": "The Journal of nutrition",
+  "subjects": [],
+  "title": "Restricted uptake of dietary coenzyme Q is in contrast to the unrestricted uptake of alpha-tocopherol into rat organs and cells",
+  "year": "1996"
+ },
+ "doi:10.1093/jn/134.10.2842s": {
+  "journal": "The Journal of Nutrition",
+  "subjects": [],
+  "title": "Asymmetric Dimethylarginine, an Endogenous Inhibitor of Nitric Oxide Synthase, Explains the \u201cL-Arginine Paradox\u201d and Acts as a Novel Cardiovascular Risk Factor",
+  "year": 2004
+ },
+ "doi:10.1093/jn/137.6.1693s": {
+  "journal": "The Journal of Nutrition",
+  "subjects": [],
+  "title": "Adverse Gastrointestinal Effects of Arginine and Related Amino Acids",
+  "year": 2007
+ },
+ "doi:10.1093/jnci/djx259": {
+  "journal": "Journal of the National Cancer Institute",
+  "subjects": [],
+  "title": "Two-Year Trends of Taxane-Induced Neuropathy in Women Enrolled in a Randomized Trial of Acetyl-L-Carnitine (SWOG S0715)",
+  "year": "2018"
+ },
+ "doi:10.1093/nutrit/nuw040": {
+  "journal": "Nutrition Reviews",
+  "subjects": [],
+  "title": "Safety and performance benefits of arginine supplements for military personnel: a systematic review",
+  "year": 2016
  },
  "doi:10.1093/qjmed/hcg143": {
   "journal": "QJM: An International Journal of Medicine",
@@ -4602,6 +5046,12 @@
   "title": "Pharmacoeconomics of genotyping-based treatment decisions in patients with chronic pain",
   "year": 2017
  },
+ "doi:10.1097/psy.0000000000000537": {
+  "journal": "Psychosomatic Medicine",
+  "subjects": [],
+  "title": "Acetyl-l-Carnitine Supplementation and the Treatment of Depressive Symptoms: A Systematic Review and Meta-Analysis",
+  "year": 2018
+ },
  "doi:10.1097/qai.0b013e3181b8d2a3": null,
  "doi:10.1097/rli.0b013e31817fb432": {
   "journal": "Investigative radiology",
@@ -4639,6 +5089,12 @@
   "title": "Quantification of Morphine, Codeine, and Thebaine in Home-Brewed Poppy Seed Tea by LC-MS/MS",
   "year": "2018"
  },
+ "doi:10.1111/1742-6723.13997": {
+  "journal": "Emergency medicine Australasia : EMA",
+  "subjects": [],
+  "title": "Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: A systematic review",
+  "year": "2022"
+ },
  "doi:10.1111/acel.12715": {
   "journal": "Aging Cell",
   "subjects": [],
@@ -4674,6 +5130,12 @@
   "subjects": [],
   "title": "Rare but relevant: Ibogaine and cardiovascular complications\u2014prolonged QT interval and ventricular arrhythmias",
   "year": 2026
+ },
+ "doi:10.1111/and.14007": {
+  "journal": "Andrologia",
+  "subjects": [],
+  "title": "Comparison of efficacy and safety of daily oral L\u2010arginine and PDE5Is alone or combination in treating erectile dysfunction: A systematic review and meta\u2010analysis of randomised controlled trials",
+  "year": 2021
  },
  "doi:10.1111/bcp.12984": {
   "journal": "British Journal of Clinical Pharmacology",
@@ -4807,11 +5269,23 @@
   "title": "Pharmacokinetics and Pharmacodynamics of Intramuscular and Oral Betamethasone and Dexamethasone in Reproductive Age Women in India",
   "year": "2020"
  },
+ "doi:10.1111/cts.12905": {
+  "journal": "Clinical and Translational Science",
+  "subjects": [],
+  "title": "Impact of Green Tea Catechin Ingestion on the Pharmacokinetics of Lisinopril in Healthy Volunteers",
+  "year": 2020
+ },
  "doi:10.1111/cts.13311": {
   "journal": "Clinical and translational science",
   "subjects": [],
   "title": "Cardiac sodium channel inhibition by lamotrigine: In vitro characterization and clinical implications",
   "year": "2022"
+ },
+ "doi:10.1111/cts.70278": {
+  "journal": "Clinical and Translational Science",
+  "subjects": [],
+  "title": "Pharmacokinetics and Safety of Polaprezinc Granules Oral Administration in Healthy Chinese Volunteers Under Fasting and Fed Conditions",
+  "year": 2025
  },
  "doi:10.1111/dar.12882": {
   "journal": "Drug and Alcohol Review",
@@ -4926,6 +5400,12 @@
   "subjects": [],
   "title": "Tadalafil pharmacokinetics in healthy subjects",
   "year": "2006"
+ },
+ "doi:10.1111/j.1365-2125.2007.02990.x": {
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism",
+  "year": "2008"
  },
  "doi:10.1111/j.1365-2125.2008.03158.x": {
   "journal": "British journal of clinical pharmacology",
@@ -5183,6 +5663,18 @@
   "title": "Nicotine is highly effective at producing desensitization of rat alpha4beta2 neuronal nicotinic receptors",
   "year": "2003"
  },
+ "doi:10.1123/ijsn.9.2.166": {
+  "journal": "International journal of sport nutrition",
+  "subjects": [],
+  "title": "Effect of Q10 supplementation on tissue Q10 levels and adenine nucleotide catabolism during high-intensity exercise",
+  "year": "1999"
+ },
+ "doi:10.1123/ijsnem.2020-0295": {
+  "journal": "International Journal of Sport Nutrition and Exercise Metabolism",
+  "subjects": [],
+  "title": "Acute Effect of Citrulline Malate on Repetition Performance During Strength Training: A Systematic Review and Meta-Analysis",
+  "year": 2021
+ },
  "doi:10.1124/dmd.104.001164": {
   "journal": "Drug metabolism and disposition: the biological fate of chemicals",
   "subjects": [],
@@ -5370,6 +5862,12 @@
   "subjects": [],
   "title": "Apparent mechanism-based inhibition of human CYP2D6 in vitro by paroxetine: comparison with fluoxetine and quinidine",
   "year": "2003"
+ },
+ "doi:10.1124/dmd.31.5.572": {
+  "journal": "Drug Metabolism and Disposition",
+  "subjects": [],
+  "title": "Enzymology of Methylation of Tea Catechins and Inhibition of Catechol-O-methyltransferase by (\u2212)-Epigallocatechin Gallate",
+  "year": 2003
  },
  "doi:10.1124/dmd.32.6.660": null,
  "doi:10.1124/jpet.103.052282": null,
@@ -5671,6 +6169,12 @@
   "title": "Multimodal Randomized Functional MR Imaging of the Effects of Methylene Blue in the Human Brain",
   "year": "2016"
  },
+ "doi:10.1152/ajpendo.1981.241.6.e473": {
+  "journal": "American Journal of Physiology-Endocrinology and Metabolism",
+  "subjects": [],
+  "title": "Source and fate of circulating citrulline",
+  "year": 1981
+ },
  "doi:10.1155/2014/734749": {
   "journal": "BioMed Research International",
   "subjects": [],
@@ -5688,6 +6192,24 @@
   "subjects": [],
   "title": "Pharmacokinetic Characterisation and Comparison of Bioavailability of Intranasal Fentanyl, Transmucosal, and Intravenous Administration through a Three-Way Crossover Study in 24 Healthy Volunteers",
   "year": "2021"
+ },
+ "doi:10.1158/1055-9965.epi-06-0365": {
+  "journal": "Cancer Epidemiology, Biomarkers &amp; Prevention",
+  "subjects": [],
+  "title": "Effects of Repeated Green Tea Catechin Administration on Human Cytochrome P450 Activity",
+  "year": 2006
+ },
+ "doi:10.1158/1078-0432.ccr-04-2549": {
+  "journal": "Clinical Cancer Research",
+  "subjects": [],
+  "title": "Effects of Dosing Condition on the Oral Bioavailability of Green Tea Catechins after Single-Dose Administration of Polyphenon E in Healthy Individuals",
+  "year": 2005
+ },
+ "doi:10.1158/1940-6207.capr-17-0160": {
+  "journal": "Cancer Prevention Research",
+  "subjects": [],
+  "title": "Effect of Green Tea Supplements on Liver Enzyme Elevation: Results from a Randomized Intervention Study in the United States",
+  "year": 2017
  },
  "doi:10.1159/000085649": {
   "journal": "Pharmacology",
@@ -5730,6 +6252,12 @@
   "subjects": [],
   "title": "Evidence for possible involvement of 5-HT(2B) receptors in the cardiac valvulopathy associated with fenfluramine and other serotonergic medications",
   "year": "2000"
+ },
+ "doi:10.1161/circulationaha.106.683656": {
+  "journal": "Circulation",
+  "subjects": [],
+  "title": "<scp>l</scp>\n                    -Arginine Supplementation in Peripheral Arterial Disease",
+  "year": 2007
  },
  "doi:10.1172/jci.insight.97222": {
   "journal": "JCI Insight",
@@ -5853,6 +6381,12 @@
   "title": "Pharmacological characterization of 4-F-3-Me-\u03b1-PVP: A novel synthetic cathinone with psychostimulant effects and abuse liability in rodents",
   "year": 2026
  },
+ "doi:10.1177/1039856216658831": {
+  "journal": "Australasian Psychiatry",
+  "subjects": [],
+  "title": "Mania associated with self-prescribed acetyl-\n                    <scp>l</scp>\n                    -carnitine in a man with bipolar I disorder",
+  "year": 2016
+ },
  "doi:10.1177/1060028015620800": {
   "journal": "The Annals of pharmacotherapy",
   "subjects": [],
@@ -5871,11 +6405,29 @@
   "title": "The role of hyaluronidase in the treatment of complications from hyaluronic acid dermal fillers",
   "year": "2013"
  },
+ "doi:10.1177/147323000303100205": {
+  "journal": "Journal of International Medical Research",
+  "subjects": [],
+  "title": "A Single Ascending Dose Study of Epigallocatechin Gallate in Healthy Volunteers",
+  "year": 2003
+ },
  "doi:10.1177/2515690x20967323": {
   "journal": "Journal of evidence-based integrative medicine",
   "subjects": [],
   "title": "Valerian Root in Treating Sleep Problems and Associated Disorders-A Systematic Review and Meta-Analysis",
   "year": "2020"
+ },
+ "doi:10.1182/blood-2008-03-040253": {
+  "journal": "Blood",
+  "subjects": [],
+  "title": "How I treat cobalamin (vitamin B12) deficiency",
+  "year": "2008"
+ },
+ "doi:10.1182/blood.v92.4.1191": {
+  "journal": "Blood",
+  "subjects": [],
+  "title": "Effective treatment of cobalamin deficiency with oral cobalamin",
+  "year": "1998"
  },
  "doi:10.1186/1471-2210-6-6": {
   "journal": "BMC Pharmacology",
@@ -5901,6 +6453,12 @@
   "title": "The 1,4-benzodiazepine Ro5-4864 (4-chlorodiazepam) suppresses multiple pro-inflammatory mast cell effector functions",
   "year": 2013
  },
+ "doi:10.1186/1750-1172-7-32": {
+  "journal": "Orphanet Journal of Rare Diseases",
+  "subjects": [],
+  "title": "Suggested guidelines for the diagnosis and management of urea cycle disorders",
+  "year": 2012
+ },
  "doi:10.1186/1756-0500-4-557": {
   "journal": "BMC Research Notes",
   "subjects": [],
@@ -5913,6 +6471,12 @@
   "subjects": [],
   "title": "Treatment with the arginase inhibitor Nw-hydroxy-nor-L-arginine restores endothelial function in rat adjuvant-induced arthritis",
   "year": 2012
+ },
+ "doi:10.1186/s12970-018-0245-8": {
+  "journal": "Journal of the International Society of Sports Nutrition",
+  "subjects": [],
+  "title": "Citrulline malate supplementation does not improve German Volume Training performance or reduce muscle soreness in moderately trained males and females",
+  "year": 2018
  },
  "doi:10.1186/s13550-019-0527-4": {
   "journal": "EJNMMI Research",
@@ -5945,6 +6509,18 @@
   "year": "2017"
  },
  "doi:10.1192/bjp.bp.115.179440": null,
+ "doi:10.1196/annals.1320.003": {
+  "journal": "Annals of the New York Academy of Sciences",
+  "subjects": [],
+  "title": "Kinetics, Pharmacokinetics, and Regulation of l\u2010Carnitine and Acetyl\u2010l\u2010carnitine Metabolism",
+  "year": 2004
+ },
+ "doi:10.1200/jco.2012.44.8738": {
+  "journal": "Journal of clinical oncology : official journal of the American Society of Clinical Oncology",
+  "subjects": [],
+  "title": "Randomized double-blind placebo-controlled trial of acetyl-L-carnitine for the prevention of taxane-induced neuropathy in women undergoing adjuvant breast cancer therapy",
+  "year": "2013"
+ },
  "doi:10.1208/s12248-017-0132-2": {
   "journal": "The AAPS Journal",
   "subjects": [],
@@ -5968,6 +6544,12 @@
   "subjects": [],
   "title": "Comparison of the ligand binding specificity and transcript tissue distribution of estrogen receptors alpha and beta",
   "year": "1997"
+ },
+ "doi:10.1210/jc.2014-1714": {
+  "journal": "The Journal of clinical endocrinology and metabolism",
+  "subjects": [],
+  "title": "25(OH)D2 half-life is shorter than 25(OH)D3 half-life and is influenced by DBP concentration and genotype",
+  "year": "2014"
  },
  "doi:10.1212/01.wnl.0000031426.21683.e2": {
   "journal": "Neurology",
@@ -6169,6 +6751,18 @@
   "title": "Buprenorphine Is a Weak Partial Agonist That Inhibits Opioid Receptor Desensitization",
   "year": 2009
  },
+ "doi:10.1530/ec-22-0322": {
+  "journal": "Endocrine Connections",
+  "subjects": [],
+  "title": "Efficacy and safety of oral alpha-lipoic acid supplementation for type 2 diabetes management: a systematic review and dose\u2013response meta-analysis of randomized trials",
+  "year": 2022
+ },
+ "doi:10.1542/peds.2013-0711": {
+  "journal": "Pediatrics",
+  "subjects": [],
+  "title": "Vitamin D Intoxication Due to an Erroneously Manufactured Dietary Supplement in Seven Children",
+  "year": 2014
+ },
  "doi:10.1556/2054.2022.00198": {
   "journal": "Journal of Psychedelic Studies",
   "subjects": [],
@@ -6193,6 +6787,24 @@
   "title": "Effect of Oral Posaconazole on the Pharmacokinetics of Cyclosporine and Tacrolimus",
   "year": 2007
  },
+ "doi:10.17226/10026": {
+  "journal": "",
+  "subjects": [],
+  "title": "Dietary Reference Intakes for Vitamin A, Vitamin K, Arsenic, Boron, Chromium, Copper, Iodine, Iron, Manganese, Molybdenum, Nickel, Silicon, Vanadium, and Zinc",
+  "year": 2001
+ },
+ "doi:10.17226/13050": {
+  "journal": "",
+  "subjects": [],
+  "title": "Dietary Reference Intakes for Calcium and Vitamin D",
+  "year": 2011
+ },
+ "doi:10.17226/6015": {
+  "journal": "National Academies Press eBooks",
+  "subjects": [],
+  "title": "Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline",
+  "year": "1998"
+ },
  "doi:10.2133/dmpk.20.177": {
   "journal": "Drug metabolism and pharmacokinetics",
   "subjects": [],
@@ -6211,6 +6823,12 @@
   "title": "Effect of food on the pharmacokinetics of dronabinol oral solution versus dronabinol capsules in healthy volunteers",
   "year": "2017"
  },
+ "doi:10.2147/cpaa.s71574": {
+  "journal": "Clinical pharmacology : advances and applications",
+  "subjects": [],
+  "title": "Enantiomer-selective pharmacokinetics, oral bioavailability, and sex effects of various alpha-lipoic acid dosage forms",
+  "year": "2014"
+ },
  "doi:10.2147/dddt.s199574": {
   "journal": "Drug Design, Development and Therapy",
   "subjects": [],
@@ -6224,6 +6842,12 @@
   "year": "2015"
  },
  "doi:10.2147/ndt.s24467": null,
+ "doi:10.2147/ndt.s5212": {
+  "journal": "Neuropsychiatric disease and treatment",
+  "subjects": [],
+  "title": "Coenzyme Q10 effects in neurodegenerative disease",
+  "year": "2009"
+ },
  "doi:10.2147/nedt.2006.2.4.467": {
   "journal": "Neuropsychiatric disease and treatment",
   "subjects": [],
@@ -6526,11 +7150,47 @@
   "title": "Molecular and Cellular Mechanisms of Rapid-Acting Antidepressants Ketamine and Scopolamine",
   "year": "2017"
  },
+ "doi:10.2174/1874613600802010039": {
+  "journal": "The Open AIDS Journal",
+  "subjects": [],
+  "title": "Pharmacokinetics of Acetyl-L-Carnitine Given in Single or Multiple Doses to HIV-1 Infected Patients with Toxic Peripheral Polyneuropathy",
+  "year": 2008
+ },
  "doi:10.2217/14622416.8.10.1385": {
   "journal": "Pharmacogenomics",
   "subjects": [],
   "title": "Genetic variability in CYP2A6 and the pharmacokinetics of nicotine",
   "year": "2007"
+ },
+ "doi:10.2337/dc06-1216": {
+  "journal": "Diabetes care",
+  "subjects": [],
+  "title": "Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial",
+  "year": "2006"
+ },
+ "doi:10.2903/j.efsa.2011.2051": {
+  "journal": "EFSA Journal",
+  "subjects": [],
+  "title": "Scientific Opinion on the substantiation of health claims related to L arginine and \u201cimmune system functions\u201d (ID 455, 1713), growth or maintenance of muscle mass (ID 456, 1712, 4681), normal red blood cell formation (ID 456, 664, 1443, 1712), maintenance of normal blood pressure (ID 664, 1443), improvement of endothelium\u2010dependent vasodilation (ID 664, 1443, 4680), \u201cphysical performance and condition\u201d (ID 1820), \u201csyst\u00e8me nerveux\u201d (ID 608), maintenance of normal erectile function (ID 649, 4682), contribution to normal spermatogenesis (ID 650, 4682), \u201cfunction of the intestinal tract\u201d (ID 740), and maintenance of normal ammonia clearance (ID 4683) pursuant to Article 13(1) of Regulation (EC) No 1924/2006",
+  "year": 2011
+ },
+ "doi:10.2903/j.efsa.2012.2699": {
+  "journal": "EFSA Journal",
+  "subjects": [],
+  "title": "Scientific Opinion on the substantiation of a health claim related to citrulline malate and faster recovery from muscle fatigue after exercise pursuant to Article 13(5) of Regulation (EC) No 1924/2006",
+  "year": 2012
+ },
+ "doi:10.2903/j.efsa.2018.5239": {
+  "journal": "EFSA Journal",
+  "subjects": [],
+  "title": "Scientific opinion on the safety of green tea catechins",
+  "year": 2018
+ },
+ "doi:10.2903/j.efsa.2021.6577": {
+  "journal": "EFSA journal. European Food Safety Authority",
+  "subjects": [],
+  "title": "Scientific opinion on the relationship between intake of alpha-lipoic acid (thioctic acid) and the risk of insulin autoimmune syndrome",
+  "year": "2021"
  },
  "doi:10.2967/jnumed.109.074021": {
   "journal": "Journal of nuclear medicine : official publication, Society of Nuclear Medicine",
@@ -6683,6 +7343,12 @@
   "subjects": [],
   "title": "Metabolic characterization of the new benzimidazole synthetic opioids - nitazenes",
   "year": "2024"
+ },
+ "doi:10.3389/fphar.2025.1692519": {
+  "journal": "Frontiers in Pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetics and safety of a fixed-dose combination of pregabalin and thioctic acid in healthy volunteers: a randomized, open-label, phase 1 crossover study",
+  "year": 2025
  },
  "doi:10.3389/fphar.2025.1728824": {
   "journal": "Frontiers in Pharmacology",
@@ -6864,6 +7530,12 @@
   "title": "<i>Passiflora incarnata</i> in Neuropsychiatric Disorders-A Systematic Review",
   "year": "2020"
  },
+ "doi:10.3390/nu18121881": {
+  "journal": "Nutrients",
+  "subjects": [],
+  "title": "Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis",
+  "year": 2026
+ },
  "doi:10.3390/ph13040098": null,
  "doi:10.3390/ph14020116": {
   "journal": "Pharmaceuticals (Basel, Switzerland)",
@@ -6937,6 +7609,18 @@
   "title": "Structural Pharmacology of Bufotenine Derivatives in Activating the 5-HT\n                    <sub>1A</sub>\n                    Receptor for Therapeutic Potential in Depression and Anxiety",
   "year": 2025
  },
+ "doi:10.3945/jn.113.181487": {
+  "journal": "The Journal of Nutrition",
+  "subjects": [],
+  "title": "Zinc Absorption by Young Adults from Supplemental Zinc Citrate Is Comparable with That from Zinc Gluconate and Higher than from Zinc Oxide",
+  "year": 2014
+ },
+ "doi:10.3945/jn.114.207829": {
+  "journal": "The Journal of Nutrition",
+  "subjects": [],
+  "title": "Long-Term Green Tea Extract Supplementation Does Not Affect Fat Absorption, Resting Energy Expenditure, and Body Composition in Adults",
+  "year": 2015
+ },
  "doi:10.4062/biomolther.2023.205": {
   "journal": "Biomolecules & therapeutics",
   "subjects": [],
@@ -6955,6 +7639,12 @@
   "title": "Pharmacokinetic model incorporating mechanism-based inactivation of CYP2D6 can explain both non-linear kinetics and drug interactions of paroxetine",
   "year": "2013"
  },
+ "doi:10.5414/cp202381": {
+  "journal": "International journal of clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Pharmacokinetic comparisons of two acetyl-L-carnitine formulations in healthy Korean volunteers",
+  "year": "2015"
+ },
  "doi:10.5414/cp203276": {
   "journal": "International journal of clinical pharmacology and therapeutics",
   "subjects": [],
@@ -6972,6 +7662,12 @@
   "subjects": [],
   "title": "The atypical antidepressant tianeptine causes opioid-receptor-dependent beta oscillations in the rat hippocampus",
   "year": 2025
+ },
+ "doi:10.7326/0003-4819-89-5-632": {
+  "journal": "Annals of Internal Medicine",
+  "subjects": [],
+  "title": "Life-Threatening Hyperkalemia Induced by Arginine",
+  "year": 1978
  },
  "doi:10.7554/elife.35082": {
   "journal": "eLife",
@@ -7021,6 +7717,12 @@
   "title": "Review of the results from clinical studies on the efficacy, safety and tolerability of mirtazapine for the treatment of patients with major depression.",
   "year": "1998"
  },
+ "pmid:10362453": {
+  "journal": "International journal of sport nutrition",
+  "subjects": [],
+  "title": "Effect of Q10 supplementation on tissue Q10 levels and adenine nucleotide catabolism during high-intensity exercise.",
+  "year": "1999"
+ },
  "pmid:10376760": {
   "journal": "Pharmacogenetics",
   "subjects": [],
@@ -7037,6 +7739,12 @@
   "journal": "Journal of ethnopharmacology",
   "subjects": [],
   "title": "Pharmacokinetics of Hoasca alkaloids in healthy humans.",
+  "year": "1999"
+ },
+ "pmid:10468203": {
+  "journal": "Free radical biology & medicine",
+  "subjects": [],
+  "title": "Oral administration of RAC-alpha-lipoic acid modulates insulin sensitivity in patients with type-2 diabetes mellitus: a placebo-controlled pilot trial.",
   "year": "1999"
  },
  "pmid:10485779": {
@@ -7309,6 +8017,12 @@
   "title": "Brasofensine NeuroSearch.",
   "year": "2000"
  },
+ "pmid:11251015": {
+  "journal": "Journal of clinical oncology : official journal of the American Society of Clinical Oncology",
+  "subjects": [],
+  "title": "Phase I trial of oral green tea extract in adult patients with solid tumors.",
+  "year": "2001"
+ },
  "pmid:11259331": {
   "journal": "Drug metabolism and disposition: the biological fate of chemicals",
   "subjects": [],
@@ -7496,6 +8210,12 @@
   "title": "Functional MRI detection of pharmacologically induced memory impairment.",
   "year": "2002"
  },
+ "pmid:11771674": {
+  "journal": "Journal of the American College of Nutrition",
+  "subjects": [],
+  "title": "Biochemical functions of coenzyme Q10.",
+  "year": "2001"
+ },
  "pmid:11782820": {
   "journal": "American journal of therapeutics",
   "subjects": [],
@@ -7635,6 +8355,12 @@
   "title": "Pharmacokinetics of diltiazem and its metabolites in relation to CYP2D6 genotype.",
   "year": "2002"
  },
+ "pmid:12376503": {
+  "journal": "Cancer epidemiology, biomarkers & prevention : a publication of the American Association for Cancer Research, cosponsored by the American Society of Preventive Oncology",
+  "subjects": [],
+  "title": "Pharmacokinetics of tea catechins after ingestion of green tea and (-)-epigallocatechin-3-gallate by humans: formation of different metabolites and individual variability.",
+  "year": "2002"
+ },
  "pmid:12386133": {
   "journal": "Drug metabolism and disposition: the biological fate of chemicals",
   "subjects": [],
@@ -7700,6 +8426,12 @@
   "subjects": [],
   "title": "Single- and multiple-dose pharmacokinetics of oral creatine.",
   "year": "2003"
+ },
+ "pmid:12546170": {
+  "journal": "Indian journal of gastroenterology : official journal of the Indian Society of Gastroenterology",
+  "subjects": [],
+  "title": "Effect of omeprazole on plasma zinc levels after oral zinc administration",
+  "year": "2002"
  },
  "pmid:12584155": {
   "journal": "Drug metabolism and disposition: the biological fate of chemicals",
@@ -7815,6 +8547,12 @@
   "title": "Iometopane: (123)I beta-CIT, dopascan injection, GPI 200, RTI 55.",
   "year": "2003"
  },
+ "pmid:12960117": {
+  "journal": "Clinical cancer research : an official journal of the American Association for Cancer Research",
+  "subjects": [],
+  "title": "Pharmacokinetics and safety of green tea polyphenols after multiple-dose administration of epigallocatechin gallate and polyphenon E in healthy individuals.",
+  "year": "2003"
+ },
  "pmid:1309873": {
   "journal": "The Journal of pharmacology and experimental therapeutics",
   "subjects": [],
@@ -7927,6 +8665,12 @@
   "journal": "European journal of pharmacology",
   "subjects": [],
   "title": "Monoamine transporters and psychostimulant drugs.",
+  "year": "2003"
+ },
+ "pmid:14616423": {
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route.",
   "year": "2003"
  },
  "pmid:14622937": {
@@ -8109,6 +8853,12 @@
   "title": "The role of recombinant hirudins in the management of thrombotic disorders.",
   "year": "2004"
  },
+ "pmid:15246848": {
+  "journal": "Experimental neurology",
+  "subjects": [],
+  "title": "Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease.",
+  "year": "2004"
+ },
  "pmid:15266022": {
   "journal": "Molecular pharmacology",
   "subjects": [],
@@ -8119,6 +8869,12 @@
   "journal": "Psychosomatic medicine",
   "subjects": [],
   "title": "Attenuation of laboratory-induced stress in humans after acute administration of Melissa officinalis (Lemon Balm).",
+  "year": "2004"
+ },
+ "pmid:15283472": {
+  "journal": "Archives of pharmacal research",
+  "subjects": [],
+  "title": "HPLC determination and pharmacokinetics of endogenous acetyl-L-carnitine (ALC) in human volunteers orally administered a single dose of ALC.",
   "year": "2004"
  },
  "pmid:15298492": {
@@ -8235,6 +8991,12 @@
   "title": "Actions of tilidine and nortilidine on cloned opioid receptors.",
   "year": "2005"
  },
+ "pmid:15632821": {
+  "journal": "The Journal of thoracic and cardiovascular surgery",
+  "subjects": [],
+  "title": "Coenzyme Q10 therapy before cardiac surgery improves mitochondrial function and in vitro contractility of myocardial tissue.",
+  "year": "2005"
+ },
  "pmid:15658846": {
   "journal": "Journal of medicinal chemistry",
   "subjects": [],
@@ -8323,6 +9085,12 @@
   "journal": "Patient education and counseling",
   "subjects": [],
   "title": "Preferences for medical collaboration: patient-physician congruence and patient outcomes.",
+  "year": "2005"
+ },
+ "pmid:15911731": {
+  "journal": "Archives of internal medicine",
+  "subjects": [],
+  "title": "Oral cyanocobalamin supplementation in older people with vitamin B12 deficiency: a dose-finding trial.",
   "year": "2005"
  },
  "pmid:15914673": {
@@ -8463,6 +9231,12 @@
   "subjects": [],
   "title": "Prolonged stimulation of growth hormone (GH) and insulin-like growth factor I secretion by CJC-1295, a long-acting analog of GH-releasing hormone, in healthy adults.",
   "year": "2006"
+ },
+ "pmid:1637852": {
+  "journal": "Biochimica et biophysica acta",
+  "subjects": [],
+  "title": "Dietary supplementation with coenzyme Q10 results in increased levels of ubiquinol-10 within circulating lipoproteins and increased resistance of human low-density lipoprotein to the initiation of lipid peroxidation.",
+  "year": "1992"
  },
  "pmid:16390352": {
   "journal": "British journal of clinical pharmacology",
@@ -8615,6 +9389,12 @@
   "title": "The effects of fluoxetine on the subjective and physiological effects of 3,4-methylenedioxymethamphetamine (MDMA) in humans.",
   "year": "2007"
  },
+ "pmid:17065669": {
+  "journal": "Diabetes care",
+  "subjects": [],
+  "title": "Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial.",
+  "year": "2006"
+ },
  "pmid:17090705": {
   "journal": "Molecular pharmacology",
   "subjects": [],
@@ -8741,6 +9521,12 @@
   "title": "(-)-(1R,2R)-3-(3-dimethylamino-1-ethyl-2-methyl-propyl)-phenol hydrochloride (tapentadol HCl): a novel mu-opioid receptor agonist/norepinephrine reuptake inhibitor with broad-spectrum analgesic properties.",
   "year": "2007"
  },
+ "pmid:17662090": {
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism.",
+  "year": "2008"
+ },
  "pmid:1768559": {
   "journal": "British journal of clinical pharmacology",
   "subjects": [],
@@ -8813,11 +9599,23 @@
   "title": "Possible association between 3,4-methylenedioxymethamphetamine abuse and valvular heart disease.",
   "year": "2007"
  },
+ "pmid:17953788": {
+  "journal": "The British journal of nutrition",
+  "subjects": [],
+  "title": "Dose-ranging effects of citrulline administration on plasma amino acids and hormonal patterns in healthy subjects: the Citrudose pharmacokinetic study.",
+  "year": "2008"
+ },
  "pmid:17979512": {
   "journal": "Pharmacogenomics",
   "subjects": [],
   "title": "Genetic variability in CYP2A6 and the pharmacokinetics of nicotine.",
   "year": "2007"
+ },
+ "pmid:17989974": {
+  "journal": "European journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Tofisopam inhibits the pharmacokinetics of CYP3A4 substrate midazolam.",
+  "year": "2008"
  },
  "pmid:18004297": {
   "journal": "Kidney international",
@@ -8998,6 +9796,12 @@
   "subjects": [],
   "title": "GABA A receptors as in vivo substrate for the anxiolytic action of valerenic acid, a major constituent of valerian root extracts.",
   "year": "2009"
+ },
+ "pmid:18606874": {
+  "journal": "Blood",
+  "subjects": [],
+  "title": "How I treat cobalamin (vitamin B12) deficiency.",
+  "year": "2008"
  },
  "pmid:18648257": {
   "journal": "Investigative radiology",
@@ -9269,6 +10073,12 @@
   "title": "Tesofensine, a monoamine reuptake inhibitor for the treatment of obesity.",
   "year": "2009"
  },
+ "pmid:19801555": {
+  "journal": "The Journal of biological chemistry",
+  "subjects": [],
+  "title": "A human vitamin B12 trafficking protein uses glutathione transferase activity for processing alkylcobalamins.",
+  "year": "2009"
+ },
  "pmid:19818485": {
   "journal": "Cell",
   "subjects": [],
@@ -9292,6 +10102,12 @@
   "subjects": [],
   "title": "Brivaracetam (ucb 34714) inhibits Na(+) current in rat cortical neurons in culture.",
   "year": "2010"
+ },
+ "pmid:19966907": {
+  "journal": "Neuropsychiatric disease and treatment",
+  "subjects": [],
+  "title": "Coenzyme Q10 effects in neurodegenerative disease.",
+  "year": "2009"
  },
  "pmid:20002104": {
   "journal": "British journal of pharmacology",
@@ -9478,6 +10294,12 @@
   "subjects": [],
   "title": "Pharmacokinetics of flunitrazepam following single dose oral administration in liver disease patients compared with healthy volunteers.",
   "year": "1990"
+ },
+ "pmid:20967473": {
+  "journal": "Journal of neural transmission (Vienna, Austria : 1996)",
+  "subjects": [],
+  "title": "The atypical anxiolytic drug, tofisopam, selectively blocks phosphodiesterase isoenzymes and is active in the mouse model of negative symptoms of psychosis.",
+  "year": "2010"
  },
  "pmid:21056087": {
   "journal": "Neuroscience letters",
@@ -9839,6 +10661,12 @@
   "title": "Pharmacological examination of trifluoromethyl ring-substituted methcathinone analogs.",
   "year": "2013"
  },
+ "pmid:23193625": {
+  "journal": "",
+  "subjects": [],
+  "title": "",
+  "year": "1998"
+ },
  "pmid:23211394": {
   "journal": "Drug and alcohol dependence",
   "subjects": [],
@@ -9957,6 +10785,12 @@
   "journal": "Profiles of drug substances, excipients, and related methodology",
   "subjects": [],
   "title": "Carvedilol.",
+  "year": "2013"
+ },
+ "pmid:23733756": {
+  "journal": "Journal of clinical oncology : official journal of the American Society of Clinical Oncology",
+  "subjects": [],
+  "title": "Randomized double-blind placebo-controlled trial of acetyl-L-carnitine for the prevention of taxane-induced neuropathy in women undergoing adjuvant breast cancer therapy.",
   "year": "2013"
  },
  "pmid:23804523": {
@@ -10169,6 +11003,12 @@
   "title": "Antitussives and substance abuse.",
   "year": "2013"
  },
+ "pmid:24664227": {
+  "journal": "JAMA neurology",
+  "subjects": [],
+  "title": "A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit.",
+  "year": "2014"
+ },
  "pmid:2467382": {
   "journal": "Science (New York, N.Y.)",
   "subjects": [],
@@ -10217,11 +11057,23 @@
   "title": "Characterization of a novel and potentially lethal designer drug (\u00b1)-cis-para-methyl-4-methylaminorex (4,4'-DMAR, or 'Serotoni').",
   "year": "2014"
  },
+ "pmid:24885631": {
+  "journal": "The Journal of clinical endocrinology and metabolism",
+  "subjects": [],
+  "title": "25(OH)D2 half-life is shorter than 25(OH)D3 half-life and is influenced by DBP concentration and genotype.",
+  "year": "2014"
+ },
  "pmid:24900368": {
   "journal": "ACS medicinal chemistry letters",
   "subjects": [],
   "title": "5-Arylbenzothiadiazine Type Compounds as Positive Allosteric Modulators of AMPA/Kainate Receptors.",
   "year": "2012"
+ },
+ "pmid:24972245": {
+  "journal": "European journal of pharmacology",
+  "subjects": [],
+  "title": "The activity of catechol-O-methyltransferase (COMT) is not impaired by high doses of epigallocatechin-3-gallate (EGCG) in vivo.",
+  "year": "2014"
  },
  "pmid:2501060": {
   "journal": "Clinical pharmacology and therapeutics",
@@ -10246,6 +11098,12 @@
   "subjects": [],
   "title": "Differential thermodynamic driving force of first- and second-generation antihistamines to determine their binding affinity for human H1 receptors.",
   "year": "2014"
+ },
+ "pmid:25120104": {
+  "journal": "Psychopharmacology",
+  "subjects": [],
+  "title": "Functional profile of a novel modulator of serotonin, dopamine, and glutamate neurotransmission.",
+  "year": "2015"
  },
  "pmid:25127704": {
   "journal": "Drug and alcohol dependence",
@@ -10307,6 +11165,12 @@
   "title": "Ascending-dose study of noribogaine in healthy volunteers: pharmacokinetics, pharmacodynamics, safety, and tolerability.",
   "year": "2015"
  },
+ "pmid:25282031": {
+  "journal": "JACC. Heart failure",
+  "subjects": [],
+  "title": "The effect of coenzyme Q10 on morbidity and mortality in chronic heart failure: results from Q-SYMBIO: a randomized double-blind trial.",
+  "year": "2014"
+ },
  "pmid:2530793": {
   "journal": "Acta psychiatrica Scandinavica. Supplementum",
   "subjects": [],
@@ -10366,6 +11230,12 @@
   "subjects": [],
   "title": "'Second-generation' mephedrone analogs, 4-MEC and 4-MePPP, differentially affect monoamine transporter function.",
   "year": "2015"
+ },
+ "pmid:25506250": {
+  "journal": "Clinical pharmacology : advances and applications",
+  "subjects": [],
+  "title": "Enantiomer-selective pharmacokinetics, oral bioavailability, and sex effects of various alpha-lipoic acid dosage forms.",
+  "year": "2014"
  },
  "pmid:25539635": {
   "journal": "The Journal of pharmacology and experimental therapeutics",
@@ -10485,6 +11355,12 @@
   "journal": "Basic & clinical pharmacology & toxicology",
   "subjects": [],
   "title": "4,4'-DMAR: chemistry, pharmacology and toxicology of a new synthetic stimulant of abuse.",
+  "year": "2015"
+ },
+ "pmid:25843749": {
+  "journal": "Psychopharmacology",
+  "subjects": [],
+  "title": "ITI-007 demonstrates brain occupancy at serotonin 5-HT\u2082A and dopamine D\u2082 receptors and serotonin transporters using positron emission tomography in healthy volunteers.",
   "year": "2015"
  },
  "pmid:25881797": {
@@ -10653,6 +11529,12 @@
   "journal": "Journal of analytical toxicology",
   "subjects": [],
   "title": "A Case Review of the First Analytically Confirmed 25I-NBOMe-Related Death in Washington State.",
+  "year": "2015"
+ },
+ "pmid:26396135": {
+  "journal": "International journal of clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Pharmacokinetic comparisons of two acetyl-L-carnitine formulations in healthy Korean volunteers.",
   "year": "2015"
  },
  "pmid:26456586": {
@@ -11369,6 +12251,12 @@
   "title": "Sensitive and rapid determination of pyrethroids in human blood by gas chromatography-tandem mass spectrometry with ultrasound-assisted dispersive liquid-liquid microextraction.",
   "year": "2018"
  },
+ "pmid:29361042": {
+  "journal": "Journal of the National Cancer Institute",
+  "subjects": [],
+  "title": "Two-Year Trends of Taxane-Induced Neuropathy in Women Enrolled in a Randomized Trial of Acetyl-L-Carnitine (SWOG S0715).",
+  "year": "2018"
+ },
  "pmid:29368127": {
   "journal": "Drugs",
   "subjects": [],
@@ -11391,6 +12279,12 @@
   "journal": "Bipolar disorders",
   "subjects": [],
   "title": "Canadian Network for Mood and Anxiety Treatments (CANMAT) and International Society for Bipolar Disorders (ISBD) 2018 guidelines for the management of patients with bipolar disorder.",
+  "year": "2018"
+ },
+ "pmid:29543316": {
+  "journal": "The Cochrane database of systematic reviews",
+  "subjects": [],
+  "title": "Oral vitamin B(12) versus intramuscular vitamin B(12) for vitamin B(12) deficiency.",
   "year": "2018"
  },
  "pmid:29593537": {
@@ -11465,6 +12359,12 @@
   "title": "5-Methoxy-\u03b1-methyltryptamine (5-MeO-AMT), a tryptamine derivative, induces head-twitch responses in mice through the activation of serotonin receptor 2a in the prefrontal cortex.",
   "year": "2019"
  },
+ "pmid:30153575": {
+  "journal": "Nutrition (Burbank, Los Angeles County, Calif.)",
+  "subjects": [],
+  "title": "Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization.",
+  "year": "2019"
+ },
  "pmid:30219933": {
   "journal": "Techniques in coloproctology",
   "subjects": [],
@@ -11530,6 +12430,12 @@
   "subjects": [],
   "title": "Evolutionary Psychology of Eating Disorders: An Explorative Study in Patients With Anorexia Nervosa and Bulimia Nervosa.",
   "year": "2018"
+ },
+ "pmid:30449883": {
+  "journal": "Neuropsychopharmacology : official publication of the American College of Neuropsychopharmacology",
+  "subjects": [],
+  "title": "Dopamine D(2) receptor occupancy of lumateperone (ITI-007): a Positron Emission Tomography Study in patients with schizophrenia.",
+  "year": "2019"
  },
  "pmid:30450642": {
   "journal": "Clinical pharmacology and therapeutics",
@@ -11957,6 +12863,12 @@
   "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C9 and HLA-B Genotypes and Phenytoin Dosing: 2020 Update.",
   "year": "2021"
  },
+ "pmid:32844171": {
+  "journal": "The American journal of clinical nutrition",
+  "subjects": [],
+  "title": "Measuring vitamin B-12 bioavailability with [13C]-cyanocobalamin in humans.",
+  "year": "2020"
+ },
  "pmid:32869039": {
   "journal": "medRxiv : the preprint server for health sciences",
   "subjects": [],
@@ -12147,6 +13059,12 @@
   "journal": "Neurology and therapy",
   "subjects": [],
   "title": "Pharmacokinetics and Comparative Bioavailability of Apomorphine Sublingual Film and Subcutaneous Apomorphine Formulations in Patients with Parkinson's Disease and \"OFF\" Episodes: Results of a Randomized, Three-Way Crossover, Open-Label Study.",
+  "year": "2021"
+ },
+ "pmid:34122657": {
+  "journal": "EFSA journal. European Food Safety Authority",
+  "subjects": [],
+  "title": "Scientific opinion on the relationship between intake of alpha-lipoic acid (thioctic acid) and the risk of insulin autoimmune syndrome.",
   "year": "2021"
  },
  "pmid:34139922": {
@@ -12377,6 +13295,12 @@
   "title": "Rationalizing the binding and \u03b1 subtype selectivity of synthesized imidazodiazepines and benzodiazepines at GABAA receptors by using molecular docking studies.",
   "year": "2022"
  },
+ "pmid:35253567": {
+  "journal": "Clinical toxicology (Philadelphia, Pa.)",
+  "subjects": [],
+  "title": "Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation.",
+  "year": "2022"
+ },
  "pmid:35257505": {
   "journal": "CPT: pharmacometrics & systems pharmacology",
   "subjects": [],
@@ -12417,6 +13341,12 @@
   "journal": "Clinical and translational science",
   "subjects": [],
   "title": "Cardiac sodium channel inhibition by lamotrigine: In vitro characterization and clinical implications.",
+  "year": "2022"
+ },
+ "pmid:35695047": {
+  "journal": "Emergency medicine Australasia : EMA",
+  "subjects": [],
+  "title": "Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: A systematic review.",
   "year": "2022"
  },
  "pmid:35785702": {
@@ -12729,6 +13659,12 @@
   "journal": "European journal of pharmaceutical sciences : official journal of the European Federation for Pharmaceutical Sciences",
   "subjects": [],
   "title": "Exploring the impact of CYP2D6 and UGT2B7 gene-drug interactions, and CYP-mediated DDI on oxycodone and oxymorphone pharmacokinetics using physiologically-based pharmacokinetic modeling and simulation.",
+  "year": "2024"
+ },
+ "pmid:38205823": {
+  "journal": "The Cochrane database of systematic reviews",
+  "subjects": [],
+  "title": "Alpha-lipoic acid for diabetic peripheral neuropathy.",
   "year": "2024"
  },
  "pmid:38253622": {
@@ -13097,6 +14033,12 @@
   "title": "Efficacy and safety of vornorexant in Japanese patients with insomnia: a randomized, placebo-controlled phase 3 pivotal study.",
   "year": "2026"
  },
+ "pmid:41243468": {
+  "journal": "Molecular nutrition & food research",
+  "subjects": [],
+  "title": "Low Bioavailability and High TMAO Production: Novel Insights Into Acetylcarnitine and Carnitine Metabolism.",
+  "year": "2025"
+ },
  "pmid:41273062": {
   "journal": "The international journal of neuropsychopharmacology",
   "subjects": [],
@@ -13131,6 +14073,12 @@
   "journal": "Addiction (Abingdon, England)",
   "subjects": [],
   "title": "Rare but relevant: Ibogaine and cardiovascular complications-prolonged QT interval and ventricular arrhythmias.",
+  "year": "2026"
+ },
+ "pmid:41577082": {
+  "journal": "Clinical nutrition ESPEN",
+  "subjects": [],
+  "title": "Alpha-lipoic acid: High risk, little reward. A case of severe intoxication.",
   "year": "2026"
  },
  "pmid:41614071": {
@@ -13793,6 +14741,12 @@
   "title": "[125I]RTI-55 binding to cocaine-sensitive dopaminergic and serotonergic uptake sites in the human brain.",
   "year": "1993"
  },
+ "pmid:8250714": {
+  "journal": "Archives of surgery (Chicago, Ill. : 1960)",
+  "subjects": [],
+  "title": "Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency.",
+  "year": "1993"
+ },
  "pmid:8265621": {
   "journal": "Proceedings of the National Academy of Sciences of the United States of America",
   "subjects": [],
@@ -14001,6 +14955,12 @@
   "journal": "British journal of clinical pharmacology",
   "subjects": [],
   "title": "Pharmacokinetic and pharmacodynamic interactions of bretazenil and diazepam with alcohol.",
+  "year": "1996"
+ },
+ "pmid:8814196": {
+  "journal": "The Journal of nutrition",
+  "subjects": [],
+  "title": "Restricted uptake of dietary coenzyme Q is in contrast to the unrestricted uptake of alpha-tocopherol into rat organs and cells.",
   "year": "1996"
  },
  "pmid:8821543": {
@@ -14339,6 +15299,12 @@
   "title": "Standard binding and functional assays related to medications development division testing for potential cocaine and opiate narcotic treatment medications.",
   "year": 1998
  },
+ "pmid:9694707": {
+  "journal": "Blood",
+  "subjects": [],
+  "title": "Effective treatment of cobalamin deficiency with oral cobalamin.",
+  "year": "1998"
+ },
  "pmid:9700761": {
   "journal": "Peptides",
   "subjects": [],
@@ -14427,6 +15393,12 @@
   "journal": "Nature",
   "subjects": [],
   "title": "Moderate loss of function of cyclic-AMP-modulated KCNQ2/KCNQ3 K+ channels causes epilepsy.",
+  "year": "1998"
+ },
+ "pmid:9876998": {
+  "journal": "International journal of clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Investigations on the pharmacokinetics of alpha-lipoic acid in healthy volunteers.",
   "year": "1998"
  },
  "pmid:9915326": {

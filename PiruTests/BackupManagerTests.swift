@@ -110,7 +110,7 @@ struct BackupManagerRoundTripTests {
 
         // A native header the classifier accepts, with a body the decoder rejects.
         let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
-        let envelope = try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: "passphrase")
+        let envelope = try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: "passphrase", rounds: 100_000)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("malformed-\(UUID().uuidString).piruenc")
         try envelope.write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
@@ -391,7 +391,9 @@ struct BackupManagerSealedCopyTests {
         let sealedFile = try Self.sealedFileURL()
         // A native header the importer accepts, with a body it rejects.
         let unreadable = try BackupCrypto.encryptWithPassphrase(
-            Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8), passphrase: "correct horse battery staple",
+            Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8),
+            passphrase: "correct horse battery staple",
+            rounds: 100_000,
         )
         let device = Self.manager(fixture, sealedFile: sealedFile) { _ in unreadable }
         try await device.setDeviceBackupChoice(.encryptedBackup, context: Self.context(fixture.directory))
