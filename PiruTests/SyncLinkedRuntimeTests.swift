@@ -66,7 +66,7 @@ private final class UnpairingLog {
 @MainActor
 private func scratchDirectory(
     identities: ShareIdentityStore = ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
-    unpairing: @escaping @MainActor (UUID) async -> Void = { _ in },
+    unpairing: @escaping @MainActor (UUID) async throws -> Void = { _ in },
 ) throws -> ProfileDirectory {
     let folder = FileManager.default.temporaryDirectory.appending(path: "profile-dir-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -83,6 +83,18 @@ private func scratchDirectory(
 @MainActor
 struct SyncLinkedRuntimeTests {
     // MARK: Unpairing and leaving
+
+    @Test
+    func `A sync stop that fails keeps the person paired`() async throws {
+        let sam = ShareIdentity.make()
+        let profiles = try scratchDirectory { _ in throw SyncPeopleModel.UnpairError.syncNotStopped }
+        try profiles.savePerson(
+            personID: sam.personID, name: "Sam", avatar: .monogram(for: "Sam"), publicKey: sam.publicKey.rawRepresentation,
+            pairedAs: profiles.owner.id,
+        )
+        await #expect(throws: SyncPeopleModel.UnpairError.self) { try await profiles.removePerson(id: sam.personID) }
+        #expect(profiles.person(id: sam.personID) != nil)
+    }
 
     @Test
     func `Unpairing asks sync to stop and leave first, and the mirror never brings the person back`() async throws {

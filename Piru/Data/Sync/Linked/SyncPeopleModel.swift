@@ -76,8 +76,9 @@ final class SyncPeopleModel {
 
     /// What unpairing `person` asks of sync while they are still paired: sharing with them stops,
     /// the journal they share is left, and the pairings other owner devices sent for them are
-    /// forgotten here.
-    func unpair(_ person: UUID) async {
+    /// forgotten here. Throws ``UnpairError/syncNotStopped`` when the stop or the leave failed, so
+    /// the person stays paired, and still reachable for a retry, while sync still sends to them.
+    func unpair(_ person: UUID) async throws {
         await load()
         if scope(of: person) != nil {
             await stopSharing(with: person)
@@ -85,11 +86,17 @@ final class SyncPeopleModel {
         if sharesWithOwner(person) {
             await leave(person)
         }
+        guard !failures.contains(person) else { throw UnpairError.syncNotStopped }
         do {
             try SyncAdoptedPairings.shared.forget(person: person)
         } catch {
             log.error("Pairings not forgotten: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    enum UnpairError: Error {
+        /// Sharing with the person, or following their journal, could not be ended.
+        case syncNotStopped
     }
 
     private func run(for person: UUID, _ failure: String, _ body: () async throws -> Void) async {

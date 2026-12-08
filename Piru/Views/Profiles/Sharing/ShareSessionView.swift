@@ -147,6 +147,7 @@ struct PeopleSection: View {
     @Environment(\.appNavigator) private var navigator
     @State private var unpairing: PiruPerson?
     @State private var stopping: PiruPerson?
+    @State private var unpairFailed = false
     @State private var sharing = SyncPeopleModel.shared
 
     var body: some View {
@@ -201,13 +202,20 @@ struct PeopleSection: View {
         ) { person in
             Button("Unpair", role: .destructive) {
                 Task(name: "Unpair a person") {
-                    try? await directory.removePerson(id: person.id)
+                    do {
+                        try await directory.removePerson(id: person.id)
+                    } catch {
+                        unpairFailed = true
+                    }
                     SharedExperienceStore.shared.invalidate()
                     DoseLogService.shared.changed()
                 }
             }
         } message: { person in
             Text("The sessions \(person.profile.name) sent are removed from this phone.")
+        }
+        .alert("That didn't work. Check your connection and try again.", isPresented: $unpairFailed) {
+            Button("OK", role: .cancel) {}
         }
     }
 }

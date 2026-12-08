@@ -79,7 +79,7 @@ final class ProfileDirectory {
     @ObservationIgnored private let opener: (PiruProfile, URL) -> ModelContainer
     /// What ``removePerson(id:)`` asks of sync while the person is still
     /// paired (``SyncPeopleModel/unpair(_:)``).
-    @ObservationIgnored private let unpairing: @MainActor (UUID) async -> Void
+    @ObservationIgnored private let unpairing: @MainActor (UUID) async throws -> Void
     /// Whether the registry and the stores can be read yet. While they can't,
     /// the directory lists the owner alone and opens no store.
     @ObservationIgnored let protectedData: ProtectedData
@@ -98,8 +98,8 @@ final class ProfileDirectory {
 
     /// `opener` opens a profile's store for writing; the default runs the
     /// owner's recovery first and publishes an open failure the way launch
-    /// always has. `unpairing` runs before a person is removed; the default
-    /// is sync's. Tests pass a directory and defaults of their own, and a
+    /// always has. `unpairing` runs before a person is removed, and a throw
+    /// keeps the person; the default is sync's. Tests pass a directory and defaults of their own, and a
     /// `protectedData` they can hold locked.
     init(
         directory: URL = ProfileRegistry.containerURL,
@@ -107,7 +107,7 @@ final class ProfileDirectory {
         identities: ShareIdentityStore = .shared,
         protectedData: ProtectedData = .shared,
         opener: ((PiruProfile, URL) -> ModelContainer)? = nil,
-        unpairing: (@MainActor (UUID) async -> Void)? = nil,
+        unpairing: (@MainActor (UUID) async throws -> Void)? = nil,
     ) {
         self.directory = directory
         self.defaults = defaults
@@ -116,7 +116,7 @@ final class ProfileDirectory {
         self.identities = identities
         self.protectedData = protectedData
         self.opener = opener ?? Self.openStore
-        self.unpairing = unpairing ?? { await SyncPeopleModel.shared.unpair($0) }
+        self.unpairing = unpairing ?? { try await SyncPeopleModel.shared.unpair($0) }
         let standIn = PiruProfile.defaultOwner(name: ProfileRegistry.defaultOwnerName)
         registry = [standIn]
         pairedPeople = []
@@ -645,7 +645,7 @@ final class ProfileDirectory {
     func removePerson(id: UUID) async throws {
         guard person(id: id) != nil else { throw DirectoryError.unknownProfile }
         if !owner.isDecoy {
-            await unpairing(id)
+            try await unpairing(id)
         }
         guard let person = person(id: id) else { return }
         for writable in [true, false] {

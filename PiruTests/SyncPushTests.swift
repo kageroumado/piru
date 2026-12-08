@@ -183,7 +183,7 @@ struct SyncPushTests {
         let finished = await SyncWake.within(.seconds(10)) { true }
         #expect(finished == true)
 
-        let (release, released) = AsyncStream<Void>.makeStream()
+        let (released, release) = AsyncStream<Void>.makeStream()
         let late = await SyncWake.within(.milliseconds(20)) {
             for await _ in released {}
             return true
