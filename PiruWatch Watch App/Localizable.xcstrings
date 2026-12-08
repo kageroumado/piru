@@ -44,6 +44,12 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
         }
       }
     },
@@ -83,6 +89,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ мл"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL"
           }
         },
         "zh-Hans" : {
@@ -143,6 +155,12 @@
             "value" : "%@ мл · %@%%"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL · %%%@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +213,12 @@
             "value" : "%@%% ABV"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%%%@ ABV"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "принято %lld из %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld alındı"
           }
         },
         "zh-Hans" : {
@@ -323,6 +353,12 @@
             }
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt eşzamanlanıyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "≈ %@ г · ≈ %@ порций"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ içki"
           }
         },
         "zh-Hans" : {
@@ -427,6 +469,12 @@
             "value" : "Количество"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miktar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пиво"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bira"
           }
         },
         "zh-Hans" : {
@@ -531,6 +585,12 @@
             "value" : "По массе"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütleye göre"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По объёму"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacme göre"
           }
         },
         "zh-Hans" : {
@@ -635,6 +701,12 @@
             "value" : "Сворачивает список"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeyi daraltır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Концентрация"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konsantrasyon"
           }
         },
         "zh-Hans" : {
@@ -739,6 +817,12 @@
             "value" : "Уменьшить ABV"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABV değerini azalt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -789,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Напиток"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçecek"
           }
         },
         "zh-Hans" : {
@@ -843,6 +933,12 @@
             "value" : "Разворачивает список"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeyi genişletir"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В избранное"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favori"
           }
         },
         "zh-Hans" : {
@@ -947,6 +1049,12 @@
             "value" : "Отметь вещество в избранное или запиши запись на iPhone, чтобы найти её здесь."
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada görmek için iPhone’unda bir maddeyi favorile veya bir kayıt ekle."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -997,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Увеличить ABV"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABV değerini artır"
           }
         },
         "zh-Hans" : {
@@ -1051,6 +1165,12 @@
             "value" : "Записать"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1101,6 +1221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записано"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedildi"
           }
         },
         "zh-Hans" : {
@@ -1155,6 +1281,12 @@
             "value" : "Мои препараты"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlaçlarım"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет пресетов напитков"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçki ön ayarı yok"
           }
         },
         "zh-Hans" : {
@@ -1259,6 +1397,12 @@
             "value" : "Пока нет избранного"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz favori yok"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1309,6 +1453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня нет препаратов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün ilaç yok"
           }
         },
         "zh-Hans" : {
@@ -1363,6 +1513,12 @@
             "value" : "Ещё не принято"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz alınmadı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1413,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пинта"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pint"
           }
         },
         "zh-Hans" : {
@@ -1467,6 +1629,12 @@
             "value" : "Быстрая запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hızlı kayıt"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +1685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записывает эту запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kaydı ekler"
           }
         },
         "zh-Hans" : {
@@ -1571,6 +1745,12 @@
             "value" : "Удаляет эту запись"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kaydı kaldırır"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1621,6 +1801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Шот"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shot"
           }
         },
         "zh-Hans" : {
@@ -1675,6 +1861,12 @@
             "value" : "Пропущено"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlandı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1725,6 +1917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропущено на сегодня"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünlük atlandı"
           }
         },
         "zh-Hans" : {
@@ -1779,6 +1977,12 @@
             "value" : "Крепость"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takviyeler"
           }
         },
         "zh-Hans" : {
@@ -1883,6 +2093,12 @@
             "value" : "Синхронизация с iPhone"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ile eşzamanlanıyor"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1933,6 +2149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Принять все"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü al"
           }
         },
         "zh-Hans" : {
@@ -1987,6 +2209,12 @@
             "value" : "Принято"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alındı"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2039,6 +2267,12 @@
             "value" : "Объём"
           }
         },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacim"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2089,6 +2323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вино"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şarap"
           }
         },
         "zh-Hans" : {

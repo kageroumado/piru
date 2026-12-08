@@ -8,6 +8,7 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "library.common": "Courante",
     "In parentheses: estimated blood alcohol, based on %@": "Entre parenthèses : alcoolémie estimée, d’après %@",
     "In parentheses: estimated blood alcohol": "Entre parenthèses : alcoolémie estimée",
     "Add Your Weight": "Ajoute ton poids",

@@ -24,6 +24,7 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "library.common": "Común",
     "In parentheses: estimated blood alcohol, based on %@": "Entre paréntesis: alcoholemia estimada, según %@",
     "In parentheses: estimated blood alcohol": "Entre paréntesis: alcoholemia estimada",
     "Add Your Weight": "Añade tu peso",

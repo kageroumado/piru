@@ -13,6 +13,7 @@ Glossary and full register: localization/RU_STYLE.md.
 """
 
 RU = {
+    "library.common": "Обычная",
     "In parentheses: estimated blood alcohol, based on %@": "В скобках: расчётный уровень алкоголя в крови для веса %@",
     "In parentheses: estimated blood alcohol": "В скобках: расчётный уровень алкоголя в крови",
     "Add Your Weight": "Укажи свой вес",
