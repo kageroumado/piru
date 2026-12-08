@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("StableHasher")
-struct StableHasherTests {
+nonisolated struct StableHasherTests {
     @Test
     func `The same input hashes to the same value, and the value is fixed across processes`() {
         var a = StableHasher()
