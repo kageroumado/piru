@@ -38,7 +38,7 @@ struct SyncTransportTests {
     @Test
     func `Two devices linking one folder share a journal and see each other`() throws {
         let root = folder()
-        defer { try? FileManager.default.trashItem(at: root, resultingItemURL: nil) }
+        defer { try? FileManager.default.removeItem(at: root) }
         let one = try SyncIdentity.load(from: InMemorySecretStorage())
         let two = try SyncIdentity.load(from: InMemorySecretStorage())
         let first = try SyncFolderTransport.link(root: root, identity: one)
@@ -53,7 +53,7 @@ struct SyncTransportTests {
     @Test
     func `Envelopes reach only their recipients, oldest first, until acknowledged`() async throws {
         let root = folder()
-        defer { try? FileManager.default.trashItem(at: root, resultingItemURL: nil) }
+        defer { try? FileManager.default.removeItem(at: root) }
         let (one, two, three) = (SyncDeviceID(), SyncDeviceID(), SyncDeviceID())
         let sender = SyncFolderTransport(root: root, device: one)
         try await sender.send(Data([1]), to: [two, three])

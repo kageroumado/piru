@@ -6,6 +6,10 @@ import Testing
 
 /// Answers requests for one test's host from that test's handler, and records what was asked.
 /// Each test gets a host of its own, so tests running in parallel never see each other's requests.
+///
+/// A handler answers at once. A responder may answer later, from any thread: a long-poll it holds
+/// costs CFNetwork's protocol thread nothing, since the answer is handed back on the run loop that
+/// started the load, as `URLProtocol` requires.
 final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
     struct Recorded: Sendable {
         let method: String
@@ -14,30 +18,46 @@ final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
         let body: Data
     }
 
-    typealias Handler = @Sendable (Recorded) -> (status: Int, body: Data, headers: [String: String])
+    typealias Answer = (status: Int, body: Data, headers: [String: String])
+    typealias Handler = @Sendable (Recorded) -> Answer
+    /// Answers a request by calling its second argument once, now or later, from any thread.
+    typealias Responder = @Sendable (Recorded, _ answer: @escaping @Sendable (Answer) -> Void) -> Void
 
     private struct Host {
-        var handler: Handler
+        var responder: Responder
         var requests: [Recorded] = []
     }
 
     private static let hosts = OSAllocatedUnfairLock(initialState: [String: Host]())
 
+    /// Every stub test's session. Hosts are per test, so sharing it mixes nothing, and one session
+    /// for the process leaves none to invalidate.
+    private static let shared: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RelayStub.self]
+        return URLSession(configuration: configuration)
+    }()
+
     static func register(_ handler: @escaping Handler) -> URL {
+        register(responding: { request, answer in answer(handler(request)) })
+    }
+
+    static func register(responding responder: @escaping Responder) -> URL {
         let host = "relay-\(UUID().uuidString.lowercased()).test"
-        hosts.withLock { $0[host] = Host(handler: handler) }
+        hosts.withLock { $0[host] = Host(responder: responder) }
         return URL(string: "http://\(host)")!
     }
 
     static func session() -> URLSession {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [RelayStub.self]
-        return URLSession(configuration: configuration)
+        shared
     }
 
     static func requests(for base: URL) -> [Recorded] {
         hosts.withLock { $0[base.host() ?? ""]?.requests ?? [] }
     }
+
+    /// Set once the load has answered or been stopped, after which the client hears nothing more.
+    private let finished = OSAllocatedUnfairLock(initialState: false)
 
     override static func canInit(with _: URLRequest) -> Bool {
         true
@@ -54,19 +74,43 @@ final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
             method: request.httpMethod ?? "GET", target: target,
             headers: request.allHTTPHeaderFields ?? [:], body: Self.body(of: request),
         )
-        let handler = Self.hosts.withLock { hosts -> Handler? in
+        let responder = Self.hosts.withLock { hosts -> Responder? in
             hosts[host]?.requests.append(recorded)
-            return hosts[host]?.handler
+            return hosts[host]?.responder
         }
-        guard let handler else { return }
-        let answer = handler(recorded)
+        guard let responder else { return }
+        let loop = ClientRunLoop()
+        responder(recorded) { answer in
+            loop.perform { self.finish(answer, url: url) }
+        }
+    }
+
+    override func stopLoading() {
+        finished.withLock { $0 = true }
+    }
+
+    /// Hands `answer` to the client, on the thread that started the load.
+    private func finish(_ answer: Answer, url: URL) {
+        let first = finished.withLock { done in
+            defer { done = true }
+            return !done
+        }
+        guard first else { return }
         let response = HTTPURLResponse(url: url, statusCode: answer.status, httpVersion: "HTTP/1.1", headerFields: answer.headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: answer.body)
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    override func stopLoading() {}
+    /// The run loop of the thread a load started on, where its client must be called.
+    private struct ClientRunLoop: @unchecked Sendable {
+        let loop = CFRunLoopGetCurrent()!
+
+        func perform(_ work: @escaping @Sendable () -> Void) {
+            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue, work)
+            CFRunLoopWakeUp(loop)
+        }
+    }
 
     private static func body(of request: URLRequest) -> Data {
         if let body = request.httpBody { return body }
@@ -153,6 +197,7 @@ struct SyncRelayTransportTests {
         transport.session = Self.session()
         transport.retry = .init(attempts: 3, delay: .milliseconds(1), maxDelay: .milliseconds(5))
         transport.held = SyncRelayHeldItems()
+        transport.clockOffset = SyncRelayClockOffset()
         return transport
     }
 
@@ -444,6 +489,7 @@ struct SyncOutboxDeliveryTests {
         }
         var transport = SyncRelayTransport(base: relay.base, identity: me, membership: membership)
         transport.session = RelayStub.session()
+        transport.clockOffset = SyncRelayClockOffset()
         let mailboxes = others.map { RelayRequestSigner.mailbox(of: $0.signingKey.publicKey.rawRepresentation) }
         let undelivered = SyncUndeliveredStore()
         var acknowledged: [UInt64] = []

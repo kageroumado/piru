@@ -280,6 +280,7 @@ private let excludedSettingKeys: [String: String] = [
     "sync.activity.heard": "this device's sync state: when it last heard from another device",
     "sync.activity.pass": "this device's sync state: when its last sync pass ran",
     "sync.linkedSharers": "this device's sync state: the people whose journals it mirrors",
+    "sync.relay.clockOffset": "this device's sync state: its clock's offset from the relay's, learned from the relay",
     "sync.relay.journal": "this device's sync identity on the relay; a restore elsewhere must not claim it",
     "sync.relay.owner": "this device's sync identity on the relay; a restore elsewhere must not claim it",
     "sync.removedFrom": "this device's sync state: the device that removed it, for Settings ▸ Sharing",
@@ -365,6 +366,7 @@ struct ExportCoverageTests {
         let patterns = try [
             #"@AppStorage\(\s*"([^"\\]+)""#,
             #"forKey:\s*"([^"\\]+)""#,
+            #"defaultsKey:\s*"([^"\\]+)""#,
             #"static let \w*[Kk]ey\w*\s*=\s*"([^"\\]+)""#,
             #"AppStorage\(wrappedValue: [^,]+, "([^"\\]+)""#,
         ].map { try NSRegularExpression(pattern: $0) }

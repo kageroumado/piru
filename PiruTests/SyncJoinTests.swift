@@ -217,9 +217,9 @@ struct SyncJoinCodeTests {
 
 @Suite("Sync join: the exchange")
 struct SyncJoinExchangeTests {
-    /// Long enough that a loaded test host never reads as an expiry.
+    /// Far past any exchange that works, so only one that stalls reads as an expiry.
     private var soon: ContinuousClock.Instant {
-        .now + .seconds(30)
+        .now + .seconds(10)
     }
 
     @Test
@@ -601,7 +601,7 @@ private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
 }
 
 @MainActor
-@Suite("Sync join: the new device's confirmation")
+@Suite("Sync join: the new device's confirmation", .serialized)
 struct SyncJoinGuestFlowTests {
     private let slots = FakeSlots()
     private let mail = FakeMail()
@@ -624,7 +624,7 @@ struct SyncJoinGuestFlowTests {
     }
 
     private func until(_ condition: () -> Bool) async throws {
-        let end = ContinuousClock.now + .seconds(20)
+        let end = ContinuousClock.now + .seconds(10)
         while !condition() {
             guard ContinuousClock.now < end else { throw SyncJoinFailure.expired }
             try await Task.sleep(for: .milliseconds(5))
@@ -639,7 +639,7 @@ struct SyncJoinGuestFlowTests {
         let confirmation = try await SyncJoinExchange.host(
             code: code, secret: secret, me: party(host, "Mac"), journal: journal,
             rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox),
-            until: .now + .seconds(30),
+            until: .now + .seconds(10),
         )
         let welcome = try SyncJoinAdmission.admit(confirmation, into: &record, identity: host, now: 2)
         try await mail.deliver(welcome, to: confirmation.guest)
@@ -661,6 +661,7 @@ struct SyncJoinGuestFlowTests {
         let link = try #require(DeepLink.decode(code.url))
         #expect(link.sheet == .syncJoin(code: code.text))
         let join = model(installs)
+        defer { join.cancel() }
         try await Task.sleep(for: .milliseconds(50))
         #expect(join.phase == .entering)
         #expect(installs.setups == 0)
@@ -671,6 +672,7 @@ struct SyncJoinGuestFlowTests {
     func `The new device shows the host's name and words, and installs nothing before They Match`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         let journal = UUID()
         async let hostSide: Void = hostAdmits(journal: journal)
         join.join(code.text)
@@ -691,6 +693,7 @@ struct SyncJoinGuestFlowTests {
     func `They Don't Match installs nothing and leaves the welcome unread`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         async let hostSide: Void = hostAdmits(journal: UUID())
         join.join(code.text)
         try await hostSide
@@ -706,6 +709,7 @@ struct SyncJoinGuestFlowTests {
     func `A code this device's camera scanned joins without the words once the old device adds it`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16), source: .camera)
         let journal = UUID()
         async let hostSide: Void = hostAdmits(journal: journal, secret: invite.secret)
@@ -719,6 +723,7 @@ struct SyncJoinGuestFlowTests {
     func `A link with a secret, opened on an empty device, still asks whose journal before joining`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16))
         let journal = UUID()
         async let hostSide: Void = hostAdmits(journal: journal, secret: invite.secret)
@@ -741,6 +746,7 @@ struct SyncJoinGuestFlowTests {
     func `A scanned code on a device with entries asks before joining`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         let invite = SyncJoinInvite(code: code, secret: Data(repeating: 5, count: 16), source: .camera)
         async let hostSide: Void = hostAdmits(journal: UUID(), secret: invite.secret)
         join.join(code.text, scanned: invite, hasEntries: true)
@@ -755,6 +761,7 @@ struct SyncJoinGuestFlowTests {
     func `A scanned secret counts only while the field holds its code`() async throws {
         let installs = Installs()
         let join = model(installs)
+        defer { join.cancel() }
         let invite = SyncJoinInvite(code: .random(), secret: Data(repeating: 5, count: 16))
         async let hostSide: Void = hostAdmits(journal: UUID(), secret: invite.secret)
         join.join(code.text, scanned: invite)
@@ -767,8 +774,9 @@ struct SyncJoinGuestFlowTests {
 
 @Suite("Sync join: a scanned code")
 struct SyncJoinScanTests {
+    /// Far past any exchange that works, so only one that stalls reads as an expiry.
     private var soon: ContinuousClock.Instant {
-        .now + .seconds(30)
+        .now + .seconds(10)
     }
 
     private let secret = Data(repeating: 0x2A, count: 16)
@@ -997,7 +1005,7 @@ private struct StrippingRendezvous: SyncJoinRendezvous {
 }
 
 @MainActor
-@Suite("Sync join: a scanned code the relay downgrades")
+@Suite("Sync join: a scanned code the relay downgrades", .serialized)
 struct SyncJoinDowngradeTests {
     private let slots = FakeSlots()
     private let mail = FakeMail()
@@ -1007,7 +1015,7 @@ struct SyncJoinDowngradeTests {
     )
 
     private func until(_ condition: () -> Bool) async throws {
-        let end = ContinuousClock.now + .seconds(20)
+        let end = ContinuousClock.now + .seconds(10)
         while !condition() {
             guard ContinuousClock.now < end else { throw SyncJoinFailure.expired }
             try await Task.sleep(for: .milliseconds(5))
@@ -1028,13 +1036,14 @@ struct SyncJoinDowngradeTests {
         let join = SyncJoinModel {
             SyncJoinSetup(link: link, me: party(guest, "Pixel")) { installs.journals.append($0.welcome.journal) }
         }
+        defer { join.cancel() }
         let journal = UUID()
         var record = try SyncMembershipRecord.found(
             journal: journal, person: UUID(), identity: host, name: "Mac", platform: "macOS", now: 1,
         )
         async let hostSide = SyncJoinExchange.host(
             code: invite.code, secret: invite.secret, me: party(host, "Mac"), journal: journal,
-            rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox), until: .now + .seconds(30),
+            rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox), until: .now + .seconds(10),
         )
         join.join(invite.code.text, scanned: invite, hasEntries: false)
         let onHost = try await hostSide

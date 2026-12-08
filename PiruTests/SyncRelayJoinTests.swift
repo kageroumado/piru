@@ -12,6 +12,7 @@ private final class RelayDevice: @unchecked Sendable {
     let members: SyncMembershipStore
     let relay: FakeRelay
     let held = SyncRelayHeldItems()
+    let clockOffset = SyncRelayClockOffset()
     /// The statement this device admitted itself with on the account's key, until a welcome answers.
     var awaiting: String?
 
@@ -55,6 +56,7 @@ private final class RelayDevice: @unchecked Sendable {
         var transport = try #require(made as? SyncRelayTransport)
         transport.session = RelayStub.session()
         transport.held = held
+        transport.clockOffset = clockOffset
         return transport
     }
 
@@ -62,6 +64,7 @@ private final class RelayDevice: @unchecked Sendable {
         var transport = SyncRelayTransport(base: relay.base, identity: identity, membership: SyncMembership(owner: UUID()))
         transport.session = RelayStub.session()
         transport.held = held
+        transport.clockOffset = clockOffset
         return SyncRelayJoin(relay: transport)
     }
 
@@ -372,6 +375,7 @@ struct SyncRelayJoinTests {
             base: relay.base, identity: usable.key.courier, membership: SyncMembership(owner: resolved.owner),
         )
         courier.session = RelayStub.session()
+        courier.clockOffset = SyncRelayClockOffset()
         try await courier.send(
             SyncControlEnvelope.membership(record).encoded,
             sealedFor: resolved.active.filter { $0.device != device.identity.device }.map {
