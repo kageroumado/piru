@@ -77,6 +77,7 @@ struct SkinBackdrop: View {
                 let interval = Self.frameInterval(rate: Self.measuredRate ?? sceneRate, lowPower: power.isLowPower)
                 let atlas = GlyphAtlas.images(for: skin, decor: decor, dark: dark, scale: displayScale)
                 let wheel = WheelAtlas.images(for: decor.scene, dark: dark, scale: displayScale)
+                let garden = GardenAtlas.images(for: decor.scene, dark: dark, scale: displayScale)
                 let textures = SkinTextures.tiles(for: decor.scene, dark: dark, scale: displayScale)
                 // Only the app's own backdrop plays the round: a preview card has
                 // its own size, and the idle round is laid out for the window.
@@ -98,7 +99,7 @@ struct SkinBackdrop: View {
                     // asynchronous renderer calls it off the main thread on
                     // hardware. Everything it captures is a `Sendable` value.
                     Canvas(rendersAsynchronously: true) { @Sendable context, size in
-                        SceneRenderer(decor: decor, atlas: atlas, wheel: wheel, textures: textures, size: size, time: t, dark: dark, tilt: tilt, clock: clock, presented: presented, arcadeRound: round).draw(in: &context)
+                        SceneRenderer(decor: decor, atlas: atlas, wheel: wheel, garden: garden, textures: textures, size: size, time: t, dark: dark, tilt: tilt, clock: clock, presented: presented, arcadeRound: round).draw(in: &context)
                     }
                     // A shader scene lives here, inside the timeline: it takes
                     // this clock, so `SkinPower` and Reduce Motion govern its
@@ -180,11 +181,14 @@ nonisolated struct SceneClock: Sendable {
     let dayFraction: Double
     /// 1 … 12.
     let month: Int
+    /// 1 … 31.
+    let day: Int
 
     init(date: Date) {
-        let parts = Calendar.current.dateComponents([.hour, .minute, .month], from: date)
+        let parts = Calendar.current.dateComponents([.hour, .minute, .month, .day], from: date)
         dayFraction = (Double(parts.hour ?? 12) * 60 + Double(parts.minute ?? 0)) / 1_440
         month = parts.month ?? 6
+        day = parts.day ?? 15
     }
 }
 
@@ -205,6 +209,9 @@ nonisolated struct SceneRenderer {
     /// once for the skins whose scene sets type on a wheel. Empty for the
     /// rest — see ``WheelAtlas``.
     var wheel: [Image] = []
+    /// Glyph's plants, two frames each, baked once. Empty for the rest — see
+    /// ``GardenAtlas``.
+    var garden: [Image] = []
     /// Grain and scanline tiles, rendered once — see ``SkinTextures``.
     let textures: SkinTextures.Tiles
     let size: CGSize
@@ -218,6 +225,15 @@ nonisolated struct SceneRenderer {
     var presented = false
     /// The arcade's idle round, this frame; see ``ArcadeCabinet``.
     var arcadeRound: ArcadeScene?
+
+    /// How strongly a scene draws its solid figures: a moon, sprites, the
+    /// marks on a wheel. Whole at a tab root, where cards cover most of the
+    /// ground. A share of that under a pushed screen or a sheet, where titles,
+    /// chips and charts lie straight on the ground and a figure at full
+    /// strength strikes through them.
+    var figureStrength: Double {
+        presented ? 0.4 : 1
+    }
 
     /// The window into the aquarium: a layer at `depth` (0 far, 1 at the
     /// glass) slides opposite the tilt, farther layers less.
@@ -270,6 +286,9 @@ nonisolated struct SceneRenderer {
         case let .ephemeris(e):
             drawEphemeris(e, in: &context)
             drawGlyphs(in: &context, share: 0.2)
+        case let .glyphGarden(garden):
+            // The petals that fall are the garden's own: no stickers.
+            drawGlyphGarden(garden, in: &context)
         case .kaleidoscope:
             // The window is `KaleidoscopeField`, under this canvas, and it is
             // the whole scene. No stickers over it: loose glyphs drifting
@@ -431,7 +450,7 @@ nonisolated struct SceneRenderer {
         let shift = parallax(0.9)
         let center = CGPoint(x: size.width - 74 + shift.width, y: size.height * 0.42 + shift.height)
         let breathe = 0.5 + 0.5 * sin(time * 2 * .pi / 3)
-        bloom(sky.haloColor, at: center, radius: r * 2.4 + 6 * breathe, alpha: (dark ? 0.5 : 0.3) * (0.7 + 0.3 * breathe), in: &context)
+        bloom(sky.haloColor, at: center, radius: r * 2.4 + 6 * breathe, alpha: (dark ? 0.5 : 0.3) * (0.7 + 0.3 * breathe) * figureStrength, in: &context)
         if let resource = sky.moonImage {
             // The icon's own moon, face and glow included; its crescent spans
             // about 0.85 of the image width, so size the image from the radius.
@@ -439,11 +458,13 @@ nonisolated struct SceneRenderer {
             let side = r * 2.35
             let rect = CGRect(x: center.x - side / 2, y: center.y - side * image.size.height / image.size.width / 2, width: side, height: side * image.size.height / image.size.width)
             context.drawLayer { layer in
-                layer.opacity = dark ? 1 : 0.92
+                layer.opacity = (dark ? 1 : 0.92) * figureStrength
                 layer.draw(image, in: rect)
             }
             return
         }
+        context.opacity = figureStrength
+        defer { context.opacity = 1 }
         context.drawLayer { layer in
             layer.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)), with: .color(sky.starColor.opacity(dark ? 0.95 : 0.9)))
             layer.blendMode = .destinationOut
@@ -718,6 +739,111 @@ private enum GlyphAtlas {
     }
 }
 
+/// Glyph's garden, baked: each piece of `GlyphGarden.sources` as a picture,
+/// twice (the theme's two frames, which trade places to make the digits
+/// flicker), in that order. Baked on the main actor like ``GlyphAtlas``,
+/// because `Text` cannot cross into the nonisolated renderer, and once,
+/// because a plant is a few hundred characters and its glow is a blur: far
+/// too much to set every frame, and nothing to move as a finished picture.
+enum GardenAtlas {
+    private static var cache: [String: [Image]] = [:]
+
+    @MainActor
+    static func images(for scene: SkinScene, dark: Bool, scale: CGFloat) -> [Image] {
+        guard case let .glyphGarden(tokens) = scene else { return [] }
+        let key = "\(dark)|\(scale)"
+        if let cached = cache[key] { return cached }
+        var images: [Image] = []
+        for source in GlyphGarden.sources {
+            let cells = GlyphGarden.cells(of: source)
+            let size = GlyphGarden.pictureSize(of: source)
+            for second in [false, true] {
+                let renderer = ImageRenderer(content:
+                    GardenPicture(cells: cells, second: second, inks: tokens.inks, glows: dark)
+                        .frame(width: size.width, height: size.height)
+                        .environment(\.colorScheme, dark ? .dark : .light))
+                renderer.scale = scale
+                renderer.isOpaque = false
+                if let cg = renderer.cgImage {
+                    images.append(Image(decorative: cg, scale: scale))
+                } else {
+                    images.append(Image(systemName: "circle.fill"))
+                }
+            }
+        }
+        cache[key] = images
+        return images
+    }
+}
+
+/// One piece of the garden, printed the way the theme prints its SVG: every
+/// cell a character in its ink at its level, over two blurred copies of the
+/// same for the glow. By day dark ink does not shine, and thin type on pale
+/// paper is a line drawing with nothing in it: there each cell is first laid
+/// down as a stain of its ink, run soft, so a petal is a wash of its color
+/// with the digits printed over it.
+private struct GardenPicture: View {
+    let cells: [GlyphGarden.Cell]
+    let second: Bool
+    let inks: [Color]
+    let glows: Bool
+
+    var body: some View {
+        Canvas { context, _ in
+            var set: [String: GraphicsContext.ResolvedText] = [:]
+            func print(into layer: inout GraphicsContext, strength: Double) {
+                for cell in cells {
+                    let glyph = second ? cell.second : cell.glyph
+                    let key = "\(glyph)\(cell.ink)"
+                    let text: GraphicsContext.ResolvedText
+                    if let known = set[key] {
+                        text = known
+                    } else {
+                        let ink = inks.indices.contains(cell.ink) ? inks[cell.ink] : Color.white
+                        text = layer.resolve(Text(String(glyph)).font(.system(size: 5.9, weight: glows ? .medium : .bold, design: .monospaced)).foregroundStyle(ink))
+                        set[key] = text
+                    }
+                    // By day the faint levels would be lost on the paper:
+                    // they start from a third.
+                    let level = Double(cell.level) / 5
+                    layer.opacity = (glows ? level : 0.34 + 0.66 * level) * strength
+                    layer.draw(text, at: CGPoint(
+                        x: GlyphGarden.margin + (Double(cell.column) + 0.5) * GlyphGarden.cellWidth,
+                        y: GlyphGarden.margin + (Double(cell.row) + 0.5) * GlyphGarden.cellHeight,
+                    ), anchor: .center)
+                }
+            }
+            if !glows {
+                context.drawLayer { stain in
+                    stain.addFilter(.blur(radius: 2.6))
+                    for cell in cells {
+                        let ink = inks.indices.contains(cell.ink) ? inks[cell.ink] : Color.white
+                        stain.fill(
+                            Path(CGRect(
+                                x: GlyphGarden.margin + Double(cell.column) * GlyphGarden.cellWidth,
+                                y: GlyphGarden.margin + Double(cell.row) * GlyphGarden.cellHeight,
+                                width: GlyphGarden.cellWidth, height: GlyphGarden.cellHeight,
+                            )),
+                            with: .color(ink.opacity(0.14 + 0.24 * Double(cell.level) / 5)),
+                        )
+                    }
+                }
+            }
+            if glows {
+                context.drawLayer { halo in
+                    halo.addFilter(.blur(radius: 5))
+                    print(into: &halo, strength: 0.55)
+                }
+                context.drawLayer { halo in
+                    halo.addFilter(.blur(radius: 1.8))
+                    print(into: &halo, strength: 0.8)
+                }
+            }
+            print(into: &context, strength: 1)
+        }
+    }
+}
+
 /// Where each run starts in ``WheelAtlas``'s flat array. The renderer is
 /// nonisolated and cannot ask the atlas, so the layout is stated once here and
 /// read from both sides.
@@ -983,9 +1109,9 @@ extension View {
     /// The skin's treated hero title on a SwiftUI-drawn title (the substance
     /// name): the fill and drop the navigation bar's large title gets from
     /// ``SkinNavigationTitles``, plus the outline an edged skin asks for.
-    /// SwiftUI cannot stroke text, so the outline is eight zero-radius
-    /// shadows of the composite fill — the site's own trick, and seam-free
-    /// where UIKit's `strokeWidth` is not.
+    /// SwiftUI cannot stroke text, so the outline is a ring of copies of the
+    /// title behind its fill — the site's own trick, and seam-free where
+    /// UIKit's `strokeWidth` is not.
     func skinHeroTitle() -> some View {
         modifier(SkinHeroTitle())
     }
@@ -993,24 +1119,38 @@ extension View {
 
 private struct SkinHeroTitle: ViewModifier {
     @State private var skins = SkinStore.shared
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// The outline's width, and the eight directions its copies sit in.
+    private static let edge: CGFloat = 2
+    private static let ring: [CGSize] = [
+        CGSize(width: -1, height: -1), CGSize(width: 0, height: -1), CGSize(width: 1, height: -1),
+        CGSize(width: -1, height: 0), CGSize(width: 1, height: 0),
+        CGSize(width: -1, height: 1), CGSize(width: 0, height: 1), CGSize(width: 1, height: 1),
+    ]
 
     func body(content: Content) -> some View {
-        if let foil = skins.current.titleFoil {
+        if let foil = skins.current.titleFoil, colorScheme == .dark {
             content
                 .foregroundStyle(LinearGradient(stops: foil.titleStops, startPoint: .top, endPoint: .bottom))
                 .shadow(color: foil.ink.opacity(0.85), radius: 1, x: 0, y: 2)
         } else if let outline = skins.current.titleOutline {
-            let s = outline.stroke ?? .clear
             content
                 .foregroundStyle(outline.fill.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
-                .shadow(color: s, radius: 0, x: -2, y: -2)
-                .shadow(color: s, radius: 0, x: 2, y: -2)
-                .shadow(color: s, radius: 0, x: -2, y: 2)
-                .shadow(color: s, radius: 0, x: 2, y: 2)
-                .shadow(color: s, radius: 0, x: -2, y: 0)
-                .shadow(color: s, radius: 0, x: 2, y: 0)
-                .shadow(color: s, radius: 0, x: 0, y: -2)
-                .shadow(color: s, radius: 0, x: 0, y: 2)
+                // One ring behind the fill, never a chain of `.shadow`s: each
+                // shadow in a chain shadows the ones before it, so eight of
+                // them spread a 2 pt edge to 6 and close the letters' counters.
+                .background {
+                    if let stroke = outline.stroke(in: colorScheme) {
+                        ForEach(Self.ring.indices, id: \.self) { index in
+                            content
+                                .foregroundStyle(stroke)
+                                .offset(x: Self.ring[index].width * Self.edge, y: Self.ring[index].height * Self.edge)
+                        }
+                        .accessibilityHidden(true)
+                    }
+                }
+                .compositingGroup()
                 .shadow(color: outline.shadow, radius: outline.shadowBlur, x: outline.shadowOffset.width, y: outline.shadowOffset.height)
         } else {
             content

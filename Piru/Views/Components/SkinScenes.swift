@@ -113,175 +113,6 @@ nonisolated extension SceneRenderer {
         )
     }
 
-    // MARK: - Hotaru: fireflies and an aurora
-
-    /// Hotaru's `Fireflies.metal` and `Aurora.metal`: ground, tree line, fog,
-    /// 120 fireflies with the shader's blink, size and two-term glow; three
-    /// aurora ribbons on its wave, cycling green → cyan → purple → pink.
-    func drawFireflies(_ night: SkinFireflies, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: 0x407A)
-        // Aurora, top 30%, additive. Light mode: none.
-        if dark {
-            context.blendMode = .plusLighter
-            for i in 0 ..< 3 {
-                let layerOffset = Double(i) * 0.3
-                let layerSpeed = 1 + Double(i) * 0.2
-                let baseY = size.height * (0.10 + Double(i) * 0.06) + parallax(0.1).height
-                let intensity = (1 - Double(i) * 0.15) * 0.4
-                let t3 = time * 0.3
-                for (c, color) in night.aurora.enumerated() {
-                    var ribbon = Path()
-                    var x: CGFloat = -10
-                    var first = true
-                    // Sampled finely and drawn as a smooth curve, so the
-                    // ribbon is a curtain, not a chain of segments.
-                    var prev: CGPoint?
-                    while x <= size.width + 10 {
-                        let flowX = Double(x) / Double(size.width) * 3 + t3 * 0.2 * layerSpeed + layerOffset
-                        let wave = sin(flowX * 2) * 0.1 + sin(flowX * 4 + t3 * 0.5) * 0.05 + sin(flowX * 7 + t3 * 0.3) * 0.015
-                        let y = baseY + wave * size.height * 0.35
-                        let p = CGPoint(x: x, y: y)
-                        if first { ribbon.move(to: p); first = false }
-                        else if let q = prev { ribbon.addQuadCurve(to: CGPoint(x: (q.x + p.x) / 2, y: (q.y + p.y) / 2), control: q) }
-                        prev = p
-                        x += 6
-                    }
-                    // Each color owns a quarter of the width, drifting: a
-                    // horizontal alpha gradient selects it.
-                    let phase = ((t3 * 0.1 + layerOffset * 0.5) * 0.5).truncatingRemainder(dividingBy: 1)
-                    let start = (Double(c) / 4 + phase).truncatingRemainder(dividingBy: 1)
-                    let sx = start * Double(size.width)
-                    let ex = sx + Double(size.width) / 4
-                    context.stroke(
-                        ribbon,
-                        with: .linearGradient(
-                            Gradient(stops: [
-                                .init(color: color.opacity(0), location: 0),
-                                .init(color: color.opacity(intensity), location: 0.5),
-                                .init(color: color.opacity(0), location: 1),
-                            ]),
-                            startPoint: CGPoint(x: sx - size.width / 8, y: 0), endPoint: CGPoint(x: ex + size.width / 8, y: 0),
-                        ),
-                        style: StrokeStyle(lineWidth: 34, lineCap: .round),
-                    )
-                    // A wider, fainter pass under it softens the edge.
-                    context.stroke(
-                        ribbon,
-                        with: .linearGradient(
-                            Gradient(stops: [
-                                .init(color: color.opacity(0), location: 0),
-                                .init(color: color.opacity(intensity * 0.35), location: 0.5),
-                                .init(color: color.opacity(0), location: 1),
-                            ]),
-                            startPoint: CGPoint(x: sx - size.width / 8, y: 0), endPoint: CGPoint(x: ex + size.width / 8, y: 0),
-                        ),
-                        style: StrokeStyle(lineWidth: 70, lineCap: .round),
-                    )
-                }
-            }
-            context.blendMode = .normal
-            drawStars(SkinNightSky(starColor: night.core, haloColor: night.glow, density: 0.4, moon: false, glows: []), in: &context)
-        } else {
-            // Morning mist over a dawn meadow.
-            context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.5)), with: .linearGradient(Gradient(colors: [night.core.opacity(0.35), night.core.opacity(0)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height * 0.5)))
-        }
-        // Fog at the bottom third: three wide ellipses, sliding.
-        for i in 0 ..< 3 {
-            let w = size.width * 1.2
-            let x = -size.width * 0.1 + sin(time * 0.02 * 6.28 + Double(i) * 2) * 30
-            let y = size.height * (0.78 + Double(i) * 0.06)
-            context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: w, height: 90)), with: .radialGradient(Gradient(colors: [night.fog.opacity(0.15), night.fog.opacity(0)]), center: CGPoint(x: x + w / 2, y: y + 45), startRadius: 0, endRadius: w / 2))
-        }
-        // Tree line: `h·(.3 + fbm·.4)` over the bottom 140pt.
-        var trees = Path()
-        trees.move(to: CGPoint(x: 0, y: size.height))
-        var x: CGFloat = 0
-        while x <= size.width {
-            let u = Double(x) / Double(size.width)
-            let f = 0.5 + 0.5 * (sin(u * 7.1) * 0.5 + sin(u * 17.3 + 1) * 0.3 + sin(u * 41 + 2) * 0.2)
-            trees.addLine(to: CGPoint(x: x, y: size.height - 140 * (0.3 + f * 0.7) + parallax(0.2).height))
-            x += 6
-        }
-        trees.addLine(to: CGPoint(x: size.width, y: size.height))
-        trees.closeSubpath()
-        context.fill(trees, with: .color(night.tree.opacity(dark ? 1 : 0.9)))
-        // Fireflies. Light mode: pollen motes, no glow.
-        if dark { context.blendMode = .plusLighter }
-        for _ in 0 ..< (dark ? 120 : 60) {
-            let phase = rng.unit()
-            let depth = 0.3 + rng.unit() * 0.7
-            let bx = rng.unit() * size.width, by = size.height * (0.15 + 0.75 * rng.unit())
-            let particleTime = time + phase * 100
-            let x = bx + sin(particleTime * 0.11 + phase * 6) * 26 * depth + sin(particleTime * 0.037 + phase) * 40 * depth + parallax(depth).width
-            let y = by + cos(particleTime * 0.09 + phase * 4) * 20 * depth + sin(particleTime * 0.05 + phase * 2) * 30 * depth + parallax(depth).height
-            let pulseFreq = 0.5 + rng.unit()
-            let pulse = sin(particleTime * pulseFreq * 6.28318) * 0.5 + 0.5
-            let flickerHash = (floor(particleTime * 3) + phase * 97).truncatingRemainder(dividingBy: 1)
-            let flicker = flickerHash > 0.95 ? 0.0 : 1.0
-            let brightness = (dark ? pulse * pulse * flicker : 0.5 + 0.2 * pulse) * (sin(particleTime * 0.1 + phase * 6.28318) * 0.3 + 0.7)
-            guard brightness > 0.02 else { continue }
-            let sz = (8 + depth * 12) * (0.5 + brightness * 0.5) * (dark ? 0.5 : 0.25)
-            let center = CGPoint(x: x, y: y)
-            context.fill(
-                Path(ellipseIn: CGRect(x: x - sz, y: y - sz, width: sz * 2, height: sz * 2)),
-                with: .radialGradient(
-                    Gradient(stops: [
-                        .init(color: night.core.opacity(brightness * (dark ? 0.95 : 0.5)), location: 0),
-                        .init(color: night.glow.opacity(brightness * (dark ? 0.5 : 0.15)), location: 0.35),
-                        .init(color: night.glow.opacity(0), location: 1),
-                    ]),
-                    center: center, startRadius: 0, endRadius: sz,
-                ),
-            )
-        }
-        context.blendMode = .normal
-    }
-
-    // MARK: - Yuki: snow
-
-    /// Yuki's `SnowfallView` in closed form, frost blooms and crystals at the
-    /// top corners, and a drift of settled snow along the top edge.
-    func drawSnow(_ snow: SkinSnow, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: 0x5000)
-        for corner in [CGPoint(x: 0, y: 0), CGPoint(x: size.width, y: 0)] {
-            bloom(snow.frost, at: corner, radius: 220, alpha: dark ? 0.12 : 0.25, in: &context)
-        }
-        context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 10)), with: .linearGradient(Gradient(colors: [snow.frost.opacity(0.5), snow.frost.opacity(0)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: 10)))
-        // Crystals: eight, fading on slow clocks.
-        for i in 0 ..< 8 {
-            let c = CGPoint(x: i < 4 ? 14 + rng.unit() * 90 : size.width - 14 - rng.unit() * 90, y: 20 + rng.unit() * 110)
-            let r = 6 + rng.unit() * 6
-            let a = 0.35 * (0.5 + 0.5 * sin(time / (4 + rng.unit() * 3) + rng.unit() * 6.28))
-            var crystal = Path()
-            for arm in 0 ..< 3 {
-                let ang = Double(arm) * .pi / 3
-                crystal.move(to: CGPoint(x: c.x - cos(ang) * r, y: c.y - sin(ang) * r))
-                crystal.addLine(to: CGPoint(x: c.x + cos(ang) * r, y: c.y + sin(ang) * r))
-            }
-            context.stroke(crystal, with: .color(snow.frost.opacity(dark ? a : a * 0.8)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
-        }
-        // Flakes — Yuki's numbers.
-        for _ in 0 ..< 60 {
-            let speed = 15 + rng.unit() * 30
-            let radius = 1 + rng.unit() * 2.5
-            let opacity = 0.15 + rng.unit() * 0.35
-            let driftAmp = 10 + rng.unit() * 20
-            let driftFreq = 0.3 + rng.unit() * 0.7
-            let driftPhase = rng.unit() * 6.28
-            let x0 = rng.unit()
-            let y0 = -200 + rng.unit() * 1_000
-            let birth = rng.unit() * 20
-            let age = time + birth
-            let wrapped = (y0 + age * speed).truncatingRemainder(dividingBy: size.height + 20) - 10
-            let y = (wrapped < -10 ? wrapped + size.height + 20 : wrapped)
-            let depth = Double(radius) / 3.5
-            let shift = parallax(0.2 + 0.7 * depth)
-            let x = x0 * size.width + sin(age * driftFreq + driftPhase) * driftAmp + shift.width
-            let fade = opacity * (1 - abs(y / size.height - 0.5) * 0.4)
-            context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y + shift.height - radius, width: radius * 2, height: radius * 2)), with: .color(snow.flake.opacity(dark ? fade * 1.6 : fade * 1.3)))
-        }
-    }
-
     // MARK: - Hebi: Neon City
 
     /// A perspective grid floor scrolling toward the viewer, pixel stars, a
@@ -345,7 +176,10 @@ nonisolated extension SceneRenderer {
         // window, so only a backdrop that fills it draws it. In its own layer,
         // so the fruit's blast can shake the round without moving the sky.
         if let round = arcadeRound, abs(round.size.width - size.width) < 2, abs(round.size.height - size.height) < 2 {
-            context.drawLayer { layer in round.draw(in: &layer, dark: dark) }
+            context.drawLayer { layer in
+                layer.opacity = figureStrength
+                round.draw(in: &layer, dark: dark)
+            }
         }
         // Scanlines and a vignette.
         if let scan = textures.scanlines {
@@ -383,12 +217,13 @@ nonisolated extension SceneRenderer {
     /// their own speeds, rain or snow by month, the night aurora band.
     func drawSky(_ sky: SkinSky, in context: inout GraphicsContext) {
         let f = clock.dayFraction
-        // Light mode keeps a day family; dark keeps a night family.
         let hour = f * 24
         let dawn = max(0, min(1, (hour - 5) / 2)), dusk = max(0, min(1, (hour - 17) / 3))
         let dayness: Double = if hour < 5 { 0 } else if hour < 7 { dawn } else if hour < 17 { 1 } else if hour < 20 { 1 - dusk } else { 0 }
         let sunset: Double = if hour >= 5 && hour < 7 { sin(dawn * .pi) } else if hour >= 17 && hour < 20 { sin(dusk * .pi) } else { 0 }
-        let mode = dark ? min(dayness, 0.25) : max(dayness, 0.55)
+        // Dark keeps a night family, because its copy is pale. Light runs the
+        // whole day: each of its sky tokens is pale enough to carry dark copy.
+        let mode = dark ? min(dayness, 0.25) : dayness
         func mixColor(_ n: Color, _ d: Color, _ s: Color) -> Color {
             n.mix(with: d, by: mode).mix(with: s, by: sunset * 0.7)
         }
@@ -399,15 +234,24 @@ nonisolated extension SceneRenderer {
             Path(CGRect(origin: .zero, size: size)),
             with: .linearGradient(Gradient(colors: [top, bottom]), startPoint: CGPoint(x: size.width * (0.3 + wobble), y: 0), endPoint: CGPoint(x: size.width * (0.7 - wobble), y: size.height)),
         )
-        // Sun or moon on an arc.
+        // Sun or moon on an arc over the trailing half of the screen: large
+        // titles, headers and the first line of every list start at the
+        // leading edge, and an orb crossing the whole width parks under them.
         let isNight = mode < 0.4
         let arcT = isNight ? ((f + 0.5).truncatingRemainder(dividingBy: 1) - 0.25) / 0.5 : (f - 0.25) / 0.5
         let angle = .pi * max(0.05, min(0.95, arcT))
-        let orb = CGPoint(x: size.width * (0.5 - cos(angle) * 0.42) + parallax(0.05).width, y: size.height * 0.3 - sin(angle) * size.height * 0.2 + parallax(0.05).height)
+        let orb = CGPoint(x: size.width * (0.74 - cos(angle) * 0.18) + parallax(0.05).width, y: size.height * 0.3 - sin(angle) * size.height * 0.2 + parallax(0.05).height)
         if isNight {
-            bloom(sky.moon, at: orb, radius: 70, alpha: 0.35, in: &context)
-            context.fill(Path(ellipseIn: CGRect(x: orb.x - 16, y: orb.y - 16, width: 32, height: 32)), with: .color(sky.moon.opacity(0.95)))
-            context.fill(Path(ellipseIn: CGRect(x: orb.x - 10, y: orb.y - 22, width: 32, height: 32)), with: .color(top.opacity(0.98)))
+            bloom(dark ? sky.moon : sky.cloud, at: orb, radius: 70, alpha: 0.35, in: &context)
+            // One crescent, cut in its own layer. A second disc painted in the
+            // sky's color hides the first only while nothing else is behind
+            // it: over the gradient, the bloom, a star or a cloud it shows as
+            // the disc it is.
+            context.drawLayer { moon in
+                moon.fill(Path(ellipseIn: CGRect(x: orb.x - 16, y: orb.y - 16, width: 32, height: 32)), with: .color(sky.moon.opacity(0.95)))
+                moon.blendMode = .destinationOut
+                moon.fill(Path(ellipseIn: CGRect(x: orb.x - 10, y: orb.y - 22, width: 32, height: 32)), with: .color(.black))
+            }
             for _ in 0 ..< 1 {
                 var rng = SeededRNG(seed: 0x5A7)
                 for _ in 0 ..< 80 {
@@ -436,12 +280,16 @@ nonisolated extension SceneRenderer {
                 let w = 200 * scale, h = 60 * scale
                 var cloud = Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: h / 2)
                 cloud.addRoundedRect(in: CGRect(x: x + w * 0.2, y: y - h * 0.3, width: w * 0.6, height: h * 0.8), cornerSize: CGSize(width: h * 0.4, height: h * 0.4))
-                context.fill(cloud, with: .color(sky.cloud.opacity(alpha * (isNight ? 0.7 : 1.4))))
+                // By day the clouds are white on a pale sky and need most of
+                // their own strength to show at all.
+                context.fill(cloud, with: .color(sky.cloud.opacity(alpha * (dark ? (isNight ? 0.7 : 1.4) : 3))))
             }
         }
-        // Weather by season.
+        // Weather by season. Snow is the clouds' white at night and the rain's
+        // ink by day, where white flakes would not show.
         var wrng = SeededRNG(seed: 0x8A1)
         let m = clock.month
+        let flake = dark ? sky.cloud : sky.rain
         if m == 12 || m <= 2 {
             for _ in 0 ..< 60 {
                 let x0 = wrng.unit() * size.width, vx = -20 + wrng.unit() * 40, vy = 40 + wrng.unit() * 80
@@ -449,7 +297,7 @@ nonisolated extension SceneRenderer {
                 let t = (time + start).truncatingRemainder(dividingBy: 12)
                 let x = x0 + vx * t + sin((phase + t) * 2) * 15 + parallax(0.5).width
                 let y = (-20 + vy * t).truncatingRemainder(dividingBy: size.height + 40)
-                context.fill(Path(ellipseIn: CGRect(x: x - 3 * scale, y: y - 3 * scale, width: 6 * scale, height: 6 * scale)), with: .color(sky.cloud.opacity((0.4 + wrng.unit() * 0.5) * (1 - t / 12 * 0.3))))
+                context.fill(Path(ellipseIn: CGRect(x: x - 3 * scale, y: y - 3 * scale, width: 6 * scale, height: 6 * scale)), with: .color(flake.opacity((0.4 + wrng.unit() * 0.5) * (1 - t / 12 * 0.3) * (dark ? 1 : 0.5))))
             }
         } else if m == 3 || m == 4 || m == 10 || m == 11 {
             for _ in 0 ..< 90 {
@@ -576,129 +424,6 @@ nonisolated struct HebiCity: Sendable {
 }
 
 nonisolated extension SceneRenderer {
-    // MARK: - Hanabi: the festival night
-
-    /// The game's menu behind its `FireworkScene`: a static star field, a
-    /// thin drift of sparks, and rockets that rise on a fading trail and
-    /// burst in the five card suits.
-    ///
-    /// Four rocket slots, each on its own period. Everything about one flight
-    /// — where it launches, which suit, which of the three burst shapes — is
-    /// drawn from an RNG seeded on `(slot, cycle)`, so a flight is a pure
-    /// function of the clock with no history kept between frames. The `.sks`
-    /// scene it comes from emits particles; this cannot, so the burst is the
-    /// closed form of one: radius grows as `sqrt`, gravity pulls the tail
-    /// down, alpha falls off a cube.
-    func drawFireworks(_ fw: SkinFireworks, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: 0x8A0B)
-        let suits = fw.suits.isEmpty ? [fw.spark] : fw.suits
-        // The menu's 50 stars, white at 0.06–0.30. Night only.
-        if dark {
-            for _ in 0 ..< 50 {
-                let depth = rng.unit()
-                let shift = parallax(0.1 + depth * 0.3)
-                let x = rng.unit() * size.width + shift.width
-                let y = rng.unit() * size.height * 0.8 + shift.height
-                let r = 0.7 + depth * 1.1
-                let a = (0.06 + rng.unit() * 0.24) * (0.7 + 0.3 * sin(time * (0.5 + depth) + depth * 12))
-                context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(fw.star.opacity(a)))
-            }
-        }
-        // The menu's drifting sparks, thinned: the site runs 80, but they sit
-        // behind copy here. Suit-colored rather than the menu's random hue —
-        // a skin never invents a color that is not in its palette.
-        if dark { context.blendMode = .plusLighter }
-        for i in 0 ..< 26 {
-            let phase = rng.unit()
-            let depth = 0.3 + rng.unit() * 0.7
-            let speed = 14 + rng.unit() * 22
-            let x0 = rng.unit()
-            let colour = suits[i % suits.count]
-            let travel = (time * speed + phase * size.height).truncatingRemainder(dividingBy: size.height + 40)
-            let y = size.height + 20 - travel
-            let shift = parallax(depth * 0.6)
-            let x = x0 * size.width + sin(time * 0.3 + phase * 6.28) * 16 * depth + shift.width
-            let r = 0.9 + depth * 1.4
-            let a = (dark ? 0.5 : 0.35) * (1 - travel / (size.height + 40)) * (0.5 + 0.5 * sin(time * 2 + phase * 6.28))
-            if a < 0.02 { continue }
-            context.fill(Path(ellipseIn: CGRect(x: x - r, y: y + shift.height - r, width: r * 2, height: r * 2)), with: .color(colour.opacity(a)))
-        }
-        // Four flights, staggered so they rarely burst together.
-        for slot in 0 ..< 4 {
-            let period = 5.2 + Double(slot) * 1.7
-            let offset = Double(slot) * 2.3
-            let t = (time + offset) / period
-            let cycle = floor(t)
-            let p = t - cycle
-            var flight = SeededRNG(seed: 0x8A0B &+ UInt64(slot) &* 0x9E37 &+ UInt64(bitPattern: Int64(cycle)) &* 0x85EB)
-            let launchX = (0.12 + flight.unit() * 0.76) * size.width
-            let apexY = size.height * (0.12 + flight.unit() * 0.26)
-            let colour = suits[Int(flight.unit() * Double(suits.count)) % suits.count]
-            let kind = Int(flight.unit() * 3)
-            let count = 58
-            let riseEnd = 0.34
-            let shift = parallax(0.35 + flight.unit() * 0.3)
-            if p < riseEnd {
-                // The rocket and its eight-node fading trail.
-                let rise = p / riseEnd
-                let eased = 1 - pow(1 - rise, 1.7)
-                let y = size.height + 12 - (size.height + 12 - apexY) * eased
-                for node in 0 ..< 8 {
-                    let back = Double(node) * 0.055
-                    let nodeRise = max(0, rise - back)
-                    let ny = size.height + 12 - (size.height + 12 - apexY) * (1 - pow(1 - nodeRise, 1.7))
-                    let a = (1 - Double(node) / 8) * 0.5 * (dark ? 1 : 0.55)
-                    let r = 2.0 - Double(node) * 0.18
-                    context.fill(Path(ellipseIn: CGRect(x: launchX + shift.width - r, y: ny + shift.height - r, width: r * 2, height: r * 2)), with: .color(colour.opacity(a)))
-                }
-                context.fill(Path(ellipseIn: CGRect(x: launchX + shift.width - 2.4, y: y + shift.height - 2.4, width: 4.8, height: 4.8)), with: .color(fw.spark.opacity(dark ? 0.9 : 0.5)))
-            } else {
-                // The burst. Three shapes, the way `FireworkScene` picks them:
-                // a circle, a star on eight arms, and a double ring.
-                let b = (p - riseEnd) / (1 - riseEnd)
-                let fade = pow(1 - b, 3)
-                if fade > 0.02 {
-                    // Opens fast, then coasts: the shell's own easing.
-                    let spread = 150.0 * (1 - pow(1 - b, 2.2))
-                    let centre = CGPoint(x: launchX + shift.width, y: apexY + shift.height)
-                    // The white core, brightest at the moment it opens.
-                    if dark, b < 0.35 {
-                        bloom(fw.spark, at: centre, radius: 38 * (1 - b / 0.35), alpha: 0.55 * (1 - b / 0.35), in: &context)
-                    }
-                    let a = fade * (dark ? 0.7 : 0.4)
-                    if a >= 0.02 {
-                        // Each spark is a short radial streak: a ring of dots
-                        // reads as a dotted circle.
-                        for n in 0 ..< count {
-                            let angle = Double(n) / Double(count) * 6.283185
-                            let reach: Double = switch kind {
-                            case 0: 0.78 + (Double((n * 7) % 5) / 5) * 0.22 // circle, a little ragged
-                            case 1: n % 7 == 0 ? 1.0 : 0.5 // star: long arms
-                            default: n % 2 == 0 ? 1.0 : 0.66 // double ring
-                            }
-                            let dist = spread * reach
-                            let gravity = 58 * b * b
-                            let tail = max(6.0, dist * 0.22) * (1 - b * 0.6)
-                            let inner = max(0, dist - tail)
-                            let dx = cos(angle), dy = sin(angle)
-                            var streak = Path()
-                            streak.move(to: CGPoint(x: centre.x + dx * inner, y: centre.y + dy * inner + gravity * 0.7))
-                            streak.addLine(to: CGPoint(x: centre.x + dx * dist, y: centre.y + dy * dist + gravity))
-                            context.stroke(
-                                streak,
-                                with: .color(colour.opacity(a)),
-                                style: StrokeStyle(lineWidth: (2.1 - b * 1.1) * (dark ? 1 : 0.85), lineCap: .round),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        context.blendMode = .normal
-    }
-}
-
-nonisolated extension SceneRenderer {
     // MARK: - Selenia: the engraved wheel
 
     /// `ChartWheel.swift` as a backdrop: concentric rules, twelve sign sectors
@@ -780,7 +505,7 @@ nonisolated extension SceneRenderer {
             let mid = angle + .pi / 12
             let at = CGPoint(x: centre.x + cos(mid) * signBand, y: centre.y + sin(mid) * signBand)
             if wheel.indices.contains(sign) {
-                context.opacity = dark ? 0.55 : 0.5
+                context.opacity = (dark ? 0.55 : 0.5) * figureStrength
                 context.draw(wheel[sign], at: at)
                 context.opacity = 1
             }
@@ -790,7 +515,7 @@ nonisolated extension SceneRenderer {
             let tc = cos(mid), ts = sin(mid)
             tick.move(to: CGPoint(x: centre.x + tc * outer * 0.795, y: centre.y + ts * outer * 0.795))
             tick.addLine(to: CGPoint(x: centre.x + tc * outer * 0.822, y: centre.y + ts * outer * 0.822))
-            context.stroke(tick, with: .color(element.opacity(dark ? 0.5 : 0.45)), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+            context.stroke(tick, with: .color(element.opacity((dark ? 0.5 : 0.45) * figureStrength)), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
         }
 
         // The seven classical planets, each at its own longitude, with the
@@ -808,7 +533,7 @@ nonisolated extension SceneRenderer {
             context.stroke(stem, with: .color(e.ink.opacity(inkA)), lineWidth: 1)
             let index = WheelAtlasIndex.planets + planet
             if wheel.indices.contains(index) {
-                context.opacity = dark ? 0.62 : 0.56
+                context.opacity = (dark ? 0.62 : 0.56) * figureStrength
                 context.draw(wheel[index], at: at)
                 context.opacity = 1
             }

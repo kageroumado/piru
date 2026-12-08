@@ -65,11 +65,22 @@ nonisolated struct KaleidoscopeMotion: Equatable, Sendable {
     static let hallWanders: (x: Double, y: Double) = (137, 181)
     static let hallGlances: (x: Double, y: Double) = (97, 131)
     static let hallStretch: Double = 2000
-    /// Seconds for the colors to go once round the whole wheel: half an
-    /// hour. Slow enough that a glance never catches it moving, and fast
-    /// enough that the next glance, minutes later, finds it changed. It runs
-    /// on the wall's clock whatever the scene's speed.
+    /// The colors' pace: the seconds a whole turn of the wheel would take,
+    /// half an hour. Slow enough that a glance never catches it moving, and
+    /// fast enough that the next glance, minutes later, finds it changed. It
+    /// runs on the wall's clock whatever the scene's speed.
     static let huePeriod: Double = 1801
+    /// The part of the wheel the travelling colors keep to: from teal up
+    /// through blue, violet, pink and red to yellow, and back the way they
+    /// came. No green: the picture shows ``KaleidoscopeLight/span`` degrees
+    /// ahead of this hue and the ground and the accent sit up to 70 ahead of
+    /// it (`KaleidoscopePalette`), so anywhere between these two ends one of
+    /// them is green, and by day that makes the pearl ground mint and every
+    /// button a pharmacy's green. A hue the person picks is theirs to pick.
+    static let hueShore: Double = 172
+    static let hueReach: Double = 236
+    /// Seconds for the colors to go out to the far end and come back.
+    static let hueRound: Double = huePeriod * 2 * hueReach / 360
 
     /// The heading the eye rests at and how far it swings either side.
     private static let orbitRest = SIMD2<Double>(0.35, 0)
@@ -131,8 +142,20 @@ nonisolated struct KaleidoscopeMotion: Equatable, Sendable {
 
     /// The hue the travelling colors are at, in degrees, `0 ..< 360`. The
     /// app's own colors follow the same clock: see `KaleidoscopeTint`.
+    ///
+    /// A fold, never a jump: the hue turns round at each end of its reach, so
+    /// two frames are always neighbors on the wheel.
     static func hue(at time: Double) -> Double {
-        wrapped(hueRest / 360 + wrapped(time, period: huePeriod), period: 1) * 360
+        let start = (hueRest - hueShore) / (2 * hueReach)
+        return hue(round: start + wrapped(time, period: hueRound))
+    }
+
+    /// The hue a `fraction` of the way through the colors' round: out from
+    /// ``hueShore`` over the first half, back over the second.
+    static func hue(round fraction: Double) -> Double {
+        let along = wrapped(fraction, period: 1) * 2 * hueReach
+        let out = along <= hueReach ? along : 2 * hueReach - along
+        return wrapped((hueShore + out) / 360, period: 1) * 360
     }
 
     /// `time / period`, as the fraction of the current period: `0 ..< 1`.
@@ -192,7 +215,8 @@ nonisolated struct KaleidoscopeScene: Equatable, Sendable {
 /// The picture shows a short arc of the hue wheel at a time, ``span`` degrees
 /// of it from the nearest depth to the farthest, so every color on screen is a
 /// neighbor of every other and none is another's opposite. The arc travels
-/// round the whole wheel (``KaleidoscopeMotion/hue``).
+/// the wheel from teal to yellow and back, leaving green out
+/// (``KaleidoscopeMotion/hue``).
 ///
 /// Each hue is given the lightness it has in nature: yellow lightest, violet
 /// darkest, the rest between. Held at one lightness, a wheel's yellows are mud

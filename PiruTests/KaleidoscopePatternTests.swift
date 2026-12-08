@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("Kaleidoscope pattern")
-struct KaleidoscopePatternTests {
+nonisolated struct KaleidoscopePatternTests {
     /// Reformer on ely.pink prints a seed's fold under its picture; these are
     /// its readouts.
     @Test

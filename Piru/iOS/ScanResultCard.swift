@@ -74,7 +74,7 @@ struct ScanResultCard: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(resolved.brandName ?? resolved.substance.displayTitle)
-                    .cardTitle()
+                    .substanceTitle()
                 if let brand = resolved.brandName, brand.caseInsensitiveCompare(resolved.substance.name) != .orderedSame {
                     Text(resolved.substance.displayTitle)
                         .font(.subheadline)

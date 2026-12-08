@@ -348,26 +348,36 @@ struct ExportCoverageTests {
     }
 
     @Test
-    func `every UserDefaults key in the source is exported or excluded with a reason`() throws {
+    func `every UserDefaults key in the source is exported or excluded with a reason`() async throws {
+        let exported = Set(ExportedSettings.all.map(\.key))
+        try await Self.checkSettingKeys(exported: exported, excluded: Set(excludedSettingKeys.keys))
+    }
+
+    @concurrent
+    private nonisolated static func checkSettingKeys(exported: Set<String>, excluded: Set<String>) async throws {
         let sources = try Self.appSources()
-        let patterns = try [
-            #"@AppStorage\(\s*"([^"\\]+)""#,
-            #"forKey:\s*"([^"\\]+)""#,
-            #"static let \w*[Kk]ey\w*\s*=\s*"([^"\\]+)""#,
-            #"AppStorage\(wrappedValue: [^,]+, "([^"\\]+)""#,
-        ].map { try NSRegularExpression(pattern: $0) }
+        let patterns: [(needle: String, regex: NSRegularExpression)] = try [
+            ("@AppStorage(", #"@AppStorage\(\s*"([^"\\]+)""#),
+            ("forKey:", #"forKey:\s*"([^"\\]+)""#),
+            ("static let ", #"static let \w*[Kk]ey\w*\s*=\s*"([^"\\]+)""#),
+            ("AppStorage(wrappedValue:", #"AppStorage\(wrappedValue: [^,]+, "([^"\\]+)""#),
+        ].map { try ($0.0, NSRegularExpression(pattern: $0.1)) }
         var found: Set<String> = []
         for text in sources.values {
-            let range = NSRange(text.startIndex..., in: text)
-            for regex in patterns {
-                for match in regex.matches(in: text, range: range) {
+            var range: NSRange?
+            for (needle, regex) in patterns where text.contains(needle) {
+                let textRange = range ?? {
+                    let computed = NSRange(text.startIndex..., in: text)
+                    range = computed
+                    return computed
+                }()
+                for match in regex.matches(in: text, range: textRange) {
                     if let r = Range(match.range(at: 1), in: text) { found.insert(String(text[r])) }
                 }
             }
         }
-        let exported = Set(ExportedSettings.all.map(\.key))
-        #expect(exported.isDisjoint(with: excludedSettingKeys.keys))
-        for key in found.subtracting(exported).subtracting(excludedSettingKeys.keys).sorted() {
+        #expect(exported.isDisjoint(with: excluded))
+        for key in found.subtracting(exported).subtracting(excluded).sorted() {
             Issue.record("UserDefaults key \"\(key)\" is neither in ExportedSettings nor excluded with a reason")
         }
 
@@ -381,7 +391,7 @@ struct ExportCoverageTests {
         }
     }
 
-    private static func appSources(file: StaticString = #filePath) throws -> [URL: String] {
+    private nonisolated static func appSources(file: StaticString = #filePath) throws -> [URL: String] {
         let root = URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
         var result: [URL: String] = [:]
         for dir in ["Piru", "Shared", "PiruWidget", "PiruLiveActivityExtension"] {

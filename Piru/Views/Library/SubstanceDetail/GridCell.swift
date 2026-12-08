@@ -7,11 +7,15 @@ struct GridCell: View {
     let label: LocalizedStringResource
     let value: String
     var mono = false
+    /// The value is a molecular formula as the catalog writes it, for
+    /// `ChemicalFormula.text` to set.
+    var formula = false
 
-    init(_ label: LocalizedStringResource, _ value: String, mono: Bool = false) {
+    init(_ label: LocalizedStringResource, _ value: String, mono: Bool = false, formula: Bool = false) {
         self.label = label
         self.value = value
         self.mono = mono
+        self.formula = formula
     }
 
     var body: some View {
@@ -20,8 +24,7 @@ struct GridCell: View {
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
                 .textCase(.uppercase)
-            Text(value)
-                .font(mono ? .footnote.monospaced() : .subheadline)
+            (formula ? ChemicalFormula.text(value, style: .subheadline) : Text(value).font(mono ? .footnote.monospaced() : .subheadline))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -4,7 +4,7 @@ import Testing
 
 /// The rules a custom check-in schedule obeys before it reaches the store.
 @Suite("CheckInOffsets")
-struct CheckInOffsetsTests {
+nonisolated struct CheckInOffsetsTests {
     @Test
     func `Normalizing sorts, dedupes, and drops what is out of range`() {
         let normalized = CheckInOffsets.normalized([300, 30, 30, 0, -10, 2_000, 90])

@@ -92,7 +92,7 @@ struct CeilingEffectToolView: View {
     private func header(for sub: SaturablePharmacology.Profile) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(sub.displayName)
-                .cardTitle()
+                .substanceTitle()
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: Spacing.sm) {
                 Image(systemName: mechanismIcon(sub.mechanism))

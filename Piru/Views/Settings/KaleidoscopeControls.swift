@@ -8,8 +8,8 @@ import SwiftUI
 // MARK: - Colors
 
 /// The colors: left to travel, or chosen. Travelling, the row shows an orb
-/// that runs through the whole wheel, which says what the setting does without
-/// a line of copy under it. Chosen, it shows the wheel to turn, a hex code to
+/// that runs through the colors the skin travels, which says what the setting
+/// does without a line of copy under it. Chosen, it shows the wheel to turn, a hex code to
 /// type and beads to tap.
 ///
 /// Turning the wheel moves only the wheel. The app's colors follow when the
@@ -161,15 +161,16 @@ struct KaleidoscopeColorRows: View {
 }
 
 /// The travelling colors, shown as what they do: an orb that goes through the
-/// whole wheel. It laps in seconds where the skin takes half an hour, because
-/// a change too slow to see says nothing. Under Reduce Motion it holds every
+/// skin's own round (``KaleidoscopeMotion/hue(round:)``), green left out as
+/// the skin leaves it out. It laps in seconds where the skin takes most of an
+/// hour, because a change too slow to see says nothing. Under Reduce Motion it holds every
 /// color at once.
 private struct KaleidoscopeOrb: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Metrics {
         static let size = 84.0
-        /// Seconds for the orb to go once round the wheel.
+        /// Seconds for the orb to go out through the colors and back.
         static let lap = 14.0
         static let rate = 1.0 / 30
         static let stops = 12
@@ -182,7 +183,7 @@ private struct KaleidoscopeOrb: View {
             } else {
                 TimelineView(.animation(minimumInterval: Metrics.rate)) { context in
                     let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Metrics.lap) / Metrics.lap
-                    let hue = turn * 360
+                    let hue = KaleidoscopeMotion.hue(round: turn)
                     let color = KaleidoscopeLight.color(hue: hue, dark: true).displayP3.color
                     let far = KaleidoscopeLight.color(hue: hue + 50, dark: true).displayP3.color
                     orb(fill: AnyShapeStyle(LinearGradient(colors: [color, far], startPoint: .topLeading, endPoint: .bottomTrailing)), glow: color)
@@ -206,7 +207,7 @@ private struct KaleidoscopeOrb: View {
     }
 
     private static let wheel: [Color] = (0 ... Metrics.stops).map {
-        KaleidoscopeLight.color(hue: Double($0) * 360 / Double(Metrics.stops), dark: true).displayP3.color
+        KaleidoscopeLight.color(hue: KaleidoscopeMotion.hue(round: Double($0) / Double(Metrics.stops)), dark: true).displayP3.color
     }
 }
 
