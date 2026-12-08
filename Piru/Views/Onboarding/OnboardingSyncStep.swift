@@ -10,6 +10,9 @@ struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var joining = false
+    /// Turn On Sync is joining the account's journal: the wait is written when it returns, so the
+    /// footer shows no button until then.
+    @State private var turningOn = false
     @State private var model = SyncDevicesModel.shared
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
     @State private var waitedFor: Double = 0
@@ -51,7 +54,9 @@ struct OnboardingSyncStep: View {
             .padding(.horizontal, Spacing.xxxl)
             .padding(.top, 28)
         } footer: {
-            if syncOn, since > 0, !hasWaited {
+            if turningOn {
+                ProgressView()
+            } else if syncOn, since > 0, !hasWaited {
                 HStack(spacing: Spacing.md) {
                     ProgressView()
                     Text("Joining your journal…")
@@ -68,8 +73,12 @@ struct OnboardingSyncStep: View {
             } else {
                 GlassPillButton(title: "Turn On Sync") {
                     let joinsAccount = model.accountDevices > 0
+                    turningOn = joinsAccount
                     syncOn = true
-                    Task(name: "Turn on sync") { await SyncCoordinator.shared.applySwitch() }
+                    Task(name: "Turn on sync") {
+                        await SyncCoordinator.shared.applySwitch()
+                        turningOn = false
+                    }
                     if !joinsAccount {
                         nav.advance()
                     }
@@ -86,11 +95,16 @@ struct OnboardingSyncStep: View {
                 nav.advance()
             }
         }
-        // Onboarding covers the app's own sheets, so it presents the join screen itself.
+        // Onboarding covers the app's own sheets, so it presents the join screen itself. A Mac
+        // sheet sizes to its content and a List has none, so it takes the frame the app's other
+        // sheets get from SheetStackPresenter.
         .sheet(isPresented: $joining) {
             NavigationStack {
                 SyncJoinView()
             }
+            #if os(macOS)
+            .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)
+            #endif
         }
     }
 }

@@ -9,7 +9,8 @@ nonisolated struct SyncLinkedJournal: Codable, Hashable, Sendable {
     let sharer: UUID
     /// This device's owner as the sharer's journal names them: their pairing person id.
     let me: UUID
-    /// What the People list shows for the sharer on a device that never paired with them.
+    /// The sharer's name as pairing gave it: what the local profile their mirror leaves behind
+    /// is called (``SyncLinkedMirror/endMirror(_:directory:)``).
     let sharerName: String
     /// The sharer's X25519 pairing key, raw.
     let sharerKey: Data
@@ -51,11 +52,15 @@ nonisolated extension SyncMembershipStore {
     }
 
     /// Installs a journal shared with this device: its record and the part of its links record
-    /// about this device's owner, each merged into any kept already, and the link. Answers whether
-    /// the link is new here.
+    /// about this device's owner, each merged into any kept already, and the link. A journal the
+    /// owner left under the share that part holds stays out (``hasLeft(_:share:)``). Answers
+    /// whether the link is new here.
     @discardableResult
     func installLinked(_ link: SyncLinkedJournal, record: SyncMembershipRecord, links: SyncLinksRecord) throws -> Bool {
         guard record.journal == link.journal, links.journal == link.journal else { return false }
+        if let sharer = try? record.resolve(), hasLeft(link.journal, share: links.resolve(sharer).people[link.me]?.share) {
+            return false
+        }
         if var existing = try self.record(for: link.journal) {
             guard existing.anchor == record.anchor else { return false }
             existing.merge(record)
@@ -125,7 +130,7 @@ nonisolated extension SyncMembershipStore {
         let fileManager = FileManager.default
         for url in [
             directory.appending(path: "\(journal.uuidString).json"),
-            directory.appending(path: "\(journal.uuidString).shared"),
+            recordSentFile(journal),
             linksFile(journal),
             peersFile(journal),
             toldFile(journal),
@@ -172,6 +177,28 @@ nonisolated extension SyncMembershipStore {
 
     func linksSent(_ links: SyncLinksRecord, record: SyncMembershipRecord, to person: UUID?) throws {
         try writeData(Self.linksDigest(links, record), to: linksSentFile(links.journal, person))
+    }
+
+    // MARK: The membership record, sent
+
+    private func recordSentFile(_ journal: UUID) -> URL {
+        directory.appending(path: "\(journal.uuidString).record.sent")
+    }
+
+    /// The digest (``digest(_:)``) of `journal`'s record as last sent to each device, so a device
+    /// admitted later, an owner device or a reader device, is sent the record as it is then.
+    func recordSent(_ journal: UUID) -> [SyncDeviceID: Data] {
+        (try? Data(contentsOf: recordSentFile(journal))).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
+    }
+
+    /// Notes that `devices` were sent `record` as it stands.
+    func recordSent(_ record: SyncMembershipRecord, to devices: [SyncDeviceID]) throws {
+        guard !devices.isEmpty else { return }
+        var sent = recordSent(record.journal)
+        for device in devices {
+            sent[device] = Self.digest(record)
+        }
+        try writeJSON(sent, to: recordSentFile(record.journal))
     }
 
     // MARK: Invites

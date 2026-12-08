@@ -70,7 +70,12 @@ let package = Package(
         // with android/substitutions.txt applied. The settings are the app's, as in PiruCore.
         .testTarget(
             name: "PiruModelTests",
-            dependencies: ["PortableData", "os", "CoreLocation", .product(name: "GRDB", package: "GRDB.swift")],
+            dependencies: [
+                "PortableData", "os", "CoreLocation",
+                .product(name: "GRDB", package: "GRDB.swift"),
+                // android/substitutions.txt rewrites `import CryptoKit` to `import Crypto`.
+                .product(name: "Crypto", package: "swift-crypto"),
+            ],
             exclude: ["staged-sources.txt", "stage_file.py"],
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
@@ -129,6 +134,17 @@ let package = Package(
         // app/Sources/Piru/Android/Platform, which needs only Foundation.
         .testTarget(
             name: "LaunchArgumentsTests",
+            swiftSettings: [
+                .defaultIsolation(MainActor.self),
+                .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+                .enableUpcomingFeature("InferIsolatedConformances"),
+                .enableUpcomingFeature("MemberImportVisibility"),
+            ],
+        ),
+        // The collections the Android defaults store as JSON text: the app's own file, linked in
+        // from app/Sources/Piru/Android/Platform, which needs only Foundation.
+        .testTarget(
+            name: "UserDefaultsTests",
             swiftSettings: [
                 .defaultIsolation(MainActor.self),
                 .enableUpcomingFeature("NonisolatedNonsendingByDefault"),

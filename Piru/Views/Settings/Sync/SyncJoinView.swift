@@ -15,9 +15,6 @@ struct SyncJoinView: View {
     @State private var scanned: SyncJoinInvite?
     /// Any record on this device; assumed until counted, so a join asks rather than not.
     @State private var hasEntries = true
-    #if os(iOS)
-        @State private var scanning = false
-    #endif
 
     init(invite: SyncJoinInvite? = nil) {
         _text = State(initialValue: invite?.code.text ?? "")
@@ -28,7 +25,7 @@ struct SyncJoinView: View {
         List {
             switch model.phase {
             case .entering, .connecting:
-                entry
+                SyncJoinEntrySection(text: $text, scanned: $scanned, model: model, join: join)
             case let .confirming(confirmation):
                 SyncGuestConfirmSection(
                     confirmation: confirmation, hasEntries: hasEntries, fromLink: scanned?.source != .camera, model: model,
@@ -41,12 +38,13 @@ struct SyncJoinView: View {
                     detail: "Your journal is coming over from your other devices.",
                 )
             case .declined:
-                SyncJoinOutcomeSection(
-                    symbol: "xmark.circle", title: "Not Joined",
+                SyncJoinEndedSection(
+                    symbol: "xmark.circle",
                     detail: "Nothing was joined or shared. To join, start again with a new code.",
+                    retry: retry,
                 )
             case let .stopped(problem):
-                SyncJoinOutcomeSection(symbol: "exclamationmark.triangle", title: "Not Joined", detail: problem.message)
+                SyncJoinEndedSection(symbol: "exclamationmark.triangle", detail: problem.message, retry: retry)
             }
         }
         .themedPage()
@@ -54,9 +52,12 @@ struct SyncJoinView: View {
         .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                if case .joined = model.phase {
+                switch model.phase {
+                case .joined:
                     Button("Done") { dismiss() }
-                } else {
+                case .declined, .stopped:
+                    Button("Close") { dismiss() }
+                default:
                     Button("Cancel", role: .cancel) {
                         model.cancel()
                         dismiss()
@@ -67,24 +68,34 @@ struct SyncJoinView: View {
         // A store that cannot be counted is treated as holding records, so the join asks.
         .task { hasEntries = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true }
         .onDisappear { model.cancel() }
-        #if os(iOS)
-            .sheet(isPresented: $scanning) {
-                PairingScannerSheet(accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil }) { url in
-                    scanning = false
-                    if let invite = SyncJoinInvite(parsing: url.absoluteString, source: .camera) {
-                        scanned = invite
-                        text = invite.code.text
-                    }
-                }
-            }
-        #endif
     }
 
     private func join() {
         model.join(text, scanned: scanned, hasEntries: hasEntries)
     }
 
-    private var entry: some View {
+    /// Back to the code field, empty, after a join that ended.
+    private func retry() {
+        text = ""
+        scanned = nil
+        model.resetForRetry()
+    }
+}
+
+/// Where a join starts: the code field and Join, then the other ways to bring a code in: the
+/// camera (where the device has one), a photo or screenshot of it, or its link from the pasteboard.
+private struct SyncJoinEntrySection: View {
+    @Binding var text: String
+    @Binding var scanned: SyncJoinInvite?
+    let model: SyncJoinModel
+    let join: () -> Void
+    /// A photo or paste held no code.
+    @State private var noCode = false
+    #if os(iOS) || os(Android)
+        @State private var scanning = false
+    #endif
+
+    var body: some View {
         Section {
             TextField(text: $text, prompt: Text(verbatim: "4 orange tiger lemon")) {
                 Text("Code")
@@ -102,7 +113,7 @@ struct SyncJoinView: View {
                 }
             }
             .disabled(model.isWorking || text.trimmingCharacters(in: .whitespaces).isEmpty)
-            #if os(iOS)
+            #if os(iOS) || os(Android)
                 Button {
                     scanning = true
                 } label: {
@@ -110,12 +121,68 @@ struct SyncJoinView: View {
                 }
                 .disabled(model.isWorking)
             #endif
+            PairingPhotoButton(
+                accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil },
+                onFound: { fill(from: $0.absoluteString, source: .link) },
+                onMiss: { noCode = true },
+            )
+            .disabled(model.isWorking)
+            #if os(iOS)
+                // The system's paste control reads the pasteboard without asking first.
+                PasteButton(payloadType: String.self) { @Sendable texts in
+                    Task { @MainActor in fill(from: texts.first, source: .link) }
+                }
+                .labelStyle(.titleAndIcon)
+                .buttonBorderShape(.capsule)
+                .disabled(model.isWorking)
+            #else
+                Button {
+                    fill(from: PlatformPasteboard.string, source: .link)
+                } label: {
+                    Label("Paste Link", systemImage: "doc.on.clipboard")
+                }
+                .disabled(model.isWorking)
+            #endif
         } footer: {
-            if model.invalidCode {
+            if model.invalidCode || noCode {
                 Text(SyncJoinProblem.invalidCode.message)
             } else {
                 Text("On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.")
             }
+        }
+        .listRowBackground(CardBackground())
+        #if os(iOS) || os(Android)
+            .sheet(isPresented: $scanning) {
+                PairingScannerSheet(accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil }) { url in
+                    scanning = false
+                    fill(from: url.absoluteString, source: .camera)
+                }
+            }
+        #endif
+    }
+
+    /// Puts the code in `input` in the field, with its secret when a link carried one.
+    private func fill(from input: String?, source: SyncJoinInvite.Source) {
+        guard let invite = input.flatMap({ SyncJoinInvite(parsing: $0, source: source) }) else {
+            noCode = true
+            return
+        }
+        noCode = false
+        scanned = invite
+        text = invite.code.text
+    }
+}
+
+/// How a join ended without joining: what happened, and Try Again.
+private struct SyncJoinEndedSection: View {
+    let symbol: String
+    let detail: LocalizedStringKey
+    let retry: () -> Void
+
+    var body: some View {
+        SyncJoinOutcomeSection(symbol: symbol, title: "Not Joined", detail: detail)
+        Section {
+            Button("Try Again", action: retry)
         }
         .listRowBackground(CardBackground())
     }
@@ -136,7 +203,7 @@ private struct SyncGuestConfirmSection: View {
             return "This device's entries, and everything you log here from now on, go to \(confirmation.host.name)'s journal and its devices."
         }
         return hasEntries
-            ? "This device already has entries. Joining adds them, and everything else in Piru here, to \(confirmation.host.name)'s journal, and its devices get them."
+            ? "This device already has entries. Joining adds them, with this device's meds, stock and settings, to \(confirmation.host.name)'s journal, and its devices get them."
             : nil
     }
 

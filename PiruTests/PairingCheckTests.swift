@@ -239,6 +239,15 @@ struct PairingImportTests {
     }
 
     @Test
+    func `A picture of a sync join code reads as its link, and never as a pairing link`() async throws {
+        let url = SyncJoinCode.random().url
+        let file = try Self.file(#require(Self.png(qr: url.absoluteString)))
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PairingImageReader.links(at: file) == [url])
+        #expect(await PairingImageReader.link(at: file) == nil)
+    }
+
+    @Test
     func `A picture of more pixels than the limit is not read`() async throws {
         let url = code.url
         let file = try Self.file(#require(Self.png(qr: url.absoluteString)))

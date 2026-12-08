@@ -12,7 +12,10 @@ nonisolated struct PiruPerson: Codable, Hashable, Identifiable, Sendable {
     let pairedAt: Date
     /// The local profile whose key they hold: the one whose code they were
     /// shown back, or that their shares are sealed to. `nil` in a record
-    /// written before it was kept, read as the active profile.
+    /// written before it was kept, read as the active profile. A person filed
+    /// from a pairing another of the owner's devices made holds that pairing's
+    /// key, and this is its person id, which names no local profile
+    /// (``SyncAdoptedPairings``).
     var pairedAs: UUID?
 
     var id: UUID {

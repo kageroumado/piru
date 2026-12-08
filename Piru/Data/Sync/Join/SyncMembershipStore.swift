@@ -2,6 +2,8 @@ import CryptoKit
 import Foundation
 #if os(iOS)
     import UIKit
+#elseif os(macOS)
+    import SystemConfiguration
 #endif
 
 /// Where this device keeps its journal's membership record: `<sync state>/membership/`, beside
@@ -76,27 +78,12 @@ nonisolated struct SyncMembershipStore: Sendable {
         return true
     }
 
-    // MARK: Sharing
-
-    private func sharedFile(_ journal: UUID) -> URL {
-        directory.appending(path: "\(journal.uuidString).shared")
-    }
+    // MARK: Digest
 
     /// What identifies a record's content: SHA-256 over its statement ids in order. Two records
     /// with the same statements digest alike whatever order they were stored in.
     static func digest(_ record: SyncMembershipRecord) -> Data {
         Data(SHA256.hash(data: Data(record.statements.keys.sorted().joined(separator: "\n").utf8)))
-    }
-
-    /// Whether `record` holds anything this device has not yet sent its peers.
-    func needsSharing(_ record: SyncMembershipRecord) -> Bool {
-        (try? Data(contentsOf: sharedFile(record.journal))) != Self.digest(record)
-    }
-
-    /// Notes that the peers were sent `record` as it stands.
-    func markShared(_ record: SyncMembershipRecord) throws {
-        try prepareDirectory()
-        try Self.digest(record).write(to: sharedFile(record.journal), options: .atomic)
     }
 
     // MARK: Removal notices
@@ -254,9 +241,11 @@ enum SyncDeviceInfo {
         #if os(iOS)
             UIDevice.current.name
         #elseif os(macOS)
-            Host.current().localizedName ?? "Mac"
+            // The Sharing name in System Settings, read from the local configuration store:
+            // `Host.current()` resolves the name through DNS on the calling thread.
+            (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "Mac"
         #else
-            "Android"
+            AndroidDeviceName.current
         #endif
     }
 

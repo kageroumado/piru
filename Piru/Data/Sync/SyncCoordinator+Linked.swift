@@ -36,7 +36,11 @@ nonisolated struct SyncLinkedStatus: Sendable {
 ///   reader device the sharer's membership record and the part of the links record about its
 ///   person. A reader device seals what it logs into the mirror to the sharer's devices and its
 ///   own.
-/// - `stop` ends it: the reader keeps what it wrote as a local profile and forgets the rest.
+/// - `stop` ends it: the reader keeps what it wrote as a local profile and forgets the rest. A
+///   reader that leaves (``SyncLinkedLeave``) ends it the same way and has the sharer stop.
+/// - Each owner device sends the others the pairings it made (``SyncAdoptedPairings``), so every
+///   owner device reads and writes the link mailboxes of every pairing, and any can take over as
+///   a person's steward.
 extension SyncCoordinator {
     /// How often a pass reads the mailboxes paired people write to.
     private static let linkPollMillis: Int64 = 60000
@@ -46,7 +50,7 @@ extension SyncCoordinator {
     enum LinkingError: Error, Equatable {
         /// Sync is off, or runs through no relay.
         case notRunning
-        /// The person is no one the owner paired with on this device.
+        /// This device holds no pairing with the person, its own or another owner device's.
         case notPaired
     }
 
@@ -124,12 +128,13 @@ extension SyncCoordinator {
 
     /// Takes a control envelope about linking from `sender`: the records of a journal shared with
     /// the owner, the own record of a person the owner's journal follows (``SyncLinkedFollow``),
-    /// the owner's links record from another owner device, or another owner device's word of a new
-    /// link. The owner's links record brings tombstones only from an active owner device, and a
-    /// shared journal's links record only from one of its sharer's active devices, since it
-    /// replaces the other readers' parts kept; over the relay a part without a sender is refused,
-    /// and only a folder transport, which names no sender, takes one. Answers whether anything
-    /// changed.
+    /// the owner's links record from another owner device, another owner device's word of a new
+    /// link or its pairings (``SyncAdoptedPairings``), or a reader's leave (``SyncLinkedLeave``).
+    /// The owner's links record brings tombstones only from an active owner device, and a shared
+    /// journal's links record only from one of its sharer's active devices, since it replaces the
+    /// other readers' parts kept; over the relay a part without a sender is refused, and only a
+    /// folder transport, which names no sender, takes one. Pairings and a leave are taken over the
+    /// relay alone, from the sender it authenticated. Answers whether anything changed.
     func takeLinked(_ control: SyncControlEnvelope?, from sender: SyncDeviceID?, running: Running) async -> Bool {
         let journal = running.engine.replica.journal
         do {
@@ -159,6 +164,22 @@ extension SyncCoordinator {
                     return false
                 }
                 return await installLink(notice.link, record: notice.record, links: notice.links, running: running)
+            case let .pairings(pairings):
+                guard running.transport is SyncRelayTransport, let own = try running.members.record(for: journal)?.resolve() else {
+                    return false
+                }
+                return try SyncAdoptedPairings.shared.take(pairings, from: sender, own: own)
+            case let .leave(leave) where leave.journal == journal:
+                guard let sender, running.transport is SyncRelayTransport,
+                      let own = try running.members.record(for: journal)?.resolve()
+                else { return false }
+                var links = running.members.links(for: journal)
+                guard SyncLinkedFollow.leave(leave.person, from: sender, links: &links, own: own, by: running.identity, now: Self.now) else {
+                    return false
+                }
+                try running.members.saveLinks(links)
+                try running.members.setPendingInvite(nil, for: leave.person)
+                return true
             default:
                 return false
             }
@@ -168,12 +189,12 @@ extension SyncCoordinator {
         }
     }
 
-    /// The anchors of the people's own records the owner's journal follows: what each share in
-    /// force names (``SyncLinksRecord``, rule 3).
+    /// The anchors of the people's own records the owner's journal follows: what the share in
+    /// force names for each person it is shared with now (``SyncLinksRecord``, rule 3).
     func followedAnchors(_ running: Running) -> Set<String> {
         let journal = running.engine.replica.journal
         guard let own = try? running.members.record(for: journal)?.resolve() else { return [] }
-        return Set(running.members.links(for: journal).resolve(own).people.values.compactMap(\.follows))
+        return Set(running.members.links(for: journal).resolve(own).people.values.filter { $0.scope != nil }.compactMap(\.follows))
     }
 
     /// Installs a journal shared with the owner and readies its mirror, or merges its records when
@@ -202,8 +223,9 @@ extension SyncCoordinator {
 
     /// Linking's share of a pass: shows the sharers this device holds its key, keeps the people
     /// this device is steward of in step with their own records, sends the owner's own record to
-    /// the journals shared with the owner, tells the owner's other devices of links, ends what was
-    /// stopped, and reads the paired people's mailboxes once a minute.
+    /// the journals shared with the owner, tells the owner's other devices of links and of this
+    /// device's pairings, tells sharers the owner left, ends what was stopped, and reads the paired
+    /// people's mailboxes once a minute.
     func linkedPass(_ running: Running) async {
         guard let relay = running.transport as? SyncRelayTransport,
               let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
@@ -213,6 +235,8 @@ extension SyncCoordinator {
         await followLinkedPeople(running, own: own)
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
+        await sharePairings(running, own: own)
+        await tellLeft(running, relay: relay)
         await endStoppedLinks(running)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
@@ -318,6 +342,47 @@ extension SyncCoordinator {
                 try running.members.linkNoticeSent(to: owed, journal: link.journal)
             } catch {
                 log.error("Link not told: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
+    /// Sends the pairings this device made (``SyncLinkedMirror/ownPairings(directory:identities:)``)
+    /// to each of the owner's other active devices that was not sent them as they are: after a
+    /// pairing or an unpairing here, and to a device that joined since. Readers' devices are
+    /// never sent them.
+    private func sharePairings(_ running: Running, own: SyncMembershipRecord.Resolved) async {
+        let others = own.ownerDevices.map(\.device).filter { $0 != running.identity.device }.sorted()
+        guard !others.isEmpty else { return }
+        guard let pairings = await MainActor.run(body: { SyncLinkedMirror.ownPairings() }) else { return }
+        do {
+            let digest = try SyncMembershipStore.pairingsDigest(pairings)
+            let owed = running.members.pairingsOwed(digest, to: others)
+            guard !owed.isEmpty else { return }
+            try await running.transport.send(SyncControlEnvelope.pairings(pairings).encoded, to: owed)
+            try running.members.pairingsSent(digest, to: owed)
+        } catch {
+            log.error("Pairings not shared: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Tells the sharer's devices of each journal the owner left that have not heard it yet
+    /// (``SyncLinkedLeave``).
+    private func tellLeft(_ running: Running, relay: SyncRelayTransport) async {
+        for (journal, left) in running.members.leftJournals where !left.owed.isEmpty {
+            let recipients = left.owed.map {
+                SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
+            }
+            var told = Set(left.owed.map(\.device))
+            do {
+                let leave = try SyncControlEnvelope.leave(SyncLinkedLeave(journal: journal, person: left.person)).encoded
+                do {
+                    try await relay.send(leave, sealedFor: recipients)
+                } catch let SyncRelayError.undelivered(full) {
+                    told.subtract(full)
+                }
+                try running.members.leftTold(journal, devices: told)
+            } catch {
+                log.error("Leave not told: \(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -607,6 +672,21 @@ extension SyncCoordinator {
         try links.stop(sharingWith: person, by: running.identity, own: record.resolve(), now: Self.now)
         try running.members.saveLinks(links)
         try running.members.setPendingInvite(nil, for: person)
+        await pass()
+    }
+
+    /// Leave: the owner stops following each journal `sharer` shares with them. Its mirror ends as
+    /// when the sharer stops (``SyncLinkedMirror/endMirror(_:directory:)``), the link and its
+    /// records go, and the sharer's devices are told (``SyncLinkedLeave``), which stop sharing
+    /// with the owner and so stop sending. An invite or notice under the share left installs
+    /// nothing again.
+    func leave(_ sharer: UUID) async throws {
+        guard let running, let stateDirectory = lastStart?.stateDirectory else { throw LinkingError.notRunning }
+        for link in running.members.linkedJournals where link.sharer == sharer {
+            self.running?.linked[link.journal] = nil
+            try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
+            try running.members.leave(link, stateDirectory: stateDirectory)
+        }
         await pass()
     }
 

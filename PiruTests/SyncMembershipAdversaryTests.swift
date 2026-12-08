@@ -489,11 +489,11 @@ nonisolated struct SyncMembershipAdversaryTests {
         #expect(SyncMembershipGossip.removal(of: x, journal: forger.journal, members: members) == .init(remover: "", mutual: false))
     }
 
-    /// R7-5. A signer's statements waiting on an absent predecessor past the cap are left out by
+    /// A signer's statements waiting on an absent predecessor past the cap are left out by
     /// id, so records built from the same statements, whatever order their dictionaries keep,
     /// hold the same ones.
     @Test
-    func `R7-5 The cap on waiting statements keeps the same ones in any dictionary order`() throws {
+    func `The cap on waiting statements keeps the same ones in any dictionary order`() throws {
         var mix = Mix(state: 0xE75)
         let forger = Forger(journal: mix.uuid(), owner: mix.uuid())
         let f = mix.identity(), a = mix.identity()

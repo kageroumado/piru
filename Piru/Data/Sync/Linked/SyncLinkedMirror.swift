@@ -7,14 +7,33 @@ import SwiftData
 /// interactions, insights, widgets, Live Activity or notifications.
 @MainActor
 enum SyncLinkedMirror {
-    /// The people the owner paired with, each with this device's pairing identity for the owner.
-    static func pairedPeers(directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared) -> [SyncPairedPeer] {
+    /// The people the owner is paired with, each reached through one pairing: the one this device
+    /// made, else one another of the owner's devices made and sent (``SyncAdoptedPairings``). A
+    /// person with neither is reached by no link mailbox here.
+    static func pairedPeers(
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared, adopted: SyncAdoptedPairings = .shared,
+    ) -> [SyncPairedPeer] {
+        guard !directory.owner.isDecoy else { return [] }
+        let own = (ownPairings(directory: directory, identities: identities) ?? []).compactMap(\.peer)
+        let paired = Set(own.map(\.person))
+        var seen = Set<UUID>()
+        let others = adopted.all.map(\.pairing).filter { !paired.contains($0.person) && seen.insert($0.person).inserted }
+        return own + others.compactMap(\.peer)
+    }
+
+    /// The pairings this device made itself under the owner's identity: the people the owner's
+    /// devices send each other (``SyncAdoptedPairings``). A person filed from another device's
+    /// pairing is paired as that pairing's identity, so they are none of these. `nil` while they
+    /// cannot be told: the files or the identity cannot be read yet, or the decoy journal shows.
+    static func ownPairings(directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared) -> [SyncPairing]? {
         let owner = directory.owner
-        guard !owner.isDecoy, let identity = identities.existingIdentity(for: owner.id) else { return [] }
-        return directory.people.compactMap { person in
-            guard (person.pairedAs ?? owner.id) == owner.id else { return nil }
-            return SyncPairedPeer(person: person.id, key: person.publicKey, name: person.profile.name, identity: identity)
-        }
+        guard !owner.isDecoy, directory.protectedData.isAvailable else { return nil }
+        directory.loadRegistryIfReadable()
+        let people = directory.people.filter { ($0.pairedAs ?? owner.id) == owner.id }
+        guard !people.isEmpty else { return [] }
+        guard let identity = identities.existingIdentity(for: owner.id) else { return nil }
+        return people.sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { SyncPairing(person: $0.id, name: $0.profile.name, key: $0.publicKey, identity: identity) }
     }
 
     /// Read-only containers for paired people currently shared with in `.sessions` scope, so
@@ -39,16 +58,23 @@ enum SyncLinkedMirror {
     }
 
     /// The sharer's store, writable. A device of the owner's that never paired with the sharer
-    /// files them as a person first, under the name and key the link carries. `nil` while the
-    /// files cannot be read, or while the decoy journal shows.
-    static func container(for link: SyncLinkedJournal, directory: ProfileDirectory = .shared) -> ModelContainer? {
+    /// files them as a person first, from the pairing another owner device sent of them, under
+    /// that pairing's identity (``PiruPerson/pairedAs``); with no such pairing it files no one, so
+    /// a person the owner removed comes back only by pairing again. `nil` while the files cannot be
+    /// read, while the decoy journal shows, or while the sharer is no paired person here.
+    static func container(
+        for link: SyncLinkedJournal, directory: ProfileDirectory = .shared, adopted: SyncAdoptedPairings = .shared,
+    ) -> ModelContainer? {
         guard !directory.owner.isDecoy else { return nil }
         if directory.person(id: link.sharer) == nil {
-            let saved = try? directory.savePerson(
-                personID: link.sharer, name: link.sharerName, avatar: .monogram(for: link.sharerName),
-                publicKey: link.sharerKey, pairedAs: directory.owner.id,
-            )
-            guard saved != nil else { return nil }
+            guard let pairing = adopted.all.map(\.pairing).first(where: {
+                $0.person == link.sharer && $0.identity == link.me && $0.key == link.sharerKey
+            }),
+                (try? directory.savePerson(
+                    personID: pairing.person, name: pairing.name, avatar: .monogram(for: pairing.name),
+                    publicKey: pairing.key, pairedAs: pairing.identity,
+                )) != nil
+            else { return nil }
         }
         return directory.container(for: link.sharer, writable: true)
     }
@@ -63,9 +89,11 @@ enum SyncLinkedMirror {
         SharedExperienceStore.shared.invalidate()
     }
 
-    /// Ends a mirror: what the owner logged into it is copied into a new local profile named after
-    /// the sharer, and the store is emptied of the sharer's journal. Answers the new profile, or
-    /// `nil` when the owner had logged nothing there.
+    /// Ends a mirror: what the owner logged into it is copied out, and the store is emptied of the
+    /// sharer's journal. The copy goes into a new local profile named after the sharer, or on
+    /// Android, which has no Profiles screen to reach one, into the owner's own journal: they are
+    /// the owner's own entries. Answers the profile the entries went to, or `nil` when the owner
+    /// had logged nothing there.
     @discardableResult
     static func endMirror(_ link: SyncLinkedJournal, directory: ProfileDirectory = .shared) throws -> PiruProfile? {
         guard let source = directory.container(for: link.sharer, writable: true) else { return nil }
@@ -75,7 +103,11 @@ enum SyncLinkedMirror {
         var kept: PiruProfile?
         if !own.isEmpty {
             let observed = try SyncStore(context: context).observe(own)
-            let profile = try directory.addProfile(name: link.sharerName)
+            #if os(Android)
+                let profile = directory.owner
+            #else
+                let profile = try directory.addProfile(name: link.sharerName)
+            #endif
             if let target = directory.container(for: profile.id, writable: true) {
                 let targetContext = ModelContext(target)
                 var scratch = SyncReplica(journal: link.journal, device: SyncDeviceID(UUID()))

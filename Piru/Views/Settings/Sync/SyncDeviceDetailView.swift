@@ -7,6 +7,7 @@ struct SyncDeviceDetailView: View {
     let isThisDevice: Bool
     @Environment(\.dismiss) private var dismiss
     @State private var removing = false
+    @State private var model = SyncDevicesModel.shared
 
     var body: some View {
         List {
@@ -41,6 +42,11 @@ struct SyncDeviceDetailView: View {
                 Section {
                     Button("Remove", role: .destructive) { removing = true }
                         .frame(maxWidth: .infinity)
+                        .disabled(model.isBusy)
+                } footer: {
+                    if model.actionFailed {
+                        SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                    }
                 }
                 .listRowBackground(CardBackground())
             }
@@ -52,8 +58,9 @@ struct SyncDeviceDetailView: View {
         ) {
             Button("Remove", role: .destructive) {
                 Task(name: "Remove a device") {
-                    await SyncDevicesModel.shared.remove(member.device)
-                    dismiss()
+                    if await model.remove(member.device) {
+                        dismiss()
+                    }
                 }
             }
         } message: {

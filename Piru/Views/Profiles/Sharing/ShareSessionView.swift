@@ -192,18 +192,7 @@ struct PeopleSection: View {
         }
         .listRowBackground(CardBackground())
         .task { await sharing.load() }
-        .confirmationDialog(
-            "Stop Sharing?",
-            isPresented: Binding(get: { stopping != nil }, set: { if !$0 { stopping = nil } }),
-            titleVisibility: .visible,
-            presenting: stopping,
-        ) { person in
-            Button("Stop Sharing", role: .destructive) {
-                Task(name: "Stop sharing my journal") { await sharing.stopSharing(with: person.id) }
-            }
-        } message: { person in
-            Text("\(person.profile.name) gets no new changes. What they've already seen stays on their devices.")
-        }
+        .stopSharingDialog(for: $stopping)
         .confirmationDialog(
             Text("Unpair \(unpairing?.profile.name ?? "")?"),
             isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } }),
@@ -211,9 +200,11 @@ struct PeopleSection: View {
             presenting: unpairing,
         ) { person in
             Button("Unpair", role: .destructive) {
-                try? directory.removePerson(id: person.id)
-                SharedExperienceStore.shared.invalidate()
-                DoseLogService.shared.changed()
+                Task(name: "Unpair a person") {
+                    try? await directory.removePerson(id: person.id)
+                    SharedExperienceStore.shared.invalidate()
+                    DoseLogService.shared.changed()
+                }
             }
         } message: { person in
             Text("The sessions \(person.profile.name) sent are removed from this phone.")

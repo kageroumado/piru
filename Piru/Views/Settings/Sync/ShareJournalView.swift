@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// People ▸ a person ▸ Share My Journal: what they read and since when, with Stop Sharing; or,
+/// Profiles ▸ a person ▸ Share My Journal: what they read and since when, with Stop Sharing; or,
 /// before sharing, Everything or Sessions together, and Share.
 struct ShareJournalView: View {
     let person: PiruPerson
@@ -41,16 +41,17 @@ private struct ShareJournalPickSection: View {
         }
         .listRowBackground(CardBackground())
         Section {
-            Button("Share") {
+            Button {
                 Task(name: "Share my journal") { await model.share(with: person.id, scope: scope) }
+            } label: {
+                SyncActionLabel(title: "Share", isWorking: model.working.contains(person.id))
             }
-            .disabled(model.working)
+            .disabled(model.working.contains(person.id))
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
-                if model.failed {
-                    Text("Couldn't share. Check your connection and try again.")
-                        .foregroundStyle(.red)
+                if model.failures.contains(person.id) {
+                    SyncFailureLine(text: "Couldn't share. Check your connection and try again.")
                 }
             }
         }
@@ -58,20 +59,38 @@ private struct ShareJournalPickSection: View {
     }
 }
 
-/// Shared: what they read, since when, whether they have opened Piru since, and Stop Sharing.
+/// Shared: what they read, which the owner can change, since when, whether they have opened Piru
+/// since, and Stop Sharing.
 private struct ShareJournalSharedSection: View {
     let person: PiruPerson
     let scope: SyncShareScope
     let model: SyncPeopleModel
-    @State private var stopping = false
+    @State private var stopping: PiruPerson?
+
+    private var isWorking: Bool {
+        model.working.contains(person.id)
+    }
+
+    /// The scope the person reads; choosing the other one shares again with it.
+    private var scopeBinding: Binding<SyncShareScope> {
+        Binding(
+            get: { scope },
+            set: { newScope in
+                guard newScope != scope else { return }
+                Task(name: "Change what they see") { await model.share(with: person.id, scope: newScope) }
+            },
+        )
+    }
 
     var body: some View {
         Section {
-            LabeledContent {
-                Text(scope.title)
+            Picker(selection: scopeBinding) {
+                Text("Everything").tag(SyncShareScope.everything)
+                Text("Sessions together").tag(SyncShareScope.sessions)
             } label: {
                 Text("\(person.profile.name) sees")
             }
+            .disabled(isWorking)
             if let since = model.since(person.id) {
                 LabeledContent("Since") {
                     Text(since, format: .dateTime.day().month().year())
@@ -82,21 +101,77 @@ private struct ShareJournalSharedSection: View {
                     .captionSecondary()
             }
         } footer: {
-            Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
+                if model.failures.contains(person.id) {
+                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                }
+            }
         }
         .listRowBackground(CardBackground())
         Section {
-            Button("Stop Sharing", role: .destructive) { stopping = true }
-                .disabled(model.working)
+            Button(role: .destructive) {
+                stopping = person
+            } label: {
+                SyncActionLabel(title: "Stop Sharing", isWorking: isWorking)
+            }
+            .disabled(isWorking)
         }
         .listRowBackground(CardBackground())
-        .confirmationDialog("Stop Sharing?", isPresented: $stopping, titleVisibility: .visible) {
+        .stopSharingDialog(for: $stopping)
+    }
+}
+
+extension View {
+    /// The Stop Sharing confirmation. Every screen that offers Stop Sharing presents this one, so
+    /// the sentence says the same thing wherever it is asked.
+    func stopSharingDialog(for person: Binding<PiruPerson?>) -> some View {
+        modifier(StopSharingDialog(person: person))
+    }
+}
+
+private struct StopSharingDialog: ViewModifier {
+    @Binding var person: PiruPerson?
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            "Stop Sharing?",
+            isPresented: Binding(get: { person != nil }, set: { if !$0 { person = nil } }),
+            titleVisibility: .visible,
+            presenting: person,
+        ) { person in
             Button("Stop Sharing", role: .destructive) {
-                Task(name: "Stop sharing my journal") { await model.stopSharing(with: person.id) }
+                Task(name: "Stop sharing my journal") { await SyncPeopleModel.shared.stopSharing(with: person.id) }
             }
-        } message: {
+        } message: { _ in
             Text("Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
         }
+    }
+}
+
+/// A button's title, with a spinner beside it while its action runs.
+struct SyncActionLabel: View {
+    let title: LocalizedStringKey
+    let isWorking: Bool
+
+    var body: some View {
+        HStack {
+            Text(title)
+            if isWorking {
+                Spacer()
+                ProgressView()
+            }
+        }
+    }
+}
+
+/// The line a failed action leaves under its button.
+struct SyncFailureLine: View {
+    let text: LocalizedStringKey
+
+    var body: some View {
+        Text(text)
+            .foregroundStyle(.red)
     }
 }
 
@@ -132,11 +207,55 @@ struct LinkedJournalView: View {
                     }
             }
             .listRowBackground(CardBackground())
+            LeaveJournalSection(person: person)
         }
         .themedPage()
         .navigationTitle(Text("\(person.profile.name)'s Journal"))
         .inlineNavigationTitle()
         .task(id: DoseLogService.shared.revision) { model.load(person.id) }
+    }
+}
+
+/// Leave Journal, under a journal shared with the owner: the reader stops receiving it. The page
+/// closes once the journal is gone.
+private struct LeaveJournalSection: View {
+    let person: PiruPerson
+    @Environment(\.dismiss) private var dismiss
+    @State private var people = SyncPeopleModel.shared
+    @State private var leaving = false
+
+    private var isWorking: Bool {
+        people.working.contains(person.id)
+    }
+
+    var body: some View {
+        Section {
+            Button(role: .destructive) {
+                leaving = true
+            } label: {
+                SyncActionLabel(title: "Leave Journal", isWorking: isWorking)
+            }
+            .disabled(isWorking)
+        } footer: {
+            if people.failures.contains(person.id) {
+                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+            }
+        }
+        .listRowBackground(CardBackground())
+        .confirmationDialog(
+            Text("Leave \(person.profile.name)'s Journal?"), isPresented: $leaving, titleVisibility: .visible,
+        ) {
+            Button("Leave Journal", role: .destructive) {
+                Task(name: "Leave a shared journal") {
+                    await people.leave(person.id)
+                    if !people.failures.contains(person.id) {
+                        dismiss()
+                    }
+                }
+            }
+        } message: {
+            Text("Their journal is removed from this device. Entries you logged in it stay, in a new profile.")
+        }
     }
 }
 

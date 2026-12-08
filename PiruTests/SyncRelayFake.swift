@@ -4,7 +4,8 @@ import Foundation
 
 /// A relay in memory, answering through ``RelayStub``: it checks each request's signature, keeps
 /// one inbox per mailbox with ids that sort by arrival, pages with `after`, and refuses a blob
-/// whose length is not a bucket. Long polls answer at once.
+/// whose length is not a bucket. Inbox long-polls answer at once; a join-slot read with nothing
+/// new is held, without blocking any thread, until a message arrives or the slot is spent.
 ///
 /// Its clock is ``clock``, this machine's unless a test sets it, and it refuses a signed time as the Go relay does
 /// (`internal/relay/server.go`, `authed`): more than 300 s behind or 2 s ahead answers 401
@@ -28,7 +29,7 @@ final nonisolated class FakeRelay: @unchecked Sendable {
     private(set) var base: URL = .temporaryDirectory
 
     init() {
-        base = RelayStub.register { request in self.handle(request) }
+        base = RelayStub.register(responding: { request, answer in self.respond(request, answer) })
     }
 
     private var full: Set<String> = []
@@ -52,14 +53,12 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         }
     }
 
-    /// A 503 for a long-poll with nothing to answer, or `nil` when it may wait.
-    private func refusedPoll(wait: Int, empty: Bool) -> (status: Int, body: Data, headers: [String: String])? {
-        guard wait > 0, empty else { return nil }
-        return lock.withLock {
-            guard pollRefusals > 0 else { return nil }
-            pollRefusals -= 1
-            return (503, Self.json(["error": "busy"]), ["Retry-After": String(pollRetryAfter)])
-        }
+    /// A 503 for a long-poll with nothing to answer, or `nil` when it may wait. The caller holds
+    /// ``lock``.
+    private func refusedPollLocked(wait: Int, empty: Bool) -> RelayStub.Answer? {
+        guard wait > 0, empty, pollRefusals > 0 else { return nil }
+        pollRefusals -= 1
+        return (503, Self.json(["error": "busy"]), ["Retry-After": String(pollRetryAfter)])
     }
 
     private static let clockSkewBehind: Int64 = 300
@@ -103,7 +102,7 @@ final nonisolated class FakeRelay: @unchecked Sendable {
 
     /// `PUT /v1/push` as the relay checks it: all three fields, a known platform, an APNs token
     /// in hex.
-    private func putPush(_ body: Data, mailbox: String) -> (status: Int, body: Data, headers: [String: String]) {
+    private func putPush(_ body: Data, mailbox: String) -> RelayStub.Answer {
         guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any],
               let platform = object["platform"] as? String, let token = object["token"] as? String,
               let sandbox = object["sandbox"] as? Bool, ["apns", "fcm"].contains(platform),
@@ -126,47 +125,58 @@ final nonisolated class FakeRelay: @unchecked Sendable {
 
     private var slots: [String: Slot] = [:]
 
+    /// A slot read held until something arrives for it.
+    private struct Waiter {
+        let mailbox: String
+        let after: Int
+        let answer: @Sendable (RelayStub.Answer) -> Void
+    }
+
+    private var waiters: [String: [UUID: Waiter]] = [:]
+
+    /// The longest a slot read with nothing new is held, in seconds. The client asks again when it
+    /// ends, so a short hold keeps a test whose other side never posts from waiting out the whole
+    /// `wait`.
+    static let longPollHold: TimeInterval = 1
+
     /// `/v1/join/{slot}` as the relay answers it: two seats, taken by the first two mailboxes
     /// that post or read; eight messages; 409 once spent, full, or held by two others. A read
-    /// with nothing new waits briefly instead of long-polling.
+    /// with `wait` > 0 and nothing new is held until a message is posted or the slot is spent, for
+    /// at most `wait` seconds or ``longPollHold``, whichever is shorter.
     private func join(
         _ method: String, slot id: String, mailbox: String, query: [String: String], body: Data,
-    ) -> (status: Int, body: Data, headers: [String: String]) {
-        func seat(_ slot: inout Slot) -> Bool {
-            if slot.seats.contains(mailbox) { return true }
-            guard slot.seats.count < 2 else { return false }
-            slot.seats.append(mailbox)
-            return true
-        }
+        answer: @escaping @Sendable (RelayStub.Answer) -> Void,
+    ) {
         switch method {
         case "POST":
             guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: String],
                   let message = object["msg"]
-            else { return (400, Data(), [:]) }
+            else { return answer((400, Data(), [:])) }
             let posted = lock.withLock {
                 var slot = slots[id] ?? Slot()
-                guard !slot.spent, slot.messages.count < 8, seat(&slot) else { return false }
+                guard !slot.spent, slot.messages.count < 8, Self.seat(mailbox, in: &slot) else { return false }
                 slot.messages.append((slot.messages.count + 1, mailbox, message))
                 slots[id] = slot
                 return true
             }
-            return posted ? (204, Data(), [:]) : (409, Data(), [:])
+            answer(posted ? (204, Data(), [:]) : (409, Data(), [:]))
+            if posted { wake(id) }
         case "GET":
             let after = Int(query["after"] ?? "0") ?? 0
             let wait = Int(query["wait"] ?? "0") ?? 0
-            for attempt in 0 ..< 20 {
-                let read: [[String: Any]]? = lock.withLock {
-                    var slot = slots[id] ?? Slot()
-                    guard !slot.spent, seat(&slot) else { return nil }
-                    slots[id] = slot
-                    return slot.messages.filter { $0.number > after }.map { ["n": $0.number, "from": $0.from, "msg": $0.body] }
-                }
-                guard let read else { return (409, Data(), [:]) }
-                if attempt == 0, let refused = refusedPoll(wait: wait, empty: read.isEmpty) { return refused }
-                if !read.isEmpty || attempt == 19 { return (200, Self.json(["msgs": read]), [:]) }
-                Thread.sleep(forTimeInterval: 0.01)
+            let token = UUID()
+            // Read and hold under one lock, so a post between the two cannot go unheard.
+            let immediate: RelayStub.Answer? = lock.withLock {
+                guard let read = readLocked(id, mailbox: mailbox, after: after) else { return (409, Data(), [:]) }
+                if let refused = refusedPollLocked(wait: wait, empty: read.isEmpty) { return refused }
+                guard read.isEmpty, wait > 0 else { return (200, Self.json(["msgs": read]), [:]) }
+                waiters[id, default: [:]][token] = Waiter(mailbox: mailbox, after: after, answer: answer)
+                return nil
             }
-            return (200, Self.json(["msgs": []]), [:])
+            if let immediate { return answer(immediate) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + min(Double(wait), Self.longPollHold)) {
+                self.wake(id, only: token)
+            }
         case "DELETE":
             lock.withLock {
                 var slot = slots[id] ?? Slot()
@@ -174,9 +184,49 @@ final nonisolated class FakeRelay: @unchecked Sendable {
                 slot.messages = []
                 slots[id] = slot
             }
-            return (204, Data(), [:])
+            answer((204, Data(), [:]))
+            wake(id)
         default:
-            return (404, Data(), [:])
+            answer((404, Data(), [:]))
+        }
+    }
+
+    /// Seats `mailbox` in `slot` if it holds a seat already or one is free; answers whether it sits.
+    private static func seat(_ mailbox: String, in slot: inout Slot) -> Bool {
+        if slot.seats.contains(mailbox) { return true }
+        guard slot.seats.count < 2 else { return false }
+        slot.seats.append(mailbox)
+        return true
+    }
+
+    /// What `mailbox` reads in slot `id` past message `after`, seating it, or `nil` when the slot
+    /// is spent or two others hold it. The caller holds ``lock``.
+    private func readLocked(_ id: String, mailbox: String, after: Int) -> [[String: Any]]? {
+        var slot = slots[id] ?? Slot()
+        guard !slot.spent, Self.seat(mailbox, in: &slot) else { return nil }
+        slots[id] = slot
+        return slot.messages.filter { $0.number > after }.map { ["n": $0.number, "from": $0.from, "msg": $0.body] }
+    }
+
+    /// Answers the reads held on slot `id` (only `token`'s, when given) with what they find now.
+    private func wake(_ id: String, only token: UUID? = nil) {
+        let answers: [(answer: @Sendable (RelayStub.Answer) -> Void, value: RelayStub.Answer)] = lock.withLock {
+            let held = waiters[id] ?? [:]
+            let woken = token.map { token in held.filter { $0.key == token } } ?? held
+            for key in woken.keys {
+                waiters[id]?[key] = nil
+            }
+            return woken.values.map { waiter in
+                let value: RelayStub.Answer = if let read = readLocked(id, mailbox: waiter.mailbox, after: waiter.after) {
+                    (200, Self.json(["msgs": read]), [:])
+                } else {
+                    (409, Data(), [:])
+                }
+                return (answer: waiter.answer, value: value)
+            }
+        }
+        for (answer, value) in answers {
+            answer(value)
         }
     }
 
@@ -184,7 +234,9 @@ final nonisolated class FakeRelay: @unchecked Sendable {
         (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
     }
 
-    private func handle(_ request: RelayStub.Recorded) -> (status: Int, body: Data, headers: [String: String]) {
+    /// Answers `request` as the relay does: the signature and clock first, then the route. A
+    /// join-slot read may answer later; everything else answers at once.
+    private func respond(_ request: RelayStub.Recorded, _ answer: @escaping @Sendable (RelayStub.Answer) -> Void) {
         guard let key = request.headers["Piru-Key"].flatMap(Data.init(base64URLEncoded:)),
               let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: key),
               let time = request.headers["Piru-Time"].flatMap(Int64.init),
@@ -193,19 +245,29 @@ final nonisolated class FakeRelay: @unchecked Sendable {
               publicKey.isValidSignature(signature, for: RelayRequestSigner.signingString(
                   method: request.method, target: request.target, time: time, nonce: nonce, body: request.body,
               ))
-        else { return (401, Self.json(["error": "unauthorized"]), [:]) }
+        else { return answer((401, Self.json(["error": "unauthorized"]), [:])) }
         let now = Int64(clock().timeIntervalSince1970)
         if now - time > Self.clockSkewBehind || time - now > Self.futureMargin {
             lock.withLock { clockRefusals += 1 }
-            return (401, Self.json(["error": "clock"]), ["Piru-Server-Time": String(now)])
+            return answer((401, Self.json(["error": "clock"]), ["Piru-Server-Time": String(now)]))
         }
         let mailbox = RelayRequestSigner.mailbox(of: key)
         let components = URLComponents(string: request.target)
         let query = Dictionary((components?.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { $1 }
         let path = components?.path ?? ""
         if path.hasPrefix("/v1/join/") {
-            return join(request.method, slot: String(path.dropFirst("/v1/join/".count)), mailbox: mailbox, query: query, body: request.body)
+            return join(
+                request.method, slot: String(path.dropFirst("/v1/join/".count)), mailbox: mailbox, query: query,
+                body: request.body, answer: answer,
+            )
         }
+        answer(route(request, path: path, query: query, mailbox: mailbox))
+    }
+
+    /// Every route but the join slots, for a request already authenticated as `mailbox`.
+    private func route(
+        _ request: RelayStub.Recorded, path: String, query: [String: String], mailbox: String,
+    ) -> RelayStub.Answer {
         switch (request.method, path) {
         case ("POST", "/v1/send"):
             guard let body = try? JSONSerialization.jsonObject(with: request.body) as? [String: Any],
@@ -227,10 +289,12 @@ final nonisolated class FakeRelay: @unchecked Sendable {
             return (200, Self.json(noRoom.isEmpty ? [:] : ["full": noRoom]), [:])
         case ("GET", "/v1/inbox"):
             let after = query["after"]
-            let page = lock.withLock {
-                (mailboxes[mailbox] ?? []).filter { after == nil || $0.id > after! }.prefix(pageSize)
+            let wait = Int(query["wait"] ?? "0") ?? 0
+            let (page, refused): (ArraySlice<Item>, RelayStub.Answer?) = lock.withLock {
+                let found = (mailboxes[mailbox] ?? []).filter { after == nil || $0.id > after! }.prefix(pageSize)
+                return (found, refusedPollLocked(wait: wait, empty: found.isEmpty))
             }
-            if let refused = refusedPoll(wait: Int(query["wait"] ?? "0") ?? 0, empty: page.isEmpty) { return refused }
+            if let refused { return refused }
             let items = page.map { ["id": $0.id, "blob": $0.blob, "from": $0.from, "at": 0] as [String: Any] }
             return (200, Self.json(["items": items]), [:])
         case ("POST", "/v1/ack"):

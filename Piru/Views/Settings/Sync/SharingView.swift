@@ -12,13 +12,16 @@ extension ProfileDirectory {
 /// lists this journal's devices and the people it is shared with, each opening to remove it.
 struct SharingView: View {
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    /// Turn On Sync is running. The switch is on from its first moment, and the lists read
+    /// state it is still writing, so the on screen waits for it to finish.
+    @State private var turningOn = false
 
     var body: some View {
         Group {
-            if syncOn {
+            if syncOn, !turningOn {
                 SharingOnList()
             } else {
-                SharingOffList(turnOn: { syncOn = true })
+                SharingOffList(turningOn: $turningOn)
             }
         }
         .themedPage()
@@ -30,8 +33,9 @@ struct SharingView: View {
 /// Sync off: what it does in one line, Turn On Sync, and Join with a Code for a device whose
 /// journal is elsewhere. When sync is on elsewhere on this account, the line says on how many
 /// devices, and Turn On Sync joins them. Above them, when another device removed this one, who did.
+/// A progress spinner takes the buttons' place while sync turns on.
 private struct SharingOffList: View {
-    let turnOn: () -> Void
+    @Binding var turningOn: Bool
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncDevicesModel.shared
 
@@ -51,12 +55,19 @@ private struct SharingOffList: View {
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
                     VStack(spacing: Spacing.lg) {
-                        GlassPillButton(title: "Turn On Sync") {
-                            turnOn()
-                            Task(name: "Turn on sync") { await SyncDevicesModel.shared.turnOn() }
-                        }
-                        GlassPillButton(title: "Join with a Code", prominence: .neutral) {
-                            navigator.present(.syncJoin())
+                        if turningOn {
+                            ProgressView()
+                        } else {
+                            GlassPillButton(title: "Turn On Sync") {
+                                turningOn = true
+                                Task(name: "Turn on sync") {
+                                    await SyncDevicesModel.shared.turnOn()
+                                    turningOn = false
+                                }
+                            }
+                            GlassPillButton(title: "Join with a Code", prominence: .neutral) {
+                                navigator.present(.syncJoin())
+                            }
                         }
                     }
                     .padding(.top, Spacing.md)
@@ -65,7 +76,7 @@ private struct SharingOffList: View {
                 .padding(.vertical, Spacing.xxxl)
             } footer: {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("Each change is encrypted here and sealed to your other devices and the people you share with.")
+                    Text("Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.")
                     Text("Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.")
                 }
             }
@@ -217,7 +228,6 @@ private struct SharingDevicesSection: View {
 /// A removal paused joining on the same Apple Account: why, and the button that resumes it.
 private struct SharingJoiningPausedRow: View {
     let model: SyncDevicesModel
-    @State private var resuming = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -226,14 +236,16 @@ private struct SharingJoiningPausedRow: View {
             )
             .font(.footnote)
             .foregroundStyle(Theme.secondaryLabel)
-            Button("Turn On Automatic Joining") {
-                resuming = true
-                Task(name: "Turn on automatic joining") {
-                    await model.resumeJoining()
-                    resuming = false
-                }
+            Button {
+                Task(name: "Turn on automatic joining") { await model.resumeJoining() }
+            } label: {
+                SyncActionLabel(title: "Turn On Automatic Joining", isWorking: model.isBusy)
             }
-            .disabled(resuming)
+            .disabled(model.isBusy)
+            if model.actionFailed {
+                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                    .font(.footnote)
+            }
         }
     }
 }
@@ -281,24 +293,40 @@ private struct SharingPeopleSection: View {
         } header: {
             Text("People")
         } footer: {
-            Text("To share your journal, open someone you've paired with in People.")
+            #if os(Android)
+                Text("To share your journal, open someone you've paired with in People.")
+            #else
+                Text("To share your journal, open someone you've paired with in Profiles.")
+            #endif
         }
         .listRowBackground(CardBackground())
     }
 }
 
-/// A person the journal is shared with: their name, what they see, and since when.
+/// A person the journal is shared with: their name, what they see, and since when; a spinner while
+/// a change to their sharing runs, and a line when it failed.
 private struct SharingPersonRow: View {
     let person: PiruPerson
     let model: SyncPeopleModel
 
     var body: some View {
         Label {
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: person.profile.name)
-                if let scope = model.scope(of: person.id), let since = model.since(person.id) {
-                    Text("\(Text(scope.title)) · since \(since, format: .dateTime.day().month().year())")
-                        .captionSecondary()
+            HStack {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: person.profile.name)
+                    if let scope = model.scope(of: person.id), let since = model.since(person.id) {
+                        Text("\(Text(scope.title)) · since \(since, format: .dateTime.day().month().year())")
+                            .captionSecondary()
+                    }
+                    if model.failures.contains(person.id) {
+                        Text("That didn't work. Check your connection and try again.")
+                            .captionSecondary()
+                            .foregroundStyle(.red)
+                    }
+                }
+                if model.working.contains(person.id) {
+                    Spacer()
+                    ProgressView()
                 }
             }
         } icon: {
@@ -316,10 +344,17 @@ private struct SharingControlsSection: View {
     var body: some View {
         Section {
             Button("Turn Off Sync", role: .destructive) { turningOff = true }
+                .disabled(model.isBusy)
             Button("Reset Sync", role: .destructive) { resetting = true }
+                .disabled(model.isBusy)
         } footer: {
-            if model.unreadable {
-                Text("This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.")
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                if model.unreadable {
+                    Text("This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.")
+                }
+                if model.actionFailed {
+                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                }
             }
         }
         .listRowBackground(CardBackground())

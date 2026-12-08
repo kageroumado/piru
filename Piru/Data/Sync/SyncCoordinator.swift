@@ -169,6 +169,7 @@ final class SyncCoordinator {
         }
         try? FileManager.default.removeItem(at: stateDirectory)
         SyncLinkedSharers.record([])
+        SyncAdoptedPairings.shared.forgetAll()
         UserDefaults.standard.removeObject(forKey: Self.pendingKey)
         Self.clearRemoval()
         Self.clearRelayDefaults()
@@ -332,6 +333,7 @@ final class SyncCoordinator {
             try FileManager.default.removeItem(at: stateDirectory)
         }
         SyncLinkedSharers.record([])
+        SyncAdoptedPairings.shared.forgetAll()
         try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
         await resume()
     }
