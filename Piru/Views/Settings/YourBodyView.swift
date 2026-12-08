@@ -44,7 +44,7 @@ struct YourBodyView: View {
 
     private var weightSection: some View {
         Section {
-            InventoryStepperRow(value: $weightKg, unit: "kg", label: "Your body weight", stepBasis: 10)
+            BodyWeightStepper(weightKg: $weightKg)
                 .onChange(of: weightKg) { _, newValue in
                     if isProgrammaticWeightChange {
                         isProgrammaticWeightChange = false
@@ -54,28 +54,14 @@ struct YourBodyView: View {
                 }
             if profile.weightKg != nil {
                 Button(action: useAverageWeight) {
-                    Text("Use the average (60 kg)")
+                    Text("Use the average (\(UserProfileStore.defaultWeight.bodyWeightFormatted))")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
             }
         } header: {
             Text("Your Weight")
-        } footer: {
-            Text(weightFootnote)
         }
         .listRowBackground(CardBackground())
-    }
-
-    /// Source + why, in one line, so weight needs no second "why we ask" section.
-    private var weightFootnote: LocalizedStringResource {
-        switch profile.weightSource {
-        case .healthKit:
-            "Synced from Apple Health. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh."
-        case .manual:
-            "Entered manually. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh."
-        case .estimated:
-            "Using the average 60 kg. Set yours above so estimates fit your body, since the same dose hits harder the less you weigh."
-        }
     }
 
     // MARK: - Metabolism

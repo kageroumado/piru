@@ -7,7 +7,7 @@ struct BloodAlcoholCaption: View {
 
     var body: some View {
         if let weight = estimate.weight {
-            Text("In parentheses: estimated blood alcohol, based on \(BloodAlcoholEstimate.formattedWeight(weight))")
+            Text("In parentheses: estimated blood alcohol, based on \(weight.bodyWeightFormatted)")
         } else {
             Text("In parentheses: estimated blood alcohol")
         }
@@ -29,7 +29,7 @@ struct AddWeightLink: View {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text("Add Your Weight")
                             .foregroundStyle(.primary)
-                        Text("Blood alcohol uses the average \(BloodAlcoholEstimate.formattedDefaultWeight) until you do.")
+                        Text("Blood alcohol uses the average \(UserProfileStore.defaultWeight.bodyWeightFormatted) until you do.")
                             .captionSecondary()
                     }
                 } icon: {

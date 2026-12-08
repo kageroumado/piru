@@ -2185,19 +2185,7 @@ T = {
     "See your heart rate here": ("在这里查看你的心率", "在這裡查看你的心率"),
     "Turn On Apple Health": ("开启“健康”", "開啟「健康」"),
     # Apple Health settings: weight footnotes by source.
-    "Synced from Apple Health. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已从“健康”同步。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已從「健康」同步。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Entered manually. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已手动输入。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已手動輸入。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Using the average 60 kg. Set yours above so estimates fit your body, since the same dose hits harder the less you weigh.": (
-        "正使用平均值 60 kg。在上方设置你的体重，让估算贴合你自己，因为越轻，同样的剂量作用越强。",
-        "正使用平均值 60 kg。在上方設定你的體重，讓估算貼合你自己，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Use the average (60 kg)": ("使用平均值（60 kg）", "使用平均值（60 kg）"),
+    "Use the average (%@)": ("使用平均值（%@）", "使用平均值（%@）"),
     "Show heart data on sessions": (
         "在场次中显示心脏数据",
         "在場次中顯示心臟資料",
@@ -11234,6 +11222,7 @@ if __name__ == "__main__":
             "Add Your Weight",
             "Blood alcohol uses the average %@ until you do.",
             "%@ of %@ %@ remaining, estimated blood alcohol %@",
+            "Use the average (%@)",
         }
     )
     print("--- Piru main app catalog ---")

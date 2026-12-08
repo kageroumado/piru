@@ -75813,58 +75813,6 @@
         }
       }
     },
-    "Entered manually. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indicado manualmente. Tu peso ajusta cada estimación de dosis, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indicado manualmente. Tu peso ajusta cada estimación de dosis, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisi manuellement. Ton poids ajuste chaque estimation de dose, car une même dose frappe plus fort quand on pèse moins."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "직접 입력한 값입니다. 체중이 모든 복용량 추정치의 크기를 정합니다. 같은 복용량이라도 체중이 적을수록 더 강하게 작용합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informado manualmente. Seu peso ajusta cada estimativa de dose, já que a mesma dose bate mais forte quanto menos você pesa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введено вручную. Твой вес задаёт масштаб каждой оценки дозы, ведь одна и та же доза действует сильнее, чем меньше ты весишь."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已手动输入。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已手動輸入。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。"
-          }
-        }
-      }
-    },
     "entries" : {
       "localizations" : {
         "es" : {
@@ -183643,58 +183591,6 @@
         }
       }
     },
-    "Synced from Apple Health. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizado desde Apple Salud. Tu peso calibra cada estimación de dosis, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizado desde Apple Salud. Tu peso calibra cada estimación de dosis, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronisé depuis Santé. Ton poids ajuste chaque estimation de dose, car une même dose frappe plus fort quand on pèse moins."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 건강에서 동기화했습니다. 체중이 모든 복용량 추정치의 크기를 정합니다. 같은 복용량이라도 체중이 적을수록 더 강하게 작용합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizado do app Saúde. Seu peso ajusta cada estimativa de dose, já que a mesma dose bate mais forte quanto menos você pesa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Синхронизировано из Apple Health. Твой вес задаёт масштаб каждой оценки дозы, ведь одна и та же доза действует сильнее, чем меньше ты весишь."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已从“健康”同步。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已從「健康」同步。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。"
-          }
-        }
-      }
-    },
     "synthesis" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -203070,54 +202966,54 @@
         }
       }
     },
-    "Use the average (60 kg)" : {
+    "Use the average (%@)" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar el promedio (60 kg)"
+            "value" : "Usar el promedio (%@)"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar el promedio (60 kg)"
+            "value" : "Usar el promedio (%@)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser la moyenne (60 kg)"
+            "value" : "Utiliser la moyenne (%@)"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "평균 사용 (60 kg)"
+            "value" : "평균 사용 (%@)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar a média (60 kg)"
+            "value" : "Usar a média (%@)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использовать средний (60 кг)"
+            "value" : "Использовать средний (%@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用平均值（60 kg）"
+            "value" : "使用平均值（%@）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用平均值（60 kg）"
+            "value" : "使用平均值（%@）"
           }
         }
       }
@@ -203756,58 +203652,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同時使用"
-          }
-        }
-      }
-    },
-    "Using the average 60 kg. Set yours above so estimates fit your body, since the same dose hits harder the less you weigh." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usando el promedio de 60 kg. Indica el tuyo arriba para que las estimaciones se ajusten a tu cuerpo, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usando el promedio de 60 kg. Indica el tuyo arriba para que las estimaciones se ajusten a tu cuerpo, porque la misma dosis pega más fuerte cuanto menos pesas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moyenne de 60 kg utilisée. Indique ton poids ci-dessus pour que les estimations correspondent à ton corps, car une même dose agit plus fort quand on pèse moins."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평균 60 kg으로 계산합니다. 체중이 적을수록 같은 복용량이 더 강하게 작용하므로, 위에서 내 체중을 넣어 추정치를 맞추세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usando a média de 60 kg. Informe seu peso acima para que as estimativas se ajustem ao seu corpo, já que a mesma dose bate mais forte quanto menos você pesa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Используется средний вес 60 кг. Задай свой выше, чтобы оценки подходили твоему телу, ведь одна и та же доза действует сильнее, чем меньше ты весишь."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正使用平均值 60 kg。在上方设置你的体重，让估算贴合你自己，因为越轻，同样的剂量作用越强。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正使用平均值 60 kg。在上方設定你的體重，讓估算貼合你自己，因為越輕，同樣的劑量作用越強。"
           }
         }
       }

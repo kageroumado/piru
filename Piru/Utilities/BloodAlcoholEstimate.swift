@@ -36,21 +36,7 @@ struct BloodAlcoholEstimate: Equatable {
             width: .abbreviated,
             usage: .asProvided,
             numberFormatStyle: .number.precision(.fractionLength(UnitConcentrationMass.bloodAlcoholFractionDigits(unit))),
-        ))
-    }
-
-    /// A body weight to the whole unit, in the person's own system: "75 kg", "166 lb", "11 st, 12 lb".
-    static func formattedWeight(_ weight: Measurement<UnitMass>) -> String {
-        weight.formatted(.measurement(
-            width: .abbreviated,
-            usage: .personWeight,
-            numberFormatStyle: .number.precision(.fractionLength(0)),
-        ))
-    }
-
-    /// The population default the estimate falls back to, formatted like a set weight.
-    static var formattedDefaultWeight: String {
-        formattedWeight(Measurement(value: UserProfileStore.defaultWeightKg, unit: .kilograms))
+        ).locale(AppLanguageRuntime.locale))
     }
 }
 
