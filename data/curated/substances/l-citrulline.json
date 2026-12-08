@@ -25,7 +25,7 @@
   "molarMass": 175.19,
   "mechanismOfAction": {
     "summary": "Arginine Precursor; Nitric Oxide Cycle Intermediate",
-    "description": "L-citrulline is an amino acid the body makes, mainly in the small intestine, and turns into arginine in two enzymatic steps, mainly in the kidney; nitric oxide synthase gives it back as the by-product of making nitric oxide from arginine. Much of oral arginine is broken down by arginase in the gut wall and liver before it reaches the circulation, while oral citrulline passes through: in healthy volunteers selected for high plasma ADMA, at 0.75 g twice daily, citrulline raised plasma arginine about as much as twice that dose of arginine, and at 3 g twice daily it also raised urinary nitrate and cGMP, markers of nitric oxide production. It did not improve flow-mediated dilation of the brachial artery after one week. The organ-by-organ evidence for this route (release from the intestine, no uptake by the liver, conversion in the kidney) comes from rats.",
+    "description": "L-citrulline is an amino acid the body makes, mainly in the small intestine, and turns into arginine in two enzymatic steps, mainly in the kidney; nitric oxide synthase gives it back when it makes nitric oxide from arginine. Much of oral arginine is broken down in the gut wall and liver, while oral citrulline passes through: in healthy volunteers selected for high plasma ADMA, 0.75 g twice daily raised plasma arginine about as much as twice that dose of arginine, and 3 g twice daily also raised urinary nitrate and cGMP, markers of nitric oxide production, without improving flow-mediated dilation after one week. Its route through the organs was mapped in rats.",
     "primaryTargets": [
       "Argininosuccinate synthase (substrate)"
     ],

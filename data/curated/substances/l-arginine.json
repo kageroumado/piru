@@ -32,7 +32,7 @@
   "molarMass": 174.2,
   "mechanismOfAction": {
     "summary": "Nitric Oxide Synthase Substrate; Urea Cycle Amino Acid",
-    "description": "L-arginine is the amino acid that nitric oxide synthase converts into nitric oxide and citrulline. Taken by mouth, much of it is broken down by arginase in the gut wall and liver before it reaches the circulation. Its normal plasma concentration is already about 25 times the Michaelis constant of purified endothelial nitric oxide synthase; that supplements have nonetheless improved vascular function in some patients, the \"L-arginine paradox\", is proposed to be explained by raised levels of ADMA, the body's own inhibitor of the enzyme. In healthy men, 6 g of the hydrochloride by mouth did not significantly change blood pressure, peripheral resistance or urinary nitrate, while 30 g by vein lowered blood pressure in step with plasma arginine.",
+    "description": "L-arginine is the amino acid that nitric oxide synthase converts into nitric oxide and citrulline. Taken by mouth, much of it is broken down by arginase in the gut wall and liver before it reaches the circulation. Its normal plasma level is already about 25 times the Michaelis constant of purified endothelial nitric oxide synthase; that supplements have still improved vascular function in some patients, the \"L-arginine paradox\", may be explained by raised ADMA, the body's own inhibitor of the enzyme. In healthy men, 6 g of the hydrochloride by mouth did not significantly change blood pressure or urinary nitrate, while 30 g by vein lowered blood pressure in step with plasma arginine.",
     "primaryTargets": [
       "Nitric oxide synthase (substrate)"
     ],
