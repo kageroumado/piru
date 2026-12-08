@@ -229,13 +229,16 @@ nonisolated extension SyncValue {
     }
 }
 
-/// Deterministic UUIDs derived from a record type and natural key so singleton and uniquely keyed
-/// SwiftData models converge on one row across devices without `@Attribute(.unique)` collisions.
+/// Deterministic UUIDs derived from a record type, a natural key and a generation, so singleton and
+/// uniquely keyed SwiftData models converge on one row across devices without `@Attribute(.unique)`
+/// collisions. A record deleted and made again under the same key takes the next generation
+/// (``SyncGenerational``), since a deleted id stays deleted for good.
 nonisolated enum SyncDeterministicID {
     private static let domain = "glass.kagerou.piru.sync.id.v1\n"
 
-    static func uuid(type: String, key: String) -> UUID {
-        let digest = Array(SHA256.hash(data: Data("\(domain)\(type)\n\(key)".utf8)))
+    static func uuid(type: String, key: String, generation: Int = 0) -> UUID {
+        let generated = generation == 0 ? key : "\(key)\u{1F}g\(generation)"
+        let digest = Array(SHA256.hash(data: Data("\(domain)\(type)\n\(generated)".utf8)))
         var bytes = (
             digest[0], digest[1], digest[2], digest[3],
             digest[4], digest[5], digest[6], digest[7],
@@ -246,4 +249,11 @@ nonisolated enum SyncDeterministicID {
         bytes.8 = (bytes.8 & 0x3F) | 0x80
         return UUID(uuid: bytes)
     }
+}
+
+/// A record whose id comes from its content (``SyncDeterministicID``). Making it again under a key
+/// whose id was deleted moves it to the next generation, and with it to a new id every device
+/// derives alike, so the deletion never removes the new record.
+nonisolated protocol SyncGenerational: SyncRecord, AnyObject {
+    var syncGeneration: Int { get set }
 }

@@ -804,6 +804,52 @@ struct SyncLinkedEndToEndTests {
         #expect(try samMac.doses().contains { $0.substance == "Melatonin" })
     }
 
+    /// A favorite removed and added again, and a routine renamed and named back, keep living on
+    /// both of the owner's devices: each comes back under the next generation's id, since the
+    /// first one's deletion stands for good.
+    @Test
+    func `A content-keyed record made again after its deletion survives on every device`() async throws {
+        let relay = FakeRelay()
+        let journal = UUID(), samPerson = UUID()
+        let samPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let samMac = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        var membership = SyncMembership(owner: samPerson)
+        membership.devices[samPhone.identity.device] = samPhone.identity.member(person: samPerson)
+        membership.devices[samMac.identity.device] = samMac.identity.member(person: samPerson)
+        for phone in [samPhone, samMac] {
+            phone.use(membership)
+        }
+        try catchUp(samPhone, with: samMac, now: now - 1)
+        let context = samPhone.app
+        func step(_ offset: Int64) async throws {
+            try await samPhone.send(now: now + offset)
+            try await samMac.receive(now: now + offset)
+        }
+
+        let favorite = FavoriteSubstance(substance: "Caffeine")
+        let routine = DoseRoutine(name: "Morning")
+        context.insert(favorite)
+        context.insert(routine)
+        try context.save()
+        try await step(1)
+        context.delete(favorite)
+        routine.name = "Evening"
+        try context.save()
+        try await step(2)
+        #expect(try FavoriteSubstance.fetchAllForSync(in: samMac.app).isEmpty)
+        #expect(try DoseRoutine.fetchAllForSync(in: samMac.app).map(\.name) == ["Evening"])
+
+        context.insert(FavoriteSubstance(substance: "Caffeine"))
+        routine.name = "Morning"
+        try context.save()
+        try await step(3)
+        try await step(4)
+        #expect(try FavoriteSubstance.fetchAllForSync(in: context).map(\.syncGeneration) == [1])
+        #expect(try DoseRoutine.fetchAllForSync(in: context).map(\.name) == ["Morning"])
+        #expect(try FavoriteSubstance.fetchAllForSync(in: samMac.app).map(\.substance) == ["Caffeine"])
+        #expect(try DoseRoutine.fetchAllForSync(in: samMac.app).map(\.name) == ["Morning"])
+    }
+
     /// Sessions together: only sessions shared with *this* reader reach them; sessions shared with
     /// someone else, private sessions, private deletions, and owner-only models never leak.
     @Test
@@ -898,6 +944,19 @@ struct SyncLinkedEndToEndTests {
         try catchUp(kiriPhone, with: samPhone, now: now + 4)
         #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
         #expect(try Session.fetchAllForSync(in: kiriPhone.app).map(\.title) == ["Together"])
+
+        // Deleting the shared dose, then the shared session, reaches Kiri: the tombstones keep
+        // what routes them to her.
+        context.delete(shared1)
+        try context.save()
+        try await samPhone.send(now: now + 5)
+        try await kiriPhone.receive(now: now + 6)
+        #expect(try kiriPhone.doses().isEmpty)
+        context.delete(together)
+        try context.save()
+        try await samPhone.send(now: now + 7)
+        try await kiriPhone.receive(now: now + 8)
+        #expect(try Session.fetchAllForSync(in: kiriPhone.app).isEmpty)
     }
 
     /// Readers see each other's entries: a dose Kiri logs into Sam's journal reaches Alex's phone

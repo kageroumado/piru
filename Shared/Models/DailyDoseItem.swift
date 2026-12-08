@@ -330,6 +330,9 @@ final class DoseRoutine {
     var timeMinutes: Int?
     /// Schedule a repeating daily reminder notification at ``timeMinutes``.
     var remind: Bool = false
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
     /// JSON-encoded backing storage for ``followUpMinutes`` — same idiom as
     /// ``DailyDoseItem/frequencyDaysData`` (a raw `[Int]` attribute traps
     /// SwiftData when the model is built in the test process).

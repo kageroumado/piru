@@ -278,12 +278,24 @@ nonisolated extension SyncLedger {
         return changed.isEmpty ? nil : .update(key, changed.mapValues(\.value))
     }
 
+    /// The fields a tombstone keeps, by record type: what routes a deletion to the `.sessions`
+    /// readers who hold the record (``SyncEngine/sharedSessionRecords(for:includeDeleted:)``). A
+    /// deleted entry's fingerprint reads none of its fields, so keeping these changes no catch-up.
+    static let routingFields: [String: Set<String>] = [
+        "session": ["sharedExperienceID"],
+        "dose": ["session"],
+        "sessionNote": ["session"],
+    ]
+
     private mutating func markDeleted(_ key: SyncRecordKey, at stamp: HybridTimestamp) {
         var entry = records[key] ?? Entry()
         for name in Array(entry.unapplied.keys) {
             clearUnapplied(&entry, key, field: name)
         }
-        put(Entry(created: entry.created, author: entry.author, deleted: stamp), at: key)
+        var tombstone = Entry(created: entry.created, author: entry.author, deleted: stamp)
+        let routing = Self.routingFields[key.type] ?? []
+        tombstone.fields = entry.fields.filter { routing.contains($0.key) }
+        put(tombstone, at: key)
     }
 }
 

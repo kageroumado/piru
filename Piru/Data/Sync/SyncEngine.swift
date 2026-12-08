@@ -139,6 +139,7 @@ final nonisolated class SyncEngine {
     func captureLocalChanges(now: Int64) throws {
         try guarded(now: now) {
             try bindNewRecords()
+            try advanceRecreatedGenerations()
             try capture(store.observeAll(ledger: replica.ledger), now: now)
         }
     }
@@ -596,6 +597,31 @@ nonisolated extension SyncEngine {
     /// Gives every record this device created, and has not sent yet, an id bound to its person,
     /// when its person is a linked one: a linked person's device writes only such records. Run
     /// before each capture; a log screen that makes bound ids leaves nothing for it to do.
+    /// Moves each content-keyed record whose id the ledger holds as deleted to its next free
+    /// generation (``SyncGenerational``): a favorite added again, a color picked again, a routine
+    /// renamed back. Run before a capture, which would otherwise take the record for one a merged
+    /// deletion left behind and remove it.
+    func advanceRecreatedGenerations() throws {
+        let ledger = replica.ledger
+        func advance<Model: SyncGenerational>(_: Model.Type) throws {
+            for record in try Model.fetchAllForSync(in: context) {
+                while ledger[record.syncKey]?.isGone == true {
+                    record.syncGeneration += 1
+                }
+            }
+        }
+        try advance(DoseRoutine.self)
+        try advance(RoutineOccurrence.self)
+        try advance(SubstanceColor.self)
+        try advance(FavoriteSubstance.self)
+        try advance(UserProfileRecord.self)
+        try advance(NotificationPreferences.self)
+        if context.hasChanges {
+            try context.save()
+            storeChanges.changed = true
+        }
+    }
+
     func bindNewRecords() throws {
         guard let person = membership.devices[replica.device]?.person, person != membership.owner else { return }
         let ledger = replica.ledger

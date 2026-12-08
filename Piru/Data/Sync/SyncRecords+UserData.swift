@@ -51,15 +51,16 @@ extension DailyDoseItem: SyncRecord {
     }
 }
 
-extension DoseRoutine: SyncRecord {
+extension DoseRoutine: SyncGenerational {
     nonisolated static let syncType = "doseRoutine"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
 
     nonisolated var syncID: UUID {
-        SyncDeterministicID.uuid(type: Self.syncType, key: name)
+        SyncDeterministicID.uuid(type: Self.syncType, key: name, generation: syncGeneration)
     }
 
     nonisolated static let syncFields: [SyncField<DoseRoutine>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .string("name", \.name),
         .int("sortOrder", \.sortOrder),
         .int("timeMinutes", \.timeMinutes, range: 0 ... 1439),
@@ -74,10 +75,13 @@ extension DoseRoutine: SyncRecord {
     }
 
     nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> DoseRoutine? {
+        let generation = values.syncGeneration
         guard let name = values["name"]?.stringValue, !name.isEmpty,
-              SyncDeterministicID.uuid(type: Self.syncType, key: name) == id
+              SyncDeterministicID.uuid(type: Self.syncType, key: name, generation: generation) == id
         else { return nil }
-        return DoseRoutine(name: name)
+        let routine = DoseRoutine(name: name)
+        routine.syncGeneration = generation
+        return routine
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [DoseRoutine] {
@@ -90,7 +94,7 @@ extension DoseRoutine: SyncRecord {
     }
 }
 
-extension RoutineOccurrence: SyncRecord {
+extension RoutineOccurrence: SyncGenerational {
     nonisolated static let syncType = "routineOccurrence"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
 
@@ -107,10 +111,12 @@ extension RoutineOccurrence: SyncRecord {
             key: Self.naturalKey(
                 routineName: routineName, substance: substance, routeRaw: routeRaw, dueDay: dueDay, slotMinutes: slotMinutes,
             ),
+            generation: syncGeneration,
         )
     }
 
     nonisolated static let syncFields: [SyncField<RoutineOccurrence>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .string("routineName", \.routineName),
         .string("substance", \.substance),
         .string("substanceUID", \.substanceUID),
@@ -134,17 +140,20 @@ extension RoutineOccurrence: SyncRecord {
               let dueDay = values["dueDay"]?.dateValue
         else { return nil }
         let slotMinutes = values["slotMinutes"]?.intValue
+        let generation = values.syncGeneration
         guard SyncDeterministicID.uuid(
             type: Self.syncType,
             key: naturalKey(
                 routineName: routineName, substance: substance, routeRaw: routeRaw, dueDay: dueDay, slotMinutes: slotMinutes,
             ),
+            generation: generation,
         ) == id else { return nil }
         let row = RoutineOccurrence(
             routineName: routineName, substance: substance, route: RouteOfAdministration(rawValue: routeRaw) ?? .oral,
             dueDay: dueDay, slotMinutes: slotMinutes,
         )
         row.routeRaw = routeRaw
+        row.syncGeneration = generation
         return row
     }
 
@@ -269,16 +278,15 @@ extension LabMeasurement: SyncRecord {
     }
 }
 
-extension UserProfileRecord: SyncRecord {
+extension UserProfileRecord: SyncGenerational {
     nonisolated static let syncType = "userProfile"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
-    nonisolated static let singletonSyncID = SyncDeterministicID.uuid(type: syncType, key: "singleton")
-
     nonisolated var syncID: UUID {
-        Self.singletonSyncID
+        SyncDeterministicID.uuid(type: Self.syncType, key: "singleton", generation: syncGeneration)
     }
 
     nonisolated static let syncFields: [SyncField<UserProfileRecord>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .string("disclosureTierRaw", \.disclosureTierRaw),
         .double("bodyWeightKg", \.bodyWeightKg, min: 0),
         .string("weightSourceRaw", \.weightSourceRaw),
@@ -292,13 +300,17 @@ extension UserProfileRecord: SyncRecord {
         UserProfileRecord()
     }
 
-    nonisolated static func makeForSync(id: UUID, values _: [String: SyncValue]) -> UserProfileRecord? {
-        id == singletonSyncID ? UserProfileRecord() : nil
+    nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> UserProfileRecord? {
+        let generation = values.syncGeneration
+        guard SyncDeterministicID.uuid(type: syncType, key: "singleton", generation: generation) == id else { return nil }
+        let record = UserProfileRecord()
+        record.syncGeneration = generation
+        return record
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [UserProfileRecord] {
-        guard ids.contains(singletonSyncID) else { return [] }
-        return try fetchAllForSync(in: context)
+        let wanted = Set(ids)
+        return try fetchAllForSync(in: context).filter { wanted.contains($0.syncID) }
     }
 
     nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [UserProfileRecord] {
@@ -306,16 +318,15 @@ extension UserProfileRecord: SyncRecord {
     }
 }
 
-extension NotificationPreferences: SyncRecord {
+extension NotificationPreferences: SyncGenerational {
     nonisolated static let syncType = "notificationPreferences"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
-    nonisolated static let singletonSyncID = SyncDeterministicID.uuid(type: syncType, key: "singleton")
-
     nonisolated var syncID: UUID {
-        Self.singletonSyncID
+        SyncDeterministicID.uuid(type: Self.syncType, key: "singleton", generation: syncGeneration)
     }
 
     nonisolated static let syncFields: [SyncField<NotificationPreferences>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .bool("masterEnabled", \.masterEnabled),
         .bool("hydrationEnabled", \.hydrationEnabled),
         .bool("sleepEnabled", \.sleepEnabled),
@@ -340,13 +351,17 @@ extension NotificationPreferences: SyncRecord {
         NotificationPreferences()
     }
 
-    nonisolated static func makeForSync(id: UUID, values _: [String: SyncValue]) -> NotificationPreferences? {
-        id == singletonSyncID ? NotificationPreferences() : nil
+    nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> NotificationPreferences? {
+        let generation = values.syncGeneration
+        guard SyncDeterministicID.uuid(type: syncType, key: "singleton", generation: generation) == id else { return nil }
+        let record = NotificationPreferences()
+        record.syncGeneration = generation
+        return record
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [NotificationPreferences] {
-        guard ids.contains(singletonSyncID) else { return [] }
-        return try fetchAllForSync(in: context)
+        let wanted = Set(ids)
+        return try fetchAllForSync(in: context).filter { wanted.contains($0.syncID) }
     }
 
     nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [NotificationPreferences] {
@@ -354,15 +369,16 @@ extension NotificationPreferences: SyncRecord {
     }
 }
 
-extension SubstanceColor: SyncRecord {
+extension SubstanceColor: SyncGenerational {
     nonisolated static let syncType = "substanceColor"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
 
     nonisolated var syncID: UUID {
-        SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased())
+        SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased(), generation: syncGeneration)
     }
 
     nonisolated static let syncFields: [SyncField<SubstanceColor>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .string("substance", \.substance),
         .string("hexColor", \.hexColor),
         .double("red", \.red),
@@ -378,10 +394,13 @@ extension SubstanceColor: SyncRecord {
     }
 
     nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> SubstanceColor? {
+        let generation = values.syncGeneration
         guard let substance = values["substance"]?.stringValue, !substance.isEmpty,
-              SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased()) == id
+              SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased(), generation: generation) == id
         else { return nil }
-        return SubstanceColor(substance: substance, tint: .neutral, usesDefault: true)
+        let color = SubstanceColor(substance: substance, tint: .neutral, usesDefault: true)
+        color.syncGeneration = generation
+        return color
     }
 
     nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [SubstanceColor] {
@@ -394,15 +413,16 @@ extension SubstanceColor: SyncRecord {
     }
 }
 
-extension FavoriteSubstance: SyncRecord {
+extension FavoriteSubstance: SyncGenerational {
     nonisolated static let syncType = "favoriteSubstance"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []
 
     nonisolated var syncID: UUID {
-        SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased())
+        SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased(), generation: syncGeneration)
     }
 
     nonisolated static let syncFields: [SyncField<FavoriteSubstance>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
         .string("substance", \.substance),
         .date("createdAt", \.createdAt),
         .int("sortOrder", \.sortOrder),
@@ -422,11 +442,13 @@ extension FavoriteSubstance: SyncRecord {
     }
 
     nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> FavoriteSubstance? {
+        let generation = values.syncGeneration
         guard let substance = values["substance"]?.stringValue, !substance.isEmpty,
-              SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased()) == id
+              SyncDeterministicID.uuid(type: Self.syncType, key: substance.lowercased(), generation: generation) == id
         else { return nil }
         let favorite = FavoriteSubstance(substance: substance)
         favorite.createdAt = .distantPast
+        favorite.syncGeneration = generation
         return favorite
     }
 
@@ -537,5 +559,12 @@ extension CustomUnitPreset: SyncRecord {
 
     nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [CustomUnitPreset] {
         try context.fetch(FetchDescriptor())
+    }
+}
+
+private nonisolated extension [String: SyncValue] {
+    /// The generation a record's values carry, or the first when they carry none.
+    var syncGeneration: Int {
+        self["syncGeneration"]?.intValue.flatMap { $0 >= 0 ? $0 : nil } ?? 0
     }
 }
