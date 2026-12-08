@@ -78,6 +78,62 @@ nonisolated struct SyncMembershipStatement: Hashable, Codable, Sendable {
     /// statements no other statement it held had seen. The statement's past is these and,
     /// transitively, everything they saw. Empty on a links statement.
     let seen: [String]
+
+    /// A field a statement sets or leaves out, beside the ones every statement carries (`kind`,
+    /// `journal`, `device`, `signer`, `at` and `seen`).
+    enum Field: Sendable {
+        case person
+        case signingKey
+        case agreementKey
+        case name
+        case platform
+        case admissionKey
+        case admissionAgreementKey
+        case scope
+        case follows
+        case epoch
+        case under
+        case prior
+        case links
+    }
+
+    /// The optional fields the statement sets.
+    var fields: Set<Field> {
+        let all: [(field: Field, isSet: Bool)] = [
+            (.person, person != nil), (.signingKey, signingKey != nil), (.agreementKey, agreementKey != nil),
+            (.name, name != nil), (.platform, platform != nil), (.admissionKey, admissionKey != nil),
+            (.admissionAgreementKey, admissionAgreementKey != nil), (.scope, scope != nil), (.follows, follows != nil),
+            (.epoch, epoch != nil), (.under, under != nil), (.prior, prior != nil), (.links, links != nil),
+        ]
+        var fields: Set<Field> = []
+        for entry in all where entry.isSet {
+            fields.insert(entry.field)
+        }
+        return fields
+    }
+
+    /// The optional fields a statement of `kind` may set in the record whose statements are
+    /// signed under `context` (``SignedSyncMembershipStatement/linksContext`` for the links
+    /// record, any other for the membership record), as the relay protocol lists them for each
+    /// kind. A field outside them only adds bytes, so a statement that sets one is malformed.
+    static func fields(of kind: Kind, context: Data) -> Set<Field> {
+        if context == SignedSyncMembershipStatement.linksContext {
+            return switch kind {
+            case .share: [.person, .scope, .follows, .epoch, .prior]
+            case .stop: [.person, .epoch, .prior]
+            case .admit: [.person, .signingKey, .agreementKey, .name, .platform, .under, .prior]
+            case .remove: [.person, .under, .prior]
+            case .found, .rekey, .present: []
+            }
+        }
+        return switch kind {
+        case .found: [.person, .signingKey, .agreementKey, .name, .platform, .admissionKey, .admissionAgreementKey]
+        case .admit: [.person, .signingKey, .agreementKey, .name, .platform]
+        case .remove: [.links]
+        case .rekey: [.admissionKey, .admissionAgreementKey]
+        case .present, .share, .stop: []
+        }
+    }
 }
 
 /// A statement as it travels and is stored: the canonical encoding and the signer's signature
@@ -117,14 +173,18 @@ nonisolated struct SignedSyncMembershipStatement: Hashable, Codable, Sendable {
         payload.count + signature.count
     }
 
-    /// Whether `statement`, which this payload decodes to, keeps the statement limits: its name
-    /// and platform within ``SyncMembershipRecord/maxNameBytes`` and
-    /// ``SyncMembershipRecord/maxPlatformBytes``, at most ``SyncMembershipRecord/maxSeenCount``
-    /// `seen` ids and as many `links` ids, each within ``SyncMembershipRecord/maxSeenIDBytes``,
-    /// and the payload beside those ids within ``SyncMembershipRecord/maxStatementBytes``.
-    func keepsLimits(_ statement: SyncMembershipStatement) -> Bool {
+    /// Whether `statement`, which this payload decodes to, keeps the statement limits of the
+    /// record whose statements are signed under `context`: it sets only the fields its kind
+    /// carries there (``SyncMembershipStatement/fields(of:context:)``, so `links` only on a
+    /// membership removal), its name and platform within ``SyncMembershipRecord/maxNameBytes``
+    /// and ``SyncMembershipRecord/maxPlatformBytes``, at most
+    /// ``SyncMembershipRecord/maxSeenCount`` `seen` ids and as many `links` ids, each within
+    /// ``SyncMembershipRecord/maxSeenIDBytes``, and the payload beside those ids within
+    /// ``SyncMembershipRecord/maxStatementBytes``.
+    func keepsLimits(_ statement: SyncMembershipStatement, context: Data = signingContext) -> Bool {
         typealias Record = SyncMembershipRecord
-        guard (statement.name?.utf8.count ?? 0) <= Record.maxNameBytes,
+        guard statement.fields.isSubset(of: SyncMembershipStatement.fields(of: statement.kind, context: context)),
+              (statement.name?.utf8.count ?? 0) <= Record.maxNameBytes,
               (statement.platform?.utf8.count ?? 0) <= Record.maxPlatformBytes,
               statement.seen.count <= Record.maxSeenCount,
               (statement.links?.count ?? 0) <= Record.maxSeenCount,

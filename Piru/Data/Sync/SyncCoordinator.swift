@@ -160,7 +160,7 @@ final class SyncCoordinator {
         let links = members.linkedJournals
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
         if let record = try? members.record(for: journal), let resolved = try? record.resolve(),
-           resolved.ownerDevices.count <= 1 {
+           resolved.active.count <= 1 {
             SyncSameAccount.forget(journal)
         }
         await turnedOff()

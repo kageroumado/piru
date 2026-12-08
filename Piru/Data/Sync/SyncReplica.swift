@@ -150,8 +150,8 @@ nonisolated struct SyncReplica: Hashable, Codable, Sendable {
         }
     }
 
-    /// Folds trusted content into the portable state machine. Network callers use
-    /// `receive(_:membership:now:)` with the capability returned by `SignedSyncBatch.open`.
+    /// Folds a batch whose sender the caller authenticated (the sealed envelope it came in,
+    /// ``SyncSealedEnvelope/open(_:with:senderKey:)``) into the portable state machine.
     mutating func merge(_ batch: SyncBatch, membership: SyncMembership, now: Int64) -> ReceiveOutcome {
         guard batch.journal == journal, batch.device != device else { return .duplicate }
         guard batch.sequence > 0 else { return .refused }

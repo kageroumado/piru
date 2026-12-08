@@ -10,9 +10,9 @@ private func makeIdentity() -> SyncIdentity {
 }
 
 private extension SyncMembershipRecord {
-    mutating func admit(_ identity: SyncIdentity, by admitter: SyncIdentity, person: UUID, now: Int64) throws {
+    mutating func admit(_ identity: SyncIdentity, by admitter: SyncIdentity, now: Int64) throws {
         try admit(
-            identity.device, person: person, signingKey: identity.signingKey.publicKey.rawRepresentation,
+            identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
             agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS",
             by: admitter, now: now,
         )
@@ -35,7 +35,8 @@ private extension SyncMembershipRecord {
         let statement = try SyncMembershipStatement(
             kind: kind, journal: journal, device: device, signer: signer.device,
             person: keys == nil ? nil : person ?? resolve().owner, signingKey: keys?.signingKey.publicKey.rawRepresentation,
-            agreementKey: keys?.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", at: 9,
+            agreementKey: keys?.agreementKey.publicKey.rawRepresentation, name: keys.map { _ in "" },
+            platform: keys.map { _ in "iOS" }, at: 9,
             seen: seen ?? statements.keys.sorted(),
         )
         return try SignedSyncMembershipStatement.sign(statement, with: signer.signingKey)
@@ -61,7 +62,7 @@ struct SyncMembershipRecordTests {
     func `The founder is the first member, and admits others`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let resolved = try record.resolve()
         #expect(resolved.owner == owner)
         #expect(resolved.active.map(\.device) == [a.device, b.device])
@@ -79,14 +80,14 @@ struct SyncMembershipRecordTests {
         #expect(!stored2)
         let stored3 = try record.forge(.found, about: a.device, keys: a, signer: a, seen: [])
         #expect(!stored3)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let impostor = SyncIdentity(device: b.device, signingKey: Curve25519.Signing.PrivateKey(), agreementKey: b.agreementKey)
         let stored4 = try record.forge(.remove, about: a.device, keys: nil, signer: impostor)
         #expect(!stored4)
         #expect(try record.resolve().active.map(\.device) == [a.device, b.device])
         #expect(throws: SyncMembershipRecord.SignError.notAMember) {
             var copy = record
-            try copy.admit(victim, by: stranger, person: owner, now: 3)
+            try copy.admit(victim, by: stranger, now: 3)
         }
     }
 
@@ -94,7 +95,7 @@ struct SyncMembershipRecordTests {
     func `A removed device cannot re-admit itself, under its id or a new one`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let beforeRemoval = record.statements.keys.sorted()
         try record.remove(b.device, by: a, now: 3)
 
@@ -113,7 +114,7 @@ struct SyncMembershipRecordTests {
         #expect(resolved.membership.devices[b.device]?.retired == true)
         #expect(throws: SyncMembershipRecord.SignError.deviceTaken) {
             var copy = record
-            try copy.admit(b, by: a, person: owner, now: 4)
+            try copy.admit(b, by: a, now: 4)
         }
     }
 
@@ -121,11 +122,11 @@ struct SyncMembershipRecordTests {
     func `What a removed device admitted before its remover saw it stands; what it admitted after does not`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: b, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: b, now: 3)
         let aSaw = record
         var bLater = record
-        try bLater.admit(d, by: b, person: owner, now: 4)
+        try bLater.admit(d, by: b, now: 4)
         record = aSaw
         try record.remove(b.device, by: a, now: 5)
         record.merge(bLater)
@@ -139,7 +140,7 @@ struct SyncMembershipRecordTests {
     func `A removed device cannot re-admit through a proxy it backdates`() throws {
         let a = makeIdentity(), b = makeIdentity(), x = makeIdentity(), y = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let bSaw = record.statements.keys.sorted()
         try record.remove(b.device, by: a, now: 3)
         try record.forge(.admit, about: x.device, keys: x, signer: b, seen: bSaw, person: owner)
@@ -156,8 +157,8 @@ struct SyncMembershipRecordTests {
     func `A removal wins over a concurrent re-admission of the same device`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         var onA = record, onC = record
         try onA.remove(b.device, by: a, now: 4)
         try onC.forge(.admit, about: b.device, keys: b, signer: c)
@@ -171,7 +172,7 @@ struct SyncMembershipRecordTests {
     func `Any device can be removed by a member, the founder too`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         try record.remove(a.device, by: b, now: 3)
         let resolved = try record.resolve()
         #expect(!resolved.isActive(a.device))
@@ -182,8 +183,8 @@ struct SyncMembershipRecordTests {
     func `Two devices that remove each other concurrently are both removed`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         var onB = record, onC = record
         try onB.remove(c.device, by: b, now: 4)
         try onC.remove(b.device, by: c, now: 4)
@@ -204,8 +205,8 @@ struct SyncMembershipRecordTests {
         // removed it.
         let thief = makeIdentity(), mac = makeIdentity(), pad = makeIdentity()
         var full = try founded(by: thief)
-        try full.admit(mac, by: thief, person: owner, now: 2)
-        try full.admit(pad, by: thief, person: owner, now: 3)
+        try full.admit(mac, by: thief, now: 2)
+        try full.admit(pad, by: thief, now: 3)
         var stolen = full
         try full.remove(thief.device, by: pad, now: 4)
         try stolen.remove(mac.device, by: thief, now: 5)
@@ -236,7 +237,7 @@ struct SyncMembershipRecordTests {
     func `With two devices, a mutual removal leaves none, and the remover can found again`() throws {
         let thief = makeIdentity(), phone = makeIdentity()
         var record = try founded(by: thief)
-        try record.admit(phone, by: thief, person: owner, now: 2)
+        try record.admit(phone, by: thief, now: 2)
         var onPhone = record
         try onPhone.remove(thief.device, by: phone, now: 3)
         try record.remove(phone.device, by: thief, now: 3)
@@ -256,7 +257,7 @@ struct SyncMembershipRecordTests {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
         for (index, device) in [b, c, d].enumerated() {
-            try record.admit(device, by: a, person: owner, now: Int64(2 + index))
+            try record.admit(device, by: a, now: Int64(2 + index))
         }
         var onB = record, onC = record, onD = record
         try onB.remove(c.device, by: b, now: 5)
@@ -276,10 +277,10 @@ struct SyncMembershipRecordTests {
         // before A admitted B, so its removal defeats B's admission and with it B's removal.
         let a = makeIdentity(), thief = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(c, by: a, person: owner, now: 2)
-        try record.admit(thief, by: a, person: owner, now: 3)
+        try record.admit(c, by: a, now: 2)
+        try record.admit(thief, by: a, now: 3)
         let thiefSaw = record.statements.keys.sorted()
-        try record.admit(b, by: a, person: owner, now: 4)
+        try record.admit(b, by: a, now: 4)
         try record.remove(thief.device, by: b, now: 5)
         try record.forge(.remove, about: a.device, keys: nil, signer: thief, seen: thiefSaw)
         let resolved = try record.resolve()
@@ -293,8 +294,8 @@ struct SyncMembershipRecordTests {
     func `A device holding a second admission gains nothing in a mutual removal`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         let plain = record
         // A second admission of C, by A, with the same keys and a past from before B's
         // admission, and a forged one signed by C itself.
@@ -317,8 +318,8 @@ struct SyncMembershipRecordTests {
         var record = try SyncMembershipRecord.found(
             journal: journal, person: owner, identity: a, name: "Mac", platform: "macOS", admission: first.publicKeys, now: 1,
         )
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         var onB = record
         try record.remove(c.device, by: a, now: 4)
         var resolved = try record.resolve()
@@ -347,9 +348,9 @@ struct SyncMembershipRecordTests {
     func `A removal notice carries the removal and its past, and nothing signed after it`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         try record.remove(b.device, by: a, now: 3)
-        try record.admit(c, by: a, person: owner, now: 4)
+        try record.admit(c, by: a, now: 4)
         let notice = try #require(record.removalNotice(of: b.device, by: a.device))
         #expect(notice.statements.count == 3)
         #expect(notice.id(admitting: c.device) == nil)
@@ -361,9 +362,9 @@ struct SyncMembershipRecordTests {
     func `A removed device's backdated removals of others do not count`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
-        try record.admit(d, by: a, person: owner, now: 4)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
+        try record.admit(d, by: a, now: 4)
         let bSaw = record
         try record.remove(b.device, by: a, now: 5)
         try record.remove(d.device, by: c, now: 6)
@@ -385,8 +386,8 @@ struct SyncMembershipRecordTests {
     func `A removed device gains nothing through a proxy it backdates`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), x = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         let bSaw = record.statements.keys.sorted()
         try record.remove(b.device, by: a, now: 4)
         try record.forge(.admit, about: x.device, keys: x, signer: b, seen: bSaw, person: owner)
@@ -407,11 +408,11 @@ struct SyncMembershipRecordTests {
     func `A removal concurrent with an unrelated admission counts, and so does the admission`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         var onA = record, onC = record
         try onA.remove(b.device, by: a, now: 4)
-        try onC.admit(d, by: c, person: owner, now: 4)
+        try onC.admit(d, by: c, now: 4)
         onA.merge(onC)
         onC.merge(onA)
         #expect(try onA.resolve() == onC.resolve())
@@ -432,8 +433,8 @@ struct SyncMembershipRecordTests {
         var record = try SyncMembershipRecord.found(
             journal: journal, person: owner, identity: mac.identity, name: mac.name, platform: "macOS", now: 1,
         )
-        try record.admit(pad.identity, by: mac.identity, person: owner, now: 2)
-        try record.admit(phone.identity, by: mac.identity, person: owner, now: 3)
+        try record.admit(pad.identity, by: mac.identity, now: 2)
+        try record.admit(phone.identity, by: mac.identity, now: 3)
         for device in devices {
             try device.members.save(record)
         }
@@ -468,13 +469,13 @@ struct SyncMembershipRecordTests {
     func `A statement that saw an admission later left out still counts`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         var onB = record
-        try onB.admit(c, by: b, person: owner, now: 3)
+        try onB.admit(c, by: b, now: 3)
         try record.remove(b.device, by: a, now: 4)
         record.merge(onB)
         #expect(try record.resolve().members[c.device] == nil)
-        try record.admit(d, by: a, person: owner, now: 5)
+        try record.admit(d, by: a, now: 5)
         #expect(try record.resolve().isActive(d.device))
     }
 
@@ -484,9 +485,9 @@ struct SyncMembershipRecordTests {
     func `A statement waits until everything it saw has arrived`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var full = try founded(by: a)
-        try full.admit(b, by: a, person: owner, now: 2)
+        try full.admit(b, by: a, now: 2)
         let admitB = try #require(full.id(admitting: b.device))
-        try full.admit(c, by: a, person: owner, now: 3)
+        try full.admit(c, by: a, now: 3)
         let admitC = try #require(full.id(admitting: c.device))
 
         var partial = try founded(by: a)
@@ -510,9 +511,9 @@ struct SyncMembershipRecordTests {
     func `Seen names the frontier, and a statement has seen everything below it`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let admitB = try #require(record.id(admitting: b.device))
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(c, by: a, now: 3)
         let admitC = try #require(record.id(admitting: c.device))
         #expect(record.statements[admitC]?.statement?.seen == [admitB])
 
@@ -532,10 +533,10 @@ struct SyncMembershipRecordTests {
     func `Concurrent branches merged give a frontier of one id per branch`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         var onB = record
-        try onB.admit(c, by: b, person: owner, now: 3)
-        try record.admit(d, by: a, person: owner, now: 3)
+        try onB.admit(c, by: b, now: 3)
+        try record.admit(d, by: a, now: 3)
         record.merge(onB)
         let frontier = try record.resolve().frontier
         #expect(try Set(frontier) == [#require(record.id(admitting: c.device)), #require(record.id(admitting: d.device))])
@@ -560,15 +561,15 @@ struct SyncMembershipRecordTests {
         let devices = (0 ..< 6).map { _ in makeIdentity() }
         let (a, b, c, d, e, f) = (devices[0], devices[1], devices[2], devices[3], devices[4], devices[5])
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         // Concurrent branches: B admits D and E; B and C remove each other; A removes D, then B;
         // the removed B backdates an admission of F.
         var onB = record, onC = record, onA = record
-        try onB.admit(d, by: b, person: owner, now: 4)
+        try onB.admit(d, by: b, now: 4)
         onA.merge(onB)
         let bBefore = onB.statements.keys.sorted()
-        try onB.admit(e, by: b, person: owner, now: 5)
+        try onB.admit(e, by: b, now: 5)
         try onB.remove(c.device, by: b, now: 6)
         try onC.remove(b.device, by: c, now: 6)
         try onA.remove(d.device, by: a, now: 7)
@@ -652,7 +653,7 @@ struct SyncMembershipRecordTests {
     func `A record travels as JSON and resolves the same on arrival`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         try record.remove(b.device, by: a, now: 3)
         let decoded = try JSONDecoder().decode(SyncMembershipRecord.self, from: JSONEncoder().encode(record))
         #expect(decoded == record)
@@ -676,7 +677,7 @@ struct SyncMembershipRecordTests {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
         var other = try SyncMembershipRecord.found(journal: UUID(), person: owner, identity: a, name: "", platform: "", now: 1)
-        try other.admit(b, by: a, person: owner, now: 2)
+        try other.admit(b, by: a, now: 2)
         for statement in other.statements.values {
             let taken = record.insert(statement)
             #expect(!taken)
@@ -689,11 +690,11 @@ struct SyncMembershipRecordTests {
     func `A junk flood stops at its key's cap and never evicts held statements`() throws {
         let a = makeIdentity(), b = makeIdentity(), x = makeIdentity(), y = makeIdentity(), stranger = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         // A's admission of Y arrives before the admission of X it saw: held.
         var ahead = record
-        try ahead.admit(x, by: a, person: owner, now: 3)
-        try ahead.admit(y, by: a, person: owner, now: 4)
+        try ahead.admit(x, by: a, now: 3)
+        try ahead.admit(y, by: a, now: 4)
         let admitX = try #require(ahead.id(admitting: x.device).flatMap { ahead.statements[$0] })
         let admitY = try #require(ahead.id(admitting: y.device).flatMap { ahead.statements[$0] })
         let stored8 = record.insert(admitY)
@@ -726,8 +727,8 @@ struct SyncMembershipRecordTests {
     func `A removed device's statements stop at its cap, and go once a resolution finds they cannot count`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
 
         // While B is active, C's record takes in B's flood whole.
         var onC = record
@@ -748,7 +749,7 @@ struct SyncMembershipRecordTests {
             }
         }
         #expect(stored == SyncMembershipRecord.maxUnsettledPerSigner)
-        try record.admit(makeIdentity(), by: a, person: owner, now: 5)
+        try record.admit(makeIdentity(), by: a, now: 5)
         #expect(record.statements.count == before + 1)
 
         onC.merge(record)
@@ -764,12 +765,12 @@ struct SyncMembershipRecordTests {
     func `A statement cited in seen goes in from a merge even when its signer was removed`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         // C takes in B's admission of D, and signs on top of it, before it hears of B's removal.
         var onC = record
-        try onC.admit(d, by: b, person: owner, now: 4)
-        try onC.admit(makeIdentity(), by: c, person: owner, now: 5)
+        try onC.admit(d, by: b, now: 4)
+        try onC.admit(makeIdentity(), by: c, now: 5)
         try record.remove(b.device, by: a, now: 4)
         record.merge(onC)
         onC.merge(record)
@@ -815,7 +816,7 @@ struct SyncMembershipRecordTests {
 
         let long = String(repeating: "端末", count: 40)
         try record.admit(
-            c.device, person: owner, signingKey: c.signingKey.publicKey.rawRepresentation,
+            c.device, signingKey: c.signingKey.publicKey.rawRepresentation,
             agreementKey: c.agreementKey.publicKey.rawRepresentation, name: long, platform: "iOS", by: a, now: 3,
         )
         let name = try #require(record.resolve().members[c.device]?.name)
@@ -830,7 +831,7 @@ struct SyncMembershipRecordTests {
         let anchor = record.anchor
         while try record.forge(.remove, about: SyncDeviceID(), keys: nil, signer: a, seen: [anchor]) {}
         #expect(throws: SyncMembershipRecord.SignError.refused) {
-            try record.admit(b, by: a, person: owner, now: 2)
+            try record.admit(b, by: a, now: 2)
         }
         let recipients = (0 ..< SyncSealedEnvelope.maxRecipients).map { _ in
             (device: SyncDeviceID(), key: Curve25519.KeyAgreement.PrivateKey().publicKey)
@@ -929,7 +930,7 @@ struct SyncMembershipRecordTests {
     func `A record over the size limit is refused before any signature is checked, and held statements are capped`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         var held = record.statements
         for index in 0 ..< SyncMembershipRecord.maxUnsettledPerSigner + 10 {
             let statement = try record.forged(
@@ -953,7 +954,7 @@ struct SyncMembershipRecordTests {
     func `A device signs with the key its standing admission names, on insert and on decode`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         // A later admission of B's id under another key, which saw B's, admits nothing.
         let other = makeIdentity()
         let second = try record.forge(.admit, about: b.device, keys: other, signer: a)
@@ -973,7 +974,7 @@ struct SyncMembershipRecordTests {
     func `A forged statement naming another key for a member decodes and leaves the honest key`() throws {
         let a = makeIdentity(), b = makeIdentity(), stranger = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         let honestID = try #require(record.id(admitting: b.device))
         let honest = try #require(record.statements[honestID])
 
@@ -995,7 +996,7 @@ struct SyncMembershipRecordTests {
     func `Whatever insert accepts decodes again`() throws {
         let a = makeIdentity(), b = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
+        try record.admit(b, by: a, now: 2)
         for index in 0 ..< SyncMembershipRecord.maxUnsettledPerSigner + 5 {
             try record.forge(.admit, about: SyncDeviceID(), keys: makeIdentity(), signer: b, seen: [record.anchor, "missing-\(index)"])
         }
@@ -1013,8 +1014,8 @@ struct SyncMembershipRecordTests {
     func `An unsettled flood fills its own budget, and a member still admits and removes`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         let bSaw = try record.resolve().frontier
         try record.remove(b.device, by: a, now: 4)
 
@@ -1053,7 +1054,7 @@ struct SyncMembershipRecordTests {
         #expect(record.statements.values.reduce(0) { $0 + $1.size } <= SyncMembershipRecord.maxRecordBytes)
 
         let d = makeIdentity()
-        try record.admit(d, by: a, person: owner, now: 5)
+        try record.admit(d, by: a, now: 5)
         try record.remove(c.device, by: a, now: 6)
         let resolved = try record.resolve()
         #expect(resolved.active.map(\.device) == [a.device, d.device])
@@ -1065,8 +1066,8 @@ struct SyncMembershipRecordTests {
     func `An unsettled statement cited only by unsettled ones gets no pass on the cap`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: a, person: owner, now: 3)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: a, now: 3)
         // B, before it hears of its removal, signs a chain of removals of C, each citing the last.
         var onB = record
         var tip = try onB.resolve().frontier
@@ -1089,7 +1090,7 @@ struct SyncMembershipRecordTests {
         let thief = makeIdentity(), o = makeIdentity(), h1 = makeIdentity(), h2 = makeIdentity()
         var record = try founded(by: thief)
         for (index, device) in [o, h1, h2].enumerated() {
-            try record.admit(device, by: thief, person: owner, now: Int64(2 + index))
+            try record.admit(device, by: thief, now: Int64(2 + index))
         }
         var stolen = record
         try record.remove(thief.device, by: o, now: 5)
@@ -1111,11 +1112,11 @@ struct SyncMembershipRecordTests {
     func `A removal notice carries the removal's whole past and verifies on the removed device`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)
-        try record.admit(b, by: a, person: owner, now: 2)
-        try record.admit(c, by: b, person: owner, now: 3)
-        try record.admit(d, by: c, person: owner, now: 4)
+        try record.admit(b, by: a, now: 2)
+        try record.admit(c, by: b, now: 3)
+        try record.admit(d, by: c, now: 4)
         try record.remove(b.device, by: d, now: 5)
-        try record.admit(makeIdentity(), by: a, person: owner, now: 6)
+        try record.admit(makeIdentity(), by: a, now: 6)
         let notice = try #require(record.removalNotice(of: b.device, by: d.device))
         #expect(notice.statements.count == 5)
         // On B: its own record, which lacks D's admission, merges the notice and learns who.
@@ -1210,7 +1211,7 @@ struct SyncMembershipStoreTests {
         #expect(taken)
         let tablet = makeIdentity()
         try sams.admit(
-            tablet.device, person: samOwner, signingKey: tablet.signingKey.publicKey.rawRepresentation,
+            tablet.device, signingKey: tablet.signingKey.publicKey.rawRepresentation,
             agreementKey: tablet.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: samPhone, now: 2,
         )
         let later = try store.takeFollowed(sams)

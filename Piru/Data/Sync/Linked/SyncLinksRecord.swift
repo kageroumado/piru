@@ -73,7 +73,25 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// The most people whose stop the record remembers past the kept ones (``tombstones``): the
     /// highest epochs are kept.
     static let maxTombstones = 1024
-    /// The most bytes the record's statements take: it travels in one sealed envelope.
+    /// The most bytes the record's statements take (``SignedSyncMembershipStatement/size``): it
+    /// travels in one sealed envelope, and a decoded record past it is refused whole.
+    ///
+    /// The caps keep a compacted record within it. A well-formed statement
+    /// (``isWellFormed(_:signed:journal:)``) sets only its kind's fields, each in as many JSON
+    /// bytes as it holds, so its size has a ceiling: the 64-byte signature, braces, commas and
+    /// keys, UUIDs at 38 bytes quoted, 32-byte keys at 46 in base64, the `under` and `prior` of a
+    /// statement read under a share at 45 (they name counting statements), `follows` and a
+    /// share's or stop's `prior` at 66 (``isID(_:)`` at its longest), `at` at 20 digits
+    /// (`Int64.min`), and an epoch at 13 (``maxEpoch``):
+    ///
+    /// - an admission, its name at 64 bytes and platform at 32: **659 B**;
+    /// - a removal: **418 B**;
+    /// - a share, `everything` in scope: **504 B**; a stop is smaller (405 B).
+    ///
+    /// The record keeps the latest shares and stops of ``maxKeptPeople`` people, at most
+    /// ``maxLatest`` each, and for the first ``maxPeopleWithDevices`` the share in force and at
+    /// most ``maxChain`` statements read under it:
+    /// 32 × 4 × 504 + 8 × (504 + 64 × 659) = 64,512 + 341,440 = **405,952 B** of 524,288.
     static let maxRecordBytes = SyncMembershipRecord.maxRecordBytes
 
     enum SignError: Error, Equatable {
@@ -323,30 +341,54 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
 
     // MARK: Well-formed statements
 
-    /// Whether `statement` has the shape a links statement of `journal` takes, whatever signed it.
+    /// Whether `statement` has the shape a links statement of `journal` takes, whatever signed it:
+    /// it sets only the fields its kind carries in the links record
+    /// (``SignedSyncMembershipStatement/keepsLimits(_:context:)``), its `follows`, `under` and
+    /// `prior` are statement ids (``isID(_:)``), and its name and platform are plain
+    /// (``isPlain(_:)``). Each field then encodes in as many bytes as it holds, which is what
+    /// bounds the record (``maxRecordBytes``).
     private static func isWellFormed(_ statement: SyncMembershipStatement, signed: SignedSyncMembershipStatement, journal: UUID) -> Bool {
-        guard statement.journal == journal, statement.seen.isEmpty, statement.links == nil,
-              statement.person != nil, !statement.signer.isAdmissionKey, signed.keepsLimits(statement),
-              statement.admissionKey == nil, statement.admissionAgreementKey == nil,
-              [statement.follows, statement.under, statement.prior].allSatisfy({ ($0?.utf8.count ?? 0) <= SyncMembershipRecord.maxSeenIDBytes })
+        guard statement.journal == journal, statement.seen.isEmpty, statement.person != nil,
+              !statement.signer.isAdmissionKey,
+              signed.keepsLimits(statement, context: SignedSyncMembershipStatement.linksContext),
+              [statement.follows, statement.under, statement.prior].allSatisfy({ $0.map(isID) ?? true }),
+              [statement.name, statement.platform].allSatisfy({ $0.map(isPlain) ?? true })
         else { return false }
         let epoch = statement.epoch.map { 1 ... maxEpoch ~= $0 } ?? false
         switch statement.kind {
         case .share:
-            return statement.device == statement.signer && epoch && statement.under == nil
-                && statement.scope.flatMap(SyncShareScope.init(rawValue:)) != nil && statement.signingKey == nil
+            return statement.device == statement.signer && epoch
+                && statement.scope.flatMap(SyncShareScope.init(rawValue:)) != nil
         case .stop:
-            return statement.device == statement.signer && epoch && statement.under == nil
-                && statement.scope == nil && statement.follows == nil && statement.signingKey == nil
+            return statement.device == statement.signer && epoch
         case .admit:
             guard let signingKey = statement.signingKey, signingKey.count == 32,
-                  statement.agreementKey?.count == 32, statement.under != nil, statement.epoch == nil
+                  statement.agreementKey?.count == 32, statement.under != nil
             else { return false }
             return statement.device == .derived(from: signingKey)
         case .remove:
-            return statement.under != nil && statement.epoch == nil && statement.signingKey == nil
+            return statement.under != nil
         case .found, .rekey, .present:
             return false
+        }
+    }
+
+    /// Whether `text` takes the shape of a statement id, the form `follows`, `under` and `prior`
+    /// name statements in: at most ``SyncMembershipRecord/maxSeenIDBytes`` bytes of the
+    /// base64url alphabet, which JSON writes as they are.
+    static func isID(_ text: String) -> Bool {
+        text.utf8.count <= SyncMembershipRecord.maxSeenIDBytes && text.utf8.allSatisfy { byte in
+            (0x30 ... 0x39).contains(byte) || (0x41 ... 0x5A).contains(byte) || (0x61 ... 0x7A).contains(byte)
+                || byte == 0x2D || byte == 0x5F
+        }
+    }
+
+    /// Whether `text` holds no control character, quote or backslash: the characters JSON
+    /// escapes into more bytes than they take, which a linked device's name and platform never
+    /// carry (``sanitized(_:_:)``).
+    static func isPlain(_ text: String) -> Bool {
+        text.unicodeScalars.allSatisfy { scalar in
+            scalar.properties.generalCategory != .control && scalar != "\"" && scalar != "\\"
         }
     }
 
@@ -398,10 +440,13 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
             guard rank < Self.maxKeptPeople else {
                 people[person.person] = nil
                 if person.scope == nil {
-                    // A stop more than a step above every other signer's latest leaves a tombstone
-                    // at that bound: a thief's stop at the epoch limit leaves the person shareable.
+                    // A stop more than a step above every other signer's latest and the person's
+                    // tombstone leaves a tombstone at that bound: a thief's stop at the epoch
+                    // limit leaves the person shareable, and a stop above an earlier tombstone
+                    // stays whole.
                     let others = (latest[person.person] ?? []).dropFirst().compactMap { decoded[$0]?.epoch }.max() ?? 0
-                    forgotten[person.person] = min(person.epoch, others + 1 + Self.maxEpochStep)
+                    let held = max(others, tombstones[person.person] ?? 0)
+                    forgotten[person.person] = min(person.epoch, held + 1 + Self.maxEpochStep)
                 }
                 continue
             }
@@ -607,10 +652,9 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
     /// Takes in `other`'s statements, those about `person` alone when it is given, and keeps what
     /// can still count in `own`. With `takingTombstones`, and no `person`, it takes `other`'s
     /// tombstones too: only from another of the owner's active devices, since nothing signs them.
-    /// A tombstone more than ``maxEpochStep`` + 1 above the highest epoch held for its person is
-    /// left out. Answers
-    /// whether the record changed. A result past ``maxRecordBytes`` is refused whole; the caps
-    /// keep a compacted record within it.
+    /// A tombstone more than ``maxEpochStep`` + 1 above the highest epoch held for its person, in
+    /// a statement or a tombstone, is left out. Answers whether the record changed. A result past
+    /// ``maxRecordBytes`` is refused whole; the caps keep a compacted record within it.
     @discardableResult
     mutating func merge(_ other: Self, own: SyncMembershipRecord.Resolved, person: UUID? = nil, takingTombstones: Bool = true) -> Bool {
         guard other.journal == journal else { return false }
@@ -621,7 +665,7 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
             union.decoded[id] = statement
         }
         if takingTombstones, person == nil {
-            var held: [UUID: Int64] = [:]
+            var held = union.tombstones
             for statement in union.decoded.values {
                 if let about = statement.person, let epoch = statement.epoch {
                     held[about] = max(held[about] ?? 0, epoch)
@@ -736,13 +780,13 @@ nonisolated struct SyncLinksRecord: Hashable, Sendable {
         return signed.id
     }
 
-    /// `text` with control characters, quotes and backslashes taken out, cut to `bytes`: what a
-    /// linked device's name and platform take in an admission, so its JSON is never longer.
+    /// `text` with quotes and backslashes taken out, cleaned and cut to `bytes`
+    /// (``SyncMembershipRecord/fitted(_:_:)``, which takes control characters out too): what a
+    /// linked device's name and platform take in an admission, plain (``isPlain(_:)``), so its
+    /// JSON is never longer than its bytes.
     static func sanitized(_ text: String, _ bytes: Int) -> String {
-        let plain = String(String.UnicodeScalarView(text.unicodeScalars.filter { scalar in
-            !CharacterSet.controlCharacters.contains(scalar) && scalar != "\"" && scalar != "\\"
-        }))
-        return SyncMembershipRecord.fitted(plain, bytes)
+        let unquoted = String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 != "\"" && $0 != "\\" }))
+        return SyncMembershipRecord.fitted(unquoted, bytes)
     }
 }
 
@@ -753,14 +797,16 @@ nonisolated extension SyncLinksRecord: Codable {
         case tombstones
     }
 
+    /// Statements past ``maxRecordBytes`` all together are refused whole, before any is decoded.
     /// Tombstones travel as `{person: epoch}`; one whose epoch is outside 1 … ``maxEpoch`` is
     /// dropped, and past ``maxTombstones`` the highest are kept.
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        try self.init(
-            journal: container.decode(UUID.self, forKey: .journal),
-            statements: container.decode([String: SignedSyncMembershipStatement].self, forKey: .statements),
-        )
+        let statements = try container.decode([String: SignedSyncMembershipStatement].self, forKey: .statements)
+        guard statements.values.reduce(0, { $0 + $1.size }) <= Self.maxRecordBytes else {
+            throw DecodingError.dataCorruptedError(forKey: .statements, in: container, debugDescription: "Over the record limit")
+        }
+        try self.init(journal: container.decode(UUID.self, forKey: .journal), statements: statements)
         let stored = try container.decodeIfPresent([String: Int64].self, forKey: .tombstones) ?? [:]
         var tombstones: [UUID: Int64] = [:]
         for (person, epoch) in stored where 1 ... Self.maxEpoch ~= epoch {

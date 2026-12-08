@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 
 /// The signed, versioned record of a journal's devices: a set of statements that only grows.
 /// Devices exchange it whole or in part and merge by union, so every device holding the same
@@ -23,8 +24,6 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         case unknownDevice
         /// The record refused the signed statement: it is full.
         case refused
-        /// The person is the owner, or someone the journal is not shared with now.
-        case notShared
     }
 
     /// One device as the record resolves it.
@@ -61,7 +60,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     struct AdmissionKey: Hashable, Sendable {
         let signingKey: Data
         let agreementKey: Data
-        /// The statement that named it: the founding statement or a removal.
+        /// The statement that named it: the founding statement or a rekey.
         let introducedBy: String
         var retired = false
     }
@@ -87,11 +86,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         /// The signer ids of the admission keys a standing removal retired.
         let retiredKeys: Set<SyncDeviceID>
 
-        /// The owner's active devices: Your Devices.
-        var ownerDevices: [Member] {
-            active.filter { $0.person == owner }
-        }
-
+        /// The owner's active devices, the earliest admitted first: Your Devices. Every member
+        /// is the owner's (rule 7 of ``SyncMembershipRecord/resolve()``).
         var active: [Member] {
             members.values.filter { !$0.removed }.sorted { ($0.addedAt, $0.device) < ($1.addedAt, $1.device) }
         }
@@ -162,8 +158,6 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         /// order they arrived; which one a device signs with is its standing admission's
         /// (``resolve()``).
         var keys: [SyncDeviceID: [Data]] = [:]
-        /// For each held statement, how many ids in its `seen` are absent.
-        var missing: [String: Int] = [:]
         /// For each absent id, the held statements that list it.
         var waiters: [String: [String]] = [:]
         /// The stored statements' sizes (``SignedSyncMembershipStatement/size``), all together.
@@ -251,12 +245,13 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
         return try Self(journal: journal, anchor: signed.id, statements: [signed.id: signed])
     }
 
-    /// `text` cut to at most `bytes` UTF-8 bytes on a character boundary: how a long device name
-    /// fits a statement.
+    /// `text` as a name from another device is shown (``PairingCode/cleanName(_:)``: bidi
+    /// overrides, control and invisible characters taken out), cut to at most `bytes` UTF-8
+    /// bytes on a character boundary: how a device's name and platform fit a statement.
     static func fitted(_ text: String, _ bytes: Int) -> String {
         var fitted = ""
         var count = 0
-        for character in text {
+        for character in PairingCode.cleanName(text) {
             count += character.utf8.count
             guard count <= bytes else { break }
             fitted.append(character)
@@ -612,18 +607,10 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             index.unsettledPerSigner[statement.signer, default: 0] += 1
             index.heldBytes += signed.size
         }
-        if !absent.isEmpty {
-            index.missing[id] = absent.count
-            for predecessor in absent {
-                index.waiters[predecessor, default: []].append(id)
-            }
+        for predecessor in absent {
+            index.waiters[predecessor, default: []].append(id)
         }
-        for waiter in index.waiters.removeValue(forKey: id) ?? [] {
-            index.missing[waiter, default: 1] -= 1
-            if index.missing[waiter] == 0 {
-                index.missing[waiter] = nil
-            }
-        }
+        index.waiters[id] = nil
     }
 
     private mutating func addKey(_ key: Data, for device: SyncDeviceID) {
@@ -645,7 +632,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             return
         }
         // The signers whose statements count: the owner's active devices and current keys.
-        var active = Dictionary(uniqueKeysWithValues: resolved.ownerDevices.map { ($0.device, $0.signingKey) })
+        var active = Dictionary(uniqueKeysWithValues: resolved.active.map { ($0.device, $0.signingKey) })
         for (signer, key) in resolved.admissionKeys {
             active[signer] = key.signingKey
         }
@@ -757,18 +744,18 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
 
     // MARK: Signing
 
-    /// Admits `device` with its keys on `identity`'s signature. Throws when `identity` is not an
-    /// active member, when the id is removed or held by other keys, or when the record is full.
+    /// Admits `device` with its keys as one of the owner's devices on `identity`'s signature. A
+    /// linked person's device goes in the links record (``SyncLinksRecord``). Throws when
+    /// `identity` is not an active member, when the id is removed or held by other keys, or when
+    /// the record is full.
     mutating func admit(
-        _ device: SyncDeviceID, person: UUID, signingKey: Data, agreementKey: Data, name: String, platform: String,
+        _ device: SyncDeviceID, signingKey: Data, agreementKey: Data, name: String, platform: String,
         by identity: SyncIdentity, now: Int64,
     ) throws {
         let resolved = try resolve()
         guard resolved.isActive(identity.device),
               resolved.members[identity.device]?.signingKey == identity.signingKey.publicKey.rawRepresentation
         else { throw SignError.notAMember }
-        // A linked person's device goes in the links record (``SyncLinksRecord``).
-        guard person == resolved.owner else { throw SignError.notShared }
         if let existing = resolved.members[device] {
             guard !existing.removed, existing.signingKey == signingKey, existing.agreementKey == agreementKey else {
                 throw SignError.deviceTaken
@@ -776,7 +763,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             return
         }
         try sign(SyncMembershipStatement(
-            kind: .admit, journal: journal, device: device, signer: identity.device, person: person,
+            kind: .admit, journal: journal, device: device, signer: identity.device, person: resolved.owner,
             signingKey: signingKey, agreementKey: agreementKey, name: Self.fitted(name, Self.maxNameBytes), platform: Self.fitted(platform, Self.maxPlatformBytes), at: now,
             seen: resolved.frontier(for: identity.device, citing: [resolved.members[identity.device]?.admission ?? ""]),
         ), with: identity)
@@ -799,9 +786,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     }
 
     /// Removes `device` on `identity`'s signature. Nothing is wrapped to it from then on. The
-    /// removal of an owner device retires every admission key this device knows of and names none,
-    /// so a removed device holding a key cannot admit itself again until a rekey names a fresh
-    /// one: its `seen` holds the `found` or `rekey` of every current key whatever a flood of
+    /// removal retires every admission key this device knows of, so a removed device holding a
+    /// key cannot admit itself again until a rekey names a fresh one: its `seen` holds the `found` or `rekey` of every current key whatever a flood of
     /// concurrent heads leaves out, less those `device` signed, which fall with it. `links` names
     /// the shares and stops of `device` this device's links record keeps
     /// (``SyncLinksRecord/heads(of:)``, at most 40): those still count once it is out, and nothing
@@ -973,8 +959,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     ///    that two standing admissions name with different keys is marked removed, and one
     ///    that a later admission names with the same keys keeps its first. A removed id never
     ///    returns.
-    /// 6. **Admission keys.** The state also holds the admission keys that the anchor, its
-    ///    standing removals and its standing `rekey` statements name. Every standing removal
+    /// 6. **Admission keys.** The state also holds the admission keys that the anchor and its
+    ///    standing `rekey` statements name. Every standing removal
     ///    retires each admission key named in its past. An admission signed by an admission key
     ///    is verified when the key is held and not retired in the state its past builds, and
     ///    counts as rule 3 says when it admits a device of the journal's owner. Rule 5 treats the
@@ -999,7 +985,68 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// identity, its data kept) and joins again with a code from a device still in. Should a
     /// fight leave no device standing, Reset Sync on any device starts a fresh journal from that
     /// device's data, and the others join it with a code.
+    ///
+    /// The answer depends on the journal, the anchor and the statements with the keys they
+    /// verified with alone, so the last few answers are kept by a digest of those
+    /// (``Resolutions``): a record decoded again from the same bytes, or resolved again
+    /// unchanged, takes its answer from there.
     func resolve() throws -> Resolved {
+        let key = contentDigest
+        if let known = Self.resolutions.answer(for: key) {
+            return try known.get()
+        }
+        let answer: Result<Resolved, ResolveError>
+        do throws(ResolveError) {
+            answer = try .success(resolving())
+        } catch {
+            answer = .failure(error)
+        }
+        Self.resolutions.keep(answer, for: key)
+        return try answer.get()
+    }
+
+    /// The recent answers of ``resolve()``, by ``contentDigest``.
+    private static let resolutions = Resolutions()
+
+    /// SHA-256 over the journal, the anchor, and each statement's id with the key it verified
+    /// with, by id: everything ``resolve()`` reads.
+    private var contentDigest: Data {
+        var hash = SHA256()
+        hash.update(data: Data("\(journal.uuidString)\n\(anchor)\n".utf8))
+        for id in index.decoded.keys.sorted() {
+            hash.update(data: Data("\(id)\n".utf8))
+            hash.update(data: index.signedWith[id] ?? Data())
+        }
+        return Data(hash.finalize())
+    }
+
+    /// The last ``capacity`` answers of ``resolve()``, the most recent first: enough for the
+    /// journal's own record, a followed one and a sharer's in one pass.
+    private final nonisolated class Resolutions: Sendable {
+        private static let capacity = 8
+        private let answers = Mutex<[(key: Data, answer: Result<Resolved, ResolveError>)]>([])
+
+        func answer(for key: Data) -> Result<Resolved, ResolveError>? {
+            answers.withLock { list in
+                guard let index = list.firstIndex(where: { $0.key == key }) else { return nil }
+                let hit = list.remove(at: index)
+                list.insert(hit, at: 0)
+                return hit.answer
+            }
+        }
+
+        func keep(_ answer: Result<Resolved, ResolveError>, for key: Data) {
+            answers.withLock { list in
+                list.removeAll { $0.key == key }
+                list.insert((key, answer), at: 0)
+                if list.count > Self.capacity {
+                    list.removeLast(list.count - Self.capacity)
+                }
+            }
+        }
+    }
+
+    private func resolving() throws(ResolveError) -> Resolved {
         guard let founding = index.decoded[anchor], founding.kind == .found, index.signedWith[anchor] != nil,
               let owner = founding.person, SyncMembershipRecord.member(from: founding) != nil
         else { throw ResolveError.noAnchor }
@@ -1184,10 +1231,8 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                 member.admission = entry.id
                 state.members[statement.device] = member
             }
-            let ownerDevices = Standing.ownerDevices(taken)
             for entry in taken where standing.contains(entry.id) && entry.statement.kind == .remove {
                 let statement = entry.statement
-                guard ownerDevices.contains(statement.device) else { continue }
                 state.members[statement.device]?.removed = true
                 if state.members[statement.device]?.removedBy == nil {
                     state.members[statement.device]?.removedBy = statement.signer
@@ -1230,16 +1275,9 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
             case falls
         }
 
-        /// The founder and every device a counting admission names: removals of these alone
-        /// retire admission keys.
-        static func ownerDevices(_ taken: [Entry]) -> Set<SyncDeviceID> {
-            Set(taken.filter { $0.index == 0 || $0.statement.kind == .admit }.map(\.statement.device))
-        }
-
         private func graph() -> Graph? {
             guard let anchorIndex = taken.firstIndex(where: { $0.index == 0 }) else { return nil }
             var graph = Graph(anchorIndex: anchorIndex, founder: taken[anchorIndex].statement.device)
-            let ownerDevices = Self.ownerDevices(taken)
             var introducersOf: [SyncDeviceID: [Int]] = [:]
             var removalsOf: [SyncDeviceID: [Int]] = [:]
             graph.isRemoval = taken.map { $0.statement.kind == .remove }
@@ -1264,7 +1302,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
                     graph.supports[index] = introducers.filter { entry.past.contains(taken[$0].index) }
                     graph.defeaters[index] = graph.removals.filter { removal in
                         let past = taken[removal].past
-                        return ownerDevices.contains(taken[removal].statement.device) && !past.contains(entry.index)
+                        return !past.contains(entry.index)
                             && introducers.contains { past.contains(taken[$0].index) }
                     }
                 } else {

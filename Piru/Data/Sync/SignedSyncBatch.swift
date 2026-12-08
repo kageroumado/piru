@@ -61,16 +61,6 @@ nonisolated extension SyncReplica {
     }
 }
 
-nonisolated extension SyncStore {
-    /// Checks the sender's current key before capturing local changes or touching the store.
-    func receive(
-        _ verified: VerifiedSyncBatch, into replica: inout SyncReplica, membership: SyncMembership, now: Int64,
-    ) throws -> (outcome: SyncReplica.ReceiveOutcome, outgoing: [SyncBatch]) {
-        if let refusal = verified.refusal(for: replica, membership: membership) { return (refusal, []) }
-        return try merge(verified.batch, into: &replica, membership: membership, now: now)
-    }
-}
-
 /// A reconciliation message as it travels, signed the way a batch is under a context of its own.
 nonisolated struct SignedSyncReconcile: Hashable, Codable, Sendable {
     private static let signingContext = Data("glass.kagerou.piru.sync.reconcile.v1\n".utf8)

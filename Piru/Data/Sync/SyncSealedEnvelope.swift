@@ -1,4 +1,3 @@
-import Compression
 import CryptoKit
 import Foundation
 
@@ -168,7 +167,7 @@ nonisolated enum SyncSealedEnvelope {
         } catch {
             throw OpenError.damaged
         }
-        guard let payload = inflate(compressed, limit: maxPayloadBytes) else { throw OpenError.damaged }
+        guard let payload = RawInflate.inflate(compressed, limit: maxPayloadBytes) else { throw OpenError.damaged }
         return (payload, parsed.header.sender)
     }
 
@@ -241,24 +240,6 @@ nonisolated enum SyncSealedEnvelope {
         var rest: ArraySlice<UInt8> {
             bytes[offset...]
         }
-    }
-
-    /// Raw-deflate `data` into at most `limit` bytes; `nil` when it is empty, malformed, or would
-    /// inflate past `limit`.
-    private static func inflate(_ data: Data, limit: Int) -> Data? {
-        guard !data.isEmpty else { return nil }
-        var output = Data(count: limit + 1)
-        let written = output.withUnsafeMutableBytes { destination in
-            data.withUnsafeBytes { source in
-                guard let out = destination.bindMemory(to: UInt8.self).baseAddress,
-                      let input = source.bindMemory(to: UInt8.self).baseAddress
-                else { return 0 }
-                return compression_decode_buffer(out, limit + 1, input, data.count, nil, COMPRESSION_ZLIB)
-            }
-        }
-        guard written > 0, written <= limit else { return nil }
-        output.count = written
-        return output
     }
 }
 

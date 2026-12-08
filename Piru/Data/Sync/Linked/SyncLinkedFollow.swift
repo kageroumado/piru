@@ -35,7 +35,7 @@ nonisolated enum SyncLinkedFollow {
         guard let current = resolved.people[person], current.scope != nil, current.steward == identity.device,
               let followed, followed.anchor == current.follows, let theirs = try? followed.resolve()
         else { return false }
-        let desired = Dictionary(theirs.ownerDevices.filter { device in
+        let desired = Dictionary(theirs.active.filter { device in
             device.device == .derived(from: device.signingKey) && theirs.provers.contains(device.device)
                 && own.members[device.device] == nil
                 && resolved.person(of: device.device).map { $0 == person } ?? true
