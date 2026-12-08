@@ -61,10 +61,11 @@ nonisolated struct ArcadeBoss: Sendable {
 // MARK: - Snake
 
 /// The snake on its 12pt grid. It chases a goal with the three turns the real
-/// game allows and never reverses. It may roam the whole screen, so nothing
-/// but its own body can box it in: a wall always leaves a free turn along it.
-/// When its body has closed every way out it crashes into itself, and a new
-/// snake drops in at the top. That is the only way it ever resets.
+/// game allows and never reverses. It may roam the whole screen, so on an open
+/// field nothing but its own body can box it in: the screen's edge always
+/// leaves a free turn along it. When every way out is closed it crashes, and
+/// a new snake drops in at the top. That is the only way it ever resets.
+/// A maze's walls and a battle's rivals (`solid`) can close a way out too.
 nonisolated struct ArcadeSnake {
     typealias Cell = (x: Int, y: Int)
 
@@ -74,15 +75,20 @@ nonisolated struct ArcadeSnake {
     var body: [Cell]
     var dir: Cell = (1, 0)
     var food: Cell?
+    /// Which of Hebi's foods is out, and the bites or shots it still takes.
+    var kind = ArcadeFruit.normal
+    var hitsLeft = 1
     /// Where the fruit after this one lands, rolled ahead so the round can
-    /// mark the spot before anything is there to shoot.
+    /// mark the spot before anything is there to shoot, and which it will be.
     var nextFood: Cell?
+    var nextKind = ArcadeFruit.normal
     var growth = 0
     let cols: Int, rows: Int
     /// The fruit lands in the sky, above the horizon.
     let skyRows: Int
 
-    enum Outcome { case moved, ate, crashed(at: CGPoint) }
+    /// `bit`: a bite out of a fruit that takes more than one.
+    enum Outcome { case moved, ate, bit, crashed(at: CGPoint) }
 
     init(cols: Int, rows: Int, skyRows: Int) {
         self.cols = cols
@@ -111,13 +117,14 @@ nonisolated struct ArcadeSnake {
         return body.dropLast(eats || growth > 0 ? 0 : 1).contains { $0 == c }
     }
 
-    mutating func step(toward goal: Cell, rng: inout SeededRNG) -> Outcome {
+    /// `solid`: cells something else holds, by `ArcadeMaze.key`.
+    mutating func step(toward goal: Cell, rng: inout SeededRNG, solid: Set<Int> = []) -> Outcome {
         let h = body[0]
         var best: (Cell, Int)?
         let turns: [Cell] = [dir, (-dir.y, dir.x), (dir.y, -dir.x)]
         for d in turns {
             let next: Cell = (h.x + d.x, h.y + d.y)
-            guard inside(next), !blocked(next) else { continue }
+            guard inside(next), !blocked(next), !solid.contains(ArcadeMaze.key(next)) else { continue }
             // A little waver, so the path reads as play rather than a ruler.
             let score = abs(next.x - goal.x) + abs(next.y - goal.y) + (rng.unit() < 0.1 ? 2 : 0)
             if best == nil || score < best!.1 { best = (d, score) }
@@ -134,8 +141,13 @@ nonisolated struct ArcadeSnake {
         var outcome = Outcome.moved
         if let f = food, f == next {
             growth += 1
-            food = nil
-            outcome = .ate
+            if hitsLeft > 1 {
+                hitsLeft -= 1
+                outcome = .bit
+            } else {
+                food = nil
+                outcome = .ate
+            }
         }
         if growth > 0, body.count <= Self.maxLength {
             growth -= 1
@@ -147,17 +159,20 @@ nonisolated struct ArcadeSnake {
 
     /// Serves the fruit that was waiting (unless the body has since moved
     /// onto its spot) and rolls the one after it.
-    mutating func placeFood(_ rng: inout SeededRNG) {
-        let waiting = nextFood.flatMap { c in body.contains { $0 == c } ? nil : c }
-        let served = waiting ?? roll(&rng, avoiding: nil)
+    mutating func placeFood(_ rng: inout SeededRNG, solid: Set<Int> = []) {
+        let waiting = nextFood.flatMap { c in body.contains { $0 == c } || solid.contains(ArcadeMaze.key(c)) ? nil : c }
+        let served = waiting ?? roll(&rng, avoiding: nil, solid: solid)
         food = served
-        nextFood = roll(&rng, avoiding: served)
+        kind = nextKind
+        hitsLeft = kind.hits
+        nextFood = roll(&rng, avoiding: served, solid: solid)
+        nextKind = ArcadeFruit.roll(&rng)
     }
 
-    private func roll(_ rng: inout SeededRNG, avoiding other: Cell?) -> Cell {
+    private func roll(_ rng: inout SeededRNG, avoiding other: Cell?, solid: Set<Int>) -> Cell {
         for _ in 0 ..< 64 {
             let c: Cell = (Int(rng.next() % UInt64(max(cols, 1))), Int(rng.next() % UInt64(max(skyRows, 1))))
-            if !body.contains(where: { $0 == c }), other.map({ $0 != c }) ?? true { return c }
+            if !body.contains(where: { $0 == c }), !solid.contains(ArcadeMaze.key(c)), other.map({ $0 != c }) ?? true { return c }
         }
         return (0, 0)
     }
@@ -180,10 +195,16 @@ nonisolated struct ArcadeScene: Sendable {
 
     let snake: [ArcadeSnake.Cell]
     let food: ArcadeSnake.Cell?
+    let fruit: ArcadeFruit
+    let fruitHits: Int
     let nextFood: ArcadeSnake.Cell?
+    let nextFruit: ArcadeFruit
     let foodAt: Double
-    let egg: (at: Double, p: CGPoint)?
+    let egg: (at: Double, p: CGPoint, fruit: ArcadeFruit)?
     let charmedUntil: Double
+    /// A maze wave's walls and a battle's snakes; empty on every other wave.
+    let walls: [ArcadeSnake.Cell]
+    let rivals: [ArcadeRival]
 
     let aliens: [Alien]
     let brood: [BroodJelly]
@@ -206,6 +227,11 @@ nonisolated struct ArcadeScene: Sendable {
     /// Where each beam starts while the laser is on: the nose, then the wingmen.
     let beams: [CGPoint]
     let beamReach: CGFloat
+    /// Hebi's timed power-ups, each until its own moment on the round's clock.
+    let speedUntil: Double
+    let ghostUntil: Double
+    let magnetUntil: Double
+    let slowUntil: Double
 
     private var rolling: Bool { clock - rollStart < 1.0 }
     private var charmed: Bool { clock < charmedUntil }
@@ -219,7 +245,9 @@ nonisolated struct ArcadeScene: Sendable {
             let a = 6 * (1 - sinceEgg / 0.5)
             context.translateBy(x: a * sin(t * 90), y: a * cos(t * 73))
         }
+        drawWalls(in: &context)
         drawSnake(in: &context, sinceEgg: sinceEgg, dark: dark)
+        for r in rivals { drawRival(r, in: &context) }
         for a in aliens { drawAlien(a, in: &context) }
         let marquee = [arcade.snake, arcade.border, arcade.pow]
         for j in brood {
@@ -265,9 +293,10 @@ nonisolated struct ArcadeScene: Sendable {
             // A shockwave ring, and the screen going the fruit's color for a beat.
             let u = sinceEgg / 0.7
             let r = 10 + 170 * CGFloat(1 - pow(1 - u, 2))
-            context.stroke(Path(ellipseIn: CGRect(x: egg.p.x - r, y: egg.p.y - r, width: r * 2, height: r * 2)), with: .color(arcade.food.opacity(0.8 * (1 - u))), lineWidth: 3 * (1 - u) + 1)
+            let juice = egg.fruit.color(arcade)
+            context.stroke(Path(ellipseIn: CGRect(x: egg.p.x - r, y: egg.p.y - r, width: r * 2, height: r * 2)), with: .color(juice.opacity(0.8 * (1 - u))), lineWidth: 3 * (1 - u) + 1)
             if sinceEgg < 0.3 {
-                context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(arcade.food.opacity(0.28 * (1 - sinceEgg / 0.3))))
+                context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(juice.opacity(0.28 * (1 - sinceEgg / 0.3))))
             }
         }
         if !idle { drawPowers(in: &context) }
@@ -315,12 +344,24 @@ nonisolated struct ArcadeScene: Sendable {
         if let f = food {
             // It grows in while it ripens, and only blinks once it can be burst.
             let u = min(1, (t - foodAt) / ArcadeRules.ripen)
-            let inset = 2 + (cell / 2 - 2) * (1 - u) * 0.7
+            // A boss fruit fills its cell and a little more, as Hebi's does.
+            let full: CGFloat = fruit == .boss ? 0 : 2
+            let inset = full + (cell / 2 - 2) * (1 - u) * 0.7
             let r = CGRect(x: CGFloat(f.x) * cell, y: CGFloat(f.y) * cell, width: cell, height: cell).insetBy(dx: inset, dy: inset)
-            let blink = u < 1 ? 0.55 + 0.45 * u : 0.6 + 0.4 * (sin(t * 2 * 6.28) > 0 ? 1 : 0)
-            let fruit = Path(roundedRect: r, cornerRadius: 2)
-            context.stroke(fruit, with: .color(ArcadeDraw.outline), lineWidth: 3)
-            context.fill(fruit, with: .color(arcade.food.opacity(blink)))
+            // The golden one flickers faster than the rest blink: Hebi's tell.
+            let rate = fruit == .golden ? 3.3 : 2.0
+            let blink = u < 1 ? 0.55 + 0.45 * u : 0.6 + 0.4 * (sin(t * rate * 6.28) > 0 ? 1 : 0)
+            let shape = Path(roundedRect: r, cornerRadius: 2)
+            context.stroke(shape, with: .color(ArcadeDraw.outline), lineWidth: 3)
+            context.fill(shape, with: .color(fruit.color(arcade).opacity(blink)))
+            // What a boss fruit still takes, as pips across it.
+            if fruit == .boss, u >= 1 {
+                var pips = Path()
+                for k in 0 ..< fruitHits {
+                    pips.addRect(CGRect(x: r.midX - CGFloat(fruitHits) * 2 + CGFloat(k) * 4 + 0.5, y: r.midY - 1.5, width: 3, height: 3))
+                }
+                context.fill(pips, with: .color(arcade.star))
+            }
         }
         // Where the next one will land, for the player: corner ticks, so it
         // reads as a spot to keep your fire off rather than a fruit.
@@ -333,7 +374,41 @@ nonisolated struct ArcadeScene: Sendable {
                 ticks.addLine(to: CGPoint(x: x, y: y + 4 * sy))
             }
             context.stroke(ticks, with: .color(ArcadeDraw.outline), lineWidth: 3)
-            context.stroke(ticks, with: .color(arcade.food.opacity(0.5 + 0.25 * sin(t * 4))), lineWidth: 1.5)
+            context.stroke(ticks, with: .color(nextFruit.color(arcade).opacity(0.5 + 0.25 * sin(t * 4))), lineWidth: 1.5)
+        }
+    }
+
+    /// A maze's walls, in Hebi's wall violet: one path, lit along the top.
+    private func drawWalls(in context: inout GraphicsContext) {
+        guard !walls.isEmpty else { return }
+        let cell = ArcadeSnake.cell
+        var blocks = Path(), lips = Path()
+        for c in walls {
+            let r = CGRect(x: CGFloat(c.x) * cell, y: CGFloat(c.y) * cell, width: cell, height: cell)
+            blocks.addRect(r.insetBy(dx: 0.5, dy: 0.5))
+            lips.addRect(CGRect(x: r.minX + 1.5, y: r.minY + 1.5, width: cell - 3, height: 2))
+        }
+        context.stroke(blocks, with: .color(ArcadeDraw.outline), lineWidth: 2)
+        context.fill(blocks, with: .color(arcade.wall))
+        context.fill(lips, with: .color(arcade.star.opacity(0.35)))
+    }
+
+    /// One of a battle's snakes: Hebi's red, blue and amber, from the tokens.
+    private func drawRival(_ rival: ArcadeRival, in context: inout GraphicsContext) {
+        let cell = ArcadeSnake.cell
+        let color = [arcade.raider, arcade.wall.mix(with: arcade.snake, by: 0.5), arcade.pow][rival.tint % 3]
+        var edge = Path()
+        for c in rival.body {
+            edge.addRoundedRect(in: CGRect(x: CGFloat(c.x) * cell + 1, y: CGFloat(c.y) * cell + 1, width: cell - 2, height: cell - 2), cornerSize: CGSize(width: 2, height: 2))
+        }
+        context.stroke(edge, with: .color(ArcadeDraw.outline), lineWidth: 2)
+        for (k, c) in rival.body.enumerated() {
+            let rect = CGRect(x: CGFloat(c.x) * cell + 1, y: CGFloat(c.y) * cell + 1, width: cell - 2, height: cell - 2)
+            context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(k == 0 ? color : color.mix(with: .black, by: 0.25).opacity(max(0.5, 0.95 - Double(k) * 0.03))))
+            guard k == 0 else { continue }
+            for ex in [0.3, 0.7] {
+                context.fill(Path(CGRect(x: rect.minX + rect.width * ex - 1, y: rect.minY + 3, width: 2, height: 2)), with: .color(.black.opacity(0.8)))
+            }
         }
     }
 
@@ -357,10 +432,9 @@ nonisolated struct ArcadeScene: Sendable {
 
     private func capsule(_ kind: ArcadePower, at p: CGPoint, swell: CGFloat = 1, in context: inout GraphicsContext) {
         let rect = CGRect(x: p.x - 11 * swell, y: p.y - 8 * swell, width: 22 * swell, height: 16 * swell)
-        // Charm is the rare one: the fruit's magenta, not the POW yellow.
         let shell = Path(roundedRect: rect, cornerRadius: 4)
         context.stroke(shell, with: .color(ArcadeDraw.outline), lineWidth: 2)
-        context.fill(shell, with: .color((kind == .charm ? arcade.food : arcade.pow).opacity(0.9)))
+        context.fill(shell, with: .color(kind.shell(arcade).opacity(0.9)))
         context.fill(ArcadeSprite.pows[kind]!.applying(CGAffineTransform(translationX: p.x, y: p.y)), with: .color(.black.opacity(0.8)))
     }
 
@@ -426,6 +500,9 @@ nonisolated struct ArcadeScene: Sendable {
         if shield > 0 { held.append((.shield, nil, shield)) }
         if t < laserUntil { held.append((.laser, (laserUntil - t) / 6, 0)) }
         if charmed { held.append((.charm, (charmedUntil - t) / 10, 0)) }
+        for (power, until) in [(ArcadePower.speed, speedUntil), (.ghost, ghostUntil), (.magnet, magnetUntil), (.slow, slowUntil)] where t < until {
+            held.append((power, (until - t) / (power.duration ?? 1), 0))
+        }
         for (i, (power, left, pips)) in held.enumerated() {
             let at = CGPoint(x: 26 + CGFloat(i) * 30, y: size.height - 46)
             capsule(power, at: at, in: &context)
@@ -469,6 +546,16 @@ nonisolated struct ArcadeScene: Sendable {
                 context.stroke(Path(ellipseIn: CGRect(x: ship.x - ring, y: ship.y - ring, width: ring * 2, height: ring * 2)), with: .color(arcade.snake.opacity(0.6 * (1 - u))), lineWidth: 1.5)
             }
         }
+        // The magnet: a ring drawing in toward the ship, as far out as it pulls.
+        if t < magnetUntil {
+            let pull = 1 - (t * 1.2).truncatingRemainder(dividingBy: 1)
+            let ring = 18 + (ArcadeRules.magnetReach - 18) * pull
+            context.stroke(Path(ellipseIn: CGRect(x: ship.x - ring, y: ship.y - ring, width: ring * 2, height: ring * 2)), with: .color(arcade.raider.opacity(0.4 * (1 - pull))), lineWidth: 1.5)
+        }
+        // A ghost is half there, and flickers back as it wears off.
+        let ghost = t < ghostUntil && (ghostUntil - t > 1.5 || Int(t * 8) % 2 == 0)
+        context.opacity = ghost ? 0.4 : 1
+        defer { context.opacity = 1 }
         let u = min(1, (t - rollStart) / 1.0)
         let lift: CGFloat = rolling ? 1 + 0.5 * CGFloat(sin(u * .pi)) : 1
         let spin: Angle = rolling ? .radians(u * 2 * .pi) : .zero

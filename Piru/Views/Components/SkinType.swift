@@ -242,8 +242,8 @@ extension Font {
                 // `.strokeWidth` here**: UIKit strokes every contour of the glyph,
                 // and Fredoka (a variable font with overlapping components) shows
                 // the stroke along each internal overlap as dark seams inside the
-                // letters. The SwiftUI hero gets its outline from stacked shadows
-                // of the composite fill instead (`.skinHeroTitle()`).
+                // letters. The SwiftUI hero gets its outline from a ring of
+                // copies behind the fill instead (`.skinHeroTitle()`).
                 let drop = NSShadow()
                 drop.shadowColor = UIColor(outline.shadow)
                 drop.shadowOffset = outline.shadowOffset
@@ -251,12 +251,23 @@ extension Font {
                 if let fill = outline.fill { largeAttributes[.foregroundColor] = UIColor(fill) }
                 largeAttributes[.shadow] = drop
             }
+            bar.largeTitleTextAttributes = largeAttributes.isEmpty ? nil : largeAttributes
+            // Foil by night only (`Skin.titleFoil`). A pattern color and its
+            // drop cannot follow the appearance from inside one attribute set,
+            // so each appearance takes its own. Both are set, for every skin:
+            // UIKit puts back only what an appearance's own proxy names, so a
+            // bar that had worn the night's foil would keep it by day, and a
+            // foil skin's would outlive the skin.
+            var nightAttributes = largeAttributes
             if let foil = skin.titleFoil {
                 let lineHeight = (largeFont ?? UIFont.preferredFont(forTextStyle: large)).lineHeight
-                largeAttributes[.foregroundColor] = foilPattern(foil, height: lineHeight)
-                largeAttributes[.shadow] = foilDrop(foil)
+                nightAttributes[.foregroundColor] = foilPattern(foil, height: lineHeight)
+                nightAttributes[.shadow] = foilDrop(foil)
             }
-            bar.largeTitleTextAttributes = largeAttributes.isEmpty ? nil : largeAttributes
+            UINavigationBar.appearance(for: UITraitCollection(userInterfaceStyle: .light))
+                .largeTitleTextAttributes = largeAttributes.isEmpty ? nil : largeAttributes
+            UINavigationBar.appearance(for: UITraitCollection(userInterfaceStyle: .dark))
+                .largeTitleTextAttributes = nightAttributes.isEmpty ? nil : nightAttributes
         }
 
         /// The system face in a design (`.rounded` for Tsuki), for the bar — a

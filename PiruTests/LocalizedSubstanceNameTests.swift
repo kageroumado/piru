@@ -26,6 +26,8 @@ struct LocalizedSubstanceNameTests {
         #expect(tag("pt-PT") == "pt-BR")
         #expect(tag("ru") == "ru")
         #expect(tag("ru-RU") == "ru")
+        #expect(tag("tr") == "tr")
+        #expect(tag("tr-TR") == "tr")
         #expect(tag("en") == nil)
         #expect(tag("Base") == nil)
     }

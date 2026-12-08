@@ -3,7 +3,7 @@ import Testing
 @testable import Piru
 
 @Suite("GS1 Parser")
-struct GS1ParserTests {
+nonisolated struct GS1ParserTests {
     /// FNC1 group separator.
     private static let gs = "\u{1D}"
 

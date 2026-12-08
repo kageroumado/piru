@@ -1,0 +1,111 @@
+{
+  "name": "Green Tea Extract",
+  "aliases": [
+    "Camellia sinensis",
+    "Green Tea Catechins",
+    "GTE",
+    "Polyphenon E"
+  ],
+  "category": "Supplement",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {}
+    }
+  ],
+  "halfLifeMinutes": 204,
+  "halfLifeSource": "pmid:12376503",
+  "halfLifeNotes": "Half-life of EGCG, the main catechin, not of the extract as a whole; a non-decaffeinated extract also carries caffeine, which clears on its own schedule. 3.4 ± 0.3 h for total (free and conjugated) EGCG after a single dose of green tea solids, 20 mg/kg dissolved in water and taken fasting, in 8 healthy adults over three repeated experiments; EGCG given in decaffeinated tea or in pure form did not differ in half-life (Lee 2002). With purified EGCG taken fasting, mean terminal half-lives ranged from 1.9 to 4.6 h across single doses of 50 to 1,600 mg, and plasma EGCG peaked 1.3 to 2.2 h after the dose (Ullmann 2003). Taken fasting, an extract gave a more than 3.5-fold higher peak of free EGCG than taken with food (Chow 2005).",
+  "mechanismOfAction": {
+    "summary": "Catechin Polyphenol Mixture (EGCG); Caffeine Unless Decaffeinated",
+    "description": "Its pharmacology is that of its constituents: catechins, chiefly epigallocatechin gallate (EGCG), and, unless decaffeinated, caffeine. Little EGCG reaches the blood, with a half-life of a few hours; fasting gave over 3.5-fold the peak free EGCG of a dose taken with food. EGCG inhibits COMT in liver extracts, but a high single dose did not inhibit it in 24 volunteers' red cells. Green tea and EGCG-rich extract sharply lower some drugs' blood levels, possibly by blocking the gut transporter OATP1A2. An extract with caffeine raised daily energy use 4% in a one-day chamber study where the same caffeine alone did not; over 12 weeks one changed neither resting energy use nor body composition.",
+    "primaryTargets": [
+      "OATP1A2 (inhibited in vitro; proposed gut mechanism)",
+      "Catechol-O-methyltransferase (in vitro)"
+    ],
+    "references": [
+      "doi:10.1177/147323000303100205",
+      "doi:10.1158/1078-0432.CCR-04-2549",
+      "doi:10.1124/dmd.31.5.572",
+      "doi:10.1016/j.ejphar.2014.06.014",
+      "doi:10.1038/clpt.2013.241",
+      "doi:10.1007/s00228-018-2436-2",
+      "doi:10.1093/ajcn/70.6.1040",
+      "doi:10.3945/jn.114.207829"
+    ]
+  },
+  "description": "Green tea extract is a concentrate of the unfermented leaf of Camellia sinensis, sold as a food supplement. Its makeup varies by product: EGCG, the main catechin, makes up from about 14% of one freeze-dried green tea extract to over 90% of purified preparations, and caffeine ranges from traces in decaffeinated extracts to 7% in one studied extract. Milligrams of extract therefore say little about the EGCG or caffeine taken; regulators count EGCG. Single doses of EGCG have no established felt effect: one study found more self-rated calm, another no change in mood or cognition. In a cancer trial of a caffeinated extract, the dose-limiting side effects were those of caffeine.\n\nThe risk that matters is to the liver. In a year-long trial of a decaffeinated extract at 843 mg EGCG a day, taken with meals, 26 of 513 women developed moderate or worse liver test abnormalities against 4 of 508 on placebo; ALT fell after stopping and rose again on rechallenge. In 2018 the European Food Safety Authority concluded that 800 mg EGCG a day or more as a supplement raises liver enzymes, that no EGCG dose from extracts could be identified as safe, and that liver injury had been reported with one product at 375 mg EGCG a day. In a US registry, green tea was judged the likely cause in 40 cases of drug-induced liver injury, which its authors called the major single cause of liver injury from herbal supplements; injury appeared a median of 72 days after starting (15 to 448), and 72% of those patients carried the immune gene variant HLA-B*35:01, against about 11% of population controls. Since 2022 the EU caps foods with added green tea extract, supplements included, below 800 mg EGCG a day and requires labels to state EGCG per portion and to warn against use on an empty stomach, alongside other green tea products the same day, in pregnancy, while breastfeeding, and under 18. The US Pharmacopeia's monograph for powdered decaffeinated green tea extract requires a similar label caution for products claiming USP compliance. The empty-stomach warning rests on higher EGCG exposure when fasting in people and on toxicity in fasted dogs.\n\nGreen tea lowers blood levels of several drugs. Two weeks of brewed green tea cut blood levels of the beta-blocker nadolol by 85% and blunted its effect on blood pressure; an EGCG-rich extract lowered lisinopril exposure by about two-thirds and fexofenadine by 70%. Its effect on drug-metabolizing CYP enzymes was small. In a Cochrane review, green tea preparations produced no clinically important weight loss.",
+  "descriptionReferences": [
+    "doi:10.2903/j.efsa.2018.5239",
+    "doi:10.1158/1940-6207.CAPR-17-0160",
+    "doi:10.1002/hep.31538",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2340",
+    "doi:10.1016/j.toxrep.2020.02.008",
+    "doi:10.1158/1078-0432.CCR-04-2549",
+    "doi:10.1038/clpt.2013.241",
+    "doi:10.1111/cts.12905",
+    "doi:10.1002/cpt.2682",
+    "doi:10.1158/1055-9965.EPI-06-0365",
+    "doi:10.1002/14651858.CD008650.pub2",
+    "doi:10.1177/147323000303100205",
+    "doi:10.1002/hup.1263",
+    "pmid:11251015",
+    "pmid:12376503",
+    "pmid:12960117",
+    "doi:10.1016/j.appet.2011.11.016"
+  ],
+  "misconceptions": [
+    {
+      "claim": "Green tea extract is an effective weight-loss supplement.",
+      "correction": "In trials it does **not produce clinically meaningful weight loss**. A Cochrane review found a pooled difference of 0.04 kg across six trials outside Japan, judged not clinically important; eight trials in Japan, too different to pool, favored green tea by 0.2 to 3.5 kg. An earlier meta-analysis estimated a 1.3 kg loss, which its authors called a small effect, and over 12 weeks an extract changed neither resting energy expenditure nor body composition.",
+      "citations": [
+        {
+          "ref": "doi:10.1002/14651858.CD008650.pub2",
+          "note": "Cochrane review, 2012"
+        },
+        {
+          "ref": "doi:10.1038/ijo.2009.135",
+          "note": "meta-analysis, −1.31 kg"
+        },
+        {
+          "ref": "doi:10.3945/jn.114.207829",
+          "note": "12-week randomized trial"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "EFSA Panel on Food Additives and Nutrient Sources added to Food (ANS). Scientific opinion on the safety of green tea catechins. EFSA J 2018;16(4):5239; doi:10.2903/j.efsa.2018.5239",
+    "Commission Regulation (EU) 2022/2340, Annex (green tea extracts containing (-)-epigallocatechin-3-gallate), Official Journal of the European Union, 2022; https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2340",
+    "European Medicines Agency, HMPC. Community herbal monograph on Camellia sinensis (L.) Kuntze, non fermentatum folium (EMA/HMPC/283630/2012); https://www.ema.europa.eu/en/medicines/herbal/camelliae-sinensis-non-fermentatum-folium",
+    "Oketch-Rabah HA, Roe AL, Rider CV, et al. United States Pharmacopeia (USP) comprehensive review of the hepatotoxicity of green tea extracts. Toxicol Rep 2020;7:386-402; doi:10.1016/j.toxrep.2020.02.008",
+    "Lee MJ, Maliakal P, Chen L, et al. Pharmacokinetics of tea catechins after ingestion of green tea and (-)-epigallocatechin-3-gallate by humans: formation of different metabolites and individual variability. Cancer Epidemiol Biomarkers Prev 2002;11(10 Pt 1):1025-1032; https://pubmed.ncbi.nlm.nih.gov/12376503/",
+    "Ullmann U, Haller J, Decourt J, et al. A single ascending dose study of epigallocatechin gallate in healthy volunteers. J Int Med Res 2003;31(2):88-101; doi:10.1177/147323000303100205",
+    "Chow HHS, Hakim IA, Vining DR, et al. Effects of dosing condition on the oral bioavailability of green tea catechins after single-dose administration of Polyphenon E in healthy individuals. Clin Cancer Res 2005;11(12):4627-4633; doi:10.1158/1078-0432.CCR-04-2549",
+    "Chow HH, Cai Y, Hakim IA, et al. Pharmacokinetics and safety of green tea polyphenols after multiple-dose administration of epigallocatechin gallate and Polyphenon E in healthy individuals. Clin Cancer Res 2003;9(9):3312-3319; https://pubmed.ncbi.nlm.nih.gov/12960117/",
+    "Chow HHS, Hakim IA, Vining DR, et al. Effects of repeated green tea catechin administration on human cytochrome P450 activity. Cancer Epidemiol Biomarkers Prev 2006;15(12):2473-2476; doi:10.1158/1055-9965.EPI-06-0365",
+    "Lu H, Meng X, Yang CS. Enzymology of methylation of tea catechins and inhibition of catechol-O-methyltransferase by (-)-epigallocatechin gallate. Drug Metab Dispos 2003;31(5):572-579; doi:10.1124/dmd.31.5.572",
+    "Misaka S, Yatabe J, Muller F, et al. Green tea ingestion greatly reduces plasma concentrations of nadolol in healthy subjects. Clin Pharmacol Ther 2014;95(4):432-438; doi:10.1038/clpt.2013.241",
+    "Abe O, Ono T, Sato H, et al. Role of (-)-epigallocatechin gallate in the pharmacokinetic interaction between nadolol and green tea in healthy volunteers. Eur J Clin Pharmacol 2018;74(6):775-783; doi:10.1007/s00228-018-2436-2",
+    "Misaka S, Ono Y, Uchida A, et al. Impact of green tea catechin ingestion on the pharmacokinetics of lisinopril in healthy volunteers. Clin Transl Sci 2021;14(2):476-480; doi:10.1111/cts.12905",
+    "Misaka S, Ono Y, Taudte RV, et al. Exposure of fexofenadine, but not pseudoephedrine, is markedly decreased by green tea extract in healthy volunteers. Clin Pharmacol Ther 2022;112(3):627-634; doi:10.1002/cpt.2682",
+    "Dulloo AG, Duret C, Rohrer D, et al. Efficacy of a green tea extract rich in catechin polyphenols and caffeine in increasing 24-h energy expenditure and fat oxidation in humans. Am J Clin Nutr 1999;70(6):1040-1045; doi:10.1093/ajcn/70.6.1040",
+    "Janssens PL, Hursel R, Westerterp-Plantenga MS. Long-term green tea extract supplementation does not affect fat absorption, resting energy expenditure, and body composition in adults. J Nutr 2015;145(5):864-870; doi:10.3945/jn.114.207829",
+    "Yu Z, Samavat H, Dostal AM, et al. Effect of green tea supplements on liver enzyme elevation: results from a randomized intervention study in the United States. Cancer Prev Res 2017;10(10):571-579; doi:10.1158/1940-6207.CAPR-17-0160",
+    "Hoofnagle JH, Bonkovsky HL, Phillips EJ, et al. HLA-B*35:01 and green tea-induced liver injury. Hepatology 2021;73(6):2484-2493; doi:10.1002/hep.31538",
+    "Pisters KM, Newman RA, Coldman B, et al. Phase I trial of oral green tea extract in adult patients with solid tumors. J Clin Oncol 2001;19(6):1830-1838; https://pubmed.ncbi.nlm.nih.gov/11251015/",
+    "Jurgens TM, Whelan AM, Killian L, et al. Green tea for weight loss and weight maintenance in overweight or obese adults. Cochrane Database Syst Rev 2012;(12):CD008650; doi:10.1002/14651858.CD008650.pub2",
+    "Hursel R, Viechtbauer W, Westerterp-Plantenga MS. The effects of green tea on weight loss and weight maintenance: a meta-analysis. Int J Obes 2009;33(9):956-961; doi:10.1038/ijo.2009.135",
+    "Scholey A, Downey LA, Ciorciari J, et al. Acute neurocognitive effects of epigallocatechin gallate (EGCG). Appetite 2012;58(2):767-770; doi:10.1016/j.appet.2011.11.016",
+    "Wightman EL, Haskell CF, Forster JS, Veasey RC, Kennedy DO. Epigallocatechin gallate, cerebral blood flow parameters, cognitive performance and mood in healthy humans: a double-blind, placebo-controlled, crossover investigation. Hum Psychopharmacol 2012;27(2):177-186; doi:10.1002/hup.1263"
+  ],
+  "tags": [
+    "supplement",
+    "OTC",
+    "herbal",
+    "polyphenol",
+    "hepatotoxicity-risk"
+  ]
+}

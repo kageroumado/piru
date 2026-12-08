@@ -4,6 +4,7 @@
     "Coenzyme Q10",
     "Ubiquinol",
     "Ubiquinone",
+    "Ubidecarenone",
     "Coenzyme Q",
     "CoQ"
   ],
@@ -13,37 +14,61 @@
     {
       "route": "oral",
       "unit": "mg",
-      "doses": {
-        "threshold": 50,
-        "light": {
-          "lower": 100,
-          "upper": 200
-        },
-        "common": {
-          "lower": 200,
-          "upper": 400
-        },
-        "strong": {
-          "lower": 400,
-          "upper": 600
-        },
-        "heavy": 1200
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 100,
+        "highAmount": 100,
+        "frequency": "3×/day",
+        "courseDuration": "2 years",
+        "notes": "Regimen of the Q-SYMBIO randomized trial in chronic heart failure, a trial protocol and not a recommendation.",
+        "source": "doi:10.1016/j.jchf.2014.06.008"
       }
     }
   ],
   "effects": [
     "Mitochondrial electron transport chain component — ATP synthesis",
-    "Ubiquinol (reduced form) has superior bioavailability, especially in older adults",
     "Statin-induced CoQ10 depletion hypothesis — evidence for supplementation mixed",
     "Investigated for heart failure, migraine prevention, and male fertility",
     "Take with fat-containing meal — highly lipophilic",
     "Very safe; mild GI symptoms occasionally reported"
   ],
+  "mechanismOfAction": {
+    "summary": "Mitochondrial Electron Carrier and Membrane Antioxidant (Endogenous Role)",
+    "description": "The body makes coenzyme Q10 itself. In mitochondria it carries electrons from complexes I and II to complex III; reduced, as ubiquinol, it is an antioxidant in cell membranes, directly and by regenerating vitamin E. By mouth it raises blood levels: in volunteers it enriched ubiquinol about fourfold in plasma and LDL, which then resisted oxidation longer in vitro. Uptake elsewhere is less settled: it raised plasma but not muscle levels in young men; in cardiac surgery it raised heart levels and mitochondrial efficiency, but hemodynamics and troponin release did not differ; in rats only liver and plasma rose. No cited work shows a supplement changing energy production in a healthy person.",
+    "references": [
+      "doi:10.2147/ndt.s5212",
+      "doi:10.1080/07315724.2001.10719063",
+      "doi:10.1016/0005-2760(92)90237-p",
+      "doi:10.1123/ijsn.9.2.166",
+      "doi:10.1016/j.jtcvs.2004.03.034",
+      "doi:10.1093/jn/126.9.2089"
+    ]
+  },
+  "description": "Coenzyme Q10 is a fat-soluble quinone the body makes itself. It is sold as the oxidized form, ubiquinone, or the reduced form, ubiquinol; about 80% of the coenzyme in blood is ubiquinol, and that ratio did not change with ubiquinone supplementation. After a single 100 mg oral dose of deuterium-labeled CoQ10, plasma levels peaked at about 6.5 hours and the terminal half-life was about 33 hours. How much reaches the blood varies with the formulation, and the best-absorbed products in one crossover comparison were soft-gel capsules of either form. Trials in Parkinson disease have used up to 2,400 mg a day with vitamin E (early disease, phase III, no evidence of clinical benefit) and 3,000 mg a day, also with vitamin E, in a 17-patient open-label pilot where 13 reached the top dose. None of the cited studies describes a felt effect from a single dose.",
+  "descriptionReferences": [
+    "doi:10.2147/ndt.s5212",
+    "doi:10.1016/0005-2760(92)90237-p",
+    "pmid:3781673",
+    "doi:10.1016/j.nut.2018.05.020",
+    "doi:10.1001/jamaneurol.2014.131",
+    "pmid:15246848"
+  ],
   "halfLifeMinutes": 1991,
   "sources": [
-    "https://ods.od.nih.gov/factsheets/Coenzyme-Q10-HealthProfessional/",
+    "https://www.nccih.nih.gov/health/coenzyme-q10",
+    "https://www.cancer.gov/about-cancer/treatment/cam/hp/coenzyme-q10-pdq",
     "https://pubchem.ncbi.nlm.nih.gov/compound/5281915",
-    "https://en.wikipedia.org/wiki/Coenzyme_Q10"
+    "Spindler M, Beal MF, Henchcliffe C. Coenzyme Q10 effects in neurodegenerative disease. Neuropsychiatr Dis Treat 2009;5:597-610; doi:10.2147/ndt.s5212",
+    "Crane FL. Biochemical functions of coenzyme Q10. J Am Coll Nutr 2001;20(6):591-598; doi:10.1080/07315724.2001.10719063",
+    "Mohr D, Bowry VW, Stocker R. Dietary supplementation with coenzyme Q10 results in increased levels of ubiquinol-10 within circulating lipoproteins and increased resistance of human low-density lipoprotein to the initiation of lipid peroxidation. Biochim Biophys Acta 1992;1126(3):247-254; doi:10.1016/0005-2760(92)90237-p",
+    "Svensson M et al. Effect of Q10 supplementation on tissue Q10 levels and adenine nucleotide catabolism during high-intensity exercise. Int J Sport Nutr 1999;9(2):166-180; doi:10.1123/ijsn.9.2.166",
+    "Rosenfeldt F et al. Coenzyme Q10 therapy before cardiac surgery improves mitochondrial function and in vitro contractility of myocardial tissue. J Thorac Cardiovasc Surg 2005;129(1):25-32; doi:10.1016/j.jtcvs.2004.03.034",
+    "Zhang Y, Turunen M, Appelkvist EL. Restricted uptake of dietary coenzyme Q is in contrast to the unrestricted uptake of alpha-tocopherol into rat organs and cells. J Nutr 1996;126(9):2089-2097; doi:10.1093/jn/126.9.2089",
+    "Tomono Y et al. Pharmacokinetic study of deuterium-labelled coenzyme Q10 in man. Int J Clin Pharmacol Ther Toxicol 1986;24(10):536-541; https://pubmed.ncbi.nlm.nih.gov/3781673/",
+    "López-Lluch G et al. Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization. Nutrition 2019;57:133-140; doi:10.1016/j.nut.2018.05.020",
+    "Parkinson Study Group QE3 Investigators, Beal MF et al. A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit. JAMA Neurol 2014;71(5):543-552; doi:10.1001/jamaneurol.2014.131",
+    "Shults CW, Beal MF, Song D, Fontaine D. Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease. Exp Neurol 2004;188(2):491-494; doi:10.1016/j.expneurol.2004.05.003; pmid:15246848",
+    "Mortensen SA et al. The effect of coenzyme Q10 on morbidity and mortality in chronic heart failure: results from Q-SYMBIO: a randomized double-blind trial. JACC Heart Fail 2014;2(6):641-649; doi:10.1016/j.jchf.2014.06.008"
   ],
   "tags": [
     "supplement",
@@ -54,5 +79,11 @@
     "cardiovascular"
   ],
   "halfLifeSource": "pmid:3781673",
-  "halfLifeNotes": "Terminal t½ 33.19 ± 5.32 h after a single 100 mg oral dose of deuterium-labeled d5-CoQ10 in 16 healthy males; the stable label is what separates exogenous dose from the large endogenous pool, and unlabeled-supplement estimates range ~22-92 h depending on formulation and baseline handling."
+  "halfLifeNotes": "Terminal t½ 33.19 ± 5.32 h after a single 100 mg oral dose of deuterium-labeled d5-CoQ10 in 16 healthy males; the stable label is what separates exogenous dose from the large endogenous pool, and unlabeled-supplement estimates range ~22-92 h depending on formulation and baseline handling.",
+  "cas": "303-98-0",
+  "pubchemCID": 5281915,
+  "inchikey": "ACTIUHUUMQJHFO-UPTCCGCDSA-N",
+  "formula": "C59H90O4",
+  "molarMass": 863.3,
+  "smiles": "CC1=C(C(=O)C(=C(C1=O)OC)OC)C/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CC/C=C(\\C)/CCC=C(C)C"
 }

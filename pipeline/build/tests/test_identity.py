@@ -237,6 +237,7 @@ _MULTI_COMPONENT_OK = {
     "Cisatracurium": "a bis-quaternary ammonium dication with its besylate counter-ions",
     "Tuinal": "a mixture: secobarbital and amobarbital sodium",
     "Nabiximols": "a mixture: THC and CBD",
+    "Vitamin B12": "cyanocobalamin, a cobalt complex: SMILES writes the corrin, cyanide and Co(III) apart",
 }
 #: Rows that still store a salt as the substance. Each one is a defect to fix
 #: (the free base, with the salt in its alias), never a row to add: the list

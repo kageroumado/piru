@@ -11,6 +11,8 @@ struct BodyLoadRowLabel: View {
     let total: Double
     let unit: String
     let status: BodyLoadStatus?
+    /// Modeled blood alcohol, shown in parentheses after the amount.
+    var bloodAlcohol: BloodAlcoholEstimate?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -22,12 +24,23 @@ struct BodyLoadRowLabel: View {
                 nameCluster
                 trailingReadout
             } else {
-                HStack(alignment: .center, spacing: Spacing.md) {
-                    nameCluster
-                        .lineLimit(1)
-                    Spacer(minLength: 8)
-                    trailingReadout
-                        .lineLimit(1)
+                // A readout carrying blood alcohol ("14.5 / 40 g (31 mg/100 mL)")
+                // outgrows the row at the larger text sizes, so it drops under the name.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: Spacing.md) {
+                        nameCluster
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        trailingReadout
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        nameCluster
+                            .lineLimit(1)
+                        trailingReadout
+                            .lineLimit(1)
+                    }
                 }
             }
             statusLine
@@ -68,8 +81,9 @@ struct BodyLoadRowLabel: View {
     }
 
     /// "33 / 110 mg" — remaining (primary, rounded) over the session total
-    /// (secondary), unit trailing. Compact so seven glyphs don't take on the mass
-    /// of the hero readout.
+    /// (secondary), unit trailing, then any blood alcohol in parentheses in the
+    /// total's style: "14.5 / 40 g (0.31 g/L)". Compact so the glyphs don't take
+    /// on the mass of the hero readout.
     private func cumulativeReadout(remaining: Double) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
             Text(remaining.doseFormatted)
@@ -83,10 +97,23 @@ struct BodyLoadRowLabel: View {
                 .foregroundStyle(Theme.secondaryLabel)
             Text(unit)
                 .captionSecondary()
+            if let bloodAlcohol {
+                Text(verbatim: " (\(bloodAlcohol.formattedConcentration))")
+                    .font(.system(.subheadline, design: .rounded).weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
         }
         .monospacedDigit()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(remaining.doseFormatted) of \(total.doseFormatted) \(unit) remaining"))
+        .accessibilityLabel(cumulativeAccessibilityLabel(remaining: remaining))
+    }
+
+    private func cumulativeAccessibilityLabel(remaining: Double) -> Text {
+        if let bloodAlcohol {
+            Text("\(remaining.doseFormatted) of \(total.doseFormatted) \(unit) remaining, estimated blood alcohol \(bloodAlcohol.formattedConcentration)")
+        } else {
+            Text("\(remaining.doseFormatted) of \(total.doseFormatted) \(unit) remaining")
+        }
     }
 
     /// The secondary line, in the dose row's meta size (`.subheadline`, secondary):
@@ -96,15 +123,20 @@ struct BodyLoadRowLabel: View {
     private var statusLine: some View {
         switch status {
         case let .eliminating(percent, clear, _):
-            Group {
-                if let clear {
-                    Text("\(percent)% eliminated in model · threshold ~\(clear)")
-                } else {
-                    Text("\(percent)% eliminated in model")
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Group {
+                    if let clear {
+                        Text("\(percent)% eliminated in model · threshold ~\(clear)")
+                    } else {
+                        Text("\(percent)% eliminated in model")
+                    }
+                }
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.8)
+                if let bloodAlcohol {
+                    BloodAlcoholCaption(estimate: bloodAlcohol)
                 }
             }
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .font(.subheadline)
             .foregroundStyle(Theme.secondaryLabel)
@@ -132,10 +164,9 @@ struct BodyLoadRowLabel: View {
 /// (everything cleared) it shows re-dose totals alone; a session of single
 /// doses that have all worn off shows nothing.
 ///
-/// The model is built here, in a body that holds no state, so it is rebuilt
-/// only when the entries or colors change. The fold state lives in
-/// ``SessionBodyLoadRows``, so expanding a curve re-renders the rows without
-/// rebuilding the model.
+/// The model is built here and rebuilt when the entries, colors, body weight or
+/// current minute change. The fold state lives in ``SessionBodyLoadRows``, so
+/// expanding a curve re-renders the rows without rebuilding the model.
 struct SessionBodyLoadSection: View {
     let entries: [DoseEntry]
     let colorMap: [String: Color]
@@ -148,12 +179,18 @@ struct SessionBodyLoadSection: View {
     /// "cleared" placeholder row (the dose detail's behavior).
     var activeOnly = false
 
+    /// The minute the model is computed for, advanced by the section header's
+    /// task: a `TimelineView` here would wrap the `Section`, and a `List` then
+    /// draws the section's header and footer as ordinary rows.
+    @State private var now = Date.now
+
     var body: some View {
-        let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap)
+        let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap, now: now)
         SessionBodyLoadRows(
             model: model,
             header: header,
             isShown: !model.isEmpty && !(activeOnly && model.active.isEmpty),
+            advanceClock: { now = .now },
         )
     }
 }
@@ -164,6 +201,8 @@ private struct SessionBodyLoadRows: View {
     let model: SessionBodyLoadModel
     let header: LocalizedStringKey
     let isShown: Bool
+    /// Moves the model to the current minute.
+    let advanceClock: () -> Void
 
     /// Which substances have their elimination curve expanded in place.
     @State private var expanded: Set<String> = []
@@ -189,7 +228,16 @@ private struct SessionBodyLoadRows: View {
                     .accessibilityElement(children: .combine)
                 }
             } header: {
+                // The clock rides on the header: a modifier on the `Section`
+                // is copied to every row, and so would its loop be.
                 Text(header)
+                    .task {
+                        while !Task.isCancelled {
+                            advanceClock()
+                            let intoMinute = Date.now.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60)
+                            try? await Task.sleep(for: .seconds(60 - intoMinute))
+                        }
+                    }
             } footer: {
                 if !model.active.isEmpty {
                     Text("How much is estimated to be in your body, using only data from this session.")
@@ -201,6 +249,11 @@ private struct SessionBodyLoadRows: View {
                 guard !didSeedExpansion else { return }
                 didSeedExpansion = true
                 if let first = model.active.first { expanded.insert(first.id) }
+            }
+            if model.bloodAlcoholAssumesDefaultWeight {
+                Section {
+                    AddWeightLink()
+                }
             }
         }
     }
@@ -230,6 +283,7 @@ private struct SessionBodyLoadRows: View {
                         clear: row.clearText,
                         remaining: row.remaining,
                     ),
+                    bloodAlcohol: row.bloodAlcohol,
                 )
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))

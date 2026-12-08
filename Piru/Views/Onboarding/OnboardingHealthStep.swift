@@ -44,7 +44,7 @@ struct OnboardingHealthStep: View {
                             .sectionLabel()
                         Spacer()
                     }
-                    InventoryStepperRow(value: $weightKg, unit: "kg", label: "Your body weight", stepBasis: 10)
+                    BodyWeightStepper(weightKg: $weightKg)
                         .padding(.horizontal, Spacing.lg)
                         .padding(.vertical, Spacing.xs)
                         .themeCapsule()

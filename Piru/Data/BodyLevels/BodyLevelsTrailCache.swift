@@ -25,6 +25,7 @@ nonisolated enum BodyLevelsTrailCache {
         let customSignature: Int
         let databaseSignature: String
         let appBuild: String
+        var bodyWeightKg = PKModel.referenceBodyWeightKg
         /// Whose store the trail was built from; generations count per profile.
         var profileID = ProfileScope.currentID
     }

@@ -263,8 +263,7 @@ private struct SubstanceDetailHeader: View {
                 bylineLayout {
                     CategoryChip(category: substance.category)
                     if let formula = substance.formula {
-                        Text(verbatim: ChemicalFormula.typeset(formula))
-                            .font(.footnote)
+                        ChemicalFormula.text(formula, style: .footnote)
                             .foregroundStyle(Theme.secondaryLabel)
                             .lineLimit(1)
                     }

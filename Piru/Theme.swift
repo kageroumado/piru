@@ -88,6 +88,7 @@ struct SkinnedRoot<Content: View>: View {
             .tint(Theme.accent)
             .fontDesign(skins.current.fontDesign)
             .preferredColorScheme(skins.colorScheme.colorScheme)
+            .presentedAppearance(skins.colorScheme.colorScheme)
             .onAppear { SkinNavigationTitles.apply(skins.current) }
             .onChange(of: skins.current) { _, skin in SkinNavigationTitles.apply(skin) }
     }
@@ -163,10 +164,15 @@ struct ThemedBackground<S: Shape>: ViewModifier {
                 }
             }
         case let .edged(stroke, strokeWidth, shadow, shadowOffset):
+            // A bracketed card is the site's panel: the page shows through
+            // it a little, it has no edge, and its corners are marked.
+            let brackets = insetDash ? skin.cardBrackets : nil
             content.background {
                 shape.fill(shadow).offset(shadowOffset)
-                shape.fill(Theme.cardBackground)
-                shape.stroke(stroke, lineWidth: strokeWidth)
+                shape.fill(Theme.cardBackground.opacity(brackets == nil ? 1 : 0.86))
+                if brackets == nil {
+                    shape.stroke(stroke, lineWidth: strokeWidth)
+                }
                 if insetDash, let dash = skin.cardInsetDash {
                     // `ConcentricRectangle` is not insettable; a padded frame
                     // draws the same shape 5pt inside the card.
@@ -174,8 +180,34 @@ struct ThemedBackground<S: Shape>: ViewModifier {
                         .stroke(dash.opacity(0.55), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                         .padding(5)
                 }
+                if let brackets {
+                    CornerBrackets().stroke(brackets, lineWidth: 1)
+                }
             }
         }
+    }
+}
+
+/// The site's `--brackets`: a short square mark at each corner of a panel's
+/// box, and nothing between them. Square whatever the card's own shape is:
+/// nothing on ely.pink is rounded.
+private nonisolated struct CornerBrackets: Shape {
+    /// How far a mark runs along each side from its corner.
+    var reach: CGFloat = 12
+
+    func path(in rect: CGRect) -> Path {
+        // Half a point in, so a one-point stroke lands on whole pixels.
+        let box = rect.insetBy(dx: 0.5, dy: 0.5)
+        let run = min(reach, box.width / 3, box.height / 3)
+        var path = Path()
+        for (x, dx) in [(box.minX, run), (box.maxX, -run)] {
+            for (y, dy) in [(box.minY, run), (box.maxY, -run)] {
+                path.move(to: CGPoint(x: x + dx, y: y))
+                path.addLine(to: CGPoint(x: x, y: y))
+                path.addLine(to: CGPoint(x: x, y: y + dy))
+            }
+        }
+        return path
     }
 }
 

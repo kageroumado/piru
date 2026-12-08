@@ -1,0 +1,83 @@
+{
+  "name": "L-Citrulline",
+  "aliases": [
+    "Citrulline",
+    "N5-Carbamoyl-L-ornithine"
+  ],
+  "category": "Supplement",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {}
+    }
+  ],
+  "halfLifeMinutesMin": 39,
+  "halfLifeMinutesMax": 68,
+  "halfLifeSource": "doi:10.1017/S0007114507841110",
+  "halfLifeNotes": "Apparent half-life of the rise over baseline after single oral loads of 2, 5, 10 and 15 g in water in 8 fasting healthy men: 0.65 h at 2 g, 0.90 h at 5 g, 1.01 h at 10 g and 1.14 h at 15 g, increasing linearly with dose (Moinard 2008, Table 1); the fit carried an additive constant for the body's own level. Plasma citrulline peaked at 0.64 to 0.94 h. Clearance fell with dose up to 10 g, and at 15 g plasma arginine rose less than expected, which the authors attribute to saturation of the kidney's conversion of citrulline to arginine. In a one-week twice-daily study, a half-life could not be calculated even from baseline- and placebo-corrected data (Schwedhelm 2008).",
+  "pubchemCID": 9750,
+  "inchikey": "RHGKLRLOHDJJDR-BYPYZUCNSA-N",
+  "smiles": "C(C[C@@H](C(=O)O)N)CNC(=O)N",
+  "cas": "372-75-8",
+  "formula": "C6H13N3O3",
+  "molarMass": 175.19,
+  "mechanismOfAction": {
+    "summary": "Arginine Precursor; Nitric Oxide Cycle Intermediate",
+    "description": "L-citrulline is an amino acid the body makes, mainly in the small intestine, and turns into arginine in two enzymatic steps, mainly in the kidney; nitric oxide synthase gives it back when it makes nitric oxide from arginine. Much of oral arginine is broken down in the gut wall and liver, while oral citrulline passes through: in healthy volunteers selected for high plasma ADMA, 0.75 g twice daily raised plasma arginine about as much as twice that dose of arginine, and 3 g twice daily also raised urinary nitrate and cGMP, markers of nitric oxide production, without improving flow-mediated dilation after one week. Its route through the organs was mapped in rats.",
+    "primaryTargets": [
+      "Argininosuccinate synthase (substrate)"
+    ],
+    "references": [
+      "doi:10.1111/j.1365-2125.2007.02990.x",
+      "doi:10.1017/S0007114507841110",
+      "doi:10.1007/s40272-020-00384-5",
+      "doi:10.1152/ajpendo.1981.241.6.E473"
+    ]
+  },
+  "description": "L-citrulline is an amino acid the body makes, mostly in the small intestine, and converts to arginine, mostly in the kidney (the organ route was mapped in rats). Watermelon is a food source. Much of oral arginine is broken down in the gut and liver before it reaches the blood; oral citrulline is not, so in healthy volunteers selected for high plasma ADMA, 0.75 g of citrulline twice daily raised plasma arginine about as much as twice that dose of arginine, and 3 g twice daily raised it further. After single doses of 2 to 15 g, plasma citrulline peaked in under an hour, rose 10- to 100-fold over its own level and was back to baseline within 3 to 5 hours by the study's results (5 to 8 hours by its discussion); less than 5% of the dose left in urine. Amounts here are of citrulline itself: citrulline malate sold as 2:1 would be two-thirds citrulline by weight, but five products labeled 2:1 measured between 53% and 66%. In France, citrulline malate is a nonprescription adjunct treatment for functional asthenia, labeled for adults at three 1 g sachets a day, for no more than four weeks; the EU food safety authority found that a cause-and-effect relationship between citrulline malate and faster recovery from muscle fatigue after exercise had not been established. In some urea cycle disorders it is given in place of arginine. In exercise trials, single pre-exercise doses showed a small benefit on strength and power and on repetitions to failure (6 to 8 g citrulline malate, 40 to 60 minutes before), while pooled trials found none on endurance in young healthy adults and none on muscle strength in resistance-trained adults; a 2026 pooled analysis of 30 trials of citrulline malate grades the evidence low to very low. Pooled trials disagree on blood pressure: an early analysis of five interventions found no change, and a later one in middle-aged and older adults, pooled with watermelon and citrulline-plus-arginine arms, found systolic pressure about 4 mmHg lower. Single doses up to 15 g caused no side effects and did not change blood pressure in eight healthy men, and up to 24 g a day for four weeks caused no treatment-related adverse events in healthy men; the French label lists rare mild stomach pain at the start of treatment.",
+  "descriptionReferences": [
+    "doi:10.1152/ajpendo.1981.241.6.E473",
+    "doi:10.1017/S0007114507841110",
+    "doi:10.1111/j.1365-2125.2007.02990.x",
+    "doi:10.1186/s12970-018-0245-8",
+    "https://base-donnees-publique.medicaments.gouv.fr/medicament/67643377/extrait",
+    "doi:10.2903/j.efsa.2012.2699",
+    "doi:10.1186/1750-1172-7-32",
+    "doi:10.1007/s40279-019-01091-z",
+    "doi:10.1123/ijsnem.2020-0295",
+    "doi:10.1080/15502783.2023.2209056",
+    "doi:10.1080/19390211.2021.1939473",
+    "doi:10.3390/nu18121881",
+    "doi:10.1007/s11906-018-0898-3",
+    "doi:10.1016/j.clnesp.2025.07.1130",
+    "doi:10.1007/s00726-022-03227-4"
+  ],
+  "sources": [
+    "https://pubchem.ncbi.nlm.nih.gov/compound/9750",
+    "Moinard C, Nicolis I, Neveux N, Darquy S, Bénazeth S, Cynober L. Dose-ranging effects of citrulline administration on plasma amino acids and hormonal patterns in healthy subjects: the Citrudose pharmacokinetic study. Br J Nutr 2008;99(4):855-862; doi:10.1017/S0007114507841110",
+    "Schwedhelm E, Maas R, Freese R, et al. Pharmacokinetic and pharmacodynamic properties of oral L-citrulline and L-arginine: impact on nitric oxide metabolism. Br J Clin Pharmacol 2008;65(1):51-59; doi:10.1111/j.1365-2125.2007.02990.x",
+    "Rashid J, Kumar SS, Job KM, et al. Therapeutic Potential of Citrulline as an Arginine Supplement: A Clinical Pharmacology Review. Paediatr Drugs 2020;22(3):279-293; doi:10.1007/s40272-020-00384-5",
+    "Windmueller HG, Spaeth AE. Source and fate of circulating citrulline. Am J Physiol 1981;241(6):E473-E480; doi:10.1152/ajpendo.1981.241.6.E473",
+    "STIMOL, solution buvable en sachet (malate de citrulline 1 g), Résumé des Caractéristiques du Produit, Biocodex, CIS 67643377, ANSM, mis à jour le 05/08/2024; https://base-donnees-publique.medicaments.gouv.fr/medicament/67643377/extrait",
+    "EFSA NDA Panel. Scientific Opinion on the substantiation of a health claim related to citrulline-malate and faster recovery from muscle fatigue after exercise pursuant to Article 13(5) of Regulation (EC) No 1924/2006. EFSA Journal 2012;10(5):2699; doi:10.2903/j.efsa.2012.2699",
+    "Chappell AJ, Allwood DM, Johns R, et al. Citrulline malate supplementation does not improve German Volume Training performance or reduce muscle soreness in moderately trained males and females. J Int Soc Sports Nutr 2018;15:42; doi:10.1186/s12970-018-0245-8",
+    "Häberle J, Boddaert N, Burlina A, et al. Suggested guidelines for the diagnosis and management of urea cycle disorders. Orphanet J Rare Dis 2012;7:32; doi:10.1186/1750-1172-7-32",
+    "Trexler ET, Persky AM, Ryan ED, et al. Acute Effects of Citrulline Supplementation on High-Intensity Strength and Power Performance: A Systematic Review and Meta-Analysis. Sports Med 2019;49(5):707-718; doi:10.1007/s40279-019-01091-z",
+    "Vårvik FT, Bjørnsen T, Gonzalez AM. Acute Effect of Citrulline Malate on Repetition Performance During Strength Training: A Systematic Review and Meta-Analysis. Int J Sport Nutr Exerc Metab 2021;31(4):350-358; doi:10.1123/ijsnem.2020-0295",
+    "Harnden CS, Agu J, Gascoyne T. Effects of citrulline on endurance performance in young healthy adults: a systematic review and meta-analysis. J Int Soc Sports Nutr 2023;20(1):2209056; doi:10.1080/15502783.2023.2209056",
+    "Aguiar AF, Casonatto J. Effects of Citrulline Malate Supplementation on Muscle Strength in Resistance-Trained Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials. J Diet Suppl 2022;19(6):772-790; doi:10.1080/19390211.2021.1939473",
+    "Wang X, Fan X, Chang J, et al. Effects of Citrulline Malate Supplementation on Exercise Performance: A Systematic Review and Three-Level Meta-Analysis. Nutrients 2026;18(12):1881; doi:10.3390/nu18121881",
+    "Mirenayat MS, Moradi S, Mohammadi H, Rouhani MH. Effect of L-Citrulline Supplementation on Blood Pressure: a Systematic Review and Meta-Analysis of Clinical Trials. Curr Hypertens Rep 2018;20(11):98; doi:10.1007/s11906-018-0898-3",
+    "Luo P, Chen J, Liu K, Zhang J. Does l-citrulline supplementation and watermelon intake reduce blood pressure in middle-aged and older adults? A systematic review and meta-analysis of randomized controlled trials. Clin Nutr ESPEN 2025;69:653-664; doi:10.1016/j.clnesp.2025.07.1130",
+    "Miura N, Morishita K, Yasuda T, Akiduki S, Matsumoto H. Subchronic tolerance trials of graded oral supplementation with ornithine hydrochloride or citrulline in healthy adults. Amino Acids 2023;55(3):299-311; doi:10.1007/s00726-022-03227-4"
+  ],
+  "tags": [
+    "supplement",
+    "OTC",
+    "amino-acid",
+    "arginine-precursor",
+    "athletic-performance"
+  ]
+}

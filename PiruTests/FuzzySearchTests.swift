@@ -48,6 +48,16 @@ struct FuzzySearchTests {
 
     // MARK: - Deterministic tier order
 
+    @Test(arguments: ["ibuprofen", "İbuprofen", "İBU"])
+    func `A dotted capital I finds the name`(query: String) {
+        let substance = Substance(name: "ibuprofen", aliases: [], category: .stimulant, defaultRoute: .oral, routes: [], effects: [])
+        let ranked = SubstanceStore.rankedSearch(
+            query, nameIndex: ["ibuprofen": 1], aliasIndex: [:], aliasDisplayIndex: [:],
+            idToSubstance: [1: substance], limit: 5,
+        )
+        #expect(ranked.map(\.substance.name) == ["ibuprofen"])
+    }
+
     @Test
     func `Ranked search orders each tier by length then name`() {
         let names = ["methylphenidate", "methadone", "meth", "methamphetamine", "dimethyltryptamine", "trimethoprim", "methylone"]
