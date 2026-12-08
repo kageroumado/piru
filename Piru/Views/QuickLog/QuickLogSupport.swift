@@ -261,6 +261,8 @@ struct QuickLogCardList: View {
                 scrollContentInner(staged: staged)
             }
         }
+        // Keep assistive technology in the editor while a dose is expanded.
+        .accessibilityHidden(!tray.expandedItemIDs.isEmpty)
     }
 
     @ViewBuilder

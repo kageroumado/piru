@@ -269,12 +269,6 @@ struct QuickLogView: View {
                 QuickLogCardList(content: content, tray: tray)
                     .padding(.horizontal)
                     .padding(.top, Spacing.xs)
-                // With a dose editor open in the dock, hide the cards behind it
-                // from assistive tech so VoiceOver/Voice Control focus the
-                // editor's controls instead of interleaving the dimmed list.
-                #if !os(Android)
-                    .accessibilityHidden(!tray.expandedItemIDs.isEmpty)
-                #endif
             }
             // Staging haptics live in a leaf, not this body: reading the tick
             // counters here would re-run the whole `QuickLogView.body` on
