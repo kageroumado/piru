@@ -2,6 +2,8 @@ import CryptoKit
 import Foundation
 #if os(iOS)
     import UIKit
+#elseif os(macOS)
+    import SystemConfiguration
 #endif
 
 /// Where this device keeps its journal's membership record: `<sync state>/membership/`, beside
@@ -254,7 +256,9 @@ enum SyncDeviceInfo {
         #if os(iOS)
             UIDevice.current.name
         #elseif os(macOS)
-            Host.current().localizedName ?? "Mac"
+            // The Sharing name in System Settings, read from the local configuration store:
+            // `Host.current()` resolves the name through DNS on the calling thread.
+            (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "Mac"
         #else
             AndroidDeviceName.current
         #endif

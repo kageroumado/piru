@@ -20,6 +20,34 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "To share your journal, open someone you've paired with in Profiles.": (
+        "要共享你的日记，请在“个人资料”中打开一位已配对的人。",
+        "要共享你的日記，請在「個人檔案」中打開一位已配對的人。",
+    ),
+    "That didn't work. Check your connection and try again.": (
+        "未成功。请检查网络连接后重试。",
+        "未成功。請檢查網路連線後再試一次。",
+    ),
+    "Leave Journal": (
+        "退出日记",
+        "退出日記",
+    ),
+    "Leave %@'s Journal?": (
+        "要退出%@的日记吗？",
+        "要退出%@的日記嗎？",
+    ),
+    "Their journal is removed from this device. Entries you logged in it stay, in a new profile.": (
+        "对方的日记会从这台设备上移除。你在其中记录的内容会保留在一个新的个人资料里。",
+        "對方的日記會從這台裝置上移除。你在其中記錄的內容會保留在一個新的個人檔案裡。",
+    ),
+    "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.": (
+        "你的日记及其设置会在你的设备之间同步。你共享的对象只能看到你的剂量、会话和备注。",
+        "你的日記及其設定會在你的裝置之間同步。你分享的對象只會拿到你的劑量、工作階段和備註。",
+    ),
+    "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them.": (
+        "这台设备上已有记录。加入后，这些记录以及这台设备的药物、库存和设置都会并入“%@”的日记，它的设备也会收到。",
+        "這台裝置上已有紀錄。加入後，這些紀錄以及這台裝置的藥物、庫存和設定都會併入「%@」的日記，它的裝置也會收到。",
+    ),
     # Sync: the Sharing screen
     "Share My Journal": (
         "共享我的日记",
@@ -166,15 +194,10 @@ T = {
         "在已有你的日記的裝置上，前往「設定」▸「共享」▸「加入裝置」取得代碼。",
     ),
     # Sync: joining a device and the device list
-    "Devices": ("设备", "裝置"),
     "This Device": ("本设备", "本裝置"),
     "Added %@": ("添加于 %@", "加入於 %@"),
     "Add a Device": ("添加设备", "加入裝置"),
     "Join with a Code": ("用代码加入", "用代碼加入"),
-    "A removed device gets no new changes. What it already has stays on it.": (
-        "被移除的设备不再收到新的更改，已有的内容仍留在设备上。",
-        "被移除的裝置不再收到新的更改，已有的內容仍留在裝置上。",
-    ),
     "Remove %@?": ("要移除“%@”吗？", "要移除「%@」嗎？"),
     "It stops getting changes from this journal. What's already on it stays there.": (
         "它将不再收到这本日记的更改，已有的内容仍留在上面。",
@@ -211,10 +234,6 @@ T = {
         "确认“%@”显示的是这三个词。",
         "確認「%@」顯示的是這三個詞。",
     ),
-    "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them.": (
-        "这台设备上已有记录。加入后，这些记录以及 Piru 在这里的其他内容都会并入“%@”的日记，它的设备也会收到。",
-        "這台裝置上已有紀錄。加入後，這些紀錄以及 Piru 在這裡的其他內容都會併入「%@」的日記，它的裝置也會收到。",
-    ),
     "Joining…": ("加入中…", "加入中…"),
     "Waiting for %@ to confirm the same words.": (
         "正在等待“%@”确认同样的三个词。",
@@ -248,10 +267,6 @@ T = {
         "另一台设备的回应未通过验证。请用新代码重新开始。",
         "另一台裝置的回應未通過驗證。請用新代碼重新開始。",
     ),
-    "If %@ shows the same three words, tap They Match there.": (
-        "如果 %@ 显示的是同样的三个词，就在那台设备上轻点“一致”。",
-        "如果 %@ 顯示的是同樣的三個詞，就在那台裝置上點一下「一致」。",
-    ),
     "Joined": ("已加入", "已加入"),
     "Your journal is coming over from your other devices.": (
         "你的日记正在从其他设备传过来。",
@@ -261,10 +276,6 @@ T = {
     "Code": ("代码", "代碼"),
     "Join": ("加入", "加入"),
     "Scan Code": ("扫描代码", "掃描代碼"),
-    "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code.": (
-        "在已有你日记的设备上，前往“设置 ▸ 数据与备份 ▸ 添加设备”获取代码。",
-        "在已有你日記的裝置上，前往「設定 ▸ 資料與備份 ▸ 加入裝置」取得代碼。",
-    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -2423,13 +2434,9 @@ T = {
         "同步",
         "同步",
     ),
-    "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.": (
-        "默认关闭，由你决定是否开启。每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。",
-        "預設關閉，由你決定是否開啟。每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。",
-    ),
-    "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.": (
-        "每项更改都用 Ed25519 签名，并用它自己的 AES-256-GCM 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。",
-        "每項更改都用 Ed25519 簽署，並用它自己的 AES-256-GCM 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。",
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.": (
+        "每项更改都用 Ed25519 签名，并用它自己的 ChaCha20-Poly1305 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。",
+        "每項更改都用 Ed25519 簽署，並用它自己的 ChaCha20-Poly1305 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。",
     ),
     "Couldn't read a weight from Health. Set it above instead.": (
         "无法从“健康”读取体重，请在上方手动设置。",
@@ -11494,8 +11501,7 @@ if __name__ == "__main__":
             "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.",
             "Turn On Sync",
             "Sync",
-            "Off until you turn it on. Each change is encrypted on this device and sealed to your other devices and the people you share with. Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
-            "Each change is signed with Ed25519 and encrypted with its own AES-256-GCM key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+            "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
         }
     )
     # Sync: joining a device and the device list
@@ -11546,12 +11552,10 @@ if __name__ == "__main__":
             "Last Synced",
             "Waiting for %@ to add this device.",
             "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.",
-            "Devices",
             "This Device",
             "Added %@",
             "Add a Device",
             "Join with a Code",
-            "A removed device gets no new changes. What it already has stays on it.",
             "Remove %@?",
             "It stops getting changes from this journal. What's already on it stays there.",
             "Device Added",
@@ -11570,7 +11574,6 @@ if __name__ == "__main__":
             "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.",
             "Join %@'s journal?",
             "Check that %@ shows these three words.",
-            "This device already has entries. Joining adds them, and everything else in Piru here, to %@'s journal, and its devices get them.",
             "Joining…",
             "Waiting for %@ to confirm the same words.",
             "Nothing was joined or shared. To join, start again with a new code.",
@@ -11580,14 +11583,23 @@ if __name__ == "__main__":
             "The code expired. Start again with a new code.",
             "The code didn't work. Start again with a new code.",
             "The other device's answer didn't check out. Start again with a new code.",
-            "If %@ shows the same three words, tap They Match there.",
             "Joined",
             "Your journal is coming over from your other devices.",
             "Not Joined",
             "Code",
             "Join",
             "Scan Code",
-            "On a device that has your journal, go to Settings ▸ Data & Backup ▸ Add a Device to get a code.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "To share your journal, open someone you've paired with in Profiles.",
+            "That didn't work. Check your connection and try again.",
+            "Leave Journal",
+            "Leave %@'s Journal?",
+            "Their journal is removed from this device. Entries you logged in it stay, in a new profile.",
+            "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.",
+            "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them.",
         }
     )
     print("--- Piru main app catalog ---")
