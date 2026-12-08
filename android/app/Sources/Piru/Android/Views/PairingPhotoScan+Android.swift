@@ -1,5 +1,5 @@
 // PairingView's Scan from Photo on Android, standing in for
-// Piru/Views/Profiles/Sharing/PairingPhotoScan.swift: the same `PairingPhotoButton(onFound:onMiss:)`.
+// Piru/Views/Profiles/Sharing/PairingPhotoScan.swift: the same `PairingPhotoButton(accepts:onFound:onMiss:)`.
 // The photo comes through the document picker (`.fileImporter`, Android/Platform/Documents+Android.swift)
 // as a copy in the cache, and ZXing reads it in Skip/AndroidQRScanner.kt, where iOS uses
 // PhotosPicker and Core Image.
@@ -22,6 +22,7 @@ nonisolated enum AndroidQRImage {
 }
 
 struct PairingPhotoButton: View {
+    var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onFound: (URL) -> Void
     let onMiss: () -> Void
 
@@ -49,7 +50,7 @@ struct PairingPhotoButton: View {
                     return AndroidQRImage.texts(at: url.path)
                 }.value
                 reading = false
-                let link = texts.lazy.compactMap { URL(string: $0) }.first { PairingCode(url: $0) != nil }
+                let link = texts.lazy.compactMap { URL(string: $0) }.first(where: accepts)
                 if let link { onFound(link) } else { onMiss() }
             }
         }

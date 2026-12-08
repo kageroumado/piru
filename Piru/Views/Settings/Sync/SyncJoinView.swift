@@ -121,8 +121,12 @@ private struct SyncJoinEntrySection: View {
                 }
                 .disabled(model.isWorking)
             #endif
-            PairingPhotoButton(onFound: { fill(from: $0.absoluteString, source: .link) }, onMiss: { noCode = true })
-                .disabled(model.isWorking)
+            PairingPhotoButton(
+                accepts: { SyncJoinCode(parsing: $0.absoluteString) != nil },
+                onFound: { fill(from: $0.absoluteString, source: .link) },
+                onMiss: { noCode = true },
+            )
+            .disabled(model.isWorking)
             #if os(iOS)
                 // The system's paste control reads the pasteboard without asking first.
                 PasteButton(payloadType: String.self) { @Sendable texts in

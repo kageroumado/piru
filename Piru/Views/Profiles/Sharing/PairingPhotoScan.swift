@@ -4,11 +4,12 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The pairing screen's Scan from Photo: a photo or screenshot of their code,
-/// chosen from Photos on a phone and from files on a Mac. A code found goes to
-/// `onFound`, the same way as a camera scan; a picture without one calls
-/// `onMiss`.
+/// Scan from Photo on the pairing and sync join screens: a photo or screenshot
+/// of a code, chosen from Photos on a phone and from files on a Mac. The first
+/// QR link `accepts` takes goes to `onFound`, the same way as a camera scan; a
+/// picture without one calls `onMiss`.
 struct PairingPhotoButton: View {
+    var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onFound: (URL) -> Void
     let onMiss: () -> Void
 
@@ -49,16 +50,16 @@ struct PairingPhotoButton: View {
                 self.item = nil
             }
             let picture = try? await item.loadTransferable(type: PairingPicture.self)
-            found(picture?.link)
+            found(picture?.links.first(where: accepts))
         }
     #else
         private func read(_ url: URL) async {
             reading = true
             defer { reading = false }
             let scoped = url.startAccessingSecurityScopedResource()
-            let link = await PairingImageReader.link(at: url)
+            let links = await PairingImageReader.links(at: url)
             if scoped { url.stopAccessingSecurityScopedResource() }
-            found(link)
+            found(links.first(where: accepts))
         }
     #endif
 
@@ -73,19 +74,19 @@ struct PairingPhotoButton: View {
 
 #if os(iOS)
     /// A photo from the picker, read where Photos puts its file, so a large
-    /// photo is never loaded whole.
+    /// photo is never loaded whole. Holds every QR link in it.
     nonisolated struct PairingPicture: Transferable {
-        let link: URL?
+        let links: [URL]
 
         static var transferRepresentation: some TransferRepresentation {
             FileRepresentation(importedContentType: .image) { received in
-                await PairingPicture(link: PairingImageReader.link(at: received.file))
+                await PairingPicture(links: PairingImageReader.links(at: received.file))
             }
         }
     }
 #endif
 
-/// Reads the QR codes in a picture and keeps the first that is a pairing link.
+/// Reads the QR codes in a picture that hold links.
 /// Core Image's detector, which also runs in the simulator, where Vision's
 /// barcode request fails to create its detector.
 nonisolated enum PairingImageReader {
@@ -98,11 +99,16 @@ nonisolated enum PairingImageReader {
     /// screenshot or photo of a code.
     private static let maxPixels = 2048
 
-    /// The pairing link in the picture at `url`. The file is read in place,
-    /// and only as far as a 2048-pixel copy needs; a picture of more than
-    /// `pixelLimit` pixels is not read.
-    @concurrent
+    /// The first pairing link in the picture at `url`.
     static func link(at url: URL, pixelLimit: Int = maxPixelCount) async -> URL? {
+        await links(at: url, pixelLimit: pixelLimit).first { PairingCode(url: $0) != nil }
+    }
+
+    /// Every QR link in the picture at `url`, in the detector's order. The file
+    /// is read in place, and only as far as a 2048-pixel copy needs; a picture
+    /// of more than `pixelLimit` pixels is not read.
+    @concurrent
+    static func links(at url: URL, pixelLimit: Int = maxPixelCount) async -> [URL] {
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? .max
         guard size <= maxBytes,
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
@@ -118,9 +124,8 @@ nonisolated enum PairingImageReader {
               let detector = CIDetector(
                   ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh],
               )
-        else { return nil }
-        return detector.features(in: CIImage(cgImage: image)).lazy
+        else { return [] }
+        return detector.features(in: CIImage(cgImage: image))
             .compactMap { ($0 as? CIQRCodeFeature)?.messageString.flatMap(URL.init(string:)) }
-            .first { PairingCode(url: $0) != nil }
     }
 }
