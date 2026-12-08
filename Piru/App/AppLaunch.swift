@@ -361,15 +361,13 @@ enum AppLaunch {
         }
     }
 
-    /// A move to the background: runs the pre-background sync pass and automatic encrypted backup
-    /// (while GRDB is resumed), then gives every journal and sync file the protection Seal When
-    /// iPhone Locks asks for so SQLite WAL/SHM sidecars written by those passes are sealed too.
+    /// A move to the background: seals every journal and sync file first, so the phone can lock while
+    /// the passes run, then runs the pre-background sync pass and automatic encrypted backup (while
+    /// GRDB is resumed) and seals again to cover the SQLite WAL/SHM sidecars those passes wrote.
     static func enteredBackground(container: ModelContainer) async {
+        await PrivacyEffects.applySealNow()
         // A journal sealed shut has nothing to back up from, or to sync.
-        guard !StoreLaunchState.shared.sealedUntilUnlock else {
-            await PrivacyEffects.applySealNow()
-            return
-        }
+        guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
         if SyncCoordinator.isConfigured {
             await DatabaseSuspension.withResumed {
                 await SyncCoordinator.shared.passBeforeBackground()

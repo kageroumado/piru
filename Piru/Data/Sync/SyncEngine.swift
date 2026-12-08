@@ -502,20 +502,24 @@ nonisolated extension SyncEngine {
         return keys
     }
 
-    /// The sessions shared with `person` (matching an experience id in `sharedExperienceIDs(person)`
-    /// or authored by `person`), their doses and notes. When `includeDeleted` is set, also includes
-    /// tombstoned sessions/doses/notes whose winning ledger digests match those shared sessions.
+    /// The sessions shared with `person` (matching an experience id in `sharedExperienceIDs(person)`)
+    /// with every dose and note in them, plus the sessions `person` opened. A session `person` opened
+    /// but the owner never shared carries only its own record here: the doses and notes `person`
+    /// wrote reach them through their bound ids, and the owner's entries in it stay private. When
+    /// `includeDeleted` is set, also includes tombstoned sessions/doses/notes whose winning ledger
+    /// digests match the shared sessions.
     func sharedSessionRecords(for person: UUID, includeDeleted: Bool = false) throws -> Set<SyncRecordKey> {
         let allowed = sharedExperienceIDs?(person) ?? []
         let sessions = try Session.fetchAllForSync(in: context)
         var matchedSessionIDs: Set<UUID> = []
         var keys: Set<SyncRecordKey> = []
         for session in sessions {
-            let sharedWithPerson = session.sharedExperienceID.map(allowed.contains) ?? false
-            let authoredByPerson = SyncAuthorship.isBound(session.id, to: person)
-                || (session.doses ?? []).contains { SyncAuthorship.isBound($0.id, to: person) }
-                || (session.notes ?? []).contains { SyncAuthorship.isBound($0.id, to: person) }
-            guard sharedWithPerson || authoredByPerson else { continue }
+            guard session.sharedExperienceID.map(allowed.contains) ?? false else {
+                if SyncAuthorship.isBound(session.id, to: person) {
+                    keys.insert(session.syncKey)
+                }
+                continue
+            }
             matchedSessionIDs.insert(session.id)
             keys.insert(session.syncKey)
             keys.formUnion((session.doses ?? []).map(\.syncKey))

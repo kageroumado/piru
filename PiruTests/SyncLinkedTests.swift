@@ -874,6 +874,25 @@ struct SyncLinkedEndToEndTests {
         try await kiriPhone.receive(now: now + 3)
         #expect(kiriPhone.engine.replica.tracker == beforePrivateDelete)
 
+        // A dose bound to Kiri inside a session Sam never shared opens none of Sam's entries in it.
+        let unshared = Session(startDate: .now, title: "Unshared")
+        context.insert(unshared)
+        let samsOwn = DoseEntry(substance: "SamsOwn", amount: 1)
+        samsOwn.session = unshared
+        let kirisOwn = DoseEntry(substance: "KirisOwn", amount: 1)
+        kirisOwn.id = SyncAuthorship.id(for: kiri)
+        kirisOwn.session = unshared
+        context.insert(samsOwn)
+        context.insert(kirisOwn)
+        try context.save()
+        let keys = try samPhone.engine.sharedSessionRecords(for: kiri, includeDeleted: true)
+        #expect(!keys.contains(samsOwn.syncKey))
+        #expect(!keys.contains(unshared.syncKey))
+        context.delete(samsOwn)
+        context.delete(kirisOwn)
+        context.delete(unshared)
+        try context.save()
+
         // A catch-up opened by Kiri's phone carries the same view (neither private nor other-person sessions).
         try catchUp(kiriPhone, with: samPhone, now: now + 4)
         #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
