@@ -44,11 +44,11 @@ private struct ShareJournalPickSection: View {
             Button("Share") {
                 Task(name: "Share my journal") { await model.share(with: person.id, scope: scope) }
             }
-            .disabled(model.working)
+            .disabled(model.working.contains(person.id))
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
-                if model.failed {
+                if model.failures.contains(person.id) {
                     Text("Couldn't share. Check your connection and try again.")
                         .foregroundStyle(.red)
                 }
@@ -87,7 +87,7 @@ private struct ShareJournalSharedSection: View {
         .listRowBackground(CardBackground())
         Section {
             Button("Stop Sharing", role: .destructive) { stopping = true }
-                .disabled(model.working)
+                .disabled(model.working.contains(person.id))
         }
         .listRowBackground(CardBackground())
         .confirmationDialog("Stop Sharing?", isPresented: $stopping, titleVisibility: .visible) {

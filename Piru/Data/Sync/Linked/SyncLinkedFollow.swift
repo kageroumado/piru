@@ -74,6 +74,20 @@ nonisolated enum SyncLinkedFollow {
         follow(person, links: &links, own: own, followed: followed ?? record, by: identity, now: now)
     }
 
+    /// Takes `person`'s leave (``SyncLinkedLeave``), sent by `device`: when `device` is one of
+    /// their active devices in `links` and the journal is shared with them, signs a stop for them
+    /// on `identity`'s signature, as Stop Sharing does. Any active owner device signs it. Answers
+    /// whether `links` changed.
+    @discardableResult
+    static func leave(
+        _ person: UUID, from device: SyncDeviceID, links: inout SyncLinksRecord, own: SyncMembershipRecord.Resolved,
+        by identity: SyncIdentity, now: Int64,
+    ) -> Bool {
+        let resolved = links.resolve(own)
+        guard resolved.people[person]?.scope != nil, resolved.person(of: device) == person else { return false }
+        return sign(&links) { try $0.stop(sharingWith: person, by: identity, own: own, now: now) }
+    }
+
     /// Whether `person` is shared with under a share whose signer is no active device of `own`:
     /// then no one follows for them, and each owner device paired with them invites them again
     /// under that share.
@@ -92,8 +106,9 @@ nonisolated enum SyncLinkedFollow {
     enum AcceptHandling: Equatable {
         /// It answers this device's invite, under the share in force: take it.
         case take
-        /// It answers the share in force under an invite another owner device sent: leave it in
-        /// the mailbox for that device.
+        /// It answers the share in force under an invite another owner device sent, which reads
+        /// the same mailbox through the pairing it sent this one (``SyncAdoptedPairings``): leave
+        /// it in the mailbox for that device.
         case leave
         /// It answers a share no longer in force: acknowledge it and take nothing.
         case drop

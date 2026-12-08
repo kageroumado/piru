@@ -1,0 +1,161 @@
+import CryptoKit
+import Foundation
+
+/// One pairing with a person, whole: who they are, their pairing key, and the identity the owner
+/// paired as, private key included. With it any of the owner's devices names and reads the link
+/// mailboxes of that pairing (``SyncPersonLink``), so a device other than the one that paired can
+/// take an invite, send one, or become the person's steward.
+nonisolated struct SyncPairing: Codable, Hashable, Sendable {
+    /// Their person id.
+    let person: UUID
+    var name: String
+    /// Their X25519 pairing key, raw.
+    let key: Data
+    /// The person id the pairing named the owner by: the identity's (``ShareIdentity/personID``).
+    let identity: UUID
+    /// The identity's X25519 private key, raw.
+    let privateKey: Data
+
+    /// The most pairings one device sends or keeps from one other device.
+    static let maxCount = 256
+
+    init(person: UUID, name: String, key: Data, identity: ShareIdentity) {
+        self.person = person
+        self.name = name
+        self.key = key
+        self.identity = identity.personID
+        privateKey = identity.privateKey.rawRepresentation
+    }
+
+    /// The identity the owner paired as, when the private key reads.
+    var shareIdentity: ShareIdentity? {
+        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: privateKey)).map {
+            ShareIdentity(personID: identity, privateKey: $0)
+        }
+    }
+
+    /// The paired person as linking reaches them through this pairing.
+    var peer: SyncPairedPeer? {
+        shareIdentity.map { SyncPairedPeer(person: person, key: key, name: name, identity: $0) }
+    }
+
+    /// The pairing as this device keeps it from another: its name cleaned as pairing cleans one
+    /// (``PairingCode/cleanName(_:)``), or `nil` when a key does not read, the name is empty, or it
+    /// pairs the owner with themselves.
+    var cleaned: Self? {
+        var copy = self
+        copy.name = PairingCode.cleanName(name)
+        guard person != identity, shareIdentity != nil, !copy.name.isEmpty,
+              (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)) != nil
+        else { return nil }
+        return copy
+    }
+}
+
+/// The pairings the owner's other devices made, as each last sent them (``SyncControlEnvelope``
+/// `pairings`): kept in the Keychain, this device only and readable from the first unlock, and
+/// never in a file or a backup, since each holds a private key.
+///
+/// Each device sends all the pairings it made itself, so what one device sent replaces everything
+/// kept from it: a person it unpaired since drops out here too. A pairing is taken only from an
+/// active device of the owner's own journal, as the relay authenticated the sender.
+nonisolated struct SyncAdoptedPairings: Sendable {
+    static let shared = SyncAdoptedPairings(storage: KeychainSecretStorage(
+        service: "glass.kagerou.piru.sync-pairings", account: "adopted", availability: .afterFirstUnlockThisDevice,
+    ))
+
+    let storage: any SecretStorage
+
+    /// A pairing and the owner device that made it.
+    struct Adopted: Codable, Hashable, Sendable {
+        let source: SyncDeviceID
+        let pairing: SyncPairing
+    }
+
+    /// Every pairing kept, ordered by source device, then person. Empty while the Keychain cannot
+    /// be read.
+    var all: [Adopted] {
+        guard let data = try? storage.read(), let kept = try? JSONDecoder().decode([Adopted].self, from: data) else { return [] }
+        return kept
+    }
+
+    /// The pairing kept for `person`: the one from the first source device by id.
+    func pairing(for person: UUID) -> SyncPairing? {
+        all.first { $0.pairing.person == person }?.pairing
+    }
+
+    /// Takes `pairings`, all those `sender` made, when `sender` is an active device of `own`'s
+    /// owner: they replace every pairing kept from it. A pairing whose keys do not read is left
+    /// out (``SyncPairing/cleaned``), and so is the whole list past ``SyncPairing/maxCount``.
+    /// Answers whether what is kept changed.
+    @discardableResult
+    func take(_ pairings: [SyncPairing], from sender: SyncDeviceID?, own: SyncMembershipRecord.Resolved) throws -> Bool {
+        guard let sender, own.members[sender]?.person == own.owner, own.isActive(sender),
+              pairings.count <= SyncPairing.maxCount
+        else { return false }
+        var seen = Set<UUID>()
+        let incoming = pairings.compactMap(\.cleaned).filter { seen.insert($0.person).inserted }
+            .map { Adopted(source: sender, pairing: $0) }
+        let kept = try storage.read().flatMap { try? JSONDecoder().decode([Adopted].self, from: $0) } ?? []
+        let next = Self.ordered(kept.filter { $0.source != sender } + incoming)
+        guard next != kept else { return false }
+        try save(next)
+        return true
+    }
+
+    /// Forgets every pairing kept for `person`: the owner unpaired them on this device.
+    func forget(person: UUID) throws {
+        let kept = all
+        let next = kept.filter { $0.pairing.person != person }
+        guard next != kept else { return }
+        try save(next)
+    }
+
+    /// Forgets every pairing kept: sync starts over on this device.
+    func forgetAll() {
+        try? storage.delete()
+    }
+
+    private func save(_ adopted: [Adopted]) throws {
+        if adopted.isEmpty {
+            try storage.delete()
+        } else {
+            try storage.write(JSONEncoder().encode(adopted))
+        }
+    }
+
+    private static func ordered(_ adopted: [Adopted]) -> [Adopted] {
+        adopted.sorted { ($0.source, $0.pairing.person.uuidString) < ($1.source, $1.pairing.person.uuidString) }
+    }
+}
+
+/// The digest of the pairings last sent to each of the owner's other devices, kept beside the
+/// membership records (`pairings.sent`): a device that joins, or whose copy is out of date, is
+/// sent them on the next pass.
+nonisolated extension SyncMembershipStore {
+    private var pairingsSentFile: URL {
+        directory.appending(path: "pairings.sent")
+    }
+
+    /// What identifies a list of pairings as sent: SHA-256 over its sorted-key JSON.
+    static func pairingsDigest(_ pairings: [SyncPairing]) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try Data(SHA256.hash(data: encoder.encode(pairings)))
+    }
+
+    /// Those of `devices` that were last sent pairings other than those `digest` identifies.
+    func pairingsOwed(_ digest: Data, to devices: [SyncDeviceID]) -> [SyncDeviceID] {
+        let sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
+        return devices.filter { sent[$0] != digest }
+    }
+
+    func pairingsSent(_ digest: Data, to devices: [SyncDeviceID]) throws {
+        var sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
+        for device in devices {
+            sent[device] = digest
+        }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONEncoder().encode(sent).write(to: pairingsSentFile, options: .atomic)
+    }
+}

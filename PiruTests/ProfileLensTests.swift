@@ -125,7 +125,7 @@ struct ProfileLensTests {
     }
 
     @Test
-    func `A write made in one lens never drops or changes the other's profiles`() throws {
+    func `A write made in one lens never drops or changes the other's profiles`() async throws {
         let fixture = try LensFixture()
         let directory = fixture.directory
         let owner = directory.owner
@@ -149,7 +149,7 @@ struct ProfileLensTests {
         renamed.name = "Renamed"
         #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.update(renamed) }
         #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.deleteProfile(id: alice.id) }
-        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.removePerson(id: friend.id) }
+        await #expect(throws: ProfileDirectory.DirectoryError.self) { try await directory.removePerson(id: friend.id) }
         #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.deleteProfile(id: decoy.id) }
         #expect(throws: (any Error).self) {
             try directory.savePerson(personID: friend.id, name: "Friend", avatar: .monogram(for: "F"), publicKey: friend.publicKey)
