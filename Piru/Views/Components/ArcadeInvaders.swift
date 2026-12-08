@@ -37,6 +37,11 @@ nonisolated enum ArcadeSprite {
         .laser: ["..X..", "..X..", "..X..", ".XXX."],
         .charm: [".X.X.", "XXXXX", ".XXX.", "..X.."],
         .shield: ["XXXXX", "X...X", ".X.X.", "..X.."],
+        // Hebi's own: a bolt, a ghost, a horseshoe magnet, an hourglass.
+        .speed: ["..XX.", ".XX..", "..XX.", ".XX.."],
+        .ghost: [".XXX.", "X.X.X", "XXXXX", "X.X.X"],
+        .magnet: ["XX.XX", "XX.XX", "X...X", ".XXX."],
+        .slow: ["XXXXX", ".XXX.", ".X.X.", "XXXXX"],
     ]
 
     /// Play mode's extra aliens, from the second wave on.
@@ -138,10 +143,45 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     case laser
     /// Ten seconds of the snake on your side. Rare, and it will not cycle.
     case charm
+    // Hebi's four timed power-ups, each for as long as Hebi gave it. Its
+    // fifth, the shield, is the one above.
+    /// The guns fire at Hebi's boosted pace: every 0.6 of the usual wait.
+    case speed
+    /// Nothing touches the ship or its wingmen, and it can still shoot.
+    case ghost
+    /// Falling capsules come to the ship from ``ArcadeRules/magnetReach``.
+    case magnet
+    /// Everything that is not yours runs at two thirds of its pace.
+    case slow
 
     /// What a shot turns a capsule into, in order. Charm stays out of it: it
     /// is rare, and shooting your way to it would make it common.
-    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .bomb]
+    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .bomb, .speed, .ghost, .magnet, .slow]
+
+    /// Seconds a timed one lasts; `nil` for the ones that are kept or spent.
+    var duration: Double? {
+        switch self {
+        case .laser: 6
+        case .charm: 10
+        case .speed: 5
+        case .ghost: 6
+        case .magnet: 8
+        case .slow: 5
+        case .wide, .wingmen, .shield, .bomb, .loop: nil
+        }
+    }
+
+    /// The capsule's color. The round's own are POW yellow and the rare charm
+    /// the fruit's magenta; Hebi's keep Hebi's colors, so they read as its.
+    func shell(_ arcade: SkinArcade) -> Color {
+        switch self {
+        case .wide, .wingmen, .shield, .bomb, .loop, .laser, .speed: arcade.pow
+        case .charm: arcade.food
+        case .ghost: arcade.wall.mix(with: arcade.star, by: 0.35)
+        case .magnet: arcade.raider
+        case .slow: arcade.invader
+        }
+    }
 
     var next: ArcadePower {
         guard let i = Self.cycle.firstIndex(of: self) else { return self }
@@ -180,6 +220,12 @@ nonisolated enum ArcadeRules {
     /// A new fruit cannot be burst for this long: it grows in first, so a
     /// stream of fire already on its spot does not set the snake on you.
     static let ripen = 0.8
+    /// How far the magnet reaches for a capsule, and how fast one comes.
+    static let magnetReach: CGFloat = 150, magnetPull: CGFloat = 260
+    /// What Slow-Mo leaves of everyone else's pace: Hebi's 1.5 times the wait.
+    static let slowPace = 1 / 1.5
+    /// Hebi's Speed Boost, as the share of the wait between volleys.
+    static let speedPace = 0.6
 
     /// Home height: just over the horizon, the floor's own line. The pilot
     /// drifts around it rather than riding it.

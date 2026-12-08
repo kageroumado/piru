@@ -58,14 +58,15 @@ roles stay split: a colour that is a fine mark can still fail as small copy
 | Linen | — | paper | system | none — a muted skin |
 | Slate | — | soft (slate glow) | system | none — a muted skin |
 | Paper Garden (shelved, `Skin.shelved`) | `~/Developer/Origami` + `~/Developer/Kaze` | paper (grain, ink hairline, no shadow) | Fraunces | raked sand around stones, sakura, fireflies at night |
-| Aurora | `~/Developer/Hotaru` | soft (lime glow) | system | fireflies, fog, a tree line, an aurora |
-| Yuki | `~/Developer/Yuki` | soft (periwinkle glow) | `.rounded` | snow, frost at the corners |
+| Aurora | `~/Developer/Hotaru` | soft (lime glow) | system | a northern lake under an aurora that sweeps the whole sky and lies again in the water, Hotaru's fireflies on the near bank; by day the same lake under nacreous cloud |
+| Yuki | `~/Developer/Yuki` | frosted (periwinkle hairline + highlight) | `.rounded` | a window in winter keeping the Pomodoro on the wall clock: 25 minutes of snow, crystals and growing frost, then 5 of clear sky and a breathing moon |
 | Hebi Arcade | `~/Developer/Hebi` (Neon City) | neon (phosphor stroke + glow) | Press Start 2P (scaled .72) | a perspective grid, pixel stars, a real snake game replayed from a seed, scanlines |
 | Kumo | `~/Developer/Kumo` | frosted (translucent, hairline, highlight) | system | a sky by the real clock and season |
 | dose.wiki | https://dose.wiki (partner; their CSS tokens, hue 326/318) | frosted (fuchsia hairline + highlight) | Saira (scaled .94) | their page halos and molecule ring, one node pulse |
 | Selenia | `~/Developer/Ecliptica` (the folder keeps the pre-rename name) | frosted (gold hairline + glow) | system **serif** | an engraved chart wheel turning under a still dome |
-| Hanabi | `~/Developer/Hanabi` (the co-op card game) | soft (periwinkle glow) | `.rounded` | a festival night: a star field, rockets, bursts in the five suits |
+| Hanabi | `~/Developer/Hanabi` (the co-op card game) | soft (warm hairline, lamplight glow) | `.rounded` | the night a whole valley lights its own fireworks, after Medellín's Alborada: a hillside of house lights, powder going up from every barrio at once, shells from the street opening over the ridge |
 | Kaleidoscope | Reformer on ely.pink (its fold, its seed words, its two engines) | soft, **glazed** (tinted material, a rim in the light's colors, a glow) | Henny Penny | beads of colored light in a folded space, seen through a ring of mirrors. Its colors travel round the whole wheel, or sit where a person puts them, and the app's palette goes with them. The one scene drawn by a Metal shader, the one with controls of its own in the Skins sheet, and the one with no stickers |
+| Glyph | `~/Developer/tools/glyph-garden-theme` (the Glyph Garden Discord theme) for the scene and the colors, `~/Developer/web/ely-ascii` (ely.pink) for the chrome | edged with no shadow, **bracketed**: a card has no edge, only a square mark at each corner | system monospace throughout (`fontDesign`), UnifrakturCook for page names | a garden grown out of characters: a bed of flowers along the bottom with Iris sanguinea standing over it, wisteria hanging from the top, loose petals falling, all of it in a slow wind. Sold; ely.pink (the site as it was) stays free |
 | substance.wiki | https://substance.wiki (partner; their black ground, paper ink, cyan and signal lime) | edged (1pt hairline, no shadow, `--radius: 0`) | system | none — nothing moving, by their design |
 | Gatsby (vanity) | — | edged (1pt gold rule, no shadow), **gilded buttons** | Limelight in gold foil + Josefin Sans (label) | still: a supercar under a skyline — night in dark mode, dusk in light |
 | Irie (vanity) | — | soft (gold hairline + green glow), **gilded buttons** with a tricolor foot | Shrikhand (scaled .88) | still, two scenes: tab roots get a record-label sunburst in the tricolor from a ringed gold sun, framed by gold-leaf fan leaves; pushed screens and sheets get a crocheted tam's stitch rows clearing toward the middle. The tricolor pinstripe runs down the right gutter of both |
@@ -154,7 +155,7 @@ elements, with one substitution: air (`#F2D980`) sits 0.062 from the gold, so
 caution takes fire and danger takes the chart's hard-aspect red.
 
 Light modes for Tsuki, Starfield, Jellyfish, Hanabi and Selenia are invented —
-a moonlit lavender day, a dawn sky, a shallow lagoon, a daytime festival and
+a moonlit lavender day, a dawn sky, a shallow lagoon, a valley at first light and
 the chart engraved on vellum — since their sources are dark only; every one is gated by `ColorContrastTests` like the rest.
 
 ## Surfaces are closed
@@ -167,7 +168,12 @@ worth. A new skin picks one of the six. (Decided 2026-09-08.)
 
 A skin may carry a *treatment* of its surface that only `ThemedBackground` and
 `CardBackground` read: ely.pink's inset dash on the edged card
-(`cardInsetDash`), Kaleidoscope's glaze on the soft one (`cardGlaze`). Chips,
+(`cardInsetDash`), Glyph's corner brackets on the edged card (`cardBrackets`:
+the card loses its stroke, its fill drops to .86 of a card color that is the
+ground's own, and a square mark is drawn at each corner of its box whatever
+its shape; capsules keep the surface's hairline), Kaleidoscope's glaze on the
+soft one
+(`cardGlaze`). Chips,
 buttons, capsules and the rest follow the surface unchanged, so there is
 nothing further to verify.
 
@@ -295,17 +301,51 @@ composite `plusLighter` (additive) so a colour reads as emitting, not paler.
   their gradient and moss, sakura petals on Kaze's fall, its fireflies (with
   their blink keyframes) after dark, its vignette floored at .5.
 - `.fireflies` (Aurora, from Hotaru — the case and raw value keep the app's
-  name, only the picker says Aurora): the shaders' ground, fog and tree line; 120
-  fireflies with the shader's blink (`pulse²·flicker`), size and two-term
-  glow, additive; three aurora ribbons on its wave cycling green → cyan →
-  purple → pink. By day: pollen motes and morning mist.
-- `.snow` (Yuki): its `SnowfallView` numbers in closed form (60 flakes,
-  speeds, drift, depth fade), frost blooms and crystals at the top corners,
-  a drift along the top edge.
+  name, only the picker says Aurora; `AuroraScene.swift`): a lake in the north
+  on a clear night, after aurora photographs (the arc that sweeps up out of
+  the mountains, the lake that mirrors it, spruce in silhouette). `AuroraLand`
+  holds the land as functions of the screen: a range with one great peak and
+  snow on its high ground, wooded hills down to the water, a near bank with
+  five spruce framing the view. Two curtains: the arc, and a far band low
+  behind the peaks. **A curtain is drawn in two parts that are each smooth on
+  their own**: a row of quads carrying the color from crown to hem (each
+  quad's gradient square to its hem: straight up and down, a climbing curtain
+  comes out as a staircase; quads are whole points wide so no seam shows),
+  then one conic gradient over the sky with `.destinationIn`, turned about a
+  point under the horizon, which is the rays, fanning as they rise. Rays
+  drawn into the quads come out as bars. The lake gives the curtains back at
+  half height without rays, under the range's own reflection, broken by
+  ripple dashes. `AuroraNight.activity` runs a substorm on a seven-minute
+  cycle from the clock alone: a slow brightening, a breakup in a few
+  seconds, a hold, a slow recovery; it sets brightness, how deep the rays
+  cut, how far the arc folds, and the rose fringe at the hem. Hotaru's
+  fireflies (the shader's blink, `pulse²·flicker`) keep to the bank. By day
+  (the invented one) the sky is nacreous cloud, the daytime thing that looks
+  like an aurora: wisps of four soft ellipses a little apart, squashed by
+  the context's transform, banded rose, apricot, teal and violet, and
+  mirrored in the lake; mist on the water; pollen for fireflies. No loose
+  glyph stickers.
+- `.snow` (Yuki, `YukiScene.swift`): a window in winter that keeps Yuki's
+  Pomodoro on the wall clock (`YukiSession`): from the hour and the half hour
+  it snows for 25 minutes, then clears for 5. While it snows: three depths of
+  flakes, the nearest of them real crystals (six arms alike, the side branches
+  placed from each one's seed), snow settling on two hills and a stand of
+  pines, frost ferns growing in from the top corners of the glass, and the
+  cabin's window lit. When it clears: no snowfall, stars and a full moon (a
+  low sun by day), glitter on the fresh snow, the frost drawing back, and the
+  moon's halo breathing in for 4 s, held for 2, out for 4, which is the
+  breathing the app walks a break through. Cards are frosted, so all of it
+  goes on behind them; the crystals are at half strength for that reason.
+  No glyph stickers and no corner glyphs: a glyph snowflake beside a drawn
+  crystal reads as clip art.
 - `.arcade` (Hebi): a perspective floor scrolling toward the viewer in the
   wall and border colours, 2×2 pixel stars, a snake walking a seeded random
   walk on a 12pt grid one step every .16 s with the game's glow ladder, its
-  food blinking ahead of it, scanlines and a vignette.
+  food blinking ahead of it, scanlines and a vignette. The round played over
+  it (`ArcadeGame`) carries Hebi's own rules (`ArcadeHebi.swift`): its four
+  foods as the snake's fruit, its combo on what the player shoots down, its
+  power-ups as capsules, and Maze, Battle and Time Attack as waves 3, 6 and 8
+  of every ten. The backdrop's own round stays classic.
 - `.molecule` (dose.wiki): the site's four page halos breathing on slow
   phases (`drawGlows`), their logo as a template image tinted with the skin
   ink at 5–7% behind the right half of the screen, and one bloom walking the
@@ -320,20 +360,79 @@ composite `plusLighter` (additive) so a colour reads as emitting, not paler.
   speeds; snow in Dec–Feb and rain in Mar–Apr and Oct–Nov with its particle
   numbers; the night aurora band.
 
-- `.fireworks` (Hanabi): the game's menu — its static 50-star field (white
-  at 0.06–0.30) under a thinned drift of its rising sparks, then four rocket
-  slots. Each slot runs its own period; where a flight launches, which suit it
-  is and which of `FireworkScene`'s three shapes it takes (circle, star on long
-  arms, double ring) are drawn from an RNG seeded on `(slot, cycle)`, so a
-  flight is a pure function of the clock and nothing is kept between frames.
-  The rocket rises on an eight-node fading trail; the burst is the closed form
-  of a particle emitter — radius eases open, gravity pulls the tail down, alpha
-  falls off a cube, and a white core blooms for the first third.
-  **Sparks are drawn as short radial streaks, never as dots** — a ring of dots
-  reads as a dotted circle, which is exactly what the first device look showed.
-  The sparks the menu tints at a random hue are suit-coloured here instead: a
-  skin never invents a colour that is not in its palette.
-
+- `.fireworks` (Hanabi, `HanabiScene.swift`): a valley firing from every
+  barrio at once, after Medellín's Alborada (the midnight that opens
+  December; the reference photos are from the night of 2026-11-30). There is
+  no stage and no one show. `HanabiValley` lays the hillside out once in its
+  own unit square: about two thousand lamps in rows, as streets along a slope
+  run, thinning at the ridge, dark in three ravines and three wooded hills,
+  with two avenues winding through; and 46 barrios, placed only where the
+  hill is built on. A frame only places them: lamps are batched into fifteen
+  paths (three colors, five groups twinkling out of step). Each barrio fires
+  on its own period, and what it sends up is dealt from the cycle's number:
+  a shell that pops over the roofs, a volador, a volcán, a string of
+  crackers, or a red bengala inside the cloud of its own smoke. Every 5.2 s
+  a shell goes up from the street below and opens over the ridge
+  (chrysanthemum, willow, peony or dahlia). `HanabiNight` sets how hard
+  all of it goes, from the clock alone: a floor that breathes, the hour
+  striking (it builds for 40 s before each hour, holds 100 s, dies away over
+  150 s), and no let-up at all for the first two hours of December 1.
+  **Every star is a streak, never a dot**, spread over a sphere so the burst
+  fills its disc: a ring of dots reads as a dotted circle, which is what the
+  first device look of the old scene showed. A star's fade is three stroked
+  lengths, not a gradient per star. Smoke is a radial gradient, squashed by
+  the context's transform for the long banks. By day (the invented one) it is
+  the alborada the night is named for, first light: the hill as spurs
+  standing out of mist, most lamps off, and only what shows against a pale
+  sky (shells, smoke threads, tinted smoke). No loose glyph stickers: a
+  spark drifting through this sky reads as a dud.
+- `.glyphGarden` (Glyph, `GlyphGarden.swift`): the Glyph Garden Discord
+  theme (`~/Developer/tools/glyph-garden-theme`), grown behind the app.
+  Every flower is characters on a 4 by 6 grid: digits fill the petals,
+  `| / - \` make stems and leaves, dots are the anthers. **The plants are
+  not drawn in Swift.** `design-system/glyph-garden/export.mjs` imports the
+  theme's own `src/glyph.js` and `src/flowers.js`, grows each plant of its
+  bed, the hero iris, a strip of grass, the wisteria's vine and each of its
+  racemes, and a tile of loose petals, cuts each to its bounds and writes
+  `GlyphGardenData.swift` (generated; change the script or the theme and
+  run it again). A cell is four characters: its glyph, the glyph of the
+  theme's second frame (three cells in ten change), its ink, its level.
+  `GardenAtlas` bakes each piece twice (once a frame) into a picture, with
+  the theme's two blurred copies under it for the glow in the dark, and a
+  frame only places pictures: a plant turns about its root in a wind that
+  comes in gusts (`GlyphGarden.wind`, a taller plant gives more), a raceme
+  swings from its hook like a pendulum, the petal tile slides down and
+  round, and each piece trades its two frames about once a second in its
+  own time, so the digits flicker without the garden blinking as one.
+  About ninety image draws a frame at 20 frames a second.
+  **It is set smaller and closer than the theme** (`unit` is the width over
+  520, `GlyphGarden.spacing` .66): the theme spaces its bed for a chat
+  window, and at its own size a phone shows three flowers, each half the
+  screen wide. **Every stem is 96 points longer than the theme's** (`LIFT`
+  in the exporter), because an app's tab bar and accessory stand where the
+  theme has only a text box, and a head must clear them. The 17 inks are
+  the theme's `P` (`garden/…` in the palette). **The light side is invented,
+  a herbarium sheet, and it took three things to stop it reading as an empty
+  page with a line drawing at its foot** (Ely: "the contrast is low and the
+  background feels much empty"). The inks are remapped, not darkened
+  (`_pressed` in `build_skin_palettes.py`): a share of a bright ink's
+  lightness makes mud of the pale ones, so each is set between .36 and .52
+  by how light it was among the others and given a print ink's chroma. Each
+  cell is laid down first as a stain of its ink, run soft, so a petal is a
+  wash of color with bold digits over it (`GardenPicture`; no glow by day).
+  And the paper is drawn (`drawGardenPaper`): ruled in dots with a cross
+  every fifth, a lilac wash coming down from the wisteria and a green one
+  rising from the bed. The ruling does not follow the tilt: it is the paper.
+  No stickers. Tilt slides the bed and the wisteria as two depths.
+  **Glyph's chrome is ely.pink's and is the opposite of the app's usual
+  card**: panels with no outline, four short square brackets, one monospace
+  everywhere, blackletter only for the big names. So Glyph is the one skin
+  with both a `fontDesign` and a display face, and wants the side effect the
+  rule against that warns of: the design turns every SwiftUI font monospace,
+  and the blackletter survives only where UIKit draws it, the navigation
+  bar's large titles, which is where the site has it. `SkinTypeTests` names
+  the exception. Look at the source rendered before porting its look: the
+  chrome was built once from the site's CSS alone, and missed it.
 - `.ephemeris` (Selenia): `ChartWheel.swift` as a backdrop, drawn as a whole
   plate — six concentric rules, **a full 360° of degree marks** with every
   fifth one long, twelve sign sectors carrying their own zodiac glyph and an
@@ -428,6 +527,11 @@ and under Reduce Motion; the accelerometer runs at 20 Hz only while a
 backdrop is on screen. Never the fused `deviceMotion` feed: it keeps the
 gyroscope powered for as long as the skin is showing, and the parallax only
 needs which way is down.
+The accelerometer reports in the device's frame and the scene slides in the
+screen's: `SkinMotion.Facing` turns one into the other by the scene's
+interface orientation (asked twice a second, the reference started again when
+it changes). Without it a screen on its side, an iPad or an iPhone Duo's inner
+screen, takes a lean to the left as a lean forward and barely moves.
 
 **What a frame costs.** Measured on the native macOS build idling on the
 Journal under Jellyfish (Instruments, SwiftUI template): the scene's own

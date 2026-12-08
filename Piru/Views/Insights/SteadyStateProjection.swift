@@ -37,7 +37,7 @@ struct SteadyStateProjectionCard: View {
         HStack(spacing: Spacing.md) {
             LegendDot(color: projection.color, size: .large)
             Text(projection.displayName)
-                .cardTitle()
+                .substanceTitle()
             Spacer()
             Text("\(projection.medianDose.doseFormatted) \(projection.unit.unitDisplay(for: projection.medianDose)) · \(cadenceText)")
                 .captionSecondary()
