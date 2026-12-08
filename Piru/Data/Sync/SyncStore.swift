@@ -177,10 +177,10 @@ nonisolated struct SyncStore {
         return record
     }
 
-    /// Widens any session whose attached doses extend beyond its stored `startDate`/`lastDoseDate`
-    /// after a remote merge (for example, two devices concurrently adding doses to one session).
-    /// Monotonic min/max widening converges cleanly without overwriting explicit narrower tests.
-    func widenSessionBounds(for applications: [SyncApplication]) throws {
+    /// The sessions a merge of `applications` can change the dose bounds of: each session record,
+    /// and the session each dose record is attached to. Called before the merge too, so a session
+    /// that loses a dose to a deletion or a move is counted.
+    func sessionsTouched(by applications: [SyncApplication]) throws -> Set<UUID> {
         var sessionIDs: Set<UUID> = []
         var doseIDs: [UUID] = []
         for application in applications {
@@ -198,16 +198,19 @@ nonisolated struct SyncStore {
                 if let id = dose.session?.id { sessionIDs.insert(id) }
             }
         }
+        return sessionIDs
+    }
+
+    /// Sets each touched session's bounds from its live doses after a remote merge. `startDate` is
+    /// synced, so it only widens: min-widening converges and never overwrites a narrower start a
+    /// device chose. `lastDoseDate` is local, so it is the latest live dose exactly.
+    func refreshSessionBounds(_ sessionIDs: Set<UUID>) throws {
         guard !sessionIDs.isEmpty else { return }
         for session in try Session.fetchForSync(Array(sessionIDs), in: context) {
             let live = (session.doses ?? []).filter { !$0.isDeleted }
-            guard let earliest = live.map(\.timestamp).min(), let latest = live.map(\.timestamp).max() else { continue }
-            if earliest < session.startDate { session.startDate = earliest }
-            if let existingLast = session.lastDoseDate {
-                if latest > existingLast { session.lastDoseDate = latest }
-            } else {
-                session.lastDoseDate = latest
-            }
+            let latest = live.map(\.timestamp).max()
+            if let earliest = live.map(\.timestamp).min(), earliest < session.startDate { session.startDate = earliest }
+            if session.lastDoseDate != latest { session.lastDoseDate = latest }
         }
     }
 

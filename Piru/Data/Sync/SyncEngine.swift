@@ -255,8 +255,9 @@ final nonisolated class SyncEngine {
         }
         if let applying = try state.applying() {
             var next = replica
+            let losingDoses = try store.sessionsTouched(by: applying.applications)
             var causes = try store.applyWithoutSaving(applying.applications, to: &next)
-            try store.widenSessionBounds(for: applying.applications)
+            try store.refreshSessionBounds(losingDoses.union(store.sessionsTouched(by: applying.applications)))
             for row in applying.causes where causes[row.record] == nil {
                 causes[row.record] = row.cause
             }
@@ -387,8 +388,9 @@ final nonisolated class SyncEngine {
         try capture(store.observe(touched), now: now)
         var next = replica
         let (applications, done) = body(&next)
+        let losingDoses = try store.sessionsTouched(by: applications)
         let causes = try store.applyWithoutSaving(applications, to: &next)
-        try store.widenSessionBounds(for: applications)
+        try store.refreshSessionBounds(losingDoses.union(store.sessionsTouched(by: applications)))
         if context.hasChanges {
             try state.beginApplying(&next, inbox: inbox, done: done, applications: applications, causes: causes)
             #if DEBUG

@@ -256,6 +256,38 @@ struct SyncEngineStateTests {
         #expect(try b.engine.outbox().isEmpty)
     }
 
+    /// A session's last-dose time is each device's own: a merged deletion of the latest dose moves
+    /// it back to the dose before, and keeping it sends nothing.
+    @Test
+    func `A merged deletion of a session's latest dose moves its last-dose time back`() throws {
+        let home = try Household(count: 2)
+        let (a, b) = (home.phones[0], home.phones[1])
+        let context = a.app
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let session = Session(startDate: start, title: "Friday")
+        context.insert(session)
+        var latest: DoseEntry?
+        for offset in [0.0, 3600, 7200] {
+            let entry = DoseEntry(substance: "Caffeine", amount: 100, timestamp: start.addingTimeInterval(offset))
+            entry.session = session
+            context.insert(entry)
+            latest = entry
+        }
+        session.refreshDoseBounds()
+        try context.save()
+        try home.send(a, to: b, at: 1)
+        #expect(try Session.fetchForSync([session.id], in: b.app).first?.lastDoseDate == start.addingTimeInterval(7200))
+
+        try context.delete(#require(latest))
+        session.refreshDoseBounds()
+        try context.save()
+        try home.send(a, to: b, at: 2)
+
+        #expect(try Session.fetchForSync([session.id], in: b.app).first?.lastDoseDate == start.addingTimeInterval(3600))
+        try b.engine.captureLocalChanges(now: home.now + 3)
+        #expect(try b.engine.outbox().isEmpty)
+    }
+
     /// A phone restored from an older backup holds a dose the others have since edited, and one
     /// they never had. It sends nothing until it has caught up; then the newer edit wins and only
     /// the dose the others lack goes out.

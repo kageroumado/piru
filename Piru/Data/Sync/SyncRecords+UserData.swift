@@ -174,6 +174,10 @@ extension InventoryItem: SyncRecord {
         id
     }
 
+    /// The count `InventoryService.recomputeAll` rebuilds from doses and manual events after every
+    /// merge, and the low-stock alert latch each device keeps for its own notification.
+    nonisolated static let syncLocalAttributeNames: Set<String> = ["currentQuantity", "lowStockNotified"]
+
     nonisolated static let syncFields: [SyncField<InventoryItem>] = [
         .string("substance", \.substance),
         .string("saltForm", \.saltForm),
@@ -183,11 +187,9 @@ extension InventoryItem: SyncRecord {
         .string("unit", \.unit),
         .date("trackingStart", \.trackingStart),
         .double("lowStockThreshold", \.lowStockThreshold, min: 0),
-        .bool("lowStockNotified", \.lowStockNotified),
         .double("baselineQuantity", \.baselineQuantity, min: 0),
         .double("doseSize", \.doseSize, min: 0),
         .double("unitStrengthMG", \.unitStrengthMG, min: 0),
-        .double("currentQuantity", \.currentQuantity),
         .data("restocksData", \.restocksData),
         .date("createdAt", \.createdAt),
         .int("sortOrder", \.sortOrder),

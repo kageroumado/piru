@@ -75,6 +75,7 @@ struct SyncStoreTests {
         for type in SyncStore.recordTypes {
             let entity = try #require(schema.entitiesByName[String(describing: type)])
             let stored = Set(entity.attributes.map(\.name)).subtracting(type.syncIdentityAttributeNames)
+                .subtracting(type.syncLocalAttributeNames)
                 .union(entity.relationships.filter(\.isToOneRelationship).map(\.name))
             let synced = Set(type.syncFieldNames)
             #expect(stored == synced, "\(type): unsynced \(stored.subtracting(synced)), unknown \(synced.subtracting(stored))")
@@ -469,7 +470,7 @@ private struct Fixture {
         session.checkInFollowsDoses = true
         session.sharedExperienceID = experience
         sessionValues = [
-            "startDate": .date(started), "lastDoseDate": .date(lastDose), "title": .string("Friday"),
+            "startDate": .date(started), "title": .string("Friday"),
             "note": .string("the session note"), "checkInIntervalMinutes": .double(45),
             "checkInOffsetsData": .data(Data([1, 2, 3])), "checkInOffered": .bool(true),
             "checkInFollowsDoses": .bool(true), "sharedExperienceID": .uuid(experience),

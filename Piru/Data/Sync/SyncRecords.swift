@@ -44,6 +44,11 @@ nonisolated protocol SyncRecord: PersistentModel {
     /// Stored SwiftData attribute names excluded from `syncFields` because they carry the record's
     /// identity rather than mutable content. Checked by the attribute-coverage test.
     static var syncIdentityAttributeNames: Set<String> { get }
+    /// Stored SwiftData attribute names each device computes from what it holds (a bound, a
+    /// running total, an alert latch), so they stay out of `syncFields`: synced, a device's own
+    /// recompute after a merge would go out as an edit and its peers would never settle. Checked
+    /// by the attribute-coverage test.
+    static var syncLocalAttributeNames: Set<String> { get }
     static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [Self]
     static func fetchAllForSync(in context: ModelContext) throws -> [Self]
     /// Records that refer to this one, each with the referring field.
@@ -57,6 +62,10 @@ nonisolated extension SyncRecord {
 
     static var syncIdentityAttributeNames: Set<String> {
         ["id"]
+    }
+
+    static var syncLocalAttributeNames: Set<String> {
+        []
     }
 
     var syncDependents: [SyncDependent] {

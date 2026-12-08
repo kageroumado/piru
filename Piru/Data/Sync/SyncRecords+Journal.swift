@@ -74,9 +74,12 @@ extension Session: SyncRecord {
         id
     }
 
+    /// The latest dose's time, which ``SyncStore/refreshSessionBounds(_:)`` and
+    /// ``Session/refreshDoseBounds()`` keep from the session's doses on each device.
+    nonisolated static let syncLocalAttributeNames: Set<String> = ["lastDoseDate"]
+
     nonisolated static let syncFields: [SyncField<Session>] = [
         .date("startDate", \.startDate),
-        .date("lastDoseDate", \.lastDoseDate),
         .string("title", \.title),
         .string("note", \.note),
         .double("checkInIntervalMinutes", \.checkInIntervalMinutes),
