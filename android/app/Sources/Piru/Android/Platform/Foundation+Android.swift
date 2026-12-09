@@ -1,7 +1,3 @@
-// Foundation API the iOS build uses that Android's Foundation lacks, answered the way the
-// shared code already handles on a device without the feature: no iCloud, no app-group
-// container, no security scope.
-
 import Android
 import Dispatch
 import Foundation
@@ -143,7 +139,7 @@ final nonisolated class AndroidDateComponentsFormatter {
 /// the value in the style's number format, then the unit's symbol.
 nonisolated struct AndroidMeasurementFormat {
     enum Width { case wide, abbreviated, narrow }
-    enum Usage { case asProvided, general, person, food, road, liquid }
+    enum Usage { case asProvided, general, person, personWeight, food, road, liquid }
 
     let numberStyle: FloatingPointFormatStyle<Double>
 
@@ -152,6 +148,21 @@ nonisolated struct AndroidMeasurementFormat {
         numberFormatStyle: FloatingPointFormatStyle<Double> = .number,
     ) -> AndroidMeasurementFormat {
         AndroidMeasurementFormat(numberStyle: numberFormatStyle)
+    }
+
+    /// The number format carries its own locale, and the unit's symbol has one form.
+    func locale(_: Locale) -> AndroidMeasurementFormat {
+        self
+    }
+}
+
+extension LocalizedStringResource {
+    /// `init(_:defaultValue:comment:)` with the default given as a string: the bridge's own takes
+    /// an `AndroidStringInterpolation`, which no string literal makes.
+    init(_ key: StaticString, defaultValue: String, comment: StaticString? = nil) {
+        var value = AndroidStringInterpolation(literalCapacity: defaultValue.utf8.count, interpolationCount: 0)
+        value.appendLiteral(defaultValue)
+        self.init(key, defaultValue: value, comment: comment)
     }
 }
 
