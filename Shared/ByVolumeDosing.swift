@@ -218,10 +218,16 @@ extension ByVolumeDosing {
         )
     }
 
+    /// Its own key: "Strength" also names tablet/box strength, which several
+    /// languages word differently from an alcoholic drink's ABV.
+    static var alcoholStrengthFieldLabel: LocalizedStringResource {
+        LocalizedStringResource("alcohol.strength", defaultValue: "Strength", comment: "Alcohol drink: percentage of alcohol by volume")
+    }
+
     /// Title for the strength field: "Concentration" for an ester, "Strength" for
     /// alcohol.
     var strengthFieldLabel: LocalizedStringResource {
-        isMassPerVolume ? "Concentration" : "Strength"
+        isMassPerVolume ? "Concentration" : Self.alcoholStrengthFieldLabel
     }
 
     /// Unit suffix on the strength field: "mg/mL" for an ester, "%" for alcohol.

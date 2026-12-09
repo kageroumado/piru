@@ -54,7 +54,7 @@ struct JournalCalendarView: View {
 
             // Day-of-week header. Rotated to `firstWeekday` so it agrees with the
             // leading-blank math below — see `orderedShortWeekdaySymbols`.
-            let weekdays = calendar.orderedShortWeekdaySymbols
+            let weekdays = calendar.orderedShortWeekdaySymbols(locale: AppLanguageRuntime.locale)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: Spacing.md) {
                 ForEach(Array(weekdays.enumerated()), id: \.offset) { _, day in
                     Text(day)

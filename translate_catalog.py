@@ -21,6 +21,7 @@ from pathlib import Path
 # Translations: English -> (Simplified, Traditional)
 T = {
     "library.common": ("中等", "中等"),
+    "alcohol.strength": ("浓度", "濃度"),
     "In parentheses: estimated blood alcohol, based on %@": (
         "括号内：估算的血液酒精浓度，按 %@ 计算",
         "括號內：估算的血液酒精濃度，按 %@ 計算",
@@ -9283,6 +9284,7 @@ if __name__ == "__main__":
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
         "library.common",
+        "alcohol.strength",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",
