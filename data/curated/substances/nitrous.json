@@ -30,7 +30,7 @@
   "misconceptions": [
     {
       "claim": "Taking vitamin B12 makes nitrous oxide safe",
-      "correction": "It does not. Nitrous oxide does not use up a store of B12 — it **oxidizes the cobalt ion** of whatever cobalamin is present, including a supplement, so the vitamin is still there and no longer works as the cofactor of methionine synthase. Spinal cord degeneration has been reported in heavy users who were taking B12 on their own, with normal serum B12 and raised methylmalonic acid and homocysteine. **No controlled study has tested whether supplementing prevents this** — B12 is established as treatment after stopping, not as cover for continuing.",
+      "correction": "It does not. Nitrous oxide does not use up a store of B12 — it **oxidizes the cobalt ion** of whatever cobalamin is present, including a supplement, so the vitamin is still there and no longer works as the cofactor of methionine synthase. Spinal cord degeneration has been reported in heavy users who were taking B12 on their own, with normal serum B12 and raised methylmalonic acid and homocysteine. **No controlled study has tested whether supplementing prevents this** — B12 is the usual treatment after stopping, not cover for continuing.",
       "citations": [
         {
           "ref": "doi:10.1080/15563650.2022.2046772",
