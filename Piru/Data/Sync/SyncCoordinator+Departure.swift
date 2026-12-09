@@ -1,0 +1,50 @@
+import Foundation
+import os
+
+extension SyncCoordinator {
+    /// How long Reset Sync waits for the relay to take this device's departure. Past it the reset
+    /// goes on, and a device the word never reached lists this one until someone removes it there.
+    private static let departureWait: Duration = .seconds(6)
+
+    /// Reset Sync, before the mailbox goes: tells the journal's other active devices this one is
+    /// leaving, so one of them signs its removal and none goes on listing it or sealing to it.
+    /// Sent once, since the identity that could send it again is given up with the reset.
+    func announceDeparture() async {
+        guard let running, running.transport is SyncRelayTransport else { return }
+        let journal = running.engine.replica.journal
+        let members = running.members, identity = running.identity, transport = running.transport
+        let sent = await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                await (try? SyncMembershipGossip.announceDeparture(
+                    journal: journal, members: members, identity: identity, transport: transport,
+                )) != nil
+            }
+            group.addTask {
+                try? await Task.sleep(for: Self.departureWait)
+                return false
+            }
+            let first = await group.next() ?? false
+            group.cancelAll()
+            return first
+        }
+        if !sent {
+            log.error("Departure not sent before the reset")
+        }
+    }
+
+    /// Takes another device's departure over the relay, from the sender it authenticated: signs
+    /// that device's removal here. The journal the sender founds next is the account's, so the
+    /// account's item is left as the sender's reset made it. Answers whether the membership changed.
+    func takeDeparture(_ departure: SyncDeviceDeparture, from sender: SyncDeviceID, running: Running) -> Bool {
+        guard running.transport is SyncRelayTransport else { return false }
+        do {
+            return try SyncMembershipGossip.takeDeparture(
+                departure, from: sender, journal: running.engine.replica.journal, members: running.members,
+                identity: running.identity, now: Self.now,
+            )
+        } catch {
+            log.error("Departure not taken: \(String(describing: error), privacy: .public)")
+            return false
+        }
+    }
+}

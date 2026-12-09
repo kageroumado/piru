@@ -93,16 +93,20 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// Signs `device`'s removal into the journal's record on `identity`'s signature, retiring the
-    /// journal's admission keys and naming the device's shares and stops held here, and
-    /// notes that the removed device is owed one last copy of the record, so it learns it was
-    /// removed (``SyncMembershipGossip/share(journal:members:identity:transport:)``). Answers the
-    /// record.
+    /// journal's admission keys and naming the device's shares and stops held here. With
+    /// `owingNotice`, notes that the removed device is owed one last copy of the record, so it
+    /// learns it was removed (``SyncMembershipGossip/share(journal:members:identity:transport:)``);
+    /// a device that left by itself is owed none. Answers the record.
     @discardableResult
-    func remove(_ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64) throws -> SyncMembershipRecord {
+    func remove(
+        _ device: SyncDeviceID, journal: UUID, by identity: SyncIdentity, now: Int64, owingNotice: Bool = true,
+    ) throws -> SyncMembershipRecord {
         guard var record = try record(for: journal) else { throw SyncMembershipRecord.SignError.unknownDevice }
         try record.remove(device, by: identity, now: now, links: links(for: journal).heads(of: device))
         try save(record)
-        try saveDevices(removalNotices(journal).union([device]), to: noticesFile(journal))
+        if owingNotice {
+            try saveDevices(removalNotices(journal).union([device]), to: noticesFile(journal))
+        }
         return record
     }
 

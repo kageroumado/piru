@@ -78,9 +78,14 @@ private final class RelayDevice: @unchecked Sendable {
         var changed = false
         var taken: [String] = []
         for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
+            let control = SyncControlEnvelope.peek(item.envelope)
+            if case let .depart(departure) = control, let sender = item.sender {
+                changed = try SyncMembershipGossip.takeDeparture(
+                    departure, from: sender, journal: journal, members: members, identity: identity, now: 9,
+                ) || changed
+            }
             let outcome = try SyncMembershipGossip.take(
-                SyncControlEnvelope.peek(item.envelope), journal: journal, members: members, identity: identity,
-                awaiting: awaiting,
+                control, journal: journal, members: members, identity: identity, awaiting: awaiting,
             )
             changed = outcome.changed || changed
             if outcome.answered {
@@ -303,6 +308,80 @@ struct SyncRelayJoinTests {
         try await mac.pass(journal)
         try await tablet.pass(journal)
         #expect(relay.items(in: phone.mailbox).count == told)
+    }
+
+    @Test
+    func `A device that resets tells the others, and the first to hear signs its removal`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await join(tablet, via: mac)
+        for device in [mac, phone, tablet, mac] {
+            try await device.pass(journal)
+        }
+
+        #expect(try await SyncMembershipGossip.announceDeparture(
+            journal: journal, members: phone.members, identity: phone.identity, transport: phone.transport(journal),
+        ))
+        let waiting = relay.items(in: phone.mailbox).count
+
+        #expect(try await mac.pass(journal))
+        #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+        // The phone's mailbox went with its reset: no last record is owed to it.
+        #expect(mac.members.removalNotices(journal).isEmpty)
+        try await mac.pass(journal)
+        #expect(relay.items(in: phone.mailbox).count == waiting)
+
+        // The tablet heard it too and signs its own removal; both records agree once they meet.
+        #expect(try await tablet.pass(journal))
+        try await tablet.pass(journal)
+        try await mac.pass(journal)
+        #expect(try tablet.active(journal) == [mac.identity.device, tablet.identity.device])
+        #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+        #expect(try tablet.peers(journal) == [mac.identity.device])
+    }
+
+    @Test
+    func `A departure is heard only from another active device of the same journal`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        let stranger = RelayDevice("Stranger", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        try await mac.pass(journal)
+        let departure = SyncDeviceDeparture(journal: journal)
+
+        func taken(_ departure: SyncDeviceDeparture, from sender: SyncDeviceID) throws -> Bool {
+            try SyncMembershipGossip.takeDeparture(
+                departure, from: sender, journal: journal, members: mac.members, identity: mac.identity, now: 9,
+            )
+        }
+        #expect(try !taken(departure, from: stranger.identity.device))
+        #expect(try !taken(departure, from: mac.identity.device))
+        #expect(try !taken(SyncDeviceDeparture(journal: UUID()), from: phone.identity.device))
+        #expect(try mac.active(journal) == [mac.identity.device, phone.identity.device])
+
+        #expect(try taken(departure, from: phone.identity.device))
+        #expect(try mac.active(journal) == [mac.identity.device])
+        // Said twice, it signs nothing more.
+        #expect(try !taken(departure, from: phone.identity.device))
+
+        // A device alone in its journal has no one to tell.
+        #expect(try await !SyncMembershipGossip.announceDeparture(
+            journal: journal, members: mac.members, identity: mac.identity, transport: mac.transport(journal),
+        ))
+    }
+
+    @Test
+    func `A departure travels as a control envelope`() throws {
+        let departure = SyncDeviceDeparture(journal: journal)
+        let data = try SyncControlEnvelope.depart(departure).encoded
+        #expect(SyncControlEnvelope.isControl(data))
+        guard case let .depart(read) = SyncControlEnvelope.peek(data) else {
+            Issue.record("A departure did not decode as one")
+            return
+        }
+        #expect(read == departure)
     }
 
     @Test

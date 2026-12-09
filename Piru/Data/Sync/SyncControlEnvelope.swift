@@ -2,15 +2,15 @@ import Foundation
 
 /// What travels between devices besides the engine's batches and catch-up steps: the journal's
 /// membership and links records, the welcome the old device sends a new one, a link notice, the
-/// pairings one owner device sends the others, and a reader's leave. It shares the engine
-/// envelope's JSON shape, one key naming the kind (`{"membership":…}`, `{"links":…}`,
-/// `{"welcome":…}`, `{"linked":…}`, `{"pairings":…}`, `{"leave":…}` beside `{"batch":…}` and
-/// `{"reconcile":…}`), so a build that reads only engine envelopes refuses it as one it cannot
-/// read and acknowledges it.
+/// pairings one owner device sends the others, a reader's leave, and a device's departure. It
+/// shares the engine envelope's JSON shape, one key naming the kind (`{"membership":…}`,
+/// `{"links":…}`, `{"welcome":…}`, `{"linked":…}`, `{"pairings":…}`, `{"leave":…}`, `{"depart":…}`
+/// beside `{"batch":…}` and `{"reconcile":…}`), so a build that reads only engine envelopes
+/// refuses it as one it cannot read and acknowledges it.
 ///
 /// None needs a signature of its own: every statement of a record is signed by a member, a
 /// welcome by the old device under the join context, and a notice under the linked context. The
-/// pairings and a leave are taken only from the sender the relay authenticated.
+/// pairings, a leave and a departure are taken only from the sender the relay authenticated.
 nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case membership(SyncMembershipRecord)
     /// A journal's links record (``SyncLinksRecord``): whole among the owner's devices, the part
@@ -24,9 +24,12 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case pairings([SyncPairing])
     /// A reader stopped following the journal, sent to the sharer's devices.
     case leave(SyncLinkedLeave)
+    /// A device is leaving its journal (Reset Sync), sent to the journal's other active devices.
+    case depart(SyncDeviceDeparture)
 
     private static let prefixes = [
         #"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#, #"{"pairings":"#, #"{"leave":"#,
+        #"{"depart":"#,
     ].map { Data($0.utf8) }
 
     /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin
@@ -51,6 +54,15 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
             try JSONEncoder().encode(self)
         }
     }
+}
+
+/// A device's word that it is leaving its journal (Reset Sync). A removal is signed by another
+/// member (``SyncMembershipRecord/resolve()`` counts none a device signs of itself), so the leaving
+/// device asks: each active device that takes this signs the sender's removal, as Remove does.
+/// The relay names the sending device, and only an active device of the journal is heard.
+nonisolated struct SyncDeviceDeparture: Codable, Hashable, Sendable {
+    /// The journal left.
+    let journal: UUID
 }
 
 /// How the journal's membership and links records travel with sync traffic. Each pass sends the
@@ -298,5 +310,44 @@ nonisolated enum SyncMembershipGossip {
         default:
             return Taken()
         }
+    }
+
+    /// Reset Sync on `identity`'s device: sends its departure to the journal's other active
+    /// devices. Answers whether there was anyone to tell.
+    @discardableResult
+    static func announceDeparture(
+        journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
+    ) async throws -> Bool {
+        guard let resolved = try members.record(for: journal)?.resolve(), resolved.isActive(identity.device) else {
+            return false
+        }
+        let others = resolved.active.filter { $0.device != identity.device }.sorted { $0.device < $1.device }
+        guard !others.isEmpty else { return false }
+        let envelope = try SyncControlEnvelope.depart(SyncDeviceDeparture(journal: journal)).encoded
+        // Sealed to the record's keys where the transport can: one it syncs under may lack a
+        // device merged since it was made.
+        if let relay = transport as? SyncRelayTransport {
+            try await relay.send(envelope, sealedFor: others.map {
+                SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
+            })
+        } else {
+            try await transport.send(envelope, to: others.map(\.device))
+        }
+        return true
+    }
+
+    /// Takes `sender`'s departure from `journal`: signs its removal on `identity`'s signature, with
+    /// no last record owed to it, since its mailbox went with the reset. Heard only from another
+    /// device active in the record held here. Answers whether the record changed.
+    static func takeDeparture(
+        _ departure: SyncDeviceDeparture, from sender: SyncDeviceID, journal: UUID, members: SyncMembershipStore,
+        identity: SyncIdentity, now: Int64,
+    ) throws -> Bool {
+        guard departure.journal == journal, sender != identity.device,
+              let resolved = try members.record(for: journal)?.resolve(),
+              resolved.isActive(sender), resolved.isActive(identity.device)
+        else { return false }
+        try members.remove(sender, journal: journal, by: identity, now: now, owingNotice: false)
+        return true
     }
 }

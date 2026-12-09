@@ -55,6 +55,8 @@ final class SyncCoordinator {
     private(set) var lastPassMergedChanges = false
     /// When this device last read the mailboxes its paired people write to (``linkedPass(_:)``).
     var linkPolledAt: Int64 = 0
+    /// Set while ``resetSync(leavingAccount:)`` runs.
+    private var isResetting = false
     /// For each person this device is steward of, the links, followed and membership records'
     /// digests it last followed from: nothing new to follow while all three are unchanged.
     var followedFrom: [UUID: Data] = [:]
@@ -309,14 +311,22 @@ final class SyncCoordinator {
     /// Reset Sync: leaves this device's journal membership and sync state behind and starts a
     /// fresh journal that this device founds under a new identity, from the data it holds. No
     /// record on the device is touched; linked mirrors preserve user-logged entries into local
-    /// profiles, the old relay mailbox is deleted, and `leavingAccount` removes the left journal
-    /// from iCloud Keychain even when `running == nil` (e.g. unreadable membership record).
+    /// profiles, the old relay mailbox is deleted, and `leavingAccount` tells the journal's other
+    /// devices this one is leaving (``announceDeparture()``) and removes the left journal from
+    /// iCloud Keychain even when `running == nil` (e.g. unreadable membership record).
     func resetSync(leavingAccount: Bool = false) async throws {
-        guard let stateDirectory = lastStart?.stateDirectory else { return }
+        // One reset at a time: a removal merged while this one waits on the network would
+        // otherwise start a second, and this one would then delete the state the second made.
+        guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return }
+        isResetting = true
+        defer { isResetting = false }
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let links = members.linkedJournals
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
         let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
+        if leavingAccount {
+            await announceDeparture()
+        }
         await unregisterPush()
         if leavingAccount {
             SyncSameAccount.forget(journal)
@@ -568,6 +578,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
             var taken: [String] = []
             var pendingReplies: [(itemID: String, replies: [SyncReply])] = []
+            var departures: [(departure: SyncDeviceDeparture, sender: SyncDeviceID)] = []
             for item in arrived where SyncControlEnvelope.isControl(item.envelope) {
                 taken.append(item.id)
                 // Opened under the membership the pass started with: a record merged since may
@@ -582,6 +593,14 @@ final class SyncCoordinator {
                     guard case let .membership(record) = control,
                           record.journal == engine.replica.journal || followed.contains(record.anchor)
                     else { continue }
+                }
+                // A departure waits for this read's batches: what its device sent before it left
+                // is merged first.
+                if case let .depart(departure) = control {
+                    if let sender = item.sender {
+                        departures.append((departure, sender))
+                    }
+                    continue
                 }
                 if await takeLinked(control, from: item.sender, running: running) || take(control, running: running) {
                     passAgain = true
@@ -623,6 +642,10 @@ final class SyncCoordinator {
                     await announceLinked(target)
                 }
                 guard token == generation else { return }
+            }
+            for (departure, sender) in departures where takeDeparture(departure, from: sender, running: running) {
+                passAgain = true
+                refreshMembership(&running)
             }
             // Send reconciliation replies before acknowledging their triggering relay items, and
             // isolate send errors per item so one full/failing peer never drops other replies or
