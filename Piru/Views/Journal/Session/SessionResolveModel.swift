@@ -121,11 +121,13 @@ enum SessionResolveModel {
             guard case let .mass(dose)? = entry.quantity else { return nil }
             return MechanisticSessionModel.DoseInput(
                 name: entry.substance,
+                isomer: entry.isomer,
                 dose: dose,
                 route: entry.route,
                 hours: entry.timestamp.timeIntervalSince(startDate) / 3_600,
                 productName: entry.productName,
                 releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: entry.productName),
+                relativeBioavailability: release?.relativeBioavailability ?? 1,
                 mealLagHours: (entry.meal?.fedFraction ?? 0) * 0.9,
             )
         }
@@ -227,7 +229,8 @@ enum SessionResolveModel {
             let formSupported = !entry.namesUnmodeledForm || entry.productRelease != nil
             // "Modeled" == what `computeMechanisticDoses` + `compute` actually simulate:
             // supported formulation AND resolvable params (DB-derived or curated override).
-            if formSupported, SubstanceModelDatabase.params(name: entry.substance, pharmacology: pharmacology[key]) != nil {
+            if formSupported,
+               SubstanceModelDatabase.params(name: entry.substance, isomer: entry.isomer, pharmacology: pharmacology[key]) != nil {
                 modeled.append(display)
             } else {
                 ignored.append(display)

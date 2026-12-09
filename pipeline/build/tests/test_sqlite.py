@@ -2603,6 +2603,174 @@ class TestProductReleaseAbsorptionHalfLife(unittest.TestCase):
             )
 
 
+class TestProductRelativeBioavailability(unittest.TestCase):
+    """A product may state how much of its labeled dose reaches plasma relative to
+    the parent's plain oral form. The build stores it on each of the product's rows,
+    defaults it to 1, and refuses a value with no quoted source."""
+
+    _input = {"fraction": 1, "kind": "first_order", "tmax_min": None}
+
+    def _build(self, products=None):
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript(_mod.SCHEMA_SQL)
+        build = Builder(db)
+        build.seed_sources()
+        build.upsert_substance("Methylphenidate", source_slug="piru-curated")
+        original = _mod.collision_registry.product_release_registry
+        if products is not None:
+            _mod.collision_registry.product_release_registry = lambda: products
+        try:
+            build.build_product_release()
+        finally:
+            _mod.collision_registry.product_release_registry = original
+        return db
+
+    def _product(self, **fields):
+        return [{"parent": "Methylphenidate", "product": "Test", "inputs": [self._input], **fields}]
+
+    def _stored(self, db, product):
+        return [
+            r["relative_bioavailability"]
+            for r in db.execute(
+                "select relative_bioavailability from product_release where product_normalized = ?",
+                (product,),
+            )
+        ]
+
+    def test_curated_azstarys_reaches_plasma_at_three_quarters(self):
+        self.assertEqual(self._stored(self._build(), "azstarys"), [0.75, 0.75])
+
+    def test_a_product_without_one_is_stored_as_one(self):
+        self.assertEqual(self._stored(self._build(), "concerta"), [1, 1])
+        self.assertEqual(self._stored(self._build(self._product()), "test"), [1])
+
+    def test_every_curated_value_quotes_its_source(self):
+        for row in _mod.collision_registry.product_release_registry():
+            if "relative_bioavailability" in row:
+                self.assertTrue(row["sources"].get("relative_bioavailability"), row["product"])
+
+    def test_rejected_without_a_quoted_source(self):
+        with self.assertRaises(ValueError):
+            self._build(self._product(relative_bioavailability=0.8))
+        with self.assertRaises(ValueError):
+            self._build(self._product(relative_bioavailability=0.8, sources={"fractions": "x"}))
+
+    def test_rejected_outside_its_range(self):
+        for value in (0, -0.2, 1.6):
+            with self.assertRaises(ValueError):
+                self._build(
+                    self._product(
+                        relative_bioavailability=value,
+                        sources={"relative_bioavailability": "x"},
+                    )
+                )
+
+
+class TestModelOverrideIsomerIngestion(unittest.TestCase):
+    """`ingest_model_overrides` on a hand-built file: the isomers block, the alias
+    targets, and the curation errors that stop the build."""
+
+    def _ingest(self, doc):
+        import tempfile
+
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript(_mod.SCHEMA_SQL)
+        build = Builder(db)
+        build.seed_sources()
+        build.upsert_substance("Methylphenidate", source_slug="piru-curated")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model-overrides.json"
+            path.write_text(json.dumps(doc))
+            stats = build.ingest_model_overrides(path)
+        return db, stats
+
+    @staticmethod
+    def _doc(isomers=None, inherits=None):
+        override = {
+            "substance": "Methylphenidate",
+            "reference_dose_mg": 20,
+            "freebase_fraction": 0.4,
+            "vdf_l": 700,
+            "koff": 8,
+            "receptor_affinities": {"h1": 2.0},
+        }
+        if isomers is not None:
+            override["isomers"] = isomers
+        return {"overrides": {"methylphenidate": override}, "inherits": inherits or {}}
+
+    def test_an_isomer_row_takes_the_parents_unset_columns(self):
+        db, stats = self._ingest(self._doc(isomers={"D": {"freebase_fraction": 0.8}}))
+        self.assertEqual(stats["overrides"], 1)
+        self.assertEqual(stats["isomer_overrides"], 1)
+        rows = {
+            r["isomer"]: r
+            for r in db.execute("SELECT * FROM model_overrides WHERE model_key = 'methylphenidate'")
+        }
+        self.assertEqual(set(rows), {"", "D"})
+        self.assertAlmostEqual(rows[""]["freebase_fraction"], 0.4)
+        self.assertAlmostEqual(rows["D"]["freebase_fraction"], 0.8)
+        for column in ("reference_dose_mg", "vdf_l", "koff", "rec_h1", "substance_id"):
+            self.assertEqual(rows["D"][column], rows[""][column], column)
+        self.assertIsNone(rows["D"]["felt_half_life_minutes"])
+
+    def test_an_alias_reaches_the_isomer_row_or_the_default(self):
+        db, _stats = self._ingest(
+            self._doc(
+                isomers={"D": {"freebase_fraction": 0.8}},
+                inherits={
+                    "focalin": {"key": "methylphenidate", "isomer": "D"},
+                    "ritalin": "methylphenidate",
+                    "medikinet": {"key": "methylphenidate"},
+                },
+            )
+        )
+        edges = {
+            r["alias_key"]: (r["canonical_key"], r["canonical_isomer"])
+            for r in db.execute("SELECT * FROM model_alias")
+        }
+        self.assertEqual(
+            edges,
+            {
+                "focalin": ("methylphenidate", "D"),
+                "ritalin": ("methylphenidate", ""),
+                "medikinet": ("methylphenidate", ""),
+            },
+        )
+
+    def test_an_isomer_the_fold_family_lacks_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(isomers={"L": {"freebase_fraction": 0.8}}))
+
+    def test_an_isomer_field_the_table_lacks_stops_the_build(self):
+        for own in ({"freebase_fractoin": 0.8}, {"substance": "Dexmethylphenidate"}):
+            with self.assertRaises(SystemExit):
+                self._ingest(self._doc(isomers={"D": own}))
+
+    def test_an_isomer_code_in_another_case_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(isomers={"d": {"freebase_fraction": 0.8}}))
+
+    def test_an_isomers_receptor_constants_lie_over_the_parents(self):
+        doc = self._doc(isomers={"D": {"receptor_affinities": {"a2": 5.0}}})
+        db, _stats = self._ingest(doc)
+        row = db.execute("SELECT rec_h1, rec_a2 FROM model_overrides WHERE isomer = 'D'").fetchone()
+        self.assertEqual((row["rec_h1"], row["rec_a2"]), (2.0, 5.0))
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(isomers={"D": {"receptor_affinities": {"h1": 2.0}}}))
+
+    def test_an_isomer_that_changes_nothing_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(isomers={"D": {"freebase_fraction": 0.4, "note": "same"}}))
+
+    def test_an_alias_to_a_missing_isomer_row_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(inherits={"focalin": {"key": "methylphenidate", "isomer": "D"}}))
+        with self.assertRaises(SystemExit):
+            self._ingest(self._doc(inherits={"focalin": "dexmethylphenidate"}))
+
+
 class TestIsomerFoldVariantOnlyTags(unittest.TestCase):
     """A folded enantiomer's own standing stays off its racemic parent: Arketamine is
     a research chemical, so folding it must not list Ketamine under Research Chemicals.
@@ -4910,11 +5078,81 @@ class TestModelOverridesAndFloor(unittest.TestCase):
         self.assertGreater(row["felt_half_life_minutes"], 60)
 
     def test_every_inheritance_edge_points_at_an_override(self):
-        """A model_alias canonical_key must name a real override row; otherwise a
-        name inherits nothing and silently falls off the engine."""
-        keys = {r["model_key"] for r in self.db.execute("SELECT model_key FROM model_overrides")}
-        for row in self.db.execute("SELECT alias_key, canonical_key FROM model_alias"):
-            self.assertIn(row["canonical_key"], keys, row["alias_key"])
+        """A model_alias edge must name a real (key, isomer) override row; otherwise
+        a name inherits nothing and silently falls off the engine."""
+        rows = {
+            (r["model_key"], r["isomer"])
+            for r in self.db.execute("SELECT model_key, isomer FROM model_overrides")
+        }
+        for row in self.db.execute(
+            "SELECT alias_key, canonical_key, canonical_isomer FROM model_alias"
+        ):
+            self.assertIn((row["canonical_key"], row["canonical_isomer"]), rows, row["alias_key"])
+
+    def test_every_curated_isomer_ships_as_a_complete_row(self):
+        """Each `isomers` entry reaches the DB as its own row: the isomer's fields
+        as curated, every other column equal to the parent's."""
+        columns = [r[1] for r in self.db.execute("PRAGMA table_info(model_overrides)")]
+        inherited = [c for c in columns if c not in ("isomer", "note")]
+        seen = 0
+        for key, override in self.curated["overrides"].items():
+            for isomer, own in (override.get("isomers") or {}).items():
+                seen += 1
+                parent = self.db.execute(
+                    "SELECT * FROM model_overrides WHERE model_key = ? AND isomer = ''", (key,)
+                ).fetchone()
+                row = self.db.execute(
+                    "SELECT * FROM model_overrides WHERE model_key = ? AND isomer = ?",
+                    (key, isomer),
+                ).fetchone()
+                self.assertIsNotNone(row, f"{key}/{isomer}")
+                for column in inherited:
+                    if column in own:
+                        self.assertAlmostEqual(row[column], own[column], msg=f"{key}/{isomer}")
+                    else:
+                        self.assertEqual(row[column], parent[column], f"{key}/{isomer}.{column}")
+        self.assertGreater(seen, 0, "the curated file declares no isomer row")
+
+    def test_dexmethylphenidate_carries_twice_the_racemates_active_moiety(self):
+        """The D row differs from racemic methylphenidate by its active mass fraction
+        alone: twice the plasma concentration per milligram, in the same volume, at a
+        reference dose of half."""
+        parent, d = (
+            self.db.execute(
+                "SELECT freebase_fraction, vdf_l, reference_dose_mg, c50_da_nm, felt_half_life_minutes"
+                " FROM model_overrides WHERE model_key = 'methylphenidate' AND isomer = ?",
+                (isomer,),
+            ).fetchone()
+            for isomer in ("", "D")
+        )
+        self.assertAlmostEqual(
+            (d["freebase_fraction"] / d["vdf_l"]) / (parent["freebase_fraction"] / parent["vdf_l"]),
+            2.0,
+        )
+        self.assertAlmostEqual(d["reference_dose_mg"] * 2, parent["reference_dose_mg"])
+        self.assertEqual(d["c50_da_nm"], parent["c50_da_nm"])
+        self.assertEqual(d["felt_half_life_minutes"], parent["felt_half_life_minutes"])
+
+    def test_racemic_methylphenidate_keeps_its_calibrated_concentration(self):
+        """The racemic row states its active moiety (the d-enantiomer, half the
+        base) and the volume that moiety distributes in. Their ratio is the
+        concentration per milligram the COMACS validation fixed: 0.865 / 1500 L."""
+        row = self.db.execute(
+            "SELECT freebase_fraction, vdf_l FROM model_overrides"
+            " WHERE model_key = 'methylphenidate' AND isomer = ''"
+        ).fetchone()
+        self.assertAlmostEqual(row["freebase_fraction"] / row["vdf_l"], 0.865 / 1500.0, places=12)
+
+    def test_names_of_one_enantiomer_inherit_its_isomer_row(self):
+        edges = {
+            r["alias_key"]: (r["canonical_key"], r["canonical_isomer"])
+            for r in self.db.execute(
+                "SELECT alias_key, canonical_key, canonical_isomer FROM model_alias"
+            )
+        }
+        self.assertEqual(edges["dexmethylphenidate"], ("methylphenidate", "D"))
+        self.assertEqual(edges["focalin"], ("methylphenidate", "D"))
+        self.assertEqual(edges["ritalin"], ("methylphenidate", ""))
 
     def test_inheritance_is_not_the_naming_relation(self):
         """Cross-substance edges are why this relation cannot be folded into naming

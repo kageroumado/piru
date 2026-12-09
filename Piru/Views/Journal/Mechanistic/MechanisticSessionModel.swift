@@ -10,6 +10,9 @@ nonisolated enum MechanisticSessionModel {
     /// recoloring never invalidates the simulation cache.
     struct DoseInput: Hashable, Sendable {
         let name: String
+        /// The stereo code the dose was logged with (`"D"`), which selects the enantiomer's own
+        /// model row where the substance has one.
+        let isomer: String?
         let dose: Measurement<UnitDoseMass>
         let route: RouteOfAdministration
         /// Hours since the session start (`t = 0`).
@@ -18,24 +21,31 @@ nonisolated enum MechanisticSessionModel {
         let productName: String?
         /// Optional mass-conserving formulation release inputs resolved from `product_release`.
         let releaseInputs: [EffectReleaseInput]?
+        /// The share of the logged dose the product delivers to plasma, relative to the plain
+        /// oral form (``ProductRelease/relativeBioavailability``).
+        let relativeBioavailability: Double
         /// Gastric-emptying meal delay in hours (0 fasted, 0.45 light, 0.9 full).
         let mealLagHours: Double
 
         init(
             name: String,
+            isomer: String? = nil,
             dose: Measurement<UnitDoseMass>,
             route: RouteOfAdministration,
             hours: Double,
             productName: String? = nil,
             releaseInputs: [EffectReleaseInput]? = nil,
+            relativeBioavailability: Double = 1,
             mealLagHours: Double = 0,
         ) {
             self.name = name
+            self.isomer = isomer
             self.dose = dose
             self.route = route
             self.hours = hours
             self.productName = productName
             self.releaseInputs = releaseInputs
+            self.relativeBioavailability = relativeBioavailability
             self.mealLagHours = mealLagHours
         }
     }
@@ -164,15 +174,18 @@ nonisolated enum MechanisticSessionModel {
 
     // MARK: - Params resolution & gating
 
-    private static func modelParams(for name: String, in pharmacology: [String: PharmacologyParameters]) -> SubstanceModelParams? {
-        SubstanceModelDatabase.params(name: name, pharmacology: pharmacology[SubstanceModelDatabase.normalize(name)])
+    private static func modelParams(for dose: DoseInput, in pharmacology: [String: PharmacologyParameters]) -> SubstanceModelParams? {
+        SubstanceModelDatabase.params(
+            name: dose.name, isomer: dose.isomer,
+            pharmacology: pharmacology[SubstanceModelDatabase.normalize(dose.name)],
+        )
     }
 
     /// Whether the session contains at least one substance the engine was calibrated on.
     static func supportsMechanisticView(_ doses: [DoseInput], pharmacology: [String: PharmacologyParameters]) -> Bool {
         doses.contains { dose in
             guard SubstanceModelDatabase.isCalibratedTrigger(dose.name),
-                  let params = modelParams(for: dose.name, in: pharmacology) else { return false }
+                  let params = modelParams(for: dose, in: pharmacology) else { return false }
             return SubstanceModelDatabase.triggersMechanisticView(params)
         }
     }
@@ -265,12 +278,23 @@ nonisolated enum MechanisticSessionModel {
         )
     }
 
+    /// One agent's doses: a substance name and the enantiomer row its doses are modeled on.
+    private struct AgentKey: Hashable {
+        let name: String
+        let isomer: String?
+    }
+
     /// Build the engine agent inputs from resolved doses, preserving formulation release profiles and meal lag.
+    /// Doses of one substance share an agent unless they are modeled on different enantiomer rows
+    /// (racemic methylphenidate beside dexmethylphenidate), which the engine sums at the transporter.
     static func effectAgents(doses: [DoseInput], pharmacology: [String: PharmacologyParameters]) -> [EffectAgent] {
-        var groups: [String: [DoseInput]] = [:]
-        var order: [String] = []
+        var groups: [AgentKey: [DoseInput]] = [:]
+        var order: [AgentKey] = []
         for dose in doses {
-            let key = SubstanceModelDatabase.normalize(dose.name)
+            let key = AgentKey(
+                name: SubstanceModelDatabase.normalize(dose.name),
+                isomer: SubstanceModelDatabase.modeledIsomer(name: dose.name, isomer: dose.isomer),
+            )
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(dose)
         }
@@ -278,13 +302,16 @@ nonisolated enum MechanisticSessionModel {
         var agents: [EffectAgent] = []
         for key in order {
             guard let members = groups[key], let first = members.first,
-                  let params = modelParams(for: first.name, in: pharmacology)
+                  let params = modelParams(for: first, in: pharmacology)
             else { continue }
             let effectDoses = members.map { dose in
-                EffectDose(
+                let route = EffectRouteProfile.from(dose.route)
+                // A product's bioavailability is a fact about swallowing it, like its release inputs.
+                let delivered = route.isOralFamily ? dose.relativeBioavailability : 1
+                return EffectDose(
                     t: dose.hours,
-                    mg: dose.dose.value(in: .milligrams),
-                    route: EffectRouteProfile.from(dose.route),
+                    mg: dose.dose.value(in: .milligrams) * delivered,
+                    route: route,
                     releaseInputs: dose.releaseInputs,
                     mealLagHours: dose.mealLagHours,
                 )

@@ -4,7 +4,8 @@
     "key": "Both maps are keyed by the engine's OWN folded lookup names (lowercased, trimmed; see PharmacologyNameKey). Each override names its catalog `substance` for the id cross-reference; `null` means the engine knows a key the catalog has no substance for (bpap), whose override is inert (no elimination anchor ⇒ no params) until the substance exists.",
     "why_no_citation": "Irreducible model calibration constants (depletion, koff, receptor stage weights, apparent PopPK parameters, and IIV SDs) calibrate Piru's mechanistic engine against primary human crossover studies. The human studies each calibrated stimulant's curves were fitted/validated against live on the `model-calibrated` flag in substance-flags.json.",
     "units": "`felt_half_life_minutes` is per MINUTE — every elimination path in the build is per minute; the engine converts it to per-hour ke. `ka_per_hour` and `k_conv_per_hour` are per hour; `t_lag_hours` and `prodrug_lag_hours` are hours; `vdf_l` is liters; `c50_da_nm` is unbound nanomolar; `reference_dose_mg` is milligrams.",
-    "inherits": "A PD-inheritance edge: the left key borrows the whole override of the right key. Cross-substance edges (dexmethylphenidate→methylphenidate, mitragynine→kratom, 4-fea→4-fa) are why this relation stays separate from the naming `aliases` table. Lisdexamfetamine carries its own prodrug override row (freebase_fraction 0.296, enzymatic lag + conversion rate) rather than aliasing amphetamine."
+    "isomers": "An override's optional `isomers` block holds, per stereo code of the substance's fold family in isomer-families.json, the fields in which that enantiomer differs from the default form (its active mass fraction, its clearance, its transporter weights). The build writes one complete row per code, the parent's fields with the isomer's over them; a dose logged with that isomer is modeled on it, and every other dose on the parent row.",
+    "inherits": "A PD-inheritance edge: the left key borrows the whole override of the right key, or of one of its isomer rows when the value is `{key, isomer}` (dexmethylphenidate and focalin are the D row of methylphenidate, whatever isomer the dose carries). Cross-substance edges (mitragynine→kratom, 4-fea→4-fa) are why this relation stays separate from the naming `aliases` table. Lisdexamfetamine carries its own prodrug override row (freebase_fraction 0.296, enzymatic lag + conversion rate) rather than aliasing amphetamine."
   },
   "overrides": {
     "amphetamine": {
@@ -152,9 +153,9 @@
       "ka_per_hour": 1.15,
       "reference_dose_mg": 20,
       "active_mw": 233.31,
-      "freebase_fraction": 0.865,
+      "freebase_fraction": 0.4325,
       "fu": 0.85,
-      "vdf_l": 1500.0,
+      "vdf_l": 750.0,
       "t_lag_hours": 0.20,
       "meal_lag_scale": 0.1,
       "c50_da_nm": 28.0,
@@ -163,7 +164,14 @@
       "omega_cl": 0.26,
       "omega_lag": 0.25,
       "omega_ec50": 0.25,
-      "note": "Reuptake blocker anchored to Volkow 1998 [11C]-cocaine PET DAT occupancy (C50 28 nM unbound) and COMACS XR crossover validation; transporter weights (80/100/100000 nM) come from the DB."
+      "note": "Reuptake blocker anchored to Volkow 1998 [11C]-cocaine PET DAT occupancy (C50 28 nM unbound) and COMACS XR crossover validation; transporter weights (80/100/100000 nM) come from the DB. The modeled moiety is d-threo-methylphenidate (SPL 1a1da905-42a0-4748-9c39-67eca45deccc, 12.2: 'Dexmethylphenidate is the more pharmacologically active d -enantiomer of racemic methylphenidate'): a milligram of the racemic hydrochloride holds 0.4325 mg of it (base fraction 233.31 / 269.77 = 0.865, half of it the d-enantiomer), in an apparent volume of 750 L. Check on the volume: the same label gives dexmethylphenidate 'a volume of distribution of 2.65 ± 1.11 L/kg' and a 'mean absolute bioavailability' of '22% to 25%', so Vd/F at 70 kg is 740–840 L.",
+      "isomers": {
+        "D": {
+          "freebase_fraction": 0.865,
+          "reference_dose_mg": 10,
+          "note": "Dexmethylphenidate hydrochloride is all d-threo enantiomer (SPL 1a1da905-42a0-4748-9c39-67eca45deccc, 11 Description: 'Dexmethylphenidate hydrochloride is the d-threo enantiomer of racemic methylphenidate hydrochloride'; 'Its molecular weight is 269.77 g/mol'), so its base fraction 0.865 is all active moiety, twice the racemate's per milligram, and the reference dose is half the racemate's (same label, 2.2: 'half (1/2) the total daily dose of racemic methylphenidate'). Check: SPL 00b5e716-5564-4bbd-acaf-df2bc45a5663 (12.3) reports, after '40 mg of an dexmethylphenidate hydrochloride extended-release (ER) capsule', a dexmethylphenidate Cmax of 28.2 ng/mL and an AUC of 248 hour*ng/mL."
+        }
+      }
     },
     "mdpv": {
       "substance": "MDPV",
@@ -252,8 +260,8 @@
     "ldx": "lisdexamfetamine",
     "ritalin": "methylphenidate",
     "concerta": "methylphenidate",
-    "dexmethylphenidate": "methylphenidate",
-    "focalin": "methylphenidate",
+    "dexmethylphenidate": { "key": "methylphenidate", "isomer": "D" },
+    "focalin": { "key": "methylphenidate", "isomer": "D" },
     "3mmc": "3-mmc",
     "2mmc": "2-mmc",
     "4-mmc": "mephedrone",

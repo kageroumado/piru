@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-08.6 → `Piru/Data/piru-substances.sqlite` (22,573,056 bytes, sha256 `1591d67a14590db62d1c5dba25ff9a7b92b674f0566297163d05f25802ce5008`)
+Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,052,864 bytes, sha256 `548e3a8e1084adda078e33c305a4b083c3e4aa8766d15a745c0dd8416cba929c`)
 
 ## Row counts
 
@@ -52,7 +52,7 @@ Built 2026-12-08.6 → `Piru/Data/piru-substances.sqlite` (22,573,056 bytes, sha
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
-| model_overrides | 18 |
+| model_overrides | 19 |
 | model_alias | 24 |
 | tolerance_modulation | 0 |
 | enzyme_modulators | 12 |

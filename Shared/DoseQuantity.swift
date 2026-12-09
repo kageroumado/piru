@@ -71,6 +71,15 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
         return measurement.value(in: .milligrams)
     }
 
+    /// `factor` times this amount, in the same unit.
+    func scaled(by factor: Double) -> DoseQuantity {
+        switch self {
+        case let .mass(measurement): .mass(Measurement(value: measurement.value * factor, unit: measurement.unit))
+        case let .volume(measurement): .volume(Measurement(value: measurement.value * factor, unit: measurement.unit))
+        case let .count(value, unit): .count(value * factor, unit: unit)
+        }
+    }
+
     /// The amount expressed in the written unit `unit`, or `nil` when `unit`
     /// measures something else (mL for a mass, IU for anything but IU).
     func value(in unit: String) -> Double? {

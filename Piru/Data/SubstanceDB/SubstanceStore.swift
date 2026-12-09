@@ -1027,8 +1027,9 @@ final class SubstanceStore {
         // Per-product release inputs (`product_release`), read separately for the same
         // degrade-gracefully reason: an older bundled DB predating the table leaves
         // every product on its envelope-fitted absorption. `SELECT *` because a DB
-        // built before `absorption_half_life_min` lacks that column, and the read
-        // below takes its absence as NULL rather than losing every product's release.
+        // built before `absorption_half_life_min` or `relative_bioavailability` lacks
+        // that column, and the read below takes its absence as NULL rather than
+        // losing every product's release.
         do {
             let rows = try substancesDB.read { db in
                 try Row.fetchAll(db, sql: """
@@ -1038,6 +1039,7 @@ final class SubstanceStore {
                 """)
             }
             var inputs: [String: [ProductRelease.Input]] = [:]
+            var bioavailability: [String: Double] = [:]
             for row in rows {
                 let kind: ProductRelease.Input.Kind
                 switch row["kind"] as String {
@@ -1051,13 +1053,19 @@ final class SubstanceStore {
                         kind = .firstOrder(timeToPeakMinutes: row["tmax_min"] as Double?)
                     }
                 }
-                inputs[row["product_normalized"] as String, default: []].append(ProductRelease.Input(
+                let product = row["product_normalized"] as String
+                inputs[product, default: []].append(ProductRelease.Input(
                     fraction: row["fraction"] as Double,
                     lagMinutes: row["lag_min"] as Double? ?? 0,
                     kind: kind,
                 ))
+                if let value = row["relative_bioavailability"] as Double?, value > 0 {
+                    bioavailability[product] = value
+                }
             }
-            self.productReleaseIndex = inputs.mapValues { ProductRelease(inputs: $0) }
+            self.productReleaseIndex = Dictionary(uniqueKeysWithValues: inputs.map { product, inputs in
+                (product, ProductRelease(inputs: inputs, relativeBioavailability: bioavailability[product] ?? 1))
+            })
         } catch {
             Logger.substanceStore.warning("buildIndexes: product_release unavailable (\(error.localizedDescription, privacy: .public)) — extended-release body load uses the envelope fit")
         }

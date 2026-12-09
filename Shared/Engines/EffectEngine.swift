@@ -116,7 +116,7 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
     var wSERT: Double
     var deplete: Double // vesicular store-depletion susceptibility (VMAT2 substrate)
     var releaser: Bool // substrate releaser (true) vs reuptake blocker (false)
-    var koff: Double? // DAT dissociation rate (1/h); nil defaults to 18.0
+    var koff: Double? // DAT dissociation rate (1/h); nil defaults to 8.0
 
     // Non-transporter mechanisms (0 / nil = inert)
     var mu: Double

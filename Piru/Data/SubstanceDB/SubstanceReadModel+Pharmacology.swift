@@ -715,11 +715,14 @@ extension SubstanceReadModel {
         return out
     }
 
-    /// One `model_overrides` row, verbatim from the DB — the engine's folded lookup key plus the
-    /// nullable override fields. Converted to ``SubstanceModelDatabase/Overrides`` by that type's
-    /// loader, which owns the felt-half-life → per-hour-ke conversion.
+    /// One `model_overrides` row, verbatim from the DB — the engine's folded lookup key, the isomer
+    /// the row models, and the nullable override fields. Converted to
+    /// ``SubstanceModelDatabase/Overrides`` by that type's loader, which owns the
+    /// felt-half-life → per-hour-ke conversion.
     nonisolated struct ModelOverrideRow: Sendable {
         let modelKey: String
+        /// The stereo code the row models (`"D"`), or empty for the substance's default form.
+        let isomer: String
         let feltHalfLifeMinutes: Double?
         let kaPerHour: Double?
         let referenceDoseMg: Double?
@@ -753,13 +756,13 @@ extension SubstanceReadModel {
         let omegaEC50: Double?
     }
 
-    /// The whole `model_overrides` table, keyed by the engine's folded lookup name. Read once at index
+    /// The whole `model_overrides` table, one row per (folded lookup name, isomer). Read once at index
     /// build and installed into ``SubstanceModelDatabase``, which resolves it from `nonisolated` code
     /// with no store reference (the elimination gate runs there).
-    nonisolated static func modelOverrides(db queue: DatabaseQueue) -> [String: ModelOverrideRow] {
+    nonisolated static func modelOverrides(db queue: DatabaseQueue) -> [ModelOverrideRow] {
         let rows = (try? queue.read { db in
             try Row.fetchAll(db, sql: """
-                SELECT model_key, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
+                SELECT model_key, isomer, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
                        mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a,
                        active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,
                        is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,
@@ -767,13 +770,14 @@ extension SubstanceReadModel {
                   FROM model_overrides
             """)
         }) ?? []
-        var out: [String: ModelOverrideRow] = [:]
+        var out: [ModelOverrideRow] = []
         for row in rows {
             guard let key: String = row["model_key"] else { continue }
             let isProdrugInt: Int? = row["is_prodrug"]
             let releaserInt: Int? = row["releaser"]
-            out[key] = ModelOverrideRow(
+            out.append(ModelOverrideRow(
                 modelKey: key,
+                isomer: row["isomer"] ?? "",
                 feltHalfLifeMinutes: row["felt_half_life_minutes"],
                 kaPerHour: row["ka_per_hour"],
                 referenceDoseMg: row["reference_dose_mg"],
@@ -805,22 +809,30 @@ extension SubstanceReadModel {
                 omegaCL: row["omega_cl"],
                 omegaLag: row["omega_lag"],
                 omegaEC50: row["omega_ec50"],
-            )
+            ))
         }
         return out
     }
 
-    /// The `model_alias` PD-inheritance relation, folded alias key → folded canonical key. A separate
+    /// The override row a name inherits (`model_alias`): the folded canonical key and, for a name
+    /// that is one enantiomer of it (`focalin`), that enantiomer's stereo code.
+    nonisolated struct ModelAliasTarget: Sendable {
+        let canonicalKey: String
+        /// Empty for the canonical substance's default form.
+        let isomer: String
+    }
+
+    /// The `model_alias` PD-inheritance relation, folded alias key → the row it inherits. A separate
     /// relation from the naming `aliases` table (lisdexamfetamine is its own substance for naming but
     /// amphetamine for the model); never merge the two.
-    nonisolated static func modelAliases(db queue: DatabaseQueue) -> [String: String] {
+    nonisolated static func modelAliases(db queue: DatabaseQueue) -> [String: ModelAliasTarget] {
         let rows = (try? queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT alias_key, canonical_key FROM model_alias")
+            try Row.fetchAll(db, sql: "SELECT alias_key, canonical_key, canonical_isomer FROM model_alias")
         }) ?? []
-        var out: [String: String] = [:]
+        var out: [String: ModelAliasTarget] = [:]
         for row in rows {
             guard let alias: String = row["alias_key"], let canonical: String = row["canonical_key"] else { continue }
-            out[alias] = canonical
+            out[alias] = ModelAliasTarget(canonicalKey: canonical, isomer: row["canonical_isomer"] ?? "")
         }
         return out
     }

@@ -360,6 +360,9 @@ final class ToleranceStore {
     /// and the mapping can happen off the main actor.
     nonisolated struct DoseSnapshot: Sendable {
         let substance: String
+        /// The amount as the replay doses it: the logged amount, or for a dose of one enantiomer the
+        /// amount of the substance's default form that carries the same active moiety
+        /// (``SubstanceModelDatabase/defaultFormEquivalent(name:isomer:)``).
         let dose: DoseQuantity
         let timestamp: Date
     }
@@ -367,9 +370,14 @@ final class ToleranceStore {
     /// The replay's view of a dose log: every dose that carries a number. An
     /// unknown dose has no concentration to replay, so it is not in the log at
     /// all here — every entry point folds entries through this one function.
+    /// The replay reads each substance's default-form pharmacology, so 10 mg of
+    /// dexmethylphenidate enters as the 20 mg of racemic methylphenidate it equals.
     nonisolated static func snapshots(of entries: [DoseEntry]) -> [DoseSnapshot] {
         entries.compactMap { entry in
-            entry.quantity.map { DoseSnapshot(substance: entry.substance, dose: $0, timestamp: entry.timestamp) }
+            entry.quantity.map { quantity in
+                let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: entry.substance, isomer: entry.isomer)
+                return DoseSnapshot(substance: entry.substance, dose: quantity.scaled(by: equivalent), timestamp: entry.timestamp)
+            }
         }
     }
 
@@ -542,8 +550,9 @@ final class ToleranceStore {
         from item: DailyDoseItem, startDate: Date? = nil, takenTodaySlots: Set<Int> = [],
     ) -> ScheduledMedSnapshot? {
         guard !item.isAsNeeded, let milligrams = DoseQuantity(item.amount, unit: item.unit).milligrams else { return nil }
+        let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: item.substance, isomer: item.isomer)
         return ScheduledMedSnapshot(
-            substance: item.substance, doseMg: milligrams, startDate: startDate ?? item.startDate,
+            substance: item.substance, doseMg: milligrams * equivalent, startDate: startDate ?? item.startDate,
             frequency: item.frequency, frequencyDays: item.frequencyDays,
             intervalDays: item.frequencyIntervalDays, reminderTimesMinutes: item.reminderTimesMinutes,
             takenTodaySlots: takenTodaySlots,

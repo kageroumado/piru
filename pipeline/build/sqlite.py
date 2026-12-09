@@ -1498,6 +1498,10 @@ CREATE TABLE product_durations (
 -- (constant rate across `duration_min`). The app sums the inputs on
 -- the parent's elimination half-life for every body-load figure of the dose. Read
 -- by SubstanceStore.productRelease(forProduct:) keyed on `product_normalized`.
+-- `relative_bioavailability` is the product's plasma exposure per labeled
+-- milligram relative to the parent's plain oral form (the same value on each of
+-- the product's rows): the effect model multiplies the dose by it, and the
+-- inputs' fractions then split what is left.
 CREATE TABLE product_release (
     product_normalized TEXT NOT NULL,
     input_index        INTEGER NOT NULL,
@@ -1509,6 +1513,7 @@ CREATE TABLE product_release (
     tmax_min           REAL,
     duration_min       REAL,
     absorption_half_life_min REAL,
+    relative_bioavailability REAL NOT NULL DEFAULT 1,
     PRIMARY KEY (product_normalized, input_index)
 );
 
@@ -2419,8 +2424,15 @@ CREATE TABLE category_mechanism_bindings (
 -- `felt_half_life_minutes` is per MINUTE like every other elimination path (the
 -- app converts it to the per-hour ke the engine works in); storing a per-hour ke
 -- beside per-minute siblings was the 60× trap this move closes.
+--
+-- One row per (model_key, isomer). `isomer` is '' for the substance's default
+-- form (the racemate, where there is one) and a stereo code from
+-- isomer-families.json ('D', 'S', 'R', 'L') for an enantiomer the engine models
+-- apart. An isomer row is complete: the build writes the parent's columns with
+-- the isomer's own values over them, so a reader takes one row and never merges.
 CREATE TABLE model_overrides (
-    model_key              TEXT PRIMARY KEY,
+    model_key              TEXT NOT NULL,
+    isomer                 TEXT NOT NULL DEFAULT '',
     substance_id           INTEGER REFERENCES substances(id),
     felt_half_life_minutes REAL,   -- NULL ⇒ trust the DB half-life
     ka_per_hour            REAL,   -- NULL ⇒ derive ka from Tmax/ke
@@ -2453,7 +2465,8 @@ CREATE TABLE model_overrides (
     omega_cl               REAL,   -- PopPK IIV log-SD for clearance
     omega_lag              REAL,   -- PopPK IIV log-SD for absorption lag
     omega_ec50             REAL,   -- PopPK IIV log-SD for PD potency
-    note                   TEXT
+    note                   TEXT,
+    PRIMARY KEY (model_key, isomer)
 );
 
 -- The engine's PD-inheritance relation, relocated from the
@@ -2462,10 +2475,14 @@ CREATE TABLE model_overrides (
 -- and MUST NOT be merged into `aliases` (the naming relation) — lisdexamfetamine
 -- is its own substance for naming but amphetamine for the model. Both are folded
 -- engine keys; `canonical_substance_id` cross-references the catalog where the
--- donor is a real substance.
+-- donor is a real substance. `canonical_isomer` names the donor's isomer row
+-- ('' for its default form), so a name that is one enantiomer by definition
+-- (`dexmethylphenidate`, `focalin`) reaches that row from a dose carrying no
+-- isomer of its own.
 CREATE TABLE model_alias (
     alias_key              TEXT PRIMARY KEY,
     canonical_key          TEXT NOT NULL,
+    canonical_isomer       TEXT NOT NULL DEFAULT '',
     canonical_substance_id INTEGER REFERENCES substances(id)
 );
 
@@ -12970,18 +12987,36 @@ class Build:
 
     def ingest_model_overrides(self, path: Path) -> dict[str, int]:
         """Fill ``model_overrides`` + ``model_alias`` from the curated
-        model-override file, relocated from the iOS ``SubstanceModelDatabase``
-        ``overrides`` / ``aliases`` literals. Keys are the engine's own fold
-        names; each override names its catalog ``substance`` for the id
-        cross-reference (NULL for an engine key the catalog has no substance
-        for, e.g. BPAP). The ``inherits`` map is the PD-inheritance relation,
-        kept entirely apart from the naming ``aliases`` table."""
-        stats = {"overrides": 0, "orphan_overrides": 0, "aliases": 0, "unmatched_donor": 0}
+        model-override file. Keys are the engine's own fold names; each override
+        names its catalog ``substance`` for the id cross-reference (NULL for an
+        engine key the catalog has no substance for, e.g. BPAP). An override's
+        ``isomers`` block becomes one complete row per stereo code: the parent's
+        fields with the isomer's own over them. The ``inherits`` map is the
+        PD-inheritance relation, kept entirely apart from the naming ``aliases``
+        table; a value is a canonical key, or ``{"key", "isomer"}`` for a name
+        that is one enantiomer of it.
+
+        An isomer code the substance's fold family does not declare, an
+        ``isomers`` entry with a field the table has no column for or one that
+        changes nothing, or an ``inherits`` edge to a row that does not exist,
+        is a curation error and fails the build."""
+        stats = {
+            "overrides": 0,
+            "isomer_overrides": 0,
+            "orphan_overrides": 0,
+            "aliases": 0,
+            "unmatched_donor": 0,
+        }
         if not path.exists():
             return stats
         doc = json.loads(path.read_text())
         index = self._alias_index()
+        declared_isomers = {
+            normalise(family["parent"]): {v.get("isomer") for v in family.get("variants", [])}
+            for family in collision_registry.fold_families()
+        }
         overrides = doc.get("overrides", {})
+        rows: set[tuple[str, str]] = set()
         for key, ov in overrides.items():
             sub = ov.get("substance")
             sid = index.get(normalise(sub)) if sub else None
@@ -12992,61 +13027,46 @@ class Build:
                 )
             if sid is None:
                 stats["orphan_overrides"] += 1
-            rec = ov.get("receptor_affinities") or {}
-            is_prodrug = ov.get("is_prodrug")
-            releaser = ov.get("releaser")
-            self.cur.execute(
-                "INSERT OR REPLACE INTO model_overrides"
-                "(model_key, substance_id, felt_half_life_minutes, ka_per_hour,"
-                " reference_dose_mg, deplete, koff, mu, mu_eff, gaba, cae, resp,"
-                " rec_h1, rec_a2, rec_2c, rec_2a,"
-                " active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,"
-                " is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,"
-                " w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50, note)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    key,
-                    sid,
-                    to_float(ov.get("felt_half_life_minutes")),
-                    to_float(ov.get("ka_per_hour")),
-                    to_float(ov.get("reference_dose_mg")),
-                    to_float(ov.get("deplete")),
-                    to_float(ov.get("koff")),
-                    to_float(ov.get("mu")),
-                    to_float(ov.get("mu_eff")),
-                    to_float(ov.get("gaba")),
-                    to_float(ov.get("cae")),
-                    to_float(ov.get("resp")),
-                    to_float(rec.get("h1")),
-                    to_float(rec.get("a2")),
-                    to_float(rec.get("c2C")),
-                    to_float(rec.get("c2A")),
-                    to_float(ov.get("active_mw")),
-                    to_float(ov.get("freebase_fraction")),
-                    to_float(ov.get("fu")),
-                    to_float(ov.get("vdf_l")),
-                    to_float(ov.get("t_lag_hours")),
-                    to_float(ov.get("meal_lag_scale")),
-                    None if is_prodrug is None else int(bool(is_prodrug)),
-                    to_float(ov.get("prodrug_lag_hours")),
-                    to_float(ov.get("k_conv_per_hour")),
-                    to_float(ov.get("c50_da_nm")),
-                    to_float(ov.get("w_dat")),
-                    to_float(ov.get("w_net")),
-                    to_float(ov.get("w_sert")),
-                    None if releaser is None else int(bool(releaser)),
-                    to_float(ov.get("omega_cl")),
-                    to_float(ov.get("omega_lag")),
-                    to_float(ov.get("omega_ec50")),
-                    ov.get("note"),
-                ),
-            )
+            parent = {field: value for field, value in ov.items() if field != "isomers"}
+            self._insert_model_override(key, "", sid, parent)
+            rows.add((key, ""))
             stats["overrides"] += 1
-        for alias_key, canonical_key in doc.get("inherits", {}).items():
-            if canonical_key not in overrides:
+            for isomer, own in (ov.get("isomers") or {}).items():
+                if isomer not in declared_isomers.get(normalise(sub or ""), set()):
+                    raise SystemExit(
+                        f"model-overrides: '{key}' isomer {isomer!r} is not a variant of "
+                        f"{sub!r} in isomer-families.json"
+                    )
+                unknown = set(own) - self._MODEL_OVERRIDE_FIELDS
+                if unknown:
+                    raise SystemExit(
+                        f"model-overrides: '{key}' isomer {isomer!r} sets {sorted(unknown)}, "
+                        "which are not override fields"
+                    )
+                merged = {**parent, **own}
+                if "receptor_affinities" in own:
+                    merged["receptor_affinities"] = {
+                        **(parent.get("receptor_affinities") or {}),
+                        **own["receptor_affinities"],
+                    }
+                if not any(
+                    merged.get(field) != parent.get(field) for field in own if field != "note"
+                ):
+                    raise SystemExit(
+                        f"model-overrides: '{key}' isomer {isomer!r} changes no field of its parent"
+                    )
+                self._insert_model_override(key, isomer, sid, merged)
+                rows.add((key, isomer))
+                stats["isomer_overrides"] += 1
+        for alias_key, target in doc.get("inherits", {}).items():
+            if isinstance(target, str):
+                canonical_key, isomer = target, ""
+            else:
+                canonical_key, isomer = target["key"], target.get("isomer", "")
+            if (canonical_key, isomer) not in rows:
                 raise SystemExit(
-                    f"model-overrides: inherits '{alias_key}' -> '{canonical_key}' names no override"
+                    f"model-overrides: inherits '{alias_key}' -> "
+                    f"({canonical_key!r}, {isomer!r}) names no override row"
                 )
             donor = overrides[canonical_key].get("substance")
             did = index.get(normalise(donor)) if donor else None
@@ -13054,11 +13074,102 @@ class Build:
                 stats["unmatched_donor"] += 1
             self.cur.execute(
                 "INSERT OR REPLACE INTO model_alias"
-                "(alias_key, canonical_key, canonical_substance_id) VALUES (?, ?, ?)",
-                (alias_key, canonical_key, did),
+                "(alias_key, canonical_key, canonical_isomer, canonical_substance_id)"
+                " VALUES (?, ?, ?, ?)",
+                (alias_key, canonical_key, isomer, did),
             )
             stats["aliases"] += 1
         return stats
+
+    # The fields an `isomers` entry may set: every curated override field but the
+    # catalog cross-reference, which an enantiomer shares with its parent.
+    _MODEL_OVERRIDE_FIELDS = frozenset(
+        {
+            "felt_half_life_minutes",
+            "ka_per_hour",
+            "reference_dose_mg",
+            "deplete",
+            "koff",
+            "mu",
+            "mu_eff",
+            "gaba",
+            "cae",
+            "resp",
+            "receptor_affinities",
+            "active_mw",
+            "freebase_fraction",
+            "fu",
+            "vdf_l",
+            "t_lag_hours",
+            "meal_lag_scale",
+            "is_prodrug",
+            "prodrug_lag_hours",
+            "k_conv_per_hour",
+            "c50_da_nm",
+            "w_dat",
+            "w_net",
+            "w_sert",
+            "releaser",
+            "omega_cl",
+            "omega_lag",
+            "omega_ec50",
+            "note",
+        }
+    )
+
+    def _insert_model_override(self, key: str, isomer: str, sid: int | None, ov: dict) -> None:
+        """Write one complete ``model_overrides`` row for ``(key, isomer)``."""
+        rec = ov.get("receptor_affinities") or {}
+        is_prodrug = ov.get("is_prodrug")
+        releaser = ov.get("releaser")
+        self.cur.execute(
+            "INSERT OR REPLACE INTO model_overrides"
+            "(model_key, isomer, substance_id, felt_half_life_minutes, ka_per_hour,"
+            " reference_dose_mg, deplete, koff, mu, mu_eff, gaba, cae, resp,"
+            " rec_h1, rec_a2, rec_2c, rec_2a,"
+            " active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,"
+            " is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,"
+            " w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50, note)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                key,
+                isomer,
+                sid,
+                to_float(ov.get("felt_half_life_minutes")),
+                to_float(ov.get("ka_per_hour")),
+                to_float(ov.get("reference_dose_mg")),
+                to_float(ov.get("deplete")),
+                to_float(ov.get("koff")),
+                to_float(ov.get("mu")),
+                to_float(ov.get("mu_eff")),
+                to_float(ov.get("gaba")),
+                to_float(ov.get("cae")),
+                to_float(ov.get("resp")),
+                to_float(rec.get("h1")),
+                to_float(rec.get("a2")),
+                to_float(rec.get("c2C")),
+                to_float(rec.get("c2A")),
+                to_float(ov.get("active_mw")),
+                to_float(ov.get("freebase_fraction")),
+                to_float(ov.get("fu")),
+                to_float(ov.get("vdf_l")),
+                to_float(ov.get("t_lag_hours")),
+                to_float(ov.get("meal_lag_scale")),
+                None if is_prodrug is None else int(bool(is_prodrug)),
+                to_float(ov.get("prodrug_lag_hours")),
+                to_float(ov.get("k_conv_per_hour")),
+                to_float(ov.get("c50_da_nm")),
+                to_float(ov.get("w_dat")),
+                to_float(ov.get("w_net")),
+                to_float(ov.get("w_sert")),
+                None if releaser is None else int(bool(releaser)),
+                to_float(ov.get("omega_cl")),
+                to_float(ov.get("omega_lag")),
+                to_float(ov.get("omega_ec50")),
+                ov.get("note"),
+            ),
+        )
 
     def ingest_class_warnings(self) -> dict[str, int]:
         """Fill `class_warnings` and its citation / exclusion tables from
@@ -14132,8 +14243,9 @@ class Build:
 
         Same keying and coverage discipline as build_product_durations(). A product
         whose fractions do not sum to 1 (within 0.01), an input lacking the field
-        its kind needs, or an `absorption_half_life_min` on anything but a
-        first-order input without a Tmax, is a curation error and fails the build."""
+        its kind needs, an `absorption_half_life_min` on anything but a
+        first-order input without a Tmax, or a `relative_bioavailability` without
+        its quoted source, is a curation error and fails the build."""
         inserted, missing_parent = 0, []
         for row in collision_registry.product_release_registry():
             parent, product = row["parent"], row["product"]
@@ -14147,6 +14259,19 @@ class Build:
             total = sum(i["fraction"] for i in inputs)
             if not inputs or abs(total - 1) > 0.01:
                 raise ValueError(f"product-release.json: {product} fractions sum to {total}, not 1")
+            bioavailability = row.get("relative_bioavailability", 1)
+            if not 0 < bioavailability <= 1.5:
+                raise ValueError(
+                    f"product-release.json: {product} relative_bioavailability "
+                    f"{bioavailability} is outside (0, 1.5]"
+                )
+            if "relative_bioavailability" in row and not (row.get("sources") or {}).get(
+                "relative_bioavailability"
+            ):
+                raise ValueError(
+                    f"product-release.json: {product} gives relative_bioavailability "
+                    "without quoting its source in sources.relative_bioavailability"
+                )
             for index, item in enumerate(inputs):
                 kind = item["kind"]
                 if kind not in ("first_order", "zero_order"):
@@ -14172,8 +14297,8 @@ class Build:
                 self.cur.execute(
                     "INSERT OR REPLACE INTO product_release (product_normalized, input_index, "
                     "product, substance_id, fraction, kind, lag_min, tmax_min, duration_min, "
-                    "absorption_half_life_min) "
-                    "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    "absorption_half_life_min, relative_bioavailability) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                     (
                         product.lower().strip(),
                         index,
@@ -14185,6 +14310,7 @@ class Build:
                         item.get("tmax_min"),
                         item.get("duration_min"),
                         absorption_half_life,
+                        bioavailability,
                     ),
                 )
             inserted += 1
