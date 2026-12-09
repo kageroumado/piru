@@ -48340,6 +48340,17 @@
       "Unity and interconnectedness"
     ],
     "references": [
+      "WHO ECDD 46th meeting (2023), nitrous oxide pre-review",
+      "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
+      "10.1097/00000542-198802000-00006",
+      "Mechanisms Involved in the Neurotoxicity and Abuse Liability of Nitrous Oxide: A Narrative Review",
+      "10.3390/jcm8040551",
+      "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
+      "10.3390/antiox12061191",
+      "10.1515/cclm-2025-1060",
+      "10.1177/0269881119882532",
+      "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
+      "10.1136/bmjno-2025-001234",
       "https://www.bjaed.org/article/S2058-5349(17)30084-7/fulltext"
     ],
     "data_gaps": []
@@ -62646,6 +62657,9 @@
     "mechanism_summary": "Cofactor for Methionine Synthase and Methylmalonyl-CoA Mutase (Essential Nutrient)",
     "effects": [],
     "references": [
+      "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
+      "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
+      "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
       "Wang H et al. Oral vitamin B12 versus intramuscular vitamin B12 for vitamin B12 deficiency. Cochrane Database Syst Rev 2018;3:CD004655",
       "Sharabi A, Cohen E, Sulkes J, Garty M. Replacement therapy for vitamin B12 deficiency: comparison between the sublingual and oral route. Br J Clin Pharmacol 2003;56(6):635-638",
       "Dietary Reference Intakes for Thiamin, Riboflavin, Niacin, Vitamin B6, Folate, Vitamin B12, Pantothenic Acid, Biotin, and Choline",
@@ -62657,9 +62671,6 @@
       "Carmel R. How I treat cobalamin (vitamin B12) deficiency. Blood 2008;112(6):2214-2221",
       "Eussen SJ et al. Oral cyanocobalamin supplementation in older people with vitamin B12 deficiency: a dose-finding trial. Arch Intern Med 2005;165(10):1167-1172",
       "Kuzminski AM et al. Effective treatment of cobalamin deficiency with oral cobalamin. Blood 1998;92(4):1191-1198",
-      "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
-      "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
-      "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
       "Effective treatment of cobalamin deficiency with oral cobalamin"
     ],
     "data_gaps": [
