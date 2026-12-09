@@ -11,7 +11,7 @@ import os
 extension SyncCoordinator {
     /// Whether a build without a DEBUG launch argument syncs through the relay. Turning this on
     /// ships sync: the switch appears in onboarding and Settings ▸ Sharing.
-    nonisolated static let relayShips = false
+    nonisolated static let relayShips = true
 
     /// The relay this build talks to, or `nil` while it links through no relay.
     nonisolated static var relayURL: URL? {
