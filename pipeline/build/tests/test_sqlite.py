@@ -4476,7 +4476,10 @@ class TestSignatureGates(unittest.TestCase):
                 " WHERE f.flag = 'model-calibrated'"
             )
         }
-        self.assertEqual(names, {"amphetamine", "methylphenidate", "2-mmc", "3-mmc", "mephedrone"})
+        self.assertEqual(
+            names,
+            {"amphetamine", "lisdexamfetamine", "methylphenidate", "2-mmc", "3-mmc", "mephedrone"},
+        )
 
     def test_active_ingredient_points_at_a_real_substance_and_never_at_itself(self):
         """A preparation borrows its molecule's pharmacology. A self-reference would
@@ -4914,14 +4917,14 @@ class TestModelOverridesAndFloor(unittest.TestCase):
             self.assertIn(row["canonical_key"], keys, row["alias_key"])
 
     def test_inheritance_is_not_the_naming_relation(self):
-        """The four cross-substance edges are why this relation cannot be folded
-        into naming `aliases`: the alias resolves to one substance for naming and
-        another for the model (lisdexamfetamine names itself, models amphetamine)."""
+        """Cross-substance edges are why this relation cannot be folded into naming
+        `aliases`: the alias resolves to one substance for naming and another for
+        the model (mitragynine names itself, models kratom)."""
         edges = {
             r["alias_key"]: r["canonical_substance_id"]
             for r in self.db.execute("SELECT alias_key, canonical_substance_id FROM model_alias")
         }
-        for alias in ("lisdexamfetamine", "mitragynine", "4-fea"):
+        for alias in ("mitragynine", "4-fea"):
             self.assertIn(alias, edges)
             naming = self.db.execute(
                 "SELECT substance_id FROM aliases WHERE lower(alias) = ? LIMIT 1", (alias,)
@@ -4932,6 +4935,20 @@ class TestModelOverridesAndFloor(unittest.TestCase):
                     edges[alias],
                     f"{alias}: naming and model resolve to the same substance — the edge is redundant",
                 )
+
+    def test_lisdexamfetamine_carries_prodrug_override(self):
+        """Lisdexamfetamine carries its own enzymatic prodrug override row rather
+        than aliasing amphetamine, preserving its 0.296 freebase fraction and
+        conversion kinetics."""
+        row = self.db.execute(
+            "SELECT is_prodrug, freebase_fraction, prodrug_lag_hours, k_conv_per_hour, c50_da_nm "
+            "FROM model_overrides WHERE model_key = 'lisdexamfetamine'"
+        ).fetchone()
+        self.assertIsNotNone(row)
+        self.assertEqual(row["is_prodrug"], 1)
+        self.assertAlmostEqual(row["freebase_fraction"], 0.296, places=3)
+        self.assertGreater(row["k_conv_per_hour"], 0.5)
+        self.assertAlmostEqual(row["c50_da_nm"], 520.0, places=1)
 
     def test_floor_prose_covers_every_language(self):
         """Each floored category ships en/zh-Hans/zh-Hant/es — a Chinese or

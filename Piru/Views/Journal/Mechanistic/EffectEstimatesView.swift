@@ -124,6 +124,9 @@ struct EffectEstimatesView: View {
             ForEach(result.activeLenses) { lens in
                 lensCard(lens)
             }
+            if let sleepHorizon = result.sleepHorizon {
+                SleepHorizonCard(estimate: sleepHorizon, startDate: startDate)
+            }
             if let extent = result.dopamine {
                 ModeledDopamineSections(
                     t: result.timeline.t,
@@ -138,7 +141,7 @@ struct EffectEstimatesView: View {
                     selectedDose: $selectedDose,
                 )
             }
-            if !ignored.isEmpty || isBusySession {
+            if !ignored.isEmpty || isBusySession || hasToleranceShift {
                 notes
             }
         }
@@ -169,9 +172,21 @@ struct EffectEstimatesView: View {
         doseMarks.count > 5
     }
 
+    private var hasToleranceShift: Bool {
+        result.tolerance.sDAT > 1.05 || result.tolerance.sSERT > 1.05
+    }
+
     private var notes: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                if hasToleranceShift {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Text("Tolerance applied")
+                            .fontWeight(.semibold)
+                        Text("Curves reflect your recent dose history.")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 if !ignored.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text("Not modeled")
@@ -269,30 +284,33 @@ struct EffectModelAssumptionsView: View {
     var body: some View {
         List {
             Section("Feeling") {
-                Text("The model combines estimated stimulant, serotonin and opioid effects with an adaptation term. It uses changes in modeled dopamine activity to approximate the shape of the curve.")
-                Text("Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy.")
+                Text("Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.")
+                Text("Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
             }
             .listRowBackground(CardBackground())
-            Section("Energy") {
-                Text("The model combines estimated activating and sedating effects over time.")
+            Section("Energy & Focus") {
+                Text("Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.")
             }
             .listRowBackground(CardBackground())
-            Section("Dopamine") {
-                Text("Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse.")
+            Section("Sleep Horizon") {
+                Text("Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.")
+            }
+            .listRowBackground(CardBackground())
+            Section("Dopamine & Stores") {
+                Text("Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.")
                 Link(destination: ExplainerSources.releaserMechanism) {
                     Text(verbatim: "Sulzer et al. 2005, Progress in Neurobiology ↗")
                         .font(.footnote)
                 }
-                Text("In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first.")
-                Text("Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward.")
+                Text("Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.")
             }
             .listRowBackground(CardBackground())
-            Section("Calibration") {
-                Text("The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions.")
+            Section("Calibration & Formulations") {
+                Text("The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.")
             }
             .listRowBackground(CardBackground())
             Section("Limitations") {
-                Text("These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.")
+                Text("These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.")
                 Text("Use your check-ins to record how you actually felt. Follow prescribed directions and consult a qualified healthcare professional before making medical decisions.")
             }
             .listRowBackground(CardBackground())

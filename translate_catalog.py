@@ -9226,6 +9226,101 @@ T = {
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
     "Unavailable": ("不可用", "無法使用"),
+    # Effect Engine v2: Sleep Horizon, uncertainty bands, tolerance & updated story
+    "Sleep Horizon": ("预计入睡时间", "預計入睡時間"),
+    "+%@ later": ("推迟 %@", "推遲 %@"),
+    "Near habitual bedtime": ("接近平时就寝时间", "接近平時就寢時間"),
+    "Typical range %@": ("常见范围 %@", "常見範圍 %@"),
+    "Wakefulness stays active about %@ after Feeling settles.": (
+        "在感受回落后，清醒感仍会持续约 %@。",
+        "在感受回落後，清醒感仍會持續約 %@。",
+    ),
+    "Tolerance applied": ("已纳入耐受", "已納入耐受"),
+    "Curves reflect your recent dose history.": (
+        "曲线已结合你近期的用药记录。",
+        "曲線已結合你近期的用藥記錄。",
+    ),
+    "Baseline": ("基线", "基線"),
+    "Wakefulness": ("清醒感", "清醒感"),
+    "Energy & Focus": ("精力与专注", "精力與專注"),
+    "Dopamine & Stores": ("多巴胺与储备", "多巴胺與儲備"),
+    "Calibration & Formulations": ("校准与剂型", "校準與劑型"),
+    "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.": (
+        "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。",
+        "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。",
+    ),
+    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
+        "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
+        "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
+    ),
+    "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.": (
+        "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。",
+        "精力隨皮層多巴胺與去甲腎上腺素變化，其適應速度慢於感受，因此緩釋劑型的治療性專注得以維持並平緩回落。",
+    ),
+    "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.": (
+        "预计入睡时间将 Borbély 双过程睡眠模型（稳态睡眠压力与昼夜节律）与自主神经清醒驱动配对。由于清醒感的适应远弱于感受，即使感受已回落，入睡仍可能推迟数小时。",
+        "預計入睡時間將 Borbély 雙過程睡眠模型（穩態睡眠壓力與晝夜節律）與自主神經清醒驅動配對。由於清醒感的適應遠弱於感受，即使感受已回落，入睡仍可能推遲數小時。",
+    ),
+    "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.": (
+        "苯丙胺类释放剂会将多巴胺从储存囊泡移入细胞内，再经反向运转的多巴胺转运体推出；而再摄取抑制剂则将多巴胺留在突触间隙，不会排空储存。",
+        "苯丙胺類釋放劑會將多巴胺從儲存囊泡移入細胞內，再經反向運轉的多巴胺轉運體推出；而再攝取抑制劑則將多巴胺留在突觸間隙，不會排空儲存。",
+    ),
+    "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.": (
+        "单次临床剂量后囊泡储备大多仍充盈；持续多日大剂量用药才会消耗较慢的合成储备。",
+        "單次臨床劑量後囊泡儲備大多仍充盈；持續多日大劑量用藥才會消耗較慢的合成儲備。",
+    ),
+    "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.": (
+        "模型基于苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 与甲氧麻黄酮的人体临床曲线校准，并结合药厂缓释释放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你记录的适应性耐受。",
+        "模型基於苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 與甲氧麻黃酮的人體臨床曲線校準，並結合藥廠緩釋釋放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你記錄的適應性耐受。",
+    ),
+    "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.": (
+        "这些曲线仅展示模型估算结果，不能测量你的感受、专注度、睡眠、受损程度或身体安全。个体代谢与联合用药差异很大。",
+        "這些曲線僅展示模型估算結果，不能測量你的感受、專注度、睡眠、受損程度或身體安全。個體代謝與聯合用藥差異很大。",
+    ),
+    "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it.": (
+        "示例：按模型估算，08:00 口服一次 40 mg 苯丙胺。",
+        "範例：依模型估算，08:00 口服一次 40 mg 苯丙胺。",
+    ),
+    "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@.": (
+        "模型绘制的单次剂量过程。感受大约在第 %lld 小时达到峰值，而清醒感会让入睡推迟约 %@。",
+        "模型繪製的單次劑量過程。感受大約在第 %lld 小時達到峰值，而清醒感會讓入睡推遲約 %@。",
+    ),
+    "You take a dose. Dopamine rises and stays elevated for hours.": (
+        "服下一次剂量后，多巴胺升高并持续高位达数小时。",
+        "服下一次劑量後，多巴胺升高並持續高位達數小時。",
+    ),
+    "Your brain adapts toward that higher level.": (
+        "大脑会逐渐向这个更高水平适应。",
+        "大腦會逐漸向這個更高水準適應。",
+    ),
+    "Feeling tracks the gap above what your brain has adapted to.": (
+        "感受追踪高于大脑已适应水平的那部分差值。",
+        "感受追蹤高於大腦已適應水準的那部分差值。",
+    ),
+    "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@.": (
+        "因此在上升阶段感觉最强。峰值后 2 小时，多巴胺下降了 %@，而感受已下降了 %@。",
+        "因此在上升階段感覺最強。峰值後 2 小時，多巴胺下降了 %@，而感受已下降了 %@。",
+    ),
+    "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.": (
+        "精力与专注遵循更慢的节律，回落更平缓，也比感受持续更久。",
+        "精力與專注遵循更慢的節律，回落更平緩，也比感受持續更久。",
+    ),
+    "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon.": (
+        "身体清醒感的适应最弱，在感受回落后仍持续约 %@，并决定你的预计入睡时间。",
+        "身體清醒感的適應最弱，在感受回落後仍持續約 %@，並決定你的預計入睡時間。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推遲 %@。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推遲 %@。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受与首次峰值相当，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受與首次峰值相當，入睡再推遲 %@。",
+    ),
 }
 
 # Widget translations
@@ -11660,6 +11755,37 @@ if __name__ == "__main__":
             "Blood alcohol uses the average %@ until you do.",
             "%@ of %@ %@ remaining, estimated blood alcohol %@",
             "Use the average (%@)",
+            "Sleep Horizon",
+            "+%@ later",
+            "Near habitual bedtime",
+            "Typical range %@",
+            "Wakefulness stays active about %@ after Feeling settles.",
+            "Tolerance applied",
+            "Curves reflect your recent dose history.",
+            "Baseline",
+            "Wakefulness",
+            "Energy & Focus",
+            "Dopamine & Stores",
+            "Calibration & Formulations",
+            "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.",
+            "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
+            "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.",
+            "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.",
+            "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.",
+            "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.",
+            "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.",
+            "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.",
+            "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it.",
+            "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@.",
+            "You take a dose. Dopamine rises and stays elevated for hours.",
+            "Your brain adapts toward that higher level.",
+            "Feeling tracks the gap above what your brain has adapted to.",
+            "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@.",
+            "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.",
+            "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.",
         }
     )
     print("--- Piru main app catalog ---")

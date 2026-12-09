@@ -73,6 +73,24 @@ nonisolated enum SubstanceModelDatabase {
         var cae: Double = 0
         var resp: Double = 0
         var rec: ReceptorAffinities?
+        // PopPK-PD calibration fields read from `model_overrides` (nil ⇒ derive from general DB rows).
+        var activeMW: Double?
+        var freebaseFraction: Double?
+        var fu: Double?
+        var vdF_L: Double?
+        var tLagHours: Double?
+        var mealLagScale: Double?
+        var isProdrug: Bool?
+        var prodrugLagHours: Double?
+        var kConvPerHour: Double?
+        var c50DaNm: Double?
+        var wDAT: Double?
+        var wNET: Double?
+        var wSERT: Double?
+        var releaser: Bool?
+        var omegaCL: Double?
+        var omegaLag: Double?
+        var omegaEC50: Double?
     }
 
     /// The override layer and its PD-inheritance relation, loaded from the bundled DB at index build
@@ -103,6 +121,23 @@ nonisolated enum SubstanceModelDatabase {
                 cae: row.cae ?? 0,
                 resp: row.resp ?? 0,
                 rec: rec,
+                activeMW: row.activeMW,
+                freebaseFraction: row.freebaseFraction,
+                fu: row.fu,
+                vdF_L: row.vdF_L,
+                tLagHours: row.tLagHours,
+                mealLagScale: row.mealLagScale,
+                isProdrug: row.isProdrug,
+                prodrugLagHours: row.prodrugLagHours,
+                kConvPerHour: row.kConvPerHour,
+                c50DaNm: row.c50DaNm,
+                wDAT: row.wDAT,
+                wNET: row.wNET,
+                wSERT: row.wSERT,
+                releaser: row.releaser,
+                omegaCL: row.omegaCL,
+                omegaLag: row.omegaLag,
+                omegaEC50: row.omegaEC50,
             )
         }
         overridesTable.withLock { $0 = table }
@@ -146,18 +181,24 @@ nonisolated enum SubstanceModelDatabase {
         let kind: PharmacologyParameters.HalfMaxKind
         let confidence: ConfidenceTier
         let assayKey: String
+        let species: String?
     }
 
-    private static func transporterHits(_ p: PharmacologyParameters) -> [TransporterHit] {
-        p.targets.compactMap { t in
-            let up = t.target.uppercased()
-            guard let symbol = transporterSymbols.first(where: { up.contains($0) }), t.halfMaxNanomolar > 0 else { return nil }
-            // Prefer the specific paper (doi/pmid) as the assay identity; fall back to source+species,
-            // which still separates, e.g., a human HEK IC₅₀ set from a rat-synaptosome Kᵢ set.
-            let assayKey = t.citationKey ?? "\(t.sourceSlug)|\(t.species ?? "")"
-            return TransporterHit(symbol: symbol, halfMax: t.halfMaxNanomolar, kind: t.kind, confidence: t.confidence, assayKey: assayKey)
+        private static func transporterHits(_ p: PharmacologyParameters) -> [TransporterHit] {
+            p.targets.compactMap { t in
+                let up = t.target.uppercased()
+                guard let symbol = transporterSymbols.first(where: { up.contains($0) }), t.halfMaxNanomolar > 0 else { return nil }
+                let assayKey = t.citationKey ?? "\(t.sourceSlug)|\(t.species ?? "")"
+                return TransporterHit(
+                    symbol: symbol,
+                    halfMax: t.halfMaxNanomolar,
+                    kind: t.kind,
+                    confidence: t.confidence,
+                    assayKey: assayKey,
+                    species: t.species,
+                )
+            }
         }
-    }
 
     /// The DA-normalized DAT/NET/SERT weight backbone plus releaser/blocker classification, resolved from
     /// a **single coherent assay** wherever one covers the transporters. A transporter ratio is only
@@ -182,10 +223,8 @@ nonisolated enum SubstanceModelDatabase {
         func tightest(_ group: [TransporterHit], _ symbol: String) -> Double? {
             group.filter { $0.symbol == symbol }.map(\.halfMax).min()
         }
-        /// Confidence-weighted coverage: a graded transporter is worth more than an ungraded one, so a
-        /// two-transporter HIGH assay outranks a three-transporter unverified one. This matters because the
-        /// resolver pre-collapses each (target, action, kind) to its tightest row, which can strand a
-        /// transporter's provenance in a low-confidence assay and inflate a raw coverage count.
+        /// Confidence-weighted coverage: a coherent multi-transporter assay outranks a 1-row fragment,
+        /// and human assays get a tie-breaking preference over rodent assays.
         func confidenceWeight(_ tier: ConfidenceTier) -> Double {
             switch tier {
             case .high: 3
@@ -195,10 +234,20 @@ nonisolated enum SubstanceModelDatabase {
             }
         }
         func score(_ group: [TransporterHit]) -> Double {
-            transporterSymbols.reduce(0) { total, symbol in
-                let best = group.filter { $0.symbol == symbol }.map(\.confidence).max()
-                return total + (best.map(confidenceWeight) ?? 0)
+            var presentCount = 0
+            var hasDAT = false
+            var total = 0.0
+            for symbol in transporterSymbols {
+                let hitsForSymbol = group.filter { $0.symbol == symbol }
+                if let best = hitsForSymbol.map(\.confidence).max() {
+                    presentCount += 1
+                    if symbol == "DAT" { hasDAT = true }
+                    total += confidenceWeight(best)
+                }
             }
+            if presentCount >= 2, hasDAT { total += 2.0 }
+            if group.contains(where: { $0.species?.lowercased() == "human" }) { total += 0.75 }
+            return total
         }
         // Pick the assay with the best coverage score, breaking ties toward the more potent (smaller
         // half-max) tightest site; scoring each assay once. Then read its DAT/NET/SERT triple.
@@ -238,9 +287,8 @@ nonisolated enum SubstanceModelDatabase {
         return (weight(datKd), weight(netKd), weight(sertKd), releaser)
     }
 
-    /// Build the engine's per-substance parameters from resolved pharmacology + the curated overlay.
-    /// `nil` when the substance has neither modelable DB data nor an override — the caller then leaves
-    /// it on the classic duration timeline.
+    /// Build the engine's per-substance parameters from the bundled pharmacology DB plus the curated
+    /// `model_overrides` layer. `nil` when the substance has neither modelable data nor an override.
     static func params(name: String, pharmacology: PharmacologyParameters?) -> SubstanceModelParams? {
         let ov = overrides(for: name)
 
@@ -263,33 +311,72 @@ nonisolated enum SubstanceModelDatabase {
             PKModel.defaultKa(ke: ke)
         }
 
-        // Transporter mix + releaser/blocker classification from a single coherent assay (see
-        // `transporterProfile`): DA-normalized so DAT = 1 (the scale the engine's dopamine/reward stage is
-        // tuned to) and NET/SERT scale by their potency ratio to DAT, capped. So the felt mix (DA vs NE vs
-        // 5-HT) follows the data — a serotonin-dominant releaser (MDMA) reads warmth-led, a DA-selective
-        // blocker (MDPV) reward-led — while amphetamine keeps its wDAT ≈ 1 (and thus its store-depletion
-        // crash). A substance with no DAT normalizes to its most potent transporter instead.
         let profile = pharmacology.flatMap { transporterProfile($0) }
-        let releaser = profile?.releaser ?? false
-        let wDAT = profile?.wDAT ?? 0, wNET = profile?.wNET ?? 0, wSERT = profile?.wSERT ?? 0
-
-        // Reference dose: curated anchor wins (preserves the calibrated magnitudes), else the DB's
-        // heavy-dose ladder, else a neutral default.
+        let releaser = ov?.releaser ?? profile?.releaser ?? false
+        let wDAT = ov?.wDAT ?? profile?.wDAT ?? 0
+        let wNET = ov?.wNET ?? profile?.wNET ?? 0
+        let wSERT = ov?.wSERT ?? profile?.wSERT ?? 0
         let refDoseMg = ov?.refDose?.value(in: .milligrams) ?? pharmacology?.referenceDoseMg ?? 50
 
         let hasMechanism = wDAT > 0 || wNET > 0 || wSERT > 0
             || (ov?.mu ?? 0) > 0 || (ov?.gaba ?? 0) > 0 || (ov?.cae ?? 0) > 0 || ov?.rec != nil
-        guard hasMechanism else { return nil } // inert (e.g. a supplement) ⇒ not modelable
+        guard hasMechanism else { return nil }
+
+        let mw = ov?.activeMW ?? pharmacology?.molarMassGramsPerMole ?? 250.0
+        let freebaseFraction = ov?.freebaseFraction ?? 0.85
+        let fu = ov?.fu ?? pharmacology?.fractionUnbound ?? 0.50
+        let vdL = ov?.vdF_L ?? max(
+            35.0,
+            (pharmacology?.vdLPerKg ?? 4.0) * 70.0 / max(pharmacology?.bioavailabilityFraction ?? 0.7, 0.05),
+        )
+        let baseUnboundAtRef = max(
+            1.0,
+            (refDoseMg * freebaseFraction / vdL) * 1000.0 * 0.65 * (fu / max(mw, 1.0)) * 1000.0,
+        )
+        let c50DaNm = ov?.c50DaNm ?? baseUnboundAtRef
+        let scaledRec = ov?.rec.map { r in
+            ReceptorAffinities(
+                h1: r.h1.map { $0 * baseUnboundAtRef },
+                a2: r.a2.map { $0 * baseUnboundAtRef },
+                c2C: r.c2C.map { $0 * baseUnboundAtRef },
+                c2A: r.c2A.map { $0 * baseUnboundAtRef },
+            )
+        }
+        let iiv = InterIndividualVariability(
+            omegaCL: ov?.omegaCL ?? 0.28,
+            omegaLag: ov?.omegaLag ?? 0.25,
+            omegaEC50: ov?.omegaEC50 ?? 0.28,
+        )
 
         return SubstanceModelParams(
-            ke: ke, ka: ka, refDoseMg: refDoseMg,
-            wDAT: wDAT, wNET: wNET, wSERT: wSERT,
+            ke: ke,
+            ka: ka,
+            refDoseMg: refDoseMg,
+            mw: mw,
+            freebaseFraction: freebaseFraction,
+            fu: fu,
+            vdF_L: vdL,
+            tLagHours: ov?.tLagHours ?? 0.25,
+            mealLagScale: ov?.mealLagScale ?? 1.0,
+            isProdrug: ov?.isProdrug ?? false,
+            prodrugLagHours: ov?.prodrugLagHours ?? 0.0,
+            kConvPerHour: ov?.kConvPerHour ?? 0.0,
+            c50DaNm: c50DaNm,
+            wDAT: wDAT,
+            wNET: wNET,
+            wSERT: wSERT,
             deplete: ov?.deplete ?? (releaser ? 0.1 : 0),
             releaser: releaser,
             koff: ov?.koff,
-            mu: ov?.mu ?? 0, muEff: ov?.muEff ?? 1,
-            gaba: ov?.gaba ?? 0, cae: ov?.cae ?? 0, resp: ov?.resp ?? 0,
-            rec: ov?.rec,
+            mu: ov?.mu ?? 0,
+            muEff: ov?.muEff ?? 1,
+            c50MuNm: baseUnboundAtRef,
+            gaba: ov?.gaba ?? 0,
+            c50GabaNm: baseUnboundAtRef,
+            cae: ov?.cae ?? 0,
+            resp: ov?.resp ?? 0,
+            rec: scaledRec,
+            iiv: iiv,
         )
     }
 
