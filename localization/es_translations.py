@@ -46,6 +46,7 @@ ES = {
     "%@'s Journal": "Diario de %@",
     "%@ · Logged by you": "%@ · Registrado por ti",
     "Shares their journal with you": "Comparte su diario contigo",
+    "%@ shares their journal with you": "%@ comparte su diario contigo",
     "To share your journal, open someone you've paired with in People.": "Para compartir tu diario, abre en Personas a alguien con quien te hayas vinculado.",
     "%@ · since %@": "%1$@ · desde %2$@",
     "On %lld devices · shared with %@": "En %1$lld dispositivos · compartido con %2$@",

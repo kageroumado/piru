@@ -88,6 +88,12 @@ struct SheetRouteView: View {
             }
             .presentationDetents([.medium, .large])
 
+        case let .linkedJournal(sharer):
+            NavigationStack {
+                LinkedJournalSheet(sharer: sharer)
+                    .withCancellationCloseButton()
+            }
+
         case .syncAddDevice:
             NavigationStack {
                 SyncAddDeviceView()

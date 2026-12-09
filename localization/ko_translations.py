@@ -61,6 +61,7 @@ KO = {
     "%@'s Journal": "%@의 저널",
     "%@ · Logged by you": "%@ · 내가 기록함",
     "Shares their journal with you": "저널을 나와 공유함",
+    "%@ shares their journal with you": "%@님이 저널을 나와 공유함",
     "To share your journal, open someone you've paired with in People.": "저널을 공유하려면 사람에서 연결한 사람을 여세요.",
     "%@ · since %@": "%1$@ · %2$@부터",
     "On %lld devices · shared with %@": "기기 %1$lld대 · %2$@님과 공유 중",

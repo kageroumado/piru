@@ -7175,6 +7175,58 @@
         }
       }
     },
+    "%@ shares their journal with you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ comparte su diario contigo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ comparte su diario contigo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ partage son journal avec toi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 저널을 나와 공유함"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ compartilha o diário com você"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ делится с тобой журналом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@与你共享其日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@與你共享其日記"
+          }
+        }
+      }
+    },
     "%@ since %@" : {
       "localizations" : {
         "en" : {
@@ -18106,6 +18158,64 @@
         }
       }
     },
+    "+%@ later" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ más tarde"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ plus tard"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ 지연"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ mais tarde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ позже"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ daha geç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推迟 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推遲 %@"
+          }
+        }
+      }
+    },
     "+%lld earlier" : {
       "localizations" : {
         "es" : {
@@ -26237,6 +26347,7 @@
       }
     },
     "Above the baseline reads as pleasant. Low dopamine stores do not pull Feeling down: they show on the stores chart and weigh on Energy." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37389,6 +37500,7 @@
       }
     },
     "Amphetamine-type releasers move dopamine out of its storage vesicles into the cell and push it out through the dopamine transporter, running in reverse." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37442,6 +37554,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安非他命類釋放劑會把多巴胺從儲存囊泡移入細胞質，再經反向運轉的多巴胺轉運體將其排出細胞。"
+          }
+        }
+      }
+    },
+    "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de las vesículas de almacenamiento hacia la célula y la impulsan hacia fuera por el transportador de dopamina en sentido inverso, mientras que los inhibidores de la recaptación mantienen la dopamina en la sinapsis sin vaciar las reservas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de las vesículas de almacenamiento hacia la célula y la impulsan hacia fuera por el transportador de dopamina en sentido inverso, mientras que los inhibidores de la recaptación mantienen la dopamina en la sinapsis sin vaciar las reservas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les agents libérateurs de type amphétamine font sortir la dopamine des vésicules vers la cellule puis l’expulsent par le transporteur de la dopamine en sens inverse, tandis que les inhibiteurs de la recapture la retiennent dans la synapse sans vider les réserves."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암페타민 계열 방출제는 저장 소포의 도파민을 세포 안으로 옮긴 뒤 역방향 도파민 수송체로 밀어내는 반면, 재흡수 억제제는 저장량을 비우지 않고 시냅스에 도파민을 머물게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberadores do tipo anfetamina tiram a dopamina das vesículas de armazenamento para dentro da célula e a empurram para fora pelo transportador de dopamina em sentido inverso, enquanto inibidores da recaptação mantêm a dopamina na sinapse sem esvaziar as reservas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Релизеры амфетаминового типа выводят дофамин из везикул в клетку и выталкивают его наружу через обратный ход транспортера дофамина, а блокаторы обратного захвата удерживают дофамин в синапсе, не истощая запасы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amfetamin tipi salıvericiler dopamini depo veziküllerinden hücre içine çıkarır ve tersine çalışan dopamin taşıyıcısı üzerinden dışarı iter; geri alım blokerleri ise depoları boşaltmadan dopamini sinapsta tutar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苯丙胺类释放剂会将多巴胺从储存囊泡移入细胞内，再经反向运转的多巴胺转运体推出；而再摄取抑制剂则将多巴胺留在突触间隙，不会排空储存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苯丙胺類釋放劑會將多巴胺從儲存囊泡移入細胞內，再經反向運轉的多巴胺轉運體推出；而再攝取抑制劑則將多巴胺留在突觸間隙，不會排空儲存。"
           }
         }
       }
@@ -37562,7 +37732,66 @@
         }
       }
     },
+    "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ejemplo: una dosis oral de 40 mg de anfetamina a las 08:00, según la estimación del modelo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ejemplo: una dosis oral de 40 mg de anfetamina a las 08:00, según la estimación del modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un exemple : une dose orale de 40 mg d’amphétamine à 08:00, telle que le modèle l’estime."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시: 모델이 추정한 08:00 경구 암페타민 40 mg 단일 복용."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um exemplo: uma dose oral de 40 mg de anfetamina às 08:00, segundo a estimativa do modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пример: одна пероральная доза амфетамина 40 мг в 08:00 по оценке модели."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir örnek: modelin tahminine göre saat 08:00’de ağızdan tek bir 40 mg amfetamin dozu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例：按模型估算，08:00 口服一次 40 mg 苯丙胺。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "範例：依模型估算，08:00 口服一次 40 mg 苯丙胺。"
+          }
+        }
+      }
+    },
     "An example: one dose of amphetamine by mouth, as the model estimates it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -44251,6 +44480,64 @@
         }
       }
     },
+    "Baseline" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea base"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Línea base"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de base"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기준선"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linha de base"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный уровень"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temel düzey"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基線"
+          }
+        }
+      }
+    },
     "Baseline (100%)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -47682,6 +47969,64 @@
         }
       }
     },
+    "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vigilia corporal es lo que menos se adapta: sigue activa unos %@ después de que baje la sensación y marca tu horizonte de sueño."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vigilia corporal es lo que menos se adapta: sigue activa unos %@ después de que baje la sensación y marca tu horizonte de sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’éveil corporel s’adapte le moins de tous : il reste actif environ %@ après le retour du ressenti et fixe ton horizon de sommeil."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "신체 각성도는 가장 적게 적응해 느낌이 가라앉은 뒤에도 약 %@ 유지되며 예상 취침 시각을 결정합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vigília corporal é o que menos se adapta, ficando ativa cerca de %@ depois que a sensação assenta e definindo seu horizonte de sono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телесное бодрствование адаптируется слабее всего: оно сохраняется ещё около %@ после спада ощущения и задаёт горизонт сна."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedensel uyanıklık hepsinden az uyum sağlar; His yatıştıktan sonra yaklaşık %@ daha aktif kalır ve Uyku ufkunu belirler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身体清醒感的适应最弱，在感受回落后仍持续约 %@，并决定你的预计入睡时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "身體清醒感的適應最弱，在感受回落後仍持續約 %@，並決定你的預計入睡時間。"
+          }
+        }
+      }
+    },
     "Boiling point" : {
       "localizations" : {
         "es" : {
@@ -50541,6 +50886,7 @@
       }
     },
     "Calibration" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -50594,6 +50940,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "校準"
+          }
+        }
+      }
+    },
+    "Calibration & Formulations" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración y formulaciones"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibración y formulaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrage et formulations"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보정과 제형"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibração e formulações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка и формы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrasyon ve formülasyonlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校准与剂型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校準與劑型"
           }
         }
       }
@@ -66217,6 +66621,64 @@
         }
       }
     },
+    "Curves reflect your recent dose history." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas reflejan tu historial reciente de dosis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las curvas reflejan tu historial reciente de dosis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les courbes tiennent compte de ton historique récent."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 복용 기록이 곡선에 반영되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As curvas refletem seu histórico recente de doses."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кривые отражают недавнюю историю доз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eğriler son doz geçmişini yansıtır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲线已结合你近期的用药记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲線已結合你近期的用藥記錄。"
+          }
+        }
+      }
+    },
     "Custom" : {
       "localizations" : {
         "es" : {
@@ -74227,6 +74689,64 @@
         }
       }
     },
+    "Dopamine & Stores" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina y reservas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina y reservas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamine et réserves"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도파민과 저장량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamina e reservas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дофамин и запасы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamin ve depolar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺与储备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多巴胺與儲備"
+          }
+        }
+      }
+    },
     "Dopamine adapts toward its recent level. Above that level the model reads reward; below it, once the stores run low, comedown." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -74287,6 +74807,7 @@
       }
     },
     "Dopamine adapts toward its recent level. The gap above that level is what the model reads as reward." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -84401,7 +84922,124 @@
         }
       }
     },
+    "Energy & Focus" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía y enfoque"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía y enfoque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie et concentration"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지와 집중력"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia e foco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия и фокус"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji ve odaklanma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力与专注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力與專注"
+          }
+        }
+      }
+    },
+    "Energy and focus follow a slower clock, declining steadily and outlasting Feeling." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía y el enfoque siguen un ritmo más lento, bajan de forma gradual y duran más que la sensación."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía y el enfoque siguen un ritmo más lento, bajan de forma gradual y duran más que la sensación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’énergie et la concentration suivent une horloge plus lente, diminuent régulièrement et durent plus longtemps que le ressenti."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지와 집중력은 더 느린 주기를 따르며 완만하게 내려오고 느낌보다 오래 이어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia e foco seguem um relógio mais lento, diminuem aos poucos e duram mais que a sensação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия и фокус идут по более медленным часам, снижаются плавно и держатся дольше ощущения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji ve odaklanma daha yavaş bir saati izler; dengeli biçimde azalır ve His eğrisinden uzun sürer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力与专注遵循更慢的节律，回落更平缓，也比感受持续更久。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力與專注遵循更慢的節律，回落更平緩，也比感受持續更久。"
+          }
+        }
+      }
+    },
     "Energy comes first. It dips while the stores are low, then outlasts the good feeling." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -84455,6 +85093,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "精力最先出現。儲存偏低時它會回落，之後比愉悅感持續得更久。"
+          }
+        }
+      }
+    },
+    "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía sigue la dopamina cortical y la noradrenalina con una adaptación más lenta que la sensación, por lo que el enfoque terapéutico se sostiene en pautas de liberación prolongada y baja de forma gradual."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía sigue la dopamina cortical y la noradrenalina con una adaptación más lenta que la sensación, por lo que el enfoque terapéutico se sostiene en pautas de liberación prolongada y baja de forma gradual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’énergie suit la dopamine corticale et la noradrénaline avec une adaptation plus lente que le ressenti, si bien que la concentration thérapeutique se maintient avec les formes à libération prolongée puis décroît régulièrement."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에너지는 느낌보다 느리게 적응하는 피질 도파민과 노르에피네프린을 따르므로 서방형 제형에서 치료적 집중력이 유지되고 완만하게 내려옵니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A energia acompanha a dopamina cortical e a noradrenalina com adaptação mais lenta que a sensação, mantendo o foco terapêutico em formulações de liberação prolongada e caindo de forma constante."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия следует за кортикальным дофамином и норадреналином с более медленной адаптацией, чем ощущение, поэтому рабочий фокус держится на формах пролонгированного высвобождения и снижается ровно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji, His eğrisine göre daha yavaş uyum sağlayan kortikal dopamin ve noradrenalini izler; bu nedenle tedavi edici odaklanma uzatılmış salım düzenleri boyunca sürer ve dengeli biçimde azalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力隨皮層多巴胺與去甲腎上腺素變化，其適應速度慢於感受，因此緩釋劑型的治療性專注得以維持並平緩回落。"
           }
         }
       }
@@ -93294,6 +93990,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "感覺沒那麼睏，並不能證明記憶或協調性沒有受損。對鎮靜的耐受比對功能受損的耐受形成得更快。"
+          }
+        }
+      }
+    },
+    "Feeling tracks the gap above what your brain has adapted to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sensación sigue la diferencia por encima de lo que tu cerebro ya asimiló."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sensación sigue la diferencia por encima de lo que tu cerebro ya asimiló."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ressenti suit l’écart au-dessus de ce à quoi ton cerveau s’est adapté."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "느낌은 뇌가 적응한 수준을 웃도는 차이를 따릅니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sensação acompanha a diferença acima do que seu cérebro já se adaptou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ощущение следует за превышением над тем уровнем, к которому мозг уже адаптировался."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "His, beyninin uyum sağladığı düzeyin üstünde kalan farkı izler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感受追踪高于大脑已适应水平的那部分差值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感受追蹤高於大腦已適應水準的那部分差值。"
+          }
+        }
+      }
+    },
+    "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sensación sigue la diferencia entre la dopamina extracelular y un punto de referencia de adaptación rápida, ponderada por la velocidad de subida, más la calidez serotoninérgica de los liberadores y el agrado opioide."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sensación sigue la diferencia entre la dopamina extracelular y un punto de referencia de adaptación rápida, ponderada por la velocidad de subida, más la calidez serotoninérgica de los liberadores y el agrado opioide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ressenti suit l’écart entre la dopamine extracellulaire et un point d’équilibre qui s’adapte vite, pondéré par la vitesse de montée, plus la chaleur sérotoninergique des agents libérateurs et l’agrément opioïde."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "느낌은 세포외 도파민과 빠르게 적응하는 기준점 사이의 차이를 상승 속도로 가중해 추적하며, 방출제의 세로토닌 온기와 오피오이드 쾌감을 더합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sensação acompanha a diferença entre a dopamina extracelular e um ponto de referência de adaptação rápida, ponderada pela velocidade de subida, mais o calor serotoninérgico dos liberadores e o prazer opioide."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ощущение отражает разницу между внеклеточным дофамином и быстро адаптирующейся точкой отсчёта с учётом скорости подъёма, а также серотониновое тепло релизеров и опиоидную приятность."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "His, hücre dışı dopamin ile hızla uyum sağlayan ayar noktası arasındaki farkı (düzeylerin yükselme hızıyla ağırlıklandırılarak), salıvericilerin serotonin sıcaklığını ve opioid hoşnutluğunu izler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。"
           }
         }
       }
@@ -109818,6 +110630,7 @@
       }
     },
     "In the model, releasers draw the stores down and reuptake blockers leave them full. Synthesis refills them, slower while dopamine is raised and faster the longer they have been low. A releaser lifts dopamine less as the stores empty, so a repeat dose while they are low lifts it less than the first." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -137145,6 +137958,64 @@
         }
       }
     },
+    "Near habitual bedtime" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de tu hora habitual"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de tu hora habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proche de l’heure habituelle"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 취침 시각 부근"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perto do horário habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Близко к обычному времени сна"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alışılmış uyku saatine yakın"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接近平时就寝时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接近平時就寢時間"
+          }
+        }
+      }
+    },
     "Needs an amount" : {
       "localizations" : {
         "es" : {
@@ -150405,7 +151276,66 @@
         }
       }
     },
+    "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dosis, tal como la traza el modelo. La sensación alcanza su pico cerca de la hora %lld, mientras que la vigilia retrasa el sueño unos %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dosis, tal como la traza el modelo. La sensación alcanza su pico cerca de la hora %lld, mientras que la vigilia retrasa el sueño unos %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une dose, telle que le modèle la trace. Le ressenti atteint son pic vers l’heure %lld, tandis que l’éveil retarde le sommeil d’environ %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 그린 단일 복용 곡선입니다. 느낌은 약 %lld시간째에 정점에 이르고, 각성도가 수면을 약 %@ 늦춥니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma dose, como o modelo a desenha. A sensação chega ao pico por volta da hora %lld, enquanto a vigília atrasa o sono em cerca de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна доза в расчёте модели. Ощущение достигает пика примерно к %lld ч, а бодрствование сдвигает сон примерно на %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelin çizdiği haliyle tek doz. His yaklaşık %lld. saatte zirve yapar, uyanıklık ise uykuyu yaklaşık %@ geciktirir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型绘制的单次剂量过程。感受大约在第 %lld 小时达到峰值，而清醒感会让入睡推迟约 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型繪製的單次劑量過程。感受大約在第 %lld 小時達到峰值，而清醒感會讓入睡推遲約 %@。"
+          }
+        }
+      }
+    },
     "One dose, as the model draws it. The good feeling peaks around hour %lld, the weight around hour %lld." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -195274,6 +196204,64 @@
         }
       }
     },
+    "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dosis clínicas aisladas dejan las reservas vesiculares casi llenas; el uso intenso durante varios días seguidos va agotando una reserva de síntesis más lenta."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dosis clínicas aisladas dejan las reservas vesiculares casi llenas; el uso intenso durante varios días seguidos va agotando una reserva de síntesis más lenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doses cliniques isolées laissent les réserves vésiculaires presque pleines ; des doses élevées répétées sur plusieurs jours entament une réserve de synthèse plus lente."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단일 치료 용량 뒤에는 소포 저장량이 대부분 유지되며, 며칠간 고용량이 이어질 때 느린 합성 예비량이 줄어듭니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doses clínicas isoladas mantêm as reservas vesiculares quase cheias; doses altas repetidas por vários dias reduzem uma reserva de síntese mais lenta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После одиночной клинической дозы везикулярные запасы остаются почти полными; многодневные высокие дозы истощают более медленный резерв синтеза."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekil klinik dozlar veziküler depoları büyük ölçüde dolu bırakır; birkaç güne yayılan yoğun dozlama daha yavaş yenilenen bir sentez rezervini tüketir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单次临床剂量后囊泡储备大多仍充盈；持续多日大剂量用药才会消耗较慢的合成储备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單次臨床劑量後囊泡儲備大多仍充盈；持續多日大劑量用藥才會消耗較慢的合成儲備。"
+          }
+        }
+      }
+    },
     "Single compound" : {
       "localizations" : {
         "es" : {
@@ -195451,6 +196439,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "單次劑量 %@ %@ · 日均 %@"
+          }
+        }
+      }
+    },
+    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sola dosis de estimulante vuelve suavemente a la línea base sin caer en negativo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sola dosis de estimulante vuelve suavemente a la línea base sin caer en negativo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une dose unique de stimulant revient doucement à la ligne de base sans creux négatif. Les bandes ombrées montrent la plage typique de 80 % selon les écarts humains de clairance et de sensibilité."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단일 자극제 복용은 음의 하강 없이 기준선으로 부드럽게 돌아옵니다. 음영 영역은 사람 간 제거율과 민감도 차이에 따른 일반적인 80% 범위를 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doses únicas de estimulantes voltam suavemente à linha de base sem queda negativa. As faixas sombreadas mostram o intervalo típico de 80% entre diferenças humanas de eliminação e sensibilidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одиночные дозы стимуляторов плавно возвращаются к исходному уровню без провала в минус. Затенённые полосы показывают типичный 80% диапазон с учётом различий в выведении и чувствительности."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekil uyarıcı dozları eksiye düşmeden temel düzeye yumuşakça döner. Gölgeli bantlar, insanlardaki klerens ve duyarlılık farkları boyunca tipik %80 aralığını gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。"
           }
         }
       }
@@ -196736,6 +197782,122 @@
         }
       }
     },
+    "Sleep Horizon" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizonte de sueño"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizonte de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizon de sommeil"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 취침 시각"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horizonte de sono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Горизонт сна"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku ufku"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计入睡时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預計入睡時間"
+          }
+        }
+      }
+    },
+    "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El horizonte de sueño combina el modelo de sueño de dos procesos de Borbély (presión homeostática de sueño y ritmo circadiano) con el impulso autonómico de vigilia. Como la vigilia se adapta mucho menos que la sensación, el sueño puede quedar desplazado horas después de que baje la sensación."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El horizonte de sueño combina el modelo de sueño de dos procesos de Borbély (presión homeostática de sueño y ritmo circadiano) con el impulso autonómico de vigilia. Como la vigilia se adapta mucho menos que la sensación, el sueño puede quedar desplazado horas después de que baje la sensación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’horizon de sommeil associe le modèle de sommeil à deux processus de Borbély (pression homéostatique et rythme circadien) à la poussée autonome d’éveil. Comme l’éveil s’adapte beaucoup moins que le ressenti, l’endormissement peut rester décalé des heures après la retombée du ressenti."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예상 취침 시각은 Borbély 2과정 수면 모델(항상성 수면 압력과 일주기 리듬)을 자율신경 각성 동인과 비교합니다. 각성도는 느낌보다 훨씬 덜 적응하므로 느낌이 가라앉은 뒤에도 수면이 몇 시간씩 미뤄질 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O horizonte de sono combina o modelo de sono de dois processos de Borbély (pressão homeostática de sono e ritmo circadiano) com o impulso autonômico de vigília. Como a vigília se adapta bem menos que a sensação, o sono pode continuar adiado horas depois que a sensação assenta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Горизонт сна сопоставляет двухпроцессную модель сна Борбели (гомеостатическое давление сна и циркадный ритм) с вегетативным драйвом бодрствования. Поскольку бодрствование адаптируется гораздо слабее ощущения, сон может оставаться сдвинутым на часы после спада ощущения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku ufku, Borbély’nin iki süreçli uyku modelini (homeostatik uyku baskısı ve sirkadiyen ritim) otonom uyanıklık dürtüsüyle karşılaştırır. Uyanıklık His kadar uyum sağlamadığından, His yatıştıktan saatler sonra bile uyku ötelenmiş kalabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计入睡时间将 Borbély 双过程睡眠模型（稳态睡眠压力与昼夜节律）与自主神经清醒驱动配对。由于清醒感的适应远弱于感受，即使感受已回落，入睡仍可能推迟数小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預計入睡時間將 Borbély 雙過程睡眠模型（穩態睡眠壓力與晝夜節律）與自主神經清醒驅動配對。由於清醒感的適應遠弱於感受，即使感受已回落，入睡仍可能推遲數小時。"
+          }
+        }
+      }
+    },
     "Sleep may be disrupted tonight." : {
       "localizations" : {
         "es" : {
@@ -197608,6 +198770,7 @@
       }
     },
     "So it feels best on the way up. Two hours after the peak, dopamine is down %@ and the good feeling is down %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -197661,6 +198824,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所以上升階段感覺最好。峰值過後兩小時，多巴胺下降 %@，愉悅感下降 %@。"
+          }
+        }
+      }
+    },
+    "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por eso se nota más fuerte al subir. 2 horas después del pico, la dopamina ha bajado un %@ mientras que la sensación ha bajado un %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por eso se nota más fuerte al subir. 2 horas después del pico, la dopamina ha bajado un %@ mientras que la sensación ha bajado un %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est donc à la montée que l’effet se ressent le plus. 2 heures après le pic, la dopamine a baissé de %@ tandis que le ressenti a baissé de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래서 올라가는 구간에서 가장 강하게 느껴집니다. 정점 2시간 뒤 도파민은 %@ 내려갔지만 느낌은 %@ 줄어듭니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por isso o efeito parece mais forte na subida. 2 horas depois do pico, a dopamina caiu %@ enquanto a sensação caiu %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поэтому эффект ярче всего на подъёме. Через 2 ч после пика дофамин ниже на %@, а ощущение — на %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yüzden yükseliş sırasında en güçlü hissedilir. Zirveden 2 saat sonra dopamin %@ düşerken His %@ düşer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因此在上升阶段感觉最强。峰值后 2 小时，多巴胺下降了 %@，而感受已下降了 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因此在上升階段感覺最強。峰值後 2 小時，多巴胺下降了 %@，而感受已下降了 %@。"
           }
         }
       }
@@ -213174,6 +214395,7 @@
       }
     },
     "The dose also uses up dopamine stores. They take hours to refill." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214804,6 +216026,7 @@
       }
     },
     "The model combines estimated activating and sedating effects over time." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214862,6 +216085,7 @@
       }
     },
     "The model combines estimated stimulant, serotonin and opioid effects with an adaptation term. It uses changes in modeled dopamine activity to approximate the shape of the curve." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214920,6 +216144,7 @@
       }
     },
     "The model is calibrated on five stimulants: amphetamine, methylphenidate, mephedrone, 3-MMC, and 2-MMC. Other substances shape the curves through how they interact with these. Opioids are read through their dopamine activity, mostly to show those interactions." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214973,6 +216198,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此模型基於五種興奮劑校準：安非他命、哌甲酯、4-甲基甲卡西酮、3-MMC 和 2-MMC。其他物質透過與它們的交互作用來影響曲線。鴉片類物質則依據其多巴胺活性來解讀，主要用於呈現這些交互作用。"
+          }
+        }
+      }
+    },
+    "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está calibrado con curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC y mefedrona, e incorpora perfiles de liberación prolongada de los fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) junto con la tolerancia adaptativa de tu historial."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está calibrado con curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC y mefedrona, e incorpora perfiles de liberación prolongada de los fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) junto con la tolerancia adaptativa de tu historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est calibré sur des courbes cliniques humaines pour l’amphétamine, la lisdexamfétamine, le méthylphénidate, la 3-MMC, la 2-MMC et la méphédrone, et intègre les profils à libération prolongée des fabricants (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) ainsi que la tolérance adaptative issue de ton historique."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델은 암페타민, 리스덱스암페타민, 메틸페니데이트, 3-MMC, 2-MMC, 메페드론의 인체 임상 곡선으로 보정되었으며, 제조사 서방형 방출 프로필(Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis)과 기록된 적응 내성을 반영합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo é calibrado em curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC e mefedrona, e incorpora os perfis de liberação prolongada dos fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) além da tolerância adaptativa do seu histórico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель откалибрована по клиническим кривым у людей для амфетамина, лиздексамфетамина, метилфенидата, 3-MMC, 2-MMC и мефедрона и учитывает схемы пролонгированного высвобождения производителей (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis), а также адаптивную толерантность из твоей истории."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model amfetamin, lisdeksamfetamin, metilfenidat, 3-MMC, 2-MMC ve mefedron için insan klinik eğrileri üzerinde kalibre edildi; üretici uzatılmış salım düzenlerini (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) ve kayıtlı geçmişinden gelen uyum toleransını içerir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型基于苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 与甲氧麻黄酮的人体临床曲线校准，并结合药厂缓释释放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你记录的适应性耐受。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型基於苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 與甲氧麻黃酮的人體臨床曲線校準，並結合藥廠緩釋釋放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你記錄的適應性耐受。"
           }
         }
       }
@@ -215794,7 +217077,182 @@
         }
       }
     },
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación iguala el primer pico y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación iguala el primer pico y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le ressenti égale le premier pic et le sommeil recule de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지고 느낌은 첫 정점과 비슷하며 수면은 %@ 더 늦어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, a sensação iguala o primeiro pico e o sono atrasa %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, ощущение совпадает с первым пиком, а сон сдвигается ещё на %@ позже."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, His ilk zirveyle eşleşir ve uyku %@ daha geçe kayar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受与首次峰值相当，入睡再推迟 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受與首次峰值相當，入睡再推遲 %@。"
+          }
+        }
+      }
+    },
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación supera el primer pico en un %@ y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación supera el primer pico en un %@ y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le ressenti dépasse le premier pic de %@ et le sommeil recule de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지고 느낌은 첫 정점보다 %@ 올라가며 수면은 %@ 더 늦어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, a sensação passa o primeiro pico em %@ e o sono atrasa %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, ощущение на %@ выше первого пика, а сон сдвигается ещё на %@ позже."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, His ilk zirvenin %@ üstüne yükselir ve uyku %@ daha geçe kayar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推迟 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推遲 %@。"
+          }
+        }
+      }
+    },
+    "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, el segundo pico de sensación es un %@ menor y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, el segundo pico de sensación es un %@ menor y el sueño se desplaza %@ más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le second pic de ressenti est %@ plus faible et le sommeil recule de %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지지만 두 번째 느낌 정점은 %@ 낮아지고 수면은 %@ 더 늦어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, o segundo pico de sensação é %@ menor e o sono atrasa %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, второй пик ощущения на %@ ниже, а сон сдвигается ещё на %@ позже."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, ikinci His zirvesi %@ daha küçüktür ve uyku %@ daha geçe kayar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推迟 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推遲 %@。"
+          }
+        }
+      }
+    },
     "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ better than the first time, and the weight is %@× heavier." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -215853,6 +217311,7 @@
       }
     },
     "The same dose again at hour %lld: dopamine goes %@ higher, it feels %@ less good than the first time, and the weight is %@× heavier." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -215911,6 +217370,7 @@
       }
     },
     "The same dose again at hour %lld: dopamine goes %@ higher, it feels no better than the first time, and the weight is %@× heavier." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -217180,6 +218640,7 @@
       }
     },
     "These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -217233,6 +218694,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些曲線用於展示模型假設，並不測量你的感受、精力、功能受損程度或身體安全狀況。個體反應和組合效應可能有很大差異。"
+          }
+        }
+      }
+    },
+    "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas curvas muestran estimaciones de un modelo. No miden cómo te sientes, tu enfoque, tu sueño, tu alteración ni tu seguridad física. El metabolismo individual y las combinaciones varían mucho."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas curvas muestran estimaciones de un modelo. No miden cómo te sientes, tu enfoque, tu sueño, tu alteración ni tu seguridad física. El metabolismo individual y las combinaciones varían mucho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces courbes illustrent des estimations de modèle. Elles ne mesurent ni ton ressenti, ni ta concentration, ni ton sommeil, ni ton altération, ni ta sécurité physique. Le métabolisme individuel et les associations varient beaucoup."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡선은 모델 추정치를 보여 줍니다. 실제 기분, 집중력, 수면, 기능 저하 또는 신체 안전을 측정하지 않습니다. 개인별 대사와 조합에 따라 차이가 크게 날 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas curvas ilustram estimativas do modelo. Elas não medem o que você sente, seu foco, sono, comprometimento ou segurança física. O metabolismo individual e as combinações variam bastante."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти кривые показывают расчётные оценки модели. Они не измеряют самочувствие, фокус, сон, степень нарушения или физическую безопасность. Индивидуальный метаболизм и сочетания сильно различаются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu eğriler model tahminlerini gösterir. Hislerini, odaklanmanı, uykunu, işlev bozulmasını ya da fiziksel güvenliği ölçmez. Bireysel metabolizma ve kombinasyonlar büyük ölçüde değişir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些曲线仅展示模型估算结果，不能测量你的感受、专注度、睡眠、受损程度或身体安全。个体代谢与联合用药差异很大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些曲線僅展示模型估算結果，不能測量你的感受、專注度、睡眠、受損程度或身體安全。個體代謝與聯合用藥差異很大。"
           }
         }
       }
@@ -223316,6 +224835,64 @@
         }
       }
     },
+    "Tolerance applied" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolerancia aplicada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolerancia aplicada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolérance appliquée"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내성 반영됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolerância aplicada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учтена толерантность"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolerans uygulandı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已纳入耐受"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已納入耐受"
+          }
+        }
+      }
+    },
     "Tolerance drops quickly after a break. A dose you handled before is the documented cause of many overdoses." : {
       "localizations" : {
         "es" : {
@@ -227066,6 +228643,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "典型方案"
+          }
+        }
+      }
+    },
+    "Typical range %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango habitual %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango habitual %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage typique : %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일반 범위 %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixa típica %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычный диапазон %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipik aralık: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常见范围 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常見範圍 %@"
           }
         }
       }
@@ -233525,6 +235160,122 @@
         }
       }
     },
+    "Wakefulness" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigilia"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigilia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveil"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각성도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigília"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бодрствование"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyanıklık"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒感"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清醒感"
+          }
+        }
+      }
+    },
+    "Wakefulness stays active about %@ after Feeling settles." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vigilia sigue activa unos %@ después de que la sensación baje."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vigilia sigue activa unos %@ después de que la sensación baje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’éveil reste actif environ %@ après le retour du ressenti."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "느낌이 가라앉은 뒤에도 각성 상태가 약 %@ 더 이어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O estado de vigília segue ativo cerca de %@ depois que a sensação assenta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бодрствование сохраняется ещё около %@ после того, как ощущение выровняется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "His yatıştıktan sonra uyanıklık yaklaşık %@ daha aktif kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在感受回落后，清醒感仍会持续约 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在感受回落後，清醒感仍會持續約 %@。"
+          }
+        }
+      }
+    },
     "Wakefulness: modafinil, armodafinil." : {
       "localizations" : {
         "es" : {
@@ -234519,6 +236270,7 @@
       }
     },
     "weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -234809,6 +236561,7 @@
       }
     },
     "What feels good is the gap between the two." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -236668,6 +238421,7 @@
       }
     },
     "While the stores are low you feel a weight: tense and restless." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -239391,6 +241145,7 @@
       }
     },
     "You take a dose. Dopamine goes up and stays up for hours." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -239444,6 +241199,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你服下一劑。多巴胺升高，並持續數小時。"
+          }
+        }
+      }
+    },
+    "You take a dose. Dopamine rises and stays elevated for hours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomas una dosis. La dopamina sube y permanece elevada durante horas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomas una dosis. La dopamina sube y permanece elevada durante horas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu prends une dose. La dopamine monte et reste élevée pendant des heures."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약물을 복용합니다. 도파민이 올라가 몇 시간 동안 높은 수준을 유지합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você toma uma dose. A dopamina sobe e continua elevada por horas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принята доза. Дофамин поднимается и часами остаётся повышенным."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir doz alırsın. Dopamin yükselir ve saatlerce yüksek kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服下一次剂量后，多巴胺升高并持续高位达数小时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服下一次劑量後，多巴胺升高並持續高位達數小時。"
           }
         }
       }
@@ -240150,7 +241963,66 @@
         }
       }
     },
+    "Your brain adapts toward that higher level." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cerebro se adapta hacia ese nivel más alto."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cerebro se adapta hacia ese nivel más alto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cerveau s’adapte vers ce niveau plus élevé."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뇌가 그 높아진 수준에 맞춰 적응합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu cérebro se adapta a esse nível mais alto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мозг адаптируется к этому более высокому уровню."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beynin bu daha yüksek düzeye uyum sağlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大脑会逐渐向这个更高水平适应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大腦會逐漸向這個更高水準適應。"
+          }
+        }
+      }
+    },
     "Your brain gets used to it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -243713,1804 +245585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
-          }
-        }
-      }
-    },
-    "Sleep Horizon" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horizonte de sueño"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horizonte de sueño"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horizon de sommeil"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상 취침 시각"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horizonte de sono"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Горизонт сна"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uyku ufku"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预计入睡时间"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預計入睡時間"
-          }
-        }
-      }
-    },
-    "+%@ later" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ más tarde"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ más tarde"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ plus tard"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ 지연"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ mais tarde"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ позже"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%@ daha geç"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推迟 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推遲 %@"
-          }
-        }
-      }
-    },
-    "Near habitual bedtime" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerca de tu hora habitual"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerca de tu hora habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proche de l’heure habituelle"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평소 취침 시각 부근"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perto do horário habitual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Близко к обычному времени сна"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alışılmış uyku saatine yakın"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接近平时就寝时间"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接近平時就寢時間"
-          }
-        }
-      }
-    },
-    "Typical range %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rango habitual %@"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rango habitual %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plage typique : %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일반 범위 %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faixa típica %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Обычный диапазон %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tipik aralık: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "常见范围 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "常見範圍 %@"
-          }
-        }
-      }
-    },
-    "Wakefulness stays active about %@ after Feeling settles." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La vigilia sigue activa unos %@ después de que la sensación baje."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La vigilia sigue activa unos %@ después de que la sensación baje."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’éveil reste actif environ %@ après le retour du ressenti."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "느낌이 가라앉은 뒤에도 각성 상태가 약 %@ 더 이어집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O estado de vigília segue ativo cerca de %@ depois que a sensação assenta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бодрствование сохраняется ещё около %@ после того, как ощущение выровняется."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "His yatıştıktan sonra uyanıklık yaklaşık %@ daha aktif kalır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在感受回落后，清醒感仍会持续约 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在感受回落後，清醒感仍會持續約 %@。"
-          }
-        }
-      }
-    },
-    "Tolerance applied" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tolerancia aplicada"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tolerancia aplicada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tolérance appliquée"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내성 반영됨"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tolerância aplicada"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Учтена толерантность"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tolerans uygulandı"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已纳入耐受"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已納入耐受"
-          }
-        }
-      }
-    },
-    "Curves reflect your recent dose history." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las curvas reflejan tu historial reciente de dosis."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las curvas reflejan tu historial reciente de dosis."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les courbes tiennent compte de ton historique récent."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 복용 기록이 곡선에 반영되었습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As curvas refletem seu histórico recente de doses."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кривые отражают недавнюю историю доз."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eğriler son doz geçmişini yansıtır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "曲线已结合你近期的用药记录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "曲線已結合你近期的用藥記錄。"
-          }
-        }
-      }
-    },
-    "Baseline" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Línea base"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Línea base"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ligne de base"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기준선"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Linha de base"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Исходный уровень"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temel düzey"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基线"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基線"
-          }
-        }
-      }
-    },
-    "Wakefulness" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigilia"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigilia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éveil"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "각성도"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vigília"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бодрствование"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uyanıklık"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清醒感"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "清醒感"
-          }
-        }
-      }
-    },
-    "Energy & Focus" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energía y enfoque"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energía y enfoque"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Énergie et concentration"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에너지와 집중력"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energia e foco"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Энергия и фокус"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enerji ve odaklanma"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力与专注"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力與專注"
-          }
-        }
-      }
-    },
-    "Dopamine & Stores" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopamina y reservas"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopamina y reservas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopamine et réserves"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "도파민과 저장량"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopamina e reservas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дофамин и запасы"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopamin ve depolar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多巴胺与储备"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多巴胺與儲備"
-          }
-        }
-      }
-    },
-    "Calibration & Formulations" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calibración y formulaciones"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calibración y formulaciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calibrage et formulations"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보정과 제형"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calibração e formulações"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Калибровка и формы"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalibrasyon ve formülasyonlar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "校准与剂型"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "校準與劑型"
-          }
-        }
-      }
-    },
-    "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sensación sigue la diferencia entre la dopamina extracelular y un punto de referencia de adaptación rápida, ponderada por la velocidad de subida, más la calidez serotoninérgica de los liberadores y el agrado opioide."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sensación sigue la diferencia entre la dopamina extracelular y un punto de referencia de adaptación rápida, ponderada por la velocidad de subida, más la calidez serotoninérgica de los liberadores y el agrado opioide."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le ressenti suit l’écart entre la dopamine extracellulaire et un point d’équilibre qui s’adapte vite, pondéré par la vitesse de montée, plus la chaleur sérotoninergique des agents libérateurs et l’agrément opioïde."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "느낌은 세포외 도파민과 빠르게 적응하는 기준점 사이의 차이를 상승 속도로 가중해 추적하며, 방출제의 세로토닌 온기와 오피오이드 쾌감을 더합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sensação acompanha a diferença entre a dopamina extracelular e um ponto de referência de adaptação rápida, ponderada pela velocidade de subida, mais o calor serotoninérgico dos liberadores e o prazer opioide."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ощущение отражает разницу между внеклеточным дофамином и быстро адаптирующейся точкой отсчёта с учётом скорости подъёма, а также серотониновое тепло релизеров и опиоидную приятность."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "His, hücre dışı dopamin ile hızla uyum sağlayan ayar noktası arasındaki farkı (düzeylerin yükselme hızıyla ağırlıklandırılarak), salıvericilerin serotonin sıcaklığını ve opioid hoşnutluğunu izler."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。"
-          }
-        }
-      }
-    },
-    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una sola dosis de estimulante vuelve suavemente a la línea base sin caer en negativo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una sola dosis de estimulante vuelve suavemente a la línea base sin caer en negativo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une dose unique de stimulant revient doucement à la ligne de base sans creux négatif. Les bandes ombrées montrent la plage typique de 80 % selon les écarts humains de clairance et de sensibilité."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단일 자극제 복용은 음의 하강 없이 기준선으로 부드럽게 돌아옵니다. 음영 영역은 사람 간 제거율과 민감도 차이에 따른 일반적인 80% 범위를 보여 줍니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doses únicas de estimulantes voltam suavemente à linha de base sem queda negativa. As faixas sombreadas mostram o intervalo típico de 80% entre diferenças humanas de eliminação e sensibilidade."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одиночные дозы стимуляторов плавно возвращаются к исходному уровню без провала в минус. Затенённые полосы показывают типичный 80% диапазон с учётом различий в выведении и чувствительности."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekil uyarıcı dozları eksiye düşmeden temel düzeye yumuşakça döner. Gölgeli bantlar, insanlardaki klerens ve duyarlılık farkları boyunca tipik %80 aralığını gösterir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。"
-          }
-        }
-      }
-    },
-    "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La energía sigue la dopamina cortical y la noradrenalina con una adaptación más lenta que la sensación, por lo que el enfoque terapéutico se sostiene en pautas de liberación prolongada y baja de forma gradual."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La energía sigue la dopamina cortical y la noradrenalina con una adaptación más lenta que la sensación, por lo que el enfoque terapéutico se sostiene en pautas de liberación prolongada y baja de forma gradual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’énergie suit la dopamine corticale et la noradrénaline avec une adaptation plus lente que le ressenti, si bien que la concentration thérapeutique se maintient avec les formes à libération prolongée puis décroît régulièrement."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에너지는 느낌보다 느리게 적응하는 피질 도파민과 노르에피네프린을 따르므로 서방형 제형에서 치료적 집중력이 유지되고 완만하게 내려옵니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A energia acompanha a dopamina cortical e a noradrenalina com adaptação mais lenta que a sensação, mantendo o foco terapêutico em formulações de liberação prolongada e caindo de forma constante."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Энергия следует за кортикальным дофамином и норадреналином с более медленной адаптацией, чем ощущение, поэтому рабочий фокус держится на формах пролонгированного высвобождения и снижается ровно."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enerji, His eğrisine göre daha yavaş uyum sağlayan kortikal dopamin ve noradrenalini izler; bu nedenle tedavi edici odaklanma uzatılmış salım düzenleri boyunca sürer ve dengeli biçimde azalır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力隨皮層多巴胺與去甲腎上腺素變化，其適應速度慢於感受，因此緩釋劑型的治療性專注得以維持並平緩回落。"
-          }
-        }
-      }
-    },
-    "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El horizonte de sueño combina el modelo de sueño de dos procesos de Borbély (presión homeostática de sueño y ritmo circadiano) con el impulso autonómico de vigilia. Como la vigilia se adapta mucho menos que la sensación, el sueño puede quedar desplazado horas después de que baje la sensación."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El horizonte de sueño combina el modelo de sueño de dos procesos de Borbély (presión homeostática de sueño y ritmo circadiano) con el impulso autonómico de vigilia. Como la vigilia se adapta mucho menos que la sensación, el sueño puede quedar desplazado horas después de que baje la sensación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’horizon de sommeil associe le modèle de sommeil à deux processus de Borbély (pression homéostatique et rythme circadien) à la poussée autonome d’éveil. Comme l’éveil s’adapte beaucoup moins que le ressenti, l’endormissement peut rester décalé des heures après la retombée du ressenti."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상 취침 시각은 Borbély 2과정 수면 모델(항상성 수면 압력과 일주기 리듬)을 자율신경 각성 동인과 비교합니다. 각성도는 느낌보다 훨씬 덜 적응하므로 느낌이 가라앉은 뒤에도 수면이 몇 시간씩 미뤄질 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O horizonte de sono combina o modelo de sono de dois processos de Borbély (pressão homeostática de sono e ritmo circadiano) com o impulso autonômico de vigília. Como a vigília se adapta bem menos que a sensação, o sono pode continuar adiado horas depois que a sensação assenta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Горизонт сна сопоставляет двухпроцессную модель сна Борбели (гомеостатическое давление сна и циркадный ритм) с вегетативным драйвом бодрствования. Поскольку бодрствование адаптируется гораздо слабее ощущения, сон может оставаться сдвинутым на часы после спада ощущения."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uyku ufku, Borbély’nin iki süreçli uyku modelini (homeostatik uyku baskısı ve sirkadiyen ritim) otonom uyanıklık dürtüsüyle karşılaştırır. Uyanıklık His kadar uyum sağlamadığından, His yatıştıktan saatler sonra bile uyku ötelenmiş kalabilir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预计入睡时间将 Borbély 双过程睡眠模型（稳态睡眠压力与昼夜节律）与自主神经清醒驱动配对。由于清醒感的适应远弱于感受，即使感受已回落，入睡仍可能推迟数小时。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "預計入睡時間將 Borbély 雙過程睡眠模型（穩態睡眠壓力與晝夜節律）與自主神經清醒驅動配對。由於清醒感的適應遠弱於感受，即使感受已回落，入睡仍可能推遲數小時。"
-          }
-        }
-      }
-    },
-    "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de las vesículas de almacenamiento hacia la célula y la impulsan hacia fuera por el transportador de dopamina en sentido inverso, mientras que los inhibidores de la recaptación mantienen la dopamina en la sinapsis sin vaciar las reservas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los liberadores de tipo anfetamina sacan la dopamina de las vesículas de almacenamiento hacia la célula y la impulsan hacia fuera por el transportador de dopamina en sentido inverso, mientras que los inhibidores de la recaptación mantienen la dopamina en la sinapsis sin vaciar las reservas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les agents libérateurs de type amphétamine font sortir la dopamine des vésicules vers la cellule puis l’expulsent par le transporteur de la dopamine en sens inverse, tandis que les inhibiteurs de la recapture la retiennent dans la synapse sans vider les réserves."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "암페타민 계열 방출제는 저장 소포의 도파민을 세포 안으로 옮긴 뒤 역방향 도파민 수송체로 밀어내는 반면, 재흡수 억제제는 저장량을 비우지 않고 시냅스에 도파민을 머물게 합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liberadores do tipo anfetamina tiram a dopamina das vesículas de armazenamento para dentro da célula e a empurram para fora pelo transportador de dopamina em sentido inverso, enquanto inibidores da recaptação mantêm a dopamina na sinapse sem esvaziar as reservas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Релизеры амфетаминового типа выводят дофамин из везикул в клетку и выталкивают его наружу через обратный ход транспортера дофамина, а блокаторы обратного захвата удерживают дофамин в синапсе, не истощая запасы."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amfetamin tipi salıvericiler dopamini depo veziküllerinden hücre içine çıkarır ve tersine çalışan dopamin taşıyıcısı üzerinden dışarı iter; geri alım blokerleri ise depoları boşaltmadan dopamini sinapsta tutar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "苯丙胺类释放剂会将多巴胺从储存囊泡移入细胞内，再经反向运转的多巴胺转运体推出；而再摄取抑制剂则将多巴胺留在突触间隙，不会排空储存。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "苯丙胺類釋放劑會將多巴胺從儲存囊泡移入細胞內，再經反向運轉的多巴胺轉運體推出；而再攝取抑制劑則將多巴胺留在突觸間隙，不會排空儲存。"
-          }
-        }
-      }
-    },
-    "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las dosis clínicas aisladas dejan las reservas vesiculares casi llenas; el uso intenso durante varios días seguidos va agotando una reserva de síntesis más lenta."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las dosis clínicas aisladas dejan las reservas vesiculares casi llenas; el uso intenso durante varios días seguidos va agotando una reserva de síntesis más lenta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les doses cliniques isolées laissent les réserves vésiculaires presque pleines ; des doses élevées répétées sur plusieurs jours entament une réserve de synthèse plus lente."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "단일 치료 용량 뒤에는 소포 저장량이 대부분 유지되며, 며칠간 고용량이 이어질 때 느린 합성 예비량이 줄어듭니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doses clínicas isoladas mantêm as reservas vesiculares quase cheias; doses altas repetidas por vários dias reduzem uma reserva de síntese mais lenta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "После одиночной клинической дозы везикулярные запасы остаются почти полными; многодневные высокие дозы истощают более медленный резерв синтеза."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekil klinik dozlar veziküler depoları büyük ölçüde dolu bırakır; birkaç güne yayılan yoğun dozlama daha yavaş yenilenen bir sentez rezervini tüketir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "单次临床剂量后囊泡储备大多仍充盈；持续多日大剂量用药才会消耗较慢的合成储备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "單次臨床劑量後囊泡儲備大多仍充盈；持續多日大劑量用藥才會消耗較慢的合成儲備。"
-          }
-        }
-      }
-    },
-    "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modelo está calibrado con curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC y mefedrona, e incorpora perfiles de liberación prolongada de los fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) junto con la tolerancia adaptativa de tu historial."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modelo está calibrado con curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC y mefedrona, e incorpora perfiles de liberación prolongada de los fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) junto con la tolerancia adaptativa de tu historial."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle est calibré sur des courbes cliniques humaines pour l’amphétamine, la lisdexamfétamine, le méthylphénidate, la 3-MMC, la 2-MMC et la méphédrone, et intègre les profils à libération prolongée des fabricants (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) ainsi que la tolérance adaptative issue de ton historique."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 모델은 암페타민, 리스덱스암페타민, 메틸페니데이트, 3-MMC, 2-MMC, 메페드론의 인체 임상 곡선으로 보정되었으며, 제조사 서방형 방출 프로필(Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis)과 기록된 적응 내성을 반영합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O modelo é calibrado em curvas clínicas humanas de anfetamina, lisdexanfetamina, metilfenidato, 3-MMC, 2-MMC e mefedrona, e incorpora os perfis de liberação prolongada dos fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) além da tolerância adaptativa do seu histórico."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модель откалибрована по клиническим кривым у людей для амфетамина, лиздексамфетамина, метилфенидата, 3-MMC, 2-MMC и мефедрона и учитывает схемы пролонгированного высвобождения производителей (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis), а также адаптивную толерантность из твоей истории."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Model amfetamin, lisdeksamfetamin, metilfenidat, 3-MMC, 2-MMC ve mefedron için insan klinik eğrileri üzerinde kalibre edildi; üretici uzatılmış salım düzenlerini (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) ve kayıtlı geçmişinden gelen uyum toleransını içerir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型基于苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 与甲氧麻黄酮的人体临床曲线校准，并结合药厂缓释释放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你记录的适应性耐受。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型基於苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 與甲氧麻黃酮的人體臨床曲線校準，並結合藥廠緩釋釋放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你記錄的適應性耐受。"
-          }
-        }
-      }
-    },
-    "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas curvas muestran estimaciones de un modelo. No miden cómo te sientes, tu enfoque, tu sueño, tu alteración ni tu seguridad física. El metabolismo individual y las combinaciones varían mucho."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas curvas muestran estimaciones de un modelo. No miden cómo te sientes, tu enfoque, tu sueño, tu alteración ni tu seguridad física. El metabolismo individual y las combinaciones varían mucho."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces courbes illustrent des estimations de modèle. Elles ne mesurent ni ton ressenti, ni ta concentration, ni ton sommeil, ni ton altération, ni ta sécurité physique. Le métabolisme individuel et les associations varient beaucoup."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 곡선은 모델 추정치를 보여 줍니다. 실제 기분, 집중력, 수면, 기능 저하 또는 신체 안전을 측정하지 않습니다. 개인별 대사와 조합에 따라 차이가 크게 날 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estas curvas ilustram estimativas do modelo. Elas não medem o que você sente, seu foco, sono, comprometimento ou segurança física. O metabolismo individual e as combinações variam bastante."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эти кривые показывают расчётные оценки модели. Они не измеряют самочувствие, фокус, сон, степень нарушения или физическую безопасность. Индивидуальный метаболизм и сочетания сильно различаются."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu eğriler model tahminlerini gösterir. Hislerini, odaklanmanı, uykunu, işlev bozulmasını ya da fiziksel güvenliği ölçmez. Bireysel metabolizma ve kombinasyonlar büyük ölçüde değişir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些曲线仅展示模型估算结果，不能测量你的感受、专注度、睡眠、受损程度或身体安全。个体代谢与联合用药差异很大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這些曲線僅展示模型估算結果，不能測量你的感受、專注度、睡眠、受損程度或身體安全。個體代謝與聯合用藥差異很大。"
-          }
-        }
-      }
-    },
-    "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un ejemplo: una dosis oral de 40 mg de anfetamina a las 08:00, según la estimación del modelo."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un ejemplo: una dosis oral de 40 mg de anfetamina a las 08:00, según la estimación del modelo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un exemple : une dose orale de 40 mg d’amphétamine à 08:00, telle que le modèle l’estime."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예시: 모델이 추정한 08:00 경구 암페타민 40 mg 단일 복용."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um exemplo: uma dose oral de 40 mg de anfetamina às 08:00, segundo a estimativa do modelo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пример: одна пероральная доза амфетамина 40 мг в 08:00 по оценке модели."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir örnek: modelin tahminine göre saat 08:00’de ağızdan tek bir 40 mg amfetamin dozu."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "示例：按模型估算，08:00 口服一次 40 mg 苯丙胺。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "範例：依模型估算，08:00 口服一次 40 mg 苯丙胺。"
-          }
-        }
-      }
-    },
-    "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una dosis, tal como la traza el modelo. La sensación alcanza su pico cerca de la hora %lld, mientras que la vigilia retrasa el sueño unos %@."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una dosis, tal como la traza el modelo. La sensación alcanza su pico cerca de la hora %lld, mientras que la vigilia retrasa el sueño unos %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une dose, telle que le modèle la trace. Le ressenti atteint son pic vers l’heure %lld, tandis que l’éveil retarde le sommeil d’environ %@."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모델이 그린 단일 복용 곡선입니다. 느낌은 약 %lld시간째에 정점에 이르고, 각성도가 수면을 약 %@ 늦춥니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma dose, como o modelo a desenha. A sensação chega ao pico por volta da hora %lld, enquanto a vigília atrasa o sono em cerca de %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одна доза в расчёте модели. Ощущение достигает пика примерно к %lld ч, а бодрствование сдвигает сон примерно на %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelin çizdiği haliyle tek doz. His yaklaşık %lld. saatte zirve yapar, uyanıklık ise uykuyu yaklaşık %@ geciktirir."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型绘制的单次剂量过程。感受大约在第 %lld 小时达到峰值，而清醒感会让入睡推迟约 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "模型繪製的單次劑量過程。感受大約在第 %lld 小時達到峰值，而清醒感會讓入睡推遲約 %@。"
-          }
-        }
-      }
-    },
-    "You take a dose. Dopamine rises and stays elevated for hours." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomas una dosis. La dopamina sube y permanece elevada durante horas."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tomas una dosis. La dopamina sube y permanece elevada durante horas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu prends une dose. La dopamine monte et reste élevée pendant des heures."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "약물을 복용합니다. 도파민이 올라가 몇 시간 동안 높은 수준을 유지합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você toma uma dose. A dopamina sobe e continua elevada por horas."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Принята доза. Дофамин поднимается и часами остаётся повышенным."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir doz alırsın. Dopamin yükselir ve saatlerce yüksek kalır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服下一次剂量后，多巴胺升高并持续高位达数小时。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服下一次劑量後，多巴胺升高並持續高位達數小時。"
-          }
-        }
-      }
-    },
-    "Your brain adapts toward that higher level." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu cerebro se adapta hacia ese nivel más alto."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu cerebro se adapta hacia ese nivel más alto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton cerveau s’adapte vers ce niveau plus élevé."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "뇌가 그 높아진 수준에 맞춰 적응합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu cérebro se adapta a esse nível mais alto."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Мозг адаптируется к этому более высокому уровню."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beynin bu daha yüksek düzeye uyum sağlar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大脑会逐渐向这个更高水平适应。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大腦會逐漸向這個更高水準適應。"
-          }
-        }
-      }
-    },
-    "Feeling tracks the gap above what your brain has adapted to." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sensación sigue la diferencia por encima de lo que tu cerebro ya asimiló."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sensación sigue la diferencia por encima de lo que tu cerebro ya asimiló."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le ressenti suit l’écart au-dessus de ce à quoi ton cerveau s’est adapté."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "느낌은 뇌가 적응한 수준을 웃도는 차이를 따릅니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sensação acompanha a diferença acima do que seu cérebro já se adaptou."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ощущение следует за превышением над тем уровнем, к которому мозг уже адаптировался."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "His, beyninin uyum sağladığı düzeyin üstünde kalan farkı izler."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感受追踪高于大脑已适应水平的那部分差值。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感受追蹤高於大腦已適應水準的那部分差值。"
-          }
-        }
-      }
-    },
-    "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por eso se nota más fuerte al subir. 2 horas después del pico, la dopamina ha bajado un %@ mientras que la sensación ha bajado un %@."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por eso se nota más fuerte al subir. 2 horas después del pico, la dopamina ha bajado un %@ mientras que la sensación ha bajado un %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est donc à la montée que l’effet se ressent le plus. 2 heures après le pic, la dopamine a baissé de %@ tandis que le ressenti a baissé de %@."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그래서 올라가는 구간에서 가장 강하게 느껴집니다. 정점 2시간 뒤 도파민은 %@ 내려갔지만 느낌은 %@ 줄어듭니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por isso o efeito parece mais forte na subida. 2 horas depois do pico, a dopamina caiu %@ enquanto a sensação caiu %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поэтому эффект ярче всего на подъёме. Через 2 ч после пика дофамин ниже на %@, а ощущение — на %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu yüzden yükseliş sırasında en güçlü hissedilir. Zirveden 2 saat sonra dopamin %@ düşerken His %@ düşer."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "因此在上升阶段感觉最强。峰值后 2 小时，多巴胺下降了 %@，而感受已下降了 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "因此在上升階段感覺最強。峰值後 2 小時，多巴胺下降了 %@，而感受已下降了 %@。"
-          }
-        }
-      }
-    },
-    "Energy and focus follow a slower clock, declining steadily and outlasting Feeling." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La energía y el enfoque siguen un ritmo más lento, bajan de forma gradual y duran más que la sensación."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La energía y el enfoque siguen un ritmo más lento, bajan de forma gradual y duran más que la sensación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’énergie et la concentration suivent une horloge plus lente, diminuent régulièrement et durent plus longtemps que le ressenti."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에너지와 집중력은 더 느린 주기를 따르며 완만하게 내려오고 느낌보다 오래 이어집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energia e foco seguem um relógio mais lento, diminuem aos poucos e duram mais que a sensação."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Энергия и фокус идут по более медленным часам, снижаются плавно и держатся дольше ощущения."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enerji ve odaklanma daha yavaş bir saati izler; dengeli biçimde azalır ve His eğrisinden uzun sürer."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力与专注遵循更慢的节律，回落更平缓，也比感受持续更久。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "精力與專注遵循更慢的節律，回落更平緩，也比感受持續更久。"
-          }
-        }
-      }
-    },
-    "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La vigilia corporal es lo que menos se adapta: sigue activa unos %@ después de que baje la sensación y marca tu horizonte de sueño."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La vigilia corporal es lo que menos se adapta: sigue activa unos %@ después de que baje la sensación y marca tu horizonte de sueño."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’éveil corporel s’adapte le moins de tous : il reste actif environ %@ après le retour du ressenti et fixe ton horizon de sommeil."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "신체 각성도는 가장 적게 적응해 느낌이 가라앉은 뒤에도 약 %@ 유지되며 예상 취침 시각을 결정합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A vigília corporal é o que menos se adapta, ficando ativa cerca de %@ depois que a sensação assenta e definindo seu horizonte de sono."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Телесное бодрствование адаптируется слабее всего: оно сохраняется ещё около %@ после спада ощущения и задаёт горизонт сна."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedensel uyanıklık hepsinden az uyum sağlar; His yatıştıktan sonra yaklaşık %@ daha aktif kalır ve Uyku ufkunu belirler."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "身体清醒感的适应最弱，在感受回落后仍持续约 %@，并决定你的预计入睡时间。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "身體清醒感的適應最弱，在感受回落後仍持續約 %@，並決定你的預計入睡時間。"
-          }
-        }
-      }
-    },
-    "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, el segundo pico de sensación es un %@ menor y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, el segundo pico de sensación es un %@ menor y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le second pic de ressenti est %@ plus faible et le sommeil recule de %@."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지지만 두 번째 느낌 정점은 %@ 낮아지고 수면은 %@ 더 늦어집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, o segundo pico de sensação é %@ menor e o sono atrasa %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, второй пик ощущения на %@ ниже, а сон сдвигается ещё на %@ позже."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, ikinci His zirvesi %@ daha küçüktür ve uyku %@ daha geçe kayar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推迟 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推遲 %@。"
-          }
-        }
-      }
-    },
-    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación supera el primer pico en un %@ y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación supera el primer pico en un %@ y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le ressenti dépasse le premier pic de %@ et le sommeil recule de %@."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지고 느낌은 첫 정점보다 %@ 올라가며 수면은 %@ 더 늦어집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, a sensação passa o primeiro pico em %@ e o sono atrasa %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, ощущение на %@ выше первого пика, а сон сдвигается ещё на %@ позже."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, His ilk zirvenin %@ üstüne yükselir ve uyku %@ daha geçe kayar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推迟 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推遲 %@。"
-          }
-        }
-      }
-    },
-    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación iguala el primer pico y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La misma dosis de nuevo a la hora %lld: la dopamina sube un %@ más, la sensación iguala el primer pico y el sueño se desplaza %@ más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La même dose reprise à l’heure %lld : la dopamine monte %@ plus haut, le ressenti égale le premier pic et le sommeil recule de %@."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld시간째에 같은 용량을 다시 복용하면 도파민은 %@ 더 높아지고 느낌은 첫 정점과 비슷하며 수면은 %@ 더 늦어집니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A mesma dose de novo na hora %lld: a dopamina sobe %@ mais alto, a sensação iguala o primeiro pico e o sono atrasa %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Та же доза снова на %lld ч: дофамин поднимается на %@ выше, ощущение совпадает с первым пиком, а сон сдвигается ещё на %@ позже."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aynı doz yeniden (saat %lld): dopamin %@ daha yükseğe çıkar, His ilk zirveyle eşleşir ve uyku %@ daha geçe kayar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受与首次峰值相当，入睡再推迟 %@。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受與首次峰值相當，入睡再推遲 %@。"
           }
         }
       }

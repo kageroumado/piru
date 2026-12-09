@@ -106,6 +106,10 @@ T = {
         "%@ · 由你记录",
         "%@ · 由你記錄",
     ),
+    "%@ shares their journal with you": (
+        "%@与你共享其日记",
+        "%@與你共享其日記",
+    ),
     "Shares their journal with you": (
         "与你共享其日记",
         "與你共享其日記",
@@ -9565,9 +9569,10 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
     # Both steps compile the project to read its strings. With DERIVED_DATA set (the variable
     # pipeline/run-tests.sh reads), they reuse that folder's modules and packages; without it
     # xcodebuild starts a cold folder keyed to the checkout's path, and each import rebuilds it.
+    # xcodebuild takes -derivedDataPath only beside a scheme.
     shared: list[str] = []
     if derived := os.environ.get("DERIVED_DATA"):
-        shared += ["-derivedDataPath", derived]
+        shared += ["-scheme", "Piru", "-derivedDataPath", derived]
         packages = Path(derived).parent / "SourcePackages"
         if packages.is_dir():
             shared += ["-clonedSourcePackagesDirPath", str(packages)]
@@ -11686,6 +11691,7 @@ if __name__ == "__main__":
             "%@'s Journal",
             "%@ · Logged by you",
             "Shares their journal with you",
+            "%@ shares their journal with you",
             "To share your journal, open someone you've paired with in People.",
             "%@ · since %@",
             "On %lld devices · shared with %@",

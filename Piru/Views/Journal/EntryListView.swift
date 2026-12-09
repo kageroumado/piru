@@ -456,6 +456,13 @@ struct EntryListView: View {
                 .listRowBackground(Color.clear)
         }
 
+        if !isSearchSurface {
+            ShareArrivedBanner()
+                .listRowInsets(.rowStandard)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+
         // The daily meds front door — today's checklist, tap to log.
         // Renders nothing while the
         // user has no meds, so a recreational-only journal never sees it.

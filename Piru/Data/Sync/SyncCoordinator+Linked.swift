@@ -475,10 +475,14 @@ extension SyncCoordinator {
                 journal: invite.journal, sharer: peer.person, me: peer.identity.personID, sharerName: peer.name,
                 sharerKey: peer.key,
             )
-            guard invite.record.journal == invite.journal,
-                  await installLink(link, record: invite.record, links: invite.links, running: running)
-                  || running.members.linked(invite.journal) != nil
-            else { return true }
+            guard invite.record.journal == invite.journal else { return true }
+            let installed = await installLink(link, record: invite.record, links: invite.links, running: running)
+            guard installed || running.members.linked(invite.journal) != nil else { return true }
+            // The device that takes the invite names the share to the owner, once. The owner's
+            // other devices learn of the link from this one and show it where it is listed.
+            if installed {
+                SyncArrivedShares.add(link.sharer)
+            }
             do {
                 guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox(),
                       var record = try running.members.record(for: own.journal)

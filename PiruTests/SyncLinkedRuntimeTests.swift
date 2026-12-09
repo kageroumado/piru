@@ -343,3 +343,26 @@ struct SyncLinkedRuntimeTests {
         #expect(members.linksNeedSending(part, record: record, to: person))
     }
 }
+
+@Suite("Sync linked people: shares waiting to be named")
+struct SyncArrivedSharesTests {
+    @Test
+    func `A share waits to be named once, until it is seen or it ends`() throws {
+        let name = "arrived-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let sam = UUID(), alex = UUID()
+        SyncArrivedShares.add(sam, in: defaults)
+        SyncArrivedShares.add(alex, in: defaults)
+        SyncArrivedShares.add(sam, in: defaults)
+        #expect(SyncArrivedShares.all(in: defaults) == [sam, alex])
+        #expect(SyncArrivedShares.ids(in: defaults.string(forKey: SyncArrivedShares.key) ?? "") == [sam, alex])
+
+        SyncArrivedShares.acknowledge(sam, in: defaults)
+        #expect(SyncArrivedShares.all(in: defaults) == [alex])
+        // Alex stopped sharing before the owner looked.
+        SyncArrivedShares.keep(only: [sam], in: defaults)
+        #expect(SyncArrivedShares.all(in: defaults).isEmpty)
+        #expect(defaults.object(forKey: SyncArrivedShares.key) == nil)
+    }
+}

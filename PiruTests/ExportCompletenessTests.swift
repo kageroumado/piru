@@ -286,6 +286,7 @@ private let excludedSettingKeys: [String: String] = [
     "sync.pendingReplacement": "this device's sync state: a journal replacement sync has yet to carry out",
     "sync.activity.heard": "this device's sync state: when it last heard from another device",
     "sync.activity.pass": "this device's sync state: when its last sync pass ran",
+    "sync.arrivedShares": "this device's sync state: the people whose share the owner has yet to see",
     "sync.linkedSharers": "this device's sync state: the people whose journals it mirrors",
     "sync.relay.clockOffset": "this device's sync state: its clock's offset from the relay's, learned from the relay",
     "sync.relay.journal": "this device's sync identity on the relay; a restore elsewhere must not claim it",

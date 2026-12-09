@@ -30,6 +30,7 @@ FR: dict[str, str] = {
     "%@'s Journal": "Journal de %@",
     "%@ · Logged by you": "%@ · Noté par toi",
     "Shares their journal with you": "Partage son journal avec toi",
+    "%@ shares their journal with you": "%@ partage son journal avec toi",
     "To share your journal, open someone you've paired with in People.": "Pour partager ton journal, ouvre une personne associée dans Personnes.",
     "%@ · since %@": "%1$@ · depuis le %2$@",
     "On %lld devices · shared with %@": "Sur %1$lld appareils · partagé avec %2$@",

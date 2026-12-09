@@ -428,6 +428,8 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case pairing(shownTo: UUID? = nil)
     /// A share or pairing code that just arrived, held by ``ShareInbox``.
     case shareInbox
+    /// The journal `sharer` shares with the owner, from the Journal's notice that it arrived.
+    case linkedJournal(sharer: UUID)
     /// Settings ▸ Sharing ▸ Add a Device: this device's join code, then the prompt to add the device.
     case syncAddDevice
     /// Join with a Code: the new device's side. `code` and `secret` come from a scanned or

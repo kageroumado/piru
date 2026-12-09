@@ -35,6 +35,7 @@ RU = {
     "%@'s Journal": "Журнал %@",
     "%@ · Logged by you": "%@ · Записано тобой",
     "Shares their journal with you": "Делится с тобой журналом",
+    "%@ shares their journal with you": "%@ делится с тобой журналом",
     "To share your journal, open someone you've paired with in People.": "Чтобы поделиться журналом, открой в разделе «Люди» человека, с которым ты сопряжён.",
     "%@ · since %@": "%1$@ · с %2$@",
     "On %lld devices · shared with %@": "На устройствах: %1$lld · доступ у %2$@",

@@ -360,6 +360,7 @@ nonisolated enum SyncLinkedSharers {
         UserDefaults.standard.set(
             Dictionary(links.map { ($0.sharer.uuidString, $0.me.uuidString) }, uniquingKeysWith: { first, _ in first }), forKey: key,
         )
+        SyncArrivedShares.keep(only: Set(links.map(\.sharer)))
     }
 }
 

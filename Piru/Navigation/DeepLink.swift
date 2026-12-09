@@ -589,6 +589,7 @@ nonisolated enum DeepLink {
              .shareSession,
              .pairing,
              .shareInbox,
+             .linkedJournal,
              .syncAddDevice:
             return nil
 
