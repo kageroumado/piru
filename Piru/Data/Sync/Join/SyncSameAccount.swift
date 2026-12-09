@@ -183,10 +183,10 @@ nonisolated enum SyncSameAccount {
     }
 
     /// Reset Sync: the journal this device leaves stops being the account's, so the next one it
-    /// founds is.
-    static func forget(_ journal: UUID, in storage: any SecretStorage = storage) {
+    /// founds is. With `founding`, only the item whose record starts from that anchor goes.
+    static func forget(_ journal: UUID, founding: String? = nil, in storage: any SecretStorage = storage) {
         guard let data = try? storage.read(), let account = try? JSONDecoder().decode(SyncAccountJournal.self, from: data),
-              account.journal == journal
+              account.journal == journal, founding == nil || account.record.anchor == founding
         else { return }
         try? storage.delete()
     }

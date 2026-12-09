@@ -596,3 +596,74 @@ private extension ModelContext {
         try? save()
     }
 }
+
+@Suite("Sync: waiting for the account's other device")
+struct SyncSameAccountWaitTests {
+    /// The line "Waiting for your other device" shows while `sameAccountSinceKey` is set. It goes
+    /// when the first catch-up ends, and the admission stays awaited so a late welcome is taken.
+    @Test
+    func `The wait ends with the first catch-up and keeps the admission awaited`() throws {
+        let suite = "sync-wait-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(1_800_000_000.0, forKey: SyncCoordinator.sameAccountSinceKey)
+        defaults.set("admission", forKey: SyncCoordinator.sameAccountAdmissionKey)
+
+        SyncCoordinator.endSameAccountWait(awaitingCatchUp: true, defaults: defaults)
+        #expect(defaults.double(forKey: SyncCoordinator.sameAccountSinceKey) > 0)
+
+        SyncCoordinator.endSameAccountWait(awaitingCatchUp: false, defaults: defaults)
+        #expect(defaults.object(forKey: SyncCoordinator.sameAccountSinceKey) == nil)
+        #expect(defaults.string(forKey: SyncCoordinator.sameAccountAdmissionKey) == "admission")
+    }
+}
+
+@Suite("Sync: joining over a record this device founded")
+struct SyncInstallOverOwnFoundingTests {
+    private static func identity() -> SyncIdentity {
+        SyncIdentity(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
+    }
+
+    @Test
+    func `A welcome replaces a record founded here under the same journal id, and its state`() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "sync-install-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let journal = UUID(), owner = UUID()
+        let old = Self.identity(), restored = Self.identity()
+        var theirs = try SyncMembershipRecord.found(
+            journal: journal, person: owner, identity: old, name: "Old", platform: "iOS", now: 1,
+        )
+        try theirs.admit(
+            restored.device, signingKey: restored.signingKey.publicKey.rawRepresentation,
+            agreementKey: restored.agreementKey.publicKey.rawRepresentation, name: "New", platform: "iOS",
+            by: old, now: 2,
+        )
+        let members = SyncMembershipStore(stateDirectory: directory)
+        let mine = try SyncMembershipRecord.found(
+            journal: journal, person: owner, identity: restored, name: "New", platform: "iOS", now: 1,
+        )
+        try members.save(mine)
+        try members.oweWelcomes(to: [old.device], journal: journal)
+        let stateFile = directory.appending(path: journal.uuidString).appending(path: "state.sqlite")
+        var replica = try SyncStateStore(url: stateFile).load(journal: journal, device: restored.device)
+        try SyncStateStore(url: stateFile).commit(&replica)
+        let held = SyncCoordinator.stateFile("relay-held.json", journal: journal, in: directory)
+        try Data("[]".utf8).write(to: held)
+        let other = try SyncMembershipRecord.found(
+            journal: UUID(), person: owner, identity: restored, name: "New", platform: "iOS", now: 1,
+        )
+        try members.save(other)
+        #expect(mine.anchor != theirs.anchor)
+
+        try members.install(theirs, device: restored.device, stateDirectory: directory)
+
+        let installed = try #require(try members.record(for: journal))
+        #expect(installed.anchor == theirs.anchor)
+        #expect(try installed.resolve().isActive(restored.device))
+        #expect(members.welcomesOwed(journal).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: held.path))
+        #expect(try members.record(for: other.journal) == other)
+        #expect(members.joinedJournal == journal)
+        #expect(try SyncStateStore(url: stateFile).load(journal: journal, device: restored.device).awaitingCatchUp)
+    }
+}

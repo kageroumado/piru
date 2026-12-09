@@ -42,9 +42,12 @@ extension SyncCoordinator {
     /// owner's devices answered it, or none is left to. The admission stays awaited, so a welcome
     /// that arrives later is still taken.
     func endSameAccountWaitIfCaughtUp(_ engine: SyncEngine) {
-        guard !engine.replica.awaitingCatchUp, UserDefaults.standard.object(forKey: Self.sameAccountSinceKey) != nil
-        else { return }
-        UserDefaults.standard.removeObject(forKey: Self.sameAccountSinceKey)
+        Self.endSameAccountWait(awaitingCatchUp: engine.replica.awaitingCatchUp)
+    }
+
+    nonisolated static func endSameAccountWait(awaitingCatchUp: Bool, defaults: UserDefaults = .standard) {
+        guard !awaitingCatchUp, defaults.object(forKey: sameAccountSinceKey) != nil else { return }
+        defaults.removeObject(forKey: sameAccountSinceKey)
     }
 
     /// Before the engine starts: when sync is on and this device holds no record for the journal

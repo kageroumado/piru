@@ -472,6 +472,17 @@ final class SyncCoordinator {
         } while passAgain && running != nil
     }
 
+    /// A pass that reads the paired people's mailboxes whatever ``linkedPass(_:)``'s once-a-minute
+    /// limit says: what a screen showing who shares with whom runs while it is open, so a share
+    /// or its answer sent from the phone beside this one shows within seconds.
+    ///
+    /// The pass runs in a task of its own: the screen's task is cancelled when the screen goes,
+    /// and a pass cancelled halfway would fail its relay requests for every caller it serves.
+    func passReadingPeople() async {
+        linkPolledAt = 0
+        await Task(name: "Sync pass for a sharing screen") { await self.pass() }.value
+    }
+
     /// A pass that has finished when this returns, even when one was already running: what the
     /// background backup waits for.
     func passBeforeBackground() async {
@@ -786,14 +797,14 @@ final class SyncCoordinator {
         }
     }
 
-    /// Watches for local changes across all 16 synced models (`DoseLogService.changeStream()` and
-    /// `ModelContext.didSave` notifications outside this engine's own context), debounced 2 s,
-    /// plus a poll loop (30 s on folder transport; 5 min safety net on relay long-poll).
+    /// Watches for local changes across all 16 synced models (`DoseLogService.changeStream()`
+    /// and, on Apple platforms, ``savesOutside(_:)``), debounced 2 s, plus a poll loop (30 s on
+    /// folder transport; 5 min safety net on relay long-poll). On Android an edit to a model the
+    /// dose log does not cover goes out with the next dose change, poll or return to the front.
     private func watch() {
         stopWatching()
         let isRelay = running?.transport is SyncRelayTransport
         let pollInterval = isRelay ? Self.relayPollSeconds : Self.folderPollSeconds
-        let engineContextID = running.map { ObjectIdentifier($0.engine.context) }
         watchers = [
             Task(name: "Sync after dose changes") { @MainActor in
                 for await _ in DoseLogService.shared.changeStream() {
@@ -805,11 +816,25 @@ final class SyncCoordinator {
                     await SyncCoordinator.shared.pass()
                 }
             },
+            Task(name: "Sync poll") {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(pollInterval))
+                    await SyncCoordinator.shared.pass()
+                }
+            },
+        ]
+        #if canImport(Darwin)
+            watchers.append(Self.savesOutside(running.map { ObjectIdentifier($0.engine.context) }))
+        #endif
+    }
+
+    #if canImport(Darwin)
+        /// A pass 2 s after the last save of any context but the engine's own, `engineContext`.
+        private static func savesOutside(_ engineContext: ObjectIdentifier?) -> Task<Void, Never> {
             Task(name: "Sync after SwiftData saves") {
                 var pending: Task<Void, Never>?
                 for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
-                    if let savedContext = note.object as? ModelContext,
-                       let engineContextID, ObjectIdentifier(savedContext) == engineContextID {
+                    if let saved = note.object as? ModelContext, let engineContext, ObjectIdentifier(saved) == engineContext {
                         continue
                     }
                     pending?.cancel()
@@ -820,15 +845,9 @@ final class SyncCoordinator {
                     }
                 }
                 pending?.cancel()
-            },
-            Task(name: "Sync poll") {
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(pollInterval))
-                    await SyncCoordinator.shared.pass()
-                }
-            },
-        ]
-    }
+            }
+        }
+    #endif
 
     private func stopWatching() {
         for watcher in watchers {

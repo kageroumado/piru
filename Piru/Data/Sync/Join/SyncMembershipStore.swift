@@ -201,11 +201,20 @@ nonisolated struct SyncMembershipStore: Sendable {
     /// Installs `record`, which admits `device`, as the journal this device syncs, with a fresh
     /// sync state that waits for a catch-up: a welcome's record, or the one this device signed
     /// itself into with the account's admission key.
+    ///
+    /// A record held here under the same journal id and another founding is replaced, with the
+    /// sync state kept under it: a phone restored from a backup carries the old phone's journal
+    /// id in its settings and founds its own record under it before it joins the old phone.
     func install(_ record: SyncMembershipRecord, device: SyncDeviceID, stateDirectory: URL) throws {
         let journal = record.journal
         if var existing = try self.record(for: journal) {
-            existing.merge(record)
-            try save(existing)
+            if existing.anchor == record.anchor {
+                existing.merge(record)
+                try save(existing)
+            } else {
+                try discard(journal, stateDirectory: stateDirectory)
+                try save(record)
+            }
         } else {
             try save(record)
         }
@@ -214,6 +223,21 @@ nonisolated struct SyncMembershipStore: Sendable {
         replica.awaitingCatchUp = true
         try state.commit(&replica)
         try JSONEncoder().encode(Joined(journal: journal)).write(to: joinedFile, options: .atomic)
+    }
+
+    /// Deletes what this device keeps under `journal` beside its record, which the caller
+    /// overwrites: the notices and links files, and the sync state.
+    private func discard(_ journal: UUID, stateDirectory: URL) throws {
+        let files = FileManager.default
+        let record = recordFile(journal).lastPathComponent
+        let kept = (try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for file in kept where file.lastPathComponent.hasPrefix("\(journal.uuidString).") && file.lastPathComponent != record {
+            try files.removeItem(at: file)
+        }
+        let state = stateDirectory.appending(path: journal.uuidString)
+        if files.fileExists(atPath: state.path) {
+            try files.removeItem(at: state)
+        }
     }
 
     /// Names a fresh journal for the next start, which this device founds. Call on an emptied

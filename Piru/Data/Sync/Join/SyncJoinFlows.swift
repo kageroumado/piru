@@ -305,6 +305,14 @@ struct SyncJoinSetup {
                resolved.active.count <= 1 {
                 SyncSameAccount.forget(prior)
             }
+            // A record this device founded under the joined journal's id is replaced by the
+            // install: the account's item that names that founding goes with it, and sync stops
+            // first, so a pass in flight writes nothing of it back.
+            let joined = verified.welcome.record
+            if let held = try? members.record(for: joined.journal), held.anchor != joined.anchor {
+                SyncSameAccount.forget(joined.journal, founding: held.anchor)
+            }
+            await SyncCoordinator.shared.stop()
             try members.install(verified, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
             SyncCoordinator.clearRemoval()
