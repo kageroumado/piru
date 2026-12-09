@@ -52,8 +52,6 @@ struct PairingView: View {
                         Label("Paste Link", systemImage: "doc.on.clipboard")
                     }
                 #endif
-            } footer: {
-                Text("A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs.")
             }
             .listRowBackground(CardBackground())
         }
@@ -119,7 +117,7 @@ struct PairingView: View {
                 Label("Change Your Name", systemImage: "pencil")
             }
         } footer: {
-            Text("They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.")
+            Text("They scan this code, and you scan theirs.")
         }
         .listRowBackground(CardBackground())
     }
@@ -223,8 +221,6 @@ struct ShareNameSection: View {
             }
         } header: {
             Text("Your Name")
-        } footer: {
-            Text("The other person sees this name beside your sessions. A new name reaches them with the next session you send.")
         }
         .listRowBackground(CardBackground())
     }

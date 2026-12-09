@@ -187,6 +187,6 @@ private struct PairedPersonSharingSection: View {
             }
         }
         .listRowBackground(CardBackground())
-        .task { await model.load() }
+        .task { await model.refreshWhileVisible() }
     }
 }

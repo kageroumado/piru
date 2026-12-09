@@ -3732,7 +3732,7 @@ RU = {
     "%@'s code has changed since you paired. Scan their code again to keep sharing.": "Код %@ изменился с момента сопряжения. Отсканируй его код снова, чтобы продолжить обмен.",
     "That's your own code. Scan the other person's.": "Это твой собственный код. Отсканируй код другого человека.",
     "Your pairing code": "Твой код сопряжения",
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": "Они сканируют этот код, а ты — их. После этого вы сможете отправлять друг другу сессии. Ничего не отправляется, пока ты не выберешь.",
+    "They scan this code, and you scan theirs.": "Они сканируют этот код, а ты — их.",
     "Scan Their Code": "Сканировать их код",
     "Pair": "Сопрячь",
     "Piru couldn't make a pairing code: the Keychain is locked or unavailable.": "Piru не смог создать код сопряжения: связка ключей заблокирована или недоступна.",

@@ -23474,6 +23474,7 @@
       }
     },
     "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -158120,6 +158121,7 @@
       }
     },
     "People on other phones you share sessions with. Unpairing removes the sessions they sent." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -215500,6 +215502,7 @@
       }
     },
     "The other person sees this name beside your sessions. A new name reaches them with the next session you send." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -217338,7 +217341,60 @@
         }
       }
     },
+    "They scan this code, and you scan theirs." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona escanea este código y tú escaneas el suyo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona escanea este código y tú escaneas el suyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autre personne scanne ce code, et tu scannes le sien."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대가 이 코드를 스캔하고, 나는 상대 코드를 스캔합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A outra pessoa escaneia este código e você escaneia o dela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они сканируют этот код, а ты — их."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方扫描这个码，你扫描对方的码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方掃描這個碼，你掃描對方的碼。"
+          }
+        }
+      }
+    },
     "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -217450,6 +217506,7 @@
       }
     },
     "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -240900,6 +240957,7 @@
       }
     },
     "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

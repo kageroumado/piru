@@ -143,6 +143,8 @@ private struct SyncJoinEntrySection: View {
                 }
                 .disabled(model.isWorking)
             #endif
+        } header: {
+            Text("Code")
         } footer: {
             if model.invalidCode || noCode {
                 Text(SyncJoinProblem.invalidCode.message)

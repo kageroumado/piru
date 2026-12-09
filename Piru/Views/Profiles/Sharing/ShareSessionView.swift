@@ -188,11 +188,9 @@ struct PeopleSection: View {
             }
         } header: {
             Text("People")
-        } footer: {
-            Text("People on other phones you share sessions with. Unpairing removes the sessions they sent.")
         }
         .listRowBackground(CardBackground())
-        .task { await sharing.load() }
+        .task { await sharing.refreshWhileVisible() }
         .stopSharingDialog(for: $stopping)
         .confirmationDialog(
             Text("Unpair \(unpairing?.profile.name ?? "")?"),

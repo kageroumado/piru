@@ -3506,7 +3506,7 @@ FR: dict[str, str] = {
     "These comparisons use only your own recorded days, with no control group. A difference does not establish a cause.": "Ces comparaisons n’utilisent que tes propres jours enregistrés, sans groupe témoin. Une différence n’établit pas une cause.",
     "These curves are built from %@. %@ sit outside the model.": "Ces courbes reposent sur %@. %@ restent hors du modèle.",
     "These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.": "Ces courbes illustrent les hypothèses du modèle. Elles ne mesurent ni tes ressentis, ni ton énergie, ni ton altération, ni ta sécurité physique. Les réponses individuelles et les associations peuvent être très différentes.",
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": "L’autre personne scanne ce code, et tu scannes le sien. Ensuite, vous pouvez vous envoyer des sessions. Rien n’est envoyé tant que tu ne le décides pas.",
+    "They scan this code, and you scan theirs.": "L’autre personne scanne ce code, et tu scannes le sien.",
     "Things feeling 'weird' for a while is commonly reported.": "Il est souvent rapporté que les choses paraissent «\u00a0bizarres\u00a0» pendant un moment.",
     "This Apple Account has no Piru purchases.": "Ce compte Apple n’a aucun achat Piru.",
     "This Profile": "Ce profil",

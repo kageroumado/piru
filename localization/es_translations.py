@@ -3799,7 +3799,7 @@ ES = {
     "%@'s code has changed since you paired. Scan their code again to keep sharing.": "El código de %@ cambió desde que se vincularon. Escanea su código otra vez para seguir compartiendo.",
     "That's your own code. Scan the other person's.": "Ese es tu propio código. Escanea el de la otra persona.",
     "Your pairing code": "Tu código de vinculación",
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": "La otra persona escanea este código y tú escaneas el suyo. Después pueden enviarse sesiones. No se envía nada hasta que tú lo decidas.",
+    "They scan this code, and you scan theirs.": "La otra persona escanea este código y tú escaneas el suyo.",
     "Scan Their Code": "Escanear su código",
     "Scan from Photo": "Escanear desde una foto",
     "Paste Link": "Pegar enlace",

@@ -75,10 +75,7 @@ private struct SharingOffList: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.xxxl)
             } footer: {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.")
-                    Text("Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.")
-                }
+                Text("Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.")
             }
             .listRowBackground(Color.clear)
         }
@@ -143,6 +140,16 @@ private struct SharingOnList: View {
         .task(id: navigator.sheetStack.count) {
             await model.load()
             await people.load()
+        }
+        // A device another one added or removed, and a person's share or answer, show while the
+        // screen is open.
+        .task {
+            while !Task.isCancelled {
+                await SyncCoordinator.shared.passReadingPeople()
+                await model.load()
+                await people.load()
+                try? await Task.sleep(for: SyncPeopleModel.visibleRefresh)
+            }
         }
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
     }

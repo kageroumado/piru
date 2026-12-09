@@ -18,11 +18,11 @@ struct ShareJournalView: View {
         .themedPage()
         .navigationTitle("Share My Journal")
         .inlineNavigationTitle()
-        .task { await model.load() }
+        .task { await model.refreshWhileVisible() }
     }
 }
 
-/// Before sharing: the scope picker and Share, under the footer the spec's copy table gives.
+/// Before sharing: the scope picker and Share.
 private struct ShareJournalPickSection: View {
     let person: PiruPerson
     let model: SyncPeopleModel
@@ -48,11 +48,8 @@ private struct ShareJournalPickSection: View {
             }
             .disabled(model.working.contains(person.id))
         } footer: {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
-                if model.failures.contains(person.id) {
-                    SyncFailureLine(text: "Couldn't share. Check your connection and try again.")
-                }
+            if model.failures.contains(person.id) {
+                SyncFailureLine(text: "Couldn't share. Check your connection and try again.")
             }
         }
         .listRowBackground(CardBackground())
@@ -101,11 +98,8 @@ private struct ShareJournalSharedSection: View {
                     .captionSecondary()
             }
         } footer: {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.")
-                if model.failures.contains(person.id) {
-                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
-                }
+            if model.failures.contains(person.id) {
+                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
             }
         }
         .listRowBackground(CardBackground())

@@ -12,6 +12,7 @@ glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` an
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -8360,9 +8361,9 @@ T = {
         "這是你自己的配對碼。請掃描對方的。",
     ),
     "Your pairing code": ("你的配对码", "你的配對碼"),
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": (
-        "对方扫描这个码，你扫描对方的码。之后你们就能互相发送场次。在你选择发送之前，什么都不会发出。",
-        "對方掃描這個碼，你掃描對方的碼。之後你們就能互相傳送場次。在你選擇傳送之前，什麼都不會送出。",
+    "They scan this code, and you scan theirs.": (
+        "对方扫描这个码，你扫描对方的码。",
+        "對方掃描這個碼，你掃描對方的碼。",
     ),
     "Scan Their Code": ("扫描对方的配对码", "掃描對方的配對碼"),
     "Scan from Photo": ("从照片扫描", "從照片掃描"),
@@ -9466,6 +9467,16 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         print("  (skipped canonicalize: no xcodebuild — leaving the script's order)")
         return False
 
+    # Both steps compile the project to read its strings. With DERIVED_DATA set (the variable
+    # pipeline/run-tests.sh reads), they reuse that folder's modules and packages; without it
+    # xcodebuild starts a cold folder keyed to the checkout's path, and each import rebuilds it.
+    shared: list[str] = []
+    if derived := os.environ.get("DERIVED_DATA"):
+        shared += ["-derivedDataPath", derived]
+        packages = Path(derived).parent / "SourcePackages"
+        if packages.is_dir():
+            shared += ["-clonedSourcePackagesDirPath", str(packages)]
+
     with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
         tmp_path = Path(tmp)
         export = [
@@ -9475,6 +9486,7 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
             str(project_path),
             "-localizationPath",
             str(tmp_path),
+            *shared,
         ]
         for lang in languages:
             export += ["-exportLanguage", lang]
@@ -9502,6 +9514,7 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
                     str(project_path),
                     "-localizationPath",
                     str(xcloc),
+                    *shared,
                 ],
                 capture_output=True,
                 text=True,
@@ -11176,7 +11189,7 @@ if __name__ == "__main__":
             "%@'s code has changed since you paired. Scan their code again to keep sharing.",
             "That's your own code. Scan the other person's.",
             "Your pairing code",
-            "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.",
+            "They scan this code, and you scan theirs.",
             "Scan Their Code",
             "Scan from Photo",
             "Paste Link",

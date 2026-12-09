@@ -18,6 +18,21 @@ final class SyncPeopleModel {
         status = await SyncCoordinator.shared.linkedStatus() ?? SyncLinkedStatus()
     }
 
+    /// How often a screen that shows who shares with whom syncs while it is open.
+    static let visibleRefresh: Duration = .seconds(5)
+
+    /// Run in the `.task` of a screen that shows who shares with whom: loads the status, then
+    /// keeps syncing with the paired people and loading again until the screen goes. A person's
+    /// mailbox is otherwise read once a minute at most, and only when a pass runs.
+    func refreshWhileVisible() async {
+        await load()
+        while !Task.isCancelled {
+            await SyncCoordinator.shared.passReadingPeople()
+            await load()
+            try? await Task.sleep(for: Self.visibleRefresh)
+        }
+    }
+
     /// What `person` reads of the owner's journal now, or `nil` when it is not shared with them.
     func scope(of person: UUID) -> SyncShareScope? {
         status.shares[person]?.scope

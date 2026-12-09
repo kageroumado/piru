@@ -3521,7 +3521,7 @@ PT_BR: dict[str, str] = {
     "These comparisons use only your own recorded days, with no control group. A difference does not establish a cause.": "Estas comparações usam só os seus dias registrados, sem grupo de controle. Uma diferença não estabelece uma causa.",
     "These curves are built from %@. %@ sit outside the model.": "Estas curvas são construídas a partir de %@. %@ ficam fora do modelo.",
     "These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.": "Estas curvas ilustram premissas do modelo. Elas não medem suas sensações, sua energia, seu comprometimento nem sua segurança física. As respostas individuais e as combinações podem ser bem diferentes.",
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": "A outra pessoa escaneia este código e você escaneia o dela. Depois disso, vocês podem enviar sessões um para o outro. Nada é enviado até você decidir.",
+    "They scan this code, and you scan theirs.": "A outra pessoa escaneia este código e você escaneia o dela.",
     "Things feeling 'weird' for a while is commonly reported.": "É comum relatarem que as coisas ficam “esquisitas” por um tempo.",
     "This Apple Account has no Piru purchases.": "Esta Conta Apple não tem compras do Piru.",
     "This Profile": "Este perfil",

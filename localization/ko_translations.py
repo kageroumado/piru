@@ -3729,7 +3729,7 @@ KO = {
     "These are population averages from research. Your own values vary with genetics, body size, and how the drug is taken.": "연구에서 나온 인구 평균입니다. 내 값은 유전, 체격, 약을 쓰는 방식에 따라 달라집니다.",
     "These comparisons use only your own recorded days, with no control group. A difference does not establish a cause.": "이 비교는 대조군 없이 내가 기록한 날만 씁니다. 차이가 있다고 원인이 밝혀지는 것은 아닙니다.",
     "These curves illustrate model assumptions. They do not measure your feelings, energy, impairment or physical safety. Individual responses and combinations may differ substantially.": "이 곡선은 모델의 가정을 보여 줄 뿐, 내 기분, 에너지, 기능 저하, 신체 안전을 측정하지 않습니다. 개인차와 조합에 따라 크게 달라질 수 있습니다.",
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": "상대가 이 코드를 스캔하고, 나는 상대 코드를 스캔합니다. 그 뒤로 서로 세션을 보낼 수 있습니다. 직접 고르기 전에는 아무것도 보내지 않습니다.",
+    "They scan this code, and you scan theirs.": "상대가 이 코드를 스캔하고, 나는 상대 코드를 스캔합니다.",
     "This backup uses a newer format (v%lld) than this version of Piru understands. Please update the app.": "이 백업은 이 버전의 Piru가 이해하는 것보다 새 형식(v%lld)입니다. 앱을 업데이트해 주세요.",
     "This can entrench a deeper change that takes months to relax. It shows up only well past everyday or therapeutic doses.": "이것은 풀리는 데 몇 달이 걸리는 더 깊은 변화를 굳힐 수 있습니다. 일상적이거나 치료적 복용량을 훨씬 넘어설 때만 나타납니다.",
     "This class can block the signal to the bladder. Not being able to pass urine at all is a reason to get help now rather than wait for the timeline.": "이 계열은 방광으로 가는 신호를 막을 수 있습니다. 소변이 전혀 나오지 않는다면 타임라인을 기다리지 말고 지금 도움을 받으세요.",
