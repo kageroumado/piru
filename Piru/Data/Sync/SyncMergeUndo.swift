@@ -21,8 +21,8 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     let copy: String
     /// The other journal's devices, by name.
     let devices: [String]
-    /// The same devices by id. `nil` in a record that kept their names alone.
-    var partners: [SyncDeviceID]?
+    /// The same devices by id.
+    let partners: [SyncDeviceID]
     /// The device that undid the merge on its side, once its notice arrived.
     var undoneBy: String?
 
@@ -47,14 +47,7 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     /// the other left. A merge with a journal of several devices is blocked while any is there.
     func blocked(among active: [SyncMembershipRecord.Member], thisDevice: SyncDeviceID) -> Blocked? {
         let others = active.filter { $0.device != thisDevice }
-        let extra: [SyncMembershipRecord.Member] = if let partner = partners?.first, partners?.count == 1 {
-            others.filter { $0.device != partner }
-        } else if partners == nil, devices.count == 1, others.count <= 1 {
-            // A record with the other device's name alone: one other device stands for it.
-            []
-        } else {
-            others
-        }
+        let extra = partners.count == 1 ? others.filter { $0.device != partners[0] } : others
         return extra.isEmpty ? nil : .otherDevices(extra.map(\.name))
     }
 }
@@ -84,7 +77,7 @@ nonisolated enum SyncMergeUndoStore {
         storeFolder.appendingPathComponent(undo.copy)
     }
 
-    /// A merge just happened: it replaces any earlier one, whose copy stays under Saved Copies.
+    /// A merge just happened: it replaces any earlier one, whose copy stays under Recoverable Copies.
     static func record(_ undo: SyncMergeUndo, defaults: UserDefaults = .standard) {
         guard let data = try? JSONEncoder().encode(undo) else { return }
         defaults.set(data, forKey: key)

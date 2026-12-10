@@ -54,7 +54,7 @@ final class SyncPeopleModel {
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     func load() async {
-        status = await SyncCoordinator.shared.linkedStatus() ?? SyncLinkedStatus()
+        status = await (try? SyncCoordinator.shared.linkedStatus()) ?? SyncLinkedStatus()
     }
 
     /// How often a screen that shows who shares with whom syncs while it is open.
@@ -165,14 +165,23 @@ final class SyncPeopleModel {
     /// forgotten here. Throws ``UnpairError/syncNotStopped`` when the stop or the leave failed, so
     /// the person stays paired, and still reachable for a retry, while sync still sends to them.
     func unpair(_ person: UUID) async throws {
-        await load()
-        if scope(of: person) != nil {
-            await stopSharing(with: person)
+        // Asked of the saved records, whichever profile is open: a share this screen cannot
+        // see would otherwise go on with nobody listed to stop it for.
+        guard let involved = try? await SyncCoordinator.shared.sharesOrFollows(person) else {
+            throw UnpairError.syncNotStopped
         }
-        if sharesWithOwner(person) {
-            await leave(person)
+        if involved {
+            await load()
+            if scope(of: person) != nil || isWaiting(on: person) {
+                await stopSharing(with: person)
+            }
+            if sharesWithOwner(person) {
+                await leave(person)
+            }
+            guard failures[person] == nil, await (try? SyncCoordinator.shared.sharesOrFollows(person)) == false else {
+                throw UnpairError.syncNotStopped
+            }
         }
-        guard failures[person] == nil else { throw UnpairError.syncNotStopped }
         do {
             try SyncAdoptedPairings.shared.forget(person: person)
         } catch {
@@ -181,11 +190,13 @@ final class SyncPeopleModel {
     }
 
     enum UnpairError: Error {
-        /// Sharing with the person, or following their journal, could not be ended.
+        /// Sharing with the person, or following their journal, could not be ended, or this
+        /// device could not read whether it shares with them.
         case syncNotStopped
     }
 
     private func run(for person: UUID, _ failure: String, _ body: () async throws -> Void) async {
+        guard !working.contains(person) else { return }
         working.insert(person)
         defer { working.remove(person) }
         do {

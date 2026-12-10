@@ -591,6 +591,29 @@ struct SyncJoinMachineTests {
     }
 
     @Test
+    func `A party under a name or platform no device sends is no message`() throws {
+        func dressed(_ name: String, platform: String = "iOS") -> SyncJoinParty {
+            SyncJoinParty(
+                device: guest.party.device, signingKey: guest.party.signingKey, agreementKey: guest.party.agreementKey,
+                name: name, platform: platform,
+            )
+        }
+        let unsent = [
+            dressed(""), dressed("Ely\u{202E}s iPhone"), dressed("Ely's iPhone\n(Verified)"), dressed(" Ely's iPhone"),
+            dressed(String(repeating: "a", count: 61)),
+            dressed("Ely's iPhone", platform: String(repeating: "x", count: SyncJoinParty.maxPlatformLength + 1)),
+        ]
+        let box = Data(count: SyncJoinHoldingsSeal.lengths.lowerBound)
+        for party in unsent {
+            #expect(!party.isWellFormed)
+            #expect(try SyncJoinMessage.decode(SyncJoinMessage.reveal(party, nonce: nonce, holdings: box).encoded) == nil)
+            let offered = SyncJoinMessage.offer(party, journal: journal, nonce: hostNonce, holdingsCommit: holdingsCommit)
+            #expect(try SyncJoinMessage.decode(offered.encoded) == nil)
+        }
+        #expect(dressed("Ely's iPhone", platform: "Android").isWellFormed)
+    }
+
+    @Test
     func `An offer without a holdings commit, or a reveal without holdings, is no message`() throws {
         let bareOffer = try dropping("holdingsCommit", from: offer)
         let bareReveal = try dropping("holdings", from: reveal())
@@ -727,8 +750,10 @@ struct SyncJoinGuestFlowTests {
         let link = SyncJoinLink(rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), delivery: mail, inbox: mail)
         return SyncJoinModel {
             installs.setups += 1
-            return SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: holdings) {
-                installs.journals.append($0.welcome.journal)
+            return SyncJoinSetup(
+                link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: holdings,
+            ) { verified, _ in
+                installs.journals.append(verified.welcome.journal)
             }
         }
     }
@@ -1261,8 +1286,8 @@ struct SyncJoinDowngradeTests {
         let rendezvous = StrippingRendezvous(inner: FakeRendezvous(slots: slots, mailbox: guest.mailbox))
         let link = SyncJoinLink(rendezvous: rendezvous, delivery: mail, inbox: mail)
         let join = SyncJoinModel {
-            SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) {
-                installs.journals.append($0.welcome.journal)
+            SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { verified, _ in
+                installs.journals.append(verified.welcome.journal)
             }
         }
         defer { join.cancel() }
@@ -1470,11 +1495,11 @@ struct SyncJoinHoldingsTests {
     @Test
     func `The longest name and largest counts a device sends fit the sealed box`() throws {
         let most = SyncJoinHoldings(
-            owner: String(repeating: "\u{20000}", count: SyncJoinMessage.maxNameLength), entries: .max, sessions: .max,
+            owner: String(repeating: "\u{20000}", count: 64), entries: .max, sessions: .max,
             medications: .max, hasRecords: true,
         )
         #expect(most.isWellFormed)
-        #expect(most.owner.utf8.count <= SyncJoinHoldings.maxOwnerBytes)
+        #expect(most.owner.utf8.count == 120)
         let opened = SyncJoinOpenedHoldings(holdings: most, seed: JoinDevice.seed)
         let sealed = try guestSeal().seal(opened, .fromNew)
         #expect(SyncJoinHoldingsSeal.lengths.contains(sealed.count))
@@ -1602,7 +1627,7 @@ struct SyncJoinHoldingsTests {
 
         let json = Data(#"{"owner":"Kiri","entries":-1,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
         #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: json).isWellFormed)
-        let long = String(repeating: "a", count: SyncJoinMessage.maxNameLength + 1)
+        let long = String(repeating: "a", count: 61)
         let named = Data(#"{"owner":"\#(long)","entries":0,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
         #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: named).isWellFormed)
         // Few enough characters, too many bytes: each family is one character of 25 bytes.
@@ -1610,6 +1635,16 @@ struct SyncJoinHoldingsTests {
         let weighed = Data(#"{"owner":"\#(heavy)","entries":0,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
         #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: weighed).isWellFormed)
         #expect(SyncJoinHoldings(owner: heavy, entries: 0, sessions: 0, medications: 0, hasRecords: false).isWellFormed)
+        // A name a screen would show as two lines, or right to left.
+        for spoofed in [#"Kiri\n(Verified)"#, #"\u202EiriK"#, " Kiri"] {
+            let dressed = Data(#"{"owner":"\#(spoofed)","entries":0,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
+            #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: dressed).isWellFormed)
+        }
+        // Entries in a store that says it holds nothing would skip the merge question.
+        let hidden = Data(#"{"owner":"Kiri","entries":500,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
+        #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: hidden).isWellFormed)
+        let stocked = Data(#"{"owner":"Kiri","entries":0,"sessions":0,"medications":0,"hasRecords":true}"#.utf8)
+        #expect(try JSONDecoder().decode(SyncJoinHoldings.self, from: stocked).isWellFormed)
     }
 
     @Test

@@ -129,7 +129,7 @@ struct SyncJoinShareExchangeTests {
             name: String(repeating: "\u{20000}", count: 60), avatar: .monogram(text: "\u{20000}\u{20000}"),
         )
         let most = SyncJoinHoldings(
-            owner: String(repeating: "\u{20000}", count: SyncJoinMessage.maxNameLength), entries: .max, sessions: .max,
+            owner: String(repeating: "\u{20000}", count: 64), entries: .max, sessions: .max,
             medications: .max, hasRecords: true, sharing: SyncJoinSharing(long),
         )
         #expect(most.isWellFormed)
@@ -452,15 +452,16 @@ struct SyncJoinSharePairingTests {
     }
 
     @Test
-    func `A scanned code that proved itself pairs with no words to confirm`() async throws {
+    func `A scanned code that proved itself asks with no words to confirm`() async throws {
         let (flow, theirs) = try await exchanged(secret: Data(repeating: 0x2A, count: 16))
         #expect(flow.isAuthenticated)
         #expect(flow.wordsToConfirm == nil)
-        #expect(await flow.pair() == .paired(name: "Kiri"))
-        #expect(directory.person(id: host.code.personID)?.pairedAs == directory.owner.id)
+        #expect(await flow.pair() == .asked(name: "Kiri"))
+        #expect(directory.people.isEmpty)
         try await theirs.arrives(until: .now + .seconds(5))
         try await theirs.reply(.accepted)
-        try await eventually { flow.answer == .accepted }
+        try await eventually { flow.outcome == .accepted(name: "Kiri") }
+        #expect(directory.person(id: host.code.personID)?.pairedAs == directory.owner.id)
     }
 
     @Test
@@ -475,30 +476,80 @@ struct SyncJoinSharePairingTests {
     }
 
     @Test
-    func `The other owner accepting keeps the pairing and spends the code`() async throws {
+    func `The other owner is saved only once they accept, and the code is spent`() async throws {
         let (flow, theirs) = try await exchanged()
         flow.confirmWords()
-        #expect(await flow.pair() == .paired(name: "Kiri"))
-        #expect(flow.answer == nil)
+        #expect(await flow.pair() == .asked(name: "Kiri"))
+        #expect(flow.outcome == nil)
         try await theirs.arrives(until: .now + .seconds(5))
+        #expect(directory.people.isEmpty)
         try await theirs.reply(.accepted)
-        try await eventually { flow.answer == .accepted }
-        #expect(directory.person(id: host.code.personID) != nil)
+        try await eventually { flow.outcome == .accepted(name: "Kiri") }
+        let person = try #require(directory.person(id: host.code.personID))
+        #expect(person.publicKey == host.code.publicKey)
+        #expect(person.pairedAs == directory.owner.id)
         try await eventually { await slots.spent.contains(code.slot) }
     }
 
     @Test
-    func `The other owner declining unpairs the person this join saved`() async throws {
+    func `The other owner declining saves no one`() async throws {
         let (flow, theirs) = try await exchanged()
         flow.confirmWords()
-        var told: [SyncJoinShareAnswer] = []
+        var told: [SyncJoinShareFlow.Outcome] = []
         flow.answered = { told.append($0) }
-        #expect(await flow.pair() == .paired(name: "Kiri"))
-        #expect(directory.person(id: host.code.personID) != nil)
+        #expect(await flow.pair() == .asked(name: "Kiri"))
         try await theirs.reply(.declined)
-        try await eventually { flow.answer == .declined }
-        #expect(directory.person(id: host.code.personID) == nil)
+        try await eventually { flow.outcome == .declined }
+        #expect(directory.people.isEmpty)
         try await eventually { told == [.declined] }
+    }
+
+    @Test
+    func `An ask the other device never answers saves no one`() async throws {
+        let (flow, theirs) = try await exchanged()
+        flow.confirmWords()
+        #expect(await flow.pair() == .asked(name: "Kiri"))
+        // Their device admitted this one, or closed, and spent the code: no answer will come.
+        await theirs.spend()
+        try await eventually { flow.outcome == .declined }
+        #expect(directory.people.isEmpty)
+        // Asked once: nothing more goes out, and their late request is not taken up.
+        #expect(await flow.pair() == .refused)
+        #expect(await !flow.theirRequestArrived())
+    }
+
+    @Test
+    func `Both owners asking at once pairs them`() async throws {
+        let (flow, theirs) = try await exchanged()
+        flow.confirmWords()
+        #expect(await flow.pair() == .asked(name: "Kiri"))
+        try await theirs.send()
+        try await eventually { flow.outcome == .accepted(name: "Kiri") }
+        #expect(directory.person(id: host.code.personID) != nil)
+    }
+
+    @Test
+    func `One last read finds a request that arrived, and none before it did`() async throws {
+        let (flow, theirs) = try await exchanged()
+        flow.confirmWords()
+        #expect(await !flow.theirRequestArrived())
+        #expect(!flow.theyAsked)
+        try await theirs.send()
+        #expect(await flow.theirRequestArrived())
+        #expect(flow.theyAsked)
+        #expect(await flow.pair() == .paired(name: "Kiri"))
+        #expect(try await theirs.answer(until: .now + .seconds(5)) == .accepted)
+    }
+
+    @Test
+    func `An acceptance that cannot be sent saves no one`() async throws {
+        let (flow, theirs) = try await exchanged()
+        flow.confirmWords()
+        try await theirs.send()
+        #expect(await flow.theirRequest())
+        await theirs.spend()
+        #expect(await flow.pair() == .failed)
+        #expect(directory.people.isEmpty)
     }
 
     @Test
@@ -506,10 +557,10 @@ struct SyncJoinSharePairingTests {
         let before = try ShareReceiver.pair(with: host.code, directory: directory, identities: identities)
         let (flow, theirs) = try await exchanged()
         flow.confirmWords()
-        #expect(await flow.pair() == .paired(name: "Kiri"))
+        #expect(await flow.pair() == .asked(name: "Kiri"))
         #expect(flow.question == nil)
         try await theirs.reply(.declined)
-        try await eventually { flow.answer == .declined }
+        try await eventually { flow.outcome == .declined }
         #expect(directory.person(id: before.id)?.publicKey == host.code.publicKey)
     }
 
@@ -532,11 +583,12 @@ struct SyncJoinSharePairingTests {
         #expect(flow.question == nil)
         #expect(try await sent() == 0)
 
-        #expect(await flow.pair(answering: .replaceKey) == .paired(name: "Kiri"))
-        #expect(directory.person(id: known.id)?.publicKey == host.code.publicKey)
+        #expect(await flow.pair(answering: .replaceKey) == .asked(name: "Kiri"))
+        #expect(directory.person(id: known.id)?.publicKey == stale)
         #expect(try await sent() == 1)
         try await theirs.reply(.accepted)
-        try await eventually { flow.answer == .accepted }
+        try await eventually { flow.outcome == .accepted(name: "Kiri") }
+        #expect(directory.person(id: known.id)?.publicKey == host.code.publicKey)
     }
 
     @Test
@@ -570,14 +622,15 @@ struct SyncJoinSharePairingTests {
         #expect(directory.people == [known])
         #expect(try await sent() == 0)
 
-        #expect(await flow.pair(answering: .named("Kiri from the lab")) == .paired(name: "Kiri from the lab"))
+        #expect(await flow.pair(answering: .named("Kiri from the lab")) == .asked(name: "Kiri from the lab"))
         #expect(flow.question == nil)
+        #expect(directory.people == [known])
+        try await theirs.reply(.accepted)
+        try await eventually { flow.outcome == .accepted(name: "Kiri from the lab") }
         let person = try #require(directory.person(id: host.code.personID))
         #expect(person.localName == "Kiri from the lab")
         #expect(person.theirName == "Kiri")
         #expect(directory.people.count == 2)
-        try await theirs.reply(.accepted)
-        try await eventually { flow.answer == .accepted }
     }
 }
 
@@ -608,8 +661,10 @@ struct SyncJoinShareFlowTests {
         let link = SyncJoinLink(rendezvous: guest.rendezvous(slots), delivery: NoMail(), inbox: NoMail())
         let people = SyncJoinPeople(directory: directory, identities: identities)
         return SyncJoinModel { [guest] in
-            var setup = SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: guest.holdings) {
-                installs.journals.append($0.welcome.journal)
+            var setup = SyncJoinSetup(
+                link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: guest.holdings,
+            ) { verified, _ in
+                installs.journals.append(verified.welcome.journal)
             }
             setup.people = people
             return setup
@@ -723,7 +778,7 @@ struct SyncJoinShareFlowTests {
     }
 
     @Test
-    func `Share instead sent from here after the words pairs, and the other owner accepting keeps it`() async throws {
+    func `Share instead sent from here after the words waits, and the other owner accepting pairs them`() async throws {
         let installs = Installs()
         let join = model(installs)
         defer { join.cancel() }
@@ -738,29 +793,30 @@ struct SyncJoinShareFlowTests {
         }
 
         await join.shareInstead()
-        #expect(join.phase == .sharedInstead(name: "Kiri"))
-        #expect(join.shareAnswer == nil)
+        #expect(join.phase == .askedToShare(name: "Kiri"))
+        #expect(directory.people.isEmpty)
+        #expect(installs.journals.isEmpty)
+
+        try await share.arrives(until: .now + .seconds(5))
+        // Closing the screen leaves the code for the other device to read and answer, and
+        // the wait for that answer running.
+        join.cancel()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(await !slots.spent.contains(code.slot))
+        #expect(join.phase == .askedToShare(name: "Kiri"))
+        #expect(share.code?.personID == guest.code.personID)
+
+        try await share.reply(.accepted)
+        try await eventually { join.phase == .sharedInstead(name: "Kiri") }
         let person = try #require(directory.person(id: host.code.personID))
         #expect(person.publicKey == host.code.publicKey)
         #expect(person.pairedAs == directory.owner.id)
         #expect(installs.journals.isEmpty)
-
-        try await share.arrives(until: .now + .seconds(5))
-        // Closing the screen leaves the code for the other device to read and answer.
-        join.cancel()
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(await !slots.spent.contains(code.slot))
-        #expect(share.code?.personID == guest.code.personID)
-
-        try await share.reply(.accepted)
-        try await eventually { join.shareAnswer == .accepted }
-        #expect(join.phase == .sharedInstead(name: "Kiri"))
-        #expect(directory.person(id: host.code.personID) != nil)
         try await eventually { await slots.spent.contains(code.slot) }
     }
 
     @Test
-    func `The other owner declining share instead unpairs them here and shows it`() async throws {
+    func `The other owner declining share instead saves no one here and shows it`() async throws {
         let installs = Installs()
         let join = model(installs)
         defer { join.cancel() }
@@ -770,13 +826,32 @@ struct SyncJoinShareFlowTests {
         try await eventually { isConfirming(join) }
         join.match()
         await join.shareInstead()
-        #expect(join.phase == .sharedInstead(name: "Kiri"))
-        #expect(directory.person(id: host.code.personID) != nil)
+        #expect(join.phase == .askedToShare(name: "Kiri"))
+        #expect(directory.people.isEmpty)
 
         try await share.reply(.declined)
         try await eventually { join.phase == .shareDeclined(name: "Kiri") }
-        #expect(join.shareAnswer == .declined)
-        #expect(directory.person(id: host.code.personID) == nil)
+        #expect(directory.people.isEmpty)
+        #expect(installs.journals.isEmpty)
+    }
+
+    @Test
+    func `A share instead the other device never answers ends with no one saved`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        defer { join.cancel() }
+        async let hostSide = hostShare()
+        join.join(code.text)
+        let share = try await hostSide
+        try await eventually { isConfirming(join) }
+        join.match()
+        await join.shareInstead()
+        #expect(join.phase == .askedToShare(name: "Kiri"))
+
+        // The other device added this one in the same moment and spent the code.
+        await share.spend()
+        try await eventually { join.phase == .shareDeclined(name: "Kiri") }
+        #expect(directory.people.isEmpty)
         #expect(installs.journals.isEmpty)
     }
 
@@ -808,10 +883,11 @@ struct SyncJoinShareFlowTests {
         }
         await join.shareInstead()
         await join.answerShare(.named("Kiri from the lab"))
-        #expect(join.phase == .sharedInstead(name: "Kiri from the lab"))
-        #expect(directory.person(id: host.code.personID)?.localName == "Kiri from the lab")
+        #expect(join.phase == .askedToShare(name: "Kiri from the lab"))
+        #expect(directory.people == [known])
         try await share.reply(.accepted)
-        try await eventually { join.shareAnswer == .accepted }
+        try await eventually { join.phase == .sharedInstead(name: "Kiri from the lab") }
+        #expect(directory.person(id: host.code.personID)?.localName == "Kiri from the lab")
     }
 
     @Test
@@ -820,8 +896,10 @@ struct SyncJoinShareFlowTests {
         let link = SyncJoinLink(rendezvous: guest.rendezvous(slots), delivery: NoMail(), inbox: NoMail())
         let empty = ShareDevice("Ely's iPhone", code: guest.code)
         let join = SyncJoinModel { [guest] in
-            SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: empty.holdings) {
-                installs.journals.append($0.welcome.journal)
+            SyncJoinSetup(
+                link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: empty.holdings,
+            ) { verified, _ in
+                installs.journals.append(verified.welcome.journal)
             }
         }
         defer { join.cancel() }

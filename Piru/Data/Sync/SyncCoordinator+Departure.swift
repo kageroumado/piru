@@ -9,11 +9,27 @@ extension SyncCoordinator {
     /// Reset Sync, before the mailbox goes: tells the journal's other active devices this one is
     /// leaving, so one of them signs its removal and none goes on listing it or sealing to it.
     /// Sent once, since the identity that could send it again is given up with the reset.
-    /// `undoingMerge` marks it as the undo of a merge, which the other devices show.
-    func announceDeparture(undoingMerge: Bool = false) async {
-        guard let running, running.transport is SyncRelayTransport else { return }
-        let journal = running.engine.replica.journal
-        let members = running.members, identity = running.identity, transport = running.transport
+    /// `undoingMerge` marks it as the undo of a merge, which the other devices show. With sync
+    /// off it goes out from what this device saved under `stateDirectory`, over a transport
+    /// made for it.
+    func announceDeparture(undoingMerge: Bool = false, stateDirectory: URL) async {
+        let journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport
+        if let running {
+            guard running.transport is SyncRelayTransport else { return }
+            journal = running.engine.replica.journal
+            members = running.members
+            identity = running.identity
+            transport = running.transport
+        } else {
+            let saved = SyncMembershipStore(stateDirectory: stateDirectory)
+            guard let named = Self.namedJournal(in: saved), let relay = Self.idleRelay(),
+                  let mine = try? SyncIdentity.saved()
+            else { return }
+            journal = named
+            members = saved
+            identity = mine
+            transport = relay
+        }
         let sent = await withTaskGroup(of: Bool.self) { group in
             group.addTask {
                 await (try? SyncMembershipGossip.announceDeparture(

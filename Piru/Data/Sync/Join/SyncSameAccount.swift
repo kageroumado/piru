@@ -116,6 +116,9 @@ nonisolated enum SyncSameAccount {
         case locked
     }
 
+    /// This device has no account-wide Keychain, so it can leave no admission key for the account.
+    struct NoAccountKeychain: Error {}
+
     /// Whether this platform has an account-wide Keychain to leave the key in.
     static var isAvailable: Bool {
         !(storage is NoSecretStorage)
@@ -216,7 +219,9 @@ nonisolated enum SyncSameAccount {
     /// An Android device that joined by code has no iCloud Keychain and so never held the key:
     /// after its removal joining goes on, with a fresh key, when it was on before. The platform
     /// is the device's own word, so a device the key itself admitted pauses joining whatever
-    /// platform it named.
+    /// platform it named. The fresh key is signed only where `storage` can carry its private
+    /// half to the account: removed from an Android device, joining pauses until an Apple
+    /// device turns it on again.
     static func remove(
         _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
@@ -224,7 +229,8 @@ nonisolated enum SyncSameAccount {
         let before = try members.record(for: journal)
         let record = try members.remove(device, journal: journal, by: identity, now: now)
         refresh(record, in: storage)
-        guard let before, admission(of: device, in: before) == nil, let resolved = try? before.resolve(),
+        guard !(storage is NoSecretStorage), let before, admission(of: device, in: before) == nil,
+              let resolved = try? before.resolve(),
               !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == keychainlessPlatform
         else { return }
         try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
@@ -239,6 +245,8 @@ nonisolated enum SyncSameAccount {
         journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
     ) throws {
+        // A key named in the record and kept nowhere would read as joining on, with no device able to join.
+        guard !(storage is NoSecretStorage) else { throw NoAccountKeychain() }
         let key = SyncAdmissionKey.random()
         let record = try members.rekey(journal: journal, to: key.publicKeys, by: identity, now: now)
         publish(record, key: key, to: storage)

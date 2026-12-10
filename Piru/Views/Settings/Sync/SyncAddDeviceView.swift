@@ -30,6 +30,8 @@ struct SyncAddDeviceView: View {
                     accept: { Task(name: "Accept sharing instead") { await model.acceptShare() } },
                     decline: { Task(name: "Decline sharing instead") { await model.declineShare() } },
                 )
+            case let .askedToShare(name):
+                SyncJoinShareAskedSection(name: name)
             case let .sharedInstead(name):
                 SyncJoinOutcomeSection(
                     symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
@@ -228,6 +230,18 @@ struct SyncJoinShareAskSection: View {
         Section {
             Button("Share with \(name)", action: accept)
             Button("Don't Share", role: .cancel, action: decline)
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// This device asked to share in place of the join, and the other owner has yet to answer.
+struct SyncJoinShareAskedSection: View {
+    let name: String
+
+    var body: some View {
+        Section {
+            Label { Text("Waiting for \(name) to accept…") } icon: { ProgressView() }
         }
         .listRowBackground(CardBackground())
     }

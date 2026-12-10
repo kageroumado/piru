@@ -190,6 +190,10 @@ T = {
     ),
     "Added": ("添加时间", "加入時間"),
     "Last Synced": ("上次同步", "上次同步"),
+    "Waiting for %@ to accept…": (
+        "正在等待 %@ 接受…",
+        "正在等待 %@ 接受…",
+    ),
     "Waiting for %@ to add this device.": (
         "正在等待“%@”添加这台设备。",
         "正在等待「%@」加入這台裝置。",
@@ -11711,6 +11715,7 @@ if __name__ == "__main__":
             "This device stops syncing. Your journal stays here and on your other devices.",
             "Added",
             "Last Synced",
+            "Waiting for %@ to accept…",
             "Waiting for %@ to add this device.",
             "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.",
             "This Device",

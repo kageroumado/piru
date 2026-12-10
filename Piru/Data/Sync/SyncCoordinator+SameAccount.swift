@@ -63,6 +63,15 @@ extension SyncCoordinator {
     func joinSameAccountIfAlone(stateDirectory: URL) async -> Bool {
         let asked = accountMerge
         accountMerge = nil
+        // The person's yes holds for this start alone: a start that does not join the journal
+        // they agreed to asks again when that journal is found later.
+        let approved = approvedAccountMerge
+        approvedAccountMerge = nil
+        // The copy set aside for that yes belongs to no merge unless this start joins.
+        var keepsCopy = approved == nil
+        defer {
+            if !keepsCopy { mergeCopy = nil }
+        }
         guard Self.joinsByAccount, Self.isEnabled else { return true }
         // Read before the check, so nothing awaits between finding no record and installing one:
         // a `foundRecord` that ran in that gap would found a second journal on the account.
@@ -81,11 +90,15 @@ extension SyncCoordinator {
             usable = try SyncSameAccount.usable()
         } catch {
             // Keychain locked: neither join nor found a split-brain local journal until unlocked.
+            // The question and its answer wait with it.
             accountMerge = asked
-            return asked == nil
+            approvedAccountMerge = approved
+            keepsCopy = true
+            return false
         }
         guard let usable else { return true }
-        if approvedAccountMerge != usable.account.journal, holdsRecords() {
+        // Counted with no await: every caller names the journal's store before it calls.
+        if approved?.journal != usable.account.journal, holdsRecordsInStartedStore() {
             let active = usable.resolved.active
             accountMerge = SyncAccountMerge(
                 journal: usable.account.journal, devices: active.map(\.name), deviceIDs: active.map(\.device),
@@ -96,7 +109,6 @@ extension SyncCoordinator {
             Task(name: "Show the merge question") { @MainActor in await SyncDevicesModel.shared.load() }
             return false
         }
-        approvedAccountMerge = nil
         do {
             let identity = try SyncIdentity.load(renew: true)
             let record = try SyncSameAccount.admit(
@@ -104,6 +116,12 @@ extension SyncCoordinator {
             )
             guard let admission = SyncSameAccount.admission(of: identity.device, in: record) else { return true }
             try members.install(record, device: identity.device, stateDirectory: stateDirectory)
+            // On record before the engine starts and merges: an undo this device hears of in
+            // its first pass finds the merge it undoes. The account's journal has devices that
+            // sync, so it counts as holding entries.
+            if let approved, approved.journal == usable.account.journal {
+                recordMerge(journal: approved.journal, with: approved.devices, ids: approved.deviceIDs)
+            }
             UserDefaults.standard.set(admission, forKey: Self.sameAccountAdmissionKey)
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.sameAccountSinceKey)
             UserDefaults.standard.set(false, forKey: Self.sameAccountAnnouncedKey)

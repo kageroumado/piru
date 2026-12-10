@@ -59,6 +59,7 @@ FR: dict[str, str] = {
     "This device stops syncing. Your journal stays here and on your other devices.": "Cet appareil arrête la synchronisation. Ton journal reste ici et sur tes autres appareils.",
     "Added": "Ajouté",
     "Last Synced": "Dernière synchronisation",
+    "Waiting for %@ to accept…": "En attente que %@ accepte…",
     "Waiting for %@ to add this device.": "En attente que %@ ajoute cet appareil.",
     "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "Sur un appareil qui a ton journal, va dans Réglages ▸ Partage ▸ Ajouter un appareil pour obtenir un code.",
     # Sync: joining a device and the device list

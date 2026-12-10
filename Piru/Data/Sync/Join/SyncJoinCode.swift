@@ -108,13 +108,24 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
         self.platform = platform
     }
 
+    static let maxPlatformLength = 32
+
     init(_ identity: SyncIdentity, name: String, platform: String) {
-        let cleaned = String(PairingCode.cleanName(name).prefix(64))
+        let cleaned = PairingCode.cleanName(name)
         self.init(
             device: identity.device, signingKey: identity.signingKey.publicKey.rawRepresentation,
             agreementKey: identity.agreementKey.publicKey.rawRepresentation,
-            name: cleaned.isEmpty ? "Device" : cleaned, platform: String(platform.prefix(32)),
+            name: cleaned.isEmpty ? "Device" : cleaned, platform: String(platform.prefix(Self.maxPlatformLength)),
         )
+    }
+
+    /// Whether a decoded value is one ``init(_:name:platform:)`` makes: two keys, a name as
+    /// ``PairingCode/cleanName(_:)`` leaves it, and a platform no longer than it is cut to. The
+    /// screens show the name as it came, so a name with direction overrides or line breaks is
+    /// no party.
+    var isWellFormed: Bool {
+        hasValidKeys && !name.isEmpty && name == PairingCode.cleanName(name)
+            && platform.count <= Self.maxPlatformLength
     }
 
     /// The relay mailbox this party posts from: `base64url(SHA-256(signing key))`.
@@ -220,20 +231,13 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
     let sharing: SyncJoinSharing?
 
     static let maxCount = 100_000_000
-    /// The owner's name is cut to this many UTF-8 bytes, so sealed holdings keep under the top
-    /// of ``SyncJoinHoldingsSeal/lengths``.
-    static let maxOwnerBytes = 256
     private static let nonceContext = Data("glass.kagerou.piru.sync.join.holdings.v1\n".utf8)
     private static let commitContext = Data("glass.kagerou.piru.sync.join.holdings.commit.v1\n".utf8)
 
     init(
         owner: String, entries: Int, sessions: Int, medications: Int, hasRecords: Bool, sharing: SyncJoinSharing? = nil,
     ) {
-        var cleaned = String(PairingCode.cleanName(owner).prefix(SyncJoinMessage.maxNameLength))
-        while cleaned.utf8.count > Self.maxOwnerBytes {
-            cleaned.removeLast()
-        }
-        self.owner = cleaned
+        self.owner = PairingCode.cleanName(owner)
         self.entries = min(max(0, entries), Self.maxCount)
         self.sessions = min(max(0, sessions), Self.maxCount)
         self.medications = min(max(0, medications), Self.maxCount)
@@ -241,10 +245,15 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
         self.sharing = sharing
     }
 
-    /// Whether a decoded value is one ``init(owner:entries:sessions:medications:hasRecords:sharing:)`` makes.
+    /// Whether a decoded value is one a device sends: an owner name as
+    /// ``PairingCode/cleanName(_:)`` leaves it, counts in range, and entries only in a store
+    /// that says it holds records. A side that counted entries and claimed none would skip the
+    /// merge question on the other device.
     var isWellFormed: Bool {
-        owner.count <= SyncJoinMessage.maxNameLength && owner.utf8.count <= Self.maxOwnerBytes
-            && [entries, sessions, medications].allSatisfy { (0 ... Self.maxCount).contains($0) }
+        let counts = [entries, sessions, medications]
+        return owner == PairingCode.cleanName(owner)
+            && counts.allSatisfy { (0 ... Self.maxCount).contains($0) }
+            && (hasRecords || counts.allSatisfy { $0 == 0 })
             && sharing?.isWellFormed != false
     }
 
@@ -498,8 +507,6 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     static let nonceLength = 32
     /// How many messages the exchange takes before both devices confirm.
     static let exchangeLength = 4
-    /// Names, the longest field a device chooses, are cut to this many characters.
-    static let maxNameLength = 64
 
     static func freshNonce() -> Data {
         SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
@@ -528,11 +535,11 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
             return commitment.count == 32 ? message : nil
         case let .offer(party, _, nonce, holdingsCommit):
             guard holdingsCommit.count == 32 else { return nil }
-            return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
+            return party.isWellFormed && nonce.count == nonceLength ? message : nil
         case let .reveal(party, nonce, proof, sealed):
             guard proof == nil || proof?.count == SyncJoinScanProof.length else { return nil }
             guard SyncJoinHoldingsSeal.lengths.contains(sealed.count) else { return nil }
-            return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
+            return party.isWellFormed && nonce.count == nonceLength ? message : nil
         case let .holdings(sealed, proof):
             guard proof == nil || proof?.count == SyncJoinScanProof.length else { return nil }
             return SyncJoinHoldingsSeal.lengths.contains(sealed.count) ? message : nil

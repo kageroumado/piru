@@ -512,6 +512,18 @@ nonisolated enum SyncJoinExchange {
         }
     }
 
+    /// One read of the slot, with no wait: whether `other`'s "share instead" for this exchange
+    /// is in it. Passes over what ``awaitShareInstead(_:from:slot:rendezvous:until:)`` does.
+    static func holdsShareInstead(
+        _ seal: SyncJoinShareSeal, from other: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+    ) async throws -> Bool {
+        try await rendezvous.messages(in: slot, after: SyncJoinMessage.exchangeLength, wait: 0).contains { message in
+            guard message.from == other.mailbox, case let .shareInstead(sealed) = SyncJoinMessage.decode(message.body)
+            else { return false }
+            return seal.opens(sealed)
+        }
+    }
+
     /// Posts this device's owner's answer to the other device's "share instead". The slot stays
     /// open for the other device to read it.
     static func shareAnswer(

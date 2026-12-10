@@ -52,19 +52,24 @@ nonisolated struct SyncIdentity: Sendable {
     /// a reinstalled app would otherwise number its batches from 1 again under an id every other
     /// device has seen, and they would take the new batches for ones already applied.
     static func load(from storage: some SecretStorage = storage, renew: Bool = false) throws -> Self {
-        if !renew, let data = try storage.read() {
-            let stored = try JSONDecoder().decode(Stored.self, from: data)
-            return try Self(
-                device: stored.device,
-                signingKey: Curve25519.Signing.PrivateKey(rawRepresentation: stored.signing),
-                agreementKey: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: stored.agreement),
-            )
-        }
+        if !renew, let saved = try saved(in: storage) { return saved }
         let identity = Self(signingKey: Curve25519.Signing.PrivateKey(), agreementKey: Curve25519.KeyAgreement.PrivateKey())
         try storage.write(JSONEncoder().encode(Stored(
             device: identity.device, signing: identity.signingKey.rawRepresentation,
             agreement: identity.agreementKey.rawRepresentation,
         )))
         return identity
+    }
+
+    /// The saved identity, or `nil` on a device that never made one. Makes and saves nothing:
+    /// what a read of this device's sync state uses while sync is off.
+    static func saved(in storage: some SecretStorage = storage) throws -> Self? {
+        guard let data = try storage.read() else { return nil }
+        let stored = try JSONDecoder().decode(Stored.self, from: data)
+        return try Self(
+            device: stored.device,
+            signingKey: Curve25519.Signing.PrivateKey(rawRepresentation: stored.signing),
+            agreementKey: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: stored.agreement),
+        )
     }
 }

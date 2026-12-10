@@ -21,7 +21,10 @@ struct SyncMergeUndoTests {
     /// A record whose copy is on disk.
     @discardableResult
     private func record(devices: [String] = ["Sam's iPhone"]) throws -> SyncMergeUndo {
-        let undo = SyncMergeUndo(journal: journal, mergedAt: merged, copy: "default.store.premerge-1800000000", devices: devices)
+        let undo = SyncMergeUndo(
+            journal: journal, mergedAt: merged, copy: "default.store.premerge-1800000000", devices: devices,
+            partners: devices.map { _ in SyncDeviceID() },
+        )
         try Data("copy".utf8).write(to: folder.appendingPathComponent(undo.copy))
         SyncMergeUndoStore.record(undo, defaults: defaults)
         return undo
@@ -115,21 +118,6 @@ struct SyncMergeUndoTests {
         #expect(undo.blocked(among: [mac, pad, mine], thisDevice: mine.device) == .otherDevices(["Mac", "iPad"]))
         #expect(undo.blocked(among: [mac, mine], thisDevice: mine.device) == .otherDevices(["Mac"]))
         #expect(undo.blocked(among: [mine], thisDevice: mine.device) == nil)
-    }
-
-    @Test
-    func `A record that names one device and no id counts one other device as it`() throws {
-        let mine = member("Kiri's iPhone"), partner = member("Sam's iPhone"), later = member("Kiri's iPad")
-        let undo = try record()
-        #expect(undo.partners == nil)
-        #expect(undo.blocked(among: [mine, partner], thisDevice: mine.device) == nil)
-        #expect(
-            undo.blocked(among: [mine, partner, later], thisDevice: mine.device)
-                == .otherDevices(["Sam's iPhone", "Kiri's iPad"]),
-        )
-        // Written before the ids were kept, it still decodes.
-        let old = Data(#"{"journal":"\#(journal.uuidString)","mergedAt":0,"copy":"c","devices":["Sam's iPhone"]}"#.utf8)
-        #expect(try JSONDecoder().decode(SyncMergeUndo.self, from: old).partners == nil)
     }
 
     @Test

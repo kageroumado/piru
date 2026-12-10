@@ -579,6 +579,38 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `An Android device that removes another signs no key it cannot store, so joining pauses`() throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), pixel = RelayDevice("Pixel", relay: relay)
+        let second = RelayDevice("Pixel 2", relay: relay)
+        try foundForAccount(mac, account: account)
+        var record = try #require(try mac.members.record(for: journal))
+        for (android, at) in [(pixel, Int64(3)), (second, Int64(4))] {
+            try record.admit(
+                android.identity.device, signingKey: android.identity.signingKey.publicKey.rawRepresentation,
+                agreementKey: android.identity.agreementKey.publicKey.rawRepresentation, name: android.name,
+                platform: SyncSameAccount.keychainlessPlatform, by: mac.identity, now: at,
+            )
+        }
+        try pixel.members.save(record)
+
+        // The Pixel has no account Keychain to leave a key in.
+        try SyncSameAccount.remove(
+            second.identity.device, journal: journal, in: pixel.members, by: pixel.identity, now: 6,
+            storage: NoSecretStorage(),
+        )
+        let after = try #require(try pixel.members.record(for: journal)).resolve()
+        #expect(!after.isActive(second.identity.device))
+        #expect(after.admissionKeys.isEmpty)
+        #expect(SyncSameAccount.isPaused(after))
+        #expect(throws: SyncSameAccount.NoAccountKeychain.self) {
+            try SyncSameAccount.resumeJoining(
+                journal: journal, in: pixel.members, by: pixel.identity, now: 7, storage: NoSecretStorage(),
+            )
+        }
+    }
+
+    @Test
     func `A device the account's key admitted pauses joining when removed, whatever platform it named`() throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), liar = RelayDevice("Pixel", relay: relay)

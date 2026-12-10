@@ -25,7 +25,13 @@ extension SyncCoordinator {
 
     /// Whether the owner's journal holds records a merge would add to another journal. A store
     /// that cannot be counted counts as holding some.
-    func holdsRecords() -> Bool {
+    func holdsRecords() async -> Bool {
+        guard let container = await journalContainer() else { return true }
+        return (try? SyncJoinLocalData.hasRecords(in: ModelContext(container))) ?? true
+    }
+
+    /// ``holdsRecords()`` for the store the last start named, answered without suspending.
+    func holdsRecordsInStartedStore() -> Bool {
         guard let lastStart, lastStart.eligible else { return true }
         return (try? SyncJoinLocalData.hasRecords(in: ModelContext(lastStart.container))) ?? true
     }
@@ -51,9 +57,9 @@ extension SyncCoordinator {
     /// Before another journal merges with this device's: when this device holds records, sets a
     /// copy of its store aside, listed under Recoverable Copies as "Before a Merge". Throws
     /// ``SyncJoinLocalData/CopyFailed`` when the copy cannot be made, so the caller does not merge.
-    func setAsideBeforeMerge() throws {
+    func setAsideBeforeMerge() async throws {
         mergeCopy = nil
-        guard holdsRecords() else { return }
+        guard await holdsRecords() else { return }
         do {
             mergeCopy = try StoreRecovery.setAside(reason: StoreRecovery.mergeReason)
         } catch {
@@ -63,7 +69,8 @@ extension SyncCoordinator {
     }
 
     /// The person's answer to ``accountMerge``. Merging sets a copy of this device's store aside
-    /// and starts sync, which joins the account's journal; declining turns sync off here.
+    /// and starts sync, which joins the account's journal and records the merge once this device
+    /// is in it (``joinSameAccountIfAlone(stateDirectory:)``); declining turns sync off here.
     func answerAccountMerge(merging: Bool) async throws {
         guard let pending = accountMerge else { return }
         guard merging else {
@@ -71,12 +78,16 @@ extension SyncCoordinator {
             await turnedOff()
             return
         }
-        try setAsideBeforeMerge()
-        // The account's journal has devices that sync, so it counts as holding entries.
-        recordMerge(journal: pending.journal, with: pending.devices, ids: pending.deviceIDs)
-        approvedAccountMerge = pending.journal
+        try await setAsideBeforeMerge()
+        approvedAccountMerge = pending
         accountMerge = nil
         await resume()
+    }
+
+    /// The copy ``setAsideBeforeMerge()`` made belongs to no merge: the join did not go
+    /// through, or the other journal held nothing. The copy stays under Recoverable Copies.
+    func discardMergeCopy() {
+        mergeCopy = nil
     }
 
     // MARK: Undoing a merge
@@ -108,7 +119,7 @@ extension SyncCoordinator {
         guard let undo = SyncMergeUndoStore.current(), let stateDirectory = lastStart?.stateDirectory else { return nil }
         if let running, running.engine.replica.journal != undo.journal { return nil }
         let members = running?.members ?? SyncMembershipStore(stateDirectory: stateDirectory)
-        guard let device = running?.identity.device ?? (try? SyncIdentity.load())?.device,
+        guard let device = running?.identity.device ?? (try? SyncIdentity.saved())?.device,
               let record = try? members.record(for: undo.journal), let resolved = try? record.resolve(),
               resolved.active.contains(where: { $0.device == device })
         else { return nil }
@@ -118,17 +129,19 @@ extension SyncCoordinator {
     /// Undo This Merge: leaves the merged journal as Reset Sync does, telling its other devices
     /// why (``SyncDeviceDeparture/undoesMerge``), then puts this device's copy from before the
     /// merge in the store's place. The merged journal, with what was logged since, is moved
-    /// aside as a saved copy (``StoreRecovery/mergeUndoReason``). Piru must be relaunched to
-    /// open the restored store; sync then founds a fresh journal from it. Throws
+    /// aside as a saved copy (``StoreRecovery/mergeUndoReason``). Sync stays stopped until Piru
+    /// is relaunched, which opens the restored store and founds a fresh journal from it: an
+    /// engine started before then would read the merged store still open in memory. Throws
     /// ``MergeUndoError/blocked(_:)`` and changes nothing while ``mergeUndoBlocked()`` names a
-    /// reason.
+    /// reason. A restore that fails leaves the merge on record, so the undo can run again.
     func undoMerge() async throws {
         guard let undo = SyncMergeUndoStore.current() else { throw MergeUndoError.unavailable }
         if let blocked = mergeUndoBlocked() { throw MergeUndoError.blocked(blocked) }
         let copy = SyncMergeUndoStore.copyURL(of: undo)
         // Leaving first: the departure goes out while this device is still a member, and
         // nothing of the restored store is sent to the merged journal.
-        try await resetSync(leavingAccount: true, undoingMerge: true)
+        try await resetSync(leavingAccount: true, undoingMerge: true, restarting: false)
+        awaitsRelaunch = true
         await prepareForReplacement(.replace)
         try StoreRecovery.restore(from: copy, settingAsideAs: StoreRecovery.mergeUndoReason)
         SyncMergeUndoStore.clear()

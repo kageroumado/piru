@@ -39,6 +39,11 @@ extension SyncCoordinator {
         return (stored(relayJournalKey), stored(relayOwnerKey))
     }
 
+    /// The journal this device syncs through the relay, or `nil` before it named one. Makes nothing.
+    nonisolated static func namedRelayJournal() -> UUID? {
+        UserDefaults.standard.string(forKey: relayJournalKey).flatMap(UUID.init(uuidString:))
+    }
+
     /// The relay link with this device as the only member.
     nonisolated static func relayLink(identity: SyncIdentity, base: URL) -> SyncLink {
         let (journal, owner) = relayJournal()
@@ -101,6 +106,7 @@ extension SyncCoordinator {
         stop()
         accountMerge = nil
         approvedAccountMerge = nil
+        mergeCopy = nil
         SyncActivity.clear()
         // Deleting the mailbox deletes its push token too.
         SyncPushRegistration.shared.forget()
@@ -122,9 +128,7 @@ extension SyncCoordinator {
     /// A transport for this device's saved identity while sync is not running, or `nil` when no
     /// relay is in use or the device never made an identity.
     nonisolated static func idleRelay() -> SyncRelayTransport? {
-        guard let base = relayURL, (try? SyncIdentity.storage.read()) != nil,
-              let identity = try? SyncIdentity.load()
-        else { return nil }
+        guard let base = relayURL, let identity = try? SyncIdentity.saved() else { return nil }
         return SyncRelayTransport(base: base, identity: identity, membership: SyncMembership(owner: UUID()))
     }
 

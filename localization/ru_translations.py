@@ -75,6 +75,7 @@ RU = {
     "This device stops syncing. Your journal stays here and on your other devices.": "Это устройство перестанет синхронизироваться. Журнал останется здесь и на других твоих устройствах.",
     "Added": "Добавлено",
     "Last Synced": "Последняя синхронизация",
+    "Waiting for %@ to accept…": "Ждём, пока %@ примет…",
     "Waiting for %@ to add this device.": "Ждём, пока %@ добавит это устройство.",
     "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "На устройстве с твоим журналом открой Настройки ▸ Общий доступ ▸ Добавить устройство, чтобы получить код.",
     # Sync: joining a device and the device list

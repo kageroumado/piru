@@ -74,6 +74,11 @@ struct SyncJoinShare {
         try await SyncJoinExchange.awaitShareInstead(seal, from: other, slot: slot, rendezvous: rendezvous, until: deadline)
     }
 
+    /// One read of the slot: whether the other device's own is there now.
+    func hasArrived() async throws -> Bool {
+        try await SyncJoinExchange.holdsShareInstead(seal, from: other, slot: slot, rendezvous: rendezvous)
+    }
+
     /// Tells the other device what this device's owner said to its "share instead". The slot
     /// stays open for it to read.
     func reply(_ answer: SyncJoinShareAnswer) async throws {
@@ -114,15 +119,13 @@ nonisolated enum SyncJoinShareResponse: Hashable, Sendable {
 /// What a join that ends as a share reads and writes of the people paired on this device.
 struct SyncJoinPeople {
     /// What pairing with a code's person asks first.
-    var prompt: (PairingCode) -> ShareReceiver.Prompt
+    var prompt: @MainActor (PairingCode) -> ShareReceiver.Prompt
     /// Whether someone paired here already shows under a name that reads as `name`.
-    var isNameTaken: (String) -> Bool
+    var isNameTaken: @MainActor (String) -> Bool
     /// Saves the code's person the way a code scanned in person is saved, under `localName`
     /// when the person gave one. `replacingKey` after the person said to replace a paired
     /// person's key.
-    var pair: (PairingCode, _ replacingKey: Bool, _ localName: String?) throws -> PiruPerson
-    /// Unpairs someone a join saved.
-    var unpair: (UUID) async throws -> Void
+    var pair: @MainActor (PairingCode, _ replacingKey: Bool, _ localName: String?) throws -> PiruPerson
 
     /// `directory` and `identities` are read when a join first asks about people.
     init(
@@ -141,12 +144,15 @@ struct SyncJoinPeople {
                 directory: directory(), identities: identities(),
             )
         }
-        unpair = { try await directory().removePerson(id: $0) }
     }
 }
 
 /// One device's side of a join that ends as a share, from the confirmed exchange on: whether it
-/// may pair, what the person answers first, the pairing, and the other owner's answer.
+/// may pair, what the person answers first, the other owner's answer, and the pairing.
+///
+/// A person is saved only once both owners have said yes: the device that asks saves the other
+/// owner when their acceptance arrives, and the device that accepts saves the asker once its
+/// acceptance is sent. An ask that is declined, or never answered, leaves no one saved.
 ///
 /// It pairs only on an authenticated exchange (``isAuthenticated``): under a typed code the relay
 /// can stand between the two devices until the words are compared, and the owner it names is then
@@ -160,11 +166,25 @@ final class SyncJoinShareFlow {
         case refused
         /// Nothing was sent or saved: the person answers ``question`` first.
         case asks
-        /// The other owner is a paired person here, under `name`.
+        /// The other device was asked to share with `name`'s owner. No one is saved until they
+        /// accept (``outcome``).
+        case asked(name: String)
+        /// The other owner asked, this device's accepted and told them so: they are a paired
+        /// person here, under `name`.
         case paired(name: String)
         /// The person stopped at a question about the other owner's request, which was told so.
         case declined
         /// The other device could not be told, or the person could not be saved.
+        case failed
+    }
+
+    /// How this device's own "share instead" ended.
+    enum Outcome: Hashable {
+        /// The other owner accepted, and is a paired person here under `name`.
+        case accepted(name: String)
+        /// The other owner declined, or the code ended with no answer read. No one was saved.
+        case declined
+        /// The other owner accepted and could not be saved here.
         case failed
     }
 
@@ -175,15 +195,17 @@ final class SyncJoinShareFlow {
     private(set) var theyAsked = false
     /// What the person answers before anyone is saved.
     private(set) var question: SyncJoinShareQuestion?
-    /// The other device is being told and the person saved.
+    /// The other device is being told, or the person saved.
     private(set) var isPairing = false
-    /// What the other owner said to this device's "share instead", once their device answered.
-    private(set) var answer: SyncJoinShareAnswer?
-    /// Called with ``answer`` when it arrives.
-    var answered: ((SyncJoinShareAnswer) -> Void)?
+    /// How this device's "share instead" ended, once it has.
+    private(set) var outcome: Outcome?
+    /// Called with ``outcome`` when it is set.
+    var answered: ((Outcome) -> Void)?
 
     private let people: SyncJoinPeople
     private let deadline: ContinuousClock.Instant
+    /// This device sent "share instead" and waits for, or has, the answer.
+    private var hasAsked = false
     private var isPaired = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
@@ -214,17 +236,33 @@ final class SyncJoinShareFlow {
     /// Waits for the other device's "share instead". `true` when it arrived before this device
     /// sent its own.
     func theirRequest() async -> Bool {
-        guard await (try? share.arrives(until: deadline)) != nil, !Task.isCancelled, !isPairing, !isPaired else { return false }
+        guard await (try? share.arrives(until: deadline)) != nil, !Task.isCancelled, isOpen else { return false }
         theyAsked = true
         return true
     }
 
-    /// Pairs with the other journal's owner: sends "share instead", or answers theirs when it
-    /// arrived first, and saves them as a person. Refuses on an exchange that is not
-    /// authenticated. An owner who looks like someone already paired sets ``question``, and
-    /// nothing is sent or saved until a call brings its `response`.
+    /// One read of the slot, with no wait: whether the other device's "share instead" is there
+    /// already. What a device about to admit the other checks last, so it does not admit a
+    /// device whose owner has just asked to share.
+    func theirRequestArrived() async -> Bool {
+        guard isOpen, await (try? share.hasArrived()) == true, isOpen else { return false }
+        theyAsked = true
+        return true
+    }
+
+    /// Nothing was sent from this device and no one saved, so the other device's request can
+    /// still be taken up.
+    private var isOpen: Bool {
+        !isPairing && !isPaired && !hasAsked
+    }
+
+    /// Pairs with the other journal's owner: answers their "share instead" when it arrived
+    /// first, which saves them as a person, or sends this device's own, which saves them once
+    /// they accept. Refuses on an exchange that is not authenticated. An owner who looks like
+    /// someone already paired sets ``question``, and nothing is sent or saved until a call
+    /// brings its `response`.
     func pair(answering response: SyncJoinShareResponse? = nil) async -> Step {
-        guard isAuthenticated, !isPairing, !isPaired, let code = share.code else { return .refused }
+        guard isAuthenticated, isOpen, let code = share.code else { return .refused }
         if response == .stop {
             question = nil
             guard theyAsked else { return .refused }
@@ -236,16 +274,17 @@ final class SyncJoinShareFlow {
         isPairing = true
         defer { isPairing = false }
         do {
-            if !theyAsked {
+            guard theyAsked else {
                 try await share.send()
+                hasAsked = true
+                awaitAnswer(to: code, on: terms)
+                return .asked(name: terms.localName ?? code.name)
             }
+            // Told first: an acceptance that does not go out saves no one here, so this device
+            // never holds a person whose device still waits for an answer.
+            try await share.reply(.accepted)
             let person = try people.pair(code, terms.replacingKey, terms.localName)
             isPaired = true
-            if theyAsked {
-                await tell(.accepted)
-            } else {
-                awaitAnswer(for: person.id, pairedBefore: terms.pairedBefore)
-            }
             return .paired(name: person.profile.name)
         } catch {
             log.error("Share instead not paired: \(String(describing: error), privacy: .public)")
@@ -255,17 +294,20 @@ final class SyncJoinShareFlow {
 
     /// Declines the other device's "share instead": nothing is saved, and it is told so.
     func decline() async {
-        guard theyAsked, !isPaired else { return }
+        guard theyAsked, isOpen else { return }
         question = nil
-        await tell(.declined)
+        do {
+            try await share.reply(.declined)
+        } catch {
+            // Their device reads no answer, which saves no one there either.
+            log.error("Share instead not declined: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// How a pairing saves the other owner.
     private struct Terms {
         var replacingKey = false
         var localName: String?
-        /// They were a paired person here before this join.
-        var pairedBefore = false
     }
 
     /// How `code`'s person is saved once the person's `response` settles what pairing with them
@@ -275,13 +317,13 @@ final class SyncJoinShareFlow {
         case .new:
             return Terms()
         case .alreadyPaired:
-            return Terms(pairedBefore: true)
+            return Terms()
         case let .keyChanged(person):
             guard response == .replaceKey else {
                 question = .keyChanged(person)
                 return nil
             }
-            return Terms(replacingKey: true, pairedBefore: true)
+            return Terms(replacingKey: true)
         case let .lookalike(person):
             guard case let .named(given)? = response, let name = ownName(given) else {
                 question = .lookalike(person)
@@ -298,29 +340,44 @@ final class SyncJoinShareFlow {
         return cleaned.isEmpty || people.isNameTaken(cleaned) ? nil : cleaned
     }
 
-    private func tell(_ answer: SyncJoinShareAnswer) async {
-        do {
-            try await share.reply(answer)
-        } catch {
-            log.error("Share instead not answered: \(String(describing: error), privacy: .public)")
+    /// Reads the other owner's answer until the code ends, with the join's screen open or
+    /// closed, and saves them when it is a yes. A no, a spent slot and a code that ends
+    /// unanswered all save no one. Sets ``outcome`` and spends the slot.
+    private func awaitAnswer(to code: PairingCode, on terms: Terms) {
+        Task(name: "Await the answer to share instead") {
+            let outcome: Outcome
+            if await theirAnswer() == .accepted {
+                do {
+                    let person = try people.pair(code, terms.replacingKey, terms.localName)
+                    isPaired = true
+                    outcome = .accepted(name: person.profile.name)
+                } catch {
+                    log.error("Accepted share not saved: \(String(describing: error), privacy: .public)")
+                    outcome = .failed
+                }
+            } else {
+                outcome = .declined
+            }
+            self.outcome = outcome
+            await share.spend()
+            answered?(outcome)
         }
     }
 
-    /// Reads the other owner's answer until the code ends, with the join's screen open or
-    /// closed. On declined, a person this join saved is unpaired; someone paired before stays.
-    private func awaitAnswer(for person: UUID, pairedBefore: Bool) {
-        Task(name: "Await the answer to share instead") {
-            guard let answer = try? await share.answer(until: deadline) else { return }
-            if answer == .declined, !pairedBefore {
-                do {
-                    try await people.unpair(person)
-                } catch {
-                    log.error("Declined pairing not removed: \(String(describing: error), privacy: .public)")
-                }
+    /// The other owner's answer, read again after a failure the relay or the network recovers
+    /// from, until the code ends. `nil` when none was read.
+    private func theirAnswer() async -> SyncJoinShareAnswer? {
+        while ContinuousClock.now < deadline {
+            do {
+                return try await share.answer(until: deadline)
+            } catch let error as SyncRelayError where error.isTransient {
+                try? await Task.sleep(for: Self.answerRetry)
+            } catch {
+                return nil
             }
-            self.answer = answer
-            await share.spend()
-            answered?(answer)
         }
+        return nil
     }
+
+    private static let answerRetry: Duration = .seconds(2)
 }

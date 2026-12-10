@@ -49,6 +49,8 @@ struct SyncJoinView: View {
                     accept: { Task(name: "Accept sharing instead") { await model.acceptShare() } },
                     decline: { Task(name: "Decline sharing instead") { await model.declineShare() } },
                 )
+            case let .askedToShare(name):
+                SyncJoinShareAskedSection(name: name)
             case let .sharedInstead(name):
                 SyncJoinOutcomeSection(
                     symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",

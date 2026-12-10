@@ -695,7 +695,14 @@ extension SyncCoordinator {
             context = await turnOn()
         }
         guard let context else {
-            throw accountMerge == nil ? LinkingError.notRunning : LinkingError.awaitsMerge
+            guard accountMerge == nil else { throw LinkingError.awaitsMerge }
+            // Sync could not start: the switch this call turned on goes back off, so it does
+            // not start by itself later with no share made.
+            if !wasOn {
+                UserDefaults.standard.set(false, forKey: Self.enabledKey)
+                await turnedOff()
+            }
+            throw LinkingError.notRunning
         }
         _ = try foundRecord(context, name: deviceName)
         return (context, !wasOn)
@@ -705,8 +712,9 @@ extension SyncCoordinator {
     /// them the invite. Sharing with someone already shared with changes what they read. This
     /// device becomes their steward.
     func share(with person: UUID, scope: SyncShareScope) async throws {
-        guard let running, let relay = running.transport as? SyncRelayTransport else { throw LinkingError.notRunning }
+        // Read before anything of the running sync is: a stop while this awaits is then seen.
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
+        guard let running, let relay = running.transport as? SyncRelayTransport else { throw LinkingError.notRunning }
         guard let peer = peers.first(where: { $0.person == person }) else { throw LinkingError.notPaired }
         guard let record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
         var links = running.members.links(for: record.journal)
@@ -720,8 +728,9 @@ extension SyncCoordinator {
     /// sync off the stop is signed into this device's record all the same, and the next pass
     /// that runs delivers it.
     func stopSharing(with person: UUID) async throws {
-        let state = try sharingState()
-        try state.members.stopSharing(with: person, journal: state.journal, by: state.identity, now: Self.now)
+        guard let state = try sharingState() else { throw LinkingError.notRunning }
+        guard let identity = try running?.identity ?? SyncIdentity.saved() else { throw LinkingError.notRunning }
+        try state.members.stopSharing(with: person, journal: state.journal, by: identity, now: Self.now)
         await pass()
     }
 
@@ -732,7 +741,7 @@ extension SyncCoordinator {
     /// nothing again. With sync off the leave is recorded on this device and the sharer's
     /// devices are told by the next pass that runs.
     func leave(_ sharer: UUID) async throws {
-        let state = try sharingState()
+        guard let state = try sharingState() else { throw LinkingError.notRunning }
         for link in state.members.linkedJournals where link.sharer == sharer {
             running?.linked[link.journal] = nil
             try await MainActor.run { _ = try SyncLinkedMirror.endMirror(link) }
@@ -742,42 +751,59 @@ extension SyncCoordinator {
     }
 
     /// Who the owner's journal is shared with, the invites waiting, and the journals shared with
-    /// the owner, as this device's records hold them, with sync on or off; `nil` when this
-    /// device has no journal's record.
-    func linkedStatus() -> SyncLinkedStatus? {
-        guard let state = try? sharingState(),
-              let resolved = try? state.members.record(for: state.journal)?.resolve()
-        else { return nil }
+    /// the owner, as this device's records hold them, with sync on or off. `nil` when this
+    /// device holds no journal's record: it never synced, so it shares with no one. Throws
+    /// ``LinkingError/notRunning`` when the owner's journal is not the one open, or the records
+    /// cannot be read now.
+    func linkedStatus() throws -> SyncLinkedStatus? {
+        guard let state = try sharingState() else { return nil }
+        guard let record = try state.members.record(for: state.journal) else { return nil }
+        guard let resolved = try? record.resolve() else { throw LinkingError.notRunning }
         return SyncLinkedStatus(
             shares: state.members.links(for: resolved.journal).resolve(resolved).shares, pending: state.members.pendingInvites,
             linked: state.members.linkedJournals, ownerDevices: resolved.active.count,
         )
     }
 
-    /// What sharing reads and signs with.
+    /// Whether this device's saved records share the owner's journal with `person`, hold an
+    /// invite for them, or follow a journal of theirs: what unpairing them must end first. Read
+    /// whichever profile is open, since the records are the device's. Throws
+    /// ``LinkingError/notRunning`` when the records are there and cannot be read.
+    func sharesOrFollows(_ person: UUID) throws -> Bool {
+        guard Self.isConfigured else { return false }
+        guard let lastStart else { throw LinkingError.notRunning }
+        let members = running?.members ?? SyncMembershipStore(stateDirectory: lastStart.stateDirectory)
+        if members.linkedJournals.contains(where: { $0.sharer == person }) || members.pendingInvites[person] != nil {
+            return true
+        }
+        guard let journal = running?.engine.replica.journal ?? Self.namedJournal(in: members),
+              let record = try members.record(for: journal)
+        else { return false }
+        guard let resolved = try? record.resolve() else { throw LinkingError.notRunning }
+        return members.links(for: journal).resolve(resolved).shares[person]?.scope != nil
+    }
+
+    /// The records sharing reads and writes, and the journal they are under.
     private struct SharingState {
         let members: SyncMembershipStore
         let journal: UUID
-        let identity: SyncIdentity
         let stateDirectory: URL
     }
 
-    /// The running sync's records, journal and identity, or with sync off the same as this
-    /// device saved them. Throws ``LinkingError/notRunning`` when the journal cannot sync here
-    /// or this device never joined one.
-    private func sharingState() throws -> SharingState {
-        guard let lastStart, lastStart.eligible else { throw LinkingError.notRunning }
+    /// The running sync's records and journal, or with sync off the same as this device saved
+    /// them; `nil` on a device that has named no journal. Throws ``LinkingError/notRunning``
+    /// when the journal cannot sync here, or a replacement or Delete Everything is about to
+    /// rewrite what is saved.
+    private func sharingState() throws -> SharingState? {
+        guard let lastStart, lastStart.eligible, Self.pendingReplacement == nil else { throw LinkingError.notRunning }
         if let running {
             return SharingState(
-                members: running.members, journal: running.engine.replica.journal, identity: running.identity,
-                stateDirectory: lastStart.stateDirectory,
+                members: running.members, journal: running.engine.replica.journal, stateDirectory: lastStart.stateDirectory,
             )
         }
         let members = SyncMembershipStore(stateDirectory: lastStart.stateDirectory)
-        guard let journal = members.joinedJournal else { throw LinkingError.notRunning }
-        return try SharingState(
-            members: members, journal: journal, identity: SyncIdentity.load(), stateDirectory: lastStart.stateDirectory,
-        )
+        guard let journal = Self.namedJournal(in: members) else { return nil }
+        return SharingState(members: members, journal: journal, stateDirectory: lastStart.stateDirectory)
     }
 }
 

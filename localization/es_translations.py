@@ -75,6 +75,7 @@ ES = {
     "This device stops syncing. Your journal stays here and on your other devices.": "Este dispositivo deja de sincronizar. Tu diario se queda aquí y en tus otros dispositivos.",
     "Added": "Añadido",
     "Last Synced": "Última sincronización",
+    "Waiting for %@ to accept…": "Esperando a que %@ acepte…",
     "Waiting for %@ to add this device.": "Esperando a que %@ añada este dispositivo.",
     "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": "En un dispositivo que tenga tu diario, ve a Ajustes ▸ Compartir ▸ Añadir un dispositivo para obtener un código.",
     # Sync: joining a device and the device list

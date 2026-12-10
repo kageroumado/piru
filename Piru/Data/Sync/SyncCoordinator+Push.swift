@@ -46,11 +46,14 @@ extension SyncCoordinator {
     /// answering whether new data actually landed.
     func runBackgroundPushPass(container: ModelContainer, eligible: Bool, stateDirectory: URL) async -> Bool {
         lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
-        guard eligible, Self.isEnabled else { return false }
+        guard eligible, Self.isEnabled, !awaitsRelaunch else { return false }
         let wasRunning = running != nil
         if running?.container != ObjectIdentifier(container) {
             stop()
-            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory) else { return false }
+            let token = generation
+            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory), token == generation, Self.isEnabled,
+                  running == nil
+            else { return false }
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return false }
             await announce(engine)
         }

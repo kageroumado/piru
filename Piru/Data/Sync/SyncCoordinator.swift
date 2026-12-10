@@ -55,16 +55,21 @@ final class SyncCoordinator {
     private(set) var lastPassMergedChanges = false
     /// When this device last read the mailboxes its paired people write to (``linkedPass(_:)``).
     var linkPolledAt: Int64 = 0
-    /// Set while ``resetSync(leavingAccount:)`` runs.
+    /// The store's file was replaced under the open container (an undone merge): no engine
+    /// starts over that container, which still holds the store from before, until Piru is
+    /// relaunched.
+    var awaitsRelaunch = false
+    /// Set while ``resetSync(leavingAccount:undoingMerge:restarting:)`` runs.
     private var isResetting = false
     /// The account's journal this device would join with its admission key, while that waits for
     /// the person's answer: this device holds entries, and sync does not start until they say
     /// both journals are theirs (``answerAccountMerge(merging:)``).
     var accountMerge: SyncAccountMerge?
-    /// The account's journal the person agreed to merge this device's entries into.
-    var approvedAccountMerge: UUID?
+    /// The account's journal the person agreed to merge this device's entries into, until the
+    /// next start joins it or finds it gone.
+    var approvedAccountMerge: SyncAccountMerge?
     /// The copy ``setAsideBeforeMerge()`` made for the merge under way, until
-    /// ``recordMerge(journal:with:)`` ties it to the journal joined.
+    /// ``recordMerge(journal:with:ids:now:)`` ties it to the journal joined.
     var mergeCopy: URL?
     /// For each person this device is steward of, the links, followed and membership records'
     /// digests it last followed from: nothing new to follow while all three are unchanged.
@@ -120,6 +125,15 @@ final class SyncCoordinator {
             return try SyncFolderTransport.journal(root: folder)
         }
         return relayURL.map { _ in relayJournal().journal }
+    }
+
+    /// The journal this device syncs when it has named one: the one it joined, or the one it
+    /// founded. Through the relay it makes nothing, so a read with sync off leaves a device
+    /// that never synced as it is.
+    nonisolated static func namedJournal(in members: SyncMembershipStore) -> UUID? {
+        if let joined = members.joinedJournal { return joined }
+        if let folder { return try? SyncFolderTransport.journal(root: folder) }
+        return relayURL.flatMap { _ in namedRelayJournal() }
     }
 
     nonisolated static var folder: URL? {
@@ -187,7 +201,7 @@ final class SyncCoordinator {
         Self.clearRelayDefaults()
     }
 
-    private nonisolated static var pendingReplacement: Replacement? {
+    nonisolated static var pendingReplacement: Replacement? {
         UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
     }
 
@@ -223,16 +237,20 @@ final class SyncCoordinator {
     /// the other devices.
     func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
         lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
-        guard eligible, Self.isEnabled else {
+        guard eligible, Self.isEnabled, !awaitsRelaunch else {
             stop()
             return
         }
         if running?.container != ObjectIdentifier(container) {
             stop()
-            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory) else { return }
+            var token = generation
+            // A stop, a switch turned off or another start may run while the join awaits.
+            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory), token == generation, Self.isEnabled,
+                  running == nil
+            else { return }
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return }
             watch()
-            let token = generation
+            token = generation
             await announce(engine)
             guard token == generation else { return }
         }
@@ -265,15 +283,19 @@ final class SyncCoordinator {
     func turnOn() async -> JoinContext? {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
         Self.clearRemoval()
-        guard let lastStart, lastStart.eligible else { return nil }
+        guard let lastStart, lastStart.eligible, !awaitsRelaunch else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
             stop()
-            guard await joinSameAccountIfAlone(stateDirectory: lastStart.stateDirectory) else { return nil }
-            guard let engine = makeEngine(container: lastStart.container, stateDirectory: lastStart.stateDirectory) else {
-                return nil
+            let token = generation
+            guard await joinSameAccountIfAlone(stateDirectory: lastStart.stateDirectory), Self.isEnabled else { return nil }
+            // A start that ran while the join awaited built the engine already.
+            if running == nil {
+                guard token == generation,
+                      let engine = makeEngine(container: lastStart.container, stateDirectory: lastStart.stateDirectory)
+                else { return nil }
+                watch()
+                await announce(engine)
             }
-            watch()
-            await announce(engine)
         }
         await wantPush()
         Task(name: "First sync pass") { await resume() }
@@ -325,8 +347,9 @@ final class SyncCoordinator {
     /// profiles, the old relay mailbox is deleted, and `leavingAccount` tells the journal's other
     /// devices this one is leaving (``announceDeparture(undoingMerge:)``, which `undoingMerge`
     /// marks as the undo of a merge) and removes the left journal from
-    /// iCloud Keychain even when `running == nil` (e.g. unreadable membership record).
-    func resetSync(leavingAccount: Bool = false, undoingMerge: Bool = false) async throws {
+    /// iCloud Keychain even when `running == nil` (e.g. unreadable membership record). With
+    /// `restarting` off, sync stays stopped on the fresh journal's name until the next start.
+    func resetSync(leavingAccount: Bool = false, undoingMerge: Bool = false, restarting: Bool = true) async throws {
         // One reset at a time: a removal merged while this one waits on the network would
         // otherwise start a second, and this one would then delete the state the second made.
         guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return }
@@ -337,7 +360,7 @@ final class SyncCoordinator {
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
         let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         if leavingAccount {
-            await announceDeparture(undoingMerge: undoingMerge)
+            await announceDeparture(undoingMerge: undoingMerge, stateDirectory: stateDirectory)
         }
         await unregisterPush()
         if leavingAccount {
@@ -357,7 +380,9 @@ final class SyncCoordinator {
         SyncLinkedSharers.record([])
         SyncAdoptedPairings.shared.forgetAll()
         try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
-        await resume()
+        if restarting {
+            await resume()
+        }
     }
 
     /// Another device removed this one, and the record that says so arrived: sync turns off and
