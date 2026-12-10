@@ -50,14 +50,12 @@ struct DataStorageView: View {
             FolderCopySection()
             ExportImportSection(
                 isGenerating: model.isGenerating,
+                isOpeningICloudBackup: model.isOpeningICloudBackup,
                 onExportPlain: exportPlain,
                 onExportEncrypted: { showingExportPassphrase = true },
                 onImport: { showingImporter = true },
                 onImportSpreadsheet: { navigator.present(.spreadsheetImport) },
-                onRestoreICloud: {
-                    model.prepareICloudRestore()
-                    showingStrategyDialog = true
-                },
+                onRestoreICloud: restoreFromICloud,
             )
             SubstanceDatabaseSection()
             HowEncryptionWorksSection()
@@ -180,6 +178,20 @@ struct DataStorageView: View {
     private func handlePickedFile(_ result: Result<URL, Error>) {
         Task {
             lockedBackup = await model.importPickedFile(result, context: modelContext)
+        }
+    }
+
+    /// A backup this device can't open goes through the same unlock as a
+    /// picked file, then on to the merge-or-replace choice.
+    private func restoreFromICloud() {
+        guard !model.isOpeningICloudBackup else { return }
+        // Immediate, so the busy flag is set before a second tap can pass the guard.
+        Task.immediate(name: "Open iCloud backup for restore") {
+            switch await model.prepareICloudRestore() {
+            case .ready: showingStrategyDialog = true
+            case let .locked(backup): lockedBackup = backup
+            case .failed: break
+            }
         }
     }
 
@@ -478,6 +490,7 @@ private struct BackupStatusRow: View {
 
 private struct ExportImportSection: View {
     let isGenerating: Bool
+    let isOpeningICloudBackup: Bool
     let onExportPlain: (ExportFormat) -> Void
     let onExportEncrypted: () -> Void
     let onImport: () -> Void
@@ -519,6 +532,7 @@ private struct ExportImportSection: View {
                     title: "Restore Latest iCloud Backup",
                     subtitle: "From your automatic iCloud backups",
                     systemImage: "arrow.clockwise.icloud",
+                    showSpinner: isOpeningICloudBackup,
                     action: onRestoreICloud,
                 )
             }

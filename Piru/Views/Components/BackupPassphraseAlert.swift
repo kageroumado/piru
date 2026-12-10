@@ -3,8 +3,9 @@ import SwiftUI
 extension View {
     /// Unlocks an encrypted backup once `backup` is set: asks for its passphrase
     /// in an alert (again, with the reason, after a wrong one), or opens it with
-    /// this device's backup key when it was sealed with that. Hands the plaintext
-    /// payload to `onUnlock` and clears `backup` either way.
+    /// this device's backup key when it was sealed with that, asking for the
+    /// key of the device that made it when this device lacks it. Hands the
+    /// plaintext payload to `onUnlock` and clears `backup` either way.
     func backupPassphraseAlert(
         for backup: Binding<BackupFileImport.LockedBackup?>,
         onUnlock: @escaping (Data) -> Void,
@@ -23,6 +24,10 @@ private struct BackupPassphraseAlert: ViewModifier {
     @State private var promptFailure: String?
     /// Why a backup sealed with a device key didn't open.
     @State private var keyFailure: String?
+    /// A backup sealed with a device key this device lacks, until a typed key opens it.
+    @State private var needsKey: BackupFileImport.LockedBackup?
+    /// The payload the typed key opened, handed on once the key sheet has closed.
+    @State private var openedWithKey: Data?
 
     func body(content: Content) -> some View {
         content
@@ -52,6 +57,11 @@ private struct BackupPassphraseAlert: ViewModifier {
             } message: { message in
                 Text(message)
             }
+            .sheet(item: $needsKey, onDismiss: handOnOpenedWithKey) { locked in
+                EnterBackupKeySheet(purpose: .backupFile) { text in
+                    openedWithKey = try await BackupFileImport.unlock(locked, keyText: text)
+                }
+            }
     }
 
     private var keyFailureBinding: Binding<Bool> {
@@ -64,6 +74,11 @@ private struct BackupPassphraseAlert: ViewModifier {
                 let plaintext = try await BackupFileImport.unlock(locked, passphrase: passphrase)
                 finish()
                 onUnlock(plaintext)
+            } catch BackupCrypto.BackupError.deviceKeyUnavailable {
+                // Made on another device whose key never reached this one:
+                // the key that device shows opens it here.
+                finish()
+                needsKey = locked
             } catch {
                 if locked.needsPassphrase {
                     self.passphrase = ""
@@ -75,6 +90,14 @@ private struct BackupPassphraseAlert: ViewModifier {
                 }
             }
         }
+    }
+
+    /// The caller's next step (a merge-or-replace dialog) is presented only
+    /// once the key sheet is gone.
+    private func handOnOpenedWithKey() {
+        guard let plaintext = openedWithKey else { return }
+        openedWithKey = nil
+        onUnlock(plaintext)
     }
 
     private func finish() {

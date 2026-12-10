@@ -90,10 +90,20 @@ nonisolated enum BackupCrypto {
             case .malformed:
                 String(localized: "This file isn't a valid Piru backup.")
             case .deviceKeyUnavailable:
-                String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.")
+                BackupError.deviceKeyUnavailableMessage
             case .keychainFailure:
                 String(localized: "Couldn't access the secure keychain.")
             }
+        }
+
+        /// On Android the key comes from the device that made the backup,
+        /// the only place that shows it.
+        private static var deviceKeyUnavailableMessage: String {
+            #if os(Android)
+                return String(localized: "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
+            #else
+                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.")
+            #endif
         }
     }
 
@@ -369,9 +379,19 @@ nonisolated enum BackupCrypto {
     /// Whether `key` is the device key that sealed `envelopeData`: the
     /// backup is opened with it, so a yes is certain.
     static func deviceKey(_ key: Data, opens envelopeData: Data) -> Bool {
-        guard key.count == keyByteCount, let env = try? inspect(envelopeData), env.kind == .deviceKey else { return false }
+        (try? decrypt(envelopeData, deviceKey: key)) != nil
+    }
+
+    /// Opens a backup sealed with a device key using `key`, the key as
+    /// another device exported it, leaving this device's own key as it is.
+    /// Throws ``BackupError/decryptionFailed`` when `key` is not the one that
+    /// sealed it, and ``BackupError/malformed`` for a passphrase backup.
+    static func decrypt(_ envelopeData: Data, deviceKey key: Data) throws -> Data {
+        let env = try inspect(envelopeData)
+        guard env.kind == .deviceKey else { throw BackupError.malformed }
+        guard key.count == keyByteCount else { throw BackupError.decryptionFailed }
         let aad = headerAAD(format: env.format, kind: .deviceKey, kdf: nil, keyID: env.keyID)
-        return (try? open(env.sealed, using: SymmetricKey(data: key), aad: aad)) != nil
+        return try open(env.sealed, using: SymmetricKey(data: key), aad: aad)
     }
 
     // MARK: - Decrypt

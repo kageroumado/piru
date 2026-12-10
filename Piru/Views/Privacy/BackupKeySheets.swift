@@ -52,6 +52,15 @@ struct BackupKeySheet: View {
 
 /// Asks for a backup key another device showed.
 struct EnterBackupKeySheet: View {
+    /// What the key is entered for, which decides what the sheet says it does.
+    enum Purpose {
+        /// The key becomes this device's backup key.
+        case thisDevice
+        /// The key opens one backup file and is kept nowhere.
+        case backupFile
+    }
+
+    var purpose = Purpose.thisDevice
     /// Takes the key as typed. Throwing keeps the sheet up with the reason shown.
     let submit: (_ text: String) async throws -> Void
 
@@ -73,7 +82,12 @@ struct EnterBackupKeySheet: View {
                     if let message {
                         Text(message).foregroundStyle(.cautionText)
                     } else {
-                        Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.")
+                        switch purpose {
+                        case .thisDevice:
+                            Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.")
+                        case .backupFile:
+                            Text("This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
+                        }
                     }
                 }
                 .listRowBackground(CardBackground())

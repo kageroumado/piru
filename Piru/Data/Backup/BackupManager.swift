@@ -69,7 +69,7 @@ final class BackupManager {
             case .notABackupKey:
                 String(localized: "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.")
             case .keyDoesNotOpenBackup:
-                String(localized: "That key doesn't open the backup on this device.")
+                String(localized: "That key doesn't open this backup.")
             case .folderUnreachable:
                 String(localized: "Piru can no longer reach this folder. Choose it again to keep backing up.")
             case .unavailable:
@@ -1098,11 +1098,18 @@ final class BackupManager {
     /// it's not yet local.
     @discardableResult
     func restoreFromICloud(passphrase: String?, strategy: RestoreStrategy, context: ModelContext) async throws -> Bool {
+        let data = try await iCloudBackupEnvelope()
+        return try await applyRestore(envelope: data, passphrase: passphrase, strategy: strategy, context: context)
+    }
+
+    /// The latest automatic iCloud backup as it is sealed, downloaded first if
+    /// it's not yet local.
+    func iCloudBackupEnvelope() async throws -> Data {
         guard reachesSealedBackups else { throw ManagerError.noBackupFound }
         guard let data = try await Task.detached(operation: { try Self.readICloud() }).value else {
             throw ManagerError.noBackupFound
         }
-        return try await applyRestore(envelope: data, passphrase: passphrase, strategy: strategy, context: context)
+        return data
     }
 
     private func applyRestore(
