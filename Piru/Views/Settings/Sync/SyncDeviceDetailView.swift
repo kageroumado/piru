@@ -46,7 +46,7 @@ struct SyncDeviceDetailView: View {
                     if isThisDevice {
                         Text("Remove This Device…")
                     } else {
-                        Text("Remove \(member.displayName)")
+                        Text("Remove \(member.displayName)…")
                     }
                 }
                 .frame(maxWidth: .infinity)

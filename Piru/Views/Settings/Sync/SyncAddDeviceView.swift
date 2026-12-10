@@ -10,6 +10,8 @@ struct SyncAddDeviceView: View {
     var openSharing: (() -> Void)?
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncAddDeviceModel()
+    /// When the sheet opened: a merge on record from after it is this join's.
+    @State private var opened = Date()
 
     var body: some View {
         List {
@@ -44,10 +46,10 @@ struct SyncAddDeviceView: View {
                     }
                 }
             case let .added(name):
-                if SyncMergeUndoStore.current()?.devices == [name] {
+                if let merge = SyncMergeUndoStore.current(), merge.mergedAt >= opened {
                     SyncJoinOutcomeSection(
-                        symbol: "arrow.triangle.merge", title: "Journals merged",
-                        detail: "On this device and \(name). You can undo for 7 days, from Your Devices.",
+                        symbol: "arrow.triangle.merge", title: "Journals Merged",
+                        detail: "On this device and \(name). To undo, open Your Devices.",
                     )
                 } else {
                     SyncJoinOutcomeSection(
@@ -91,6 +93,12 @@ struct SyncAddDeviceView: View {
             }
         }
         .task { await model.start() }
+        // The account's question comes before any code: its sheet takes this one's place.
+        .onChange(of: model.phase) { _, phase in
+            if phase == .stopped(.accountQuestion) {
+                navigator.present(.syncAccountMerge, replacingTop: true)
+            }
+        }
         .onDisappear { model.cancel() }
     }
 }
@@ -122,7 +130,7 @@ private struct SyncJoinCodeSection: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
         } footer: {
-            Text("On your other device, open Your Devices in Piru's settings and choose Connect with a Code.")
+            Text("On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
         }
         .listRowBackground(CardBackground())
     }
@@ -270,8 +278,9 @@ extension SyncJoinProblem {
         case .failed: "The code didn't work. Start again with a new code."
         case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
+        case .accountQuestion: "Choose first whether this device's journal merges with the one on your Apple Account."
         case let .removedBefore(name):
-            "\(name) was removed from your devices earlier. On \(name), open Your Devices in Piru's settings, open its own page and choose Remove This Device. Then connect it again with a new code."
+            "\(name) was removed from your devices earlier. On \(name), open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code."
         }
     }
 }

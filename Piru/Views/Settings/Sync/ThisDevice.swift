@@ -39,7 +39,7 @@ enum ThisDevice {
         case .iPhone: "This iPhone only"
         case .iPad: "This iPad only"
         case .mac: "This Mac only"
-        case .phone: "This phone only"
+        case .phone: "This Phone only"
         }
     }
 

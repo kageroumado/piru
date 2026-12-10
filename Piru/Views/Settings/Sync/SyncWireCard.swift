@@ -20,7 +20,7 @@ struct SyncWireCard: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.xl)
             .accessibilityHidden(true)
-            Toggle(isOn: Binding(get: { isOn }, set: toggle)) {
+            Toggle(isOn: Binding(get: { isOn }, set: { toggle($0) })) {
                 Text("Send & Receive Journal")
             }
             .disabled(isBusy)
@@ -60,6 +60,9 @@ struct SyncWireSentence {
         }
         if let withPeople {
             return "\(withPeople) \(String(localized: "Encrypted end to end."))"
+        }
+        guard SyncCoordinator.joinsByAccount else {
+            return String(localized: "To add another device, use Connect with a Code.")
         }
         return String(localized: "To add an iPhone, iPad, or Mac, open Piru on it. It finds this journal through your Apple Account.")
     }

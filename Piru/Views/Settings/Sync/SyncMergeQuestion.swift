@@ -27,9 +27,9 @@ struct SyncJournalTile: View {
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .monospacedDigit()
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("entries")
-                    Text("\(holdings.sessions) sessions")
-                    Text("\(holdings.medications) medications")
+                    Text("Entries")
+                    Text("^[\(holdings.sessions) session](inflect: true)")
+                    Text("^[\(holdings.medications) medication](inflect: true)")
                 }
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
@@ -86,7 +86,7 @@ struct SyncMergeQuestionSection: View {
                         flagged: confirmation.ownersDiffer,
                     )
                 }
-                Text("Medications, inventory, and shortcuts that are on both will appear twice. You can undo for 7 days.")
+                Text(SyncMergeNote.text)
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
@@ -232,6 +232,12 @@ struct SyncShareQuestionSection: View {
             .listRowBackground(CardBackground())
         }
     }
+}
+
+/// The one line under a merge question.
+enum SyncMergeNote {
+    static let text: LocalizedStringKey =
+        "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies."
 }
 
 /// The join ended with the other owner under Sharing: what happened, and the way to what they

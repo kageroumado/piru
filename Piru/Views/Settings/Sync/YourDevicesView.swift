@@ -38,8 +38,11 @@ struct YourDevicesView: View {
                 if let device = model.mergeUndoneBy {
                     SyncMergeUndoneSection(device: device, model: model)
                 }
+                // While the account's question waits, the switch is on and nothing is exchanged:
+                // the picture is the one for off.
                 SyncWireCard(
-                    isOn: isOn, devices: otherDevices, people: wirePeople, isBusy: model.isBusy, toggle: toggle,
+                    isOn: isOn && model.accountMerge == nil, devices: otherDevices, people: wirePeople,
+                    isBusy: model.isBusy, toggle: toggle,
                 )
                 if isOn, since > 0, waitedFor == since {
                     SyncWaitingSection()
@@ -56,7 +59,9 @@ struct YourDevicesView: View {
                 if isOn, model.joiningPaused {
                     SyncJoiningPausedSection(model: model)
                 }
-                SyncConnectSection(isOn: isOn)
+                if model.accountMerge == nil {
+                    SyncConnectSection(isOn: isOn)
+                }
             }
         }
         .themedPage()
@@ -178,7 +183,6 @@ struct SyncDeviceRow: View {
                 }
                 .captionSecondary()
             }
-            .id(revision)
         } icon: {
             Image(systemName: member.symbol)
         }

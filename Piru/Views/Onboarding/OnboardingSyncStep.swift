@@ -11,6 +11,8 @@ struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @State private var connecting = false
+    /// This device holds entries and the account has a journal: the merge question is up.
+    @State private var askingMerge = false
     /// The button is adding this device to the account's journal: the wait is written when it
     /// returns, so the footer shows no button until then.
     @State private var turningOn = false
@@ -78,6 +80,9 @@ struct OnboardingSyncStep: View {
                     isOn = true
                     Task(name: "Add this device to the account's journal") {
                         await SyncCoordinator.shared.applySwitch()
+                        // A journal restored on the way here: nothing is sent until the question
+                        // is answered.
+                        askingMerge = await SyncCoordinator.shared.accountMerge != nil
                         turningOn = false
                     }
                 }
@@ -102,12 +107,20 @@ struct OnboardingSyncStep: View {
                 nav.advance()
             }
         }
-        // Onboarding covers the app's own sheets, so it presents the code screen itself. A Mac
-        // sheet sizes to its content and a List has none, so it takes the frame the app's other
-        // sheets get from SheetStackPresenter.
+        // Onboarding covers the app's own sheets, so it presents the code screen and the merge
+        // question itself. A Mac sheet sizes to its content and a List has none, so it takes the
+        // frame the app's other sheets get from SheetStackPresenter.
         .sheet(isPresented: $connecting) {
             NavigationStack {
                 SyncJoinView()
+            }
+            #if os(macOS)
+            .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)
+            #endif
+        }
+        .sheet(isPresented: $askingMerge) {
+            NavigationStack {
+                SyncAccountMergeView()
             }
             #if os(macOS)
             .frame(minWidth: 520, idealWidth: 640, minHeight: 480, idealHeight: 720)

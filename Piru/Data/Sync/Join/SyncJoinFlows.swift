@@ -19,6 +19,9 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     /// The copy this device sets aside before two journals merge could not be made, so nothing
     /// was merged.
     case noCopy
+    /// This device holds entries and its Apple Account has a journal: whether the two merge is
+    /// answered before a code is shown.
+    case accountQuestion
 
     /// What stopped the old device admitting the new one.
     static func admitting(_ error: any Error, guest: String) -> Self {
@@ -62,6 +65,8 @@ final class SyncDevicesModel {
     private(set) var mergeUndoBlocked: SyncMergeUndo.Blocked?
     /// ``undoMerge()`` put the copy from before the merge in place: Piru must be relaunched to open it.
     private(set) var needsRestart = false
+    /// ``confirmAccountMerge()`` stopped because the copy of this device's journal could not be made.
+    private(set) var mergeCopyFailed = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// The switch, on: starts sync here and lists this device as the journal's first. On a device
@@ -82,11 +87,13 @@ final class SyncDevicesModel {
         guard !isBusy, accountMerge != nil else { return }
         isBusy = true
         actionFailed = false
+        mergeCopyFailed = false
         defer { isBusy = false }
         do {
             try await SyncCoordinator.shared.answerAccountMerge(merging: true)
         } catch {
             actionFailed = true
+            mergeCopyFailed = error is SyncJoinLocalData.CopyFailed
             log.error("Account's journal not merged: \(String(describing: error), privacy: .public)")
         }
         await load()
@@ -113,12 +120,6 @@ final class SyncDevicesModel {
         await SyncCoordinator.shared.applySwitch()
         await load()
         await SyncPeopleModel.shared.load()
-    }
-
-    /// Until when the last merge can be undone on this device; `nil` when there is none to undo
-    /// or ``mergeUndoBlocked`` says why this one cannot be.
-    var mergeUndoAvailableUntil: Date? {
-        mergeUndoBlocked == nil ? mergeUndo?.availableUntil : nil
     }
 
     /// The device that undid the merge on its side, while the person here has yet to answer:
@@ -153,7 +154,7 @@ final class SyncDevicesModel {
     }
 
     /// Keep the merged journal after another device undid the merge on its side: its notice
-    /// goes, and the merge can still be undone here until ``mergeUndoAvailableUntil``.
+    /// goes, and the merge can still be undone here while ``mergeUndo`` is on record.
     func keepMerge() {
         SyncMergeUndoStore.dismissNotice()
         mergeUndo = SyncMergeUndoStore.current()
@@ -321,7 +322,8 @@ final class SyncAddDeviceModel {
             turnedSyncOn = !wasOn
         }
         guard let context = started, let link = SyncJoinLink.current(identity: context.identity) else {
-            return end(.stopped(.unavailable))
+            let asks = await SyncCoordinator.shared.accountMerge != nil
+            return end(.stopped(asks ? .accountQuestion : .unavailable))
         }
         do {
             _ = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)

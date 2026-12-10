@@ -202,7 +202,7 @@ private struct DataBackupToolCard: View {
     @State private var lastBackup: Date?
 
     var body: some View {
-        GlanceCard(icon: "externaldrive", title: Text("Devices & Backup"), route: .dataStorage) {
+        GlanceCard(icon: "laptopcomputer.and.iphone", title: Text("Devices & Backup"), route: .dataStorage) {
             Group {
                 if let lastBackup {
                     Text("Backed up to iCloud \(lastBackup.formatted(.relative(presentation: .named)))")

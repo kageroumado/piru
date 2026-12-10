@@ -14,6 +14,8 @@ struct SyncJoinView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var model = SyncJoinModel()
+    /// When the sheet opened: a merge on record from after it is this join's.
+    @State private var opened = Date()
     @State private var text: String
     /// The invite a link or the scanner filled the field with; its secret counts only while the
     /// field still holds its code.
@@ -62,10 +64,10 @@ struct SyncJoinView: View {
             case let .joining(confirmation):
                 SyncGuestWaitingSection(confirmation: confirmation)
             case .joined:
-                if SyncMergeUndoStore.current() != nil {
+                if let merge = SyncMergeUndoStore.current(), merge.mergedAt >= opened {
                     SyncJoinOutcomeSection(
-                        symbol: "arrow.triangle.merge", title: "Journals merged",
-                        detail: "Your other devices' entries are coming over. You can undo for 7 days, from Your Devices.",
+                        symbol: "arrow.triangle.merge", title: "Journals Merged",
+                        detail: "Your other devices' entries are coming over. To undo, open Your Devices.",
                     )
                 } else {
                     SyncJoinOutcomeSection(
@@ -183,7 +185,7 @@ private struct SyncJoinEntrySection: View {
                 Text(SyncJoinProblem.invalidCode.message)
                     .foregroundStyle(.red)
             } else {
-                Text("On a device that has your journal, open Your Devices in Piru's settings and choose Connect with a Code.")
+                Text("On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
             }
         }
         .listRowBackground(CardBackground())
