@@ -305,8 +305,9 @@ struct MedDetailView: View {
     /// One row per reminder time, then the button that adds one.
     @ViewBuilder
     private var timeRows: some View {
-        ForEach(item.reminderTimesMinutes.indices, id: \.self) { index in
-            let minutes = item.reminderTimesMinutes[index]
+        // Each row carries its own value: Cancel can restore a shorter list
+        // while a row for a removed index is still being rendered.
+        ForEach(Array(item.reminderTimesMinutes.enumerated()), id: \.offset) { index, minutes in
             DatePicker(
                 selection: timeBinding(at: index),
                 displayedComponents: .hourAndMinute,
