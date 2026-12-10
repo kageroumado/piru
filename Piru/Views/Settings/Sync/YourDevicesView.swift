@@ -343,7 +343,7 @@ struct YourDevicesLink: View {
             YourDevicesView()
         } label: {
             LabeledContent {
-                Text("This iPhone only")
+                Text(ThisDevice.only)
             } label: {
                 Label("Your Devices", systemImage: "laptopcomputer.and.iphone")
             }

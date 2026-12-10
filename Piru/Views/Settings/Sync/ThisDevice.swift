@@ -1,0 +1,54 @@
+import SwiftUI
+#if canImport(UIKit)
+    import UIKit
+#endif
+
+/// What this device is called in a label: "This iPhone", "This iPad", "This Mac", or
+/// "This Phone" on Android. Sentences say "this device".
+enum ThisDevice {
+    enum Kind {
+        case iPhone
+        case iPad
+        case mac
+        case phone
+    }
+
+    static var kind: Kind {
+        #if os(macOS)
+            .mac
+        #elseif os(Android)
+            .phone
+        #else
+            UIDevice.current.userInterfaceIdiom == .pad ? .iPad : .iPhone
+        #endif
+    }
+
+    /// The row and tile title for this device.
+    static var title: LocalizedStringKey {
+        switch kind {
+        case .iPhone: "This iPhone"
+        case .iPad: "This iPad"
+        case .mac: "This Mac"
+        case .phone: "This Phone"
+        }
+    }
+
+    /// The value of a row that lists devices when this one is alone.
+    static var only: LocalizedStringKey {
+        switch kind {
+        case .iPhone: "This iPhone only"
+        case .iPad: "This iPad only"
+        case .mac: "This Mac only"
+        case .phone: "This phone only"
+        }
+    }
+
+    static var symbol: String {
+        switch kind {
+        case .iPhone: "iphone"
+        case .iPad: "ipad"
+        case .mac: "laptopcomputer"
+        case .phone: "smartphone"
+        }
+    }
+}
