@@ -3204,6 +3204,8 @@ ES = {
     "Unknown": "Desconocido",
     "unknown amount": "cantidad desconocida",
     "Unknown amount": "Cantidad desconocida",
+    "Don’t count against my inventory": "No descontar de mi inventario",
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": "Activa esta opción solo si usas las existencias de otra persona en vez de las tuyas.",
     "unknown date": "fecha desconocida",
     "Unlikely to dominate": "Poco probable que domine",
     "Unlock %@ · %@": "Desbloquear %@ · %@",

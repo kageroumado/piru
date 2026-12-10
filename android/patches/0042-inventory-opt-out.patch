@@ -1,0 +1,46 @@
+Persist per-dose inventory opt-out and exclude opted-out doses from inventory calculations.
+
+diff --git a/Piru/Data/Services/InventoryService.swift b/Piru/Data/Services/InventoryService.swift
+index e4fe80b4..6397a749 100644
+--- a/Piru/Data/Services/InventoryService.swift
++++ b/Piru/Data/Services/InventoryService.swift
+@@ -129,7 +129,7 @@ enum InventoryMath {
+         var assigned: [ObjectIdentifier: [DoseEntry]] = [:]
+         for (group, siblings) in groups {
+             // A dose of unknown amount cannot be drawn down from stock.
+-            for dose in buckets[group.key] ?? [] where dose.saltForm == group.saltForm && !dose.isUnknownDose {
++            for dose in buckets[group.key] ?? [] where dose.saltForm == group.saltForm && !dose.isUnknownDose && !dose.doesNotCountAgainstInventory {
+                 guard let owner = owner(of: dose, among: siblings) else { continue }
+                 assigned[ObjectIdentifier(owner), default: []].append(dose)
+             }
+diff --git a/Shared/Models/DoseEntry.swift b/Shared/Models/DoseEntry.swift
+index 487d87fb..59e46c78 100644
+--- a/Shared/Models/DoseEntry.swift
++++ b/Shared/Models/DoseEntry.swift
+@@ -151,6 +151,10 @@ final class DoseEntry {
+     /// survives later edits to the template. Defaults `false`.
+     var isBackgroundMed: Bool = false
+ 
++    /// Whether this journal entry is excluded from tracked inventory. Defaults
++    /// to `false`, so existing entries continue to count as before.
++    var doesNotCountAgainstInventory: Bool = false
++
+     /// Optional place where the dose was taken — a human-readable name (an Apple
+     /// Maps POI, an address, or a reverse-geocoded current location). Stored
+     /// alongside ``latitude``/``longitude`` so the journal can show the spot on a
+@@ -297,6 +301,7 @@ final class DoseEntry {
+         notes: String? = nil,
+         tags: [String] = [],
+         isBackgroundMed: Bool = false,
++        doesNotCountAgainstInventory: Bool = false,
+         locationName: String? = nil,
+         latitude: Double? = nil,
+         longitude: Double? = nil,
+@@ -327,6 +332,7 @@ final class DoseEntry {
+         self.notes = notes
+         self.tagsRaw = tags.isEmpty ? nil : tags.joined(separator: ",")
+         self.isBackgroundMed = isBackgroundMed
++        self.doesNotCountAgainstInventory = doesNotCountAgainstInventory
+         self.locationName = locationName
+         self.latitude = latitude
+         self.longitude = longitude

@@ -3828,6 +3828,8 @@ TR: dict[str, str] = {
     "Unknown": "Bilinmiyor",
     "unknown amount": "bilinmeyen miktar",
     "Unknown amount": "Bilinmeyen miktar",
+    "Don’t count against my inventory": "Envanterimden düşme",
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": "Bunu yalnızca kendi stoğun yerine başka birinin stoğunu kullanıyorsan aç.",
     "unknown date": "bilinmeyen tarih",
     "Unlikely to dominate": "Baskın olması olası değil",
     "Unlink %@'s Session": "Seans bağlantısını kaldır: %@",

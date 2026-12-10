@@ -3565,6 +3565,8 @@ FR: dict[str, str] = {
     "Universal recovery basics": "Bases universelles de récupération",
     "Unknown": "Inconnu",
     "Unknown amount": "Quantité inconnue",
+    "Don’t count against my inventory": "Ne pas déduire de mon stock",
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": "Active cette option uniquement si tu utilises le stock de quelqu’un d’autre plutôt que le tien.",
     "Unlikely to dominate": "Peu susceptible de dominer",
     "Unlink %@'s Session": "Délier la session de %@",
     "Unlock": "Déverrouiller",
