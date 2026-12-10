@@ -328,15 +328,17 @@ enum ShareReceiver {
     }
 
     /// Someone already paired whom a newcomer could pass for: the same name
-    /// to the eye, the same emoji in any skin tone or presentation, or the
-    /// same key. A pairing link or a share from someone unpaired carries
-    /// whatever name and emoji its sender chose.
+    /// to the eye as theirs or as the one this device shows them under, the
+    /// same emoji in any skin tone or presentation, or the same key. A
+    /// pairing link or a share from someone unpaired carries whatever name
+    /// and emoji its sender chose.
     static func lookalike(
         name: String, avatar: ProfileAvatar, key: Data, directory: ProfileDirectory = .shared,
     ) -> PiruPerson? {
         let emoji = avatar.kind == .emoji ? PairingCode.emojiSkeleton(avatar.text) : nil
         return directory.people.first { person in
-            PairingCode.namesLookAlike(person.profile.name, name)
+            PairingCode.namesLookAlike(person.theirName, name)
+                || PairingCode.namesLookAlike(person.profile.name, name)
                 || person.publicKey == key
                 || (person.profile.avatar.kind == .emoji && PairingCode.emojiSkeleton(person.profile.avatar.text) == emoji)
         }
@@ -366,13 +368,13 @@ enum ShareReceiver {
         if let existing = directory.person(id: code.personID), existing.publicKey == code.publicKey {
             guard let shownTo, shownTo != existing.pairedAs else { return existing }
             return try directory.savePerson(
-                personID: existing.id, name: existing.profile.name, avatar: existing.profile.avatar,
+                personID: existing.id, name: existing.theirName, avatar: existing.profile.avatar,
                 publicKey: existing.publicKey, pairedAs: shownTo,
             )
         }
-        let profile = directory.person(id: code.personID)?.profile
+        let known = directory.person(id: code.personID)
         return try directory.savePerson(
-            personID: code.personID, name: profile?.name ?? code.name, avatar: profile?.avatar ?? code.avatar,
+            personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey,
         )
     }

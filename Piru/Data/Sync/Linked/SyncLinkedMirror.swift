@@ -33,7 +33,7 @@ enum SyncLinkedMirror {
         guard !people.isEmpty else { return [] }
         guard let identity = identities.existingIdentity(for: owner.id) else { return nil }
         return people.sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { SyncPairing(person: $0.id, name: $0.profile.name, key: $0.publicKey, identity: identity) }
+            .map { SyncPairing(person: $0.id, name: $0.theirName, key: $0.publicKey, identity: identity) }
     }
 
     /// Read-only containers for paired people currently shared with in `.sessions` scope, so

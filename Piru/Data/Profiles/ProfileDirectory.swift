@@ -584,7 +584,8 @@ final class ProfileDirectory {
     // MARK: - People
 
     /// Pair with someone, or take a newer name and avatar for someone already
-    /// paired. A person keeps the color this device gave them.
+    /// paired. A person keeps the color this device gave them, and the name
+    /// the user gave them here (``PiruPerson/localName``).
     ///
     /// A paired person's key changes only with `replacingKey`: anyone can make
     /// a code or a share that claims someone's person id, so a new key for a
@@ -612,10 +613,10 @@ final class ProfileDirectory {
                 throw SessionSharingError.keyChanged(name: next[index].profile.name)
             }
             var updated = next[index]
-            updated.profile.name = trimmed
+            updated.take(theirName: trimmed)
             updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed)
             person = PiruPerson(
-                profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt,
+                profile: updated.profile, ownName: updated.ownName, publicKey: publicKey, pairedAt: updated.pairedAt,
                 pairedAs: pairedAs ?? updated.pairedAs,
             )
             next[index] = person
@@ -636,6 +637,20 @@ final class ProfileDirectory {
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
         return person
+    }
+
+    /// Shows `id` under `name` on this device, whatever they call themselves;
+    /// `nil` or an empty name shows them under their own again.
+    func setLocalName(_ name: String?, forPerson id: UUID) throws {
+        guard let index = pairedPeople.firstIndex(where: { $0.id == id }), person(id: id) != nil else {
+            throw DirectoryError.unknownProfile
+        }
+        let cleaned = name.map(PairingCode.cleanName) ?? ""
+        var next = pairedPeople
+        next[index].setLocalName(cleaned.isEmpty ? nil : cleaned)
+        guard next[index] != pairedPeople[index] else { return }
+        try PeopleRegistry.save(next, to: directory)
+        pairedPeople = next
     }
 
     /// Unpair someone and set aside what they shared, the way a deleted

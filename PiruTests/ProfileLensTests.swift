@@ -125,6 +125,55 @@ struct ProfileLensTests {
     }
 
     @Test
+    func `A name given to a person here survives the names they send`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let key = Data(repeating: 7, count: 32)
+        let sam = try directory.savePerson(personID: UUID(), name: "Sam", avatar: .monogram(for: "Sam"), publicKey: key)
+        #expect(sam.localName == nil)
+        #expect(sam.theirName == "Sam")
+
+        try directory.setLocalName("  Sam K. ", forPerson: sam.id)
+        var shown = try #require(directory.person(id: sam.id))
+        #expect(shown.profile.name == "Sam K.")
+        #expect(shown.localName == "Sam K.")
+        #expect(shown.theirName == "Sam")
+        #expect(directory.profile(id: sam.id)?.name == "Sam K.")
+
+        // They rename themselves: the name here stays, theirs follows.
+        try directory.savePerson(personID: sam.id, name: "Samuel", avatar: .monogram(for: "Samuel"), publicKey: key)
+        shown = try #require(directory.person(id: sam.id))
+        #expect(shown.profile.name == "Sam K.")
+        #expect(shown.theirName == "Samuel")
+        #expect(try #require(fixture.relaunched().person(id: sam.id)) == shown)
+
+        // Cleared, or set to the name they already go by, they show under their own.
+        try directory.setLocalName("", forPerson: sam.id)
+        shown = try #require(directory.person(id: sam.id))
+        #expect(shown.profile.name == "Samuel")
+        #expect(shown.ownName == nil)
+        try directory.setLocalName("Samuel", forPerson: sam.id)
+        #expect(directory.person(id: sam.id)?.ownName == nil)
+        #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.setLocalName("X", forPerson: UUID()) }
+    }
+
+    @Test
+    func `A newcomer looks like someone by their own name or the name given here`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let sam = try directory.savePerson(
+            personID: UUID(), name: "Sam", avatar: .monogram(for: "Sam"), publicKey: Data(repeating: 7, count: 32),
+        )
+        try directory.setLocalName("Sam K.", forPerson: sam.id)
+        let newcomer = Data(repeating: 8, count: 32)
+        for name in ["Sam", "Sam K."] {
+            let found = ShareReceiver.lookalike(name: name, avatar: .monogram(for: "Zed"), key: newcomer, directory: directory)
+            #expect(found?.id == sam.id)
+        }
+        #expect(ShareReceiver.lookalike(name: "Rio", avatar: .monogram(for: "Zed"), key: newcomer, directory: directory) == nil)
+    }
+
+    @Test
     func `A write made in one lens never drops or changes the other's profiles`() async throws {
         let fixture = try LensFixture()
         let directory = fixture.directory
