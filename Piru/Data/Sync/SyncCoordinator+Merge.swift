@@ -13,11 +13,10 @@ nonisolated struct SyncAccountMerge: Hashable, Sendable {
 /// What a join that makes two journals one needs from this device first: what it holds, the
 /// person's answer on the account's path, and a copy of its store from before the merge.
 extension SyncCoordinator {
-    /// What the owner's journal holds, as a join sends it to the other device. `nil` until a
-    /// launch has named the owner's real journal.
+    /// What the owner's journal holds, as a join sends it to the other device. `nil` when the
+    /// open journal is another profile's or the decoy, or the store is sealed or unavailable.
     func joinHoldings() async -> SyncJoinHoldings? {
-        guard let lastStart, lastStart.eligible else { return nil }
-        let container = lastStart.container
+        guard let container = await journalContainer() else { return nil }
         let owner = await MainActor.run { SyncJoinLocalData.ownerName }
         return try? SyncJoinLocalData.holdings(in: ModelContext(container), owner: owner)
     }
@@ -27,6 +26,24 @@ extension SyncCoordinator {
     func holdsRecords() -> Bool {
         guard let lastStart, lastStart.eligible else { return true }
         return (try? SyncJoinLocalData.hasRecords(in: ModelContext(lastStart.container))) ?? true
+    }
+
+    /// The owner's real journal: the one the launch started sync over, or, for a
+    /// `piru://sync-join` that arrives before the launch reaches `start`, the open store under
+    /// the conditions ``joinSetup()`` falls back on.
+    private func journalContainer() async -> ModelContainer? {
+        if let lastStart {
+            return lastStart.eligible ? lastStart.container : nil
+        }
+        return await MainActor.run {
+            let directory = ProfileDirectory.shared
+            guard directory.offersSync, !StoreLaunchState.shared.sealedUntilUnlock,
+                  !StoreLaunchState.shared.storeUnavailable,
+                  let container = directory.container(for: directory.activeProfileID, writable: true),
+                  !container.isLaunchFallback
+            else { return nil }
+            return container
+        }
     }
 
     /// Before another journal merges with this device's: when this device holds records, sets a
