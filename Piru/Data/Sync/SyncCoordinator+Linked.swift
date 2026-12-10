@@ -19,6 +19,16 @@ nonisolated struct SyncLinkedStatus: Sendable {
     var linked: [SyncLinkedJournal] = []
     /// The owner's devices, which Sharing counts.
     var ownerDevices = 0
+
+    /// The people the owner's journal is shared with now, by pairing id.
+    var sharedWith: [UUID] {
+        shares.filter { $0.value.scope != nil }.keys.sorted { $0.uuidString < $1.uuidString }
+    }
+
+    /// The people whose journals this device reads.
+    var sharers: Set<UUID> {
+        Set(linked.map(\.sharer))
+    }
 }
 
 /// Linked people (relay protocol, "Linked people"): sharing the owner's journal with a paired
@@ -50,6 +60,9 @@ extension SyncCoordinator {
     enum LinkingError: Error, Equatable {
         /// Sync is off, or runs through no relay.
         case notRunning
+        /// Sync was turned on for a share and waits for the person's answer to
+        /// ``SyncCoordinator/accountMerge`` before it starts.
+        case awaitsMerge
         /// This device holds no pairing with the person, its own or another owner device's.
         case notPaired
     }
@@ -665,6 +678,28 @@ extension SyncCoordinator {
     }
 
     // MARK: Sharing the owner's journal
+
+    /// Sync running for a share, started here when it was off: sharing and following a shared
+    /// journal run on the device's one sync switch, so either turns it on. The journal's record is
+    /// founded when this device is its first, as the device list does. `startedSync` is `true`
+    /// when this call turned the switch on.
+    ///
+    /// Throws ``LinkingError/awaitsMerge`` when the account already has a journal and this device
+    /// holds entries (the person answers ``accountMerge`` first), and ``LinkingError/notRunning``
+    /// when sync cannot start here.
+    @discardableResult
+    func runForSharing(deviceName: String) async throws -> (context: JoinContext, startedSync: Bool) {
+        let wasOn = Self.isEnabled
+        var context = joinContext
+        if context == nil {
+            context = await turnOn()
+        }
+        guard let context else {
+            throw accountMerge == nil ? LinkingError.notRunning : LinkingError.awaitsMerge
+        }
+        _ = try foundRecord(context, name: deviceName)
+        return (context, !wasOn)
+    }
 
     /// Share My Journal: shares the owner's journal with the paired `person` in `scope` and sends
     /// them the invite. Sharing with someone already shared with changes what they read. This

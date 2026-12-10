@@ -20,6 +20,10 @@ final class SyncPeopleModel {
     nonisolated enum Failure: Hashable, Sendable {
         /// Sync is off or could not start on this device.
         case syncOff
+        /// Sync turned on for the share and waits for the answer to the merge question
+        /// (``SyncDevicesModel/accountMerge``): this device holds entries and the account
+        /// already has a journal.
+        case awaitsMerge
         /// This device holds no pairing with the person.
         case notPaired
         /// This device is no longer one of the journal's devices.
@@ -39,6 +43,7 @@ final class SyncPeopleModel {
         init(_ error: any Error) {
             switch error {
             case SyncCoordinator.LinkingError.notRunning: self = .syncOff
+            case SyncCoordinator.LinkingError.awaitsMerge: self = .awaitsMerge
             case SyncCoordinator.LinkingError.notPaired: self = .notPaired
             case SyncLinksRecord.SignError.notAMember, SyncMembershipRecord.SignError.notAMember: self = .notAMember
             case SyncLinksRecord.SignError.full: self = .full
@@ -87,7 +92,18 @@ final class SyncPeopleModel {
 
     /// The people the owner's journal is shared with now, by pairing id.
     var sharedWith: [UUID] {
-        status.shares.filter { $0.value.scope != nil }.keys.sorted { $0.uuidString < $1.uuidString }
+        status.sharedWith
+    }
+
+    /// How many people read the owner's journal through this device's sync, for the dialog that
+    /// turns sync off: they stop receiving from this device.
+    var sharedWithCount: Int {
+        status.sharedWith.count
+    }
+
+    /// How many people's journals this device reads, for the same dialog: it stops receiving theirs.
+    var readsFromCount: Int {
+        status.sharers.count
     }
 
     /// Whether `person` shares their journal with the owner.
@@ -99,14 +115,35 @@ final class SyncPeopleModel {
     /// it changes what they read to `scope`.
     func share(with person: UUID, scope: SyncShareScope) async {
         await run(for: person, "Journal not shared") {
-            var context = await SyncCoordinator.shared.joinContext
-            if context == nil {
-                context = await SyncCoordinator.shared.turnOn()
-            }
-            guard let context else { throw SyncCoordinator.LinkingError.notRunning }
-            // The first device to share founds the journal's record, as the device list does.
-            _ = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
+            try await startSync()
             try await SyncCoordinator.shared.share(with: person, scope: scope)
+        }
+    }
+
+    /// Accepts the journal `person` shares with the owner, turning sync on first when it is off:
+    /// their invite waits in the mailbox the two paired devices share, which only a running sync
+    /// reads. `true` once their journal is on this device; `false` when no invite of theirs has
+    /// arrived yet, and the next pass looks again.
+    @discardableResult
+    func accept(from person: UUID) async -> Bool {
+        await run(for: person, "Shared journal not accepted") {
+            try await startSync()
+            await SyncCoordinator.shared.passReadingPeople()
+        }
+        return sharesWithOwner(person)
+    }
+
+    /// Sync running for a share; the device list shows the switch it turned on.
+    private func startSync() async throws {
+        let name = SyncDeviceInfo.name
+        do {
+            if try await SyncCoordinator.shared.runForSharing(deviceName: name).startedSync {
+                await SyncDevicesModel.shared.load()
+            }
+        } catch {
+            // The switch is on and waits for the merge answer, which the device list asks for.
+            await SyncDevicesModel.shared.load()
+            throw error
         }
     }
 

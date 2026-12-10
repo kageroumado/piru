@@ -110,6 +110,34 @@ private struct Home {
 @Suite("Sync linked people: the links record")
 struct SyncLinksRecordTests {
     @Test
+    func `The status counts who reads the owner's journal and whose journals are read`() {
+        let reader = UUID()
+        let stopped = UUID()
+        let sharer = UUID()
+        func link(_ journal: UUID) -> SyncLinkedJournal {
+            SyncLinkedJournal(journal: journal, sharer: sharer, me: UUID(), sharerName: "Sam", sharerKey: Data(repeating: 1, count: 32))
+        }
+        let status = SyncLinkedStatus(
+            shares: [
+                reader: SyncLinksRecord.Share(scope: .sessions, since: 1),
+                stopped: SyncLinksRecord.Share(scope: nil, since: 2),
+            ],
+            // Two journals of one sharer count as one person.
+            linked: [link(UUID()), link(UUID())],
+        )
+        #expect(status.sharedWith == [reader])
+        #expect(status.sharers == [sharer])
+        #expect(SyncLinkedStatus().sharedWith.isEmpty)
+    }
+
+    @Test
+    func `A share that waits on the merge question is told apart from sync being off`() {
+        #expect(SyncPeopleModel.Failure(SyncCoordinator.LinkingError.awaitsMerge) == .awaitsMerge)
+        #expect(SyncPeopleModel.Failure(SyncCoordinator.LinkingError.notRunning) == .syncOff)
+        #expect(SyncPeopleModel.Failure.awaitsMerge.isLocal)
+    }
+
+    @Test
     func `Sharing makes the person a reader and writer, and their devices recipients`() throws {
         let home = try Home(scope: .sessions)
         let membership = try home.resolved.membership(over: home.own)
