@@ -267,7 +267,11 @@ nonisolated struct SyncMembershipStore: Sendable {
 enum SyncDeviceInfo {
     static var name: String {
         #if os(iOS)
-            UIDevice.current.name
+            // iOS answers with the device's kind ("iPhone") for every app that lacks the
+            // user-assigned-name entitlement, so the model tells two of them apart.
+            let given = UIDevice.current.name
+            guard given == UIDevice.current.model || given == UIDevice.current.localizedModel else { return given }
+            return SyncDeviceModelNames.byIdentifier[hardwareIdentifier] ?? given
         #elseif os(macOS)
             // The Sharing name in System Settings, read from the local configuration store:
             // `Host.current()` resolves the name through DNS on the calling thread.
@@ -276,6 +280,19 @@ enum SyncDeviceInfo {
             AndroidDeviceName.current
         #endif
     }
+
+    #if os(iOS)
+        /// `hw.machine`, such as `iPhone18,1`; a simulator answers with the model it stands for.
+        private nonisolated static var hardwareIdentifier: String {
+            #if targetEnvironment(simulator)
+                ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? ""
+            #else
+                var system = utsname()
+                uname(&system)
+                return withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+            #endif
+        }
+    #endif
 
     nonisolated static var platform: String {
         #if os(iOS)
