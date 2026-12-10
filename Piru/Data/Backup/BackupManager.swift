@@ -12,12 +12,12 @@ import Synchronization
 /// - **Automatic backup**: on each backgrounding every profile's journal is
 ///   exported and sealed with the automatic key (the device's iCloud-Keychain
 ///   key, or a passphrase-derived one). Every place it goes is opt-in:
-///   - **Device Backups ▸ Encrypted Backup** writes it into the app's own
+///   - **Device Backup ▸ Encrypted Journal** writes it into the app's own
 ///     Documents, where any device backup carries it, and takes the journal
 ///     itself out of those backups (``DeviceBackupExclusion``). **Nothing**
 ///     takes every journal out of them and writes no copy there.
-///   - **iCloud Backup** writes it to the app's iCloud Drive container.
-///   - **Back Up to a Folder** writes it into a folder the user picked, held
+///   - **Encrypted in iCloud Drive** writes it to the app's iCloud Drive container.
+///   - **Encrypted in a Folder** writes it into a folder the user picked, held
 ///     by a security-scoped bookmark: Piru's own folder in Files, or a cloud
 ///     app's, from which a shortcut or the cloud app takes it on.
 /// - **Manual encrypted export**: the user picks a passphrase; the export is
