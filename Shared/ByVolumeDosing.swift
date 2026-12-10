@@ -1,4 +1,7 @@
 import Foundation
+// The keyed LocalizedStringResource below compiles on Android only where SwiftUI is
+// imported: Skip's bridge takes its defaultValue as AndroidStringInterpolation.
+import SwiftUI
 
 // MARK: - By-Volume Dosing
 
