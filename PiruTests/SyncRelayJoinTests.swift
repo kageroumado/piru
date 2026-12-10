@@ -552,6 +552,33 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `Removing an Android device leaves joining by account on, with a fresh key`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), pixel = RelayDevice("Pixel", relay: relay)
+        try foundForAccount(mac, account: account)
+        let kept = try #require(try SyncSameAccount.usable(in: account))
+        var record = try #require(try mac.members.record(for: journal))
+        try record.admit(
+            pixel.identity.device, signingKey: pixel.identity.signingKey.publicKey.rawRepresentation,
+            agreementKey: pixel.identity.agreementKey.publicKey.rawRepresentation, name: pixel.name,
+            platform: SyncSameAccount.keychainlessPlatform, by: mac.identity, now: 3,
+        )
+        try mac.members.save(record)
+
+        try SyncSameAccount.remove(
+            pixel.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
+        )
+        let after = try #require(try SyncSameAccount.usable(in: account))
+        #expect(!SyncSameAccount.isPaused(after.resolved))
+        #expect(after.key.publicKeys != kept.key.publicKeys)
+        #expect(!after.resolved.isActive(pixel.identity.device))
+        let tablet = RelayDevice("Tablet", relay: relay)
+        try await joinByAccount(tablet, account: account)
+        try await mac.pass(journal)
+        #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
+    }
+
+    @Test
     func `A removal pauses joining by account until a device turns it back on`() async throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
