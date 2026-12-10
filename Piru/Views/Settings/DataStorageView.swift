@@ -821,6 +821,7 @@ private enum DataStorageFormat {
         case "corrupt": "Auto-recovered Data"
         case "predelete": "Before You Deleted Everything"
         case "prerestore", "before-manual-restore": "Before a Restore"
+        case StoreRecovery.mergeReason: "Before a Merge"
         case "empty-before-recovery": "Recovered Data"
         default: "Saved Copy"
         }

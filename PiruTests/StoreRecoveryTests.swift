@@ -196,6 +196,31 @@ struct StoreRecoveryTests {
         #expect(StoreRecovery.userDataCount(at: recovered) == 2)
     }
 
+    @Test
+    func `The copy before a merge leaves the store in place and lists as a deliberate copy`() throws {
+        let url = tmpStoreURL()
+        try seedStore(at: url, entries: 3)
+
+        try StoreRecovery.setAside(reason: StoreRecovery.mergeReason, at: url)
+
+        #expect(StoreRecovery.userDataCount(at: url) == 3)
+        let dir = url.deletingLastPathComponent()
+        let copies = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("default.store.premerge-") && !$0.hasSuffix("-shm") && !$0.hasSuffix("-wal") }
+        #expect(copies.count == 1)
+        #expect(StoreRecovery.userDataCount(at: dir.appendingPathComponent(copies[0])) == 3)
+        #expect(StoreRecovery.sidecarReason(copies[0]) == StoreRecovery.mergeReason)
+        #expect(StoreRecovery.intentionalReasons.contains(StoreRecovery.mergeReason))
+    }
+
+    @Test
+    func `A copy before a merge that cannot be made throws and leaves nothing behind`() throws {
+        let missing = tmpStoreURL()
+        #expect(throws: (any Error).self) { try StoreRecovery.setAside(reason: StoreRecovery.mergeReason, at: missing) }
+        let left = try FileManager.default.contentsOfDirectory(atPath: missing.deletingLastPathComponent().path)
+        #expect(left.isEmpty)
+    }
+
     // MARK: - Intermediate-schema regression (the data-loss root cause)
 
     /// A subset of the current models (`DoseEntry`, colors, daily, favorites,

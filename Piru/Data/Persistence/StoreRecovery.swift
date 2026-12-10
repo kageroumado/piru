@@ -24,7 +24,11 @@ nonisolated enum StoreRecovery {
     /// them would undo an intentional delete. They remain visible for *manual*
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
-    static let intentionalReasons: Set<String> = ["predelete", "prerestore", "prepsid", profileDeleteReason]
+    static let intentionalReasons: Set<String> = ["predelete", "prerestore", "prepsid", mergeReason, profileDeleteReason]
+
+    /// The sidecar reason of the copy set aside before another journal merges into this one
+    /// through sync.
+    static let mergeReason = "premerge"
 
     /// The sidecar reason a deleted profile's store is moved aside under.
     static let profileDeleteReason = "profiledelete"
@@ -395,6 +399,33 @@ nonisolated enum StoreRecovery {
             }
         }
         Logger.storeRecovery.notice("Snapshot taken before \(reason, privacy: .public)")
+    }
+
+    /// Copies the owner's store and its siblings to a timestamped sidecar as
+    /// ``snapshotStore(reason:at:)`` does, for a caller that must not go on without the copy:
+    /// throws when a file cannot be copied or there is no store, after taking away what it copied.
+    static func setAside(reason: String, at store: URL = ownerStoreURL()) throws {
+        let fm = FileManager.default
+        let dir = store.deletingLastPathComponent()
+        let base = store.lastPathComponent
+        let stamp = Int(Date().timeIntervalSince1970)
+        var copied: [URL] = []
+        do {
+            for suffix in storeSuffixes {
+                let src = dir.appendingPathComponent(base + suffix)
+                guard fm.fileExists(atPath: src.path) else { continue }
+                let dst = dir.appendingPathComponent("\(base).\(reason)-\(stamp)\(suffix)")
+                try fm.copyItem(at: src, to: dst)
+                copied.append(dst)
+            }
+            guard !copied.isEmpty else { throw CocoaError(.fileNoSuchFile) }
+        } catch {
+            for url in copied {
+                try? fm.removeItem(at: url)
+            }
+            throw error
+        }
+        Logger.storeRecovery.notice("Copy set aside before \(reason, privacy: .public)")
     }
 
     // MARK: - Helpers
