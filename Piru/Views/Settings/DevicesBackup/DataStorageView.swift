@@ -49,7 +49,7 @@ private struct WhereSection: View {
                 ThisDeviceStorageView(storage: storage)
             } label: {
                 LabeledContent {
-                    Text("\(storage.counts.doses) entries")
+                    Text("^[\(storage.counts.doses) entry](inflect: true)")
                 } label: {
                     Label { Text(ThisDevice.title) } icon: { Image(systemName: ThisDevice.symbol) }
                 }

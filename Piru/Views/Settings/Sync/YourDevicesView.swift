@@ -317,7 +317,7 @@ struct YourDevicesLink: View {
         } label: {
             LabeledContent {
                 if model.devices.count > 1 {
-                    Text("\(model.devices.count) devices")
+                    Text("^[\(model.devices.count) device](inflect: true)")
                 } else {
                     Text(ThisDevice.only)
                 }

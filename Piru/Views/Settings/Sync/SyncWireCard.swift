@@ -53,9 +53,7 @@ struct SyncWireSentence {
         }
         let withPeople = peopleSentence
         if deviceCount > 0 {
-            let devices = deviceCount == 1
-                ? String(localized: "Your journal stays the same on this device and your other device.")
-                : String(localized: "Your journal stays the same on this device and your \(deviceCount) other devices.")
+            let devices = String(inflecting: "Your journal stays the same on this device and your ^[\(deviceCount) other device](inflect: true).")
             return [devices, withPeople, String(localized: "Encrypted end to end.")].compactMap(\.self).joined(separator: " ")
         }
         if let withPeople {

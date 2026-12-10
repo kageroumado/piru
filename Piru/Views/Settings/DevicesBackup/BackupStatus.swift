@@ -91,7 +91,7 @@ struct BackupSummary {
             return Text(BackupKeyCopy.encryptedOpensOnly)
         case let .notBackedUp(otherDevices):
             if otherDevices > 0 {
-                return Text("It's on this device and your \(otherDevices) other devices.")
+                return Text("It's on this device and your ^[\(otherDevices) other device](inflect: true).")
             }
             return Text("It's only on this device.")
         }

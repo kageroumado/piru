@@ -66,7 +66,7 @@ private struct NotAffectedSection: View {
         Section {
             if otherDevices > 0 {
                 DeleteScopeRow(
-                    title: "Your \(otherDevices) other devices",
+                    title: "Your ^[\(otherDevices) other device](inflect: true)",
                     detail: "This device stops sending to them first. Exported files, Apple Health records, and Device Backup stay too.",
                 )
             } else {
