@@ -263,4 +263,17 @@ struct PharmacologyParametersTests {
         // "g active GHB / sodium oxybate" is grams with a basis note.
         #expect(reference("GHB") >= 1_000, "GHB's heavy dose is grams")
     }
+
+    @Test
+    func `Category classes come from the resolved category, never a losing source's label`() {
+        // Melatonin's resolved category is Supplement; erowid-tihkal's lower-priority
+        // Psychedelic row once surrogate-modeled it in the 5-HT2A pool. The same losing
+        // label sat on phenethylamine, pentylone, ethylcathinone and endomorphin-1.
+        for name in ["Melatonin", "Phenethylamine", "Pentylone", "Ethylcathinone", "Endomorphin-1"] {
+            let classes = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name).categoryClasses
+            #expect(!classes.contains(.psychedelic5HT2A), "\(name) is in the psychedelic tolerance pool")
+        }
+        // The resolved category still maps: a benzodiazepine stays in the GABA pool.
+        #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Etizolam").categoryClasses.contains(.gaba))
+    }
 }
