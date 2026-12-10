@@ -203,7 +203,7 @@ final class AppNavigator {
 
     /// Cuts every tab's and every sheet's path at its first route naming a
     /// journal row (``PushRoute/namesJournalRow``), for a wipe or a restore
-    /// that replaces the journal: the screens before it, Data & Backup
+    /// that replaces the journal: the screens before it, Devices & Backup
     /// included, stay where they are.
     func closeJournalRecords() {
         for (tab, path) in paths {

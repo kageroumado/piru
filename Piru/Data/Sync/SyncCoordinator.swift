@@ -90,7 +90,7 @@ final class SyncCoordinator {
     private static let relayPollSeconds = 300
     private nonisolated static let pendingKey = "sync.pendingReplacement"
     nonisolated static let enabledKey = "sync.enabled"
-    /// The name of the device that removed this one from its journal, for Settings ▸ Sharing; set
+    /// The name of the device that removed this one from its journal, for Your Devices; set
     /// when the removal lands and cleared when sync is turned on again.
     nonisolated static let removedFromKey = "sync.removedFrom"
     /// Set beside ``removedFromKey`` when this device had itself removed the device that removed
@@ -205,7 +205,7 @@ final class SyncCoordinator {
         UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
     }
 
-    /// Whether the owner turned sync on, in onboarding or in Settings ▸ Sharing. Off on a fresh
+    /// Whether the owner turned sync on, in onboarding or in Your Devices. Off on a fresh
     /// install: until it is on, this device makes no mailbox and nothing reaches the relay.
     nonisolated static var isEnabled: Bool {
         UserDefaults.standard.bool(forKey: enabledKey)
@@ -229,7 +229,7 @@ final class SyncCoordinator {
     }
 
     /// The last start found this device's membership record and could not read it, so sync is
-    /// off until Reset Sync.
+    /// off until Remove This Device.
     private(set) var membershipUnreadable = false
 
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
@@ -276,7 +276,7 @@ final class SyncCoordinator {
         }
     }
 
-    /// Turns sync on and answers as soon as it runs, with what Add a Device works from; the first
+    /// Turns sync on and answers as soon as it runs, with what Connect with a Code works from; the first
     /// pass and catch-up go on behind it. `nil` when sync cannot start here (no launch has named
     /// the owner's real journal yet, or the Keychain is locked), or waits for the person's answer
     /// to ``accountMerge``.
@@ -341,7 +341,7 @@ final class SyncCoordinator {
         return try (running?.identity ?? SyncIdentity.load(), stateDirectory)
     }
 
-    /// Reset Sync: leaves this device's journal membership and sync state behind and starts a
+    /// Remove This Device: leaves this device's journal membership and sync state behind and starts a
     /// fresh journal that this device founds under a new identity, from the data it holds. No
     /// record on the device is touched; linked mirrors preserve user-logged entries into local
     /// profiles, the old relay mailbox is deleted, and `leavingAccount` tells the journal's other
@@ -390,8 +390,8 @@ final class SyncCoordinator {
     }
 
     /// Another device removed this one, and the record that says so arrived: sync turns off and
-    /// the mailbox goes, then the device starts over as Reset Sync does, keeping every entry, so
-    /// its next Join is a new device's. Settings ▸ Sharing says who removed it.
+    /// the mailbox goes, then the device starts over as Remove This Device does, keeping every entry, so
+    /// its next Join is a new device's. Your Devices says who removed it.
     private func removed(_ removal: SyncMembershipGossip.Removal) async {
         log.notice("This device was removed from its journal")
         UserDefaults.standard.set(removal.remover, forKey: Self.removedFromKey)

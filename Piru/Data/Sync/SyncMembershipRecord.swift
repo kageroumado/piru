@@ -983,7 +983,7 @@ nonisolated struct SyncMembershipRecord: Hashable, Codable, Sendable {
     /// admission key, which every removal retires. Those stand, and take with them what they
     /// void (the protocol spec's accepted limit). The remover resets as any removed device does (sync off, a new
     /// identity, its data kept) and joins again with a code from a device still in. Should a
-    /// fight leave no device standing, Reset Sync on any device starts a fresh journal from that
+    /// fight leave no device standing, Remove This Device on any device starts a fresh journal from that
     /// device's data, and the others join it with a code.
     ///
     /// The answer depends on the journal, the anchor and the statements with the keys they

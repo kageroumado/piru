@@ -85,14 +85,14 @@ struct LogDoseTip: Tip {
 }
 
 /// Once the user has logged a dose, points at the ••• menu to say where backups and export/import
-/// live (Tools › Data & Backup) and where preferences do (Settings) — the one thing the tour
+/// live (Tools › Devices & Backup) and where preferences do (Settings) — the one thing the tour
 /// deliberately doesn't cover.
 struct SettingsDataTip: Tip {
     var title: Text {
         Text("Your data lives here")
     }
     var message: Text? {
-        Text("Backups, export & import are under Tools › Data & Backup; preferences are under Settings.")
+        Text("Backups, export & import are under Tools › Devices & Backup; preferences are under Settings.")
     }
     var image: Image? {
         Image(systemName: "gearshape")

@@ -2,11 +2,11 @@ import Foundation
 import os
 
 extension SyncCoordinator {
-    /// How long Reset Sync waits for the relay to take this device's departure. Past it the reset
+    /// How long Remove This Device waits for the relay to take this device's departure. Past it the reset
     /// goes on, and a device the word never reached lists this one until someone removes it there.
     private static let departureWait: Duration = .seconds(6)
 
-    /// Reset Sync, before the mailbox goes: tells the journal's other active devices this one is
+    /// Remove This Device, before the mailbox goes: tells the journal's other active devices this one is
     /// leaving, so one of them signs its removal and none goes on listing it or sealing to it.
     /// Sent once, since the identity that could send it again is given up with the reset.
     /// `undoingMerge` marks it as the undo of a merge, which the other devices show. With sync

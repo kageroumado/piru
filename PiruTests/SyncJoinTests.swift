@@ -280,7 +280,7 @@ struct SyncJoinCodeTests {
     }
 
     @Test
-    func `A sync-join link opens Join with a Code with the code filled in`() throws {
+    func `A sync-join link opens Connect with a Code with the code filled in`() throws {
         let code = try #require(SyncJoinCode(parsing: "42 piano wrist echo"))
         let outcome = try #require(DeepLink.decode(code.url))
         #expect(outcome.sheet == .syncJoin(code: "42 piano wrist echo"))

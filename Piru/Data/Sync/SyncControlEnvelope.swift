@@ -24,7 +24,7 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case pairings([SyncPairing])
     /// A reader stopped following the journal, sent to the sharer's devices.
     case leave(SyncLinkedLeave)
-    /// A device is leaving its journal (Reset Sync), sent to the journal's other active devices.
+    /// A device is leaving its journal (Remove This Device), sent to the journal's other active devices.
     case depart(SyncDeviceDeparture)
 
     private static let prefixes = [
@@ -56,7 +56,7 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     }
 }
 
-/// A device's word that it is leaving its journal (Reset Sync). A removal is signed by another
+/// A device's word that it is leaving its journal (Remove This Device). A removal is signed by another
 /// member (``SyncMembershipRecord/resolve()`` counts none a device signs of itself), so the leaving
 /// device asks: each active device that takes this signs the sender's removal, as Remove does.
 /// The relay names the sending device, and only an active device of the journal is heard.
@@ -250,7 +250,7 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
-    /// Why this device is out of a journal, as Settings ▸ Sharing says it.
+    /// Why this device is out of a journal, as Your Devices says it.
     struct Removal: Equatable {
         /// The name of the device that removed this one; empty when the record does not name it.
         let remover: String
@@ -315,7 +315,7 @@ nonisolated enum SyncMembershipGossip {
         }
     }
 
-    /// Reset Sync on `identity`'s device: sends its departure to the journal's other active
+    /// Remove This Device on `identity`'s device: sends its departure to the journal's other active
     /// devices, marked when the device leaves to undo a merge. Answers whether there was anyone
     /// to tell.
     @discardableResult

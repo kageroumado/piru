@@ -1200,7 +1200,7 @@ final class BackupManager {
     /// with nothing restored.
     ///
     /// A replace with `turningSyncOff` first turns sync off on this device,
-    /// as Turn Off Sync does, so the other devices keep the journal they
+    /// as turning the switch off does, so the other devices keep the journal they
     /// have; the copy set aside before a restore is taken as for any replace.
     /// Sync stays off when the restore then fails: the journal may be partly
     /// replaced, and off keeps what is in it on this device.

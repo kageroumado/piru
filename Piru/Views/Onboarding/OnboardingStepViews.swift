@@ -118,7 +118,7 @@ struct OnboardingWelcomeStep: View {
             // Backup.
             try await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: modelContext)
         } catch {
-            // Fall through — the user can try again from Data & Backup later.
+            // Fall through — the user can try again from Devices & Backup later.
         }
         nav.advance()
     }

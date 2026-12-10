@@ -367,7 +367,7 @@ import SwiftData
             }
             wipeUserData(context: context)
             // A PsychonautWiki file naming other people opens the people
-            // sheet, as picking it in Data & Backup does.
+            // sheet, as picking it in Devices & Backup does.
             if let people = PsyLogPendingImport.inspect(data) {
                 Task(name: "Import people sheet") {
                     try? await Task.sleep(for: .seconds(1))
@@ -402,7 +402,7 @@ import SwiftData
                 return true
             }
             // The live stores loaded at launch, before the wipe; reload them as
-            // the Data & Backup import does, or the running app keeps the old
+            // the Devices & Backup import does, or the running app keeps the old
             // tab bar, skin, dock and profile until a relaunch.
             DataExportImport.refreshLiveStores(container: container)
             // The launch recovery pass ran against the pre-wipe store; re-run

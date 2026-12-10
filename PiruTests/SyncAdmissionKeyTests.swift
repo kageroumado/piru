@@ -244,7 +244,7 @@ struct SyncSameAccountTests {
     }
 
     @Test
-    func `Another journal's item stays, and Reset Sync takes only its own off the account`() throws {
+    func `Another journal's item stays, and Remove This Device takes only its own off the account`() throws {
         let account = InMemorySecretStorage()
         let first = store(), second = store()
         defer {

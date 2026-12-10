@@ -7,7 +7,7 @@ import os
 /// says both journals are theirs (``SyncCoordinator/accountMerge``).
 ///
 /// While a device that joined this way waits for a welcome or its first catch-up,
-/// ``sameAccountSinceKey`` holds when it joined, so Settings ▸ Sharing and onboarding can say it
+/// ``sameAccountSinceKey`` holds when it joined, so Your Devices and onboarding can say it
 /// is waiting for another device.
 extension SyncCoordinator {
     /// The id of the statement this device admitted itself with, until a welcome answers it.
@@ -155,7 +155,7 @@ extension SyncCoordinator {
     }
 
     /// Founds the running journal's record as soon as sync runs, so the account's next device finds
-    /// the key without this one opening Settings ▸ Sharing first. When the account's journal
+    /// the key without this one opening Your Devices first. When the account's journal
     /// turned out to be another, sync starts again and joins that one.
     func foundForAccount(_ running: Running) async {
         guard Self.joinsByAccount else { return }
@@ -215,7 +215,7 @@ extension SyncCoordinator {
     }
 
     /// How many devices the account's journal has besides this one: what the off state of
-    /// Settings ▸ Sharing and onboarding's sync step say Turn On Sync joins.
+    /// Your Devices and onboarding's sync step say the switch joins.
     func accountDeviceCount() -> Int {
         guard Self.joinsByAccount else { return 0 }
         let device = (try? SyncIdentity.saved())?.device

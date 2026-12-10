@@ -3,7 +3,7 @@ import Foundation
 /// A merge of two journals that this device can still take back: when it happened, the copy of
 /// this device's store from just before it, and the devices of the other journal.
 ///
-/// Undoing restores that copy, leaves the merged journal as Reset Sync does and tells its other
+/// Undoing restores that copy, leaves the merged journal as Remove This Device does and tells its other
 /// devices (``SyncCoordinator/undoMerge()``). Each of them shows who undid it (``undoneBy``) and
 /// restores its own copy only when its person asks for that there.
 ///
@@ -77,7 +77,7 @@ nonisolated enum SyncMergeUndoStore {
         storeFolder.appendingPathComponent(undo.copy)
     }
 
-    /// A merge just happened: it replaces any earlier one, whose copy stays under Recoverable Copies.
+    /// A merge just happened: it replaces any earlier one, whose copy stays under Saved Copies.
     static func record(_ undo: SyncMergeUndo, defaults: UserDefaults = .standard) {
         guard let data = try? JSONEncoder().encode(undo) else { return }
         defaults.set(data, forKey: key)

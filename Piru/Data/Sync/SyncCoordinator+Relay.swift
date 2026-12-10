@@ -10,7 +10,7 @@ import os
 /// - `-piruSyncFolder <dir>` alone: the folder carries both.
 extension SyncCoordinator {
     /// Whether a build without a DEBUG launch argument syncs through the relay. Turning this on
-    /// ships sync: the switch appears in onboarding and Settings ▸ Sharing.
+    /// ships sync: the switch appears in onboarding and Your Devices.
     nonisolated static let relayShips = true
 
     /// The relay this build talks to, or `nil` while it links through no relay.

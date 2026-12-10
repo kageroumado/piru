@@ -37,7 +37,7 @@ import Foundation
 /// - `piru://skins` → present `.skins`
 /// - `piru://help` → present `.help`
 /// - `piru://sync-join?code=<n word word word>#k=<secret>` → present `.syncJoin` with the
-///   code filled in and the scan secret kept (the QR code Add a Device shows)
+///   code filled in and the scan secret kept (the QR code Connect with a Code shows)
 ///
 /// **Entry-flow sheets** (select journal, then present):
 /// - `piru://day` → present `.sessionDetail`
@@ -190,7 +190,7 @@ nonisolated enum DeepLink {
             return DeepLinkOutcome(tab: overrideTab, sheet: .help)
 
         case SyncJoinCode.urlHost:
-            // The QR code Add a Device shows. A code that does not parse still opens the
+            // The QR code Connect with a Code shows. A code that does not parse still opens the
             // screen, empty, so the person can type it.
             let invite = SyncJoinInvite(parsing: url.absoluteString)
             return DeepLinkOutcome(sheet: .syncJoin(code: invite?.code.text, secret: invite?.secret))

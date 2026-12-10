@@ -292,7 +292,7 @@ private let excludedSettingKeys: [String: String] = [
     "sync.relay.clockOffset": "this device's sync state: its clock's offset from the relay's, learned from the relay",
     "sync.relay.journal": "this device's sync identity on the relay; a restore elsewhere must not claim it",
     "sync.relay.owner": "this device's sync identity on the relay; a restore elsewhere must not claim it",
-    "sync.removedFrom": "this device's sync state: the device that removed it, for Settings ▸ Sharing",
+    "sync.removedFrom": "this device's sync state: the device that removed it, for Your Devices",
     "sync.removedMutually": "this device's sync state: whether it was removed in a mutual removal",
     "sync.sameAccount.admission": "this device's sync state: same-account joining bookkeeping",
     "sync.sameAccount.announced": "this device's sync state: same-account joining bookkeeping",

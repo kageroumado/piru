@@ -39,7 +39,7 @@ nonisolated struct SyncMembershipStore: Sendable {
     }
 
     /// The file holds a record that does not decode, resolve or name the journal. Sync stays off
-    /// on this device until Reset Sync starts a fresh journal; nothing founds over it.
+    /// on this device until Remove This Device starts a fresh journal; nothing founds over it.
     struct Unreadable: Error {}
 
     /// The journal's record, or nil when this device has none. Throws ``Unreadable`` when the

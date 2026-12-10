@@ -31,7 +31,7 @@ extension SyncCoordinator {
         }
     }
 
-    /// Reset Sync moves this device to a new mailbox: the old one stops waking it.
+    /// Remove This Device moves this device to a new mailbox: the old one stops waking it.
     func unregisterPush() async {
         guard let relay = running?.transport as? SyncRelayTransport else { return }
         do {

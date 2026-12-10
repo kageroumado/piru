@@ -104,7 +104,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
 struct ToolsView: View {
     /// Tools rendered as half-width compact cards, in order (left-to-right,
     /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
-    /// and Data & Backup have their own full-width cards above the grid.
+    /// and Devices & Backup have their own full-width cards above the grid.
     private let compactTools: [Tool] = [
         .identify, .calculator,
         .steadyState, .injectionLevels,
@@ -202,7 +202,7 @@ private struct DataBackupToolCard: View {
     @State private var lastBackup: Date?
 
     var body: some View {
-        GlanceCard(icon: "externaldrive", title: Text("Data & Backup"), route: .dataStorage) {
+        GlanceCard(icon: "externaldrive", title: Text("Devices & Backup"), route: .dataStorage) {
             Group {
                 if let lastBackup {
                     Text("Backed up to iCloud \(lastBackup.formatted(.relative(presentation: .named)))")

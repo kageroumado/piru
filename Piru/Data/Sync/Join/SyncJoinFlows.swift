@@ -27,7 +27,7 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     }
 }
 
-/// The devices of the journal this device syncs, for Settings ▸ Sharing, with turning sync on and
+/// The devices of the journal this device syncs, for Your Devices, with turning sync on and
 /// off and the removal of a device. The first device to show the list founds the journal's record.
 @Observable
 final class SyncDevicesModel {
@@ -35,11 +35,11 @@ final class SyncDevicesModel {
 
     private(set) var devices: [SyncMembershipRecord.Member] = []
     private(set) var thisDevice: SyncDeviceID?
-    /// This device's membership record is there and cannot be read: sync is off until Reset Sync.
+    /// This device's membership record is there and cannot be read: sync is off until Remove This Device.
     private(set) var unreadable = false
     /// Moves on every ``load()``, so rows reading ``SyncActivity`` read it again.
     private(set) var revision = 0
-    /// Active devices of the account's journal besides this one: what Turn On Sync joins.
+    /// Active devices of the account's journal besides this one: what turning the switch on joins.
     private(set) var accountDevices = 0
     /// A removal retired the journal's admission key and none is current, on a build that joins
     /// through the account: Your Devices offers Turn On Automatic Joining.
@@ -55,7 +55,7 @@ final class SyncDevicesModel {
     private(set) var holdings: SyncJoinHoldings?
     /// The merge of two journals this device has on record, with the day its undo ends
     /// (``SyncMergeUndo/availableUntil``) and the devices it merged with. Its "Before a Merge"
-    /// copy is listed under Recoverable Copies whether or not the undo is on offer.
+    /// copy is listed under Saved Copies whether or not the undo is on offer.
     private(set) var mergeUndo: SyncMergeUndo?
     /// Why ``mergeUndo`` cannot be undone on this device now: the merged journal has devices
     /// besides the two that merged. `nil` while it can be undone, or with no merge on record.
@@ -64,7 +64,7 @@ final class SyncDevicesModel {
     private(set) var needsRestart = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
-    /// Turn On Sync: starts sync here and lists this device as the journal's first. On a device
+    /// The switch, on: starts sync here and lists this device as the journal's first. On a device
     /// that holds entries while the account has a journal, sync waits on ``accountMerge``.
     func turnOn() async {
         guard !isBusy else { return }
@@ -103,7 +103,7 @@ final class SyncDevicesModel {
         await SyncPeopleModel.shared.load()
     }
 
-    /// Turn Off Sync: stops sync on this device. Its journal stays; its other devices keep theirs.
+    /// The switch, off: stops sync on this device. Its journal stays; its other devices keep theirs.
     func turnOff() async {
         guard !isBusy else { return }
         isBusy = true
@@ -129,7 +129,7 @@ final class SyncDevicesModel {
 
     /// Undo This Merge: this device leaves the merged journal, telling its other devices, and
     /// its journal from before the merge is put back. The merged journal, with what was logged
-    /// since, stays under Recoverable Copies. `true` when it is done and Piru must be relaunched
+    /// since, stays under Saved Copies. `true` when it is done and Piru must be relaunched
     /// (``needsRestart``).
     @discardableResult
     func undoMerge() async -> Bool {
@@ -235,7 +235,7 @@ final class SyncDevicesModel {
         await SyncCoordinator.shared.pass()
     }
 
-    /// Reset Sync: a fresh journal from this device's data, which the other devices join again.
+    /// Remove This Device: a fresh journal from this device's data, which the other devices join again.
     func reset() async {
         guard !isBusy else { return }
         isBusy = true
@@ -252,7 +252,7 @@ final class SyncDevicesModel {
     }
 }
 
-/// Add a Device, on the device that has the journal: turns sync on if it is off, shows a code and
+/// Connect with a Code, on the device that has the journal: turns sync on if it is off, shows a code and
 /// its QR, waits for the new device, and asks to add it: after the words match for a typed code,
 /// or at once for a scanned one whose proofs checked out. On Add it admits the device and sends
 /// its welcome. A new device that holds entries of its own gets a second question first, since
@@ -379,7 +379,7 @@ final class SyncAddDeviceModel {
     private func restoreSwitch() {
         guard turnedSyncOn else { return }
         turnedSyncOn = false
-        Task(name: "Sync off after Add a Device") {
+        Task(name: "Sync off after Connect with a Code") {
             guard await SyncCoordinator.shared.accountMerge == nil else { return }
             await SyncDevicesModel.shared.load()
             guard SyncDevicesModel.shared.devices.count <= 1 else { return }
@@ -730,7 +730,7 @@ struct SyncJoinSetup {
     }
 }
 
-/// Join with a Code, on the new device. A code typed, pasted, read from a photo or opened as a
+/// Connect with a Code, on the new device. A code typed, pasted, read from a photo or opened as a
 /// link only fills the field: the exchange starts when the person taps Join. A code the camera
 /// reads starts it at once. For a typed code both devices then show
 /// the three words and the other's name, and nothing is installed, turned on or sent until the

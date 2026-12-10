@@ -212,7 +212,7 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// the Library's Yours card.
     case libraryColors
     case tool(Tool)
-    /// Data & Backup (`DataStorageView`): export, import, encrypted backups,
+    /// Devices & Backup (`DataStorageView`): export, import, encrypted backups,
     /// and recovery snapshots. Pushed from the Tools hub.
     case dataStorage
     /// One pharmacological class's write-up, by `class_contexts.slug`. Reached

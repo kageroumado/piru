@@ -55,7 +55,7 @@ extension SyncCoordinator {
     }
 
     /// Before another journal merges with this device's: when this device holds records, sets a
-    /// copy of its store aside, listed under Recoverable Copies as "Before a Merge". Throws
+    /// copy of its store aside, listed under Saved Copies as "Before a Merge". Throws
     /// ``SyncJoinLocalData/CopyFailed`` when the copy cannot be made, so the caller does not merge.
     func setAsideBeforeMerge() async throws {
         mergeCopy = nil
@@ -85,7 +85,7 @@ extension SyncCoordinator {
     }
 
     /// The copy ``setAsideBeforeMerge()`` made belongs to no merge: the join did not go
-    /// through, or the other journal held nothing. The copy stays under Recoverable Copies.
+    /// through, or the other journal held nothing. The copy stays under Saved Copies.
     func discardMergeCopy() {
         mergeCopy = nil
     }
@@ -129,7 +129,7 @@ extension SyncCoordinator {
         return undo.blocked(among: resolved.active, thisDevice: device)
     }
 
-    /// Undo This Merge: leaves the merged journal as Reset Sync does, telling its other devices
+    /// Undo This Merge: leaves the merged journal as Remove This Device does, telling its other devices
     /// why (``SyncDeviceDeparture/undoesMerge``), then puts this device's copy from before the
     /// merge in the store's place. The merged journal, with what was logged since, is moved
     /// aside as a saved copy (``StoreRecovery/mergeUndoReason``). Sync stays stopped until Piru

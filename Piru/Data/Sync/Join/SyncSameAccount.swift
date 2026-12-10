@@ -149,7 +149,7 @@ nonisolated enum SyncSameAccount {
         return Usable(account: account, key: key, resolved: resolved)
     }
 
-    /// How many active devices the account's journal has besides `device`: what Turn On Sync
+    /// How many active devices the account's journal has besides `device`: what turning the switch on
     /// joins. Zero when there is no usable item.
     static func otherDevices(in storage: any SecretStorage = storage, except device: SyncDeviceID?) -> Int {
         guard let usable = try? usable(in: storage) else { return 0 }
@@ -185,7 +185,7 @@ nonisolated enum SyncSameAccount {
         ), to: storage)
     }
 
-    /// Reset Sync: the journal this device leaves stops being the account's, so the next one it
+    /// Remove This Device: the journal this device leaves stops being the account's, so the next one it
     /// founds is. With `founding`, only the item whose record starts from that anchor goes.
     static func forget(_ journal: UUID, founding: String? = nil, in storage: any SecretStorage = storage) {
         guard let data = try? storage.read(), let account = try? JSONDecoder().decode(SyncAccountJournal.self, from: data),

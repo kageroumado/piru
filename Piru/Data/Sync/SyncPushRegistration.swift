@@ -5,7 +5,7 @@ import Foundation
 /// The host hands over each token the system issues (``tokenArrived(_:)``); the coordinator then
 /// registers it while sync runs over the relay. A token goes to the relay at most once per launch
 /// for each mailbox, and again at once when the system issues a different one. Turning sync off
-/// deletes the mailbox, and its token with it (``forget()``); Reset Sync moves to a new mailbox,
+/// deletes the mailbox, and its token with it (``forget()``); Remove This Device moves to a new mailbox,
 /// so the old one's token is deleted first (``unregister(over:)``).
 @DatabaseActor
 final class SyncPushRegistration {

@@ -276,7 +276,7 @@ enum DataExportImport {
         case ImportFileError.unrecognized:
             String(localized: "This file isn't a Piru export or a PsychonautWiki journal.")
         case ImportFileError.encrypted:
-            String(localized: "This is an encrypted Piru backup. Import it from Tools → Data & Backup, which asks for its passphrase.")
+            String(localized: "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase.")
         case let ImportFileError.newerFormat(version, appVersion):
             writtenBy(
                 appVersion,
