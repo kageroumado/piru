@@ -92,6 +92,56 @@ nonisolated enum MetabolicModulation {
         return result
     }
 
+    /// The catalog substances a prodrug's effect is carried by: every active metabolite its
+    /// unconditional rows link to a substance row, other than `parent` itself.
+    static func activeMetaboliteNames(of parent: String, metabolism: [SubstanceStore.MetabolismHit]) -> [String] {
+        var seen: Set<String> = [parent.lowercased()]
+        var names: [String] = []
+        for hit in metabolism where hit.metaboliteActive == true && hit.conditionalCombinationID == nil {
+            guard let name = hit.metaboliteSubstanceName, seen.insert(name.lowercased()).inserted else { continue }
+            names.append(name)
+        }
+        return names
+    }
+
+    /// The enzymes whose modulation changes what a person taking `parent` is exposed to: its own
+    /// ``majorEnzymes(metabolism:)``, plus, for a true prodrug, those of each active metabolite it
+    /// liberates. Lisdexamfetamine's own hydrolysis names no CYP, but an inhibitor of CYP2D6 raises
+    /// the dextroamphetamine it becomes (Vyvanse label §7.1).
+    ///
+    /// One hop: a metabolite contributes its own major enzymes and nothing past them, so a metabolite
+    /// chain or a link back to the parent cannot loop. Pure (`metaboliteMetabolism` supplies the
+    /// metabolite rows) so it is unit-testable without the store.
+    static func clearanceEnzymes(
+        of parent: String,
+        metabolism: [SubstanceStore.MetabolismHit],
+        isProdrug: Bool,
+        metaboliteMetabolism: (String) -> [SubstanceStore.MetabolismHit],
+    ) -> Set<Enzyme> {
+        var enzymes = majorEnzymes(metabolism: metabolism)
+        guard isProdrug else { return enzymes }
+        for metabolite in activeMetaboliteNames(of: parent, metabolism: metabolism) {
+            enzymes.formUnion(majorEnzymes(metabolism: metaboliteMetabolism(metabolite)))
+        }
+        return enzymes
+    }
+
+    /// ``clearanceEnzymes(of:metabolism:isProdrug:metaboliteMetabolism:)`` read from the store.
+    /// Pass `metabolism` when the caller already fetched the substance's rows.
+    @MainActor
+    static func clearanceEnzymes(
+        forSubstanceName name: String,
+        metabolism: [SubstanceStore.MetabolismHit]? = nil,
+        store: SubstanceStore = .shared,
+    ) -> Set<Enzyme> {
+        clearanceEnzymes(
+            of: name,
+            metabolism: metabolism ?? store.metabolism(forSubstanceName: name),
+            isProdrug: store.hasFlag(PharmacologyParameters.Flag.prodrug, forSubstanceName: name),
+            metaboliteMetabolism: { store.metabolism(forSubstanceName: $0) },
+        )
+    }
+
     // MARK: - Direction & strength
 
     /// Which way a modulator moves the substrate's exposure.
@@ -254,10 +304,9 @@ nonisolated enum MetabolicModulation {
     /// clearance enzyme is modulated.
     static func educationalEffects(
         forSubstance name: String,
-        metabolism: [SubstanceStore.MetabolismHit],
+        clearanceEnzymes enzymes: Set<Enzyme>,
         catalog: [Modulator],
     ) -> [Effect] {
-        let enzymes = majorEnzymes(metabolism: metabolism)
         guard !enzymes.isEmpty else { return [] }
         let key = PharmacologyNameKey.canonical(name, aliases: PharmacologyNameKey.sharedAliases)
         let mods = catalog.filter { m in
@@ -290,7 +339,7 @@ nonisolated enum MetabolicModulation {
 
         // Layer 1: curated modulators (richer copy, wins on overlap).
         for substrate in substances {
-            let enzymes = majorEnzymes(metabolism: store.metabolism(forSubstanceName: substrate))
+            let enzymes = clearanceEnzymes(forSubstanceName: substrate, store: store)
             guard !enzymes.isEmpty else { continue }
             let substrateLower = substrate.lowercased()
             for m in catalog where m.origin == .substance && enzymes.contains(m.enzyme) {

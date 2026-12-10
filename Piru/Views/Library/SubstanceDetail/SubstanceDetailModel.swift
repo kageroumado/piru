@@ -215,7 +215,11 @@ final class SubstanceDetailModel {
         cyp2d6Info = CYP2D6Info.from(metabolismRows: rows)
         metabolicEducation = policy.showsMechanism
             ? MetabolicModulation.educationalEffects(
-                forSubstance: substanceName, metabolism: rows, catalog: store.enzymeModulators(),
+                forSubstance: substanceName,
+                clearanceEnzymes: MetabolicModulation.clearanceEnzymes(
+                    forSubstanceName: substanceName, metabolism: rows, store: store,
+                ),
+                catalog: store.enzymeModulators(),
             )
             : []
     }

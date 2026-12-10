@@ -32,6 +32,21 @@ struct MetabolicModulationTests {
         )
     }
 
+    static func metaboliteRow(
+        _ enzyme: String, metabolite: String, active: Bool = true, conditional: Bool = false,
+    ) -> SubstanceStore.MetabolismHit {
+        SubstanceStore.MetabolismHit(
+            id: 0, enzyme: enzyme, fractionOfClearancePct: nil,
+            metaboliteName: metabolite.lowercased(), metaboliteSubstanceName: metabolite,
+            metaboliteActive: active, metabolitePotencyVsParentPct: nil,
+            metabolitePotencyBasis: nil, metabolitePotencyTarget: nil,
+            metaboliteMechanismVsParent: .unknown,
+            metaboliteHalfLifeMinutes: nil, formationFractionPct: nil,
+            route: nil, conditionalCombinationID: conditional ? .cocaethylene : nil,
+            sourceSlug: "test", doi: nil, pmid: nil,
+        )
+    }
+
     // MARK: - Enzyme parsing (pure)
 
     @Test
@@ -94,6 +109,45 @@ struct MetabolicModulationTests {
             Self.metab("CYP2B6 / CYP1A2 / CYP3A4 (minor N-demethylation)", nil),
         ])
         #expect(enzymes == [.cyp2d6])
+    }
+
+    // MARK: - Prodrug hop (pure)
+
+    @Test
+    func `A prodrug takes its active metabolite's major enzymes, one hop deep`() {
+        let tables: [String: [SubstanceStore.MetabolismHit]] = [
+            "Active": [Self.metab("CYP2D6"), Self.metaboliteRow("CYP3A4", metabolite: "Downstream")],
+            "Inactive": [Self.metab("CYP1A2")],
+            "Downstream": [Self.metab("CYP2C19")],
+            "Prodrug": [Self.metab("CYP2B6")],
+        ]
+        let parent = [
+            Self.metab("Peptidase (non-CYP)", 100),
+            Self.metaboliteRow("Peptidase", metabolite: "Active"),
+            Self.metaboliteRow("Peptidase", metabolite: "Inactive", active: false),
+            Self.metaboliteRow("Peptidase", metabolite: "Prodrug"),
+        ]
+        let enzymes = MetabolicModulation.clearanceEnzymes(
+            of: "Prodrug", metabolism: parent, isProdrug: true, metaboliteMetabolism: { tables[$0] ?? [] },
+        )
+        // The active metabolite's own enzymes count, its CYP3A4 included. The inactive
+        // metabolite, the metabolite's own metabolite and the link back to the parent add nothing.
+        #expect(enzymes == [.cyp2d6, .cyp3a4])
+        let notProdrug = MetabolicModulation.clearanceEnzymes(
+            of: "Prodrug", metabolism: parent, isProdrug: false, metaboliteMetabolism: { tables[$0] ?? [] },
+        )
+        #expect(notProdrug.isEmpty)
+    }
+
+    @Test
+    func `A metabolite that forms only alongside a second drug is not followed`() {
+        let enzymes = MetabolicModulation.clearanceEnzymes(
+            of: "Parent",
+            metabolism: [Self.metaboliteRow("Ester hydrolysis", metabolite: "Combo", conditional: true)],
+            isProdrug: true,
+            metaboliteMetabolism: { _ in [Self.metab("CYP3A4")] },
+        )
+        #expect(enzymes.isEmpty)
     }
 
     // MARK: - The curated table itself
@@ -165,9 +219,10 @@ struct MetabolicModulationTests {
 
     @Test
     func `Educational effects exclude co-active drugs but keep context + self-edge`() {
-        let metabolism = store.metabolism(forSubstanceName: "MDMA")
         let effects = MetabolicModulation.educationalEffects(
-            forSubstance: "MDMA", metabolism: metabolism, catalog: store.enzymeModulators(),
+            forSubstance: "MDMA",
+            clearanceEnzymes: MetabolicModulation.clearanceEnzymes(forSubstanceName: "MDMA", store: store),
+            catalog: store.enzymeModulators(),
         )
         // MDMA is a CYP1A2 substrate → smoking education; and carries its own 2D6 self-edge.
         #expect(effects.contains { $0.modulatorID == "smoking" })
@@ -191,6 +246,30 @@ struct MetabolicModulationTests {
         // Two CYP3A4 substrates that neither inhibit nor induce → no modulation between them.
         let effects = MetabolicModulation.checkerEffects(among: ["Midazolam", "Triazolam"])
         #expect(effects.isEmpty)
+    }
+
+    @Test
+    func `Bupropion raises lisdexamfetamine's dextroamphetamine through CYP2D6, as with amphetamine`() throws {
+        // Vyvanse label §7.1: a CYP2D6 inhibitor may increase exposure to dextroamphetamine,
+        // the active metabolite. Lisdexamfetamine's own hydrolysis names no CYP.
+        for substrate in ["Amphetamine", "Lisdexamfetamine", "Vyvanse"] {
+            let effects = MetabolicModulation.checkerEffects(among: ["Bupropion", substrate])
+            let effect = try #require(
+                effects.first { $0.substrate == substrate && $0.enzyme == .cyp2d6 },
+                "no CYP2D6 effect on \(substrate)",
+            )
+            #expect(effect.modulatorID == "bupropion")
+            #expect(effect.raisesLevels)
+        }
+    }
+
+    @Test
+    func `Lisdexamfetamine plus bupropion reads as severe as amphetamine plus bupropion`() {
+        func worst(_ pair: [String]) -> InteractionSeverity? {
+            InteractionChecker.checkBatch(pair, against: []).map(\.severity).max()
+        }
+        #expect(worst(["Lisdexamfetamine", "Bupropion"]) == .unsafe)
+        #expect(worst(["Lisdexamfetamine", "Bupropion"]) == worst(["Amphetamine", "Bupropion"]))
     }
 
     // MARK: - Contraceptive-efficacy caution
