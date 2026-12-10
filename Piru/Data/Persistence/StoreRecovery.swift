@@ -24,11 +24,17 @@ nonisolated enum StoreRecovery {
     /// them would undo an intentional delete. They remain visible for *manual*
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
-    static let intentionalReasons: Set<String> = ["predelete", "prerestore", "prepsid", mergeReason, profileDeleteReason]
+    static let intentionalReasons: Set<String> = [
+        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason, profileDeleteReason,
+    ]
 
     /// The sidecar reason of the copy set aside before another journal merges into this one
     /// through sync.
     static let mergeReason = "premerge"
+
+    /// The sidecar reason the merged journal is moved aside under when a merge is undone: it
+    /// holds what was logged since the merge.
+    static let mergeUndoReason = "preundo"
 
     /// The sidecar reason a deleted profile's store is moved aside under.
     static let profileDeleteReason = "profiledelete"
@@ -404,7 +410,9 @@ nonisolated enum StoreRecovery {
     /// Copies the owner's store and its siblings to a timestamped sidecar as
     /// ``snapshotStore(reason:at:)`` does, for a caller that must not go on without the copy:
     /// throws when a file cannot be copied or there is no store, after taking away what it copied.
-    static func setAside(reason: String, at store: URL = ownerStoreURL()) throws {
+    /// Answers the copy of the store file itself.
+    @discardableResult
+    static func setAside(reason: String, at store: URL = ownerStoreURL()) throws -> URL {
         let fm = FileManager.default
         let dir = store.deletingLastPathComponent()
         let base = store.lastPathComponent
@@ -426,6 +434,7 @@ nonisolated enum StoreRecovery {
             throw error
         }
         Logger.storeRecovery.notice("Copy set aside before \(reason, privacy: .public)")
+        return dir.appendingPathComponent("\(base).\(reason)-\(stamp)")
     }
 
     // MARK: - Helpers
@@ -627,14 +636,18 @@ nonisolated enum StoreRecovery {
             .sorted { ($0.timestamp ?? .distantPast) > ($1.timestamp ?? .distantPast) }
     }
 
-    /// Restore a specific sidecar into the canonical slot, snapshotting the
-    /// current canonical aside first (never destructive). The app must be
+    /// Restore a specific sidecar into the canonical slot, moving the
+    /// current canonical aside first under `reason` (never destructive). The app must be
     /// relaunched afterwards so a fresh `ModelContainer` opens the restored store.
-    static func restore(from sidecar: URL) throws {
-        let canonical = ownerStoreURL()
-        SyncCoordinator.journalWillBeReplaced(.replace)
+    static func restore(from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore") throws {
+        // Checked before the store in place moves: a copy that is gone must leave it where it is.
+        guard anyFileExists(at: sidecar) else { throw CocoaError(.fileNoSuchFile) }
+        // Only the owner's store syncs.
+        if canonical.path == ownerStoreURL().path {
+            SyncCoordinator.journalWillBeReplaced(.replace)
+        }
         if anyFileExists(at: canonical) {
-            backUpStore(at: canonical, reason: "before-manual-restore")
+            backUpStore(at: canonical, reason: reason)
         }
         try copyStore(from: sidecar, to: canonical)
         Logger.storeRecovery.notice("Manually restored canonical store from \(sidecar.lastPathComponent, privacy: .public)")

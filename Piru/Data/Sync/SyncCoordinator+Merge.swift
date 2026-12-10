@@ -50,9 +50,10 @@ extension SyncCoordinator {
     /// copy of its store aside, listed under Recoverable Copies as "Before a Merge". Throws
     /// ``SyncJoinLocalData/CopyFailed`` when the copy cannot be made, so the caller does not merge.
     func setAsideBeforeMerge() throws {
+        mergeCopy = nil
         guard holdsRecords() else { return }
         do {
-            try StoreRecovery.setAside(reason: StoreRecovery.mergeReason)
+            mergeCopy = try StoreRecovery.setAside(reason: StoreRecovery.mergeReason)
         } catch {
             log.error("No copy before the merge: \(String(describing: error), privacy: .public)")
             throw SyncJoinLocalData.CopyFailed()
@@ -69,8 +70,43 @@ extension SyncCoordinator {
             return
         }
         try setAsideBeforeMerge()
+        // The account's journal has devices that sync, so it counts as holding entries.
+        recordMerge(journal: pending.journal, with: pending.devices)
         approvedAccountMerge = pending.journal
         accountMerge = nil
         await resume()
+    }
+
+    // MARK: Undoing a merge
+
+    /// A join just merged this device's journal with the one `devices` were on, and both held
+    /// entries: for ``SyncMergeUndo/window`` this device can take it back, from the copy
+    /// ``setAsideBeforeMerge()`` made. A join where this device held nothing made no copy and
+    /// records nothing.
+    func recordMerge(journal: UUID, with devices: [String], now: Date = Date()) {
+        guard let copy = mergeCopy else { return }
+        mergeCopy = nil
+        SyncMergeUndoStore.record(SyncMergeUndo(journal: journal, mergedAt: now, copy: copy.lastPathComponent, devices: devices))
+    }
+
+    enum MergeUndoError: Error {
+        /// No merge is on record, its window ended, or its copy is no longer on disk.
+        case unavailable
+    }
+
+    /// Undo This Merge: leaves the merged journal as Reset Sync does, telling its other devices
+    /// why (``SyncDeviceDeparture/undoesMerge``), then puts this device's copy from before the
+    /// merge in the store's place. The merged journal, with what was logged since, is moved
+    /// aside as a saved copy (``StoreRecovery/mergeUndoReason``). Piru must be relaunched to
+    /// open the restored store; sync then founds a fresh journal from it.
+    func undoMerge() async throws {
+        guard let undo = SyncMergeUndoStore.current() else { throw MergeUndoError.unavailable }
+        let copy = SyncMergeUndoStore.copyURL(of: undo)
+        // Leaving first: the departure goes out while this device is still a member, and
+        // nothing of the restored store is sent to the merged journal.
+        try await resetSync(leavingAccount: true, undoingMerge: true)
+        await prepareForReplacement(.replace)
+        try StoreRecovery.restore(from: copy, settingAsideAs: StoreRecovery.mergeUndoReason)
+        SyncMergeUndoStore.clear()
     }
 }

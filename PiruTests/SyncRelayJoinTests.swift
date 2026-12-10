@@ -376,6 +376,37 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `A device that undoes a merge says so as it leaves, and the others learn its name`() async throws {
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try found(mac)
+        try await join(phone, via: mac)
+        for device in [mac, phone, mac] {
+            try await device.pass(journal)
+        }
+
+        #expect(try await SyncMembershipGossip.announceDeparture(
+            journal: journal, members: phone.members, identity: phone.identity, transport: phone.transport(journal),
+            undoingMerge: true,
+        ))
+        let arrived = try await mac.transport(journal).incoming().compactMap { item -> (SyncDeviceDeparture, SyncDeviceID)? in
+            guard case let .depart(departure) = SyncControlEnvelope.peek(item.envelope), let sender = item.sender else { return nil }
+            return (departure, sender)
+        }
+        let (departure, sender) = try #require(arrived.first)
+        #expect(departure.undoesMerge == true)
+        #expect(sender == phone.identity.device)
+
+        var departed: [String] = []
+        #expect(try SyncMembershipGossip.takeDeparture(
+            departure, from: sender, journal: journal, members: mac.members, identity: mac.identity, now: 9,
+        ) { departed.append($0.name) })
+        #expect(departed == ["Phone"])
+        #expect(try mac.active(journal) == [mac.identity.device])
+        // A plain reset carries no such mark.
+        #expect(SyncDeviceDeparture(journal: journal).undoesMerge == nil)
+    }
+
+    @Test
     func `A departure travels as a control envelope`() throws {
         let departure = SyncDeviceDeparture(journal: journal)
         let data = try SyncControlEnvelope.depart(departure).encoded

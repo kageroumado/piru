@@ -63,6 +63,9 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
 nonisolated struct SyncDeviceDeparture: Codable, Hashable, Sendable {
     /// The journal left.
     let journal: UUID
+    /// `true` when the device leaves because it undid the merge that made this journal
+    /// (``SyncMergeUndo``): the devices that hear it offer the same undo on their side.
+    var undoesMerge: Bool?
 }
 
 /// How the journal's membership and links records travel with sync traffic. Each pass sends the
@@ -313,17 +316,20 @@ nonisolated enum SyncMembershipGossip {
     }
 
     /// Reset Sync on `identity`'s device: sends its departure to the journal's other active
-    /// devices. Answers whether there was anyone to tell.
+    /// devices, marked when the device leaves to undo a merge. Answers whether there was anyone
+    /// to tell.
     @discardableResult
     static func announceDeparture(
         journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport,
+        undoingMerge: Bool = false,
     ) async throws -> Bool {
         guard let resolved = try members.record(for: journal)?.resolve(), resolved.isActive(identity.device) else {
             return false
         }
         let others = resolved.active.filter { $0.device != identity.device }.sorted { $0.device < $1.device }
         guard !others.isEmpty else { return false }
-        let envelope = try SyncControlEnvelope.depart(SyncDeviceDeparture(journal: journal)).encoded
+        let departure = SyncDeviceDeparture(journal: journal, undoesMerge: undoingMerge ? true : nil)
+        let envelope = try SyncControlEnvelope.depart(departure).encoded
         // Sealed to the record's keys where the transport can: one it syncs under may lack a
         // device merged since it was made.
         if let relay = transport as? SyncRelayTransport {
@@ -338,16 +344,20 @@ nonisolated enum SyncMembershipGossip {
 
     /// Takes `sender`'s departure from `journal`: signs its removal on `identity`'s signature, with
     /// no last record owed to it, since its mailbox went with the reset. Heard only from another
-    /// device active in the record held here. Answers whether the record changed.
+    /// device active in the record held here. Answers whether the record changed, and hands
+    /// `departed` the device as the record listed it before its removal was signed.
     static func takeDeparture(
         _ departure: SyncDeviceDeparture, from sender: SyncDeviceID, journal: UUID, members: SyncMembershipStore,
-        identity: SyncIdentity, now: Int64,
+        identity: SyncIdentity, now: Int64, departed: ((SyncMembershipRecord.Member) -> Void)? = nil,
     ) throws -> Bool {
         guard departure.journal == journal, sender != identity.device,
               let resolved = try members.record(for: journal)?.resolve(),
               resolved.isActive(sender), resolved.isActive(identity.device)
         else { return false }
         try members.remove(sender, journal: journal, by: identity, now: now, owingNotice: false)
+        if let member = resolved.active.first(where: { $0.device == sender }) {
+            departed?(member)
+        }
         return true
     }
 }

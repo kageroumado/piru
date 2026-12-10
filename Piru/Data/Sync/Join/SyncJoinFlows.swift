@@ -53,6 +53,11 @@ final class SyncDevicesModel {
     private(set) var accountMerge: SyncAccountMerge?
     /// What this device's journal holds, while ``accountMerge`` asks its question.
     private(set) var holdings: SyncJoinHoldings?
+    /// The merge of two journals this device can still undo, with the day the offer ends
+    /// (``SyncMergeUndo/availableUntil``) and the devices it merged with.
+    private(set) var mergeUndo: SyncMergeUndo?
+    /// ``undoMerge()`` put the copy from before the merge in place: Piru must be relaunched to open it.
+    private(set) var needsRestart = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Turn On Sync: starts sync here and lists this device as the journal's first. On a device
@@ -103,6 +108,46 @@ final class SyncDevicesModel {
         await SyncPeopleModel.shared.load()
     }
 
+    /// Until when the last merge can be undone on this device; `nil` when there is none to undo.
+    var mergeUndoAvailableUntil: Date? {
+        mergeUndo?.availableUntil
+    }
+
+    /// The device that undid the merge on its side, while the person here has yet to answer:
+    /// undo here too (``undoMerge()``), or keep the merged journal (``keepMerge()``).
+    var mergeUndoneBy: String? {
+        mergeUndo?.undoneBy
+    }
+
+    /// Undo This Merge: this device leaves the merged journal, telling its other devices, and
+    /// its journal from before the merge is put back. The merged journal, with what was logged
+    /// since, stays under Saved Copies. `true` when it is done and Piru must be relaunched
+    /// (``needsRestart``).
+    @discardableResult
+    func undoMerge() async -> Bool {
+        guard !isBusy, mergeUndo != nil else { return false }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
+        do {
+            try await SyncCoordinator.shared.undoMerge()
+            needsRestart = true
+        } catch {
+            actionFailed = true
+            log.error("Merge not undone: \(String(describing: error), privacy: .public)")
+        }
+        await load()
+        await SyncPeopleModel.shared.load()
+        return needsRestart
+    }
+
+    /// Keep the merged journal after another device undid the merge on its side: its notice
+    /// goes, and the merge can still be undone here until ``mergeUndoAvailableUntil``.
+    func keepMerge() {
+        SyncMergeUndoStore.dismissNotice()
+        mergeUndo = SyncMergeUndoStore.current()
+    }
+
     func loadAccount() async {
         accountDevices = await SyncCoordinator.shared.accountDeviceCount()
     }
@@ -112,6 +157,7 @@ final class SyncDevicesModel {
         unreadable = await SyncCoordinator.shared.membershipUnreadable
         accountMerge = await SyncCoordinator.shared.accountMerge
         holdings = accountMerge == nil ? nil : await SyncCoordinator.shared.joinHoldings()
+        mergeUndo = SyncMergeUndoStore.current()
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
             thisDevice = nil
@@ -292,6 +338,9 @@ final class SyncAddDeviceModel {
             try await link.delivery.deliver(welcome, to: confirmation.guest)
             try context.members.save(record)
             SyncSameAccount.refresh(record)
+            if confirmation.mergesJournals {
+                await SyncCoordinator.shared.recordMerge(journal: context.journal, with: [confirmation.guest.name])
+            }
             try? await link.rendezvous.spend(code.slot)
             phase = .added(name: confirmation.guest.name)
             await SyncDevicesModel.shared.load()
@@ -576,6 +625,9 @@ final class SyncJoinModel {
             let verified = try await welcome(for: confirmation, from: setup.link.inbox)
             try Task.checkCancellation()
             try await setup.install(verified)
+            if confirmation.hostHoldings.hasRecords {
+                await SyncCoordinator.shared.recordMerge(journal: confirmation.journal, with: [confirmation.host.name])
+            }
             phase = .joined
         } catch {
             stop(error)

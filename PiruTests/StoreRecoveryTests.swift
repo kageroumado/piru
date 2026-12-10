@@ -214,6 +214,47 @@ struct StoreRecoveryTests {
     }
 
     @Test
+    func `Undoing a merge puts the copy back and keeps the merged journal as a saved copy`() throws {
+        let url = tmpStoreURL()
+        let dir = url.deletingLastPathComponent()
+        try seedStore(at: url, entries: 3)
+        let copy = try StoreRecovery.setAside(reason: StoreRecovery.mergeReason, at: url)
+        #expect(StoreRecovery.sidecarReason(copy.lastPathComponent) == StoreRecovery.mergeReason)
+        // The merge and what was logged since: five entries where there were three.
+        try autoreleasepool {
+            let container = try ModelContainer(
+                for: Schema(PiruSchema.models), configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
+            )
+            let context = ModelContext(container)
+            context.insert(DoseEntry(substance: "Ketamine", amount: 10))
+            context.insert(DoseEntry(substance: "Ketamine", amount: 20))
+            try context.save()
+        }
+
+        try StoreRecovery.restore(from: copy, to: url, settingAsideAs: StoreRecovery.mergeUndoReason)
+
+        #expect(StoreRecovery.userDataCount(at: url) == 3)
+        let merged = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { StoreRecovery.sidecarReason($0) == StoreRecovery.mergeUndoReason && !$0.hasSuffix("-shm") && !$0.hasSuffix("-wal") }
+        #expect(merged.count == 1)
+        #expect(StoreRecovery.userDataCount(at: dir.appendingPathComponent(merged[0])) == 5)
+        #expect(StoreRecovery.intentionalReasons.contains(StoreRecovery.mergeUndoReason))
+        // The copy from before the merge stays where it was.
+        #expect(StoreRecovery.userDataCount(at: copy) == 3)
+    }
+
+    @Test
+    func `A restore from a copy that is gone leaves the store in place`() throws {
+        let url = tmpStoreURL()
+        try seedStore(at: url, entries: 2)
+        let gone = url.deletingLastPathComponent().appendingPathComponent("default.store.premerge-1")
+        #expect(throws: (any Error).self) {
+            try StoreRecovery.restore(from: gone, to: url, settingAsideAs: StoreRecovery.mergeUndoReason)
+        }
+        #expect(StoreRecovery.userDataCount(at: url) == 2)
+    }
+
+    @Test
     func `A copy before a merge that cannot be made throws and leaves nothing behind`() throws {
         let missing = tmpStoreURL()
         #expect(throws: (any Error).self) { try StoreRecovery.setAside(reason: StoreRecovery.mergeReason, at: missing) }

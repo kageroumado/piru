@@ -63,6 +63,9 @@ final class SyncCoordinator {
     var accountMerge: SyncAccountMerge?
     /// The account's journal the person agreed to merge this device's entries into.
     var approvedAccountMerge: UUID?
+    /// The copy ``setAsideBeforeMerge()`` made for the merge under way, until
+    /// ``recordMerge(journal:with:)`` ties it to the journal joined.
+    var mergeCopy: URL?
     /// For each person this device is steward of, the links, followed and membership records'
     /// digests it last followed from: nothing new to follow while all three are unchanged.
     var followedFrom: [UUID: Data] = [:]
@@ -178,6 +181,7 @@ final class SyncCoordinator {
         try? FileManager.default.removeItem(at: stateDirectory)
         SyncLinkedSharers.record([])
         SyncAdoptedPairings.shared.forgetAll()
+        SyncMergeUndoStore.clear()
         UserDefaults.standard.removeObject(forKey: Self.pendingKey)
         Self.clearRemoval()
         Self.clearRelayDefaults()
@@ -319,9 +323,10 @@ final class SyncCoordinator {
     /// fresh journal that this device founds under a new identity, from the data it holds. No
     /// record on the device is touched; linked mirrors preserve user-logged entries into local
     /// profiles, the old relay mailbox is deleted, and `leavingAccount` tells the journal's other
-    /// devices this one is leaving (``announceDeparture()``) and removes the left journal from
+    /// devices this one is leaving (``announceDeparture(undoingMerge:)``, which `undoingMerge`
+    /// marks as the undo of a merge) and removes the left journal from
     /// iCloud Keychain even when `running == nil` (e.g. unreadable membership record).
-    func resetSync(leavingAccount: Bool = false) async throws {
+    func resetSync(leavingAccount: Bool = false, undoingMerge: Bool = false) async throws {
         // One reset at a time: a removal merged while this one waits on the network would
         // otherwise start a second, and this one would then delete the state the second made.
         guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return }
@@ -332,7 +337,7 @@ final class SyncCoordinator {
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
         let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         if leavingAccount {
-            await announceDeparture()
+            await announceDeparture(undoingMerge: undoingMerge)
         }
         await unregisterPush()
         if leavingAccount {

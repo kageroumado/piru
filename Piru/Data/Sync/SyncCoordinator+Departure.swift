@@ -9,14 +9,15 @@ extension SyncCoordinator {
     /// Reset Sync, before the mailbox goes: tells the journal's other active devices this one is
     /// leaving, so one of them signs its removal and none goes on listing it or sealing to it.
     /// Sent once, since the identity that could send it again is given up with the reset.
-    func announceDeparture() async {
+    /// `undoingMerge` marks it as the undo of a merge, which the other devices show.
+    func announceDeparture(undoingMerge: Bool = false) async {
         guard let running, running.transport is SyncRelayTransport else { return }
         let journal = running.engine.replica.journal
         let members = running.members, identity = running.identity, transport = running.transport
         let sent = await withTaskGroup(of: Bool.self) { group in
             group.addTask {
                 await (try? SyncMembershipGossip.announceDeparture(
-                    journal: journal, members: members, identity: identity, transport: transport,
+                    journal: journal, members: members, identity: identity, transport: transport, undoingMerge: undoingMerge,
                 )) != nil
             }
             group.addTask {
@@ -34,14 +35,21 @@ extension SyncCoordinator {
 
     /// Takes another device's departure over the relay, from the sender it authenticated: signs
     /// that device's removal here. The journal the sender founds next is the account's, so the
-    /// account's item is left as the sender's reset made it. Answers whether the membership changed.
+    /// account's item is left as the sender's reset made it. A device that left to undo a merge
+    /// this device can still undo is named on that merge (``SyncMergeUndo/undoneBy``). Answers
+    /// whether the membership changed.
     func takeDeparture(_ departure: SyncDeviceDeparture, from sender: SyncDeviceID, running: Running) -> Bool {
         guard running.transport is SyncRelayTransport else { return false }
         do {
             return try SyncMembershipGossip.takeDeparture(
                 departure, from: sender, journal: running.engine.replica.journal, members: running.members,
                 identity: running.identity, now: Self.now,
-            )
+            ) { member in
+                guard departure.undoesMerge == true,
+                      SyncMergeUndoStore.noteUndone(by: member.name, journal: departure.journal)
+                else { return }
+                Task(name: "Show a merge undone elsewhere") { @MainActor in await SyncDevicesModel.shared.load() }
+            }
         } catch {
             log.error("Departure not taken: \(String(describing: error), privacy: .public)")
             return false
