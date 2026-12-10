@@ -53,11 +53,11 @@ private struct ProfilesSharingFooter: View {
         Button(action: openSharing) {
             #if os(Android)
                 Text(
-                    "Each profile is a separate journal on this device. People with their own phone are in \(Text("Sharing")).",
+                    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in \(Text("Sharing")).",
                 )
             #else
                 Text(
-                    "Each profile is a separate journal on this device. People with their own phone are in \(Text("Sharing").foregroundStyle(Theme.accent)).",
+                    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in \(Text("Sharing").foregroundStyle(Theme.accent)).",
                 )
             #endif
         }

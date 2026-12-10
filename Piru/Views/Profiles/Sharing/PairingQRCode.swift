@@ -67,3 +67,48 @@ struct ShareNameSection: View {
         try? directory.update(profile)
     }
 }
+
+#if os(Android)
+    /// Your Name on Android, where Settings has no Profiles screen to change it on: the name
+    /// people see on your invite and on what you share.
+    struct OwnerNameSection: View {
+        @Environment(\.profileDirectory) private var directory
+        @State private var name = ""
+        @FocusState private var focused: Bool
+
+        var body: some View {
+            Section {
+                LabeledContent {
+                    TextField("Your name", text: $name)
+                        .multilineTextAlignment(.trailing)
+                        .wordsAutocapitalize()
+                        .submitLabel(.done)
+                        .focused($focused)
+                        .onSubmit(save)
+                } label: {
+                    Text("Your Name")
+                }
+            }
+            .listRowBackground(CardBackground())
+            .task(id: directory.activeProfile.name) { name = directory.activeProfile.name }
+            .onChange(of: focused) { _, isFocused in
+                if !isFocused { save() }
+            }
+        }
+
+        /// Saves a name that is not empty; an emptied field goes back to the saved one.
+        private func save() {
+            let cleaned = PairingCode.cleanName(name)
+            var profile = directory.activeProfile
+            guard !cleaned.isEmpty, cleaned != profile.name else {
+                name = profile.name
+                return
+            }
+            if profile.avatar.withPhoto(nil) == .monogram(for: profile.name) {
+                profile.avatar = ProfileAvatar.monogram(for: cleaned).withPhoto(profile.avatar.photo)
+            }
+            profile.name = cleaned
+            try? directory.update(profile)
+        }
+    }
+#endif

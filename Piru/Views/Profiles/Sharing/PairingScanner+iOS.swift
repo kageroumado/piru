@@ -21,7 +21,7 @@ struct PairingScannerSheet: View {
                     ContentUnavailableView(
                         "Scanner Unavailable",
                         systemImage: "camera",
-                        description: Text("Point the Camera app at the code instead. It opens in Piru."),
+                        description: Text("Point the Camera app at their invite instead. It opens in Piru."),
                     )
                 }
             }

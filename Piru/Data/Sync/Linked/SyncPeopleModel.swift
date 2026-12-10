@@ -54,7 +54,11 @@ final class SyncPeopleModel {
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     func load() async {
-        status = await (try? SyncCoordinator.shared.linkedStatus()) ?? SyncLinkedStatus()
+        let loaded = await (try? SyncCoordinator.shared.linkedStatus()) ?? SyncLinkedStatus()
+        // The visible refresh runs every few seconds: an unchanged status redraws nothing.
+        if loaded != status {
+            status = loaded
+        }
     }
 
     /// How often a screen that shows who shares with whom syncs while it is open.
@@ -139,17 +143,18 @@ final class SyncPeopleModel {
 
     /// Someone was just added on this device. Adding someone turns Send & Receive Journal on, or
     /// what they share could never arrive: an invite is read only while it runs. `true` asks
-    /// first instead: the switch is off while this journal has other devices, so it was turned off
-    /// by hand. `false` when it was on already or is on now.
+    /// first instead: the switch was turned off by hand while this journal had other devices
+    /// (``SyncCoordinator/offWithDevicesKey``). `false` when it was on already, is on now, or
+    /// this journal exchanges nothing (the decoy, another profile).
     func personAdded() async -> Bool {
-        guard !SyncCoordinator.isEnabled else { return false }
-        let devices = SyncDevicesModel.shared
-        await devices.load()
-        if devices.devices.count > 1 {
-            return true
+        let step = AddedPersonSwitch.step(
+            offersSync: ProfileDirectory.shared.offersSync, isOn: SyncCoordinator.isEnabled,
+            turnedOffByHand: UserDefaults.standard.bool(forKey: SyncCoordinator.offWithDevicesKey),
+        )
+        if step == .turnOn {
+            await SyncDevicesModel.shared.turnOn()
         }
-        await devices.turnOn()
-        return false
+        return step == .ask
     }
 
     /// Sync running for a share; the device list shows the switch it turned on.
@@ -230,5 +235,20 @@ final class SyncPeopleModel {
             )
         }
         await load()
+    }
+}
+
+/// What adding a person does to Send & Receive Journal.
+nonisolated enum AddedPersonSwitch: Equatable, Sendable {
+    /// On already, or this journal exchanges nothing (the decoy, another profile).
+    case leave
+    /// Off: adding someone turns it on.
+    case turnOn
+    /// Turned off by hand while the journal had other devices: the owner is asked.
+    case ask
+
+    static func step(offersSync: Bool, isOn: Bool, turnedOffByHand: Bool) -> Self {
+        guard offersSync, !isOn else { return .leave }
+        return turnedOffByHand ? .ask : .turnOn
     }
 }

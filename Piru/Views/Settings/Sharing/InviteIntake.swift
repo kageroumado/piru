@@ -20,12 +20,11 @@ final class InviteIntake {
         /// `asksSwitch` is set when Send & Receive Journal was left off for the person to turn on.
         case added(PiruPerson, reach: ShareReceiver.Reach, scanned: Bool, asksSwitch: Bool)
 
-        var id: String {
+        var id: UUID {
+            // One id per person, so the sheet stays up from the question to "What they see".
             switch self {
-            case let .confirm(code, _): "confirm-\(code.personID)"
-            case let .sameName(code, _, _): "sameName-\(code.personID)"
-            case let .keyChanged(code, _, _): "keyChanged-\(code.personID)"
-            case let .added(person, _, _, _): "added-\(person.id)"
+            case let .confirm(code, _), let .sameName(code, _, _), let .keyChanged(code, _, _): code.personID
+            case let .added(person, _, _, _): person.id
             }
         }
     }
@@ -119,7 +118,7 @@ final class InviteIntake {
         let reach = ShareReceiver.reach(of: code, scanned: scanned, directory: directory)
         step = .added(person, reach: reach, scanned: scanned, asksSwitch: false)
         // The step is set again only while it still shows this person.
-        guard directory.offersSync, await SyncPeopleModel.shared.personAdded(),
+        guard await SyncPeopleModel.shared.personAdded(),
               case let .added(shown, _, _, _) = step, shown.id == person.id
         else { return }
         step = .added(shown, reach: reach, scanned: scanned, asksSwitch: true)

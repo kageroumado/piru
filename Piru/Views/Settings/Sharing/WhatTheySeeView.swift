@@ -12,13 +12,16 @@ struct WhatTheySeeView: View {
     let onDone: () -> Void
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @State private var devices = SyncDevicesModel.shared
 
     var body: some View {
         let shown = directory.person(id: person.id) ?? person
         let name = shown.profile.name
         List {
             SharingPersonHero(shown.profile, detail: Text("Added just now"))
-            if asksSwitch, !syncOn {
+            if devices.accountMerge != nil {
+                SharingMergePendingSection()
+            } else if asksSwitch, !syncOn {
                 SwitchOffCard(name: name)
             }
             if reach != .bothWays {
@@ -49,7 +52,7 @@ private struct SwitchOffCard: View {
                 Button {
                     Task(name: "Turn on Send & Receive Journal") { await devices.turnOn() }
                 } label: {
-                    SyncActionLabel(title: "Turn It On", isWorking: devices.isBusy)
+                    SyncActionLabel(title: "Turn On Send & Receive Journal", isWorking: devices.isBusy)
                 }
                 .disabled(devices.isBusy)
             }
@@ -66,11 +69,14 @@ private struct InviteBackSection: View {
     let scanned: Bool
     @Environment(\.profileDirectory) private var directory
     @State private var code: PairingCode?
-    @State private var sent = false
+    @State private var codeFailed = false
 
     var body: some View {
         Group {
-            if let code {
+            if codeFailed {
+                Section { InviteUnavailableLine() }
+                    .listRowBackground(CardBackground())
+            } else if let code {
                 if scanned {
                     Section {
                         PairingQRCode(text: code.appURL.absoluteString)
@@ -84,7 +90,7 @@ private struct InviteBackSection: View {
                     .listRowBackground(CardBackground())
                 } else {
                     Section {
-                        SendInviteRow(code: code, sent: $sent)
+                        SendInviteRow(code: code)
                     } header: {
                         Text("Yours")
                     }
@@ -92,7 +98,10 @@ private struct InviteBackSection: View {
                 }
             }
         }
-        .task(id: personID) { code = try? PairingCode.invite(shownTo: personID, directory: directory) }
+        .task(id: personID) {
+            code = try? PairingCode.invite(shownTo: personID, directory: directory)
+            codeFailed = code == nil
+        }
     }
 }
 
@@ -126,11 +135,8 @@ private struct ShareChoiceSection: View {
         } header: {
             Text("Let \(name) See Your Journal?")
         } footer: {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Everyone you share with sees the entries \(name) adds.")
-                if model.failures[personID] != nil {
-                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
-                }
+            if let failure = model.failures[personID] {
+                SyncFailureLine(text: failure.message)
             }
         }
         .listRowBackground(CardBackground())

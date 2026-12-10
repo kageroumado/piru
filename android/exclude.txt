@@ -62,7 +62,7 @@ Piru/Views/Settings/DevicesBackup/BackupSections.swift
 Piru/Views/Profiles/ProfilePhoto*.swift
 Piru/Data/Profiles/ProfilePhotoImporter.swift
 
-# The pairing screen's Scan from Photo: PhotosPicker and Core Image's QR detector.
+# Add Someone's Choose a Photo of Their Invite: PhotosPicker and Core Image's QR detector.
 # Android/Views/PairingPhotoScan+Android.swift reads a picked image with ZXing.
 Piru/Views/Profiles/Sharing/PairingPhotoScan.swift
 

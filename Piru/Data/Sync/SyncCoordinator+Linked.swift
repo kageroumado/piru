@@ -10,7 +10,7 @@ nonisolated struct LinkedRunning {
 }
 
 /// What Sharing ▸ People and a paired person's page show of linking.
-nonisolated struct SyncLinkedStatus: Sendable {
+nonisolated struct SyncLinkedStatus: Equatable, Sendable {
     /// The people the owner's journal is shared with, or was, by pairing person id.
     var shares: [UUID: SyncLinksRecord.Share] = [:]
     /// The invites the owner sent that nobody has answered yet, by person.

@@ -1234,3 +1234,27 @@ private extension ModelContext {
         try? save()
     }
 }
+
+@Suite("Adding a person and the journal switch")
+struct AddedPersonSwitchTests {
+    @Test
+    func `Off and never turned off by hand: adding someone turns it on`() {
+        #expect(AddedPersonSwitch.step(offersSync: true, isOn: false, turnedOffByHand: false) == .turnOn)
+    }
+
+    @Test
+    func `Turned off by hand while the journal had other devices: the owner is asked`() {
+        #expect(AddedPersonSwitch.step(offersSync: true, isOn: false, turnedOffByHand: true) == .ask)
+    }
+
+    @Test
+    func `On already: nothing changes, whatever was recorded when it was last off`() {
+        #expect(AddedPersonSwitch.step(offersSync: true, isOn: true, turnedOffByHand: true) == .leave)
+    }
+
+    @Test
+    func `The decoy and other profiles never turn it on`() {
+        #expect(AddedPersonSwitch.step(offersSync: false, isOn: false, turnedOffByHand: false) == .leave)
+        #expect(AddedPersonSwitch.step(offersSync: false, isOn: false, turnedOffByHand: true) == .leave)
+    }
+}

@@ -25,7 +25,13 @@ struct PairingCheckSection: View {
     }
 
     var body: some View {
-        if check != .none {
+        if check == .none {
+            Section {
+                Text("The check code shows here once \(person.profile.name) has your invite.")
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            .listRowBackground(CardBackground())
+        } else {
             Section {
                 Group {
                     switch check {
@@ -45,7 +51,7 @@ struct PairingCheckSection: View {
                 Text("Check Code")
             } footer: {
                 if case .code = check {
-                    Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your codes on the way.")
+                    Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your invites on the way.")
                 }
             }
             .listRowBackground(CardBackground())

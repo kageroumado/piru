@@ -1219,6 +1219,7 @@ final class BackupManager {
         if replacingOwnerReal, turningSyncOff, Self.replaceReachesOtherDevices(of: plaintext, directory: directory) {
             // A file that cannot import leaves sync on.
             try DataExportImport.validate(plaintext)
+            UserDefaults.standard.set(true, forKey: SyncCoordinator.offWithDevicesKey)
             UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
             await SyncCoordinator.shared.applySwitch()
         }

@@ -423,8 +423,8 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// Session menu ▸ Share With: seal this session to paired people as a
     /// file for the share sheet.
     case shareSession(sessionID: UUID)
-    /// Your pairing code and the scanner for someone else's. `shownTo` is the
-    /// person just paired from their code, whom this code is shown back to.
+    /// Add Someone: this side's invite and the ways to take theirs. `shownTo` is someone added
+    /// already, whom the invite is shown back to: it tells their phone this side holds theirs.
     case pairing(shownTo: UUID? = nil)
     /// A share or pairing code that just arrived, held by ``ShareInbox``.
     case shareInbox

@@ -43,12 +43,15 @@ struct ProfileMenuButton: View {
                     Text("Shared with You")
                 }
             }
-            Section {
-                Button("Manage Profiles…") {
-                    guard navigator.sheetStack.isEmpty else { return }
-                    navigator.present(.profiles)
+            // Android keeps one journal: the menu there lists what is shared with the owner.
+            #if !os(Android)
+                Section {
+                    Button("Manage Profiles…") {
+                        guard navigator.sheetStack.isEmpty else { return }
+                        navigator.present(.profiles)
+                    }
                 }
-            }
+            #endif
         } label: {
             ProfileGlassAvatar(profile: active)
         }

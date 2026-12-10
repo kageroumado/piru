@@ -90,6 +90,9 @@ final class SyncCoordinator {
     private static let relayPollSeconds = 300
     private nonisolated static let pendingKey = "sync.pendingReplacement"
     nonisolated static let enabledKey = "sync.enabled"
+    /// The switch was turned off by hand while this journal had other devices, so nothing turns
+    /// it back on without asking; cleared when it is turned on.
+    nonisolated static let offWithDevicesKey = "sync.offWithOtherDevices"
     /// The name of the device that removed this one from its journal, for Your Devices; set
     /// when the removal lands and cleared when sync is turned on again.
     nonisolated static let removedFromKey = "sync.removedFrom"
@@ -282,6 +285,7 @@ final class SyncCoordinator {
     /// to ``accountMerge``.
     func turnOn() async -> JoinContext? {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
+        UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
         Self.clearRemoval()
         guard let lastStart, lastStart.eligible, !awaitsRelaunch else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
@@ -358,6 +362,8 @@ final class SyncCoordinator {
         guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return false }
         isResetting = true
         defer { isResetting = false }
+        // The journal this device starts over with has no other devices.
+        UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let links = members.linkedJournals
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal

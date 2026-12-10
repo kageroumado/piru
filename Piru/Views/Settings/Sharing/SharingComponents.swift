@@ -38,31 +38,19 @@ struct SharingPersonHero: View {
     }
 }
 
-/// Send My Invite: the share sheet with this side's invite link, then "Sent" with a checkmark.
+/// Send My Invite: the share sheet with this side's invite link.
 struct SendInviteRow: View {
     let code: PairingCode
-    @Binding var sent: Bool
 
     var body: some View {
         Button {
-            sent = true
             #if os(Android)
                 _ = AndroidDocuments.share(text: code.url.absoluteString)
             #else
                 ShareSheetPresenter.present([code.url])
             #endif
         } label: {
-            HStack {
-                Label("Send My Invite", systemImage: "link")
-                Spacer()
-                if sent {
-                    Text("Sent")
-                        .foregroundStyle(Theme.secondaryLabel)
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(Theme.accent)
-                        .accessibilityHidden(true)
-                }
-            }
+            Label("Send My Invite", systemImage: "link")
         }
     }
 }
@@ -111,5 +99,42 @@ struct SyncFailureLine: View {
     var body: some View {
         Text(text)
             .foregroundStyle(.red)
+    }
+}
+
+extension SyncPeopleModel.Failure {
+    /// Why a share, a stop or a leave did not happen, in a line.
+    var message: LocalizedStringKey {
+        switch self {
+        case .syncOff: "Send & Receive Journal is off or couldn't start on this device."
+        case .awaitsMerge: "Choose first whether this device's journal merges with the one on your Apple Account."
+        case .notAMember: "This device is no longer one of your devices. Connect it again in Your Devices."
+        case .full: "Your journal is shared with as many people as it can be."
+        case .transport: "That didn't work. Check your connection and try again."
+        case .notPaired, .local: "That didn't work. Try again."
+        }
+    }
+}
+
+/// The account's journal is on other devices and this one has entries of its own: nothing is
+/// sent, so nothing shared arrives, until the question behind this row is answered.
+struct SharingMergePendingSection: View {
+    var body: some View {
+        Section {
+            NavigationLink {
+                SyncAccountMergeView()
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Your journal is also on your other devices")
+                        Text("This device has entries of its own, so nothing is sent until you choose.")
+                            .captionSecondary()
+                    }
+                } icon: {
+                    Image(systemName: "laptopcomputer.and.iphone")
+                }
+            }
+        }
+        .listRowBackground(CardBackground())
     }
 }

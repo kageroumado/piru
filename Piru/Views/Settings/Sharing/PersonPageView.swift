@@ -6,14 +6,20 @@ import SwiftUI
 struct PersonPageView: View {
     let personID: UUID
     @Environment(\.profileDirectory) private var directory
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        if let person = directory.person(id: personID) {
-            PersonPageList(person: person)
-        } else {
-            // Removed: the page closes on its own.
-            Color.clear
-                .themedPage()
+        Group {
+            if let person = directory.person(id: personID) {
+                PersonPageList(person: person)
+            } else {
+                Color.clear
+                    .themedPage()
+            }
+        }
+        // Removed, here or from another device: the page closes.
+        .onChange(of: directory.person(id: personID) == nil) { _, gone in
+            if gone { dismiss() }
         }
     }
 }
@@ -21,13 +27,18 @@ struct PersonPageView: View {
 private struct PersonPageList: View {
     let person: PiruPerson
     @Environment(\.profileDirectory) private var directory
+    @Environment(\.appNavigator) private var navigator
     @State private var model = SyncPeopleModel.shared
+    @State private var devices = SyncDevicesModel.shared
 
     var body: some View {
         let name = person.profile.name
         List {
             SharingPersonHero(person.profile, detail: detail)
             PersonNameSection(person: person)
+            if directory.offersSync, devices.accountMerge != nil {
+                SharingMergePendingSection()
+            }
             if directory.offersSync {
                 PersonSeesSection(person: person, model: model)
                 if model.sharesWithOwner(person.id) {
@@ -39,6 +50,13 @@ private struct PersonPageList: View {
                     VerifyPersonView(person: person)
                 } label: {
                     Label("Verify \(name)", systemImage: "checkmark.shield")
+                }
+                // The invite that says they hold this side's: for someone who added from a link or
+                // a picture and never took this side's invite.
+                Button {
+                    navigator.present(.pairing(shownTo: person.id))
+                } label: {
+                    Label("Show \(name) My Invite", systemImage: "qrcode")
                 }
             }
             .listRowBackground(CardBackground())
@@ -96,9 +114,18 @@ private struct PersonNameSection: View {
         .onDisappear(perform: save)
     }
 
+    /// Saves the name unless it would read as someone else's here: a name like another person's,
+    /// or none while their own name is like another person's. The field goes back to what is saved.
     private func save() {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        try? directory.setLocalName(trimmed.isEmpty ? nil : trimmed, forPerson: person.id)
+        let cleaned = PairingCode.cleanName(name)
+        let shown = cleaned.isEmpty ? person.theirName : cleaned
+        let taken = directory.people.contains { other in
+            other.id != person.id
+                && (PairingCode.namesLookAlike(other.profile.name, shown) || PairingCode.namesLookAlike(other.theirName, shown))
+        }
+        if !taken {
+            try? directory.setLocalName(cleaned.isEmpty ? nil : cleaned, forPerson: person.id)
+        }
         if let saved = directory.person(id: person.id), saved.profile.name != name {
             name = saved.profile.name
         }
@@ -120,11 +147,11 @@ private struct VerifyPersonView: View {
 }
 
 /// Remove: sharing ends both ways and what they sent leaves this device, behind a confirmation.
-/// Sync stops first, while they are still added; if it can't, they stay.
+/// Sync stops first, while they are still added; if it can't, they stay. Once they are gone the
+/// page closes (``PersonPageView``).
 private struct RemovePersonSection: View {
     let person: PiruPerson
     @Environment(\.profileDirectory) private var directory
-    @Environment(\.dismiss) private var dismiss
     @State private var confirming = false
     @State private var removing = false
     @State private var failed = false
@@ -138,8 +165,6 @@ private struct RemovePersonSection: View {
                 SyncActionLabel(title: "Remove \(name)", isWorking: removing)
             }
             .disabled(removing)
-        } footer: {
-            Text("Ends sharing both ways and removes the sessions \(name) sent you.")
         }
         .listRowBackground(CardBackground())
         .confirmationDialog(Text("Remove \(name)?"), isPresented: $confirming, titleVisibility: .visible) {
@@ -157,16 +182,13 @@ private struct RemovePersonSection: View {
         removing = true
         Task(name: "Remove a person") {
             defer { removing = false }
-            var removed = true
             do {
                 try await directory.removePerson(id: person.id)
             } catch {
-                removed = false
                 failed = true
             }
             SharedExperienceStore.shared.invalidate()
             DoseLogService.shared.changed()
-            if removed { dismiss() }
         }
     }
 }

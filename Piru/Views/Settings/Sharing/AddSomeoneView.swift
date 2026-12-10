@@ -18,22 +18,21 @@ struct AddSomeoneSections: View {
     @State private var mode = AddSomeoneMode.together
     @State private var code: PairingCode?
     @State private var codeFailed = false
-    @State private var sent = false
 
     var body: some View {
-        Section {
-            Picker("Where", selection: $mode) {
-                Text("Together").tag(AddSomeoneMode.together)
-                Text("Apart").tag(AddSomeoneMode.apart)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-        }
-        .listRowBackground(Color.clear)
-        .task(id: InviteKey(profile: directory.activeProfile, shownTo: shownTo)) { makeCode() }
         if ShareNameSection.isNeeded(directory.activeProfile) {
             ShareNameSection()
         } else {
+            Section {
+                Picker("Where", selection: $mode) {
+                    Text("Together").tag(AddSomeoneMode.together)
+                    Text("Apart").tag(AddSomeoneMode.apart)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
+            .listRowBackground(Color.clear)
+            .task(id: InviteKey(profile: directory.activeProfile, shownTo: shownTo)) { makeCode() }
             switch mode {
             case .together:
                 AddTogetherSections(
@@ -42,7 +41,7 @@ struct AddSomeoneSections: View {
                     turnsSwitchOn: directory.offersSync && !syncOn,
                 )
             case .apart:
-                AddApartSections(code: code, codeFailed: codeFailed, intake: intake, sent: $sent)
+                AddApartSections(code: code, codeFailed: codeFailed, intake: intake)
             }
         }
     }
@@ -62,8 +61,15 @@ struct AddSomeoneSections: View {
     }
 }
 
+/// Said wherever adding someone is about to turn the switch on.
+struct SwitchTurnsOnLine: View {
+    var body: some View {
+        Text("Adding someone turns on Send & Receive Journal, so what they share can arrive.")
+    }
+}
+
 /// Why this side has no invite to show.
-private struct InviteUnavailableLine: View {
+struct InviteUnavailableLine: View {
     var body: some View {
         Text("Piru couldn't make your invite: the Keychain is locked or unavailable.")
             .captionSecondary()
@@ -100,13 +106,14 @@ private struct AddTogetherSections: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
         } footer: {
-            Group {
-                if turnsSwitchOn {
-                    Text(
-                        "Scan each other's invite. Nothing is shared until you choose what. Adding someone turns on Send & Receive Journal, so what they share can arrive.",
-                    )
-                } else {
+            VStack(spacing: Spacing.sm) {
+                #if os(macOS)
+                    Text("They scan your invite. Add theirs under Apart. Nothing is shared until you choose what.")
+                #else
                     Text("Scan each other's invite. Nothing is shared until you choose what.")
+                #endif
+                if turnsSwitchOn {
+                    SwitchTurnsOnLine()
                 }
             }
             .multilineTextAlignment(.center)
@@ -152,12 +159,11 @@ private struct AddApartSections: View {
     let code: PairingCode?
     let codeFailed: Bool
     let intake: InviteIntake
-    @Binding var sent: Bool
 
     var body: some View {
         Section {
             if let code {
-                SendInviteRow(code: code, sent: $sent)
+                SendInviteRow(code: code)
             } else if codeFailed {
                 InviteUnavailableLine()
             } else {
@@ -190,14 +196,14 @@ private struct AddApartSections: View {
         } header: {
             Text("Theirs")
         } footer: {
-            Text("They are added once each of you has the other's invite. Nothing is shared until you choose what.")
+            Text("Each of you adds the other with their invite. Nothing is shared until you choose what.")
         }
         .listRowBackground(CardBackground())
     }
 }
 
 /// Settings ▸ Sharing with nobody added: the add screen itself, under what it is for, with the
-/// one way to setting up the owner's own devices at the foot.
+/// way to Your Devices at the foot.
 struct SharingAddScreen: View {
     let intake: InviteIntake
     @Environment(\.profileDirectory) private var directory
@@ -216,6 +222,11 @@ struct SharingAddScreen: View {
             }
             .listRowBackground(Color.clear)
             AddSomeoneSections(intake: intake)
+            #if os(Android)
+                if !ShareNameSection.isNeeded(directory.activeProfile) {
+                    OwnerNameSection()
+                }
+            #endif
             if directory.offersSync {
                 Section {} footer: {
                     YourDevicesLinkLine()
@@ -225,16 +236,16 @@ struct SharingAddScreen: View {
     }
 }
 
-/// "Setting up your own phone or Mac? Your Devices", opening Your Devices.
+/// "Setting up another device of yours? Your Devices", opening Your Devices.
 private struct YourDevicesLinkLine: View {
     var body: some View {
         NavigationLink {
             YourDevicesView()
         } label: {
             #if os(Android)
-                Text("Setting up your own phone or Mac? \(Text("Your Devices"))")
+                Text("Setting up another device of yours? \(Text("Your Devices"))")
             #else
-                Text("Setting up your own phone or Mac? \(Text("Your Devices").foregroundStyle(Theme.accent))")
+                Text("Setting up another device of yours? \(Text("Your Devices").foregroundStyle(Theme.accent))")
             #endif
         }
         .buttonStyle(.plain)

@@ -8,6 +8,7 @@ struct ShareInboxView: View {
             switch ShareInbox.shared.item {
             case let .pairing(code, scanned):
                 InviteLinkView(code: code, scanned: scanned)
+                    .id(code.personID)
             case let .share(opened):
                 IncomingShare(opened: opened)
             case let .received(outcome):
@@ -48,6 +49,7 @@ private struct InboxHeader: View {
 private struct IncomingShare: View {
     let opened: ShareReceiver.Opened
     @Environment(\.profileDirectory) private var directory
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
         let side = opened.share.side
@@ -67,13 +69,21 @@ private struct IncomingShare: View {
             Section {
                 Button("Add to Your Journal", role: lookalike == nil ? nil : .destructive) {
                     ShareInbox.shared.accept(opened)
+                    if opened.sender == .new {
+                        Task(name: "Journal switch for a new sender") { _ = await SyncPeopleModel.shared.personAdded() }
+                    }
                 }
                 .frame(maxWidth: .infinity)
             } footer: {
                 if lookalike != nil {
                     Text("This is from a different phone. Add it only if you know who sent it.")
                 } else if opened.sender == .new {
-                    Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
+                        if directory.offersSync, !syncOn {
+                            SwitchTurnsOnLine()
+                        }
+                    }
                 } else {
                     Text("Shows beside your session from the same time. Their doses stay out of your own curves and stats.")
                 }

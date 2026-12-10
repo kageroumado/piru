@@ -79,6 +79,9 @@ private struct SharingPeopleList: View {
                 }
             }
             .listRowBackground(CardBackground())
+            #if os(Android)
+                OwnerNameSection()
+            #endif
         }
         .task(id: directory.offersSync) {
             if directory.offersSync {
@@ -112,8 +115,8 @@ private struct SharingPersonRow: View {
                     }
                 }
                 .captionSecondary()
-                if model.failures[person.id] != nil {
-                    Text("That didn't work. Check your connection and try again.")
+                if let failure = model.failures[person.id] {
+                    Text(failure.message)
                         .captionSecondary()
                         .foregroundStyle(.red)
                 }
@@ -138,11 +141,11 @@ private struct SharingDirectionLines: View {
         let theirs = model.sharesWithOwner(person)
         switch sees {
         case .everything: Text("Sees everything")
-        case .sessions: Text("Sees shared sessions")
+        case .sessions: Text("Sees sessions with them")
         case nil: EmptyView()
         }
         if sees != nil, model.isWaiting(on: person) {
-            Text("Not received yet")
+            Text("Hasn't opened it yet")
         }
         if theirs {
             Text("You see their journal")

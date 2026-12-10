@@ -43,8 +43,8 @@ struct PersonSeesSection: View {
                         "Sharing since \(since.formatted(date: .abbreviated, time: .omitted)). \(name) can add entries to what you share.",
                     )
                 }
-                if model.failures[person.id] != nil {
-                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                if let failure = model.failures[person.id] {
+                    SyncFailureLine(text: failure.message)
                 }
             }
         }

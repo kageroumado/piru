@@ -27,7 +27,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case .fromYourself: String(localized: "This share came from one of your own journals.")
         case let .keyChanged(name):
             String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")
-        case .ownCode: String(localized: "That's your own code. Scan the other person's.")
+        case .ownCode: String(localized: "That's your own invite. Scan theirs.")
         }
     }
 }

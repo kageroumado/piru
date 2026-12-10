@@ -116,6 +116,7 @@ final class SyncDevicesModel {
         isBusy = true
         actionFailed = false
         defer { isBusy = false }
+        UserDefaults.standard.set(devices.count > 1, forKey: SyncCoordinator.offWithDevicesKey)
         UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
         await SyncCoordinator.shared.applySwitch()
         await load()
