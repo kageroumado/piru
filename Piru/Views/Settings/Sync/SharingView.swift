@@ -356,7 +356,7 @@ private struct SharingPersonRow: View {
                         Text("\(Text(scope.title)) · since \(since, format: .dateTime.day().month().year())")
                             .captionSecondary()
                     }
-                    if model.failures.contains(person.id) {
+                    if model.failures[person.id] != nil {
                         Text("That didn't work. Check your connection and try again.")
                             .captionSecondary()
                             .foregroundStyle(.red)

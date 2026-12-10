@@ -48,7 +48,7 @@ private struct ShareJournalPickSection: View {
             }
             .disabled(model.working.contains(person.id))
         } footer: {
-            if model.failures.contains(person.id) {
+            if model.failures[person.id] != nil {
                 SyncFailureLine(text: "Couldn't share. Check your connection and try again.")
             }
         }
@@ -98,7 +98,7 @@ private struct ShareJournalSharedSection: View {
                     .captionSecondary()
             }
         } footer: {
-            if model.failures.contains(person.id) {
+            if model.failures[person.id] != nil {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
             }
         }
@@ -231,7 +231,7 @@ private struct LeaveJournalSection: View {
             }
             .disabled(isWorking)
         } footer: {
-            if people.failures.contains(person.id) {
+            if people.failures[person.id] != nil {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
             }
         }
@@ -242,7 +242,7 @@ private struct LeaveJournalSection: View {
             Button("Leave Journal", role: .destructive) {
                 Task(name: "Leave a shared journal") {
                     await people.leave(person.id)
-                    if !people.failures.contains(person.id) {
+                    if people.failures[person.id] == nil {
                         dismiss()
                     }
                 }

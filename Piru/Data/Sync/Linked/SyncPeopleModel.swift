@@ -10,13 +10,12 @@ final class SyncPeopleModel {
     private(set) var status = SyncLinkedStatus()
     /// The people a share, a stop or a leave is under way for.
     private(set) var working: Set<UUID> = []
-    /// The people whose last share, stop or leave failed; each is cleared by the next for them.
-    private(set) var failures: Set<UUID> = []
-    /// Why the last share, stop or leave failed for each person in ``failures``.
-    private(set) var failureReasons: [UUID: Failure] = [:]
+    /// Why the last share, accept, stop or leave failed, for each person it failed for; the next
+    /// one for them clears it.
+    private(set) var failures: [UUID: Failure] = [:]
 
-    /// Why a share, a stop or a leave did not go through: something on this device, which trying
-    /// again leaves as it is, or the way to the relay.
+    /// Why a share, an accept, a stop or a leave did not go through: something on this device,
+    /// which trying again leaves as it is, or the way to the relay.
     nonisolated enum Failure: Hashable, Sendable {
         /// Sync is off or could not start on this device.
         case syncOff
@@ -173,7 +172,7 @@ final class SyncPeopleModel {
         if sharesWithOwner(person) {
             await leave(person)
         }
-        guard !failures.contains(person) else { throw UnpairError.syncNotStopped }
+        guard failures[person] == nil else { throw UnpairError.syncNotStopped }
         do {
             try SyncAdoptedPairings.shared.forget(person: person)
         } catch {
@@ -191,12 +190,10 @@ final class SyncPeopleModel {
         defer { working.remove(person) }
         do {
             try await body()
-            failures.remove(person)
-            failureReasons[person] = nil
+            failures[person] = nil
         } catch {
             let reason = Failure(error)
-            failures.insert(person)
-            failureReasons[person] = reason
+            failures[person] = reason
             log.error(
                 "\(failure, privacy: .public) (\(String(describing: reason), privacy: .public)): \(String(describing: error), privacy: .public)",
             )
