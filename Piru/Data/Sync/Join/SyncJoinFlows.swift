@@ -572,6 +572,9 @@ final class SyncAddDeviceModel {
             // The slot stays open: the new device reads the question, and this one its answer.
             exchange?.cancel()
             phase = .askedToShare(name: name)
+            // Held until the answer: with the sheet closed meanwhile, a no still turns back
+            // off the switch this sheet turned on.
+            sharing?.answered = { outcome in self.answered(outcome) }
         case let .paired(name):
             // The slot stays open for the new device to read the answer.
             exchange?.cancel()
@@ -599,6 +602,7 @@ final class SyncAddDeviceModel {
 
     /// This device's "share instead" ended, with the sheet open or closed.
     private func answered(_ outcome: SyncJoinShareFlow.Outcome) {
+        sharing?.answered = nil
         guard case let .askedToShare(asked) = phase else { return }
         switch outcome {
         case let .accepted(name):

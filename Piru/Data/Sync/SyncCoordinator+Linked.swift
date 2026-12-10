@@ -798,10 +798,13 @@ extension SyncCoordinator {
 
     /// The running sync's records and journal, or with sync off the same as this device saved
     /// them; `nil` on a device that has named no journal. Throws ``LinkingError/notRunning``
-    /// when the journal cannot sync here, or a replacement or Delete Everything is about to
-    /// rewrite what is saved.
+    /// when the journal cannot sync here, or Delete Everything is about to remove what is
+    /// saved. A replacement waiting for the next start keeps these records
+    /// (``applyPendingReplacement(stateDirectory:)``), so they are read and written through it.
     private func sharingState() throws -> SharingState? {
-        guard let lastStart, lastStart.eligible, Self.pendingReplacement == nil else { throw LinkingError.notRunning }
+        guard let lastStart, lastStart.eligible, Self.pendingReplacement != .deleteEverything else {
+            throw LinkingError.notRunning
+        }
         if let running {
             return SharingState(
                 members: running.members, journal: running.engine.replica.journal, stateDirectory: lastStart.stateDirectory,

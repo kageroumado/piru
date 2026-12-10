@@ -162,7 +162,7 @@ struct SyncJoinShareExchangeTests {
     }
 
     @Test
-    func `Two devices of one person, or a side that sent no identity, cannot share instead`() async throws {
+    func `Two devices that send one sharing identity, or a side that sent none, cannot share instead`() async throws {
         let twin = ShareDevice("Kiri's iPad", hasRecords: true, code: host.code)
         async let hostSide = host.hosting(code, in: slots)
         let same = try await twin.joining(code, in: slots)

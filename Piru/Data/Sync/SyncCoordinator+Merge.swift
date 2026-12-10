@@ -114,13 +114,19 @@ extension SyncCoordinator {
         case notLeft
     }
 
+    /// The journal this device is in, running or as its saved records name it.
+    private var journalNow: UUID? {
+        if let running { return running.engine.replica.journal }
+        guard let stateDirectory = lastStart?.stateDirectory else { return nil }
+        return Self.namedJournal(in: SyncMembershipStore(stateDirectory: stateDirectory))
+    }
+
     /// What stands in the way of undoing the merge on record, read from the merged journal's
     /// record as this device holds it, with sync on or off. `nil` when nothing does, when no
-    /// merge is on record, or when this device is no longer in that journal: the undo then
-    /// changes this device alone.
+    /// merge is on record, or when the journal's record no longer lists this device.
     func mergeUndoBlocked() -> SyncMergeUndo.Blocked? {
         guard let undo = SyncMergeUndoStore.current(), let stateDirectory = lastStart?.stateDirectory else { return nil }
-        if let running, running.engine.replica.journal != undo.journal { return nil }
+        guard journalNow == undo.journal else { return nil }
         let members = running?.members ?? SyncMembershipStore(stateDirectory: stateDirectory)
         guard let device = running?.identity.device ?? (try? SyncIdentity.saved())?.device,
               let record = try? members.record(for: undo.journal), let resolved = try? record.resolve(),
@@ -140,6 +146,11 @@ extension SyncCoordinator {
     /// now. A restore that fails leaves the merge on record, so the undo can run again.
     func undoMerge() async throws {
         guard let undo = SyncMergeUndoStore.current() else { throw MergeUndoError.unavailable }
+        // The undo leaves the journal this device is in: only the merged one may be left for it.
+        guard journalNow == undo.journal else {
+            SyncMergeUndoStore.clear()
+            throw MergeUndoError.unavailable
+        }
         if let blocked = mergeUndoBlocked() { throw MergeUndoError.blocked(blocked) }
         let copy = SyncMergeUndoStore.copyURL(of: undo)
         // Held from before the leave: a start that ran while the leave awaits the network

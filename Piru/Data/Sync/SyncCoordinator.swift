@@ -364,6 +364,11 @@ final class SyncCoordinator {
         defer { isResetting = false }
         // The journal this device starts over with has no other devices.
         UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
+        // A merge on record is into the journal being left: undoing it later would leave
+        // whichever journal this device is in by then. Its copy stays under Saved Copies.
+        if !undoingMerge {
+            SyncMergeUndoStore.clear()
+        }
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let links = members.linkedJournals
         let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal

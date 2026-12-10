@@ -32,8 +32,9 @@ struct SyncJoinShare {
     private let slot: String
     private let rendezvous: any SyncJoinRendezvous
 
-    /// `nil` when the join cannot end as a share: a side sent no sharing identity, or both
-    /// journals are the same person's.
+    /// `nil` when the join cannot end as a share: a side sent no sharing identity, or both sent
+    /// the same one. Two devices of one person hold different identities until they share a
+    /// journal, so the screens offer Share Instead on every merge.
     init?(
         _ confirmation: SyncJoinConfirmation, isHost: Bool, agreementKey: Curve25519.KeyAgreement.PrivateKey,
         secret: Data?, slot: String, rendezvous: any SyncJoinRendezvous,
