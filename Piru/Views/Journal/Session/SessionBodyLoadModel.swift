@@ -34,10 +34,12 @@ struct SessionBodyLoadModel {
         /// of the readout can never be in different units.
         let remaining: Double
         /// When the summed curve drops below the clear threshold
-        /// (``SessionBodyLoadModel/clearText(for:meds:)``), scanned once when the
+        /// (``SessionBodyLoadModel/clearText(for:meds:now:)``), scanned once when the
         /// model is built rather than on every row render. `nil` when My Meds
         /// schedules another dose of the substance before then.
         let clearText: String?
+        /// Modeled blood alcohol, for an alcohol row.
+        let bloodAlcohol: BloodAlcoholEstimate?
 
         var id: String {
             "\(active.name)|\(unit)"
@@ -76,11 +78,17 @@ struct SessionBodyLoadModel {
         active.isEmpty && cleared.isEmpty
     }
 
+    /// `true` when a blood-alcohol estimate is showing and was sized for the
+    /// population default weight, so the screen offers to set a real one.
+    var bloodAlcoholAssumesDefaultWeight: Bool {
+        active.contains { $0.bloodAlcohol != nil && $0.bloodAlcohol?.weight == nil }
+    }
+
     /// Group the session's doses per canonical substance (the calculator's own
     /// keying) and join with the live body-load result. Cheap for a session's
     /// handful of doses — the library lookups behind it are cached.
     @MainActor
-    static func make(entries: [DoseEntry], colorMap: [String: Color]) -> SessionBodyLoadModel {
+    static func make(entries: [DoseEntry], colorMap: [String: Color], now: Date = .now) -> SessionBodyLoadModel {
         struct Group {
             var name: String
             var total = 0.0
@@ -154,7 +162,7 @@ struct SessionBodyLoadModel {
         let scheduled = scheduledMeds(in: entries.first?.modelContext)
         var model = SessionBodyLoadModel()
         var covered = Set<GroupKey>()
-        for active in ActiveSubstanceCalculator.compute(from: entries, colorMap: colorMap) {
+        for active in ActiveSubstanceCalculator.compute(from: entries, colorMap: colorMap, now: now) {
             let activeTotal = SubstanceLibrary.lookup(active.name)?.quantity(active.totalRemaining, unit: active.unit)
                 ?? DoseQuantity(active.totalRemaining, unit: active.unit)
             let key = GroupKey(name: active.name.lowercased(), family: activeTotal.family)
@@ -184,7 +192,8 @@ struct SessionBodyLoadModel {
                     sessionTotal: group?.total ?? active.totalDosed,
                     unit: unit,
                     remaining: remaining,
-                    clearText: clearText(for: active, meds: scheduled[active.name.lowercased()] ?? []),
+                    clearText: clearText(for: active, meds: scheduled[active.name.lowercased()] ?? [], now: now),
+                    bloodAlcohol: BloodAlcoholEstimate.make(for: active, at: now),
                 ))
             }
         }
@@ -219,11 +228,10 @@ struct SessionBodyLoadModel {
     /// dosed — a forward scan matching the curve's superposition math. `nil`
     /// when one of `meds` is due before then: the projection covers only the
     /// doses logged so far, so for a regimen it is not when the substance leaves.
-    private static func clearText(for active: ActiveSubstance, meds: [DailyDoseItem]) -> String? {
-        guard let clear = projectedDate(remainingFraction: 0.03, active: active) else {
+    private static func clearText(for active: ActiveSubstance, meds: [DailyDoseItem], now: Date) -> String? {
+        guard let clear = projectedDate(remainingFraction: 0.03, active: active, now: now) else {
             return String(localized: "soon")
         }
-        let now = Date.now
         let calendar = Calendar.current
         let loggedToday = active.doses.count { $0.timestamp <= now && calendar.isDate($0.timestamp, inSameDayAs: now) }
         if scheduledDose(of: meds, before: clear, now: now, loggedToday: loggedToday, calendar: calendar) { return nil }
@@ -276,21 +284,20 @@ struct SessionBodyLoadModel {
         return false
     }
 
-    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance) -> Date? {
+    private static func projectedDate(remainingFraction target: Double, active: ActiveSubstance, now: Date) -> Date? {
+        if let course = active.zeroOrderCourse, let first = active.doses.first,
+           let zeroOrder = first.kinetics.zeroOrder {
+            let mgPerUnit = zeroOrder.doseMg / first.amount
+            return course.dateUntilRemaining(target * active.totalDosed * mgPerUnit * course.kinetics.bioavailability)
+        }
         // A release still running (Jornay PM's 10 h lag, Concerta's core) holds the
         // dose in the body past ten half-lives of a tablet, so the horizon covers it.
         let horizonMinutes = active.doses.map { $0.kinetics.tailMinutes(halfLives: 10) }.max() ?? 0
         let stepMinutes = max(1.0, active.halfLifeMinutes.map { $0 / 200 } ?? horizonMinutes / 2_000)
-        let now = Date.now
         var minutesAhead = 0.0
         while minutesAhead <= horizonMinutes {
             let when = now.addingTimeInterval(minutesAhead * 60)
-            var remaining = 0.0
-            for dose in active.doses {
-                let elapsed = when.timeIntervalSince(dose.timestamp) / 60
-                guard elapsed >= 0 else { continue }
-                remaining += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
-            }
+            let remaining = active.remaining(at: when)
             if remaining <= target * active.totalDosed { return when }
             minutesAhead += stepMinutes
         }

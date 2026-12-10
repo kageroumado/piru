@@ -370,7 +370,7 @@ final class StagedDoseEditorModel {
 
     func resolveGrapefruitSubstrate(substanceName: String) {
         isGrapefruitSubstrate = MetabolicModulation
-            .majorEnzymes(metabolism: SubstanceStore.shared.metabolism(forSubstanceName: substanceName))
+            .clearanceEnzymes(forSubstanceName: substanceName)
             .contains(.cyp3a4)
     }
 }

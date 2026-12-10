@@ -14,7 +14,7 @@ struct AppLanguageTests {
     @Test
     func `Offers exactly the localizations the catalogs ship`() {
         let offered = AppLanguage.allCases.compactMap(\.localization)
-        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru"])
+        #expect(offered == ["en", "zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru", "tr"])
         let shipped = Set(Bundle.main.localizations).subtracting(["Base"])
         #expect(Set(offered).isSubset(of: shipped))
     }
@@ -27,6 +27,7 @@ struct AppLanguageTests {
         #expect(AppLanguage.korean.nativeName == "한국어")
         #expect(AppLanguage.portugueseBrazil.nativeName == "Português (Brasil)")
         #expect(AppLanguage.russian.nativeName == "Русский")
+        #expect(AppLanguage.turkish.nativeName == "Türkçe")
     }
 
     @Test
@@ -37,17 +38,19 @@ struct AppLanguageTests {
         #expect(AppLanguage(appleLanguages: ["es-ES", "en"]) == .spanishSpain)
         #expect(AppLanguage(appleLanguages: ["pt-BR"]) == .portugueseBrazil)
         #expect(AppLanguage(appleLanguages: ["ru"]) == .russian)
+        #expect(AppLanguage(appleLanguages: ["tr"]) == .turkish)
         #expect(AppLanguage(appleLanguages: ["fr-FR", "en"]) == .system)
     }
 
     @Test
     func `System resolves to the device's best shipped language; a choice resolves to itself`() {
-        let shipped = ["Base", "en", "zh-Hans", "zh-Hant", "es", "es-ES", "fr", "pt-BR", "ru"]
+        let shipped = ["Base", "en", "zh-Hans", "zh-Hant", "es", "es-ES", "fr", "pt-BR", "ru", "tr"]
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["zh-Hans-FR", "en"], available: shipped) == "zh-Hans")
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["es-MX"], available: shipped) == "es")
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["fr-FR"], available: shipped) == "fr")
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["pt-BR"], available: shipped) == "pt-BR")
         #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["ru-RU"], available: shipped) == "ru")
+        #expect(AppLanguage.resolvedLocalization(for: .system, preferred: ["tr-TR"], available: shipped) == "tr")
         #expect(AppLanguage.resolvedLocalization(for: .spanish, preferred: ["zh-Hans"], available: shipped) == "es")
     }
 
@@ -101,7 +104,7 @@ struct AppLanguageTests {
         #expect(ContentLanguage(localization: "zh-Hant") == .zhHant)
         #expect(ContentLanguage(localization: "zh-Hans") == .zhHans)
         #expect(ContentLanguage(localization: "en") == .en)
-        // Korean, French, Portuguese and Russian read the English substance text (the
+        // Korean, French, Portuguese, Russian and Turkish read the English substance text (the
         // database carries no prose in them); only the substance titles are localized.
         #expect(ContentLanguage(localization: "ko") == .ko)
         #expect(ContentLanguage(localization: "ko-KR") == .ko)
@@ -110,7 +113,9 @@ struct AppLanguageTests {
         #expect(ContentLanguage(localization: "pt-BR") == .ptBR)
         #expect(ContentLanguage(localization: "ru") == .ru)
         #expect(ContentLanguage(localization: "ru-UA") == .ru)
-        for language in [ContentLanguage.ko, .fr, .ptBR, .ru] {
+        #expect(ContentLanguage(localization: "tr") == .tr)
+        #expect(ContentLanguage(localization: "tr-TR") == .tr)
+        for language in [ContentLanguage.ko, .fr, .ptBR, .ru, .tr] {
             #expect(!language.isChinese)
             #expect(language.clauses(column: "language") == ContentLanguage.en.clauses(column: "language"))
         }

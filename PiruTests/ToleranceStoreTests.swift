@@ -142,6 +142,36 @@ struct ToleranceStoreTests {
         #expect(p.vdConfidence == .high) // still its real graded Vd, not the class default
     }
 
+    // MARK: - Explicit active-THC mass
+
+    @Test
+    func `Cannabis in the catalog's mg THC unit replays as active mass`() throws {
+        func replay(unit: String) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
+            let entries = Self.dailyDoses("Cannabis", mg: 15, days: 14)
+            for entry in entries { entry.unit = unit }
+            return ToleranceStore.simulate(entries: entries, now: Self.now, weightKg: 70, resolve: Self.resolve)
+        }
+
+        let plain = try #require(replay(unit: "mg")[.cannabinoidCB1])
+        let qualified = try #require(replay(unit: "mg THC")[.cannabinoidCB1])
+        #expect(qualified.shiftFactor == plain.shiftFactor)
+        #expect(qualified.shiftFactor > 1)
+        #expect(replay(unit: "puffs")[.cannabinoidCB1] == nil)
+    }
+
+    @Test
+    func `The tolerance replay does not strip unrelated dose qualifiers`() throws {
+        func amount(substance: String, unit: String) throws -> Double? {
+            let entry = DoseEntry(substance: substance, amount: 5, unit: unit, route: .inhalation, timestamp: Self.now)
+            return try #require(ToleranceStore.snapshots(of: [entry]).first).replayDose.amountMg
+        }
+
+        #expect(try amount(substance: "THC", unit: "mg THC") == 5)
+        #expect(try amount(substance: "Caffeine", unit: "mg THC") == nil)
+        #expect(try amount(substance: "Cannabis", unit: "mg (salt)") == nil)
+        #expect(try amount(substance: "Cannabis", unit: "puffs") == nil)
+    }
+
     // MARK: - Empty / no-data
 
     @Test

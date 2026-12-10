@@ -128,13 +128,12 @@ final class SubstanceStore {
     /// reorder; it is naturally discarded when the store is rebuilt for a DB update.
     @ObservationIgnored var molarMassByID: [Int64: Double?] = [:]
 
-    /// Memoized ``pharmacologyParameters(forSubstanceName:)`` per substance name.
-    /// The tolerance recompute resolves params for *every* unique dosed substance
-    /// on the main actor each time the dose log changes; uncached, each one is a
-    /// fresh `pk_routes` + `bindings` SQL fetch **and row decode**, a multi-second
-    /// main-thread hang for a heavy log. Like ``molarMassByID`` the result is a pure
-    /// function of the bundled DB row (by `substance_id`, no source priority or
-    /// overlay), so a source reorder keeps it and a store rebuild discards it.
+    /// Memoized ``pharmacologyParameters(forSubstanceName:)`` per substance name, for the
+    /// main-actor readers (effect attenuation, combined depression, session resolve, blood
+    /// alcohol). Uncached, each read is a fresh `pk_routes` + `bindings` + `metabolism` SQL
+    /// fetch and row decode. The reference dose, metabolites and equivalence factors are
+    /// ranked by source priority, so a source reorder clears it with the other
+    /// source-derived caches.
     @ObservationIgnored var pharmacologyParamsByName: [String: PharmacologyParameters] = [:]
 
     /// Memoized ``pkInteractions(forSubstanceName:)`` per substance row id. A
@@ -635,6 +634,7 @@ final class SubstanceStore {
         opioidEquivalenceCache = nil
         zeroOrderKineticsCache = nil
         pkInteractionsByID.removeAll(keepingCapacity: true)
+        pharmacologyParamsByName.removeAll(keepingCapacity: true)
     }
 
     /// Re-resolve everything cached in the previous app language. The new batch

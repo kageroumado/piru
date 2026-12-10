@@ -1,8 +1,3 @@
-// SwiftUI API that SkipFuseUI does not provide, each with its nearest Compose behavior.
-// Modifiers that only tune an Apple-specific affordance (hit shapes, border shapes, scroll
-// edge effects, layout priority) apply nothing: Compose lays the view out the same way
-// without them. Views are rebuilt from the primitives Skip does bridge.
-
 import SwiftUI
 
 // MARK: - Modifiers with no Compose counterpart
@@ -571,7 +566,9 @@ struct TimelineView<Schedule: TimelineSchedule, Content: View>: View {
                 if let animation = schedule as? AnimationTimelineSchedule, animation.paused { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(schedule.androidInterval))
-                    date = Date()
+                    // Skip's state bridge (syncState) asserts the main thread, and the
+                    // task resumes from its sleep on whatever thread the runtime picks.
+                    await MainActor.run { date = Date() }
                 }
             }
     }

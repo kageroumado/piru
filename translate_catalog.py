@@ -28,6 +28,25 @@ T = {
         "此时间之前的记录归入前一天。设为午夜即可按自然日分组。",
         "此時間之前的記錄歸入前一天。設為午夜即可按自然日分組。",
     ),
+    "library.common": ("中等", "中等"),
+    "alcohol.strength": ("浓度", "濃度"),
+    "In parentheses: estimated blood alcohol, based on %@": (
+        "括号内：估算的血液酒精浓度，按 %@ 计算",
+        "括號內：估算的血液酒精濃度，按 %@ 計算",
+    ),
+    "In parentheses: estimated blood alcohol": (
+        "括号内：估算的血液酒精浓度",
+        "括號內：估算的血液酒精濃度",
+    ),
+    "Add Your Weight": ("添加你的体重", "新增你的體重"),
+    "Blood alcohol uses the average %@ until you do.": (
+        "在你添加之前，血液酒精浓度按平均体重 %@ 计算。",
+        "在你新增之前，血液酒精濃度按平均體重 %@ 計算。",
+    ),
+    "%@ of %@ %@ remaining, estimated blood alcohol %@": (
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精浓度 %4$@",
+        "剩 %1$@，共 %2$@ %3$@，估算血液酒精濃度 %4$@",
+    ),
     "Times since last dose": ("距上次剂量的时间", "距上次劑量的時間"),
     "How pleasant it is likely to feel. Below the baseline is a comedown.": (
         "大概会有多舒服。低于基线即为下头。",
@@ -2176,19 +2195,7 @@ T = {
     "See your heart rate here": ("在这里查看你的心率", "在這裡查看你的心率"),
     "Turn On Apple Health": ("开启“健康”", "開啟「健康」"),
     # Apple Health settings: weight footnotes by source.
-    "Synced from Apple Health. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已从“健康”同步。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已從「健康」同步。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Entered manually. Your weight sizes every dose estimate, since the same dose hits harder the less you weigh.": (
-        "已手动输入。体重决定每项剂量估算，因为越轻，同样的剂量作用越强。",
-        "已手動輸入。體重決定每項劑量估算，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Using the average 60 kg. Set yours above so estimates fit your body, since the same dose hits harder the less you weigh.": (
-        "正使用平均值 60 kg。在上方设置你的体重，让估算贴合你自己，因为越轻，同样的剂量作用越强。",
-        "正使用平均值 60 kg。在上方設定你的體重，讓估算貼合你自己，因為越輕，同樣的劑量作用越強。",
-    ),
-    "Use the average (60 kg)": ("使用平均值（60 kg）", "使用平均值（60 kg）"),
+    "Use the average (%@)": ("使用平均值（%@）", "使用平均值（%@）"),
     "Show heart data on sessions": (
         "在场次中显示心脏数据",
         "在場次中顯示心臟資料",
@@ -3042,6 +3049,10 @@ T = {
     "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.": (
         "突然失去意识和呼吸减慢。羟丁酸钠（GHB）的说明书警告，全身麻醉药和其他中枢抑制药会增加它的呼吸抑制和死亡风险。",
         "突然失去意識和呼吸減慢。羥丁酸鈉（GHB）的說明書警告，全身麻醉藥和其他中樞抑制藥會增加它的呼吸抑制和死亡風險。",
+    ),
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": (
+        "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。",
+        "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的說明書禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。",
     ),
     "Serotonin syndrome risk. A serotonin-raising drug stacked with an SSRI.": (
         "血清素综合征风险。升高血清素的药物与 SSRI 叠加。",
@@ -7260,9 +7271,9 @@ T = {
         "肽类、精神与认知、药品以及其他 / 杂项的记录不在日记中显示。",
         "肽類、精神與認知、藥品以及其他 / 雜項的記錄不在日記中顯示。",
     ),
-    "Hidden entries stay recorded. Search, Insights, and exports still include them.": (
-        "隐藏的记录仍会保留，搜索、洞察和导出中依然包含它们。",
-        "隱藏的記錄仍會保留，搜尋、洞察和匯出中依然包含它們。",
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.": (
+        "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。",
+        "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。",
     ),
     "Shows morning and evening doses as two halves of each day. When off, a dose logged at any time counts toward the whole day.": (
         "把早间和晚间剂量显示为每天的两半。关闭后，当天任何时间记录的剂量都计入整天。",
@@ -8585,9 +8596,13 @@ T = {
         "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。",
         "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。",
     ),
-    "That key doesn't open the backup on this device.": (
-        "这把密钥打不开这台设备上的备份。",
-        "這把金鑰打不開這部裝置上的備份。",
+    "That key doesn't open this backup.": (
+        "这把密钥打不开这份备份。",
+        "這把金鑰打不開這份備份。",
+    ),
+    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.": (
+        "这份备份要用制作它的那台设备的备份密钥才能打开：也就是那台设备在“显示备份密钥”中显示的 64 个字符。",
+        "這份備份要用製作它的那部裝置的備份金鑰才能打開：也就是那部裝置在「顯示備份金鑰」中顯示的 64 個字元。",
     ),
     "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.": (
         "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。",
@@ -9140,7 +9155,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru", "tr")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9252,6 +9267,11 @@ except ImportError:
     RU: dict[str, str] = {}
     RU_PLURALS: dict[str, tuple[str, str, str]] = {}
 
+try:
+    from tr_translations import TR
+except ImportError:
+    TR: dict[str, str] = {}
+
 # `es` is neutral Spanish for every region. `es-ES` is authored as only the few
 # strings Spain must see differently (the iOS Settings app is "Ajustes" there),
 # but written out in full: iOS does NOT fall back per key from es-ES to es — a
@@ -9260,6 +9280,8 @@ except ImportError:
 # `pt-BR` is Brazilian Portuguese, the only Portuguese the app ships. `ru` is
 # Russian for every region; the app ships no regional variant of it. Its counted
 # phrases are plural variations (`RU_PLURALS`): Foundation does not inflect Russian.
+# `tr` is Turkish; a noun after a number stays singular, so its counted phrases
+# are written plainly, without inflection markup.
 EXTRA_LANGUAGES = {
     "es": ES,
     "es-ES": {**ES, **ES_ES},
@@ -9267,6 +9289,7 @@ EXTRA_LANGUAGES = {
     "fr": FR,
     "pt-BR": PT_BR,
     "ru": {**RU, **RU_PLURALS},
+    "tr": TR,
 }
 
 if __name__ == "__main__":
@@ -9276,6 +9299,8 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "library.common",
+        "alcohol.strength",
         "Delete Med and %@",
         "Delete Product",
         "Delete this product?",
@@ -9331,7 +9356,7 @@ if __name__ == "__main__":
         "Keeps supplement entries, and doses logged from a Quiet med, out of the Journal.",
         "Hide Meds & Other Classes",
         "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal.",
-        "Hidden entries stay recorded. Search, Insights, and exports still include them.",
+        "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.",
         "Split Days at Noon",
         "Shows morning and evening doses as two halves of each day. When off, a dose logged at any time counts toward the whole day.",
         "Nothing to Share",
@@ -10317,6 +10342,7 @@ if __name__ == "__main__":
             "Seizure risk at heavy doses. Pregabalin overdoses have caused seizures, and the amphetamine label warns that stimulants can lower the seizure threshold.",
             "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing.",
             "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.",
+            "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.",
         }
     )
     NEW_KEYS.update(
@@ -11132,7 +11158,8 @@ if __name__ == "__main__":
             "Keep it where you keep passwords. Anyone who has it can open your Piru backups.",
             "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.",
             "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.",
-            "That key doesn't open the backup on this device.",
+            "That key doesn't open this backup.",
+            "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.",
             "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.",
             "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.",
             "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.",
@@ -11225,6 +11252,12 @@ if __name__ == "__main__":
             "12 h",
             "24 h",
             "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.",
+            "In parentheses: estimated blood alcohol, based on %@",
+            "In parentheses: estimated blood alcohol",
+            "Add Your Weight",
+            "Blood alcohol uses the average %@ until you do.",
+            "%@ of %@ %@ remaining, estimated blood alcohol %@",
+            "Use the average (%@)",
         }
     )
     print("--- Piru main app catalog ---")

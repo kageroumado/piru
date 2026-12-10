@@ -338,6 +338,41 @@ struct JournalModelTests {
         #expect(!quiet.filters.hasActiveFilters)
     }
 
+    /// Insights ▸ Usage, and its card on the Insights tab, count no supplement
+    /// (a Quiet med's dose among them) and, with Hide Meds on, no med class;
+    /// the switch recomputes both, and Usage still lists every substance.
+    @Test
+    func `Usage and its Insights card leave out supplements and hidden meds`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        // The journal opens with a Quiet med's dose ten days back.
+        entries[1].isBackgroundMed = true
+        entries[1].timestamp = .now.addingTimeInterval(-10 * 86_400)
+        let medsShown = JournalVisibility.leftOutOfUsage(hidingMeds: false)
+        let medsHidden = JournalVisibility.leftOutOfUsage(hidingMeds: true)
+        let supplement = try #require(SubstanceCategory.allCases.firstIndex(of: .supplement))
+
+        let usage = UsageAnalyticsModel()
+        await usage.refresh(entries: entries, colors: [], range: .opening, leavingOut: medsShown)
+        #expect(usage.result?.entryCount == entries.count - 1)
+        #expect(usage.result?.leftOutCategories.map(\.categoryIndex) == [supplement])
+        let screenRate = try #require(usage.result?.overview.averagePerDay)
+        await usage.refresh(entries: entries, colors: [], range: .opening, leavingOut: medsHidden)
+        #expect(usage.result?.entryCount == 0)
+        #expect(usage.result?.leftOutCategories.map(\.count).reduce(0, +) == entries.count)
+        #expect(usage.allSubstances.count == 1)
+
+        let insights = InsightsModel()
+        await insights.recompute(entries: entries, dailyItems: [], substanceColors: [], leavingOut: medsShown)
+        #expect(insights.usage?.entryCount == entries.count - 1)
+        // Both rates are per day of the journal, not per day since the first counted dose.
+        let cardRate = try #require(insights.usage?.averagePerDay)
+        #expect(abs(cardRate - screenRate) < 0.01)
+        await insights.recompute(entries: entries, dailyItems: [], substanceColors: [], leavingOut: medsHidden)
+        #expect(insights.usage?.entryCount == 0)
+    }
+
     /// A Dexamfetamine dose is stored as Amphetamine with isomer D, so search
     /// has to match the title the journal prints, not only the stored name.
     @Test

@@ -16,6 +16,8 @@ struct UsageHeatmapSection: View {
     /// every logged day and draws the range's days at full strength.
     let range: UsageTimeRange
     let coverage: UsageCommonDoseCoverage
+    /// Category index → entries with a common dose, for the note under a pill.
+    let commonDoseEntriesByCategory: [Int: Int]
 
     @State private var categoryFilter: Int?
     @State private var selectedDay: Date?
@@ -29,7 +31,7 @@ struct UsageHeatmapSection: View {
         // out to the card's width hold no history and are not counted. The
         // key has no singular form, so a one-week journal shows the bare title.
         UsageSectionCard(title: heatmap.weekStarts.count > 1 ? "Activity · \(heatmap.weekStarts.count) weeks" : "Activity") {
-            if filterCategories.count > 1 {
+            if offersFilters {
                 UsageCategoryFilterBar(categories: filterCategories, selection: $categoryFilter)
             }
 
@@ -50,7 +52,7 @@ struct UsageHeatmapSection: View {
                 onClearDay: { selectedDay = nil },
             )
 
-            UsageCommonDoseCoverageNote(coverage: coverage)
+            UsageCommonDoseCoverageNote(coverage: activeCoverage)
         }
         .onChange(of: heatmap.weekStarts.first) { selectedDay = nil }
         .onChange(of: metric) {
@@ -58,15 +60,46 @@ struct UsageHeatmapSection: View {
                 self.categoryFilter = nil
             }
         }
+        .onChange(of: categoryFilter) {
+            // The grid can't select a day the new pill has nothing on, so the
+            // hour chart doesn't narrow to it either.
+            if let selectedDay, hours.byDay[selectedDay]?.bins(category: categoryFilter).contains(where: { $0 > 0 }) != true {
+                self.selectedDay = nil
+            }
+        }
+    }
+
+    /// The coverage of what the charts draw: under a pill, that class's entries.
+    private var activeCoverage: UsageCommonDoseCoverage {
+        guard let categoryFilter, let pill = categories.first(where: { $0.categoryIndex == categoryFilter }) else {
+            return coverage
+        }
+        return UsageCommonDoseCoverage(
+            metric: coverage.metric, covered: commonDoseEntriesByCategory[categoryFilter] ?? 0, total: pill.count,
+        )
     }
 
     /// The categories offered as filters in the active metric. Under common doses
     /// a category whose doses have no common dose (a prescription class shipped
     /// without a dose ladder, such as endocrine) weighs nothing, and its filter
-    /// would draw an empty grid and histogram, so it is left out of that lens.
+    /// would draw an empty grid and histogram, so it is left out of that lens,
+    /// unless All leaves the class out too: then its pill is the only place its
+    /// days show, and the note under it says why the histogram is empty.
     private var filterCategories: [(categoryIndex: Int, count: Int)] {
         guard metric == .commonDoses else { return categories }
-        return categories.filter { hours.all.commonBins(category: $0.categoryIndex).contains { $0 > 0 } }
+        return categories.filter {
+            isLeftOut($0.categoryIndex) || hours.all.commonBins(category: $0.categoryIndex).contains { $0 > 0 }
+        }
+    }
+
+    /// A lone pill would draw All over again, unless its class is one All
+    /// leaves out: then the pill is the only way to see those entries.
+    private var offersFilters: Bool {
+        filterCategories.count > 1 || filterCategories.contains { isLeftOut($0.categoryIndex) }
+    }
+
+    private func isLeftOut(_ category: Int) -> Bool {
+        heatmap.leftOutMaxCount[category] != nil
     }
 
     /// The histogram's data in the active metric: the selected day's hours if a
@@ -247,7 +280,7 @@ private struct UsageHeatmapGrid: View {
     private func valueLabel(_ cell: UsageHeatmapCell?) -> String {
         switch metric {
         case .entries:
-            return String(localized: "\(cell?.total ?? 0) entries")
+            return String(localized: "\(entryCount(cell)) entries")
         case .commonDoses:
             let v = displayValue(cell).formatted(.number.precision(.fractionLength(0 ... 1)))
             return String(localized: "\(v) common-dose units")
@@ -336,8 +369,12 @@ private struct UsageHeatmapGrid: View {
         // the lightest step of the ramp under that lens.
         if isFuture { return .clear }
         guard isLogged else { return Color.platformTertiarySystemFill }
-        let peak = max(metric == .commonDoses ? heatmap.maxCommon : Double(heatmap.maxCount), 0.0001)
-        let fraction = min(1, value / peak)
+        // A left-out class's pill has a ramp of its own; All and the counted
+        // classes share theirs.
+        let peak = metric == .commonDoses
+            ? categoryFilter.flatMap { heatmap.leftOutMaxCommon[$0] } ?? heatmap.maxCommon
+            : Double(categoryFilter.flatMap { heatmap.leftOutMaxCount[$0] } ?? heatmap.maxCount)
+        let fraction = min(1, value / max(peak, 0.0001))
         return accent.opacity(0.28 + 0.72 * fraction)
     }
 }

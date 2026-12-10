@@ -126,9 +126,12 @@ extension ActiveSubstanceState {
         let ladder = substance.scalingLadder(for: entry.route)
         let dose = substance.quantity(of: entry)
         let intensity = Self.computeDoseIntensity(dose: dose, ladder: ladder)
-        let magnitude = Self.computeDoseMagnitude(dose: dose, ladder: ladder)
         let isUnscaled = Self.heavyFraction(of: dose, on: ladder) == nil
         let weightKg = weightKg ?? UserProfileStore.shared.effectiveWeightKg
+        let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(forSubstanceName: substance.name, weightKg: weightKg)
+        // A shared mass pool needs a linear scale even for tiny logged sips.
+        // A per-entry visibility floor would make splitting a drink raise it.
+        let magnitude = Self.computeDoseMagnitude(dose: dose, ladder: ladder, minimum: zeroOrder == nil ? minimumIntensity : 0)
         // Prefer the product envelope; else the form actually logged — a D-isomer
         // dose must not be drawn with the racemic curve the detail card wouldn't show.
         if let duration = entry.applyingMeal(to: productDuration ?? substance.timelineDuration(
@@ -153,9 +156,7 @@ extension ActiveSubstanceState {
                 doseIsUnscaled: isUnscaled,
                 tachyphylaxis: substance.category.acuteToleranceFactor,
                 weightKg: weightKg,
-                zeroOrderKinetics: SubstanceStore.shared.zeroOrderKinetics(
-                    forSubstanceName: substance.name, weightKg: weightKg,
-                ),
+                zeroOrderKinetics: zeroOrder,
             )
             // A product a classroom study measured draws that course; its envelope
             // still gives the fall past the last measured hour.
@@ -279,10 +280,11 @@ extension ActiveSubstanceState {
     /// sum their magnitudes and a single combined dose of the same total lands
     /// identically, so the merged curve passes one Hill link and
     /// `4×20 mg ≡ 1×80 mg`. Still floored at ``minimumIntensity`` so a
-    /// sub-threshold dose keeps a visible nub. Falls back to ``unknownIntensity``
+    /// sub-threshold dose keeps a visible nub. Shared zero-order pools pass zero
+    /// as the minimum to preserve mass proportionality. Falls back to ``unknownIntensity``
     /// when no dose-range reference exists (mirrors ``computeDoseIntensity``).
-    static func computeDoseMagnitude(dose: DoseQuantity?, ladder: DoseLadder?) -> Double {
-        heavyFraction(of: dose, on: ladder).map { max(minimumIntensity, $0) } ?? unknownIntensity
+    static func computeDoseMagnitude(dose: DoseQuantity?, ladder: DoseLadder?, minimum: Double = minimumIntensity) -> Double {
+        heavyFraction(of: dose, on: ladder).map { max(minimum, $0) } ?? unknownIntensity
     }
 
     /// `dose ÷ heavy reference`, or `nil` when the ladder has no reference or the

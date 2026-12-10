@@ -3448,6 +3448,12 @@
   "title": "Meperidine disposition in man: influence of urinary pH and route of administration",
   "year": "1981"
  },
+ "doi:10.1038/clpt.1988.158": {
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Comparative single-dose kinetics and dynamics of lorazepam, alprazolam, prazepam, and placebo",
+  "year": "1988"
+ },
  "doi:10.1038/clpt.1989.112": {
   "journal": "Clinical pharmacology and therapeutics",
   "subjects": [],
@@ -3476,6 +3482,12 @@
   "journal": "Clinical pharmacology and therapeutics",
   "subjects": [],
   "title": "CYP2D6 phenotype determines the metabolic conversion of hydrocodone to hydromorphone",
+  "year": "1993"
+ },
+ "doi:10.1038/clpt.1993.73": {
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Cognitive effects of beta-adrenergic antagonists after single doses: pharmacokinetics and pharmacodynamics of propranolol, atenolol, lorazepam, and placebo",
   "year": "1993"
  },
  "doi:10.1038/clpt.2008.213": {
@@ -4814,6 +4826,12 @@
   "title": "Optimization of the Radioimmunoassays for Measuring Fentanyl and Alfentanil in Human Serum",
   "year": 1984
  },
+ "doi:10.1097/00000542-198802000-00006": {
+  "journal": "Anesthesiology",
+  "subjects": [],
+  "title": "Rate of Inactivation of Human and Rodent Hepatic Methionine Synthase by Nitrous Oxide",
+  "year": "1988"
+ },
  "doi:10.1097/00000542-199006000-00007": {
   "journal": "Anesthesiology",
   "subjects": [],
@@ -6150,6 +6168,12 @@
   "title": "Reaction of clinical isolates and typed strains of the family Bacteroidaceae with rabbit anti-Bacteroides sera examined by radial immunodiffusion",
   "year": "1983"
  },
+ "doi:10.1136/bmjno-2025-001234": {
+  "journal": "BMJ Neurology Open",
+  "subjects": [],
+  "title": "Evaluation of outcomes for patients with nitrous oxide-related myeloneuropathy treated with self-injection of hydroxocobalamin versus nurse-led injections on an ambulatory care pathway",
+  "year": 2025
+ },
  "doi:10.1136/bmjopen-2019-029735": {
   "journal": "BMJ open",
   "subjects": [],
@@ -6362,6 +6386,12 @@
   "subjects": [],
   "title": "Time course of pharmacokinetic and hormonal effects of inhaled high-dose salvinorin A in humans",
   "year": "2016"
+ },
+ "doi:10.1177/0269881119882532": {
+  "journal": "Journal of Psychopharmacology",
+  "subjects": [],
+  "title": "Nitrous oxide causes peripheral neuropathy in a dose dependent manner among recreational users",
+  "year": "2019"
  },
  "doi:10.1177/02698811231190865": {
   "journal": "Journal of psychopharmacology (Oxford, England)",
@@ -6700,6 +6730,12 @@
   "subjects": [],
   "title": "Warfarin interaction with Matricaria chamomilla",
   "year": "2006"
+ },
+ "doi:10.1515/cclm-2025-1060": {
+  "journal": "Clinical chemistry and laboratory medicine",
+  "subjects": [],
+  "title": "Addressing the silent epidemic of recreational nitrous oxide use: a position, call to action and recommendations by the European Federation of Clinical Chemistry and Laboratory Medicine Committee on Biological Markers of Nitrous Oxide Abuse",
+  "year": "2026"
  },
  "doi:10.1515/dmdi.1988.6.3-4.425": {
   "journal": "Drug metabolism and drug interactions",
@@ -7386,6 +7422,12 @@
   "title": "Fact vs. fiction: naloxone in the treatment of opioid-induced respiratory depression in the current era of synthetic opioids",
   "year": 2024
  },
+ "doi:10.3390/antiox12061191": {
+  "journal": "Antioxidants (Basel, Switzerland)",
+  "subjects": [],
+  "title": "Vitamin B12 Status in Recreational Users of Nitrous Oxide: A Systematic Review Focusing on the Prevalence of Laboratory Abnormalities",
+  "year": "2023"
+ },
  "doi:10.3390/biom11020238": {
   "journal": "Biomolecules",
   "subjects": [],
@@ -7475,6 +7517,12 @@
   "subjects": [],
   "title": "Single and Multiple Dose PK\u2013PD Characterization for Carisoprodol. Part I: Pharmacokinetics, Metabolites, and 2C19 Phenotype Influence. Double-Blind, Placebo-Controlled Clinical Trial in Healthy Volunteers",
   "year": 2022
+ },
+ "doi:10.3390/jcm8040551": {
+  "journal": "Journal of clinical medicine",
+  "subjects": [],
+  "title": "Global Burden Related to Nitrous Oxide Exposure in Medical and Recreational Settings: A Systematic Review and Individual Patient Data Meta-Analysis",
+  "year": "2019"
  },
  "doi:10.3390/jpm7040018": {
   "journal": "Journal of personalized medicine",
@@ -12557,6 +12605,12 @@
   "title": "PharmGKB summary: methylphenidate pathway, pharmacokinetics/pharmacodynamics.",
   "year": "2019"
  },
+ "pmid:31018613": {
+  "journal": "Journal of clinical medicine",
+  "subjects": [],
+  "title": "Global Burden Related to Nitrous Oxide Exposure in Medical and Recreational Settings: A Systematic Review and Individual Patient Data Meta-Analysis.",
+  "year": "2019"
+ },
  "pmid:31024296": {
   "journal": "Frontiers in pharmacology",
   "subjects": [],
@@ -12657,6 +12711,12 @@
   "journal": "Drug delivery and translational research",
   "subjects": [],
   "title": "The pharmacokinetics of 3-fluoroamphetamine following delivery using clinically relevant routes of administration.",
+  "year": "2020"
+ },
+ "pmid:31679459": {
+  "journal": "Journal of psychopharmacology (Oxford, England)",
+  "subjects": [],
+  "title": "Nitrous oxide causes peripheral neuropathy in a dose dependent manner among recreational users.",
   "year": "2020"
  },
  "pmid:31682279": {
@@ -12970,6 +13030,12 @@
   "subjects": [],
   "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for CYP2D6, OPRM1, and COMT Genotypes and Select Opioid Therapy.",
   "year": "2021"
+ },
+ "pmid:3341574": {
+  "journal": "Anesthesiology",
+  "subjects": [],
+  "title": "Rate of inactivation of human and rodent hepatic methionine synthase by nitrous oxide.",
+  "year": "1988"
  },
  "pmid:33498694": {
   "journal": "Pharmaceutics",
@@ -13565,6 +13631,12 @@
   "title": "The Effects of Graded Levels of Calorie Restriction: XX. Impact of Long-Term Graded Calorie Restriction on Survival and Body Mass Dynamics in Male C57BL/6J Mice.",
   "year": "2023"
  },
+ "pmid:37371921": {
+  "journal": "Antioxidants (Basel, Switzerland)",
+  "subjects": [],
+  "title": "Vitamin B12 Status in Recreational Users of Nitrous Oxide: A Systematic Review Focusing on the Prevalence of Laboratory Abnormalities.",
+  "year": "2023"
+ },
  "pmid:37375403": {
   "journal": "Molecules (Basel, Switzerland)",
   "subjects": [],
@@ -14044,6 +14116,12 @@
   "subjects": [],
   "title": "Current and novel dual orexin receptor antagonists for the treatment of insomnia: the emergence of vornorexant.",
   "year": "2025"
+ },
+ "pmid:41292176": {
+  "journal": "Clinical chemistry and laboratory medicine",
+  "subjects": [],
+  "title": "Addressing the silent epidemic of recreational nitrous oxide use: a position, call to action and recommendations by the European Federation of Clinical Chemistry and Laboratory Medicine Committee on Biological Markers of Nitrous Oxide Abuse.",
+  "year": "2026"
  },
  "pmid:41445539": {
   "journal": "Frontiers in neuroanatomy",

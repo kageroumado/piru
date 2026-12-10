@@ -25,6 +25,8 @@ struct InYourBodyView: View {
     @State private var showingSubstanceSheet = false
 
     @State private var activeSubstances: [ActiveSubstance] = []
+    /// Modeled blood alcohol per active alcohol row, keyed by ``ActiveSubstance/id``.
+    @State private var bloodAlcohol: [String: BloodAlcoholEstimate] = [:]
     @State private var projections: [SteadyStateProjection] = []
     @State private var expandedSubstance: String?
     @State private var substanceProjections: [String: SteadyStateProjection] = [:]
@@ -40,6 +42,7 @@ struct InYourBodyView: View {
         hasher.combine(DoseLogService.shared.revision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
+        hasher.combine(UserProfileStore.shared.effectiveWeightKg)
         return hasher.finalize()
     }
 
@@ -80,7 +83,7 @@ struct InYourBodyView: View {
             hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
             await manager.refresh(entries: allEntries, colors: substanceColors, range: range)
             let colorMap = substanceColors.colorMap
-            activeSubstances = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: colorMap)
+            refreshActive(colorMap: colorMap)
             filter.setActiveNames(Set(activeSubstances.map(\.name)))
             let allProjections = SteadyStateProjectionBuilder.compute(
                 entries: allEntries, colorMap: colorMap, active: activeSubstances,
@@ -93,6 +96,19 @@ struct InYourBodyView: View {
                     uniquingKeysWith: { first, _ in first },
                 ))
             }
+            // Remaining amounts and blood alcohol move with the clock.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                refreshActive(colorMap: colorMap)
+            }
+        }
+    }
+
+    private func refreshActive(colorMap: [String: Color]) {
+        let now = Date.now
+        activeSubstances = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: colorMap, now: now)
+        bloodAlcohol = activeSubstances.reduce(into: [:]) { result, active in
+            result[active.id] = BloodAlcoholEstimate.make(for: active, at: now)
         }
     }
 
@@ -145,11 +161,15 @@ struct InYourBodyView: View {
                     .sectionHeader()
                     .padding(.leading, Spacing.xs)
 
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    VStack(spacing: Spacing.xl) {
-                        ForEach(activeSubstances) { active in
-                            activeSubstanceCard(active)
-                        }
+                VStack(spacing: Spacing.xl) {
+                    ForEach(activeSubstances) { active in
+                        activeSubstanceCard(active, bloodAlcohol: bloodAlcohol[active.id])
+                    }
+                    if bloodAlcohol.values.contains(where: { $0.weight == nil }) {
+                        AddWeightLink(drawsChevron: true)
+                            .buttonStyle(.plain)
+                            .padding()
+                            .themeCard()
                     }
                 }
             }
@@ -158,7 +178,7 @@ struct InYourBodyView: View {
 
     private static let maxDosesShown = 10
 
-    private func activeSubstanceCard(_ active: ActiveSubstance) -> some View {
+    private func activeSubstanceCard(_ active: ActiveSubstance, bloodAlcohol: BloodAlcoholEstimate?) -> some View {
         let isExpanded = expandedSubstance == active.name
 
         return VStack(spacing: 0) {
@@ -178,18 +198,26 @@ struct InYourBodyView: View {
                             .foregroundStyle(.primary)
                         Text(activeSubtitle(active))
                             .captionSecondary()
+                        if let bloodAlcohol {
+                            BloodAlcoholCaption(estimate: bloodAlcohol)
+                                .captionSecondary()
+                        }
                     }
 
                     Spacer()
 
                     VStack(alignment: .trailing, spacing: Spacing.xxs) {
-                        HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text(active.totalRemaining.doseFormatted)
-                                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                                .foregroundStyle(active.color)
-                            Text(active.unit.unitDisplay(for: active.totalRemaining))
-                                .font(.caption2)
-                                .foregroundStyle(Theme.secondaryLabel)
+                        // Blood alcohol follows the grams, or drops under them
+                        // when the line would wrap at the larger text sizes.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                remainingAmount(active)
+                                if let bloodAlcohol { bloodAlcoholFigure(bloodAlcohol) }
+                            }
+                            VStack(alignment: .trailing, spacing: Spacing.xxs) {
+                                remainingAmount(active)
+                                if let bloodAlcohol { bloodAlcoholFigure(bloodAlcohol) }
+                            }
                         }
                         Text("\(remainingPercent(active))% of \(active.totalDosed.doseFormatted) \(active.unit.unitDisplay(for: active.totalDosed)) left")
                             .font(.caption2)
@@ -230,9 +258,11 @@ struct InYourBodyView: View {
                             Text(Self.doseTimestampText(d.timestamp))
                                 .font(.caption2)
                                 .foregroundStyle(Theme.secondaryLabel)
-                            Text("\(d.remaining.doseFormatted) \(active.unit.unitDisplay(for: d.remaining)) left")
-                                .font(.caption2)
-                                .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
+                            if let remaining = d.remaining {
+                                Text("\(remaining.doseFormatted) \(active.unit.unitDisplay(for: remaining)) left")
+                                    .font(.caption2)
+                                    .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
+                            }
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -258,6 +288,27 @@ struct InYourBodyView: View {
         }
         .padding()
         .themeCard()
+    }
+
+    /// "14.6 g", the amount still in the body.
+    private func remainingAmount(_ active: ActiveSubstance) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(active.totalRemaining.doseFormatted)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(active.color)
+            Text(active.unit.unitDisplay(for: active.totalRemaining))
+                .font(.caption2)
+                .foregroundStyle(Theme.secondaryLabel)
+        }
+        .fixedSize()
+    }
+
+    /// "(0.31 g/L)", kept on one line.
+    private func bloodAlcoholFigure(_ estimate: BloodAlcoholEstimate) -> some View {
+        Text(verbatim: "(\(estimate.formattedConcentration))")
+            .font(.caption2)
+            .foregroundStyle(Theme.secondaryLabel)
+            .fixedSize()
     }
 
     // MARK: - Steady state

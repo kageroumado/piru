@@ -115,10 +115,12 @@ final class Session {
         self.note = note
     }
 
-    /// The session's doses in ascending time order (the relationship array is
-    /// unordered).
+    /// The session's live doses in ascending time order (the relationship array
+    /// is unordered). A dose deleted in the context stays in the relationship
+    /// until the deletion is processed, and reading any of its properties traps,
+    /// so it is left out before the sort reads its timestamp.
     var orderedDoses: [DoseEntry] {
-        (doses ?? []).sorted { $0.timestamp < $1.timestamp }
+        (doses ?? []).filter { !$0.isDeleted }.sorted { $0.timestamp < $1.timestamp }
     }
 
     /// The session's notes in ascending time order (the relationship array is

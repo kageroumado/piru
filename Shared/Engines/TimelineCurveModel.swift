@@ -132,10 +132,7 @@ nonisolated enum TimelineCurveModel {
 
         if stackRedoses {
             for group in stackedGroups {
-                for dose in group {
-                    let offset = dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
-                    upper = max(upper, offset + Self.curveExtent(for: dose))
-                }
+                upper = max(upper, Self.stackedGroupRange(group, earliestDose: earliestDose).end)
                 curves.append { t in Self.stackedIntensity(atGlobalMinutes: t, group: group, earliestDose: earliestDose) * yNorm }
             }
         } else {
@@ -699,7 +696,9 @@ nonisolated enum TimelineCurveModel {
         var order: [String] = []
         var buckets: [String: [ActiveSubstanceState]] = [:]
         for s in substances {
-            let key = "\(s.substanceName.lowercased())|\(s.route.lowercased())"
+            let key = zeroOrderKinetics(for: s) != nil
+                ? "\(s.canonicalName.lowercased())|zero-order"
+                : "\(s.substanceName.lowercased())|\(s.route.lowercased())"
             if buckets[key] == nil {
                 order.append(key)
                 buckets[key] = [s]
@@ -715,6 +714,12 @@ nonisolated enum TimelineCurveModel {
     /// Hill link. The caller normalizes by the combined peak
     /// (``peakCurveValue(substances:stackedGroups:earliestDose:maxDose:stackRedoses:)``).
     nonisolated static func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], earliestDose: Date) -> Double {
+        if let course = zeroOrderCourse(for: group) {
+            let doseMg = course.doses.reduce(0) { $0 + $1.amountMg }
+            let magnitude = group.reduce(0) { $0 + $1.doseMagnitude }
+            let content = course.content(at: earliestDose.addingTimeInterval(global * 60)).circulatingMg
+            return Self.hill(content * magnitude / doseMg)
+        }
         // Linear dose superposition, then ONE saturating Hill link. Each dose
         // contributes `magnitude × bell`; summing the *unclamped* magnitudes
         // means a genuine 4× stack reaches 4× the input, and a single combined
@@ -772,6 +777,10 @@ nonisolated enum TimelineCurveModel {
     }
 
     nonisolated static func stackedGroupRange(_ group: [ActiveSubstanceState], earliestDose: Date) -> (start: Double, end: Double) {
+        if let course = zeroOrderCourse(for: group), let first = course.doses.first,
+           let end = course.circulationEnd {
+            return (first.timestamp.timeIntervalSince(earliestDose) / 60, end.timeIntervalSince(earliestDose) / 60)
+        }
         var start = Double.greatestFiniteMagnitude
         var end = 0.0
         for dose in group {
@@ -780,6 +789,25 @@ nonisolated enum TimelineCurveModel {
             end = max(end, offset + Self.curveExtent(for: dose))
         }
         return (start, end)
+    }
+
+    /// The logged amounts share clearance even when their titles or routes differ.
+    nonisolated static func zeroOrderCourse(for group: [ActiveSubstanceState]) -> PKModel.ZeroOrderCourse? {
+        guard let first = group.first, let (kinetics, _) = zeroOrderKinetics(for: first),
+              group.allSatisfy({ $0.canonicalName.lowercased() == first.canonicalName.lowercased() && zeroOrderKinetics(for: $0) != nil })
+        else { return nil }
+        let doses = group.compactMap { state -> PKModel.ZeroOrderCourse.Dose? in
+            guard let (_, mg) = zeroOrderKinetics(for: state) else { return nil }
+            return PKModel.ZeroOrderCourse.Dose(timestamp: state.doseTimestamp, amountMg: mg)
+        }
+        return PKModel.ZeroOrderCourse(doses: doses, kinetics: kinetics)
+    }
+
+    nonisolated static func zeroOrderDisplayCurve(for group: [ActiveSubstanceState], weights: [Double]) -> ZeroOrderDisplayCurve? {
+        guard group.count == weights.count else { return nil }
+        let sorted = zip(group, weights).sorted { $0.0.doseTimestamp < $1.0.doseTimestamp }
+        guard let course = zeroOrderCourse(for: sorted.map(\.0)) else { return nil }
+        return ZeroOrderDisplayCurve(course: course, weights: sorted.map(\.1))
     }
 
     // MARK: - Lane Layout
