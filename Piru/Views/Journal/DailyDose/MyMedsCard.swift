@@ -28,6 +28,8 @@ struct MyMedsCard: View {
 
     @State private var supplementsExpanded = false
     @State private var showInteractionSheet = false
+    @State private var entryPendingRemoval: DoseEntry?
+    @State private var showingRemovalConfirmation = false
 
     /// The interaction warnings a tap has to clear — see ``MyMedsModel``.
     @State private var model = MyMedsModel()
@@ -223,6 +225,20 @@ struct MyMedsCard: View {
                 )
                 .presentationDetents([.medium, .large])
             }
+            .confirmationDialog(
+                "Are you sure you want to remove this entry?",
+                isPresented: $showingRemovalConfirmation,
+                titleVisibility: .visible,
+            ) {
+                Button("Remove Entry", role: .destructive) {
+                    guard let entry = entryPendingRemoval else { return }
+                    SessionEditingService.shared.delete(entry, in: modelContext)
+                    entryPendingRemoval = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    entryPendingRemoval = nil
+                }
+            }
         }
     }
 
@@ -351,10 +367,9 @@ struct MyMedsCard: View {
         model.clearPending()
     }
 
-    /// Undo a logged dose: delete the dose that ticked this slot (else
-    /// today's most-recent one matching its med) and drop it from the live
-    /// session. The check-circle toggles, so an accidental tap-to-log is
-    /// reversed by tapping the circle again.
+    /// Ask before deleting the dose that ticked this slot (else today's most-
+    /// recent one matching its med). The checklist remains unchanged until
+    /// the user confirms removal.
     private func unlog(_ slot: MedSlot) {
         guard let item = liveItem(for: slot) else { return }
         let matching = todayEntries.filter { AdherenceCalculator.entryMatches(entry: $0, item: item) }
@@ -362,7 +377,8 @@ struct MyMedsCard: View {
             ?? matching.max(by: { $0.timestamp < $1.timestamp })
         else { return }
 
-        SessionEditingService.shared.delete(entry, in: modelContext)
+        entryPendingRemoval = entry
+        showingRemovalConfirmation = true
     }
 
     // MARK: Helpers
