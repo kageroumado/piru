@@ -124,6 +124,15 @@ nonisolated enum DrugClass: String, Codable, CaseIterable {
     /// "unopposed alpha" edge is alpha-2-agonist *withdrawal* while beta-blocked, NOT routine
     /// beta-blocker + stimulant (that contraindication is contested dogma — see the evidence run).
     case betaBlocker
+    /// PDE5 inhibitors (sildenafil, tadalafil, vardenafil, avanafil). They keep
+    /// cGMP from being broken down, so anything that makes more of it through
+    /// nitric oxide lowers blood pressure far past what either does alone.
+    case pde5Inhibitor
+    /// Nitric oxide donors: organic nitrates (nitroglycerin, isosorbide mono- and
+    /// dinitrate) and alkyl nitrites (poppers). One class because the PDE5
+    /// inhibitor labels contraindicate them as one group, "organic nitrates or
+    /// organic nitrites in any form".
+    case nitricOxideDonor
     /// Vitamins, minerals, amino acids, herbal preparations. Like ``other`` it
     /// currently appears in **no rule**, so every substance routed here is
     /// interaction-invisible. Kept as its own case rather than folded into
@@ -850,8 +859,12 @@ enum InteractionChecker {
 
     /// Drug classes whose interactions outlast the subjective effect curve, so
     /// they bypass the effect-overlap gate and are never suppressed on dose.
-    /// See ``InteractionRule/isPersistent``.
-    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca]
+    /// See ``InteractionRule/isPersistent``. A PDE5 inhibitor is here so a nitrate
+    /// warns for as long as its dose counts as active, whatever the felt effect
+    /// and the dose. How long that is comes from ``activeEntries(from:at:)`` and
+    /// the substance's duration, which ends before the labels' window (no safe
+    /// interval set after sildenafil, 48 hours after tadalafil).
+    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca, .pde5Inhibitor]
 
     /// Below this relevance (`overlap · dose`) the explorer marks a pair as
     /// low-likelihood; warn surfaces suppress earlier, on the confident-low

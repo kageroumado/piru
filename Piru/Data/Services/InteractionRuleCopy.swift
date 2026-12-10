@@ -133,5 +133,6 @@ enum InteractionRuleCopy {
         (.gabapentinoid, .stimulant, "Seizure risk at heavy doses. Pregabalin overdoses have caused seizures, and the amphetamine label warns that stimulants can lower the seizure threshold."),
         (.serotonergic, .stimulant, "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing."),
         (.dissociative, .ghb, "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death."),
+        (.pde5Inhibitor, .nitricOxideDonor, "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form."),
     ]
 }

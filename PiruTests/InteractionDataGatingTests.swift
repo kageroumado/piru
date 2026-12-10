@@ -45,6 +45,8 @@ struct InteractionDataGatingTests {
         .antipsychotic: "Risperidone",
         .alpha2Agonist: "Clonidine",
         .betaBlocker: "Propranolol",
+        .pde5Inhibitor: "Sildenafil",
+        .nitricOxideDonor: "Nitroglycerin",
         .supplement: "Vitamin C",
         .other: "Agomelatine",
     ]

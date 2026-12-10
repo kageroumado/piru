@@ -3042,6 +3042,10 @@ T = {
         "突然失去意识和呼吸减慢。羟丁酸钠（GHB）的说明书警告，全身麻醉药和其他中枢抑制药会增加它的呼吸抑制和死亡风险。",
         "突然失去意識和呼吸減慢。羥丁酸鈉（GHB）的說明書警告，全身麻醉藥和其他中樞抑制藥會增加它的呼吸抑制和死亡風險。",
     ),
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": (
+        "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。",
+        "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的說明書禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。",
+    ),
     "Serotonin syndrome risk. A serotonin-raising drug stacked with an SSRI.": (
         "血清素综合征风险。升高血清素的药物与 SSRI 叠加。",
         "血清素症候群風險。升高血清素的藥物與 SSRI 疊加。",
@@ -10330,6 +10334,7 @@ if __name__ == "__main__":
             "Seizure risk at heavy doses. Pregabalin overdoses have caused seizures, and the amphetamine label warns that stimulants can lower the seizure threshold.",
             "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing.",
             "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.",
+            "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.",
         }
     )
     NEW_KEYS.update(

@@ -3486,6 +3486,7 @@ TR: dict[str, str] = {
     "Substances you create or personalize appear here. You can also create them from the Quick Log search.": "Oluşturduğun veya kişiselleştirdiğin maddeler burada görünür. Hızlı kayıt aramasından da oluşturabilirsin.",
     "Substrate releaser": "Substrat tipi salıverici",
     "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.": "Ani bilinç kaybı ve yavaşlayan solunum. Sodyum oksibat (GHB) prospektüsü, genel anesteziklerin ve diğer depresanların solunum depresyonu ve ölüm riskini artırdığı konusunda uyarır.",
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar.",
     "Suicide & Crisis Lifeline": "Suicide & Crisis Lifeline",
     "Suicide Crisis Helpline": "Suicide Crisis Helpline",
     "Suicide Prevention": "İntiharı önleme",

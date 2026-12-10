@@ -812,6 +812,21 @@
         "via": "hand"
       },
       "why": "DXM + GHB was warned about only through TripSit's tramadol column, which no longer maps to `serotonergic`. The danger belongs to the dissociative class, and it covered nothing else: ketamine, PCP or nitrous with GHB returned no rule at all."
+    },
+    {
+      "classA": "pde5Inhibitor",
+      "classB": "nitricOxideDonor",
+      "severity": "dangerous",
+      "note": "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.",
+      "citation": "DailyMed: VIAGRA (sildenafil citrate) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b0be196-0c62-461c-94f4-9a35339b4501",
+      "citationEvidence": {
+        "quote": "VIAGRA was shown to potentiate the hypotensive effects of nitrates, and its administration to patients who are using nitric oxide donors such as organic nitrates or organic nitrites in any form either regularly and/or intermittently is therefore contraindicated.",
+        "section": "4.1 Nitrates",
+        "identity": "active ingredient names 'Sildenafil' as whole words; alkyl nitrites (poppers) are organic nitrites",
+        "accessed": "2026-12-10",
+        "via": "hand"
+      },
+      "why": "Contraindicated on every PDE5 inhibitor label: CIALIS §4.1 'any form of organic nitrate' (setid bcd8f8ab-81a2-4891-83db-24a0b0e25895), vardenafil §4.1 'nitrates ... and nitric oxide donors' (setid 083a3282-254f-4042-b0eb-70f76a279f10), avanafil §4.1 'any form of organic nitrates' (setid 1d04e17d-7399-430a-a8bb-fa1912b155e9). The consequence in the note is the isosorbide mononitrate label's: 'Concomitant use can cause severe hypotension, syncope, or myocardial ischemia' (setid 06839534-85b8-42aa-b0e3-079ed236be44, Contraindications). Both classes resolved to `other` before, so the pair returned nothing."
     }
   ]
 }

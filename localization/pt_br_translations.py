@@ -3256,6 +3256,7 @@ PT_BR: dict[str, str] = {
     "Substances you create or personalize appear here. You can also create them from the Quick Log search.": "As substâncias que você cria ou personaliza aparecem aqui. Também é possível criá-las na busca do Registro rápido.",
     "Substrate releaser": "Agente liberador (substrato)",
     "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.": "Perda súbita de consciência e respiração lenta. A bula do oxibato de sódio (GHB) alerta que anestésicos gerais e outros depressores aumentam seu risco de depressão respiratória e morte.",
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": "Queda grave da pressão arterial. Os dois relaxam os vasos sanguíneos pela mesma via do óxido nítrico, o que pode causar desmaio ou deixar o coração sem oxigênio. A bula da sildenafila exclui nitratos e nitritos em qualquer forma, poppers incluídos.",
     "Suicide & Crisis Lifeline": "Suicide & Crisis Lifeline",
     "Suicide Crisis Helpline": "Suicide Crisis Helpline",
     "Suicide Prevention": "Prevenção do suicídio",
