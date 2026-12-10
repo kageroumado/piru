@@ -266,14 +266,16 @@ struct PharmacologyParametersTests {
 
     @Test
     func `Category classes come from the resolved category, never a losing source's label`() {
-        // Melatonin's resolved category is Supplement; erowid-tihkal's lower-priority
-        // Psychedelic row once surrogate-modeled it in the 5-HT2A pool. The same losing
-        // label sat on phenethylamine, pentylone, ethylcathinone and endomorphin-1.
+        // Each carries a Psychedelic row from a lower-priority source and resolves to
+        // another category (Melatonin to Supplement).
         for name in ["Melatonin", "Phenethylamine", "Pentylone", "Ethylcathinone", "Endomorphin-1"] {
             let classes = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name).categoryClasses
             #expect(!classes.contains(.psychedelic5HT2A), "\(name) is in the psychedelic tolerance pool")
         }
         // The resolved category still maps: a benzodiazepine stays in the GABA pool.
         #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Etizolam").categoryClasses.contains(.gaba))
+        // A curated extra category joins the resolved one: tianeptine resolves to
+        // Antidepressant and its browse_extra_categories Opioid row puts it in the μ pool.
+        #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Tianeptine").categoryClasses.contains(.muOpioid))
     }
 }
