@@ -3,8 +3,9 @@ import Vision
 import VisionKit
 
 /// The camera, reading QR codes until one is a link `accepts` takes: a Piru pairing link unless
-/// the caller says otherwise.
+/// the caller says otherwise. The title says whose code: a person's by default.
 struct PairingScannerSheet: View {
+    var title: LocalizedStringKey = "Scan Their Code"
     var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 
@@ -20,15 +21,15 @@ struct PairingScannerSheet: View {
                     ContentUnavailableView(
                         "Scanner Unavailable",
                         systemImage: "camera",
-                        description: Text("Point the Camera app at their code instead. It opens in Piru."),
+                        description: Text("Point the Camera app at the code instead. It opens in Piru."),
                     )
                 }
             }
-            .navigationTitle("Scan Their Code")
+            .navigationTitle(title)
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

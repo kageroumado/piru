@@ -202,6 +202,16 @@ T = {
     "This Device": ("本设备", "本裝置"),
     "Added %@": ("添加于 %@", "加入於 %@"),
     "Add a Device": ("添加设备", "加入裝置"),
+    "Keep Add a Device open on your other device.": (
+        "请在另一台设备上保持“添加设备”打开。",
+        "請在另一部裝置上保持「加入裝置」開啟。",
+    ),
+    "Add a device to start syncing.": ("添加设备后开始同步。", "加入裝置後開始同步。"),
+    "Paste": ("粘贴", "貼上"),
+    "Point the Camera app at the code instead. It opens in Piru.": (
+        "请改用“相机”App 对准该代码，它会在 Piru 中打开。",
+        "請改用「相機」App 對準該代碼，它會在 Piru 中打開。",
+    ),
     "Join with a Code": ("用代码加入", "用代碼加入"),
     "Remove %@?": ("要移除“%@”吗？", "要移除「%@」嗎？"),
     "It stops getting changes from this journal. What's already on it stays there.": (
@@ -11707,6 +11717,10 @@ if __name__ == "__main__":
             "Added %@",
             "Add a Device",
             "Join with a Code",
+            "Keep Add a Device open on your other device.",
+            "Add a device to start syncing.",
+            "Paste",
+            "Point the Camera app at the code instead. It opens in Piru.",
             "Remove %@?",
             "It stops getting changes from this journal. What's already on it stays there.",
             "Device Added",

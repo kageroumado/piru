@@ -8,17 +8,25 @@ extension ProfileDirectory {
     }
 }
 
-/// Settings ▸ Sharing: who has this journal. Off, it is one button that turns sync on; on, it
-/// lists this journal's devices and the people it is shared with, each opening to remove it.
+/// Settings ▸ Sharing: who has this journal. Off, it offers Add a Device and Join with a Code; on,
+/// it lists this journal's devices and the people it is shared with, each opening to remove it.
 struct SharingView: View {
+    /// What the off screen asked for.
+    enum TurnOn {
+        case sync
+        /// Turn sync on, then show this journal's code.
+        case addingDevice
+    }
+
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
-    /// Turn On Sync is running. The switch is on from its first moment, and the lists read
-    /// state it is still writing, so the on screen waits for it to finish.
-    @State private var turningOn = false
+    /// Sync is turning on. The switch is on from its first moment, and the lists read state it
+    /// is still writing, so the on screen waits for it to finish.
+    @State private var turningOn: TurnOn?
+    @Environment(\.appNavigator) private var navigator
 
     var body: some View {
         Group {
-            if syncOn, !turningOn {
+            if syncOn, turningOn == nil {
                 SharingOnList()
             } else {
                 SharingOffList(turningOn: $turningOn)
@@ -27,15 +35,32 @@ struct SharingView: View {
         .themedPage()
         .navigationTitle("Sharing")
         .inlineNavigationTitle()
+        .task(id: turningOn) {
+            guard let request = turningOn else { return }
+            let devices = SyncDevicesModel.shared
+            // Turning on joins the account's journal when it has one, and a device that just
+            // joined shows no code.
+            await devices.loadAccount()
+            let founds = devices.accountDevices == 0
+            await devices.turnOn()
+            // The task is cancelled when this screen goes: a sheet presented then would open
+            // over whatever the person moved on to.
+            let onScreen = !Task.isCancelled
+            turningOn = nil
+            if request == .addingDevice, founds, onScreen {
+                navigator.present(.syncAddDevice)
+            }
+        }
     }
 }
 
-/// Sync off: what it does in one line, Turn On Sync, and Join with a Code for a device whose
-/// journal is elsewhere. When sync is on elsewhere on this account, the line says on how many
-/// devices, and Turn On Sync joins them. Above them, when another device removed this one, who did.
-/// A progress spinner takes the buttons' place while sync turns on.
+/// Sync off: what it does in one line, then the two ways it starts: Add a Device, which turns
+/// sync on here and shows the code, and Join with a Code for a device whose journal is elsewhere.
+/// When sync is on elsewhere on this account, the line says on how many devices, and Turn On Sync
+/// takes Add a Device's place and joins them. Above them, when another device removed this one,
+/// who did. A progress spinner takes the buttons' place while sync turns on.
 private struct SharingOffList: View {
-    @Binding var turningOn: Bool
+    @Binding var turningOn: SharingView.TurnOn?
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncDevicesModel.shared
 
@@ -55,15 +80,13 @@ private struct SharingOffList: View {
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
                     VStack(spacing: Spacing.lg) {
-                        if turningOn {
+                        if turningOn != nil {
                             ProgressView()
                         } else {
-                            GlassPillButton(title: "Turn On Sync") {
-                                turningOn = true
-                                Task(name: "Turn on sync") {
-                                    await SyncDevicesModel.shared.turnOn()
-                                    turningOn = false
-                                }
+                            if model.accountDevices > 0 {
+                                GlassPillButton(title: "Turn On Sync") { turningOn = .sync }
+                            } else {
+                                GlassPillButton(title: "Add a Device") { turningOn = .addingDevice }
                             }
                             GlassPillButton(title: "Join with a Code", prominence: .neutral) {
                                 navigator.present(.syncJoin())
@@ -131,6 +154,9 @@ private struct SharingOnList: View {
             SharingStatusSection(
                 deviceCount: model.devices.count,
                 sharedWith: people.sharedWith.compactMap { directory.person(id: $0)?.profile.name },
+                // Both lists loaded: an unread list is empty too.
+                syncsNowhere: model.thisDevice != nil && model.devices.count == 1 && people.status.ownerDevices == 1
+                    && people.status.shares.isEmpty && people.status.pending.isEmpty && people.status.linked.isEmpty,
                 revision: model.revision,
             )
             SharingDevicesSection(model: model)
@@ -160,6 +186,8 @@ private struct SharingStatusSection: View {
     let deviceCount: Int
     /// The names of the people the journal is shared with.
     let sharedWith: [String]
+    /// This device is the journal's only one and no journal is shared either way.
+    let syncsNowhere: Bool
     /// Moves on every load, so the last sync is read again.
     let revision: Int
 
@@ -179,7 +207,10 @@ private struct SharingStatusSection: View {
                     } else {
                         Text("On this device only")
                     }
-                    if let synced = SyncActivity.lastPass {
+                    if syncsNowhere {
+                        Text("Add a device to start syncing.")
+                            .captionSecondary()
+                    } else if let synced = SyncActivity.lastPass {
                         Text("Synced \(synced, format: .relative(presentation: .named))")
                             .captionSecondary()
                     }

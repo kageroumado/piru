@@ -53,6 +53,7 @@ enum AndroidCamera {
 }
 
 struct PairingScannerSheet: View {
+    var title: LocalizedStringKey = "Scan Their Code"
     var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 
@@ -103,11 +104,11 @@ struct PairingScannerSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("Scan Their Code")
+            .navigationTitle(title)
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

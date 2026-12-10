@@ -59,7 +59,7 @@ struct PasscodeSetupView: View {
             .background(Theme.background.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

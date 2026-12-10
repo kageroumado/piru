@@ -187,6 +187,8 @@ final class SyncAddDeviceModel {
         } catch {
             return phase = .stopped(.unavailable)
         }
+        // Closed while it started: no code is shown, so no exchange waits on one.
+        guard case .starting = phase else { return }
         let invite = SyncJoinInvite.random()
         let me = SyncJoinParty(context.identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
         self.context = context
@@ -322,8 +324,9 @@ struct SyncJoinSetup {
     }
 }
 
-/// Join with a Code, on the new device. A code, typed, scanned or from a link, only fills the
-/// field: the exchange starts when the person taps Join. For a typed code both devices then show
+/// Join with a Code, on the new device. A code typed, pasted, read from a photo or opened as a
+/// link only fills the field: the exchange starts when the person taps Join. A code the camera
+/// reads starts it at once. For a typed code both devices then show
 /// the three words and the other's name, and nothing is installed, turned on or sent until the
 /// person taps They Match here, whatever the other device does. A scanned code shows the same
 /// words from the moment its reveal is posted until the other device's proof arrives, because

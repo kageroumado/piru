@@ -34,11 +34,14 @@ struct SyncAddDeviceView: View {
         .navigationTitle("Add a Device")
         .inlineNavigationTitle()
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                if model.isFinished {
-                    Button("Done") { navigator.dismiss() }
-                } else {
-                    Button("Cancel", role: .cancel) {
+            if case .added = model.phase {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) { navigator.dismiss() }
+                }
+            } else {
+                // Closing ends an exchange in flight; one that has ended has nothing left to cancel.
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) {
                         model.cancel()
                         navigator.dismiss()
                     }
@@ -47,15 +50,6 @@ struct SyncAddDeviceView: View {
         }
         .task { await model.start() }
         .onDisappear { model.cancel() }
-    }
-}
-
-private extension SyncAddDeviceModel {
-    var isFinished: Bool {
-        switch phase {
-        case .added, .declined, .stopped: true
-        default: false
-        }
     }
 }
 
