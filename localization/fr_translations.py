@@ -1589,7 +1589,7 @@ FR: dict[str, str] = {
     "Hex Color": "Couleur hexadécimale",
     "Hidden": "Masqué",
     "Hidden Classes": "Classes masquées",
-    "Hidden entries stay recorded. Search, Insights, and exports still include them.": "Les entrées masquées restent enregistrées. La recherche, les Analyses et les exports les incluent toujours.",
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.": "Les entrées masquées restent enregistrées, et la recherche, les exports et le reste des Analyses les incluent toujours. Analyses ▸ Utilisation ne compte jamais les compléments ni les doses notées depuis un médicament silencieux, et laisse de côté les médicaments masqués ici. Activité les affiche toujours sous leur propre classe, et les doses d’un médicament silencieux sous Complément.",
     "Hide Details": "Masquer les détails",
     "Hide Meds & Other Classes": "Masquer médicaments et autres classes",
     "Hide Supplements": "Masquer les compléments",

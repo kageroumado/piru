@@ -7259,9 +7259,9 @@ T = {
         "肽类、精神与认知、药品以及其他 / 杂项的记录不在日记中显示。",
         "肽類、精神與認知、藥品以及其他 / 雜項的記錄不在日記中顯示。",
     ),
-    "Hidden entries stay recorded. Search, Insights, and exports still include them.": (
-        "隐藏的记录仍会保留，搜索、洞察和导出中依然包含它们。",
-        "隱藏的記錄仍會保留，搜尋、洞察和匯出中依然包含它們。",
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.": (
+        "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。",
+        "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。",
     ),
     "Shows morning and evening doses as two halves of each day. When off, a dose logged at any time counts toward the whole day.": (
         "把早间和晚间剂量显示为每天的两半。关闭后，当天任何时间记录的剂量都计入整天。",
@@ -9340,7 +9340,7 @@ if __name__ == "__main__":
         "Keeps supplement entries, and doses logged from a Quiet med, out of the Journal.",
         "Hide Meds & Other Classes",
         "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal.",
-        "Hidden entries stay recorded. Search, Insights, and exports still include them.",
+        "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.",
         "Split Days at Noon",
         "Shows morning and evening doses as two halves of each day. When off, a dose logged at any time counts toward the whole day.",
         "Nothing to Share",

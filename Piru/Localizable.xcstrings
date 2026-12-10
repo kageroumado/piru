@@ -102053,42 +102053,42 @@
         }
       }
     },
-    "Hidden entries stay recorded. Search, Insights, and exports still include them." : {
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los registros ocultos se conservan. La búsqueda, Tendencias y las exportaciones los siguen incluyendo."
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los registros ocultos se conservan. La búsqueda, Tendencias y las exportaciones los siguen incluyendo."
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les entrées masquées restent enregistrées. La recherche, les Analyses et les exports les incluent toujours."
+            "value" : "Les entrées masquées restent enregistrées, et la recherche, les exports et le reste des Analyses les incluent toujours. Analyses ▸ Utilisation ne compte jamais les compléments ni les doses notées depuis un médicament silencieux, et laisse de côté les médicaments masqués ici. Activité les affiche toujours sous leur propre classe, et les doses d’un médicament silencieux sous Complément."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "숨긴 기록도 그대로 남습니다. 검색, 인사이트, 내보내기에도 포함됩니다."
+            "value" : "숨긴 기록도 그대로 남으며, 검색, 내보내기, 나머지 인사이트에는 계속 포함됩니다. 인사이트 ▸ 사용은 보충제와 조용한 약에서 기록한 복용량을 늘 집계에서 빼고, 여기서 숨긴 약도 뺍니다. 활성에서는 여전히 각자의 계열로 보여 주며, 조용한 약의 복용량은 보충제 아래에 보여 줍니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os registros ocultos continuam salvos. A busca, as Análises e as exportações ainda os incluem."
+            "value" : "Os registros ocultos continuam salvos, e a busca, as exportações e o restante das Análises ainda os incluem. Análises ▸ Uso nunca conta suplementos nem doses registradas de um medicamento Silencioso, e deixa de fora os medicamentos ocultos aqui. Atividade ainda os mostra na própria classe, e as doses de um medicamento Silencioso em Suplemento."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрытые записи остаются записанными. Поиск, аналитика и экспорт их по-прежнему включают."
+            "value" : "Скрытые записи остаются записанными, а поиск, экспорт и остальная аналитика их по-прежнему включают. «Аналитика ▸ Использование» никогда не учитывает добавки и дозы тихих препаратов и не учитывает препараты, скрытые здесь. В разделе «Активность» они по-прежнему показаны по своим классам, а дозы тихих препаратов — в классе «Добавка»."
           }
         },
         "tr" : {
@@ -102100,13 +102100,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隐藏的记录仍会保留，搜索、洞察和导出中依然包含它们。"
+            "value" : "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隱藏的記錄仍會保留，搜尋、洞察和匯出中依然包含它們。"
+            "value" : "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。"
           }
         }
       }

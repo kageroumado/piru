@@ -1594,7 +1594,7 @@ PT_BR: dict[str, str] = {
     "Hex Color": "Cor hexadecimal",
     "Hidden": "Oculto",
     "Hidden Classes": "Classes ocultas",
-    "Hidden entries stay recorded. Search, Insights, and exports still include them.": "Os registros ocultos continuam salvos. A busca, as Análises e as exportações ainda os incluem.",
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.": "Os registros ocultos continuam salvos, e a busca, as exportações e o restante das Análises ainda os incluem. Análises ▸ Uso nunca conta suplementos nem doses registradas de um medicamento Silencioso, e deixa de fora os medicamentos ocultos aqui. Atividade ainda os mostra na própria classe, e as doses de um medicamento Silencioso em Suplemento.",
     "Hide Details": "Ocultar detalhes",
     "Hide Meds & Other Classes": "Ocultar medicamentos e outras classes",
     "Hide Supplements": "Ocultar suplementos",
