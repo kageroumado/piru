@@ -130,7 +130,16 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// default-ignorable characters, Hangul fillers and the blank braille
     /// cell, except a zero-width joiner or non-joiner between two letters,
     /// which Persian and Indic names spell with.
+    ///
+    /// Cleaning a cleaned name changes nothing, so `name == cleanName(name)` tells whether a
+    /// received name is one a device sends.
     static func cleanName(_ raw: String) -> String {
+        // Cutting a long name can leave a joiner at its end with no letter after it, which
+        // the second pass drops.
+        cleanedOnce(cleanedOnce(raw))
+    }
+
+    private static func cleanedOnce(_ raw: String) -> String {
         let all = Array(raw.unicodeScalars)
         var offset = 0
         var kept = String.UnicodeScalarView()
