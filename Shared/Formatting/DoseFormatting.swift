@@ -7,8 +7,16 @@ nonisolated extension Double {
         if abs == 0 { return "0" }
         if abs >= 100 { return String(format: "%.0f", self) } // 100+ → "250"
         if abs >= 10 { return trimZeros(format: "%.1f") } // 10–99 → "44.7"
-        if abs >= 1 { return trimZeros(format: "%.2f") } // 1–9 → "3.34"
-        return trimZeros(format: "%.2f") // <1 → "0.68"
+        let text = trimZeros(format: "%.\(Self.fractionDigits(forDoseOf: abs))f") // "3.34", "0.68", "0.005"
+        return text == "-0" ? "0" : text
+    }
+
+    /// Decimal places a dose below 10 prints with: two, or below 0.1 as many as
+    /// keep two significant figures, so 0.005 mg reads "0.005" and never "0.01"
+    /// or "0". Capped at six, past which no logged dose is meaningful.
+    static func fractionDigits(forDoseOf abs: Double) -> Int {
+        guard abs > 0, abs < 0.1 else { return 2 }
+        return min(6, max(2, Int(-log10(abs).rounded(.down)) + 1))
     }
 
     /// `doseFormatted` with thousands separators — for stock figures, which run
@@ -17,7 +25,7 @@ nonisolated extension Double {
     /// language's separators ("63 000" in French).
     var inventoryFormatted: String {
         let absV = Swift.abs(self)
-        let fraction = absV >= 100 ? 0 : (absV >= 10 ? 1 : 2)
+        let fraction = absV >= 100 ? 0 : (absV >= 10 ? 1 : Self.fractionDigits(forDoseOf: absV))
         return formatted(.number.precision(.fractionLength(0 ... fraction)).grouping(.automatic).locale(AppLanguageRuntime.locale))
     }
 
