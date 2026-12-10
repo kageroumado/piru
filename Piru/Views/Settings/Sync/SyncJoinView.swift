@@ -82,10 +82,7 @@ struct SyncJoinView: View {
             case let .askedToShare(name):
                 SyncJoinShareAskedSection(name: name)
             case let .sharedInstead(name):
-                SyncJoinOutcomeSection(
-                    symbol: "person.2", title: "Sharing Instead",
-                    detail: "\(name) is under Sharing now. No device was added.",
-                )
+                SyncSharedInsteadSection(name: name)
             case .declined, .shareDeclined:
                 SyncJoinEndedSection(
                     symbol: "xmark.circle",

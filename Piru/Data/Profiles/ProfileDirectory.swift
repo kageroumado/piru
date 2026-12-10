@@ -583,6 +583,14 @@ final class ProfileDirectory {
 
     // MARK: - People
 
+    /// Whether `name` reads as a name someone added already shows under, theirs or the one
+    /// given them here. A second person is added only under a name this is false for.
+    func isPersonNameTaken(_ name: String) -> Bool {
+        people.contains {
+            PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name)
+        }
+    }
+
     /// Pair with someone, or take a newer name and avatar for someone already
     /// paired. A person keeps the color this device gave them, and the name
     /// the user gave them here (``PiruPerson/localName``).

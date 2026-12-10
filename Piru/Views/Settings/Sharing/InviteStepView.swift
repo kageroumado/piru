@@ -9,12 +9,42 @@ struct InviteStepView: View {
 
     var body: some View {
         switch step {
+        case let .confirm(code, scanned):
+            ConfirmAddView(code: code, scanned: scanned, intake: intake)
         case let .sameName(code, existing, scanned):
             SameNameView(code: code, existing: existing, scanned: scanned, intake: intake)
         case let .keyChanged(code, existing, scanned):
             KeyChangedView(code: code, existing: existing, scanned: scanned, intake: intake)
         case let .added(person, reach, scanned, asksSwitch):
             WhatTheySeeView(person: person, reach: reach, scanned: scanned, asksSwitch: asksSwitch, onDone: onDone)
+        }
+    }
+}
+
+/// "Add Sam?": an invite that arrived as a link, from someone new.
+private struct ConfirmAddView: View {
+    let code: PairingCode
+    let scanned: Bool
+    let intake: InviteIntake
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        List {
+            SharingPersonHero(
+                avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
+                title: Text("Add \(code.name)?"),
+                detail: Text("Nothing is shared until you choose what."),
+            )
+            Section {
+                VStack(spacing: Spacing.md) {
+                    GlassPillButton(title: "Add \(code.name)") {
+                        Task(name: "Add someone from a link") { await intake.add(code, scanned: scanned) }
+                    }
+                    .disabled(intake.isAdding)
+                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.step = nil }
+                }
+            }
+            .listRowBackground(Color.clear)
         }
     }
 }
@@ -28,21 +58,12 @@ private struct SameNameView: View {
     let scanned: Bool
     let intake: InviteIntake
     @Environment(\.profileDirectory) private var directory
-    @State private var name: String
-
-    init(code: PairingCode, existing: PiruPerson, scanned: Bool, intake: InviteIntake) {
-        self.code = code
-        self.existing = existing
-        self.scanned = scanned
-        self.intake = intake
-        _name = State(initialValue: code.name)
-    }
-
-    private var trimmed: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
+    @State private var name = ""
 
     var body: some View {
+        let cleaned = PairingCode.cleanName(name)
+        // A name that reads like someone's here would leave the two indistinguishable.
+        let isTaken = !cleaned.isEmpty && directory.isPersonNameTaken(cleaned)
         List {
             SharingPersonHero(
                 avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
@@ -50,12 +71,16 @@ private struct SameNameView: View {
                 detail: Text("This invite comes from a different phone. Add it only if this \(code.name) gave it to you."),
             )
             Section {
-                TextField("Name", text: $name)
+                TextField("Name", text: $name, prompt: Text("Name for the new one"))
                     .wordsAutocapitalize()
             } header: {
                 Text(NameOnThisDevice.header)
             } footer: {
-                Text("Only you see it. It stays even if \(code.name) changes their own name.")
+                if isTaken {
+                    Text("Someone here already shows under that name.")
+                } else {
+                    Text("Only you see it. It stays even if \(code.name) changes their own name.")
+                }
             }
             .listRowBackground(CardBackground())
             Section {
@@ -75,12 +100,12 @@ private struct SameNameView: View {
             .listRowBackground(CardBackground())
             Section {
                 VStack(spacing: Spacing.md) {
-                    GlassPillButton(title: "Add as \(trimmed)") {
+                    GlassPillButton(title: cleaned.isEmpty ? "Add" : "Add as \(cleaned)") {
                         Task(name: "Add a look-alike") {
-                            await intake.add(code, scanned: scanned, localName: trimmed)
+                            await intake.addLookalike(code, scanned: scanned, as: cleaned)
                         }
                     }
-                    .disabled(trimmed.isEmpty || intake.isAdding)
+                    .disabled(cleaned.isEmpty || isTaken || intake.isAdding)
                     GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.step = nil }
                 }
             }
@@ -123,6 +148,54 @@ private struct KeyChangedView: View {
     }
 }
 
+/// An invite that arrived as a link, in the inbox sheet: the same steps as one taken on the add
+/// screen, with a yes first for someone new. A step that ends without adding closes the sheet.
+struct InviteLinkView: View {
+    let code: PairingCode
+    let scanned: Bool
+    @Environment(\.appNavigator) private var navigator
+    @State private var intake = InviteIntake()
+
+    var body: some View {
+        Group {
+            if let step = intake.step {
+                InviteStepView(step: step, intake: intake) { navigator.dismiss() }
+            } else if let notice = intake.notice {
+                ContentUnavailableView {
+                    Label { notice.title } icon: { Image(systemName: "person.crop.circle") }
+                } description: {
+                    notice.message
+                }
+            } else {
+                // Holds the task below until the invite is read.
+                Color.clear
+            }
+        }
+        .task { intake.take(code, scanned: scanned, asksFirst: true) }
+        .onChange(of: intake.step) { _, step in
+            if step == nil, intake.notice == nil { navigator.dismiss() }
+        }
+    }
+}
+
+extension InviteIntake.Notice {
+    var title: Text {
+        switch self {
+        case .notFound: Text("No Invite Found")
+        case .alreadyAdded: Text("Added Already")
+        case .failed: Text("Couldn't Add")
+        }
+    }
+
+    var message: Text {
+        switch self {
+        case let .notFound(miss): Text(miss.message)
+        case let .alreadyAdded(name): Text("\(name) is in Sharing already.")
+        case let .failed(message): Text(verbatim: message)
+        }
+    }
+}
+
 extension View {
     /// The alerts an invite can end in: none found, someone added already, or a failure.
     func inviteNotices(_ intake: InviteIntake) -> some View {
@@ -135,25 +208,13 @@ private struct InviteNotices: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(
-            title,
+            intake.notice?.title ?? Text(verbatim: ""),
             isPresented: Binding(get: { intake.notice != nil }, set: { if !$0 { intake.notice = nil } }),
             presenting: intake.notice,
         ) { _ in
             Button("OK", role: .cancel) {}
         } message: { notice in
-            switch notice {
-            case let .notFound(miss): Text(miss.message)
-            case let .alreadyAdded(name): Text("\(name) is in Sharing already.")
-            case let .failed(message): Text(verbatim: message)
-            }
-        }
-    }
-
-    private var title: Text {
-        switch intake.notice {
-        case .notFound: Text("No Invite Found")
-        case .alreadyAdded: Text("Added Already")
-        case .failed, nil: Text("Couldn't Add")
+            notice.message
         }
     }
 }

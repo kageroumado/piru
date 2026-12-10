@@ -13,9 +13,6 @@ final class ShareInbox {
         /// A pairing code waiting for a yes; `scanned` when it came from the
         /// in-app camera, in person.
         case pairing(PairingCode, scanned: Bool)
-        /// Paired with `person`, and how far: whether they already hold this
-        /// side's key, so neither needs to scan again.
-        case paired(PiruPerson, reach: ShareReceiver.Reach)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
         case received(ShareReceiver.Outcome)
@@ -71,21 +68,6 @@ final class ShareInbox {
         do {
             let outcome = try ShareReceiver.accept(opened)
             item = .received(outcome)
-        } catch {
-            item = .failed(error.localizedDescription)
-        }
-    }
-
-    func pair(_ code: PairingCode, scanned: Bool, replacingKey: Bool = false) {
-        do {
-            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey, scanned: scanned)
-            item = .paired(person, reach: ShareReceiver.reach(of: code, scanned: scanned))
-            // Adding someone turns Send & Receive Journal on, so what they share can arrive. The
-            // question it asks for a switch turned off by hand belongs to the add screen's
-            // "What they see"; here the switch stays as it is.
-            if ProfileDirectory.shared.offersSync {
-                Task(name: "Turn on for an added person") { _ = await SyncPeopleModel.shared.personAdded() }
-            }
         } catch {
             item = .failed(error.localizedDescription)
         }

@@ -118,24 +118,28 @@ private struct SubstanceNamesSection: View {
 private struct ScreensSection: View {
     @Environment(\.profileDirectory) private var directory
 
+    /// Sharing holds the people added from other phones. Profiles' footer leads to it where
+    /// Profiles exists; Android has this row alone.
+    private var showsSharing: Bool {
+        #if os(Android)
+            true
+        #else
+            directory.offersSync
+        #endif
+    }
+
     var body: some View {
         Section {
-            #if os(Android)
-                // Android keeps one journal; the people paired from other phones are its part
-                // of Profiles.
-                NavigationLink {
-                    AndroidPeopleView()
-                } label: {
-                    Label("People", systemImage: "person.2")
-                }
-            #else
+            // Android keeps one journal, so Profiles has nothing to hold there, and Sharing is
+            // the one way to the people added from other phones.
+            #if !os(Android)
                 NavigationLink {
                     ProfilesSettingsView()
                 } label: {
                     Label("Profiles", systemImage: "person.crop.circle")
                 }
             #endif
-            if directory.offersSync {
+            if showsSharing {
                 NavigationLink {
                     SharingView()
                 } label: {

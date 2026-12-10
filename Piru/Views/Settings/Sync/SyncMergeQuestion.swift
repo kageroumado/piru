@@ -233,3 +233,29 @@ struct SyncShareQuestionSection: View {
         }
     }
 }
+
+/// The join ended with the other owner under Sharing: what happened, and the way to what they
+/// see of this journal, which nothing has chosen yet.
+struct SyncSharedInsteadSection: View {
+    let name: String
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        SyncJoinOutcomeSection(
+            symbol: "person.2", title: "Sharing Instead",
+            detail: "\(name) is under Sharing now. No device was added.",
+        )
+        // Found by the name they were added under; two people showing under it give no link.
+        let matches = directory.people.filter { $0.profile.name == name }
+        if matches.count == 1, let person = matches.first {
+            Section {
+                NavigationLink {
+                    PersonPageView(personID: person.id)
+                } label: {
+                    Text("Choose What \(name) Sees")
+                }
+            }
+            .listRowBackground(CardBackground())
+        }
+    }
+}

@@ -20,7 +20,7 @@ struct ShareSessionView: View {
             }
             if directory.people.isEmpty {
                 Section {
-                    Text("Pair with someone first: you each scan the other's code, once, in person.")
+                    Text("Add someone first: you each scan the other's invite, once.")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 .listRowBackground(CardBackground())
@@ -36,7 +36,7 @@ struct ShareSessionView: View {
                         }
                     }
                 } footer: {
-                    Text("Sends your doses, notes and body weight from this session, sealed so only they can open it.")
+                    Text("Sends your doses, notes and body weight from this session, encrypted so only they can open it.")
                 }
                 .listRowBackground(CardBackground())
             }
@@ -45,7 +45,7 @@ struct ShareSessionView: View {
                 Button {
                     navigator.present(.pairing())
                 } label: {
-                    Label("Pair with Someone", systemImage: "qrcode")
+                    Label("Add Someone", systemImage: "qrcode")
                 }
             }
             .listRowBackground(CardBackground())
@@ -124,7 +124,7 @@ private struct ShareRecipientRow: View {
                     Text(verbatim: person.profile.name)
                         .foregroundStyle(.primary)
                     if sharesName {
-                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
+                        Text("Added \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
                             .captionSecondary()
                     }
                 }

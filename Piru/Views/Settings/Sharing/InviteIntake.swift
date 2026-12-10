@@ -10,6 +10,8 @@ import Observation
 final class InviteIntake {
     /// What the add screen shows after an invite is taken.
     enum Step: Identifiable, Equatable {
+        /// An invite that arrived as a link, from someone new: it waits for a yes.
+        case confirm(PairingCode, scanned: Bool)
         /// The invite's name or picture looks like `existing`'s, who was added already.
         case sameName(PairingCode, existing: PiruPerson, scanned: Bool)
         /// The invite is from `existing`, with a key that is not the one they were added with.
@@ -20,6 +22,7 @@ final class InviteIntake {
 
         var id: String {
             switch self {
+            case let .confirm(code, _): "confirm-\(code.personID)"
             case let .sameName(code, _, _): "sameName-\(code.personID)"
             case let .keyChanged(code, _, _): "keyChanged-\(code.personID)"
             case let .added(person, _, _, _): "added-\(person.id)"
@@ -55,7 +58,15 @@ final class InviteIntake {
             notice = .notFound(scanned ? .image : .text)
             return
         }
+        take(code, scanned: scanned, directory: directory)
+    }
+
+    /// Takes `code`. Someone new is added at once from the add screen, where taking their invite
+    /// is the yes; `asksFirst` is an invite that arrived as a link, which waits for one.
+    func take(_ code: PairingCode, scanned: Bool, asksFirst: Bool = false, directory: ProfileDirectory = .shared) {
         switch ShareReceiver.prompt(for: code, directory: directory) {
+        case .new where asksFirst:
+            step = .confirm(code, scanned: scanned)
         case .new:
             Task(name: "Add someone") { await add(code, scanned: scanned) }
         case let .alreadyPaired(person):
@@ -78,6 +89,14 @@ final class InviteIntake {
         } else {
             notice = .notFound(.text)
         }
+    }
+
+    /// Adds the look-alike `code` names under `name`, which has to set them apart: cleaned, and
+    /// reading as no name someone added already shows under. Anything else adds nobody.
+    func addLookalike(_ code: PairingCode, scanned: Bool, as name: String) async {
+        let cleaned = PairingCode.cleanName(name)
+        guard !cleaned.isEmpty, !ProfileDirectory.shared.isPersonNameTaken(cleaned) else { return }
+        await add(code, scanned: scanned, localName: cleaned)
     }
 
     /// Adds the person `code` names, under `localName` on this device when given, then turns Send &

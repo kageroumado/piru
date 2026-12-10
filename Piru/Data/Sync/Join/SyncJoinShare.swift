@@ -133,11 +133,7 @@ struct SyncJoinPeople {
         identities: @escaping @autoclosure @MainActor () -> ShareIdentityStore = .shared,
     ) {
         prompt = { ShareReceiver.prompt(for: $0, directory: directory()) }
-        isNameTaken = { name in
-            directory().people.contains {
-                PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name)
-            }
-        }
+        isNameTaken = { directory().isPersonNameTaken($0) }
         pair = { code, replacingKey, localName in
             try ShareReceiver.pair(
                 with: code, replacingKey: replacingKey, scanned: true, localName: localName,
