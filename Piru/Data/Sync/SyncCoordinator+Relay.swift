@@ -99,6 +99,8 @@ extension SyncCoordinator {
     func turnedOff() async {
         let relay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
         stop()
+        accountMerge = nil
+        approvedAccountMerge = nil
         SyncActivity.clear()
         // Deleting the mailbox deletes its push token too.
         SyncPushRegistration.shared.forget()

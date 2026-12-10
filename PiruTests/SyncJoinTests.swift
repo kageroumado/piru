@@ -613,13 +613,15 @@ struct SyncJoinGuestFlowTests {
         var setups = 0
     }
 
-    private func model(_ installs: Installs) -> SyncJoinModel {
+    private func model(_ installs: Installs, holdings: SyncJoinHoldings? = nil) -> SyncJoinModel {
         let link = SyncJoinLink(
             rendezvous: FakeRendezvous(slots: slots, mailbox: party(guest, "Pixel").mailbox), delivery: mail, inbox: mail,
         )
         return SyncJoinModel {
             installs.setups += 1
-            return SyncJoinSetup(link: link, me: party(guest, "Pixel")) { installs.journals.append($0.welcome.journal) }
+            return SyncJoinSetup(link: link, me: party(guest, "Pixel"), holdings: holdings) {
+                installs.journals.append($0.welcome.journal)
+            }
         }
     }
 
@@ -632,12 +634,12 @@ struct SyncJoinGuestFlowTests {
     }
 
     /// Runs the old device's side through the words, admits the new device and sends the welcome.
-    private func hostAdmits(journal: UUID, secret: Data? = nil) async throws {
+    private func hostAdmits(journal: UUID, secret: Data? = nil, holdings: SyncJoinHoldings? = nil) async throws {
         var record = try SyncMembershipRecord.found(
             journal: journal, person: UUID(), identity: host, name: "Mac", platform: "macOS", now: 1,
         )
         let confirmation = try await SyncJoinExchange.host(
-            code: code, secret: secret, me: party(host, "Mac"), journal: journal,
+            code: code, secret: secret, me: party(host, "Mac"), journal: journal, holdings: holdings,
             rendezvous: FakeRendezvous(slots: slots, mailbox: party(host, "Mac").mailbox),
             until: .now + .seconds(10),
         )
@@ -653,6 +655,10 @@ struct SyncJoinGuestFlowTests {
     /// waits for the old device's proof.
     private var isProved: (SyncJoinModel) -> Bool {
         { if case let .confirming(confirmation) = $0.phase { confirmation.scanned } else { false } }
+    }
+
+    private var isAskingToMerge: (SyncJoinModel) -> Bool {
+        { if case .confirmingMerge = $0.phase { true } else { false } }
     }
 
     @Test
@@ -751,10 +757,94 @@ struct SyncJoinGuestFlowTests {
         async let hostSide: Void = hostAdmits(journal: UUID(), secret: invite.secret)
         join.join(code.text, scanned: invite, hasEntries: true)
         try await hostSide
-        try await until { isProved(join) }
-        guard case let .confirming(confirmation) = join.phase else { return }
+        try await until { isAskingToMerge(join) }
+        guard case let .confirmingMerge(confirmation) = join.phase else { return }
         #expect(confirmation.scanned)
+        try await Task.sleep(for: .milliseconds(100))
         #expect(installs.journals.isEmpty)
+        #expect(isAskingToMerge(join))
+    }
+
+    @Test
+    func `A typed code on a device with entries asks about the merge after the words, then joins`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        defer { join.cancel() }
+        let journal = UUID()
+        async let hostSide: Void = hostAdmits(journal: journal)
+        join.join(code.text, hasEntries: true)
+        try await until { isConfirming(join) }
+
+        join.match()
+        #expect(isAskingToMerge(join))
+        try await hostSide
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(installs.journals.isEmpty)
+
+        join.match()
+        try await until { join.phase == .joined }
+        #expect(installs.journals == [journal])
+    }
+
+    @Test
+    func `Declining the merge installs nothing`() async throws {
+        let installs = Installs()
+        let join = model(installs)
+        defer { join.cancel() }
+        async let hostSide: Void = hostAdmits(journal: UUID())
+        join.join(code.text, hasEntries: true)
+        try await until { isConfirming(join) }
+        join.match()
+        #expect(isAskingToMerge(join))
+
+        join.decline()
+        #expect(join.phase == .declined)
+        _ = try? await hostSide
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(installs.journals.isEmpty)
+    }
+
+    @Test
+    func `A device whose own holdings say it has records asks about the merge, with both sides' holdings`() async throws {
+        let installs = Installs()
+        let mine = SyncJoinHoldings(owner: "Kiri", entries: 12, sessions: 3, medications: 2, hasRecords: true)
+        let theirs = SyncJoinHoldings(owner: "Ely", entries: 40, sessions: 9, medications: 0, hasRecords: true)
+        let join = model(installs, holdings: mine)
+        defer { join.cancel() }
+        async let hostSide: Void = hostAdmits(journal: UUID(), holdings: theirs)
+        join.join(code.text)
+        try await until { isConfirming(join) }
+        join.match()
+        try await hostSide
+
+        guard case let .confirmingMerge(confirmation) = join.phase else {
+            Issue.record("Expected the merge question, got \(join.phase)"); return
+        }
+        #expect(confirmation.guestHoldings == mine)
+        #expect(confirmation.hostHoldings == theirs)
+        #expect(confirmation.mergesJournals)
+        #expect(confirmation.ownersDiffer)
+        #expect(installs.journals.isEmpty)
+    }
+
+    @Test
+    func `An empty device with holdings joins after the words alone`() async throws {
+        let installs = Installs()
+        let join = model(installs, holdings: SyncJoinHoldings(owner: "", entries: 0, sessions: 0, medications: 0, hasRecords: false))
+        defer { join.cancel() }
+        let journal = UUID()
+        let theirs = SyncJoinHoldings(owner: "Kiri", entries: 40, sessions: 9, medications: 1, hasRecords: true)
+        async let hostSide: Void = hostAdmits(journal: journal, holdings: theirs)
+        join.join(code.text)
+        try await until { isConfirming(join) }
+        guard case let .confirming(confirmation) = join.phase else { return }
+        #expect(!confirmation.mergesJournals)
+        #expect(!confirmation.ownersDiffer)
+
+        join.match()
+        try await hostSide
+        try await until { join.phase == .joined }
+        #expect(installs.journals == [journal])
     }
 
     @Test
@@ -956,10 +1046,10 @@ struct SyncJoinScanTests {
         let reveal = SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: revealBody)
         guard case let .show(onGuest) = guest.receive(reveal) else { Issue.record("The new device shows no words"); return }
 
-        guard case let .reveal(party, revealedNonce, proof) = SyncJoinMessage.decode(revealBody), proof != nil else {
+        guard case let .reveal(party, revealedNonce, proof, holdings) = SyncJoinMessage.decode(revealBody), proof != nil else {
             Issue.record("The scanned reveal carries no proof"); return
         }
-        let stripped = try SyncJoinMessage.reveal(party, nonce: revealedNonce).encoded
+        let stripped = try SyncJoinMessage.reveal(party, nonce: revealedNonce, holdings: holdings).encoded
         let step = host.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: stripped))
         guard case let .confirm(onHost) = step else { Issue.record("Expected the host's words, got \(step)"); return }
         #expect(!onHost.scanned && !onGuest.scanned)
@@ -983,10 +1073,10 @@ private struct StrippingRendezvous: SyncJoinRendezvous {
     let originals = Originals()
 
     func post(_ body: Data, to slot: String) async throws {
-        guard case let .reveal(party, nonce, proof) = SyncJoinMessage.decode(body), proof != nil else {
+        guard case let .reveal(party, nonce, proof, holdings) = SyncJoinMessage.decode(body), proof != nil else {
             return try await inner.post(body, to: slot)
         }
-        let stripped = try SyncJoinMessage.reveal(party, nonce: nonce).encoded
+        let stripped = try SyncJoinMessage.reveal(party, nonce: nonce, holdings: holdings).encoded
         await originals.record(body, as: stripped)
         try await inner.post(stripped, to: slot)
     }
@@ -1109,5 +1199,251 @@ struct SyncJoinLocalDataTests {
         let stock = try makeContext()
         stock.insert(InventoryItem(substance: "Caffeine"))
         #expect(try SyncJoinLocalData.hasRecords(in: stock))
+    }
+}
+
+@Suite("Sync join: what each side holds")
+struct SyncJoinHoldingsTests {
+    private let hostParty = party(identity(), "Mac")
+    private let guestParty = party(identity(), "Pixel")
+    private let hostNonce = Data(repeating: 8, count: 32)
+    private let seed = Data(repeating: 7, count: 32)
+    private let journal = UUID()
+    private let onHost = SyncJoinHoldings(owner: "Kiri", entries: 412, sessions: 38, medications: 4, hasRecords: true)
+    private let onGuest = SyncJoinHoldings(owner: "Ely", entries: 96, sessions: 11, medications: 0, hasRecords: true)
+
+    /// Runs both machines over a slot, `offerSeen` and `revealSeen` standing for a relay that
+    /// shows one side another message than the other posted. Answers each side's last step.
+    private func run(
+        host: SyncJoinHost, guest: SyncJoinGuest,
+        offerSeen: (Data) throws -> Data = { $0 }, revealSeen: (Data) throws -> Data = { $0 },
+    ) throws -> (host: SyncJoinStep, guest: SyncJoinStep) {
+        var host = host, guest = guest
+        let commit = try SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit)
+        _ = guest.receive(commit)
+        guard case let .post(offer) = host.receive(commit) else { throw SyncJoinFailure.malformed }
+        _ = host.receive(SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offer))
+        let offered = try guest.receive(SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offerSeen(offer)))
+        guard case let .post(reveal) = offered else { return (.wait, offered) }
+        let guestStep = guest.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: reveal))
+        let hostStep = try host.receive(SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: revealSeen(reveal)))
+        return (hostStep, guestStep)
+    }
+
+    private func confirmations(
+        _ steps: (host: SyncJoinStep, guest: SyncJoinStep),
+    ) throws -> (host: SyncJoinConfirmation, guest: SyncJoinConfirmation) {
+        guard case let .confirm(host) = steps.host, case let .confirm(guest) = steps.guest else {
+            Issue.record("Expected both sides' words, got \(steps.host) and \(steps.guest)")
+            throw SyncJoinFailure.malformed
+        }
+        return (host, guest)
+    }
+
+    private var plainTranscript: Data {
+        SyncJoinCheck.transcript(
+            old: hostParty, new: guestParty, journal: journal, oldNonce: hostNonce,
+            nonce: SyncJoinHoldings.nonce(seed: seed, holdings: onGuest),
+        )
+    }
+
+    @Test
+    func `Both sides see what the other holds, and it is in the words`() throws {
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+        ))
+        #expect(seen.host == seen.guest)
+        #expect(seen.host.hostHoldings == onHost)
+        #expect(seen.host.guestHoldings == onGuest)
+        #expect(seen.host.mergesJournals)
+        #expect(seen.host.ownersDiffer)
+        #expect(seen.host.transcript != plainTranscript)
+        #expect(seen.host.transcript == SyncJoinCheck.transcript(
+            old: hostParty, new: guestParty, journal: journal, oldNonce: hostNonce,
+            nonce: SyncJoinHoldings.nonce(seed: seed, holdings: onGuest), holdings: (old: onHost, new: onGuest),
+        ))
+    }
+
+    @Test
+    func `An old device that sends no holdings still completes, with both unknown`() throws {
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+        ))
+        #expect(seen.host == seen.guest)
+        #expect(seen.guest.hostHoldings == nil && seen.guest.guestHoldings == nil)
+        #expect(!seen.host.mergesJournals && !seen.host.ownersDiffer)
+        #expect(seen.host.transcript == plainTranscript)
+    }
+
+    @Test
+    func `A new device that sends no holdings still completes, with both unknown`() throws {
+        let nonce = Data(repeating: 9, count: 32)
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, nonce: nonce),
+        ))
+        #expect(seen.host == seen.guest)
+        #expect(seen.host.hostHoldings == nil && seen.host.guestHoldings == nil)
+        #expect(seen.host.transcript == SyncJoinCheck.transcript(
+            old: hostParty, new: guestParty, journal: journal, oldNonce: hostNonce, nonce: nonce,
+        ))
+    }
+
+    @Test
+    func `Messages without holdings carry no key for them, so an earlier build reads them`() throws {
+        let nonce = Data(repeating: 9, count: 32)
+        let offer = try #require(String(
+            bytes: SyncJoinMessage.offer(hostParty, journal: journal, nonce: hostNonce).encoded, encoding: .utf8,
+        ))
+        let reveal = try #require(String(bytes: SyncJoinMessage.reveal(guestParty, nonce: nonce).encoded, encoding: .utf8))
+        #expect(!offer.contains("holdings") && !reveal.contains("holdings"))
+        let full = try SyncJoinMessage.offer(hostParty, journal: journal, nonce: hostNonce, holdings: onHost)
+        #expect(try SyncJoinMessage.decode(full.encoded) == full)
+    }
+
+    @Test
+    func `Holdings a relay rewrites in the reveal fail the commit`() throws {
+        let other = SyncJoinHoldings(owner: "Kiri", entries: 0, sessions: 0, medications: 0, hasRecords: false)
+        let steps = try run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+            revealSeen: { body in
+                guard case let .reveal(party, nonce, proof, opened) = SyncJoinMessage.decode(body), let opened else {
+                    throw SyncJoinFailure.malformed
+                }
+                return try SyncJoinMessage.reveal(
+                    party, nonce: nonce, proof: proof, holdings: SyncJoinOpenedHoldings(holdings: other, seed: opened.seed),
+                ).encoded
+            },
+        )
+        #expect(steps.host == .fail(.commitMismatch))
+    }
+
+    @Test
+    func `Holdings a relay strips from the reveal leave the two devices showing different words`() throws {
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+            revealSeen: { body in
+                guard case let .reveal(party, nonce, proof, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.reveal(party, nonce: nonce, proof: proof).encoded
+            },
+        ))
+        #expect(seen.host.guestHoldings == nil)
+        #expect(seen.guest.guestHoldings == onGuest)
+        #expect(seen.host.transcript != seen.guest.transcript)
+    }
+
+    @Test
+    func `Holdings a relay rewrites in the offer leave the two devices showing different words`() throws {
+        let other = SyncJoinHoldings(owner: "Ely", entries: 1, sessions: 0, medications: 0, hasRecords: true)
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+            offerSeen: { body in
+                guard case let .offer(party, journal, nonce, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.offer(party, journal: journal, nonce: nonce, holdings: other).encoded
+            },
+        ))
+        #expect(seen.guest.hostHoldings == other)
+        #expect(seen.host.transcript != seen.guest.transcript)
+    }
+
+    /// The one thing a relay can do unseen: make a join read as one with an earlier build.
+    @Test
+    func `Holdings a relay strips from the offer leave both sides with none and the same words`() throws {
+        let seen = try confirmations(run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, holdings: onHost),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+            offerSeen: { body in
+                guard case let .offer(party, journal, nonce, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.offer(party, journal: journal, nonce: nonce).encoded
+            },
+        ))
+        #expect(seen.host == seen.guest)
+        #expect(seen.host.hostHoldings == nil && seen.host.guestHoldings == nil)
+    }
+
+    @Test
+    func `A reveal with holdings the old device never asked for is refused`() throws {
+        let steps = try run(
+            host: SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce),
+            guest: SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest),
+            revealSeen: { body in
+                guard case let .reveal(party, nonce, proof, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.reveal(
+                    party, nonce: nonce, proof: proof, holdings: SyncJoinOpenedHoldings(holdings: onGuest, seed: seed),
+                ).encoded
+            },
+        )
+        #expect(steps.host == .fail(.malformed))
+    }
+
+    @Test
+    func `A scanned code proves itself over the holdings too`() throws {
+        let secret = Data(repeating: 0x2A, count: 16)
+        var host = SyncJoinHost(me: hostParty, journal: journal, nonce: hostNonce, secret: secret, holdings: onHost)
+        var guest = SyncJoinGuest(me: guestParty, seed: seed, holdings: onGuest, secret: secret)
+        let commit = try SyncJoinSlotMessage(number: 1, from: guestParty.mailbox, body: guest.commit)
+        _ = guest.receive(commit)
+        guard case let .post(offer) = host.receive(commit) else { Issue.record("No offer"); return }
+        let offered = SyncJoinSlotMessage(number: 2, from: hostParty.mailbox, body: offer)
+        _ = host.receive(offered)
+        guard case let .post(reveal) = guest.receive(offered) else { Issue.record("No reveal"); return }
+        let revealed = SyncJoinSlotMessage(number: 3, from: guestParty.mailbox, body: reveal)
+        _ = guest.receive(revealed)
+        guard case let .post(proof) = host.receive(revealed) else { Issue.record("No proof"); return }
+        let proved = SyncJoinSlotMessage(number: 4, from: hostParty.mailbox, body: proof)
+        guard case let .confirm(onHostSide) = host.receive(proved), case let .confirm(onGuestSide) = guest.receive(proved) else {
+            Issue.record("The proofs did not check out"); return
+        }
+        #expect(onHostSide == onGuestSide)
+        #expect(onHostSide.scanned && onHostSide.mergesJournals)
+        #expect(onGuestSide.hostHoldings == onHost)
+    }
+
+    @Test
+    func `Owners differ only when both are named and the names do not look alike`() {
+        func holdings(_ owner: String) -> SyncJoinHoldings {
+            SyncJoinHoldings(owner: owner, entries: 1, sessions: 0, medications: 0, hasRecords: true)
+        }
+        #expect(SyncJoinHoldings.ownersDiffer(holdings("Kiri"), holdings("Ely")))
+        #expect(!SyncJoinHoldings.ownersDiffer(holdings("Kiri"), holdings("kiri")))
+        #expect(!SyncJoinHoldings.ownersDiffer(holdings("Kiri"), holdings("")))
+        #expect(!SyncJoinHoldings.ownersDiffer(holdings(""), holdings("")))
+        #expect(!SyncJoinHoldings.ownersDiffer(holdings("Kiri"), nil))
+    }
+
+    @Test
+    func `Holdings are cleaned as they are made, and counts outside their range are malformed`() throws {
+        let made = SyncJoinHoldings(owner: "  Kiri\u{202E} ", entries: -4, sessions: 2, medications: .max, hasRecords: true)
+        #expect(made.owner == "Kiri")
+        #expect(made.entries == 0)
+        #expect(made.medications == SyncJoinHoldings.maxCount)
+        #expect(made.isWellFormed)
+
+        let json = Data(#"{"owner":"Kiri","entries":-1,"sessions":0,"medications":0,"hasRecords":false}"#.utf8)
+        #expect(try !JSONDecoder().decode(SyncJoinHoldings.self, from: json).isWellFormed)
+    }
+
+    @Test
+    func `A store's holdings count its dose entries, sessions and daily medications`() throws {
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let context = ModelContext(container)
+        let empty = try SyncJoinLocalData.holdings(in: context, owner: "Kiri")
+        #expect(empty == SyncJoinHoldings(owner: "Kiri", entries: 0, sessions: 0, medications: 0, hasRecords: false))
+
+        context.insert(DoseEntry(substance: "Caffeine", amount: 100))
+        context.insert(DoseEntry(substance: "Caffeine", amount: 50))
+        context.insert(Session(startDate: .now))
+        context.insert(DailyDoseItem(substance: "Caffeine", amount: 200))
+        try context.save()
+        let held = try SyncJoinLocalData.holdings(in: context, owner: "Kiri")
+        #expect(held == SyncJoinHoldings(owner: "Kiri", entries: 2, sessions: 1, medications: 1, hasRecords: true))
     }
 }

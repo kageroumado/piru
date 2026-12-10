@@ -57,6 +57,12 @@ final class SyncCoordinator {
     var linkPolledAt: Int64 = 0
     /// Set while ``resetSync(leavingAccount:)`` runs.
     private var isResetting = false
+    /// The account's journal this device would join with its admission key, while that waits for
+    /// the person's answer: this device holds entries, and sync does not start until they say
+    /// both journals are theirs (``answerAccountMerge(merging:)``).
+    var accountMerge: SyncAccountMerge?
+    /// The account's journal the person agreed to merge this device's entries into.
+    var approvedAccountMerge: UUID?
     /// For each person this device is steward of, the links, followed and membership records'
     /// digests it last followed from: nothing new to follow while all three are unchanged.
     var followedFrom: [UUID: Data] = [:]
@@ -219,7 +225,7 @@ final class SyncCoordinator {
         }
         if running?.container != ObjectIdentifier(container) {
             stop()
-            await joinSameAccountIfAlone(stateDirectory: stateDirectory)
+            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory) else { return }
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return }
             watch()
             let token = generation
@@ -250,14 +256,15 @@ final class SyncCoordinator {
 
     /// Turns sync on and answers as soon as it runs, with what Add a Device works from; the first
     /// pass and catch-up go on behind it. `nil` when sync cannot start here (no launch has named
-    /// the owner's real journal yet, or the Keychain is locked).
+    /// the owner's real journal yet, or the Keychain is locked), or waits for the person's answer
+    /// to ``accountMerge``.
     func turnOn() async -> JoinContext? {
         UserDefaults.standard.set(true, forKey: Self.enabledKey)
         Self.clearRemoval()
         guard let lastStart, lastStart.eligible else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
             stop()
-            await joinSameAccountIfAlone(stateDirectory: lastStart.stateDirectory)
+            guard await joinSameAccountIfAlone(stateDirectory: lastStart.stateDirectory) else { return nil }
             guard let engine = makeEngine(container: lastStart.container, stateDirectory: lastStart.stateDirectory) else {
                 return nil
             }

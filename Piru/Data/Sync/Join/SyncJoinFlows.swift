@@ -16,10 +16,14 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     /// The new device was removed from this journal before, and still has the identity it had
     /// then: it never heard it was removed, so it has not reset.
     case removedBefore(name: String)
+    /// The copy this device sets aside before two journals merge could not be made, so nothing
+    /// was merged.
+    case noCopy
 
     /// What stopped the old device admitting the new one.
     static func admitting(_ error: any Error, guest: String) -> Self {
-        error as? SyncMembershipRecord.SignError == .deviceTaken ? .removedBefore(name: guest) : .failed
+        if error is SyncJoinLocalData.CopyFailed { return .noCopy }
+        return error as? SyncMembershipRecord.SignError == .deviceTaken ? .removedBefore(name: guest) : .failed
     }
 }
 
@@ -44,12 +48,45 @@ final class SyncDevicesModel {
     private(set) var isBusy = false
     /// Set when the last device/sync action failed; cleared on the next attempt or load.
     private(set) var actionFailed = false
+    /// The account's journal this device would join, while sync waits for the person's answer:
+    /// this device holds entries of its own, and joining merges them into that journal.
+    private(set) var accountMerge: SyncAccountMerge?
+    /// What this device's journal holds, while ``accountMerge`` asks its question.
+    private(set) var holdings: SyncJoinHoldings?
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
-    /// Turn On Sync: starts sync here and lists this device as the journal's first.
+    /// Turn On Sync: starts sync here and lists this device as the journal's first. On a device
+    /// that holds entries while the account has a journal, sync waits on ``accountMerge``.
     func turnOn() async {
         actionFailed = false
         _ = await SyncCoordinator.shared.turnOn()
+        await load()
+        await SyncPeopleModel.shared.load()
+    }
+
+    /// The person said both journals are theirs: sets a copy of this device's aside, joins the
+    /// account's journal and merges into it.
+    func confirmAccountMerge() async {
+        guard !isBusy, accountMerge != nil else { return }
+        isBusy = true
+        actionFailed = false
+        defer { isBusy = false }
+        do {
+            try await SyncCoordinator.shared.answerAccountMerge(merging: true)
+        } catch {
+            actionFailed = true
+            log.error("Account's journal not merged: \(String(describing: error), privacy: .public)")
+        }
+        await load()
+        await SyncPeopleModel.shared.load()
+    }
+
+    /// The person declined: sync turns off here and nothing is merged.
+    func declineAccountMerge() async {
+        guard !isBusy, accountMerge != nil else { return }
+        isBusy = true
+        defer { isBusy = false }
+        try? await SyncCoordinator.shared.answerAccountMerge(merging: false)
         await load()
         await SyncPeopleModel.shared.load()
     }
@@ -73,6 +110,8 @@ final class SyncDevicesModel {
     func load() async {
         revision += 1
         unreadable = await SyncCoordinator.shared.membershipUnreadable
+        accountMerge = await SyncCoordinator.shared.accountMerge
+        holdings = accountMerge == nil ? nil : await SyncCoordinator.shared.joinHoldings()
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
             thisDevice = nil
@@ -155,13 +194,17 @@ final class SyncDevicesModel {
 /// Add a Device, on the device that has the journal: turns sync on if it is off, shows a code and
 /// its QR, waits for the new device, and asks to add it: after the words match for a typed code,
 /// or at once for a scanned one whose proofs checked out. On Add it admits the device and sends
-/// its welcome.
+/// its welcome. A new device that holds entries of its own gets a second question first, since
+/// adding it merges its journal into this one.
 @Observable
 final class SyncAddDeviceModel {
     enum Phase: Hashable {
         case starting
         case showing(SyncJoinInvite, expires: Date)
         case confirming(SyncJoinConfirmation)
+        /// The words matched, or the scan proved itself, and the new device holds entries: the
+        /// person says whether both journals are theirs, with both sides' holdings to read.
+        case confirmingMerge(SyncJoinConfirmation)
         case adding
         case added(name: String)
         case declined
@@ -191,6 +234,8 @@ final class SyncAddDeviceModel {
         guard case .starting = phase else { return }
         let invite = SyncJoinInvite.random()
         let me = SyncJoinParty(context.identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
+        let holdings = await SyncCoordinator.shared.joinHoldings()
+        guard case .starting = phase else { return }
         self.context = context
         self.link = link
         code = invite.code
@@ -200,9 +245,10 @@ final class SyncAddDeviceModel {
             do {
                 let confirmation = try await SyncJoinExchange.host(
                     code: invite.code, secret: invite.secret, me: me, journal: context.journal,
-                    rendezvous: link.rendezvous, until: deadline,
+                    holdings: holdings, rendezvous: link.rendezvous, until: deadline,
                 )
-                phase = .confirming(confirmation)
+                // A scan that proved itself has no words to compare, so a merge is the one question.
+                phase = confirmation.scanned && confirmation.mergesJournals ? .confirmingMerge(confirmation) : .confirming(confirmation)
             } catch is CancellationError {
                 return
             } catch SyncJoinFailure.expired {
@@ -216,13 +262,27 @@ final class SyncAddDeviceModel {
         }
     }
 
-    /// "They Match": admits the new device and sends it the welcome. Delivers the welcome before
-    /// persisting the admission so a delivery failure never leaves an unjoined ghost device in
-    /// the membership record.
+    /// "They Match", then the answer to the merge question when there is one: admits the new
+    /// device and sends it the welcome. For a new device that holds entries the first call only
+    /// moves on to ``Phase/confirmingMerge(_:)``; the call from there sets a copy of this
+    /// device's journal aside and admits it. Delivers the welcome before persisting the admission
+    /// so a delivery failure never leaves an unjoined ghost device in the membership record.
     func match() async {
-        guard case let .confirming(confirmation) = phase, let context, let link, let code else { return }
+        guard let context, let link, let code else { return }
+        let confirmation: SyncJoinConfirmation
+        switch phase {
+        case let .confirming(asked) where asked.mergesJournals:
+            return phase = .confirmingMerge(asked)
+        case let .confirming(asked), let .confirmingMerge(asked):
+            confirmation = asked
+        default:
+            return
+        }
         phase = .adding
         do {
+            if confirmation.mergesJournals {
+                try await SyncCoordinator.shared.setAsideBeforeMerge()
+            }
             guard var record = try context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
@@ -265,7 +325,25 @@ final class SyncAddDeviceModel {
 }
 
 /// What this device holds that a join must ask about before it goes ahead.
-enum SyncJoinLocalData {
+nonisolated enum SyncJoinLocalData {
+    /// The copy a merge sets aside first could not be made.
+    struct CopyFailed: Error {}
+
+    /// The owner's name as a join sends it: empty while it is still the name every install
+    /// starts with, which says nothing about whose journal this is.
+    @MainActor static var ownerName: String {
+        let name = ProfileDirectory.shared.owner.name
+        return name == ProfileRegistry.defaultOwnerName ? "" : name
+    }
+
+    /// What the store holds, as the other device's merge question shows it.
+    static func holdings(in context: ModelContext, owner: String) throws -> SyncJoinHoldings {
+        try SyncJoinHoldings(
+            owner: owner, entries: count(DoseEntry.self, in: context), sessions: count(Session.self, in: context),
+            medications: count(DailyDoseItem.self, in: context), hasRecords: hasRecords(in: context),
+        )
+    }
+
     /// Whether the store holds any synced record (`SyncStore.recordTypes`). Only a device with none
     /// joins a camera-scanned code without a last confirmation question.
     static func hasRecords(in context: ModelContext) throws -> Bool {
@@ -288,8 +366,20 @@ enum SyncJoinLocalData {
 struct SyncJoinSetup {
     let link: SyncJoinLink
     let me: SyncJoinParty
+    /// What this device's journal holds, sent to a device that says what its own holds.
+    let holdings: SyncJoinHoldings?
     /// Saves the joined journal's record and sync state, turns sync on and starts it.
     let install: (VerifiedSyncJoinWelcome) async throws -> Void
+
+    init(
+        link: SyncJoinLink, me: SyncJoinParty, holdings: SyncJoinHoldings? = nil,
+        install: @escaping (VerifiedSyncJoinWelcome) async throws -> Void,
+    ) {
+        self.link = link
+        self.me = me
+        self.holdings = holdings
+        self.install = install
+    }
 
     /// This device's setup, with sync off or on. Turns nothing on.
     static func current() async -> Self? {
@@ -297,7 +387,10 @@ struct SyncJoinSetup {
               let link = SyncJoinLink.current(identity: identity)
         else { return nil }
         let me = SyncJoinParty(identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
-        return Self(link: link, me: me) { verified in
+        let holdings = await SyncCoordinator.shared.joinHoldings()
+        return Self(link: link, me: me, holdings: holdings) { verified in
+            // A device that holds records keeps a copy of them from before the merge, or does not merge.
+            try await SyncCoordinator.shared.setAsideBeforeMerge()
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             // If this device was solo in its own journal and is joining another, free the
             // iCloud Keychain slot so the joined journal can occupy it.
@@ -332,15 +425,20 @@ struct SyncJoinSetup {
 /// words from the moment its reveal is posted until the other device's proof arrives, because
 /// the other device shows words whenever the reveal it reads carries no proof. Once the proofs
 /// check out there is nothing to compare: the join goes on to wait for the welcome, unless this
-/// device already holds entries, which the person confirms first.
+/// device already holds entries, which the person confirms first
+/// (``Phase/confirmingMerge(_:)``): joining merges them into the other device's journal.
 @Observable
 final class SyncJoinModel {
     enum Phase: Hashable {
         case entering
         case connecting
         /// The person answers: the words to compare for a typed code, or only whose journal this
-        /// is for a scanned one on a device that already holds entries.
+        /// is for a scanned one that came from a link.
         case confirming(SyncJoinConfirmation)
+        /// This device holds entries, and the words matched or the scan proved itself: the person
+        /// says whether both journals are theirs, with both sides' holdings to read when the
+        /// other device sent its own.
+        case confirmingMerge(SyncJoinConfirmation)
         /// Confirmed: waiting for the other device's welcome, then joining.
         case joining(SyncJoinConfirmation)
         case joined
@@ -358,6 +456,8 @@ final class SyncJoinModel {
     private var deadline = ContinuousClock.now
     private var setup: SyncJoinSetup?
     private var activeCode: SyncJoinCode?
+    /// This device holds entries, by the caller's count or its own holdings: joining merges them.
+    private var merges = false
     private let makeSetup: () async -> SyncJoinSetup?
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
@@ -395,17 +495,29 @@ final class SyncJoinModel {
         joinTask?.cancel()
         let secret = scanned?.code == code ? scanned?.secret : parsedInvite?.secret
         let invite = SyncJoinInvite(code: code, secret: secret)
-        let asksFirst = hasEntries || scanned?.source != .camera
+        let asksFirst = scanned?.source != .camera
         activeCode = code
         invalidCode = false
+        merges = hasEntries
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
         task = Task(name: "Join with a code") { await exchange(invite, asksFirst: asksFirst) }
     }
 
-    /// The person tapped They Match: takes the welcome, checks it against the words, and joins.
+    /// The person tapped They Match, then answered the merge question when this device holds
+    /// entries: takes the welcome, checks it against the words, and joins. On a device that holds
+    /// entries the first call only moves on to ``Phase/confirmingMerge(_:)``.
     func match() {
-        guard case let .confirming(confirmation) = phase, let setup else { return }
+        guard let setup else { return }
+        let confirmation: SyncJoinConfirmation
+        switch phase {
+        case let .confirming(asked) where merges:
+            return phase = .confirmingMerge(asked)
+        case let .confirming(asked), let .confirmingMerge(asked):
+            confirmation = asked
+        default:
+            return
+        }
         phase = .joining(confirmation)
         joinTask = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
     }
@@ -437,9 +549,10 @@ final class SyncJoinModel {
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
         guard let setup = await makeSetup() else { return phase = .stopped(.unavailable) }
         self.setup = setup
+        merges = merges || setup.holdings?.hasRecords == true
         do {
             let confirmation = try await SyncJoinExchange.guest(
-                code: invite.code, machine: SyncJoinGuest(me: setup.me, secret: invite.secret),
+                code: invite.code, machine: SyncJoinGuest(me: setup.me, secret: invite.secret, holdings: setup.holdings),
                 rendezvous: setup.link.rendezvous, until: deadline,
                 showWords: { words in
                     if case .connecting = phase { phase = .confirming(words) }
@@ -462,9 +575,15 @@ final class SyncJoinModel {
         default:
             return
         }
-        phase = .confirming(confirmation)
-        if confirmation.scanned, !asksFirst {
-            match()
+        guard confirmation.scanned else { return phase = .confirming(confirmation) }
+        // A scan that proved itself leaves no words to compare: the merge is the one question
+        // on a device that holds entries, and an empty device that read the code with its own
+        // camera has none.
+        if merges {
+            phase = .confirmingMerge(confirmation)
+        } else {
+            phase = .confirming(confirmation)
+            if !asksFirst { match() }
         }
     }
 
@@ -475,7 +594,7 @@ final class SyncJoinModel {
         switch phase {
         case .connecting:
             stop(error)
-        case .confirming, .joining:
+        case .confirming, .confirmingMerge, .joining:
             guard case SyncJoinFailure.proofMismatch = error else { return }
             joinTask?.cancel()
             phase = .declined
@@ -506,6 +625,8 @@ final class SyncJoinModel {
             phase = .declined
         case is SignedSyncJoinWelcome.OpenError:
             phase = .stopped(.notAdmitted)
+        case is SyncJoinLocalData.CopyFailed:
+            phase = .stopped(.noCopy)
         default:
             log.error("Join stopped: \(String(describing: error), privacy: .public)")
             phase = .stopped(.failed)

@@ -3,7 +3,8 @@ import os
 
 /// Joining on one Apple Account (``SyncSameAccount``): a device that turns sync on with no journal
 /// of its own joins the account's journal with its admission key, and the device that founds a
-/// journal leaves the key for the others.
+/// journal leaves the key for the others. A device that holds entries joins only once the person
+/// says both journals are theirs (``SyncCoordinator/accountMerge``).
 ///
 /// While a device that joined this way waits for a welcome or its first catch-up,
 /// ``sameAccountSinceKey`` holds when it joined, so Settings ▸ Sharing and onboarding can say it
@@ -54,8 +55,15 @@ extension SyncCoordinator {
     /// it would sync, and the account's journal can be joined with its key, signs this device
     /// into it under a fresh identity and installs it as a welcome would be. Sync then starts on
     /// that journal and waits for a catch-up, and the next pass tells the journal's devices.
-    func joinSameAccountIfAlone(stateDirectory: URL) async {
-        guard Self.joinsByAccount, Self.isEnabled else { return }
+    ///
+    /// Answers `false` when the join waits for the person: this device holds records, which
+    /// joining would merge into the account's journal, and they have not agreed to that
+    /// (``accountMerge``). Sync must not start then: started on a journal of its own, it would
+    /// find the account's and start over without end.
+    func joinSameAccountIfAlone(stateDirectory: URL) async -> Bool {
+        let asked = accountMerge
+        accountMerge = nil
+        guard Self.joinsByAccount, Self.isEnabled else { return true }
         // Read before the check, so nothing awaits between finding no record and installing one:
         // a `foundRecord` that ran in that gap would found a second journal on the account.
         let name = await MainActor.run { SyncDeviceInfo.name }
@@ -64,24 +72,34 @@ extension SyncCoordinator {
         let journal = members.joinedJournal ?? Self.relayJournal().journal
         // A record that is there, readable or not, is this device's journal.
         do {
-            guard try members.record(for: journal) == nil else { return }
+            guard try members.record(for: journal) == nil else { return true }
         } catch {
-            return
+            return true
         }
         let usable: SyncSameAccount.Usable?
         do {
             usable = try SyncSameAccount.usable()
         } catch {
             // Keychain locked: neither join nor found a split-brain local journal until unlocked.
-            return
+            accountMerge = asked
+            return asked == nil
         }
-        guard let usable else { return }
+        guard let usable else { return true }
+        if approvedAccountMerge != usable.account.journal, holdsRecords() {
+            accountMerge = SyncAccountMerge(journal: usable.account.journal, devices: usable.resolved.active.map(\.name))
+            log.notice("The account's journal waits for the merge question")
+            // A launch reaches here with no sync screen open: the model the screens read takes
+            // the question, so whatever shows it can.
+            Task(name: "Show the merge question") { @MainActor in await SyncDevicesModel.shared.load() }
+            return false
+        }
+        approvedAccountMerge = nil
         do {
             let identity = try SyncIdentity.load(renew: true)
             let record = try SyncSameAccount.admit(
                 identity, into: usable, name: name, platform: SyncDeviceInfo.platform, now: HybridClock.millis(Date()),
             )
-            guard let admission = SyncSameAccount.admission(of: identity.device, in: record) else { return }
+            guard let admission = SyncSameAccount.admission(of: identity.device, in: record) else { return true }
             try members.install(record, device: identity.device, stateDirectory: stateDirectory)
             UserDefaults.standard.set(admission, forKey: Self.sameAccountAdmissionKey)
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.sameAccountSinceKey)
@@ -90,6 +108,7 @@ extension SyncCoordinator {
         } catch {
             log.error("Account's journal not joined: \(String(describing: error), privacy: .public)")
         }
+        return true
     }
 
     /// The running journal's record, founded here with an admission key when there is none, and

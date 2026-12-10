@@ -50,7 +50,7 @@ extension SyncCoordinator {
         let wasRunning = running != nil
         if running?.container != ObjectIdentifier(container) {
             stop()
-            await joinSameAccountIfAlone(stateDirectory: stateDirectory)
+            guard await joinSameAccountIfAlone(stateDirectory: stateDirectory) else { return false }
             guard let engine = makeEngine(container: container, stateDirectory: stateDirectory) else { return false }
             await announce(engine)
         }

@@ -30,6 +30,12 @@ struct SyncJoinView: View {
                 SyncGuestConfirmSection(
                     confirmation: confirmation, hasEntries: hasEntries, fromLink: scanned?.source != .camera, model: model,
                 )
+            case let .confirmingMerge(confirmation):
+                // The merge question: the words are answered, so only whose journal it is and
+                // where this device's entries go is left to confirm.
+                SyncGuestConfirmSection(
+                    confirmation: confirmation.provedByScan(), hasEntries: true, fromLink: false, model: model,
+                )
             case let .joining(confirmation):
                 SyncGuestWaitingSection(confirmation: confirmation)
             case .joined:

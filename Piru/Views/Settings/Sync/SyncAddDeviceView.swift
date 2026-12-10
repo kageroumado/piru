@@ -16,6 +16,9 @@ struct SyncAddDeviceView: View {
                 SyncJoinCodeSection(invite: invite, expires: expires)
             case let .confirming(confirmation):
                 SyncHostConfirmSection(confirmation: confirmation, model: model)
+            case let .confirmingMerge(confirmation):
+                // The merge question: the words are answered, so only Add is left to tap.
+                SyncHostConfirmSection(confirmation: confirmation.provedByScan(), model: model)
             case let .added(name):
                 SyncJoinOutcomeSection(
                     symbol: "checkmark.circle", title: "Device Added",
@@ -208,6 +211,7 @@ extension SyncJoinProblem {
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
         case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
+        case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
         case let .removedBefore(name):
             "\(name) was removed from this journal earlier. On \(name), go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code."
         }
