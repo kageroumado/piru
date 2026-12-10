@@ -213,16 +213,19 @@ nonisolated enum SyncSameAccount {
     /// removed device still signed into the account finds no key that admits, until someone
     /// turns automatic joining on again (``resumeJoining(journal:in:by:now:storage:)``).
     ///
-    /// An Android device has no iCloud Keychain and so never held the key: after its removal
-    /// joining goes on, with a fresh key, when it was on before.
+    /// An Android device that joined by code has no iCloud Keychain and so never held the key:
+    /// after its removal joining goes on, with a fresh key, when it was on before. The platform
+    /// is the device's own word, so a device the key itself admitted pauses joining whatever
+    /// platform it named.
     static func remove(
         _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
     ) throws {
-        let before = try members.record(for: journal)?.resolve()
+        let before = try members.record(for: journal)
         let record = try members.remove(device, journal: journal, by: identity, now: now)
         refresh(record, in: storage)
-        guard let before, !before.admissionKeys.isEmpty, before.members[device]?.platform == keychainlessPlatform
+        guard let before, admission(of: device, in: before) == nil, let resolved = try? before.resolve(),
+              !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == keychainlessPlatform
         else { return }
         try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
     }

@@ -579,6 +579,25 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `A device the account's key admitted pauses joining when removed, whatever platform it named`() throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), liar = RelayDevice("Pixel", relay: relay)
+        try foundForAccount(mac, account: account)
+        let usable = try #require(try SyncSameAccount.usable(in: account))
+        let record = try SyncSameAccount.admit(
+            liar.identity, into: usable, name: liar.name, platform: SyncSameAccount.keychainlessPlatform, now: 3,
+        )
+        try mac.members.save(record)
+
+        try SyncSameAccount.remove(
+            liar.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
+        )
+        let paused = try #require(try mac.members.record(for: journal)).resolve()
+        #expect(SyncSameAccount.isPaused(paused))
+        #expect(try SyncSameAccount.usable(in: account) == nil)
+    }
+
+    @Test
     func `A removal pauses joining by account until a device turns it back on`() async throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
