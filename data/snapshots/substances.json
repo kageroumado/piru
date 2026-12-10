@@ -15175,6 +15175,7 @@
       "Attentin",
       "Bennies",
       "Benzedrine",
+      "D-amphetamine",
       "DL-amphetamine",
       "Dex",
       "Dex/Levo-amphetamine",
@@ -15534,7 +15535,7 @@
     "aliases": [
       "Eliquis"
     ],
-    "category": "",
+    "category": "Cardiovascular",
     "display_class": "medical_rx",
     "tags": [
       "anticoagulant",
@@ -15550,6 +15551,7 @@
     "mechanism_summary": "Directly inhibits factor Xa, blocking a step in the blood clotting cascade.",
     "effects": [],
     "references": [
+      "ELIQUIS (apixaban) label",
       "Wikipedia: Apixaban, §Mechanism of action (revision 1379847083)"
     ],
     "data_gaps": [
@@ -23940,7 +23942,7 @@
     "aliases": [
       "Pradaxa"
     ],
-    "category": "",
+    "category": "Cardiovascular",
     "display_class": "medical_rx",
     "tags": [
       "anticoagulant",
@@ -23956,6 +23958,7 @@
     "mechanism_summary": "Directly inhibits thrombin, blocking a step in the blood clotting cascade.",
     "effects": [],
     "references": [
+      "PRADAXA (dabigatran etexilate) label",
       "Wikipedia: Dabigatran (revision 1355427429)"
     ],
     "data_gaps": [
@@ -28453,7 +28456,7 @@
     "aliases": [
       "Savaysa"
     ],
-    "category": "",
+    "category": "Cardiovascular",
     "display_class": "medical_rx",
     "tags": [
       "anticoagulant",
@@ -28470,6 +28473,7 @@
     "effects": [],
     "references": [
       "FDA label for SAVAYSA (edoxaban tosylate), Clinical Pharmacology 12.3 Pharmacokinetics/Elimination - t½ = 10 to 14 h",
+      "SAVAYSA (edoxaban) label",
       "Wikipedia: Edoxaban, §Mechanism of action (revision 1337833755)"
     ],
     "data_gaps": [
@@ -34788,7 +34792,7 @@
     "aliases": [
       "Heparin Sodium"
     ],
-    "category": "",
+    "category": "Cardiovascular",
     "display_class": "medical_rx",
     "tags": [],
     "default_route": "",
@@ -34801,6 +34805,7 @@
     "mechanism_summary": "Binds antithrombin III to enhance its serine protease activity, inactivating coagulation factors Xa and IIa.",
     "effects": [],
     "references": [
+      "Heparin Sodium Injection label",
       "Heparin Sodium In Dextrose (heparin sodium and dextrose) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -55712,7 +55717,7 @@
     "aliases": [
       "Xarelto"
     ],
-    "category": "",
+    "category": "Cardiovascular",
     "display_class": "medical_rx",
     "tags": [
       "anticoagulant",
@@ -55728,6 +55733,7 @@
     "mechanism_summary": "Directly inhibits factor Xa, blocking a step in the blood clotting cascade.",
     "effects": [],
     "references": [
+      "XARELTO (rivaroxaban) label",
       "Wikipedia: Rivaroxaban (revision 1356485488)"
     ],
     "data_gaps": [
@@ -63082,8 +63088,8 @@
       "Coumadin",
       "Jantoven"
     ],
-    "category": "Supplement",
-    "display_class": "otc",
+    "category": "Cardiovascular",
+    "display_class": "medical_rx",
     "tags": [
       "anticoagulant",
       "vitamin k antagonist"
@@ -63098,6 +63104,7 @@
     "mechanism_summary": "Vitamin K Epoxide Reductase Inhibitor (Anticoagulant)",
     "effects": [],
     "references": [
+      "JANTOVEN (warfarin sodium) label",
       "DailyMed: Warfarin Sodium (warfarin) label"
     ],
     "data_gaps": [
