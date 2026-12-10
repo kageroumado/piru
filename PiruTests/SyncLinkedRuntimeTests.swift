@@ -374,6 +374,35 @@ struct SyncLinkedRuntimeTests {
         let part = try links.part(for: person, in: links.resolve(record.resolve()))
         #expect(members.linksNeedSending(part, record: record, to: person))
     }
+
+    /// Stop Sharing needs no running sync: the stop is signed into the saved record, where a
+    /// store opened later, as the next pass opens it, finds sharing ended and the stop owed.
+    @Test
+    func `A stop signed with sync off is in the saved record for the next pass`() throws {
+        let mac = makeDevice()
+        let record = try SyncMembershipRecord.found(journal: UUID(), person: UUID(), identity: mac, name: "Mac", platform: "macOS", now: 1)
+        let person = UUID()
+        var links = SyncLinksRecord(journal: record.journal)
+        let share = try links.share(with: person, scope: .everything, by: mac, own: record.resolve(), now: 2)
+        let members = try scratchMembers()
+        try members.save(record)
+        try members.saveLinks(links)
+        try members.setPendingInvite(
+            SyncPendingInvite(id: UUID(), journal: record.journal, share: share, scope: .everything, sentAt: 2), for: person,
+        )
+
+        try members.stopSharing(with: person, journal: record.journal, by: mac, now: 3)
+
+        let later = SyncMembershipStore(directory: members.directory)
+        let resolved = try #require(try later.record(for: record.journal)).resolve()
+        let stopped = later.links(for: record.journal)
+        #expect(stopped.resolve(resolved).shares[person]?.scope == nil)
+        #expect(later.pendingInvites[person] == nil)
+        #expect(try later.linksNeedSending(stopped.part(for: person, in: stopped.resolve(resolved)), record: record, to: person))
+        #expect(throws: SyncLinksRecord.SignError.notShared) {
+            try later.stopSharing(with: person, journal: record.journal, by: mac, now: 4)
+        }
+    }
 }
 
 @Suite("Sync linked people: shares waiting to be named")

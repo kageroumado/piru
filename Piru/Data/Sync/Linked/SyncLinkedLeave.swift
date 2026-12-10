@@ -64,6 +64,16 @@ nonisolated extension SyncMembershipStore {
         try removeLinked(link.journal, stateDirectory: stateDirectory)
     }
 
+    /// Stop Sharing: signs the stop into `journal`'s links record and drops the invite still
+    /// waiting for `person`. A pass sends nothing more to their devices from then on.
+    func stopSharing(with person: UUID, journal: UUID, by identity: SyncIdentity, now: Int64) throws {
+        guard let record = try record(for: journal) else { throw SyncMembershipRecord.SignError.notAMember }
+        var links = links(for: journal)
+        try links.stop(sharingWith: person, by: identity, own: record.resolve(), now: now)
+        try saveLinks(links)
+        try setPendingInvite(nil, for: person)
+    }
+
     /// Notes that `devices` were told the owner left `journal`.
     func leftTold(_ journal: UUID, devices: Set<SyncDeviceID>) throws {
         var left = leftJournals
