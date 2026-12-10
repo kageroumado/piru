@@ -54,10 +54,7 @@ struct DataStorageView: View {
                 onExportEncrypted: { showingExportPassphrase = true },
                 onImport: { showingImporter = true },
                 onImportSpreadsheet: { navigator.present(.spreadsheetImport) },
-                onRestoreICloud: {
-                    model.prepareICloudRestore()
-                    showingStrategyDialog = true
-                },
+                onRestoreICloud: restoreFromICloud,
             )
             SubstanceDatabaseSection()
             HowEncryptionWorksSection()
@@ -180,6 +177,18 @@ struct DataStorageView: View {
     private func handlePickedFile(_ result: Result<URL, Error>) {
         Task {
             lockedBackup = await model.importPickedFile(result, context: modelContext)
+        }
+    }
+
+    /// A backup this device can't open goes through the same unlock as a
+    /// picked file, then on to the merge-or-replace choice.
+    private func restoreFromICloud() {
+        Task(name: "Open iCloud backup for restore") {
+            switch await model.prepareICloudRestore() {
+            case .ready: showingStrategyDialog = true
+            case let .locked(backup): lockedBackup = backup
+            case .failed: break
+            }
         }
     }
 

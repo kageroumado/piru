@@ -232,3 +232,82 @@ nonisolated struct BackupCryptoEnvelopeTests {
         #expect(abs(env.createdAt.timeIntervalSince(when)) < 1)
     }
 }
+
+/// A backup sealed with another device's key, restored where that key never
+/// arrived (an Android phone, an iPhone without iCloud Keychain): the restore
+/// asks for the key that device shows and opens the file with it.
+@Suite("BackupCrypto — another device's key")
+struct BackupCryptoForeignDeviceKeyTests {
+    let plaintext = Data("a journal sealed on an iPhone".utf8)
+    let foreignKey = SymmetricKey(size: .bits256)
+
+    private var foreignKeyBytes: Data {
+        foreignKey.withUnsafeBytes { Data($0) }
+    }
+
+    private func sealed() throws -> Data {
+        try BackupCrypto.encrypt(plaintext, deviceKey: foreignKey)
+    }
+
+    private func locked() throws -> BackupFileImport.LockedBackup {
+        try BackupFileImport.LockedBackup(envelope: sealed(), needsPassphrase: false)
+    }
+
+    @Test
+    func `This device's key reports the backup as needing its own key`() throws {
+        #expect(throws: BackupCrypto.BackupError.deviceKeyUnavailable) {
+            try BackupCrypto.decrypt(sealed(), passphrase: nil)
+        }
+    }
+
+    @Test
+    func `The sealing key opens it without becoming this device's key`() throws {
+        let before = BackupCrypto.automaticKeyIdentity()
+        #expect(try BackupCrypto.decrypt(sealed(), deviceKey: foreignKeyBytes) == plaintext)
+        #expect(BackupCrypto.automaticKeyIdentity() == before)
+    }
+
+    @Test
+    func `Any other key fails with the opaque error`() throws {
+        let other = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        #expect(throws: BackupCrypto.BackupError.decryptionFailed) {
+            try BackupCrypto.decrypt(sealed(), deviceKey: other)
+        }
+    }
+
+    @Test
+    func `A passphrase backup is not opened with a key`() throws {
+        let envelope = try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: "pw", rounds: 100_000)
+        #expect(throws: BackupCrypto.BackupError.malformed) {
+            try BackupCrypto.decrypt(envelope, deviceKey: foreignKeyBytes)
+        }
+    }
+
+    @Test
+    func `The key as that device shows it unlocks a picked file`() async throws {
+        let text = BackupCrypto.keyText(foreignKeyBytes)
+        #expect(try await BackupFileImport.unlock(locked(), keyText: text) == plaintext)
+        #expect(try await BackupFileImport.unlock(locked(), keyText: text.lowercased()) == plaintext)
+    }
+
+    @Test
+    func `A wrong key says it doesn't open this backup`() async throws {
+        let other = BackupCrypto.keyText(SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) })
+        await #expect {
+            try await BackupFileImport.unlock(locked(), keyText: other)
+        } throws: { error in
+            guard case .keyDoesNotOpenBackup = error as? BackupManager.ManagerError else { return false }
+            return true
+        }
+    }
+
+    @Test
+    func `Text that spells no key is refused before decrypting`() async throws {
+        await #expect {
+            try await BackupFileImport.unlock(locked(), keyText: "not a key")
+        } throws: { error in
+            guard case .notABackupKey = error as? BackupManager.ManagerError else { return false }
+            return true
+        }
+    }
+}

@@ -300,6 +300,11 @@ struct FolderBackupSection: View {
     @State private var showingUnlockPrompt = false
     @State private var unlockPassphrase = ""
     @State private var unlockFailure: String?
+    /// The backup found in a picked folder when an iPhone or Mac sealed it with its
+    /// backup key, until the key that device shows opens it.
+    @State private var keySealedBackup: BackupFileImport.LockedBackup?
+    /// The payload that key opened, merged once the key sheet has closed.
+    @State private var openedWithKey: Data?
     @State private var notice: String?
 
     var body: some View {
@@ -364,6 +369,11 @@ struct FolderBackupSection: View {
                 }
             }
         }
+        .sheet(item: $keySealedBackup, onDismiss: mergeOpenedWithKey) { locked in
+            EnterBackupKeySheet(purpose: .backupFile) { text in
+                openedWithKey = try await BackupFileImport.unlock(locked, keyText: text)
+            }
+        }
         .alert("Backup Found", isPresented: $showingUnlockPrompt) {
             SecureField("Passphrase", text: $unlockPassphrase)
             Button("Cancel", role: .cancel) {
@@ -394,16 +404,21 @@ struct FolderBackupSection: View {
         if !opened { notice = FolderBackupError.unavailable.localizedDescription }
     }
 
-    /// A folder that already holds a backup asks for that backup's passphrase and merges it;
-    /// an empty one keeps the current passphrase, or asks for a new one on first setup.
+    /// A folder that already holds a backup asks for what opens it (its passphrase, or the
+    /// backup key of the iPhone or Mac that sealed it) and merges it; an empty one keeps the
+    /// current passphrase, or asks for a new one on first setup.
     private func folderPicked(_ folder: FolderBackupManager.Folder) async {
         pendingFolder = folder
         do {
             if let backup = try await FolderBackupManager.existingBackup(in: folder) {
-                foundBackup = backup
-                unlockPassphrase = ""
-                unlockFailure = nil
-                showingUnlockPrompt = true
+                if (try? BackupCrypto.inspect(backup).kind) == .deviceKey {
+                    keySealedBackup = BackupFileImport.LockedBackup(envelope: backup, needsPassphrase: false)
+                } else {
+                    foundBackup = backup
+                    unlockPassphrase = ""
+                    unlockFailure = nil
+                    showingUnlockPrompt = true
+                }
             } else if let passphrase = manager.passphrase, manager.folder != nil {
                 pendingFolder = nil
                 await manager.enable(folder: folder, passphrase: passphrase, context: modelContext)
@@ -437,6 +452,34 @@ struct FolderBackupSection: View {
                 abandonPendingFolder()
                 notice = DataExportImport.importErrorMessage(for: error)
             }
+        }
+    }
+
+    /// Merges the backup the typed key opened. Backups from this phone are sealed with a
+    /// passphrase, so the folder becomes the backup folder under the current one, or a new one
+    /// the passphrase sheet asks for.
+    private func mergeOpenedWithKey() {
+        guard let plaintext = openedWithKey, let folder = pendingFolder else {
+            abandonPendingFolder()
+            return
+        }
+        openedWithKey = nil
+        do {
+            try BackupManager.shared.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
+            DataExportImport.refreshLiveStores(container: modelContext.container)
+        } catch {
+            abandonPendingFolder()
+            notice = DataExportImport.importErrorMessage(for: error)
+            return
+        }
+        if let passphrase = manager.passphrase, manager.folder != nil {
+            pendingFolder = nil
+            Task {
+                await manager.enable(folder: folder, passphrase: passphrase, context: modelContext)
+                notice = String(localized: "The backup was merged with your journal.")
+            }
+        } else {
+            showingPassphraseSheet = true
         }
     }
 

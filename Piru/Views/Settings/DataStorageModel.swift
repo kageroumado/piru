@@ -46,15 +46,20 @@ final class DataStorageModel {
     private(set) var recoverable: [RecoverableStore] = []
     private(set) var loadingRecoverable = true
 
-    /// The restore payload, filled by whichever route the user took.
-    /// What the merge-or-replace choice will restore: a decrypted payload, or
-    /// the latest automatic iCloud backup.
-    private enum PendingRestore {
-        case plaintext(Data)
-        case iCloud
-    }
+    /// The decrypted payload the merge-or-replace choice will restore, filled
+    /// by whichever route the user took.
+    private var pendingRestore: Data?
 
-    private var pendingRestore: PendingRestore?
+    /// Where reading the automatic iCloud backup left the restore.
+    enum ICloudRestorePreparation {
+        /// Opened: the merge-or-replace choice comes next.
+        case ready
+        /// Opens only with what this device lacks: the passphrase it was
+        /// sealed with, or the backup key of the device that sealed it.
+        case locked(BackupFileImport.LockedBackup)
+        /// Couldn't be read; ``notice`` says why.
+        case failed
+    }
 
     private var manager: BackupManager {
         BackupManager.shared
@@ -149,25 +154,39 @@ final class DataStorageModel {
 
     /// Holds an unlocked backup's payload for the merge-or-replace choice.
     func prepareRestore(plaintext: Data) {
-        pendingRestore = .plaintext(plaintext)
+        pendingRestore = plaintext
     }
 
-    /// Points the pending restore at the latest automatic iCloud backup.
-    func prepareICloudRestore() {
-        pendingRestore = .iCloud
+    /// Downloads and opens the latest automatic iCloud backup for the
+    /// merge-or-replace choice, so a backup this device can't open asks for
+    /// its passphrase or key before that choice is offered.
+    func prepareICloudRestore() async -> ICloudRestorePreparation {
+        let envelope: Data
+        do {
+            envelope = try await manager.iCloudBackupEnvelope()
+        } catch {
+            notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)
+            return .failed
+        }
+        do {
+            let opened = BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false)
+            pendingRestore = try await BackupFileImport.unlock(opened, passphrase: nil)
+            return .ready
+        } catch BackupCrypto.BackupError.deviceKeyUnavailable {
+            return .locked(BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false))
+        } catch BackupCrypto.BackupError.emptyPassphrase {
+            return .locked(BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: true))
+        } catch {
+            notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)
+            return .failed
+        }
     }
 
     func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext) async {
         guard let pending = pendingRestore else { return }
         pendingRestore = nil
         do {
-            let restored = switch pending {
-            case let .plaintext(data):
-                try await manager.restore(plaintext: data, strategy: strategy, context: context)
-            case .iCloud:
-                try await manager.restoreFromICloud(passphrase: nil, strategy: strategy, context: context)
-            }
-            guard restored else { return }
+            guard try await manager.restore(plaintext: pending, strategy: strategy, context: context) else { return }
             DataExportImport.refreshLiveStores(container: context.container)
             notice = Notice(
                 title: String(localized: "Restore Complete"),

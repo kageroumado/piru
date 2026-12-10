@@ -8584,9 +8584,13 @@ T = {
         "这不是 Piru 备份密钥。密钥由 64 个字符组成：数字和字母 A 到 F。",
         "這不是 Piru 備份金鑰。金鑰由 64 個字元組成：數字和字母 A 到 F。",
     ),
-    "That key doesn't open the backup on this device.": (
-        "这把密钥打不开这台设备上的备份。",
-        "這把金鑰打不開這部裝置上的備份。",
+    "That key doesn't open this backup.": (
+        "这把密钥打不开这份备份。",
+        "這把金鑰打不開這份備份。",
+    ),
+    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.": (
+        "这份备份要用制作它的那台设备的备份密钥才能打开：也就是那台设备在“显示备份密钥”中显示的 64 个字符。",
+        "這份備份要用製作它的那部裝置的備份金鑰才能打開：也就是那部裝置在「顯示備份金鑰」中顯示的 64 個字元。",
     ),
     "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.": (
         "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“隐私 ▸ 设备备份”中输入。",
@@ -11141,7 +11145,8 @@ if __name__ == "__main__":
             "Keep it where you keep passwords. Anyone who has it can open your Piru backups.",
             "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.",
             "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.",
-            "That key doesn't open the backup on this device.",
+            "That key doesn't open this backup.",
+            "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.",
             "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.",
             "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase.",
             "Everything Piru stores in the app on this device. Backups of this device carry Piru's encrypted backup in place of your journal.",
