@@ -76,7 +76,9 @@ enum InstallRecord {
 
     /// Records the first build when none is on file. An install that has
     /// already finished onboarding predates the record and counts as build 0.
-    /// A fresh install also starts with ``freshInstallSettings``.
+    /// A fresh install also starts with ``freshInstallSettings``, and with
+    /// device backups that carry its settings and no journal
+    /// (``BackupManager/startFreshInstall()``).
     static func recordIfNeeded(hasCompletedOnboarding: Bool) {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: key) == nil else { return }
@@ -86,6 +88,7 @@ enum InstallRecord {
         for (setting, value) in freshInstallSettings where defaults.object(forKey: setting) == nil {
             defaults.set(value, forKey: setting)
         }
+        BackupManager.shared.startFreshInstall()
     }
 
     /// Settings whose starting value differs between a fresh install and an

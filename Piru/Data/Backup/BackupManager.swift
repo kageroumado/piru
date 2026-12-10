@@ -137,8 +137,10 @@ final class BackupManager {
     /// a run does not gather and seal the journal for it alone.
     private var failedFolderWrite: (message: String, at: Date)?
     private static let folderRetryInterval: TimeInterval = 3600
-    /// What backups of this device carry of Piru: the journal as it is (the
-    /// default), Piru's encrypted backup of it, or nothing at all.
+    /// What backups of this device carry of Piru: the journal as it is,
+    /// Piru's encrypted backup of it, or nothing at all. An install that
+    /// never chose carries the journal; a fresh one starts with
+    /// ``DeviceBackupContents/settingsOnly`` (``startFreshInstall()``).
     enum DeviceBackupChoice: String, CaseIterable, Sendable {
         case journal
         /// The sealed backup in Documents, in place of the journal whenever
@@ -149,6 +151,25 @@ final class BackupManager {
         /// its backups, or only its settings
         /// (``keepsSettingsInDeviceBackups``).
         case nothing
+    }
+
+    /// ``DeviceBackupChoice`` and ``keepsSettingsInDeviceBackups`` as one
+    /// choice of four, from the least a device backup can hold of Piru to
+    /// the most.
+    enum DeviceBackupContents: String, CaseIterable, Sendable {
+        case nothing
+        case settingsOnly
+        /// Piru's encrypted backup in place of the journal.
+        case encryptedJournal
+        case journal
+    }
+
+    var deviceBackupContents: DeviceBackupContents {
+        switch deviceBackupChoice {
+        case .nothing: keepsSettingsInDeviceBackups ? .settingsOnly : .nothing
+        case .encryptedBackup: .encryptedJournal
+        case .journal: .journal
+        }
     }
 
     private(set) var deviceBackupChoice: DeviceBackupChoice
@@ -711,6 +732,34 @@ final class BackupManager {
         guard reachesSealedBackups, keeps != keepsSettingsInDeviceBackups else { return }
         keepsSettingsInDeviceBackups = keeps
         defaults.set(keeps, forKey: Self.keepsSettingsKey)
+        refreshDeviceBackupExclusion()
+    }
+
+    /// Change what backups of this device carry of Piru, as one choice of four.
+    func setDeviceBackupContents(_ contents: DeviceBackupContents, context: ModelContext) async {
+        guard reachesSealedBackups, pendingRestore == nil, !isChangingDeviceBackupChoice else { return }
+        switch contents {
+        case .nothing, .settingsOnly:
+            // The settings' place is decided before the journal leaves, so one pass sets every flag.
+            setKeepsSettingsInDeviceBackups(contents == .settingsOnly)
+            await setDeviceBackupChoice(.nothing, context: context)
+        case .encryptedJournal:
+            await setDeviceBackupChoice(.encryptedBackup, context: context)
+        case .journal:
+            await setDeviceBackupChoice(.journal, context: context)
+        }
+    }
+
+    /// A fresh install starts with device backups carrying Piru's settings
+    /// and no journal. Does nothing once any of the three choices is on
+    /// file, so it never changes what an install already has.
+    func startFreshInstall() {
+        let keys = [Self.keepsJournalOutKey, Self.leavesEverythingOutKey, Self.keepsSettingsKey]
+        guard reachesSealedBackups, keys.allSatisfy({ defaults.object(forKey: $0) == nil }) else { return }
+        defaults.set(true, forKey: Self.leavesEverythingOutKey)
+        defaults.set(true, forKey: Self.keepsSettingsKey)
+        deviceBackupChoice = .nothing
+        keepsSettingsInDeviceBackups = true
         refreshDeviceBackupExclusion()
     }
 
