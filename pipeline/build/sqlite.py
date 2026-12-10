@@ -12925,15 +12925,18 @@ class Build:
         exposed to (Vyvanse label §7.1), though lisdexamfetamine's own hydrolysis
         names no CYP. The list is the one curated set of true prodrugs, so a drug
         whose active metabolites only extend its own action (codeine, tramadol,
-        diazepam) carries no flag. The entry's citation, where it has one, ships
-        with the row."""
+        diazepam) carries no flag. Only an entry with its own citation is flagged,
+        and the citation ships with the row."""
         path = CURATED_DIR.parent / "prodrugs.json"
-        stats = {"inserted": 0, "unmatched": 0}
+        stats = {"inserted": 0, "unmatched": 0, "uncited": 0}
         if not path.exists():
             return stats
         index = self._alias_index()
         source_id = self.source_ids["piru-curated"]
         for entry in json.loads(path.read_text()).get("entries", []):
+            if not entry.get("citation"):
+                stats["uncited"] += 1
+                continue
             sid = index.get(normalise(entry["prodrug"]))
             if sid is None:
                 stats["unmatched"] += 1
@@ -12946,7 +12949,7 @@ class Build:
                     sid,
                     "prodrug",
                     source_id,
-                    self.cite(entry.get("citation")),
+                    self.cite(entry["citation"]),
                     f"True prodrug; the active metabolite is {metabolite} (prodrugs.json).",
                 ),
             )
