@@ -12,6 +12,41 @@ final class SyncPeopleModel {
     private(set) var working: Set<UUID> = []
     /// The people whose last share, stop or leave failed; each is cleared by the next for them.
     private(set) var failures: Set<UUID> = []
+    /// Why the last share, stop or leave failed for each person in ``failures``.
+    private(set) var failureReasons: [UUID: Failure] = [:]
+
+    /// Why a share, a stop or a leave did not go through: something on this device, which trying
+    /// again leaves as it is, or the way to the relay.
+    nonisolated enum Failure: Hashable, Sendable {
+        /// Sync is off or could not start on this device.
+        case syncOff
+        /// This device holds no pairing with the person.
+        case notPaired
+        /// This device is no longer one of the journal's devices.
+        case notAMember
+        /// The journal is shared with as many people as it can be.
+        case full
+        /// Another failure on this device: a record that would not sign or save.
+        case local
+        /// The relay could not be reached, or refused the request (``SyncRelayError``).
+        case transport
+
+        /// The failure is this device's own, so the connection is not what to check.
+        var isLocal: Bool {
+            self != .transport
+        }
+
+        init(_ error: any Error) {
+            switch error {
+            case SyncCoordinator.LinkingError.notRunning: self = .syncOff
+            case SyncCoordinator.LinkingError.notPaired: self = .notPaired
+            case SyncLinksRecord.SignError.notAMember, SyncMembershipRecord.SignError.notAMember: self = .notAMember
+            case SyncLinksRecord.SignError.full: self = .full
+            case is SyncRelayError, is URLError: self = .transport
+            default: self = .local
+            }
+        }
+    }
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     func load() async {
@@ -120,9 +155,14 @@ final class SyncPeopleModel {
         do {
             try await body()
             failures.remove(person)
+            failureReasons[person] = nil
         } catch {
+            let reason = Failure(error)
             failures.insert(person)
-            log.error("\(failure, privacy: .public): \(String(describing: error), privacy: .public)")
+            failureReasons[person] = reason
+            log.error(
+                "\(failure, privacy: .public) (\(String(describing: reason), privacy: .public)): \(String(describing: error), privacy: .public)",
+            )
         }
         await load()
     }
