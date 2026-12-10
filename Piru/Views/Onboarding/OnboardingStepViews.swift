@@ -122,11 +122,15 @@ struct OnboardingWelcomeStep: View {
         let manager = BackupManager.shared
         do {
             try await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: modelContext)
-        } catch BackupCrypto.BackupError.deviceKeyUnavailable {
-            // Sealed on a device whose key never reached this one (no iCloud
-            // Keychain here): the key that device shows opens it.
+        } catch let error as BackupCrypto.BackupError
+            where error == .deviceKeyUnavailable || error == .emptyPassphrase {
+            // Sealed with what this device doesn't hold: the key of a device whose
+            // key never reached this one (no iCloud Keychain here), or a passphrase.
+            // The unlock asks for whichever it is.
             if let envelope = try? await manager.iCloudBackupEnvelope() {
-                lockedBackup = BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false)
+                lockedBackup = BackupFileImport.LockedBackup(
+                    envelope: envelope, needsPassphrase: error == .emptyPassphrase,
+                )
                 return
             }
         } catch {

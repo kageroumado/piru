@@ -1,11 +1,3 @@
-// Automatic backup on Android, which has no iCloud: each time the app leaves the screen the
-// journal is exported, sealed with the user's passphrase (BackupCrypto's passphrase envelope,
-// the same file a manual encrypted export makes), and written into a folder the user picked
-// through the Storage Access Framework (Skip/AndroidBackupFolder.kt). The folder can belong to
-// any document provider: Google Drive, Dropbox, Nextcloud, OneDrive, or the phone itself.
-// A new phone restores by picking the same folder and entering the passphrase.
-// Wired into upstream by patches/0016-folder-backup.patch.
-
 import Foundation
 import os
 import SkipBridge
@@ -404,9 +396,10 @@ struct FolderBackupSection: View {
         if !opened { notice = FolderBackupError.unavailable.localizedDescription }
     }
 
-    /// A folder that already holds a backup asks for what opens it (its passphrase, or the
-    /// backup key of the iPhone or Mac that sealed it) and merges it; an empty one keeps the
-    /// current passphrase, or asks for a new one on first setup.
+    /// A folder that already holds a backup asks for what opens it and merges it: its passphrase,
+    /// after which the folder becomes the backup folder, or the backup key of the iPhone or Mac
+    /// that sealed it, which merges and leaves that device's folder alone. An empty folder keeps
+    /// the current passphrase, or asks for a new one on first setup.
     private func folderPicked(_ folder: FolderBackupManager.Folder) async {
         pendingFolder = folder
         do {
@@ -455,31 +448,19 @@ struct FolderBackupSection: View {
         }
     }
 
-    /// Merges the backup the typed key opened. Backups from this phone are sealed with a
-    /// passphrase, so the folder becomes the backup folder under the current one, or a new one
-    /// the passphrase sheet asks for.
+    /// Merges the backup the typed key opened, and leaves the folder as it was: the file there is
+    /// the iPhone or Mac's own backup under the same name, so backing up into that folder would
+    /// overwrite it with one sealed by this phone's passphrase.
     private func mergeOpenedWithKey() {
-        guard let plaintext = openedWithKey, let folder = pendingFolder else {
-            abandonPendingFolder()
-            return
-        }
+        defer { abandonPendingFolder() }
+        guard let plaintext = openedWithKey else { return }
         openedWithKey = nil
         do {
             try BackupManager.shared.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
             DataExportImport.refreshLiveStores(container: modelContext.container)
+            notice = String(localized: "The backup was merged with your journal.")
         } catch {
-            abandonPendingFolder()
             notice = DataExportImport.importErrorMessage(for: error)
-            return
-        }
-        if let passphrase = manager.passphrase, manager.folder != nil {
-            pendingFolder = nil
-            Task {
-                await manager.enable(folder: folder, passphrase: passphrase, context: modelContext)
-                notice = String(localized: "The backup was merged with your journal.")
-            }
-        } else {
-            showingPassphraseSheet = true
         }
     }
 

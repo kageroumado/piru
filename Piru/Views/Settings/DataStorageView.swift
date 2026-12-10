@@ -50,6 +50,7 @@ struct DataStorageView: View {
             FolderCopySection()
             ExportImportSection(
                 isGenerating: model.isGenerating,
+                isOpeningICloudBackup: model.isOpeningICloudBackup,
                 onExportPlain: exportPlain,
                 onExportEncrypted: { showingExportPassphrase = true },
                 onImport: { showingImporter = true },
@@ -183,7 +184,9 @@ struct DataStorageView: View {
     /// A backup this device can't open goes through the same unlock as a
     /// picked file, then on to the merge-or-replace choice.
     private func restoreFromICloud() {
-        Task(name: "Open iCloud backup for restore") {
+        guard !model.isOpeningICloudBackup else { return }
+        // Immediate, so the busy flag is set before a second tap can pass the guard.
+        Task.immediate(name: "Open iCloud backup for restore") {
             switch await model.prepareICloudRestore() {
             case .ready: showingStrategyDialog = true
             case let .locked(backup): lockedBackup = backup
@@ -487,6 +490,7 @@ private struct BackupStatusRow: View {
 
 private struct ExportImportSection: View {
     let isGenerating: Bool
+    let isOpeningICloudBackup: Bool
     let onExportPlain: (ExportFormat) -> Void
     let onExportEncrypted: () -> Void
     let onImport: () -> Void
@@ -528,6 +532,7 @@ private struct ExportImportSection: View {
                     title: "Restore Latest iCloud Backup",
                     subtitle: "From your automatic iCloud backups",
                     systemImage: "arrow.clockwise.icloud",
+                    showSpinner: isOpeningICloudBackup,
                     action: onRestoreICloud,
                 )
             }

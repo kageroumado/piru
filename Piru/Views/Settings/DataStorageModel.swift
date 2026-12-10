@@ -50,6 +50,9 @@ final class DataStorageModel {
     /// by whichever route the user took.
     private var pendingRestore: Data?
 
+    /// True while the latest iCloud backup downloads and opens for a restore.
+    private(set) var isOpeningICloudBackup = false
+
     /// Where reading the automatic iCloud backup left the restore.
     enum ICloudRestorePreparation {
         /// Opened: the merge-or-replace choice comes next.
@@ -161,6 +164,8 @@ final class DataStorageModel {
     /// merge-or-replace choice, so a backup this device can't open asks for
     /// its passphrase or key before that choice is offered.
     func prepareICloudRestore() async -> ICloudRestorePreparation {
+        isOpeningICloudBackup = true
+        defer { isOpeningICloudBackup = false }
         let envelope: Data
         do {
             envelope = try await manager.iCloudBackupEnvelope()
