@@ -31,9 +31,9 @@ struct BenzodiazepineOralCurveTests {
         // Sedation after 2 mg is maximal at 2-3 h; at 8 h observer-rated
         // sedation is still significant (pmid:8098277, pmid:3138056).
         Case(substance: "Lorazepam", amountMg: 1, crest: 2.0 ... 3.25, end: 8.75 ... 10.25, earlyHour: 0.5, earlyCeiling: 0.15),
-        // After 10 mg, sedation peaks at 2 h and DSST impairment and sedation
-        // are near baseline by 6 h (pmid:1505149).
-        Case(substance: "Diazepam", amountMg: 10, crest: 1.25 ... 2.25, end: 5.5 ... 7.5, earlyHour: 0.5, earlyCeiling: 0.15),
+        // After 10 mg, sedation peaks at 2 h; DSST impairment and sedation are
+        // near baseline by 6 h, the EEG effect lasts 8-12 h (pmid:1505149).
+        Case(substance: "Diazepam", amountMg: 10, crest: 1.25 ... 2.25, end: 10 ... 12, earlyHour: 0.5, earlyCeiling: 0.15),
     ]
 
     private func state(_ c: Case) async throws -> ActiveSubstanceState {
