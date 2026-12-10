@@ -33,6 +33,45 @@ struct JournalFilesSection: View {
                 onExportPlain: exportPlain,
                 onExportEncrypted: { showingExportPassphrase = true },
             )
+            // On one row, never on the section: a presentation on a `Section` is made once per
+            // row, and the copies collide.
+            .fileExporter(
+                isPresented: $showingPlainExporter,
+                document: model.plainExportDocument,
+                contentType: model.plainExportContentType,
+                defaultFilename: model.plainExportFilename,
+            ) { result in
+                model.finishPlainExport(result)
+            }
+            .fileImporter(
+                isPresented: $showingImporter,
+                allowedContentTypes: [.json, .commaSeparatedText, .tabSeparatedText, .data],
+            ) { result in
+                handlePickedFile(result)
+            }
+            .sheet(isPresented: $showingExportPassphrase) {
+                PassphraseSheet { passphrase in runExport(passphrase: passphrase) }
+            }
+            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
+                model.prepareRestore(plaintext: plaintext)
+                showingStrategyDialog = true
+            }
+            .sheet(item: $model.exported, onDismiss: { model.cleanupExportedFile() }) { item in
+                ShareSheet(items: [item.url])
+            }
+            .confirmationDialog(
+                scopeChoice?.title ?? "",
+                isPresented: scopeChoiceBinding,
+                titleVisibility: .visible,
+                presenting: scopeChoice,
+            ) { choice in
+                Button("This Profile") { generatePlainExport(choice.thisProfile) }
+                Button("Everyone") { generatePlainExport(choice.everyone) }
+                Button("Cancel", role: .cancel) {}
+            } message: { choice in
+                Text(choice.message)
+            }
+            .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: model)
             DataActionRow(
                 title: "Import…",
                 subtitle: "A Piru file, spreadsheet, or encrypted backup",
@@ -43,43 +82,6 @@ struct JournalFilesSection: View {
             Text("Files")
         }
         .disabled(model.isGenerating)
-        .fileExporter(
-            isPresented: $showingPlainExporter,
-            document: model.plainExportDocument,
-            contentType: model.plainExportContentType,
-            defaultFilename: model.plainExportFilename,
-        ) { result in
-            model.finishPlainExport(result)
-        }
-        .fileImporter(
-            isPresented: $showingImporter,
-            allowedContentTypes: [.json, .commaSeparatedText, .tabSeparatedText, .data],
-        ) { result in
-            handlePickedFile(result)
-        }
-        .sheet(isPresented: $showingExportPassphrase) {
-            PassphraseSheet { passphrase in runExport(passphrase: passphrase) }
-        }
-        .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-            model.prepareRestore(plaintext: plaintext)
-            showingStrategyDialog = true
-        }
-        .sheet(item: $model.exported, onDismiss: { model.cleanupExportedFile() }) { item in
-            ShareSheet(items: [item.url])
-        }
-        .confirmationDialog(
-            scopeChoice?.title ?? "",
-            isPresented: scopeChoiceBinding,
-            titleVisibility: .visible,
-            presenting: scopeChoice,
-        ) { choice in
-            Button("This Profile") { generatePlainExport(choice.thisProfile) }
-            Button("Everyone") { generatePlainExport(choice.everyone) }
-            Button("Cancel", role: .cancel) {}
-        } message: { choice in
-            Text(choice.message)
-        }
-        .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: model)
     }
 
     private var scopeChoiceBinding: Binding<Bool> {
@@ -121,10 +123,10 @@ struct JournalFilesSection: View {
         }
     }
 
-    /// A CSV or TSV file goes to the spreadsheet import; every other file is
+    /// A CSV, TSV or plain-text file goes to the spreadsheet import; every other file is
     /// read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
     private static func isSpreadsheet(_ url: URL) -> Bool {
-        ["csv", "tsv", "tab"].contains(url.pathExtension.lowercased())
+        ["csv", "tsv", "tab", "txt"].contains(url.pathExtension.lowercased())
     }
 }
 

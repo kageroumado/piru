@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The Backup screen's list on Apple platforms: what the backups add up to, the
 /// three places a backup can go, and, while an encrypted one is on, Back Up
-/// Now, Restore Latest Backup… and the Backup Key.
+/// Now and the Backup Key, and Restore from iCloud Drive… while a backup is there.
 struct BackupSections: View {
     @Environment(\.modelContext) private var modelContext
     @State private var backups = BackupManager.shared
@@ -19,6 +19,8 @@ struct BackupSections: View {
         // While the decoy journal shows, the screen holds nothing that reaches the real
         // journal's device backup or the key that opens it.
         let showsKey = !decoy.isShowing
+        // A journal waiting in the encrypted backup has the key's actions refused until it is in.
+        let keyOpens = showsKey && backups.pendingRestore == nil
         List {
             BackupStatusSection(
                 summary: BackupSummary.current(backups),
@@ -33,11 +35,11 @@ struct BackupSections: View {
             if iCloud.existingBackupFound {
                 ExistingICloudBackupSection(model: iCloud)
             }
-            if encryptedOn || (showsKey && backups.deviceBackupContents == .encryptedJournal) {
+            if encryptedOn || iCloud.backupExists || (keyOpens && backups.deviceBackupContents == .encryptedJournal) {
                 BackupActionsSection(
-                    showsKey: showsKey,
+                    showsKey: keyOpens && (encryptedOn || backups.deviceBackupContents == .encryptedJournal),
                     showsBackUp: encryptedOn,
-                    showsRestore: encryptedOn && iCloud.backupExists,
+                    showsRestore: iCloud.backupExists,
                     isRunning: backups.status == .running,
                     onBackUpNow: backUpNow,
                     onRestore: {
@@ -47,7 +49,10 @@ struct BackupSections: View {
                 )
             }
         }
-        .task { await iCloud.check() }
+        .task {
+            await iCloud.check()
+            await OtherDevices.load()
+        }
         .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: restore)
         .noticeAlert(restore)
         .backupKeyFlows($keyRequest)
@@ -69,6 +74,10 @@ final class ICloudBackupModel {
     private(set) var isOn: Bool
     /// iCloud Drive holds a backup of Piru's.
     private(set) var backupExists = false
+    /// A backup was in iCloud Drive with the switch off when the screen looked: it is merged or
+    /// removed before the switch can turn on, since the next backup replaces it. A backup this
+    /// visit's switch wrote is none of that.
+    private(set) var existingBackupFound = false
     var mergeFailure: String?
 
     init() {
@@ -79,15 +88,10 @@ final class ICloudBackupModel {
         BackupManager.shared.iCloudAvailable
     }
 
-    /// A backup is in iCloud Drive while the switch is off: it is merged or
-    /// removed before the switch can turn on, since the next backup replaces it.
-    var existingBackupFound: Bool {
-        !isOn && backupExists
-    }
-
     func check() async {
         guard isAvailable else { return }
         backupExists = await BackupManager.iCloudBackupExists()
+        existingBackupFound = !isOn && backupExists
     }
 
     func setOn(_ on: Bool, context: ModelContext) {
@@ -99,6 +103,7 @@ final class ICloudBackupModel {
     func remove() async {
         try? await BackupManager.shared.removeICloudBackup()
         backupExists = false
+        existingBackupFound = false
     }
 
     /// Automatic backups turn on only once the backup found in iCloud is in
@@ -109,6 +114,7 @@ final class ICloudBackupModel {
             else { return }
             BackupManager.shared.autoICloudEnabled = true
             isOn = true
+            existingBackupFound = false
         } catch {
             mergeFailure = error.localizedDescription
         }
@@ -135,7 +141,7 @@ private struct BackupPlacesSection: View {
         } header: {
             Text("Back Up To")
         } footer: {
-            Text("Encrypted backups open only with your Backup Key.")
+            Text(BackupKeyCopy.opensEncryptedBackups)
         }
         .listRowBackground(CardBackground())
     }
@@ -152,14 +158,7 @@ private struct DeviceBackupRow: View {
                 Text(contents.title)
             } label: {
                 Label {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Device Backup")
-                        if contents == .journal {
-                            Text("Apple can read it in iCloud unless Advanced Data Protection is on.")
-                                .captionSecondary()
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+                    Text("Device Backup")
                 } icon: {
                     Image(systemName: ThisDevice.symbol)
                 }
@@ -209,7 +208,7 @@ private struct EncryptInDeviceBackupSection: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Encrypt It in Device Backup").foregroundStyle(Theme.accent)
-                        Text("Same backup. Only your Backup Key opens it.").captionSecondary()
+                        Text("Same backup, encrypted.").captionSecondary()
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -235,7 +234,7 @@ private struct ExistingICloudBackupSection: View {
     var body: some View {
         Section {
             Label {
-                Text("An existing iCloud backup was found")
+                Text("A backup is already in iCloud Drive")
             } icon: {
                 Image(systemName: "icloud.fill")
                     .foregroundStyle(Theme.accent)
@@ -262,7 +261,7 @@ private struct ExistingICloudBackupSection: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The existing iCloud backup will be permanently deleted. This cannot be undone.")
+            Text("The backup in iCloud Drive will be permanently deleted. This cannot be undone.")
         }
         .confirmationDialog("Merge Backup", isPresented: $showingMergeConfirmation, titleVisibility: .visible) {
             Button("Merge With Current Data") {
@@ -303,7 +302,7 @@ private struct BackupActionsSection: View {
             }
             if showsRestore {
                 Button(action: onRestore) {
-                    Label("Restore Latest Backup…", systemImage: "square.and.arrow.down")
+                    Label("Restore from iCloud Drive…", systemImage: "square.and.arrow.down")
                 }
             }
             if showsKey {

@@ -5,8 +5,7 @@ import SwiftUI
 /// devices, a backup), the files that carry it in and out, the copies Piru
 /// set aside, and Delete Everything.
 ///
-/// The first group answers "where is my journal?", each row with its state;
-/// every row below it opens a screen of its own. The work that takes time or
+/// The first group answers "where is my journal?", each row with its state. The work that takes time or
 /// can fail lives in ``DataStorageModel``.
 struct DataStorageView: View {
     @Environment(\.profileDirectory) private var directory

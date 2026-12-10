@@ -13,9 +13,9 @@ extension BackupManager.DeviceBackupContents {
 
     var detail: LocalizedStringKey {
         switch self {
-        case .nothing: "After a restore, Piru starts empty."
+        case .nothing: "Device backups bring back nothing of Piru."
         case .settingsOnly: "Your preferences, without the journal."
-        case .encryptedJournal: "Only your Backup Key opens it."
+        case .encryptedJournal: BackupKeyCopy.opensOnly
         case .journal: "Anyone who can read the backup can read it."
         }
     }

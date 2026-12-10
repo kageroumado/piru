@@ -24,14 +24,13 @@ struct SavedCopiesView: View {
             Button("Restore", role: .destructive) { restore(store) }
             Button("Cancel", role: .cancel) { pendingRestore = nil }
         } message: { store in
-            Text("This replaces your current data with the \(SavedCopyFormat.rowCountText(store.rowCount)) in this copy. A snapshot of your current data is taken first, so it's reversible. Restart Piru afterwards to load it.")
+            Text("This replaces your current data with the \(SavedCopyFormat.rowCountText(store.rowCount)) in this copy. Your current journal goes to Saved Copies first. Restart Piru afterwards to load it.")
         }
         .alert("Restored", isPresented: $restoreComplete) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Your data was restored. Please force-quit and reopen Piru to load it.")
         }
-        .noticeAlert(model)
     }
 
     private var restoreConfirmBinding: Binding<Bool> {
@@ -64,7 +63,7 @@ private struct SavedCopiesSection: View {
                 }
             }
         } footer: {
-            Text("Piru saves a copy before a restore, a replace, or a merge. Restoring a copy saves your current journal first.")
+            Text("Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file.")
         }
     }
 }

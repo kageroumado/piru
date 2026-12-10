@@ -36,7 +36,7 @@ private struct RestoreStrategyDialog: ViewModifier {
                 if model.replaceTurnsSyncOff {
                     Text("Turns Send & Receive Journal off. This device keeps only the file's entries, and your current journal goes to Saved Copies first. Your other devices keep theirs, and turning it back on brings their entries back.")
                 } else {
-                    Text("Merge keeps your current entries and adds the backup's. Replace deletes your current data first (a recovery snapshot is taken automatically) and restores only the backup.")
+                    Text("Merge keeps your current entries and adds the backup's. Replace puts your current journal in Saved Copies, then restores only the backup.")
                 }
             }
     }

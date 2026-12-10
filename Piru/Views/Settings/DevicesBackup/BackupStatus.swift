@@ -82,13 +82,13 @@ struct BackupSummary {
         switch state {
         case let .encrypted(places, _):
             if places.count > 1 {
-                return Text("Encrypted, in \(places[0]) and \(places[1]).")
+                return Text("Encrypted in \(places[0]) and \(places[1]).")
             }
-            return Text("Encrypted, in \(places.first ?? "").")
+            return Text("Encrypted in \(places.first ?? "").")
         case .inDeviceBackup(encrypted: false):
             return Text("It goes wherever this device backs up, and can be read there.")
         case .inDeviceBackup(encrypted: true):
-            return Text("Encrypted. Only your Backup Key opens it.")
+            return Text(BackupKeyCopy.encryptedOpensOnly)
         case let .notBackedUp(otherDevices):
             if otherDevices > 0 {
                 return Text("It's on this device and your \(otherDevices) other devices.")
@@ -119,6 +119,26 @@ private enum BackupDay {
         if Calendar.current.isDateInToday(date) { return Text("Backed up today, \(time)") }
         if Calendar.current.isDateInYesterday(date) { return Text("Backed up yesterday, \(time)") }
         return Text("Backed up \(date.formatted(date: .abbreviated, time: .shortened))")
+    }
+}
+
+/// What opens an encrypted backup, by the key in use: the Backup Key, or the passphrase that
+/// stands in for it.
+enum BackupKeyCopy {
+    private static var usesPassphrase: Bool {
+        BackupManager.shared.automaticKey == .passphrase
+    }
+
+    static var opensEncryptedBackups: LocalizedStringKey {
+        usesPassphrase ? "Encrypted backups open only with your passphrase." : "Encrypted backups open only with your Backup Key."
+    }
+
+    static var encryptedOpensOnly: LocalizedStringKey {
+        usesPassphrase ? "Encrypted. Only your passphrase opens it." : "Encrypted. Only your Backup Key opens it."
+    }
+
+    static var opensOnly: LocalizedStringKey {
+        usesPassphrase ? "Only your passphrase opens it." : "Only your Backup Key opens it."
     }
 }
 

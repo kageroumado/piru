@@ -22,8 +22,8 @@ struct DeleteEverythingView: View {
 
                 Section {
                     DeleteScopeRow(
-                        title: "Your journal, profiles, medications, inventory, and shortcuts",
-                        detail: "Also Saved Copies and the encrypted backup in iCloud Drive. Your Watch clears its copy.",
+                        title: "Your journal, profiles, medications, inventory, and quick-log shortcuts",
+                        detail: "Also Saved Copies and the encrypted backup in iCloud Drive. Encrypted in a Folder turns off, and its last file stays in the folder. Your Watch clears its copy when it reconnects.",
                     )
                 } header: {
                     Text("Deleted on This Device")
@@ -100,6 +100,12 @@ private struct DeleteScopeRow: View {
 /// How many devices besides this one hold the owner's journal, as far as the
 /// device list last loaded knows: none while Send & Receive Journal is off.
 enum OtherDevices {
+    /// Reads the device list, which only Your Devices loads otherwise.
+    static func load() async {
+        guard ProfileDirectory.shared.offersSync, SyncCoordinator.isEnabled else { return }
+        await SyncDevicesModel.shared.load()
+    }
+
     static var count: Int {
         guard ProfileDirectory.shared.offersSync, SyncCoordinator.isEnabled else { return 0 }
         return max(SyncDevicesModel.shared.devices.count - 1, 0)

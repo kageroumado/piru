@@ -76,7 +76,7 @@ struct FolderBackupView: View {
                     Label("Turn Off Folder Backup", systemImage: "xmark.circle")
                 }
             } footer: {
-                Text("Saved each time you leave the app, encrypted with the same key as your iCloud backup. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.")
+                Text("Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.")
             }
             .listRowBackground(CardBackground())
         }
