@@ -145,6 +145,75 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
     }
 }
 
+/// What one side of a join holds, for the question both devices ask before two journals become
+/// one: whose journal it is and how much is in it.
+nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
+    /// The owner profile's name, or empty while the owner has not named themselves.
+    let owner: String
+    /// Dose entries.
+    let entries: Int
+    let sessions: Int
+    /// Daily medications.
+    let medications: Int
+    /// Whether the store holds any record a join merges (``SyncJoinLocalData/hasRecords(in:)``):
+    /// stock, routines or custom substances count with no entry logged.
+    let hasRecords: Bool
+
+    static let maxCount = 100_000_000
+    private static let nonceContext = Data("glass.kagerou.piru.sync.join.holdings.v1\n".utf8)
+
+    init(owner: String, entries: Int, sessions: Int, medications: Int, hasRecords: Bool) {
+        self.owner = String(PairingCode.cleanName(owner).prefix(SyncJoinMessage.maxNameLength))
+        self.entries = min(max(0, entries), Self.maxCount)
+        self.sessions = min(max(0, sessions), Self.maxCount)
+        self.medications = min(max(0, medications), Self.maxCount)
+        self.hasRecords = hasRecords
+    }
+
+    /// Whether a decoded value is one ``init(owner:entries:sessions:medications:hasRecords:)`` makes.
+    var isWellFormed: Bool {
+        owner.count <= SyncJoinMessage.maxNameLength
+            && [entries, sessions, medications].allSatisfy { (0 ... Self.maxCount).contains($0) }
+    }
+
+    /// Every field, each length-prefixed in a fixed order: owner (UTF-8), then entries, sessions
+    /// and medications as u64 big-endian, then one byte for ``hasRecords``.
+    var canonicalBytes: Data {
+        var bytes = Data()
+        bytes.appendLengthPrefixed(Data(owner.utf8))
+        for count in [entries, sessions, medications] {
+            bytes.appendLengthPrefixed(withUnsafeBytes(of: UInt64(count).bigEndian) { Data($0) })
+        }
+        bytes.appendLengthPrefixed(Data([hasRecords ? 1 : 0]))
+        return bytes
+    }
+
+    /// Whether the two sides name different owners: both named, and the names do not look alike
+    /// (``PairingCode/namesLookAlike(_:_:)``). An unnamed owner differs from no one.
+    static func ownersDiffer(_ one: Self?, _ other: Self?) -> Bool {
+        guard let one, let other, !one.owner.isEmpty, !other.owner.isEmpty else { return false }
+        return !PairingCode.namesLookAlike(one.owner, other.owner)
+    }
+
+    /// The new device's nonce when it sends holdings: `SHA-256(context ‖ seed ‖ holdings)`, the
+    /// seed length-prefixed and the holdings as their ``canonicalBytes``. Its commit covers the
+    /// nonce, so the commit fixes the holdings too: a device that learned the old device's nonce
+    /// cannot then pick holdings that steer the check words.
+    static func nonce(seed: Data, holdings: Self) -> Data {
+        var bytes = nonceContext
+        bytes.appendLengthPrefixed(seed)
+        bytes.append(holdings.canonicalBytes)
+        return Data(SHA256.hash(data: bytes))
+    }
+}
+
+/// The new device's holdings as its reveal carries them, with the seed that opens its nonce to
+/// them (``SyncJoinHoldings/nonce(seed:holdings:)``).
+nonisolated struct SyncJoinOpenedHoldings: Hashable, Codable, Sendable {
+    let holdings: SyncJoinHoldings
+    let seed: Data
+}
+
 /// The messages of a join, in the order they must appear in the slot: three, or four when the
 /// new device scanned the code.
 nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
@@ -152,11 +221,13 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// the old device's nonce it can change neither its keys nor its name or device id.
     case commit(Data)
     /// 2, old device: its keys, the journal and a fresh nonce, sent after the commit fixes the
-    /// new device's nonce, so neither side can choose the check words.
-    case offer(SyncJoinParty, journal: UUID, nonce: Data)
+    /// new device's nonce, so neither side can choose the check words. `holdings` is what its
+    /// journal holds; a device that sends none gets none back.
+    case offer(SyncJoinParty, journal: UUID, nonce: Data, holdings: SyncJoinHoldings? = nil)
     /// 3, new device: its keys and the nonce, opening the commit. A device that scanned the code
-    /// adds its ``SyncJoinScanProof`` over the exchange; a typed code leaves `proof` out.
-    case reveal(SyncJoinParty, nonce: Data, proof: Data? = nil)
+    /// adds its ``SyncJoinScanProof`` over the exchange; a typed code leaves `proof` out. After an
+    /// offer that carried holdings it adds its own, with the seed its nonce was made from.
+    case reveal(SyncJoinParty, nonce: Data, proof: Data? = nil, holdings: SyncJoinOpenedHoldings? = nil)
     /// 4, old device, only after a reveal whose proof checked out: its own proof.
     case proof(Data)
 
@@ -189,10 +260,12 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
         switch message {
         case let .commit(commitment):
             return commitment.count == 32 ? message : nil
-        case let .offer(party, _, nonce):
+        case let .offer(party, _, nonce, holdings):
+            guard holdings?.isWellFormed != false else { return nil }
             return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
-        case let .reveal(party, nonce, proof):
+        case let .reveal(party, nonce, proof, opened):
             guard proof == nil || proof?.count == SyncJoinScanProof.length else { return nil }
+            guard opened.map({ $0.holdings.isWellFormed && $0.seed.count == nonceLength }) != false else { return nil }
             return party.hasValidKeys && party.name.count <= maxNameLength && nonce.count == nonceLength ? message : nil
         case let .proof(proof):
             return proof.count == SyncJoinScanProof.length ? message : nil
@@ -208,12 +281,22 @@ nonisolated enum SyncJoinCheck {
     /// to this exchange: `SHA-256(context ‖ old party ‖ new party ‖ journal ‖ old nonce ‖ new nonce)`,
     /// each party as its ``SyncJoinParty/canonicalBytes`` and the rest length-prefixed. The names,
     /// device ids and journal the screens show are all in it, so the relay cannot rewrite one
-    /// without changing the words and failing the proofs.
-    static func transcript(old: SyncJoinParty, new: SyncJoinParty, journal: UUID, oldNonce: Data, nonce: Data) -> Data {
+    /// without changing the words and failing the proofs. When both sides sent what they hold,
+    /// `holdings` follows the nonces, the old device's then the new one's, each as its
+    /// length-prefixed ``SyncJoinHoldings/canonicalBytes``: the counts and owner names of the
+    /// merge question are then in it too.
+    static func transcript(
+        old: SyncJoinParty, new: SyncJoinParty, journal: UUID, oldNonce: Data, nonce: Data,
+        holdings: (old: SyncJoinHoldings, new: SyncJoinHoldings)? = nil,
+    ) -> Data {
         var bytes = context + old.canonicalBytes + new.canonicalBytes
         bytes.appendLengthPrefixed(withUnsafeBytes(of: journal.uuid) { Data($0) })
         bytes.appendLengthPrefixed(oldNonce)
         bytes.appendLengthPrefixed(nonce)
+        if let holdings {
+            bytes.appendLengthPrefixed(holdings.old.canonicalBytes)
+            bytes.appendLengthPrefixed(holdings.new.canonicalBytes)
+        }
         return Data(SHA256.hash(data: bytes))
     }
 
