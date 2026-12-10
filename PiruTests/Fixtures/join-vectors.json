@@ -1,5 +1,5 @@
 {
-  "comment": "Join code, slot, commit, mailbox and check-word vectors over the canonical party bytes (Specs/sync-relay-protocol.md, Joining), computed with hashlib independently of the Swift code.",
+  "comment": "Join code, slot, commit, mailbox, holdings and check-word vectors over the canonical party and holdings bytes (Specs/sync-relay-protocol.md, Joining), computed with hashlib independently of the Swift code.",
   "wordListSHA256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
   "codes": [
     {
@@ -51,11 +51,11 @@
       "newAgreementKey": "0404040404040404040404040404040404040404040404040404040404040404",
       "oldNonce": "0606060606060606060606060606060606060606060606060606060606060606",
       "nonce": "0505050505050505050505050505050505050505050505050505050505050505",
-      "transcript": "00e591f41d2bc368467b473b423f3d9bd9dc7c8ed3cf3788680bd1468f350889",
+      "transcript": "f44077b68cef57fb2eedc78fddf1230ad94ab3e596121323fd43081580e6315b",
       "words": [
-        "abstract",
-        "clutch",
-        "laptop"
+        "violin",
+        "admit",
+        "unit"
       ],
       "commit": "6f0bd996127fc33ba780466ad897d45f4a723866a67c7235c4d86f4d64d14be0",
       "newMailbox": "ZIqlxXn7MPOK90TZfW7IQMepEnekmaDXgPPnMU7KCQs",
@@ -65,7 +65,17 @@
       "newDevice": "8B1D7E44-0000-4000-8000-000000000002",
       "newName": "Pixel",
       "newPlatform": "Android",
-      "journal": "1C0FFEE0-0000-4000-8000-0000000000AA"
+      "journal": "1C0FFEE0-0000-4000-8000-0000000000AA",
+      "holdings": {
+        "owner": "Kiri",
+        "entries": 412,
+        "sessions": 38,
+        "medications": 4,
+        "hasRecords": true
+      },
+      "holdingsSeed": "0707070707070707070707070707070707070707070707070707070707070707",
+      "holdingsCommit": "69185d574d1ec2c1b7d080139cb45495ecb0cb283a68195cc3f8fbe7e3f4ee69",
+      "holdingsNonce": "6dfa5bfd8fe7af6cfad21c166d679dbe8809a777d2d72ce0dad917846e8afaad"
     },
     {
       "oldSigningKey": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
@@ -74,11 +84,11 @@
       "newAgreementKey": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
       "oldNonce": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
       "nonce": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
-      "transcript": "52edc2eee20c89c3edb682cd3d934b2b0ffebdda4c1cd738ebb6cda637fd8141",
+      "transcript": "052b0f04bbb796420435254427546903965ce2a70a65b80de8f9da2422351edb",
       "words": [
-        "fancy",
-        "host",
-        "roof"
+        "ahead",
+        "flash",
+        "scorpion"
       ],
       "commit": "1a1ea6ca6fdd6d65e37d3a5c226e95511b9e85aee928cf6c2b9feed587cd9271",
       "newMailbox": "yipP5yf6rs8W7NEwqG4IhcVUDAU3U0BEUHHAZXVV_UI",
@@ -88,7 +98,17 @@
       "newDevice": "00000000-0000-4000-8000-0000000000F2",
       "newName": "空のiPad",
       "newPlatform": "iPadOS",
-      "journal": "00000000-0000-4000-8000-0000000000F3"
+      "journal": "00000000-0000-4000-8000-0000000000F3",
+      "holdings": {
+        "owner": "",
+        "entries": 0,
+        "sessions": 0,
+        "medications": 0,
+        "hasRecords": false
+      },
+      "holdingsSeed": "0909090909090909090909090909090909090909090909090909090909090909",
+      "holdingsCommit": "2483bcd508208b2f57ba01c1c93fe6ac34addd27ab0a3aa7d105d7b6cc5ebed5",
+      "holdingsNonce": "6cd297e5563c58167c004f037cae66ae89a3252ff63690d87e4a83fe7f9627f8"
     }
   ]
 }

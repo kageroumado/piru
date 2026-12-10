@@ -69,9 +69,13 @@ struct SyncRelayLiveTests {
         let guestParty = SyncJoinParty(phone, name: "Phone", platform: "iOS")
         let journal = UUID()
 
-        async let hosted = SyncJoinExchange.host(code: code, me: hostParty, journal: journal, rendezvous: host, until: deadline)
+        async let hosted = SyncJoinExchange.host(
+            code: code, me: hostParty, agreementKey: mac.agreementKey, journal: journal, holdings: .empty, rendezvous: host,
+            until: deadline,
+        )
         async let joined = SyncJoinExchange.guest(
-            code: code, machine: SyncJoinGuest(me: guestParty), rendezvous: guest, until: deadline,
+            code: code, machine: SyncJoinGuest(me: guestParty, agreementKey: phone.agreementKey, holdings: .empty),
+            rendezvous: guest, until: deadline,
         )
         let (confirmed, confirmation) = try await (hosted, joined)
         #expect(confirmed.words == confirmation.words)

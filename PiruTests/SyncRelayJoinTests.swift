@@ -146,10 +146,12 @@ struct SyncRelayJoinTests {
         let code = SyncJoinCode.random()
         let deadline = ContinuousClock.now + .seconds(30)
         async let hostSide = SyncJoinExchange.host(
-            code: code, me: host.party, journal: journal, rendezvous: host.join, until: deadline,
+            code: code, me: host.party, agreementKey: host.identity.agreementKey, journal: journal, holdings: .empty,
+            rendezvous: host.join, until: deadline,
         )
         async let guestSide = SyncJoinExchange.guest(
-            code: code, machine: SyncJoinGuest(me: guest.party), rendezvous: guest.join, until: deadline,
+            code: code, machine: SyncJoinGuest(me: guest.party, agreementKey: guest.identity.agreementKey, holdings: .empty),
+            rendezvous: guest.join, until: deadline,
         )
         let (hosted, joined) = try await (hostSide, guestSide)
         #expect(hosted.words == joined.words)
@@ -203,7 +205,8 @@ struct SyncRelayJoinTests {
         try found(host)
         let journalRecord = try #require(try host.members.record(for: journal))
         let confirmation = SyncJoinConfirmation(
-            host: host.party, guest: guest.party, journal: journal, hostNonce: Data(count: 32), guestNonce: Data(count: 32),
+            host: host.party, guest: guest.party, journal: journal, hostNonce: Data(count: 32), hostHoldings: .empty,
+            guestHoldings: .empty,
         )
         var record = journalRecord
         let welcome = try SyncJoinAdmission.admit(confirmation, into: &record, identity: host.identity, now: 2)
@@ -416,10 +419,12 @@ struct SyncRelayJoinTests {
         let code = SyncJoinCode.random()
         let deadline = ContinuousClock.now + .seconds(30)
         async let hostSide = SyncJoinExchange.host(
-            code: code, me: mac.party, journal: journal, rendezvous: mac.join, until: deadline,
+            code: code, me: mac.party, agreementKey: mac.identity.agreementKey, journal: journal, holdings: .empty,
+            rendezvous: mac.join, until: deadline,
         )
         async let guestSide = SyncJoinExchange.guest(
-            code: code, machine: SyncJoinGuest(me: phone.party), rendezvous: phone.join, until: deadline,
+            code: code, machine: SyncJoinGuest(me: phone.party, agreementKey: phone.identity.agreementKey, holdings: .empty),
+            rendezvous: phone.join, until: deadline,
         )
         let (hosted, _) = try await (hostSide, guestSide)
         var record = try #require(try mac.members.record(for: journal))
