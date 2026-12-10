@@ -457,10 +457,15 @@ nonisolated struct EffectBandedTimeline: Equatable, Sendable {
     var weightedRuns: [(timeline: EffectTimeline, weight: Double)]
 
     static func == (lhs: Self, rhs: Self) -> Bool {
+        // Every stored band; `weightedRuns` are the runs the bands were reduced from.
         lhs.median == rhs.median
             && lhs.feeling == rhs.feeling
+            && lhs.feelingVAS == rhs.feelingVAS
             && lhs.energy == rhs.energy
+            && lhs.energyVAS == rhs.energyVAS
+            && lhs.autonomic == rhs.autonomic
             && lhs.deltaHR == rhs.deltaHR
+            && lhs.deltaSBP == rhs.deltaSBP
             && lhs.uncertaintySD == rhs.uncertaintySD
     }
 }
