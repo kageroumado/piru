@@ -190,6 +190,42 @@ T = {
     ),
     "Added": ("添加时间", "加入時間"),
     "Last Synced": ("上次同步", "上次同步"),
+    "%@ is in People now. Nothing was joined.": (
+        "“%@”现已在“其他人”中。没有设备加入。",
+        "「%@」現已在「其他人」中。沒有裝置加入。",
+    ),
+    "%@ wants to share journals instead": (
+        "“%@”想改为共享日记",
+        "「%@」想改為共享日記",
+    ),
+    "Before a Merge": (
+        "合并前",
+        "合併前",
+    ),
+    "Before a Merge Was Undone": (
+        "撤销合并前",
+        "還原合併前",
+    ),
+    "Don't Share": (
+        "不共享",
+        "不共享",
+    ),
+    "No device joins. You each keep your own journal.": (
+        "不会有设备加入。你们各自保留自己的日记。",
+        "不會有裝置加入。你們各自保留自己的日記。",
+    ),
+    "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.": (
+        "Piru 无法先保存这台设备日记的副本，因此没有合并任何内容。请释放存储空间后重试。",
+        "Piru 無法先儲存這台裝置日記的副本，因此沒有合併任何內容。請釋出儲存空間後再試一次。",
+    ),
+    "Share with %@": (
+        "与“%@”共享",
+        "與「%@」共享",
+    ),
+    "Sharing Instead": (
+        "改为共享",
+        "改為共享",
+    ),
     "Waiting for %@ to accept…": (
         "正在等待 %@ 接受…",
         "正在等待 %@ 接受…",
@@ -11715,6 +11751,15 @@ if __name__ == "__main__":
             "This device stops syncing. Your journal stays here and on your other devices.",
             "Added",
             "Last Synced",
+            "%@ is in People now. Nothing was joined.",
+            "%@ wants to share journals instead",
+            "Before a Merge",
+            "Before a Merge Was Undone",
+            "Don't Share",
+            "No device joins. You each keep your own journal.",
+            "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.",
+            "Share with %@",
+            "Sharing Instead",
             "Waiting for %@ to accept…",
             "Waiting for %@ to add this device.",
             "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.",
