@@ -159,17 +159,31 @@ final class DataStorageModel {
         pendingRestore = .iCloud
     }
 
-    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext) async {
+    /// Replacing the open journal would reach the owner's other devices, so
+    /// the replace is offered as Turn Off Sync & Replace.
+    var replaceTurnsSyncOff: Bool {
+        BackupManager.replaceReachesOtherDevices()
+    }
+
+    /// Runs the pending restore. A replace with `turningSyncOff` turns sync
+    /// off on this device first.
+    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
         pendingRestore = nil
         do {
             let restored = switch pending {
             case let .plaintext(data):
-                try await manager.restore(plaintext: data, strategy: strategy, context: context)
+                try await manager.restore(plaintext: data, strategy: strategy, context: context, turningSyncOff: turningSyncOff)
             case .iCloud:
-                try await manager.restoreFromICloud(passphrase: nil, strategy: strategy, context: context)
+                try await manager.restoreFromICloud(
+                    passphrase: nil, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+                )
             }
             guard restored else { return }
+            if turningSyncOff {
+                await SyncDevicesModel.shared.load()
+                await SyncPeopleModel.shared.load()
+            }
             DataExportImport.refreshLiveStores(container: context.container)
             notice = Notice(
                 title: String(localized: "Restore Complete"),

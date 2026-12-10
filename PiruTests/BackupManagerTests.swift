@@ -122,6 +122,22 @@ struct BackupManagerRoundTripTests {
         }
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).count == 1)
     }
+
+    @Test
+    func `A file that cannot import leaves sync and the journal alone on Turn Off Sync & Replace`() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        context.insert(DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral))
+        try context.save()
+        let syncWasOn = SyncCoordinator.isEnabled
+
+        let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
+        await #expect(throws: (any Error).self) {
+            try await BackupManager.shared.restore(plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true)
+        }
+        #expect(SyncCoordinator.isEnabled == syncWasOn)
+        #expect(try context.fetch(FetchDescriptor<DoseEntry>()).count == 1)
+    }
 }
 
 /// The sealed automatic backup against the journal it copies: a device

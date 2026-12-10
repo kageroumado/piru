@@ -1138,39 +1138,59 @@ final class BackupManager {
 
     /// Restore from a user-selected `.piruenc` file (e.g. via the document picker).
     @discardableResult
-    func restore(fromFileAt url: URL, passphrase: String?, strategy: RestoreStrategy, context: ModelContext) async throws -> Bool {
+    func restore(
+        fromFileAt url: URL, passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false,
+    ) async throws -> Bool {
         let data = try Self.boundedContents(of: url)
-        return try await applyRestore(envelope: data, passphrase: passphrase, strategy: strategy, context: context)
+        return try await applyRestore(
+            envelope: data, passphrase: passphrase, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+        )
     }
 
     /// Restore from the latest automatic iCloud backup, downloading it first if
     /// it's not yet local.
     @discardableResult
-    func restoreFromICloud(passphrase: String?, strategy: RestoreStrategy, context: ModelContext) async throws -> Bool {
+    func restoreFromICloud(
+        passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false,
+    ) async throws -> Bool {
         guard reachesSealedBackups else { throw ManagerError.noBackupFound }
         guard let data = try await Task.detached(operation: { try Self.readICloud() }).value else {
             throw ManagerError.noBackupFound
         }
-        return try await applyRestore(envelope: data, passphrase: passphrase, strategy: strategy, context: context)
+        return try await applyRestore(
+            envelope: data, passphrase: passphrase, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+        )
     }
 
     private func applyRestore(
-        envelope data: Data, passphrase: String?, strategy: RestoreStrategy, context: ModelContext,
+        envelope data: Data, passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool,
     ) async throws -> Bool {
         // Decrypt off the main actor — passphrase restores run PBKDF2. Crucially
         // this happens *before* any destructive store mutation, so a wrong
         // passphrase or unavailable device key can never wipe data.
         let plaintext = try await Task.detached { try BackupCrypto.decrypt(data, passphrase: passphrase) }.value
-        return try await restore(plaintext: plaintext, strategy: strategy, context: context)
+        return try await restore(plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff)
+    }
+
+    /// Whether a replace of the open journal would reach the owner's other
+    /// devices: sync is on here and the open journal is the one that syncs.
+    /// The screen then offers the replace together with turning sync off.
+    static func replaceReachesOtherDevices(directory: ProfileDirectory = .shared) -> Bool {
+        SyncCoordinator.isConfigured && SyncCoordinator.isEnabled && directory.lens == .real && directory.activeProfile.isOwner
     }
 
     /// Restores a decrypted backup payload by `strategy`, first asking the
     /// user about any profile it would change or that came from another
     /// device's owner (``ProfileRestoreRequest``). `false` when they cancel,
     /// with nothing restored.
+    ///
+    /// A replace with `turningSyncOff` first turns sync off on this device,
+    /// as Turn Off Sync does, so the other devices keep the journal they
+    /// have; the copy set aside before a restore is taken as for any replace.
     @discardableResult
     func restore(
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
+        turningSyncOff: Bool = false,
     ) async throws -> Bool {
         let conflicts = profileConflicts(in: plaintext, directory: directory)
         var choices: [UUID: ProfileRestoreChoice] = [:]
@@ -1179,6 +1199,12 @@ final class BackupManager {
             choices = chosen
         }
         let replacingOwnerReal = strategy == .replace && directory.lens == .real && directory.activeProfile.isOwner
+        if replacingOwnerReal, turningSyncOff, Self.replaceReachesOtherDevices(directory: directory) {
+            // A file that cannot import leaves sync on.
+            try DataExportImport.validate(plaintext)
+            UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
+            await SyncCoordinator.shared.applySwitch()
+        }
         if replacingOwnerReal {
             await SyncCoordinator.shared.prepareForReplacement(.replace)
         }
