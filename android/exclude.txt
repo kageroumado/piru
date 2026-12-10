@@ -53,6 +53,9 @@ Piru/Intents/*
 # The folder copy holds a security-scoped bookmark, which Android has no form of; Android backs
 # up to a folder through its own grant (Android/Backup/FolderBackup+Android.swift).
 Piru/Views/Settings/FolderCopySection.swift
+# The Backup screen's Apple sections: device backup, iCloud Drive and the folder copy above. Android's
+# Backup screen shows FolderBackupSection in their place.
+Piru/Views/Settings/DevicesBackup/BackupSections.swift
 
 # Profile photos: PhotosPicker, Vision and ImageIO, none of which SkipUI has. The editor offers
 # Letters and Emoji on Android, and a restored photo draws its monogram.

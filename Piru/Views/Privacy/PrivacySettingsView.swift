@@ -223,7 +223,7 @@ private struct FilesSection: View {
         #endif
         Section {
             NavigationLink {
-                DeviceBackupsView()
+                BackupView()
             } label: {
                 HStack {
                     Label("Device Backups", systemImage: "externaldrive")

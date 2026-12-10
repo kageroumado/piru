@@ -11,6 +11,7 @@ import SwiftUI
 /// the app sees the new order on the next lookup.
 struct SourcePriorityView: View {
     @State private var states: [SubstanceStore.SourceState] = []
+    @State private var showingDatabase = false
 
     var body: some View {
         List {
@@ -23,6 +24,8 @@ struct SourcePriorityView: View {
                 Text("When several sources report the same fact, such as a dose or a duration, Piru shows the one nearest the top. Drag to set which you trust most.")
             }
             .listRowBackground(CardBackground())
+
+            SubstanceDatabaseRow(showingDatabase: $showingDatabase)
         }
         .themedPage()
         // Permanent edit mode: the reorder grips are always visible, and with no
@@ -38,6 +41,7 @@ struct SourcePriorityView: View {
                 }
             }
         }
+        .navigationDestination(isPresented: $showingDatabase) { SubstanceDatabaseView() }
         .onAppear(perform: reload)
     }
 
@@ -49,6 +53,31 @@ struct SourcePriorityView: View {
         states.move(fromOffsets: offsets, toOffset: destination)
         SubstanceStore.shared.setPrimarySourcePriority(orderedPrimarySlugs: states.map(\.slug))
         reload()
+    }
+}
+
+/// Opens the bundled substance dataset. A button rather than a link: the list
+/// stays in edit mode for the reorder grips, and edit mode keeps a row's link
+/// from opening.
+private struct SubstanceDatabaseRow: View {
+    @Binding var showingDatabase: Bool
+
+    var body: some View {
+        Section {
+            Button {
+                showingDatabase = true
+            } label: {
+                LabeledContent {
+                    Text("\(SubstanceStore.shared.count)")
+                        .foregroundStyle(Theme.secondaryLabel)
+                } label: {
+                    Label("Substance Database", systemImage: "books.vertical")
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(CardBackground())
+        }
     }
 }
 

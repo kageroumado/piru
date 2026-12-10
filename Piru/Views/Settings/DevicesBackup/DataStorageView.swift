@@ -1,0 +1,129 @@
+import SwiftData
+import SwiftUI
+
+/// Devices & Backup: where the journal is (this device, the owner's other
+/// devices, a backup), the files that carry it in and out, the copies Piru
+/// set aside, and Delete Everything.
+///
+/// The first group answers "where is my journal?", each row with its state;
+/// every row below it opens a screen of its own. The work that takes time or
+/// can fail lives in ``DataStorageModel``.
+struct DataStorageView: View {
+    @Environment(\.profileDirectory) private var directory
+    @State private var model = DataStorageModel()
+    @State private var storage = StoredCountsModel()
+    @State private var showingDelete = false
+
+    var body: some View {
+        List {
+            SyncAccountOfferSection()
+            WhereSection(storage: storage, offersSync: directory.offersSync)
+            JournalFilesSection(model: model)
+            ProtectionSection(model: model)
+            DeleteEverythingRow(onDelete: { showingDelete = true })
+                .disabled(model.isDeleting || model.isGenerating)
+        }
+        .themedPage()
+        .navigationTitle("Devices & Backup")
+        .inlineNavigationTitle()
+        .task { await model.loadRecoverable() }
+        .sheet(isPresented: $showingDelete) {
+            DeleteEverythingView(model: model)
+        }
+        .noticeAlert(model)
+    }
+}
+
+// MARK: - Where the journal is
+
+/// This device, the owner's other devices, and the backup, each valued by
+/// its state.
+private struct WhereSection: View {
+    let storage: StoredCountsModel
+    let offersSync: Bool
+
+    @Environment(\.modelContext) private var modelContext
+
+    var body: some View {
+        Section {
+            NavigationLink {
+                ThisDeviceStorageView(storage: storage)
+            } label: {
+                LabeledContent {
+                    Text("\(storage.counts.doses) entries")
+                } label: {
+                    Label { Text(ThisDevice.title) } icon: { Image(systemName: ThisDevice.symbol) }
+                }
+            }
+
+            if offersSync {
+                YourDevicesLink()
+            }
+
+            NavigationLink {
+                BackupView()
+            } label: {
+                LabeledContent {
+                    BackupRowValue()
+                } label: {
+                    Label("Backup", systemImage: "icloud")
+                }
+            }
+        }
+        .listRowBackground(CardBackground())
+        // Counted on appearance and after each dose-log commit (an import, a
+        // restore or Delete Everything moves it).
+        .task(id: DoseLogService.shared.revision) {
+            storage.refresh(context: modelContext)
+        }
+    }
+}
+
+// MARK: - Saved copies and protection
+
+private struct ProtectionSection: View {
+    let model: DataStorageModel
+
+    var body: some View {
+        Section {
+            NavigationLink {
+                SavedCopiesView(model: model)
+            } label: {
+                LabeledContent {
+                    if !model.loadingRecoverable {
+                        Text("\(model.recoverable.count)")
+                    }
+                } label: {
+                    Label("Saved Copies", systemImage: "clock.arrow.circlepath")
+                }
+            }
+
+            NavigationLink {
+                JournalProtectionView()
+            } label: {
+                Label("How Your Journal Is Protected", systemImage: "lock.shield")
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+// MARK: - Delete
+
+private struct DeleteEverythingRow: View {
+    let onDelete: () -> Void
+
+    var body: some View {
+        Section {
+            Button(role: .destructive, action: onDelete) {
+                Label {
+                    Text("Delete Everything…")
+                } icon: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(.red)
+                }
+            }
+            .listRowBackground(CardBackground())
+        }
+    }
+}

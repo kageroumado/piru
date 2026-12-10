@@ -2,37 +2,61 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Data & Backup's folder copy: the automatic backup written into a folder the
-/// user picks as well, Piru's own in Files or a cloud app's, for a shortcut or
-/// that app to carry further. Android backs up to a folder its own way
-/// (FolderBackupSection) and shows this section nowhere.
-struct FolderCopySection: View {
-    @Environment(\.modelContext) private var modelContext
+/// Backup ▸ Encrypted in a Folder: the automatic backup written into a folder
+/// the user picks as well, Piru's own in Files or a cloud app's, for a
+/// shortcut or that app to carry further. Off, the row offers Choose…; on, it
+/// names the folder and opens ``FolderBackupView``. Android backs up to a
+/// folder its own way (FolderBackupSection) and shows this row nowhere.
+struct FolderBackupRow: View {
     @State private var manager = BackupManager.shared
     @State private var showingPicker = false
-    /// A picked folder that already holds a backup, until the user says what
-    /// happens to it.
-    @State private var pendingFolder: PickedFolder?
-    @State private var failure: String?
-
-    struct PickedFolder {
-        let url: URL
-        let bookmark: Data
-        let name: String
-        let contents: BackupManager.FolderContents
-    }
 
     var body: some View {
-        Section {
-            if let name = manager.backupFolderName {
+        if let name = manager.backupFolderName {
+            NavigationLink {
+                FolderBackupView()
+            } label: {
                 LabeledContent {
-                    Text(name).foregroundStyle(Theme.secondaryLabel)
+                    Text(name)
                 } label: {
-                    Label("Folder", systemImage: "folder")
+                    Label("Encrypted in a Folder", systemImage: "folder")
                 }
-                .listRowBackground(CardBackground())
+            }
+        } else {
+            Button { showingPicker = true } label: {
+                LabeledContent {
+                    Text("Choose…").foregroundStyle(Theme.accent)
+                } label: {
+                    Label("Encrypted in a Folder", systemImage: "folder")
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .backupFolderPicker(isPresented: $showingPicker)
+        }
+    }
+}
 
-                FolderCopyStatusRow(manager: manager).listRowBackground(CardBackground())
+/// The folder backup's own screen: the folder, its last backup, and changing
+/// or turning it off.
+struct FolderBackupView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @State private var manager = BackupManager.shared
+    @State private var showingPicker = false
+
+    var body: some View {
+        List {
+            Section {
+                if let name = manager.backupFolderName {
+                    LabeledContent {
+                        Text(name).foregroundStyle(Theme.secondaryLabel)
+                    } label: {
+                        Label("Folder", systemImage: "folder")
+                    }
+                }
+
+                FolderCopyStatusRow(manager: manager)
 
                 Button {
                     Task(name: "Back up to the folder now") { await manager.backUpNow(context: modelContext) }
@@ -40,61 +64,87 @@ struct FolderCopySection: View {
                     Label("Back Up Now", systemImage: "arrow.clockwise")
                 }
                 .disabled(manager.status == .running)
-                .listRowBackground(CardBackground())
 
                 Button { showingPicker = true } label: {
                     Label("Choose Another Folder…", systemImage: "folder.badge.plus")
                 }
-                .listRowBackground(CardBackground())
 
-                Button(role: .destructive) { manager.forgetBackupFolder() } label: {
+                Button(role: .destructive) {
+                    manager.forgetBackupFolder()
+                    dismiss()
+                } label: {
                     Label("Turn Off Folder Backup", systemImage: "xmark.circle")
                 }
-                .listRowBackground(CardBackground())
-            } else {
-                Button { showingPicker = true } label: {
-                    Label("Back Up to a Folder…", systemImage: "folder.badge.plus")
+            } footer: {
+                Text("Saved each time you leave the app, encrypted with the same key as your iCloud backup. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.")
+            }
+            .listRowBackground(CardBackground())
+        }
+        .themedPage()
+        .navigationTitle("Encrypted in a Folder")
+        .inlineNavigationTitle()
+        .backupFolderPicker(isPresented: $showingPicker)
+    }
+}
+
+extension View {
+    /// The folder picker for the folder backup, with the question a picked
+    /// folder that already holds a backup asks.
+    func backupFolderPicker(isPresented: Binding<Bool>) -> some View {
+        modifier(BackupFolderPicker(isPresented: isPresented))
+    }
+}
+
+private struct BackupFolderPicker: ViewModifier {
+    struct PickedFolder {
+        let url: URL
+        let bookmark: Data
+        let name: String
+        let contents: BackupManager.FolderContents
+    }
+
+    @Binding var isPresented: Bool
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var manager = BackupManager.shared
+    /// A picked folder that already holds a backup, until the user says what
+    /// happens to it.
+    @State private var pendingFolder: PickedFolder?
+    @State private var failure: String?
+
+    func body(content: Content) -> some View {
+        content
+            .fileImporter(isPresented: $isPresented, allowedContentTypes: [.folder]) { result in
+                guard case let .success(url) = result else { return }
+                Task(name: "Pick a backup folder") { await picked(url) }
+            }
+            .confirmationDialog(
+                "This Folder Holds a Piru Backup",
+                isPresented: pendingBinding,
+                titleVisibility: .visible,
+                presenting: pendingFolder,
+            ) { folder in
+                if folder.contents == .ownBackup {
+                    Button("Merge It, Then Back Up Here") {
+                        Task(name: "Merge the folder's backup") { await merge(folder) }
+                    }
                 }
-                .listRowBackground(CardBackground())
-            }
-        } footer: {
-            if manager.backupFolderName == nil {
-                Text("Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation.")
-            } else {
-                Text("Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder.")
-            }
-        }
-        .fileImporter(isPresented: $showingPicker, allowedContentTypes: [.folder]) { result in
-            guard case let .success(url) = result else { return }
-            Task(name: "Pick a backup folder") { await picked(url) }
-        }
-        .confirmationDialog(
-            "This Folder Holds a Piru Backup",
-            isPresented: pendingBinding,
-            titleVisibility: .visible,
-            presenting: pendingFolder,
-        ) { folder in
-            if folder.contents == .ownBackup {
-                Button("Merge It, Then Back Up Here") {
-                    Task(name: "Merge the folder's backup") { await merge(folder) }
+                Button("Replace It", role: .destructive) {
+                    Task(name: "Back up to the picked folder") { await use(folder) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { folder in
+                if folder.contents == .ownBackup {
+                    Text("Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.")
+                } else {
+                    Text("This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….")
                 }
             }
-            Button("Replace It", role: .destructive) {
-                Task(name: "Back up to the picked folder") { await use(folder) }
+            .alert("Backup", isPresented: failureBinding) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(failure ?? "")
             }
-            Button("Cancel", role: .cancel) {}
-        } message: { folder in
-            if folder.contents == .ownBackup {
-                Text("Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.")
-            } else {
-                Text("This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….")
-            }
-        }
-        .alert("Backup", isPresented: failureBinding) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(failure ?? "")
-        }
     }
 
     private var pendingBinding: Binding<Bool> {

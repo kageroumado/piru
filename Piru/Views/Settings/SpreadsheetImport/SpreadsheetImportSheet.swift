@@ -26,6 +26,7 @@ struct SpreadsheetImportSheet: View {
         ) { result in
             Task { await model.load(result) }
         }
+        .task { await model.loadPendingFile() }
         .alert("Import Failed", isPresented: errorBinding, presenting: model.errorMessage) { _ in
             Button("OK", role: .cancel) {}
         } message: { message in

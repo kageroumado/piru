@@ -1,0 +1,88 @@
+import SwiftData
+import SwiftUI
+
+extension BackupManager.DeviceBackupContents {
+    var title: LocalizedStringKey {
+        switch self {
+        case .nothing: "Nothing"
+        case .settingsOnly: "Settings Only"
+        case .encryptedJournal: "Encrypted Journal"
+        case .journal: "Journal"
+        }
+    }
+
+    var detail: LocalizedStringKey {
+        switch self {
+        case .nothing: "After a restore, Piru starts empty."
+        case .settingsOnly: "Your preferences, without the journal."
+        case .encryptedJournal: "Only your Backup Key opens it."
+        case .journal: "Anyone who can read the backup can read it."
+        }
+    }
+}
+
+/// Backup ▸ Device Backup: what Apple's backup of this device takes from
+/// Piru, from the least to the most.
+struct DeviceBackupPickerView: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var backups = BackupManager.shared
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(BackupManager.DeviceBackupContents.allCases, id: \.self) { contents in
+                    DeviceBackupOptionRow(contents: contents, isSelected: backups.deviceBackupContents == contents) {
+                        choose(contents)
+                    }
+                }
+                // A journal waits in the encrypted backup: the choice stays as it was made.
+                .disabled(backups.pendingRestore != nil || backups.isChangingDeviceBackupChoice)
+            } header: {
+                Text("Include in Device Backup")
+            } footer: {
+                if backups.deviceBackupChoice == .encryptedBackup, !backups.journalExcludedFromDeviceBackups {
+                    Text("Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.")
+                } else {
+                    Text("Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.")
+                }
+            }
+            .listRowBackground(CardBackground())
+        }
+        .themedPage()
+        .navigationTitle("Device Backup")
+        .inlineNavigationTitle()
+    }
+
+    private func choose(_ contents: BackupManager.DeviceBackupContents) {
+        Task(name: "Change what device backups carry") {
+            await backups.setDeviceBackupContents(contents, context: modelContext)
+        }
+    }
+}
+
+private struct DeviceBackupOptionRow: View {
+    let contents: BackupManager.DeviceBackupContents
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(contents.title).foregroundStyle(.primary)
+                    Text(contents.detail).captionSecondary()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Theme.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}

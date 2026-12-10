@@ -1,4 +1,4 @@
-Android backs up to a folder the user picks (Android/Backup/FolderBackup+Android.swift), since it has no iCloud: the section takes the iCloud section's place, and leaving the app runs it
+Android backs up to a folder the user picks (Android/Backup/FolderBackup+Android.swift), since it has no iCloud: leaving the app runs it. The Backup screen shows its section in source (BackupView)
 
 diff --git a/Piru/App/AppLaunch.swift b/Piru/App/AppLaunch.swift
 index 0b5d8a15..c85a7c8f 100644
@@ -16,19 +16,3 @@ index 0b5d8a15..c85a7c8f 100644
          await PrivacyEffects.applySealNow()
      }
  
-diff --git a/Piru/Views/Settings/DataStorageView.swift b/Piru/Views/Settings/DataStorageView.swift
-index b9ec05ef..fa018b02 100644
---- a/Piru/Views/Settings/DataStorageView.swift
-+++ b/Piru/Views/Settings/DataStorageView.swift
-@@ -45,7 +45,11 @@ struct DataStorageView: View {
-     var body: some View {
-         List {
-             LocalStorageSection()
-+            #if os(Android)
-+                FolderBackupSection()
-+            #else
-             DeviceBackupChoiceSection()
-             ICloudBackupSection()
-             FolderCopySection()
-+            #endif
-             ExportImportSection(

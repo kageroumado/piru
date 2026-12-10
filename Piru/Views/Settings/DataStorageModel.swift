@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Every piece of work behind **Data & Backup** that takes time or can fail:
-/// generating an export, validating a picked file, enumerating the recoverable
-/// stores on disk, and running a restore or a delete.
+/// Every piece of work behind **Devices & Backup** that takes time or can fail:
+/// generating an export, validating a picked file, enumerating the saved
+/// copies on disk, and running a restore or a delete.
 ///
 /// The view keeps the presentation toggles; this keeps the results. Nothing here
 /// presents anything — a method that needs a follow-up sheet says so in its
@@ -42,7 +42,7 @@ final class DataStorageModel {
     private(set) var plainExportContentType = ExportFormat.piru.contentType
     private(set) var generatingFormat: ExportFormat?
 
-    /// Recoverable copies — loaded async (enumerating sidecars opens each store).
+    /// Saved copies — loaded async (enumerating sidecars opens each store).
     private(set) var recoverable: [RecoverableStore] = []
     private(set) var loadingRecoverable = true
 
@@ -160,7 +160,7 @@ final class DataStorageModel {
     }
 
     /// Replacing from the pending backup would reach the owner's other
-    /// devices, so the replace is offered as Turn Off Sync & Replace.
+    /// devices, so the replace is offered as Replace on This Device Only.
     var replaceTurnsSyncOff: Bool {
         if case let .plaintext(data) = pendingRestore {
             return BackupManager.replaceReachesOtherDevices(of: data)
@@ -206,7 +206,7 @@ final class DataStorageModel {
         pendingRestore != nil
     }
 
-    // MARK: - Recoverable copies
+    // MARK: - Saved copies
 
     func loadRecoverable() async {
         loadingRecoverable = true
@@ -217,7 +217,7 @@ final class DataStorageModel {
         loadingRecoverable = false
     }
 
-    /// Swaps one recoverable copy into place. `true` means the caller should
+    /// Swaps one saved copy into place. `true` means the caller should
     /// raise the "restart Piru" confirmation.
     func restoreRecoverable(_ store: RecoverableStore) -> Bool {
         guard ProfileDirectory.shared.lens == .real else { return false }

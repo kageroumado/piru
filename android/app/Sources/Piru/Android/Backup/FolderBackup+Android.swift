@@ -287,7 +287,7 @@ nonisolated enum AndroidBackupFolder {
 
 // MARK: - Settings section
 
-/// Data & Backup's backup section on Android, where ICloudBackupSection would be on iOS.
+/// The Backup screen's section on Android, where the device backup, iCloud Drive and folder rows are on iOS.
 struct FolderBackupSection: View {
     @Environment(\.modelContext) private var modelContext
     @State private var manager = FolderBackupManager.shared

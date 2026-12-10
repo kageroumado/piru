@@ -78,7 +78,7 @@ index edeffced..82ec3630 100644
 +        #else
          Section {
              NavigationLink {
-                 DeviceBackupsView()
+                 BackupView()
 @@ -237,6 +264,7 @@ private struct FilesSection: View {
                  Text("Files")
              #endif
