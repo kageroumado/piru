@@ -76,7 +76,7 @@ The pre-commit hook runs `pipeline/build/validate_curated.py` over staged curate
 ## Localization
 
 Piru ships **English, Simplified Chinese, Traditional Chinese, Spanish, Korean, French, Brazilian
-Portuguese and Russian**, and **every user-facing string must be localized**. A hardcoded `String` ships English to every
+Portuguese, Russian and Turkish**, and **every user-facing string must be localized**. A hardcoded `String` ships English to every
 other language at runtime — for a safety warning, that's a real bug, not a nicety. Add the English `Text("…")`,
 then add the translations to `translate_catalog.py` and the tables in `localization/`, and run it; don't
 hand-edit `Localizable.xcstrings`. The full workflow is in [CLAUDE.md](CLAUDE.md).
@@ -126,7 +126,7 @@ sensitive app it's the review:
 - Sources cited for every pharmacology / dose / interaction change.
 - Data changed through the pipeline, not by hand-editing the `.sqlite`.
 - Tests added or updated for changed non-UI logic; the suite passes.
-- Every new user-facing string localized (EN + zh-Hans + zh-Hant + es + ko + fr + pt-BR + ru).
+- Every new user-facing string localized (EN + zh-Hans + zh-Hant + es + ko + fr + pt-BR + ru + tr).
 - No new network calls, telemetry, or anything that moves journal data off the device (see [SECURITY.md](SECURITY.md)).
 - Verified on a real device or simulator for anything touching curves, interactions, or notifications.
 - `swiftformat --lint .` passes.

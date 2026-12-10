@@ -1,14 +1,16 @@
 import Foundation
 
 /// Settings ▸ Journal ▸ Hidden Classes: whole substance classes kept out of
-/// the Journal's history (Days, Timeline, Grouped, and the pushed timeline
-/// screen). The entries stay recorded — Search, Insights, My Meds, Active Now
-/// and exports read the full log. A Quiet med is grouped under Supplements in
-/// My Meds, so the Supplements switch also hides the doses logged from one,
-/// whatever their class. The rule follows the dose, not the med: it is the
-/// dose's own ``DoseEntry/isBackgroundMed``, stamped when it was logged, the
-/// same flag the curves read. A med made Quiet later leaves its earlier doses
-/// showing, and a med made not Quiet leaves its earlier doses hidden.
+/// the Journal's history (Days, Timeline, Grouped, the pushed timeline screen,
+/// and Jump to Date). The entries stay recorded — Search, Insights, My Meds,
+/// Active Now and exports read the full log, though Insights ▸ Usage never
+/// counts supplements or a Quiet med's doses, and leaves hidden meds out of
+/// its counts. A Quiet med is grouped under Supplements in My Meds, so the
+/// Supplements switch also hides the doses logged from one, whatever their
+/// class. The rule follows the dose, not the med: it is the dose's own
+/// ``DoseEntry/isBackgroundMed``, stamped when it was logged, the same flag
+/// the curves read. A med made Quiet later leaves its earlier doses showing,
+/// and a med made not Quiet leaves its earlier doses hidden.
 enum JournalVisibility {
     static let suite = AppIdentity.appGroup
     static let hidesSupplementsKey = "journalHidesSupplements"
@@ -25,6 +27,13 @@ enum JournalVisibility {
         if meds { families.formUnion(medFamilies) }
         guard !families.isEmpty else { return [] }
         return Set(LibraryFamily.all.filter { families.contains($0.id) }.flatMap(\.categories))
+    }
+
+    /// The classes Insights ▸ Usage and its card count nowhere: Supplements,
+    /// whatever the switch says, and the med classes while the Journal hides
+    /// them. Usage's Activity still charts each under its own pill.
+    static func leftOutOfUsage(hidingMeds: Bool) -> Set<SubstanceCategory> {
+        hiddenCategories(supplements: true, meds: hidingMeds)
     }
 
     /// Whether `entry`, in `category`, is kept out of the Journal. `.supplement`

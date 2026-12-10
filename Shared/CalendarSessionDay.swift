@@ -157,7 +157,13 @@ nonisolated extension Calendar {
     /// a day behind" report; it is invisible in the US because `firstWeekday`
     /// is already 1 there.
     var orderedShortWeekdaySymbols: [String] {
-        let symbols = shortWeekdaySymbols
+        orderedShortWeekdaySymbols(locale: locale)
+    }
+
+    func orderedShortWeekdaySymbols(locale: Locale?) -> [String] {
+        var localizedCalendar = self
+        localizedCalendar.locale = locale
+        let symbols = localizedCalendar.shortWeekdaySymbols
         guard symbols.count == 7 else { return symbols }
         let offset = (firstWeekday - 1 + 7) % 7
         return Array(symbols[offset...] + symbols[..<offset])

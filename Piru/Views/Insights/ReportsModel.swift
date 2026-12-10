@@ -72,7 +72,7 @@ final class ReportsModel {
     private func rebuildSessionSummaries(_ sessions: [Session]) {
         let clock = Date.FormatStyle.dateTime.hour().minute()
         sessionSummaries = sessions.prefix(15).compactMap { session in
-            let doses = (session.doses ?? []).sorted { $0.timestamp < $1.timestamp }
+            let doses = session.orderedDoses
             guard !doses.isEmpty else { return nil }
 
             let start = doses[0].timestamp
@@ -321,7 +321,7 @@ final class ReportsModel {
         let stackRedoses = UserDefaults(suiteName: AppIdentity.appGroup)?.bool(forKey: "stackRedoses") ?? true
         for session in sessions {
             guard selectedSessions.contains(session.id) else { continue }
-            let entries = (session.doses ?? []).sorted { $0.timestamp < $1.timestamp }
+            let entries = session.orderedDoses
             guard !entries.isEmpty else { continue }
             let dateText = session.startDate.formatted(date: .abbreviated, time: .omitted)
             if let image = SessionShareImage.render(
@@ -363,7 +363,7 @@ final class ReportsModel {
         var parts: [String] = []
         for session in sessions {
             guard selectedSessions.contains(session.id) else { continue }
-            let entries = (session.doses ?? []).sorted { $0.timestamp < $1.timestamp }
+            let entries = session.orderedDoses
             guard !entries.isEmpty else { continue }
             if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes) {
                 parts.append(export.markdown())

@@ -81,6 +81,9 @@ struct OnboardingWelcomeStep: View {
     @Environment(\.onboardingNav) private var nav
     @State private var hasICloudBackup = false
     @State private var restoring = false
+    /// The iCloud backup when this device lacks the key that sealed it, until
+    /// the key typed in opens it.
+    @State private var lockedBackup: BackupFileImport.LockedBackup?
 
     var body: some View {
         OnboardingLayout(
@@ -106,20 +109,41 @@ struct OnboardingWelcomeStep: View {
             guard available else { return }
             hasICloudBackup = await BackupManager.iCloudBackupExists()
         }
+        .backupPassphraseAlert(for: $lockedBackup) { plaintext in
+            Task(name: "Restore iCloud backup opened with a typed key") { await restore(plaintext) }
+        }
     }
 
+    // Restores only. Never turn automatic backup on from here: a restore is no
+    // consent to keep uploading, and that switch belongs to Data & Backup.
     private func restoreFromICloud() async {
         restoring = true
         defer { restoring = false }
         let manager = BackupManager.shared
         do {
-            // Restores only. Never turn automatic backup on from here: a restore
-            // is no consent to keep uploading, and that switch belongs to Data &
-            // Backup.
             try await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: modelContext)
+        } catch let error as BackupCrypto.BackupError
+            where error == .deviceKeyUnavailable || error == .emptyPassphrase {
+            // Sealed with what this device doesn't hold: the key of a device whose
+            // key never reached this one (no iCloud Keychain here), or a passphrase.
+            // The unlock asks for whichever it is.
+            if let envelope = try? await manager.iCloudBackupEnvelope() {
+                lockedBackup = BackupFileImport.LockedBackup(
+                    envelope: envelope, needsPassphrase: error == .emptyPassphrase,
+                )
+                return
+            }
         } catch {
             // Fall through — the user can try again from Data & Backup later.
         }
+        nav.advance()
+    }
+
+    private func restore(_ plaintext: Data) async {
+        restoring = true
+        defer { restoring = false }
+        let restored = try? await BackupManager.shared.restore(plaintext: plaintext, strategy: .merge, context: modelContext)
+        if restored == true { DataExportImport.refreshLiveStores(container: modelContext.container) }
         nav.advance()
     }
 }

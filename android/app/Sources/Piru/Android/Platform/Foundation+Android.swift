@@ -173,7 +173,7 @@ extension UserDefaults {
 /// the value in the style's number format, then the unit's symbol.
 nonisolated struct AndroidMeasurementFormat {
     enum Width { case wide, abbreviated, narrow }
-    enum Usage { case asProvided, general, person, food, road, liquid }
+    enum Usage { case asProvided, general, person, personWeight, food, road, liquid }
 
     let numberStyle: FloatingPointFormatStyle<Double>
 
@@ -182,6 +182,10 @@ nonisolated struct AndroidMeasurementFormat {
         numberFormatStyle: FloatingPointFormatStyle<Double> = .number,
     ) -> AndroidMeasurementFormat {
         AndroidMeasurementFormat(numberStyle: numberFormatStyle)
+    }
+
+    func locale(_ locale: Locale) -> AndroidMeasurementFormat {
+        AndroidMeasurementFormat(numberStyle: numberStyle.locale(locale))
     }
 }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_shortcut_short">Bildir</string>
+    <string name="report_shortcut_long">Sorun bildir</string>
+    <string name="report_failed">Rapor yazılamadı.</string>
+</resources>

@@ -18,10 +18,12 @@ struct ActiveSubstance: Identifiable {
     let totalDosed: Double
     let totalRemaining: Double
     let doses: [DoseInfo]
-    /// When the last of these doses falls below ``ActiveSubstanceCalculator/activeFloor``
-    /// of its amount, leaving the substance off the active list if nothing else is
-    /// logged; `nil` when the model gives no time.
+    /// When the modeled remainder falls below ``ActiveSubstanceCalculator/activeFloor``
+    /// of the logged amount, leaving the substance off the active list if nothing
+    /// else is logged; `nil` when the model gives no time.
     let activeUntil: Date?
+    /// A shared clearance pool, rather than independently cleared drinks.
+    var zeroOrderCourse: PKModel.ZeroOrderCourse?
 
     /// Identity carries the unit: a substance logged in both mL and mg yields two
     /// rows (they are not addable), and `ForEach` needs them to differ.
@@ -29,17 +31,42 @@ struct ActiveSubstance: Identifiable {
         "\(name)|\(unit)"
     }
     var eliminatedFraction: Double {
-        1 - totalRemaining / totalDosed
+        max(0, 1 - totalRemaining / totalDosed)
     }
 
     struct DoseInfo: Identifiable {
         let id = UUID()
         let amount: Double
-        let remaining: Double
+        /// Only first-order doses have an independently attributable remainder.
+        let remaining: Double?
         let timestamp: Date
-        /// How this dose enters and leaves the body. The curve and the clear-time
-        /// projections read it, so they follow the same release as ``remaining``.
+        /// This dose's release and elimination. Shared zero-order clearance reads
+        /// ``ActiveSubstance/zeroOrderCourse`` instead of summing individual tails.
         let kinetics: DoseKinetics
+    }
+
+    func remaining(at date: Date) -> Double {
+        if let course = zeroOrderCourse, let first = doses.first,
+           let zeroOrder = first.kinetics.zeroOrder {
+            return course.content(at: date).remainingMg / course.kinetics.bioavailability
+                * first.amount / zeroOrder.doseMg
+        }
+        return doses.reduce(0) { sum, dose in
+            let elapsed = date.timeIntervalSince(dose.timestamp) / 60
+            return elapsed >= 0 ? sum + dose.amount * dose.kinetics.fractionRemaining(at: elapsed) : sum
+        }
+    }
+
+    func circulating(at date: Date) -> Double {
+        if let course = zeroOrderCourse, let first = doses.first,
+           let zeroOrder = first.kinetics.zeroOrder {
+            return course.content(at: date).circulatingMg / course.kinetics.bioavailability
+                * first.amount / zeroOrder.doseMg
+        }
+        return doses.reduce(0) { sum, dose in
+            let elapsed = date.timeIntervalSince(dose.timestamp) / 60
+            return elapsed >= 0 ? sum + dose.amount * dose.kinetics.concentration(at: elapsed) : sum
+        }
     }
 }
 
@@ -78,6 +105,7 @@ enum ActiveSubstanceCalculator {
             let family: DoseQuantity.Family
         }
         var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double?, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
+        var pooled: [GroupKey: [DoseEntry]] = [:]
 
         for entry in entries {
             let substance = cachedLookup(entry.substance)
@@ -92,6 +120,12 @@ enum ActiveSubstanceCalculator {
 
             let elapsed = now.timeIntervalSince(entry.timestamp) / 60
             guard elapsed >= 0 else { continue }
+
+            if kinetics.zeroOrder != nil {
+                let key = GroupKey(name: substance?.name ?? entry.substance, family: dose.family)
+                pooled[key, default: []].append(entry)
+                continue
+            }
 
             let fraction = kinetics.fractionRemaining(at: elapsed)
             guard fraction > activeFloor else { continue }
@@ -143,7 +177,7 @@ enum ActiveSubstanceCalculator {
             }
         }
 
-        return grouped.map { _, info in
+        let firstOrder = grouped.map { _, info in
             let color = colorMap[info.name.lowercased()] ?? Theme.accent
             return ActiveSubstance(
                 name: info.name,
@@ -158,6 +192,55 @@ enum ActiveSubstanceCalculator {
                 activeUntil: info.activeUntil,
             )
         }
-        .sorted { $0.eliminatedFraction < $1.eliminatedFraction }
+        let zeroOrder = pooled.compactMap { key, entries -> ActiveSubstance? in
+            let substance = cachedLookup(key.name)
+            let sorted = entries.sorted { $0.timestamp < $1.timestamp }
+            guard let first = sorted.first,
+                  let quantity = substance?.quantity(of: first) ?? first.quantity,
+                  let kinetics = first.modeledKinetics(substance: substance)?.kinetics.zeroOrder
+            else { return nil }
+            let doses = sorted.compactMap { entry -> PKModel.ZeroOrderCourse.Dose? in
+                guard let mg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) else { return nil }
+                return PKModel.ZeroOrderCourse.Dose(timestamp: entry.timestamp, amountMg: mg)
+            }
+            let course = PKModel.ZeroOrderCourse(doses: doses, kinetics: kinetics.kinetics)
+            // Old, cleared occasions must not dilute today's remaining percentage.
+            // Keep their small residual in the pool, but use the current occasion
+            // for the displayed dose total and activity threshold.
+            var start = 0
+            var occasionMg = 0.0
+            for (index, dose) in doses.enumerated() {
+                if index == 0 || dose.timestamp > doses[index - 1].timestamp,
+                   course.content(at: dose.timestamp, includingDosesAtDate: false).remainingMg <= occasionMg * kinetics.kinetics.bioavailability * activeFloor {
+                    start = index
+                    occasionMg = 0
+                }
+                occasionMg += dose.amountMg
+            }
+            let remainingMg = course.content(at: now).remainingMg
+            let targetMg = occasionMg * kinetics.kinetics.bioavailability * activeFloor
+            guard remainingMg > targetMg else { return nil }
+            let mgPerUnit = kinetics.doseMg / first.amount
+            let info = sorted.dropFirst(start).compactMap { entry -> ActiveSubstance.DoseInfo? in
+                guard let dose = substance?.quantity(of: entry) ?? entry.quantity,
+                      let amount = dose.value(inUnitOf: quantity),
+                      let modeled = entry.modeledKinetics(substance: substance) else { return nil }
+                return ActiveSubstance.DoseInfo(amount: amount, remaining: nil, timestamp: entry.timestamp, kinetics: modeled.kinetics)
+            }
+            let titles = Set(sorted.dropFirst(start).map { DoseTitle.resolve(for: $0) })
+            return ActiveSubstance(
+                name: key.name,
+                displayName: titles.count == 1 ? (titles.first ?? key.name) : (substance?.displayTitle ?? key.name),
+                unit: first.unit, unitOf: quantity,
+                color: colorMap[key.name.lowercased()] ?? Theme.accent,
+                halfLifeMinutes: nil,
+                totalDosed: occasionMg / mgPerUnit,
+                totalRemaining: remainingMg / kinetics.kinetics.bioavailability / mgPerUnit,
+                doses: Array(info.reversed()),
+                activeUntil: course.dateUntilRemaining(targetMg),
+                zeroOrderCourse: course,
+            )
+        }
+        return (firstOrder + zeroOrder).sorted { $0.eliminatedFraction < $1.eliminatedFraction }
     }
 }

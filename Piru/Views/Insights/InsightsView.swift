@@ -37,7 +37,7 @@ final class InsightsModel {
     @ObservationIgnored private var activeComputedAt: Date = .distantPast
     private static let activeStaleAfter: TimeInterval = 60
 
-    func changeToken(substanceColors: [SubstanceColor], dailyItemCount: Int) -> Int {
+    func changeToken(substanceColors: [SubstanceColor], dailyItemCount: Int, leavingOut leftOut: Set<SubstanceCategory>) -> Int {
         var hasher = Hasher()
         hasher.combine(DoseLogService.shared.revision)
         for color in substanceColors {
@@ -45,15 +45,19 @@ final class InsightsModel {
             hasher.combine(color.tint)
         }
         hasher.combine(dailyItemCount)
+        hasher.combine(leftOut)
         return hasher.finalize()
     }
 
+    /// `leftOut` is the classes the Usage card counts nowhere, as the Usage
+    /// screen does. The other cards read every dose.
     func recompute(
         entries: [DoseEntry],
         dailyItems: [DailyDoseItem],
         substanceColors: [SubstanceColor],
+        leavingOut leftOut: Set<SubstanceCategory>,
     ) async {
-        let token = changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count)
+        let token = changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count, leavingOut: leftOut)
         if computedToken == token {
             // The In Your Body card decays with the clock even when nothing was
             // logged, so it alone is refreshed once it has gone stale.
@@ -81,7 +85,9 @@ final class InsightsModel {
         active = ActiveSubstanceCalculator.compute(from: entries, colorMap: substanceColors.colorMap)
         activeComputedAt = .now
         usage = entries.isEmpty ? nil : UsageAnalytics.windowCount(
-            entries.map(\.timestamp), range: Self.usageRange, now: .now, calendar: cal, boundaryHour: boundaryHour,
+            JournalVisibility.visible(entries, hiding: leftOut).map(\.timestamp),
+            range: Self.usageRange, now: .now, calendar: cal, boundaryHour: boundaryHour,
+            journalStart: entries.map(\.timestamp).min(),
         )
         computedToken = token
     }
@@ -140,6 +146,14 @@ struct InsightsView: View {
     /// Any note carrying a "did it work?" answer. The card appears once there
     /// is something for it to read; nobody who never rates a dose sees it.
     @Query(filter: #Predicate<SessionNote> { $0.worked != nil }) private var ratedNotes: [SessionNote]
+    /// Settings ▸ Journal ▸ Hide Meds & Other Classes, which the Usage card
+    /// follows as the Usage screen does. On the view, as in the Journal, so
+    /// Android observes it.
+    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+
+    private var leftOutOfUsage: Set<SubstanceCategory> {
+        JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds)
+    }
 
     @State private var model = InsightsModel()
     /// Whether the log holds an injectable hormone, read in `.task` rather
@@ -204,11 +218,12 @@ struct InsightsView: View {
         }
         .skinBackdrop()
         .appNavigationBar("Insights")
-        .task(id: model.changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count)) {
+        .task(id: model.changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count, leavingOut: leftOutOfUsage)) {
             await model.recompute(
                 entries: allEntries,
                 dailyItems: dailyItems,
                 substanceColors: substanceColors,
+                leavingOut: leftOutOfUsage,
             )
         }
         .task(id: DoseLogService.shared.revision) {

@@ -132,7 +132,7 @@ private struct PharmaFilterMenu: View {
     var body: some View {
         Menu {
             Picker(selection: $scope) {
-                Text("Common").tag(PharmaTableModel.Scope.common)
+                Text(.commonSubstances).tag(PharmaTableModel.Scope.common)
                 Text("All substances").tag(PharmaTableModel.Scope.all)
                 ForEach(availableCategories, id: \.self) { category in
                     Text(category.displayName).tag(PharmaTableModel.Scope.category(category))

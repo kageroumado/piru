@@ -38,6 +38,19 @@ struct DoseFormattedTests {
     }
 
     @Test
+    func `Doses below 0.1 keep two significant figures`() {
+        #expect(0.005.doseFormatted == "0.005")
+        #expect(0.0025.doseFormatted == "0.0025")
+        #expect(0.0333.doseFormatted == "0.033")
+        #expect(0.05.doseFormatted == "0.05")
+        #expect(0.099.doseFormatted == "0.099")
+        #expect(0.0000001.doseFormatted == "0")
+        #expect((-0.005).doseFormatted == "-0.005")
+        #expect((-0.0000001).doseFormatted == "0")
+        #expect(0.005.inventoryFormatted.hasSuffix("005"))
+    }
+
+    @Test
     func `Negative values`() {
         #expect((-5.0).doseFormatted == "-5")
         #expect((-0.677).doseFormatted == "-0.68")

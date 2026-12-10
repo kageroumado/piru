@@ -553,6 +553,36 @@
       "names": [
         "Caffeine"
       ]
+    },
+    {
+      "classes": [
+        "pde5Inhibitor"
+      ],
+      "why": "PDE5 inhibitors. Each one's label contraindicates nitrates (sildenafil, tadalafil, vardenafil, avanafil §4.1). Their categories route to `other`, which no rule mentions, so the nitrate pairing returned nothing.",
+      "names": [
+        "Sildenafil",
+        "Tadalafil",
+        "Vardenafil",
+        "Avanafil"
+      ]
+    },
+    {
+      "classes": [
+        "nitricOxideDonor"
+      ],
+      "why": "Nitric oxide donors: organic nitrates (nitroglycerin, isosorbide mono- and dinitrate) and alkyl nitrites (poppers). The VIAGRA label names 'organic nitrates or organic nitrites in any form' as one contraindicated group, so they share a class.",
+      "names": [
+        "Nitroglycerin",
+        "Glyceryl trinitrate",
+        "Isosorbide mononitrate",
+        "Isosorbide dinitrate",
+        "Poppers",
+        "Amyl nitrite",
+        "Isoamyl nitrite",
+        "Isobutyl nitrite",
+        "Isopropyl nitrite",
+        "Butyl nitrite"
+      ]
     }
   ]
 }

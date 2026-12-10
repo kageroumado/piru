@@ -287,11 +287,11 @@ struct QuickLogCardList: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             #else
-                ContentUnavailableView(
-                    "No Previous Substances",
-                    systemImage: "magnifyingglass",
-                    description: Text("Search for a substance to log your first entry."),
-                )
+                ContentUnavailableView {
+                    Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
+                } description: {
+                    Text("Search for a substance to log your first entry.")
+                }
             #endif
         }
 

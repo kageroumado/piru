@@ -145,8 +145,12 @@
                     let entries = (try? driver.activeContext.fetch(FetchDescriptor<DoseEntry>())) ?? []
                     let colors = (try? driver.activeContext.fetch(FetchDescriptor<SubstanceColor>())) ?? []
                     let model = UsageAnalyticsModel()
+                    let hidesMeds = UserDefaults(suiteName: JournalVisibility.suite)?.bool(forKey: JournalVisibility.hidesMedsKey) ?? false
                     for range in UsageTimeRange.allCases {
-                        await model.refresh(entries: entries, colors: colors, range: range)
+                        await model.refresh(
+                            entries: entries, colors: colors, range: range,
+                            leavingOut: JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds),
+                        )
                     }
                     return "\(UsageTimeRange.allCases.count) ranges over \(entries.count) doses"
                 },

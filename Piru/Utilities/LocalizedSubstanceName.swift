@@ -3,6 +3,7 @@ import os
 
 /// The name a substance goes by in the app's language — "Ketamina" in Spanish,
 /// "Kétamine" in French, "Cetamina" in Brazilian Portuguese, "Кетамин" in Russian,
+/// "Ketamin" in Turkish,
 /// "케타민" in Korean, "氯胺酮" in Simplified Chinese, "愷他命" in Traditional — where that language
 /// has an established one. Research chemicals and code names (2C-B, MDMA) have
 /// none and keep their canonical name.

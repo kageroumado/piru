@@ -1,20 +1,20 @@
 # Piru SQLite build report
 
-Built 2026-12-08.4 → `Piru/Data/piru-substances.sqlite` (22,007,808 bytes, sha256 `8e17782046aa5ff5560645aba22a1b608c35907bbc199bf375bd80396163c965`)
+Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha256 `aaab5b036ba03c6809af0678127775cc8124f2c0c7b4f3c356f71f65a55cf4c0`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 1,691 |
-| aliases | 6,070 |
+| aliases | 6,071 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,942 |
-| categories | 1,594 |
+| citations | 2,957 |
+| categories | 1,607 |
 | tags | 7,124 |
 | dose_ranges | 2,725 |
-| durations | 10,479 |
+| durations | 10,486 |
 | drug_community_timelines | 755 |
 | half_lives | 713 |
 | mechanisms_summary | 1,249 |
@@ -43,12 +43,12 @@ Built 2026-12-08.4 → `Piru/Data/piru-substances.sqlite` (22,007,808 bytes, sha
 | molecule_shapes | 976 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
-| substance_flags | 11 |
+| substance_flags | 13 |
 | regional_names | 6 |
-| localized_names | 4,072 |
+| localized_names | 4,761 |
 | opioid_mme | 11 |
-| interaction_rules | 95 |
-| substance_interaction_classes | 213 |
+| interaction_rules | 96 |
+| substance_interaction_classes | 227 |
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 150 | 457 | 667 | 2,334 |
+| piru-curated | 150 | 457 | 673 | 2,334 |
 | peer-review-primary | 0 | 1,001 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
@@ -167,7 +167,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | pubchem | 0 | 0 | 0 | 0 |
 | wikidata | 0 | 0 | 95 | 340 |
 | dea-orange-book | 0 | 0 | 0 | 0 |
-| pyrls | 0 | 0 | 99 | 612 |
+| pyrls | 0 | 0 | 106 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
