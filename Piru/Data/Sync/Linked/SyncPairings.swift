@@ -58,7 +58,8 @@ nonisolated struct SyncPairing: Codable, Hashable, Sendable {
 ///
 /// Each device sends all the pairings it made itself, so what one device sent replaces everything
 /// kept from it: a person it unpaired since drops out here too. A pairing is taken only from an
-/// active device of the owner's own journal, as the relay authenticated the sender.
+/// active device of the owner's own journal, as the relay authenticated the sender, and kept only
+/// while that device stays one (``prune(own:)``).
 nonisolated struct SyncAdoptedPairings: Sendable {
     static let shared = SyncAdoptedPairings(storage: KeychainSecretStorage(
         service: "glass.kagerou.piru.sync-pairings", account: "adopted", availability: .afterFirstUnlockThisDevice,
@@ -98,6 +99,18 @@ nonisolated struct SyncAdoptedPairings: Sendable {
             .map { Adopted(source: sender, pairing: $0) }
         let kept = try storage.read().flatMap { try? JSONDecoder().decode([Adopted].self, from: $0) } ?? []
         let next = Self.ordered(kept.filter { $0.source != sender } + incoming)
+        guard next != kept else { return false }
+        try save(next)
+        return true
+    }
+
+    /// Drops every pairing kept from a device that is no longer an active device of `own`'s
+    /// owner: a device removed from the journal sends no list again, so nothing else would end
+    /// what it sent. Answers whether what is kept changed.
+    @discardableResult
+    func prune(own: SyncMembershipRecord.Resolved) throws -> Bool {
+        guard let kept = try storage.read().flatMap({ try? JSONDecoder().decode([Adopted].self, from: $0) }) else { return false }
+        let next = kept.filter { own.members[$0.source]?.person == own.owner && own.isActive($0.source) }
         guard next != kept else { return false }
         try save(next)
         return true

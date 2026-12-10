@@ -232,6 +232,7 @@ extension SyncCoordinator {
               own.members[running.identity.device]?.person == own.owner, own.isActive(running.identity.device)
         else { return }
         signPresence(running)
+        forgetPairingsOfRemovedDevices(own: own)
         await followLinkedPeople(running, own: own)
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
@@ -241,6 +242,19 @@ extension SyncCoordinator {
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
+    }
+
+    /// Forgets the pairings taken from owner devices the journal has since removed
+    /// (``SyncAdoptedPairings/prune(own:)``), so a removed device's people stop being followed
+    /// and sent to from here.
+    private func forgetPairingsOfRemovedDevices(own: SyncMembershipRecord.Resolved) {
+        do {
+            if try SyncAdoptedPairings.shared.prune(own: own) {
+                log.notice("Forgot the pairings of a removed device")
+            }
+        } catch {
+            log.error("Pairings of a removed device not forgotten: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// Signs this device's `present` into its own record once a journal is shared with the owner:

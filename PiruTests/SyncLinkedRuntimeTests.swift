@@ -278,6 +278,38 @@ struct SyncLinkedRuntimeTests {
         #expect(adopted.all.isEmpty)
     }
 
+    @Test
+    func `Pairings taken from a device the journal has since removed are dropped`() throws {
+        let mac = makeDevice(), phone = makeDevice(), tablet = makeDevice(), owner = UUID()
+        var record = try SyncMembershipRecord.found(journal: UUID(), person: owner, identity: mac, name: "Mac", platform: "macOS", now: 1)
+        try record.admitDevice(phone, by: mac, now: 2)
+        try record.admitDevice(tablet, by: mac, now: 3)
+        let before = try record.resolve()
+
+        let bob = ShareIdentity.make(), sam = ShareIdentity.make(), kiri = ShareIdentity.make()
+        let fromPhone = [SyncPairing(person: bob.personID, name: "Bob", key: bob.publicKey.rawRepresentation, identity: kiri)]
+        let fromTablet = [SyncPairing(person: sam.personID, name: "Sam", key: sam.publicKey.rawRepresentation, identity: kiri)]
+        let adopted = SyncAdoptedPairings(storage: InMemorySecretStorage())
+        #expect(try adopted.take(fromPhone, from: phone.device, own: before))
+        #expect(try adopted.take(fromTablet, from: tablet.device, own: before))
+        #expect(try !adopted.prune(own: before))
+        #expect(Set(adopted.all.map(\.pairing.person)) == [bob.personID, sam.personID])
+
+        try record.remove(tablet.device, by: mac, now: 4)
+        let after = try record.resolve()
+        #expect(try adopted.prune(own: after))
+        #expect(adopted.all.map(\.pairing.person) == [bob.personID])
+        #expect(adopted.all.map(\.source) == [phone.device])
+        #expect(adopted.pairing(for: sam.personID) == nil)
+        #expect(try !adopted.prune(own: after))
+
+        // With every source gone nothing is kept, and an empty store has nothing to drop.
+        try record.remove(phone.device, by: mac, now: 5)
+        #expect(try adopted.prune(own: record.resolve()))
+        #expect(adopted.all.isEmpty)
+        #expect(try !adopted.prune(own: record.resolve()))
+    }
+
     // MARK: Gossip
 
     /// Kiri's journal, shared from her Mac with Sam, whose phone follows. Kiri adds her phone; then
