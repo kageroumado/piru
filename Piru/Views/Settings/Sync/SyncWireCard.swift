@@ -199,7 +199,7 @@ private struct SyncWireLine: View {
     }
 }
 
-private struct SyncWireShape: Shape {
+private nonisolated struct SyncWireShape: Shape {
     let branches: Int
 
     func path(in rect: CGRect) -> Path {
