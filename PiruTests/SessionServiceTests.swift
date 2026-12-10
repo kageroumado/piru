@@ -346,6 +346,22 @@ struct SessionServiceTests {
     }
 
     @Test
+    func `Ordered doses leave out a dose deleted but not yet saved`() throws {
+        let context = try makeContext()
+        let kept = insert(context, hoursFromNow: 0)
+        let removed = insert(context, hoursFromNow: 1)
+        let session = Session(startDate: kept.timestamp)
+        context.insert(session)
+        kept.session = session
+        removed.session = session
+        try context.save()
+
+        context.delete(removed)
+
+        #expect(session.orderedDoses.map(\.id) == [kept.id])
+    }
+
+    @Test
     func `Split moves the pivot and later doses into a new session`() throws {
         let context = try makeContext()
         let doses = [0.0, 1, 2, 3].map { insert(context, hoursFromNow: $0) }
