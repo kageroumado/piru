@@ -1,3 +1,25 @@
 {
-  "name": "Lorazepam"
+  "name": "Lorazepam",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "comeup": {
+          "min": 60,
+          "max": 90
+        },
+        "peak": {
+          "min": 120,
+          "max": 150
+        },
+        "offset": {
+          "min": 210,
+          "max": 250
+        }
+      },
+      "durationSource": "pmid:8098277",
+      "durationReason": "With no oral come-up in any source, the model draws full effect 30 min after the dose. Plasma peaks near 2 h (Ativan label; 1.8 h pmid:3138056, 2.1 h pmid:8098277); sedation after 2 mg is maximal at 2-3 h, lasts to about 6 h and matches placebo at 8 h (pmid:8098277, pmid:3138056); no study gives the plateau's length."
+    }
+  ]
 }
