@@ -67,6 +67,8 @@ _PIRU_CATEGORY_MAP: dict[str, str] = {
     "antifungal": "Antimicrobial",
     "antiviral": "Antimicrobial",
     "gastrointestinal": "Gastrointestinal",
+    "laxative": "Gastrointestinal",
+    "stool softener": "Gastrointestinal",
     "respiratory": "Respiratory",
     "endocrine": "Endocrine",
     "immunological": "Immunological",
@@ -82,6 +84,9 @@ def piru_category(raw_classes: Iterable[str]) -> str:
         return "Other"
     # Specific overrides take priority — first hit wins.
     priority = [
+        # Before "stimulant": pyrls labels senna and bisacodyl "Stimulant Laxative".
+        "laxative",
+        "stool softener",
         "benzodiazepine",
         "opioid agonist",
         "opioid",
