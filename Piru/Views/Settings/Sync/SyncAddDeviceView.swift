@@ -24,6 +24,16 @@ struct SyncAddDeviceView: View {
                     symbol: "checkmark.circle", title: "Device Added",
                     detail: "\(name) is getting your journal now.",
                 )
+            case let .asksToShare(name):
+                SyncJoinShareAskSection(
+                    name: name,
+                    accept: { Task(name: "Accept sharing instead") { await model.acceptShare() } },
+                    decline: { Task(name: "Decline sharing instead") { await model.declineShare() } },
+                )
+            case let .sharedInstead(name):
+                SyncJoinOutcomeSection(
+                    symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
+                )
             case .declined:
                 SyncJoinOutcomeSection(
                     symbol: "xmark.circle", title: "Not Added",
@@ -198,6 +208,26 @@ struct SyncJoinOutcomeSection: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// The other journal's owner asked to share in place of the join: Share pairs back with them,
+/// Don't Share ends it with nothing saved.
+struct SyncJoinShareAskSection: View {
+    let name: String
+    let accept: () -> Void
+    let decline: () -> Void
+
+    var body: some View {
+        SyncJoinOutcomeSection(
+            symbol: "person.2", title: "\(name) wants to share journals instead",
+            detail: "No device joins. You each keep your own journal.",
+        )
+        Section {
+            Button("Share with \(name)", action: accept)
+            Button("Don't Share", role: .cancel, action: decline)
         }
         .listRowBackground(CardBackground())
     }

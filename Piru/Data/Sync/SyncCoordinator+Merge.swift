@@ -17,8 +17,8 @@ extension SyncCoordinator {
     /// open journal is another profile's or the decoy, or the store is sealed or unavailable.
     func joinHoldings() async -> SyncJoinHoldings? {
         guard let container = await journalContainer() else { return nil }
-        let owner = await MainActor.run { SyncJoinLocalData.ownerName }
-        return try? SyncJoinLocalData.holdings(in: ModelContext(container), owner: owner)
+        let (owner, sharing) = await MainActor.run { (SyncJoinLocalData.ownerName, SyncJoinLocalData.ownerSharing) }
+        return try? SyncJoinLocalData.holdings(in: ModelContext(container), owner: owner, sharing: sharing)
     }
 
     /// Whether the owner's journal holds records a merge would add to another journal. A store

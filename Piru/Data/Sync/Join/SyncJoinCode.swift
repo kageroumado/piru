@@ -145,6 +145,63 @@ nonisolated struct SyncJoinParty: Hashable, Codable, Sendable {
     }
 }
 
+/// The owner profile's sharing identity as a pairing code carries it (``PairingCode``), sent
+/// with a side's holdings: who the other side pairs with when the two journals turn out to be two
+/// people's, and the join becomes a share between them (``SyncJoinMessage/shareInstead(_:)``).
+nonisolated struct SyncJoinSharing: Hashable, Codable, Sendable {
+    let personID: UUID
+    /// Their X25519 public key, raw.
+    let publicKey: Data
+    let name: String
+    /// The avatar's emoji or monogram letters.
+    let avatar: String
+    /// Whether ``avatar`` is an emoji.
+    let emoji: Bool
+
+    static let maxAvatarBytes = 64
+
+    init(_ code: PairingCode) {
+        personID = code.personID
+        publicKey = code.publicKey
+        name = PairingCode.cleanName(code.name)
+        var text = code.avatar.text
+        while text.utf8.count > Self.maxAvatarBytes {
+            text.removeLast()
+        }
+        avatar = text
+        emoji = code.avatar.kind == .emoji
+    }
+
+    /// Whether a decoded value is one ``init(_:)`` makes of a code that pairs.
+    var isWellFormed: Bool {
+        publicKey.count == 32 && !name.isEmpty && name == PairingCode.cleanName(name)
+            && avatar.utf8.count <= Self.maxAvatarBytes
+    }
+
+    /// The code a scan of their pairing QR would give. `nil` for a key that is no X25519 key or
+    /// an id no pairing code may carry.
+    var pairingCode: PairingCode? {
+        guard isWellFormed, personID != PiruProfile.legacyOwnerID,
+              (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: publicKey)) != nil
+        else { return nil }
+        let letters: ProfileAvatar = avatar.isEmpty ? .monogram(for: name) : .monogram(text: avatar)
+        let shown = (emoji ? ProfileAvatar.emoji(avatar) : nil) ?? letters
+        return PairingCode(personID: personID, publicKey: publicKey, name: name, avatar: shown)
+    }
+
+    /// Every field length-prefixed in a fixed order: person id (16 bytes), public key, name and
+    /// avatar (UTF-8), then one byte for ``emoji``.
+    var canonicalBytes: Data {
+        var bytes = Data()
+        bytes.appendLengthPrefixed(withUnsafeBytes(of: personID.uuid) { Data($0) })
+        bytes.appendLengthPrefixed(publicKey)
+        bytes.appendLengthPrefixed(Data(name.utf8))
+        bytes.appendLengthPrefixed(Data(avatar.utf8))
+        bytes.appendLengthPrefixed(Data([emoji ? 1 : 0]))
+        return bytes
+    }
+}
+
 /// What one side of a join holds, for the question both devices ask before two journals become
 /// one: whose journal it is and how much is in it.
 nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
@@ -158,6 +215,9 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
     /// Whether the store holds any record a join merges (``SyncJoinLocalData/hasRecords(in:)``):
     /// stock, routines or custom substances count with no entry logged.
     let hasRecords: Bool
+    /// The owner profile's sharing identity, for a join that ends as a share between two
+    /// people. `nil` from a device that could not read its own.
+    let sharing: SyncJoinSharing?
 
     static let maxCount = 100_000_000
     /// The owner's name is cut to this many UTF-8 bytes, so sealed holdings keep under the top
@@ -166,7 +226,9 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
     private static let nonceContext = Data("glass.kagerou.piru.sync.join.holdings.v1\n".utf8)
     private static let commitContext = Data("glass.kagerou.piru.sync.join.holdings.commit.v1\n".utf8)
 
-    init(owner: String, entries: Int, sessions: Int, medications: Int, hasRecords: Bool) {
+    init(
+        owner: String, entries: Int, sessions: Int, medications: Int, hasRecords: Bool, sharing: SyncJoinSharing? = nil,
+    ) {
         var cleaned = String(PairingCode.cleanName(owner).prefix(SyncJoinMessage.maxNameLength))
         while cleaned.utf8.count > Self.maxOwnerBytes {
             cleaned.removeLast()
@@ -176,16 +238,20 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
         self.sessions = min(max(0, sessions), Self.maxCount)
         self.medications = min(max(0, medications), Self.maxCount)
         self.hasRecords = hasRecords
+        self.sharing = sharing
     }
 
-    /// Whether a decoded value is one ``init(owner:entries:sessions:medications:hasRecords:)`` makes.
+    /// Whether a decoded value is one ``init(owner:entries:sessions:medications:hasRecords:sharing:)`` makes.
     var isWellFormed: Bool {
         owner.count <= SyncJoinMessage.maxNameLength && owner.utf8.count <= Self.maxOwnerBytes
             && [entries, sessions, medications].allSatisfy { (0 ... Self.maxCount).contains($0) }
+            && sharing?.isWellFormed != false
     }
 
     /// Every field, each length-prefixed in a fixed order: owner (UTF-8), then entries, sessions
-    /// and medications as u64 big-endian, then one byte for ``hasRecords``.
+    /// and medications as u64 big-endian, then one byte for ``hasRecords``, then the sharing
+    /// identity's ``SyncJoinSharing/canonicalBytes`` when there is one. The nonce and the commit
+    /// hash these bytes, so the transcript fixes the identity with the counts.
     var canonicalBytes: Data {
         var bytes = Data()
         bytes.appendLengthPrefixed(Data(owner.utf8))
@@ -193,6 +259,9 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
             bytes.appendLengthPrefixed(withUnsafeBytes(of: UInt64(count).bigEndian) { Data($0) })
         }
         bytes.appendLengthPrefixed(Data([hasRecords ? 1 : 0]))
+        if let sharing {
+            bytes.appendLengthPrefixed(sharing.canonicalBytes)
+        }
         return bytes
     }
 
@@ -268,7 +337,7 @@ nonisolated struct SyncJoinHoldingsSeal {
 
     /// From ChaChaPoly's nonce and tag around no plaintext to the most a sealed
     /// ``SyncJoinOpenedHoldings`` takes.
-    static let lengths = 28 ... 1024
+    static let lengths = 28 ... 1280
     private static let context = Data("glass.kagerou.piru.sync.join.holdings.seal.v1\n".utf8)
 
     private let material: SymmetricKey
@@ -310,6 +379,65 @@ nonisolated struct SyncJoinHoldingsSeal {
     }
 }
 
+/// "Share instead": what either device posts once both hold the confirmation, when the two
+/// journals are two people's. It asks the other owner to pair as people
+/// (``SyncJoinHoldings/sharing``) and ends the join with no device admitted.
+///
+/// `key = HKDF-SHA256(ikm: X25519(own agreement key, other's agreement key) ‖ secret,
+/// salt: transcript, info: context ‖ direction, 32 bytes)`, with `secret` and direction as
+/// ``SyncJoinHoldingsSeal`` takes them. The box is ChaChaPoly's nonce ‖ ciphertext ‖ tag over the
+/// transcript, so it opens only for the other end of the exchange the transcript names.
+///
+/// Under a typed code a relay that swapped the agreement keys can make this box for each side,
+/// as it can read their holdings; the check words then differ, so a pairing made from it counts
+/// as verified only once the person confirmed the words. Under a scanned code the relay lacks
+/// the secret and makes none.
+nonisolated struct SyncJoinShareSeal {
+    /// ChaChaPoly's nonce and tag around the 32-byte transcript.
+    static let length = 60
+    private static let context = Data("glass.kagerou.piru.sync.join.share.v1\n".utf8)
+
+    private let material: SymmetricKey
+    private let transcript: Data
+    private let mine: SyncJoinHoldingsSeal.Direction
+
+    /// This device's end for `confirmation`, in which it is the old device when `isHost`. `nil`
+    /// when the other side's agreement key is no X25519 key.
+    init?(_ confirmation: SyncJoinConfirmation, isHost: Bool, mine key: Curve25519.KeyAgreement.PrivateKey, secret: Data?) {
+        let theirs = isHost ? confirmation.guest.agreementKey : confirmation.host.agreementKey
+        guard let other = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: theirs),
+              let shared = try? key.sharedSecretFromKeyAgreement(with: other)
+        else { return nil }
+        var bytes = shared.withUnsafeBytes { Data($0) }
+        if let secret {
+            bytes.append(secret)
+        }
+        material = SymmetricKey(data: bytes)
+        transcript = confirmation.transcript
+        mine = isHost ? .fromOld : .fromNew
+    }
+
+    /// The box this device posts.
+    func sealed() throws -> Data {
+        try ChaChaPoly.seal(transcript, using: key(mine)).combined
+    }
+
+    /// Whether `sealed` is the other device's box for this exchange.
+    func opens(_ sealed: Data) -> Bool {
+        guard sealed.count == Self.length, let box = try? ChaChaPoly.SealedBox(combined: sealed),
+              let plain = try? ChaChaPoly.open(box, using: key(mine == .fromOld ? .fromNew : .fromOld))
+        else { return false }
+        return plain == transcript
+    }
+
+    private func key(_ direction: SyncJoinHoldingsSeal.Direction) -> SymmetricKey {
+        HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: material, salt: transcript, info: Self.context + Data(direction.rawValue.utf8),
+            outputByteCount: 32,
+        )
+    }
+}
+
 /// The messages of a join, in the order they must appear in the slot.
 nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// 1, new device: `SHA-256(party ‖ nonce)` over its whole ``SyncJoinParty``, so once it sees
@@ -327,8 +455,12 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// 4, old device, after a reveal that checked out: what it holds, sealed to the new device,
     /// and its own proof when the reveal carried one.
     case holdings(Data, proof: Data? = nil)
+    /// After the four above, either device: "share instead" (``SyncJoinShareSeal``).
+    case shareInstead(Data)
 
     static let nonceLength = 32
+    /// How many messages the exchange takes before both devices confirm.
+    static let exchangeLength = 4
     /// Names, the longest field a device chooses, are cut to this many characters.
     static let maxNameLength = 64
 
@@ -367,6 +499,8 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
         case let .holdings(sealed, proof):
             guard proof == nil || proof?.count == SyncJoinScanProof.length else { return nil }
             return SyncJoinHoldingsSeal.lengths.contains(sealed.count) ? message : nil
+        case let .shareInstead(sealed):
+            return sealed.count == SyncJoinShareSeal.length ? message : nil
         }
     }
 }

@@ -10,7 +10,8 @@ nonisolated struct SyncJoinSlotMessage: Hashable, Sendable {
 }
 
 /// The rendezvous a join code points at: the relay's `/v1/join/{slot}`. The slot holds at most
-/// two senders and eight messages for ten minutes, and is gone once spent.
+/// two senders and eight messages for ten minutes, and is gone once spent. An exchange takes
+/// four of the messages and each side's "share instead" one more.
 nonisolated protocol SyncJoinRendezvous: Sendable {
     /// Posts `body` to `slot` as this device's mailbox.
     func post(_ body: Data, to slot: String) async throws
@@ -454,11 +455,7 @@ nonisolated enum SyncJoinExchange {
         do {
             while true {
                 try Task.checkCancellation()
-                let left = ContinuousClock.now.duration(to: deadline)
-                guard left > .zero else { throw SyncJoinFailure.expired }
-                let remainingSeconds = Int(left.components.seconds) + (left.components.attoseconds > 0 ? 1 : 0)
-                let wait = min(25, max(1, remainingSeconds))
-                for message in try await rendezvous.messages(in: slot, after: seen(), wait: wait) {
+                for message in try await rendezvous.messages(in: slot, after: seen(), wait: longPoll(until: deadline)) {
                     switch receive(message) {
                     case .wait: continue
                     case let .post(body): try await rendezvous.post(body, to: slot)
@@ -476,6 +473,42 @@ nonisolated enum SyncJoinExchange {
                 try? await rendezvous.spend(slot)
             }
             throw error
+        }
+    }
+
+    /// Seconds one read of the slot waits: up to 25, and no longer than `deadline` leaves.
+    private static func longPoll(until deadline: ContinuousClock.Instant) throws -> Int {
+        let left = ContinuousClock.now.duration(to: deadline)
+        guard left > .zero else { throw SyncJoinFailure.expired }
+        let remainingSeconds = Int(left.components.seconds) + (left.components.attoseconds > 0 ? 1 : 0)
+        return min(25, max(1, remainingSeconds))
+    }
+
+    /// Posts this device's "share instead" to the slot of an exchange both devices confirmed.
+    /// The slot stays open for the other device to read it, which spends it once its person
+    /// answers.
+    static func shareInstead(_ seal: SyncJoinShareSeal, slot: String, rendezvous: some SyncJoinRendezvous) async throws {
+        try await rendezvous.post(SyncJoinMessage.shareInstead(seal.sealed()).encoded, to: slot)
+    }
+
+    /// Returns once `other`'s "share instead" for this exchange is in the slot. A message from
+    /// any other mailbox, or one `seal` does not open, is passed over: a relay that alters or
+    /// forges one surfaces nothing. Throws when the slot is spent or `deadline` passes, and
+    /// spends nothing itself.
+    static func awaitShareInstead(
+        _ seal: SyncJoinShareSeal, from other: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+        until deadline: ContinuousClock.Instant,
+    ) async throws {
+        var seen = SyncJoinMessage.exchangeLength
+        while true {
+            try Task.checkCancellation()
+            for message in try await rendezvous.messages(in: slot, after: seen, wait: longPoll(until: deadline)) {
+                seen = max(seen, message.number)
+                guard message.from == other.mailbox, case let .shareInstead(sealed) = SyncJoinMessage.decode(message.body),
+                      seal.opens(sealed)
+                else { continue }
+                return
+            }
         }
     }
 }

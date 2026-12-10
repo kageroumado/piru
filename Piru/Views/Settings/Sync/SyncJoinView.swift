@@ -43,6 +43,12 @@ struct SyncJoinView: View {
                     symbol: "checkmark.circle", title: "Joined",
                     detail: "Your journal is coming over from your other devices.",
                 )
+            case let .asksToShare(name):
+                SyncJoinShareAskSection(name: name, accept: model.acceptShare, decline: model.declineShare)
+            case let .sharedInstead(name):
+                SyncJoinOutcomeSection(
+                    symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
+                )
             case .declined:
                 SyncJoinEndedSection(
                     symbol: "xmark.circle",
