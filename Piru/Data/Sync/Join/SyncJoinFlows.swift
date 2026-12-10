@@ -236,6 +236,8 @@ final class SyncAddDeviceModel {
         let me = SyncJoinParty(context.identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
         let holdings = await SyncCoordinator.shared.joinHoldings()
         guard case .starting = phase else { return }
+        // A join always says what each journal holds, so none starts before this device can count its own.
+        guard let holdings else { return phase = .stopped(.unavailable) }
         self.context = context
         self.link = link
         code = invite.code
@@ -244,8 +246,8 @@ final class SyncAddDeviceModel {
         exchange = Task(name: "Add a device") {
             do {
                 let confirmation = try await SyncJoinExchange.host(
-                    code: invite.code, secret: invite.secret, me: me, journal: context.journal,
-                    holdings: holdings, rendezvous: link.rendezvous, until: deadline,
+                    code: invite.code, secret: invite.secret, me: me, agreementKey: context.identity.agreementKey,
+                    journal: context.journal, holdings: holdings, rendezvous: link.rendezvous, until: deadline,
                 )
                 // A scan that proved itself has no words to compare, so a merge is the one question.
                 phase = confirmation.scanned && confirmation.mergesJournals ? .confirmingMerge(confirmation) : .confirming(confirmation)
@@ -253,7 +255,7 @@ final class SyncAddDeviceModel {
                 return
             } catch SyncJoinFailure.expired {
                 phase = .stopped(.expired)
-            } catch SyncJoinFailure.proofMismatch {
+            } catch SyncJoinFailure.proofMismatch, SyncJoinFailure.sealMismatch {
                 phase = .declined
             } catch {
                 log.error("Join stopped: \(String(describing: error), privacy: .public)")
@@ -366,29 +368,22 @@ nonisolated enum SyncJoinLocalData {
 struct SyncJoinSetup {
     let link: SyncJoinLink
     let me: SyncJoinParty
-    /// What this device's journal holds, sent to a device that says what its own holds.
-    let holdings: SyncJoinHoldings?
+    /// The private half of `me`'s agreement key, which opens the other device's sealed holdings.
+    let agreementKey: Curve25519.KeyAgreement.PrivateKey
+    /// What this device's journal holds, sent sealed to the other device.
+    let holdings: SyncJoinHoldings
     /// Saves the joined journal's record and sync state, turns sync on and starts it.
     let install: (VerifiedSyncJoinWelcome) async throws -> Void
 
-    init(
-        link: SyncJoinLink, me: SyncJoinParty, holdings: SyncJoinHoldings? = nil,
-        install: @escaping (VerifiedSyncJoinWelcome) async throws -> Void,
-    ) {
-        self.link = link
-        self.me = me
-        self.holdings = holdings
-        self.install = install
-    }
-
-    /// This device's setup, with sync off or on. Turns nothing on.
+    /// This device's setup, with sync off or on. Turns nothing on. `nil` while this device
+    /// cannot count what its journal holds, which every join sends.
     static func current() async -> Self? {
         guard let (identity, stateDirectory) = try? await SyncCoordinator.shared.joinSetup(),
-              let link = SyncJoinLink.current(identity: identity)
+              let link = SyncJoinLink.current(identity: identity),
+              let holdings = await SyncCoordinator.shared.joinHoldings()
         else { return nil }
         let me = SyncJoinParty(identity, name: SyncDeviceInfo.name, platform: SyncDeviceInfo.platform)
-        let holdings = await SyncCoordinator.shared.joinHoldings()
-        return Self(link: link, me: me, holdings: holdings) { verified in
+        return Self(link: link, me: me, agreementKey: identity.agreementKey, holdings: holdings) { verified in
             // A device that holds records keeps a copy of them from before the merge, or does not merge.
             try await SyncCoordinator.shared.setAsideBeforeMerge()
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
@@ -421,12 +416,11 @@ struct SyncJoinSetup {
 /// link only fills the field: the exchange starts when the person taps Join. A code the camera
 /// reads starts it at once. For a typed code both devices then show
 /// the three words and the other's name, and nothing is installed, turned on or sent until the
-/// person taps They Match here, whatever the other device does. A scanned code shows the same
-/// words from the moment its reveal is posted until the other device's proof arrives, because
-/// the other device shows words whenever the reveal it reads carries no proof. Once the proofs
-/// check out there is nothing to compare: the join goes on to wait for the welcome, unless this
-/// device already holds entries, which the person confirms first
-/// (``Phase/confirmingMerge(_:)``): joining merges them into the other device's journal.
+/// person taps They Match here, whatever the other device does. A scanned code either proves
+/// itself on both devices or stops the join. Once the proofs check out there is nothing to
+/// compare: the join goes on to wait for the welcome, unless this device already holds entries,
+/// which the person confirms first (``Phase/confirmingMerge(_:)``): joining merges them into the
+/// other device's journal.
 @Observable
 final class SyncJoinModel {
     enum Phase: Hashable {
@@ -436,8 +430,7 @@ final class SyncJoinModel {
         /// is for a scanned one that came from a link.
         case confirming(SyncJoinConfirmation)
         /// This device holds entries, and the words matched or the scan proved itself: the person
-        /// says whether both journals are theirs, with both sides' holdings to read when the
-        /// other device sent its own.
+        /// says whether both journals are theirs, with both sides' holdings to read.
         case confirmingMerge(SyncJoinConfirmation)
         /// Confirmed: waiting for the other device's welcome, then joining.
         case joining(SyncJoinConfirmation)
@@ -448,8 +441,7 @@ final class SyncJoinModel {
 
     private(set) var phase = Phase.entering
     private(set) var invalidCode = false
-    /// The exchange with the other device. For a scanned code it outlives the words, which show
-    /// while it waits for the other device's proof.
+    /// The exchange with the other device, which ends with the confirmation to show.
     private var task: Task<Void, Never>?
     /// Taking the welcome and installing it, after the person confirmed.
     private var joinTask: Task<Void, Never>?
@@ -549,32 +541,24 @@ final class SyncJoinModel {
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
         guard let setup = await makeSetup() else { return phase = .stopped(.unavailable) }
         self.setup = setup
-        merges = merges || setup.holdings?.hasRecords == true
+        merges = merges || setup.holdings.hasRecords
+        let machine = SyncJoinGuest(
+            me: setup.me, agreementKey: setup.agreementKey, holdings: setup.holdings, secret: invite.secret,
+        )
         do {
             let confirmation = try await SyncJoinExchange.guest(
-                code: invite.code, machine: SyncJoinGuest(me: setup.me, secret: invite.secret, holdings: setup.holdings),
-                rendezvous: setup.link.rendezvous, until: deadline,
-                showWords: { words in
-                    if case .connecting = phase { phase = .confirming(words) }
-                },
+                code: invite.code, machine: machine, rendezvous: setup.link.rendezvous, until: deadline,
             )
-            proved(confirmation, asksFirst: asksFirst)
+            exchanged(confirmation, asksFirst: asksFirst)
         } catch {
-            exchangeStopped(error)
+            guard case .connecting = phase else { return }
+            stop(error)
         }
     }
 
-    /// The exchange ended with `confirmation`. For a scanned code the words may be up already:
-    /// the proof replaces them unless the person has answered them.
-    private func proved(_ confirmation: SyncJoinConfirmation, asksFirst: Bool) {
-        switch phase {
-        case .connecting:
-            break
-        case let .confirming(shown) where !shown.scanned && shown.transcript == confirmation.transcript:
-            break
-        default:
-            return
-        }
+    /// The exchange ended with `confirmation`, while this join still waits on it.
+    private func exchanged(_ confirmation: SyncJoinConfirmation, asksFirst: Bool) {
+        guard case .connecting = phase else { return }
         guard confirmation.scanned else { return phase = .confirming(confirmation) }
         // A scan that proved itself leaves no words to compare: the merge is the one question
         // on a device that holds entries, and an empty device that read the code with its own
@@ -587,28 +571,11 @@ final class SyncJoinModel {
         }
     }
 
-    /// The exchange failed. Once the words are up, they decide: the old device spends the slot
-    /// when its person answers them, which ends this side's wait for a proof. Only a proof that
-    /// does not check out still ends the join, since the old device then saw other keys.
-    private func exchangeStopped(_ error: any Error) {
-        switch phase {
-        case .connecting:
-            stop(error)
-        case .confirming, .confirmingMerge, .joining:
-            guard case SyncJoinFailure.proofMismatch = error else { return }
-            joinTask?.cancel()
-            phase = .declined
-        case .entering, .joined, .declined, .stopped:
-            return
-        }
-    }
-
     private func accept(_ confirmation: SyncJoinConfirmation, setup: SyncJoinSetup) async {
         do {
             let verified = try await welcome(for: confirmation, from: setup.link.inbox)
             try Task.checkCancellation()
             try await setup.install(verified)
-            task?.cancel()
             phase = .joined
         } catch {
             stop(error)
@@ -621,7 +588,7 @@ final class SyncJoinModel {
             return
         case SyncJoinFailure.expired, SyncRelayError.refused(status: 409):
             phase = .stopped(.expired)
-        case SyncJoinFailure.proofMismatch:
+        case SyncJoinFailure.proofMismatch, SyncJoinFailure.sealMismatch:
             phase = .declined
         case is SignedSyncJoinWelcome.OpenError:
             phase = .stopped(.notAdmitted)
