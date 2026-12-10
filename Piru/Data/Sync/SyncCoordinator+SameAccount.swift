@@ -61,6 +61,10 @@ extension SyncCoordinator {
     /// (``accountMerge``). Sync must not start then: started on a journal of its own, it would
     /// find the account's and start over without end.
     func joinSameAccountIfAlone(stateDirectory: URL) async -> Bool {
+        // Read first, so nothing below awaits: the question and its answer are taken and the
+        // journal joined in one turn, and a `foundRecord` cannot run between finding no record
+        // and installing one, which would found a second journal on the account.
+        let name = await MainActor.run { SyncDeviceInfo.name }
         let asked = accountMerge
         accountMerge = nil
         // The person's yes holds for this start alone: a start that does not join the journal
@@ -73,9 +77,6 @@ extension SyncCoordinator {
             if !keepsCopy { mergeCopy = nil }
         }
         guard Self.joinsByAccount, Self.isEnabled else { return true }
-        // Read before the check, so nothing awaits between finding no record and installing one:
-        // a `foundRecord` that ran in that gap would found a second journal on the account.
-        let name = await MainActor.run { SyncDeviceInfo.name }
         applyPendingReplacement(stateDirectory: stateDirectory)
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let journal = members.joinedJournal ?? Self.relayJournal().journal
@@ -217,7 +218,7 @@ extension SyncCoordinator {
     /// Settings ▸ Sharing and onboarding's sync step say Turn On Sync joins.
     func accountDeviceCount() -> Int {
         guard Self.joinsByAccount else { return 0 }
-        let device = (try? SyncIdentity.storage.read()) == nil ? nil : (try? SyncIdentity.load())?.device
+        let device = (try? SyncIdentity.saved())?.device
         return SyncSameAccount.otherDevices(except: running?.identity.device ?? device)
     }
 }

@@ -415,6 +415,12 @@ final class SyncAddDeviceModel {
         do {
             if confirmation.mergesJournals {
                 try await SyncCoordinator.shared.setAsideBeforeMerge()
+                // Setting the copy aside took a while: the same read once more, before the
+                // new device is admitted.
+                if let sharing, await sharing.theirRequestArrived() {
+                    await SyncCoordinator.shared.discardMergeCopy()
+                    return phase = .asksToShare(name: sharing.share.name)
+                }
             }
             guard var record = try context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
             let welcome = try SyncJoinAdmission.admit(
@@ -562,7 +568,6 @@ final class SyncAddDeviceModel {
         case let .asked(name):
             // The slot stays open: the new device reads the question, and this one its answer.
             exchange?.cancel()
-            turnedSyncOn = false
             phase = .askedToShare(name: name)
         case let .paired(name):
             // The slot stays open for the new device to read the answer.
@@ -593,7 +598,9 @@ final class SyncAddDeviceModel {
     private func answered(_ outcome: SyncJoinShareFlow.Outcome) {
         guard case let .askedToShare(asked) = phase else { return }
         switch outcome {
-        case let .accepted(name): phase = .sharedInstead(name: name)
+        case let .accepted(name):
+            turnedSyncOn = false
+            phase = .sharedInstead(name: name)
         case .declined: end(.shareDeclined(name: asked))
         case .failed: end(.stopped(.failed))
         }

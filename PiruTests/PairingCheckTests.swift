@@ -486,13 +486,14 @@ struct PairingLinkTrustTests {
     @Test
     func `A cleaned name cleans to itself, whatever the cut left at its end`() {
         // The cut falls after a joiner that sat between two letters, and after a space.
-        let joined = String(repeating: "a", count: 59) + "\u{0915}\u{094D}\u{200D}\u{0937}"
+        let joined = String(repeating: "a", count: 59) + "a\u{200C}b"
+        #expect(joined.count == 61)
         let spaced = String(repeating: "a", count: 59) + " b"
         for name in [joined, spaced, "Ely 🏳️‍🌈", "\u{200D} Ely \u{2066}", String(repeating: "\u{20000}", count: 64)] {
             let cleaned = PairingCode.cleanName(name)
             #expect(PairingCode.cleanName(cleaned) == cleaned)
         }
-        #expect(PairingCode.cleanName(joined).unicodeScalars.last != "\u{200D}")
+        #expect(PairingCode.cleanName(joined).unicodeScalars.last != "\u{200C}")
     }
 
     @Test

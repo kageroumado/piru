@@ -169,7 +169,7 @@ final class SyncJoinShareFlow {
         /// The other device was asked to share with `name`'s owner. No one is saved until they
         /// accept (``outcome``).
         case asked(name: String)
-        /// The other owner asked, this device's accepted and told them so: they are a paired
+        /// The other owner asked, this device accepted and told them so: they are a paired
         /// person here, under `name`.
         case paired(name: String)
         /// The person stopped at a question about the other owner's request, which was told so.
@@ -281,7 +281,8 @@ final class SyncJoinShareFlow {
                 return .asked(name: terms.localName ?? code.name)
             }
             // Told first: an acceptance that does not go out saves no one here, so this device
-            // never holds a person whose device still waits for an answer.
+            // never holds a person whose device still waits for an answer. A save that fails
+            // after it leaves their device holding this owner, who has not paired back.
             try await share.reply(.accepted)
             let person = try people.pair(code, terms.replacingKey, terms.localName)
             isPaired = true
@@ -314,9 +315,7 @@ final class SyncJoinShareFlow {
     /// asks; `nil` with ``question`` set while it does not.
     private func terms(for code: PairingCode, answering response: SyncJoinShareResponse?) -> Terms? {
         switch people.prompt(code) {
-        case .new:
-            return Terms()
-        case .alreadyPaired:
+        case .new, .alreadyPaired:
             return Terms()
         case let .keyChanged(person):
             guard response == .replaceKey else {

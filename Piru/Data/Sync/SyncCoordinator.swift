@@ -345,14 +345,17 @@ final class SyncCoordinator {
     /// fresh journal that this device founds under a new identity, from the data it holds. No
     /// record on the device is touched; linked mirrors preserve user-logged entries into local
     /// profiles, the old relay mailbox is deleted, and `leavingAccount` tells the journal's other
-    /// devices this one is leaving (``announceDeparture(undoingMerge:)``, which `undoingMerge`
-    /// marks as the undo of a merge) and removes the left journal from
+    /// devices this one is leaving (``announceDeparture(undoingMerge:stateDirectory:)``, which
+    /// `undoingMerge` marks as the undo of a merge) and removes the left journal from
     /// iCloud Keychain even when `running == nil` (e.g. unreadable membership record). With
     /// `restarting` off, sync stays stopped on the fresh journal's name until the next start.
-    func resetSync(leavingAccount: Bool = false, undoingMerge: Bool = false, restarting: Bool = true) async throws {
+    /// Answers `false`, with nothing changed, while another reset runs or before the launch
+    /// named the journal's store.
+    @discardableResult
+    func resetSync(leavingAccount: Bool = false, undoingMerge: Bool = false, restarting: Bool = true) async throws -> Bool {
         // One reset at a time: a removal merged while this one waits on the network would
         // otherwise start a second, and this one would then delete the state the second made.
-        guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return }
+        guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return false }
         isResetting = true
         defer { isResetting = false }
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
@@ -383,6 +386,7 @@ final class SyncCoordinator {
         if restarting {
             await resume()
         }
+        return true
     }
 
     /// Another device removed this one, and the record that says so arrived: sync turns off and

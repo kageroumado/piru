@@ -1176,10 +1176,13 @@ final class BackupManager {
     /// here and the replace rewrites the journal that syncs
     /// (``replacesOwnerJournal(_:strategy:directory:)``). The screen then
     /// offers the replace together with turning sync off. `plaintext` is the
-    /// backup about to be restored, when it is at hand.
+    /// backup about to be restored, when it is at hand. A backup still sealed
+    /// counts as made with every profile this device holds, as the automatic
+    /// backup is.
     static func replaceReachesOtherDevices(of plaintext: Data? = nil, directory: ProfileDirectory = .shared) -> Bool {
-        SyncCoordinator.isConfigured && SyncCoordinator.isEnabled
-            && replacesOwnerJournal(plaintext, strategy: .replace, directory: directory)
+        guard SyncCoordinator.isConfigured, SyncCoordinator.isEnabled else { return false }
+        if plaintext == nil, directory.lens == .real, directory.profiles.count > 1 { return true }
+        return replacesOwnerJournal(plaintext, strategy: .replace, directory: directory)
     }
 
     /// Whether restoring `plaintext` by `strategy` rewrites the owner's real

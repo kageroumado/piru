@@ -109,6 +109,9 @@ extension SyncCoordinator {
         case unavailable
         /// The merged journal has devices besides the two that merged.
         case blocked(SyncMergeUndo.Blocked)
+        /// This device could not leave the merged journal now: another reset is running, or the
+        /// launch has not named the journal's store yet. Nothing changed.
+        case notLeft
     }
 
     /// What stands in the way of undoing the merge on record, read from the merged journal's
@@ -133,15 +136,25 @@ extension SyncCoordinator {
     /// is relaunched, which opens the restored store and founds a fresh journal from it: an
     /// engine started before then would read the merged store still open in memory. Throws
     /// ``MergeUndoError/blocked(_:)`` and changes nothing while ``mergeUndoBlocked()`` names a
-    /// reason. A restore that fails leaves the merge on record, so the undo can run again.
+    /// reason, and ``MergeUndoError/notLeft`` while this device cannot leave the merged journal
+    /// now. A restore that fails leaves the merge on record, so the undo can run again.
     func undoMerge() async throws {
         guard let undo = SyncMergeUndoStore.current() else { throw MergeUndoError.unavailable }
         if let blocked = mergeUndoBlocked() { throw MergeUndoError.blocked(blocked) }
         let copy = SyncMergeUndoStore.copyURL(of: undo)
+        // Held from before the leave: a start that ran while the leave awaits the network
+        // would build an engine over the store about to be replaced.
+        awaitsRelaunch = true
         // Leaving first: the departure goes out while this device is still a member, and
         // nothing of the restored store is sent to the merged journal.
-        try await resetSync(leavingAccount: true, undoingMerge: true, restarting: false)
-        awaitsRelaunch = true
+        do {
+            guard try await resetSync(leavingAccount: true, undoingMerge: true, restarting: false) else {
+                throw MergeUndoError.notLeft
+            }
+        } catch {
+            awaitsRelaunch = false
+            throw error
+        }
         await prepareForReplacement(.replace)
         try StoreRecovery.restore(from: copy, settingAsideAs: StoreRecovery.mergeUndoReason)
         SyncMergeUndoStore.clear()

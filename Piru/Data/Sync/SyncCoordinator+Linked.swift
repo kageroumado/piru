@@ -730,7 +730,13 @@ extension SyncCoordinator {
     func stopSharing(with person: UUID) async throws {
         guard let state = try sharingState() else { throw LinkingError.notRunning }
         guard let identity = try running?.identity ?? SyncIdentity.saved() else { throw LinkingError.notRunning }
-        try state.members.stopSharing(with: person, journal: state.journal, by: identity, now: Self.now)
+        do {
+            try state.members.stopSharing(with: person, journal: state.journal, by: identity, now: Self.now)
+        } catch SyncLinksRecord.SignError.notShared {
+            // No share is in force, on another owner device's stop: an invite still waiting
+            // here is all there is to end.
+            try state.members.setPendingInvite(nil, for: person)
+        }
         await pass()
     }
 
