@@ -159,10 +159,13 @@ final class DataStorageModel {
         pendingRestore = .iCloud
     }
 
-    /// Replacing the open journal would reach the owner's other devices, so
-    /// the replace is offered as Turn Off Sync & Replace.
+    /// Replacing from the pending backup would reach the owner's other
+    /// devices, so the replace is offered as Turn Off Sync & Replace.
     var replaceTurnsSyncOff: Bool {
-        BackupManager.replaceReachesOtherDevices()
+        if case let .plaintext(data) = pendingRestore {
+            return BackupManager.replaceReachesOtherDevices(of: data)
+        }
+        return BackupManager.replaceReachesOtherDevices()
     }
 
     /// Runs the pending restore. A replace with `turningSyncOff` turns sync

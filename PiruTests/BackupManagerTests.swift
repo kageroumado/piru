@@ -130,12 +130,16 @@ struct BackupManagerRoundTripTests {
         context.insert(DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral))
         try context.save()
         let syncWasOn = SyncCoordinator.isEnabled
+        UserDefaults.standard.set(true, forKey: SyncCoordinator.enabledKey)
+        defer { UserDefaults.standard.set(syncWasOn, forKey: SyncCoordinator.enabledKey) }
+        // The replace is one that turns sync off, or the check below proves nothing.
+        try #require(BackupManager.replaceReachesOtherDevices())
 
         let plaintext = Data(#"{"piruExportVersion": 1, "sessions": "not an array"}"#.utf8)
         await #expect(throws: (any Error).self) {
             try await BackupManager.shared.restore(plaintext: plaintext, strategy: .replace, context: context, turningSyncOff: true)
         }
-        #expect(SyncCoordinator.isEnabled == syncWasOn)
+        #expect(SyncCoordinator.isEnabled)
         #expect(try context.fetch(FetchDescriptor<DoseEntry>()).count == 1)
     }
 }

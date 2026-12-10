@@ -1172,11 +1172,23 @@ final class BackupManager {
         return try await restore(plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff)
     }
 
-    /// Whether a replace of the open journal would reach the owner's other
-    /// devices: sync is on here and the open journal is the one that syncs.
-    /// The screen then offers the replace together with turning sync off.
-    static func replaceReachesOtherDevices(directory: ProfileDirectory = .shared) -> Bool {
-        SyncCoordinator.isConfigured && SyncCoordinator.isEnabled && directory.lens == .real && directory.activeProfile.isOwner
+    /// Whether a replace would reach the owner's other devices: sync is on
+    /// here and the replace rewrites the journal that syncs
+    /// (``replacesOwnerJournal(_:strategy:directory:)``). The screen then
+    /// offers the replace together with turning sync off. `plaintext` is the
+    /// backup about to be restored, when it is at hand.
+    static func replaceReachesOtherDevices(of plaintext: Data? = nil, directory: ProfileDirectory = .shared) -> Bool {
+        SyncCoordinator.isConfigured && SyncCoordinator.isEnabled
+            && replacesOwnerJournal(plaintext, strategy: .replace, directory: directory)
+    }
+
+    /// Whether restoring `plaintext` by `strategy` rewrites the owner's real
+    /// journal, the one that syncs: a replace with that journal open, or a
+    /// replace from a backup made with several profiles, which carries the
+    /// owner's journal whichever profile is open.
+    static func replacesOwnerJournal(_ plaintext: Data?, strategy: RestoreStrategy, directory: ProfileDirectory) -> Bool {
+        guard strategy == .replace, directory.lens == .real else { return false }
+        return directory.activeProfile.isOwner || plaintext.flatMap { DataExportImport.profilesSection(in: $0) } != nil
     }
 
     /// Restores a decrypted backup payload by `strategy`, first asking the
@@ -1187,6 +1199,8 @@ final class BackupManager {
     /// A replace with `turningSyncOff` first turns sync off on this device,
     /// as Turn Off Sync does, so the other devices keep the journal they
     /// have; the copy set aside before a restore is taken as for any replace.
+    /// Sync stays off when the restore then fails: the journal may be partly
+    /// replaced, and off keeps what is in it on this device.
     @discardableResult
     func restore(
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
@@ -1198,8 +1212,8 @@ final class BackupManager {
             guard let chosen = await ProfileRestoreRequest.shared.ask(conflicts) else { return false }
             choices = chosen
         }
-        let replacingOwnerReal = strategy == .replace && directory.lens == .real && directory.activeProfile.isOwner
-        if replacingOwnerReal, turningSyncOff, Self.replaceReachesOtherDevices(directory: directory) {
+        let replacingOwnerReal = Self.replacesOwnerJournal(plaintext, strategy: strategy, directory: directory)
+        if replacingOwnerReal, turningSyncOff, Self.replaceReachesOtherDevices(of: plaintext, directory: directory) {
             // A file that cannot import leaves sync on.
             try DataExportImport.validate(plaintext)
             UserDefaults.standard.set(false, forKey: SyncCoordinator.enabledKey)
