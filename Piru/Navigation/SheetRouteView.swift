@@ -77,7 +77,7 @@ struct SheetRouteView: View {
 
         case let .pairing(shownTo):
             NavigationStack {
-                PairingView(shownTo: shownTo)
+                AddSomeoneSheet(shownTo: shownTo)
                     .withCancellationCloseButton()
             }
 

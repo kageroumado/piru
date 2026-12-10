@@ -1,4 +1,4 @@
-// PairingView's scanner on Android, standing in for Piru/Views/Profiles/Sharing/PairingScanner+iOS.swift:
+// The add screen's scanner on Android, standing in for Piru/Views/Profiles/Sharing/PairingScanner+iOS.swift:
 // the same `PairingScannerSheet(accepts:onScan:)`, reading QR codes until one is a link `accepts`
 // takes: a Piru pairing link unless the caller says otherwise.
 // The camera and the QR reading are Skip/AndroidQRScanner.kt (CameraX and ZXing). Scan asks for
@@ -53,7 +53,7 @@ enum AndroidCamera {
 }
 
 struct PairingScannerSheet: View {
-    var title: LocalizedStringKey = "Scan Their Code"
+    var title: LocalizedStringKey = "Scan Their Invite"
     var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 

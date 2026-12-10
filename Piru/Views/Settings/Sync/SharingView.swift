@@ -1,140 +1,154 @@
 import SwiftUI
 
 extension ProfileDirectory {
-    /// Whether Sharing shows: in a build that syncs, on the owner's real journal only. Sync never
-    /// runs for the decoy or another profile.
+    /// Whether the owner's journal can be shared with people and exchanged with the owner's
+    /// devices: in a build that syncs, on the owner's real journal only. Sync never runs for the
+    /// decoy or another profile.
     var offersSync: Bool {
         SyncCoordinator.isConfigured && lens == .real && activeProfile.isOwner
     }
 }
 
-/// Settings ▸ Sharing: who has this journal. Off, it offers Add a Device and Join with a Code; on,
-/// it lists this journal's devices and the people it is shared with, each opening to remove it.
+/// Settings ▸ Sharing: the people added from their own phones, what each sees of this journal and
+/// whether they share theirs. With nobody added it is the add screen; + adds someone after that.
 struct SharingView: View {
-    /// What the off screen asked for.
-    enum TurnOn {
-        case sync
-        /// Turn sync on, then show this journal's code.
-        case addingDevice
-    }
-
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
-    /// Sync is turning on. The switch is on from its first moment, and the lists read state it
-    /// is still writing, so the on screen waits for it to finish.
-    @State private var turningOn: TurnOn?
+    @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
+    @State private var intake = InviteIntake()
 
     var body: some View {
         Group {
-            if syncOn, turningOn == nil {
-                SharingOnList()
+            if directory.people.isEmpty {
+                SharingAddScreen(intake: intake)
             } else {
-                SharingOffList(turningOn: $turningOn)
+                SharingPeopleList()
             }
         }
         .themedPage()
         .navigationTitle("Sharing")
         .inlineNavigationTitle()
-        .task(id: turningOn) {
-            guard let request = turningOn else { return }
-            let devices = SyncDevicesModel.shared
-            // Turning on joins the account's journal when it has one, and a device that just
-            // joined shows no code.
-            await devices.loadAccount()
-            let founds = devices.accountDevices == 0
-            await devices.turnOn()
-            // The task is cancelled when this screen goes: a sheet presented then would open
-            // over whatever the person moved on to.
-            let onScreen = !Task.isCancelled
-            turningOn = nil
-            if request == .addingDevice, founds, onScreen {
-                navigator.present(.syncAddDevice)
+        .toolbar {
+            if !directory.people.isEmpty {
+                ToolbarItem(placement: .platformTopBarTrailing) {
+                    Button {
+                        navigator.present(.pairing())
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel(Text("Add Someone"))
+                }
             }
         }
+        // On this screen rather than the add screen: adding the first person replaces the add
+        // screen with the list, and the step that follows stays up over it.
+        .sheet(item: $intake.step) { step in
+            NavigationStack {
+                InviteStepView(step: step, intake: intake) { intake.step = nil }
+                    .themedPage()
+                    .inlineNavigationTitle()
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { intake.step = nil }
+                        }
+                    }
+            }
+        }
+        .inviteNotices(intake)
     }
 }
 
-/// People: who the journal is shared with, what they see and since when, each opening to Stop
-/// Sharing; then the journals people share with the owner. Sharing starts from a paired person.
-private struct SharingPeopleSection: View {
-    let model: SyncPeopleModel
+/// One row per person added on this device, each opening their page.
+private struct SharingPeopleList: View {
     @Environment(\.profileDirectory) private var directory
+    @State private var model = SyncPeopleModel.shared
 
     var body: some View {
-        let shared = model.sharedWith.compactMap(directory.person(id:))
-        let sharing = model.status.linked.compactMap { directory.person(id: $0.sharer) }
-        Section {
-            if shared.isEmpty {
-                Label {
-                    Text("Only your devices have this journal.")
-                } icon: {
-                    Image(systemName: "person.2")
-                }
-                .foregroundStyle(Theme.secondaryLabel)
-            }
-            ForEach(shared) { person in
-                NavigationLink {
-                    ShareJournalView(person: person)
-                } label: {
-                    SharingPersonRow(person: person, model: model)
-                }
-            }
-            ForEach(sharing) { person in
-                NavigationLink {
-                    LinkedJournalView(person: person)
-                } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(verbatim: person.profile.name)
-                            Text("Shares their journal with you")
-                                .captionSecondary()
-                        }
-                    } icon: {
-                        ProfileAvatarView(person.profile, diameter: 28)
+        let people = directory.people
+        let lookAlike = ShareSessionView.sharedNames(people)
+        List {
+            Section {
+                ForEach(people) { person in
+                    NavigationLink {
+                        PersonPageView(personID: person.id)
+                    } label: {
+                        SharingPersonRow(
+                            person: person, model: model, offersSync: directory.offersSync,
+                            showsAddedDate: lookAlike.contains(person.id),
+                        )
                     }
                 }
             }
-        } header: {
-            Text("People")
-        } footer: {
-            #if os(Android)
-                Text("To share your journal, open someone you've paired with in People.")
-            #else
-                Text("To share your journal, open someone you've paired with in Profiles.")
-            #endif
+            .listRowBackground(CardBackground())
         }
-        .listRowBackground(CardBackground())
+        .task(id: directory.offersSync) {
+            if directory.offersSync {
+                await model.refreshWhileVisible()
+            }
+        }
     }
 }
 
-/// A person the journal is shared with: their name, what they see, and since when; a spinner while
-/// a change to their sharing runs, and a line when it failed.
+/// A person: their avatar and the name shown here, then one line for each way something is
+/// shared; a spinner while a change to it runs, and a line when it failed.
 private struct SharingPersonRow: View {
     let person: PiruPerson
     let model: SyncPeopleModel
+    let offersSync: Bool
+    /// Another person shows under a name like this one's: the row adds when this one was added.
+    let showsAddedDate: Bool
 
     var body: some View {
-        Label {
-            HStack {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: person.profile.name)
-                    if let scope = model.scope(of: person.id), let since = model.since(person.id) {
-                        Text("\(Text(scope.title)) · since \(since, format: .dateTime.day().month().year())")
-                            .captionSecondary()
+        HStack(spacing: Spacing.lg) {
+            ProfileAvatarView(person.profile, diameter: 32)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: person.profile.name)
+                Group {
+                    if showsAddedDate {
+                        Text("Added \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
                     }
-                    if model.failures[person.id] != nil {
-                        Text("That didn't work. Check your connection and try again.")
-                            .captionSecondary()
-                            .foregroundStyle(.red)
+                    if offersSync {
+                        SharingDirectionLines(person: person.id, model: model)
                     }
                 }
-                if model.working.contains(person.id) {
-                    Spacer()
-                    ProgressView()
+                .captionSecondary()
+                if model.failures[person.id] != nil {
+                    Text("That didn't work. Check your connection and try again.")
+                        .captionSecondary()
+                        .foregroundStyle(.red)
                 }
             }
-        } icon: {
-            ProfileAvatarView(person.profile, diameter: 28)
+            if model.working.contains(person.id) {
+                Spacer()
+                ProgressView()
+            }
+        }
+        .padding(.vertical, Spacing.xxs)
+    }
+}
+
+/// What the owner shares with a person and what they share back, a line each; "Nothing shared"
+/// when neither.
+private struct SharingDirectionLines: View {
+    let person: UUID
+    let model: SyncPeopleModel
+
+    var body: some View {
+        let sees = model.sees(person)
+        let theirs = model.sharesWithOwner(person)
+        switch sees {
+        case .everything: Text("Sees everything")
+        case .sessions: Text("Sees shared sessions")
+        case nil: EmptyView()
+        }
+        if sees != nil, model.isWaiting(on: person) {
+            Text("Not received yet")
+        }
+        if theirs {
+            Text("You see their journal")
+        }
+        if sees == nil, !theirs {
+            Text("Nothing shared")
         }
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// The people the owner's journal is shared with and the journals shared with the owner, for
-/// Settings ▸ Sharing and a paired person's page, with Share My Journal, Stop Sharing and Leave.
+/// Settings ▸ Sharing and a person's page there: sharing, stopping, leaving and removing.
 @Observable
 final class SyncPeopleModel {
     static let shared = SyncPeopleModel()
@@ -89,6 +89,11 @@ final class SyncPeopleModel {
         status.pending[person] != nil
     }
 
+    /// What `person` sees of the owner's journal, counting an invite they have not received yet.
+    func sees(_ person: UUID) -> SyncShareScope? {
+        scope(of: person) ?? status.pending[person]?.scope
+    }
+
     /// The people the owner's journal is shared with now, by pairing id.
     var sharedWith: [UUID] {
         status.sharedWith
@@ -110,8 +115,8 @@ final class SyncPeopleModel {
         status.linked.contains { $0.sharer == person }
     }
 
-    /// Share My Journal, turning sync on first when it is off. With someone already shared with,
-    /// it changes what they read to `scope`.
+    /// Shares the journal with `person`, turning sync on first when it is off. With someone already
+    /// shared with, it changes what they read to `scope`.
     func share(with person: UUID, scope: SyncShareScope) async {
         await run(for: person, "Journal not shared") {
             try await startSync()
@@ -130,6 +135,21 @@ final class SyncPeopleModel {
             await SyncCoordinator.shared.passReadingPeople()
         }
         return sharesWithOwner(person)
+    }
+
+    /// Someone was just added on this device. Adding someone turns Send & Receive Journal on, or
+    /// what they share could never arrive: an invite is read only while it runs. `true` asks
+    /// first instead: the switch is off while this journal has other devices, so it was turned off
+    /// by hand. `false` when it was on already or is on now.
+    func personAdded() async -> Bool {
+        guard !SyncCoordinator.isEnabled else { return false }
+        let devices = SyncDevicesModel.shared
+        await devices.load()
+        if devices.devices.count > 1 {
+            return true
+        }
+        await devices.turnOn()
+        return false
     }
 
     /// Sync running for a share; the device list shows the switch it turned on.

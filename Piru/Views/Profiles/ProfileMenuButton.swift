@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The active profile's avatar at the leading edge of every tab root once a
-/// second profile exists. Its menu lists everyone, the active one
-/// checked, then Manage Profiles.
+/// second profile exists or someone shares their journal with the owner. Its
+/// menu lists the profiles, the active one checked; then the journals shared
+/// with the owner, each opening on a tap; then Manage Profiles.
 struct ProfileMenuButton: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -23,6 +24,25 @@ struct ProfileMenuButton: View {
                 Text("Profiles")
             }
             .pickerStyle(.inline)
+            let shared = directory.linkedMirrors
+            if !shared.isEmpty {
+                Section {
+                    ForEach(shared) { sharer in
+                        Button {
+                            guard navigator.sheetStack.isEmpty else { return }
+                            navigator.present(.linkedJournal(sharer: sharer.id))
+                        } label: {
+                            Label {
+                                Text("\(sharer.name)'s Journal")
+                            } icon: {
+                                ProfileAvatarImage.image(for: sharer)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Shared with You")
+                }
+            }
             Section {
                 Button("Manage Profiles…") {
                     guard navigator.sheetStack.isEmpty else { return }
@@ -49,7 +69,8 @@ struct ProfileMenuButton: View {
 /// apart from the screen's trailing controls.
 struct ProfileToolbarItem: ToolbarContent {
     var body: some ToolbarContent {
-        if ProfileDirectory.shared.hasMultipleProfiles {
+        let directory = ProfileDirectory.shared
+        if directory.hasMultipleProfiles || !directory.linkedMirrors.isEmpty {
             #if os(macOS)
                 // The avatar draws its own glass (``ProfileGlassAvatar``), so the
                 // toolbar's shared capsule stays off.

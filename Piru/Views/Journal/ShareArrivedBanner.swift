@@ -22,10 +22,6 @@ struct ShareArrivedBanner: View {
                         Text("\(person.profile.name) shares their journal with you")
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Theme.secondaryLabel)
-                            .accessibilityHidden(true)
                     }
                     .contentShape(.rect)
                 }
@@ -33,19 +29,26 @@ struct ShareArrivedBanner: View {
                 Button {
                     withAnimation(.smooth(duration: 0.25)) { SyncArrivedShares.acknowledge(person.id) }
                 } label: {
+                    // A full 44-point target of its own. No chevron goes beside it: the two read as
+                    // one cramped control.
                     Image(systemName: "xmark")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryLabel)
-                        .minimumHitTarget()
+                        .frame(width: Layout.closeTarget, height: Layout.closeTarget)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityLabel(Text("Dismiss"))
             }
             .padding(.leading, Spacing.xl)
-            .padding(.trailing, Spacing.sm)
-            .padding(.vertical, Spacing.md)
+            .padding(.trailing, Spacing.xs)
+            .padding(.vertical, Spacing.xs)
             .themeCard()
         }
+    }
+
+    private enum Layout {
+        static let closeTarget: CGFloat = 44
     }
 }
 

@@ -1,6 +1,6 @@
-// QR codes for the pairing screen (Piru/Views/Profiles/Sharing/PairingView.swift), which iOS
+// QR codes for the add screen's invite (Piru/Views/Profiles/Sharing/PairingQRCode.swift), which iOS
 // draws with Core Image's CIQRCodeGenerator. This is the same symbol from ISO/IEC 18004: byte
-// mode, error correction level M (Core Image's "M", as PairingView asks), the smallest version
+// mode, error correction level M (Core Image's "M", as PairingQRCode asks), the smallest version
 // that holds the text, and the mask with the lowest penalty. Needs only Foundation, so
 // android/Compat/Tests/QRCodeTests decodes what it draws with Core Image's QR reader on macOS.
 

@@ -80,6 +80,12 @@ final class ShareInbox {
         do {
             let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey, scanned: scanned)
             item = .paired(person, reach: ShareReceiver.reach(of: code, scanned: scanned))
+            // Adding someone turns Send & Receive Journal on, so what they share can arrive. The
+            // question it asks for a switch turned off by hand belongs to the add screen's
+            // "What they see"; here the switch stays as it is.
+            if ProfileDirectory.shared.offersSync {
+                Task(name: "Turn on for an added person") { _ = await SyncPeopleModel.shared.personAdded() }
+            }
         } catch {
             item = .failed(error.localizedDescription)
         }

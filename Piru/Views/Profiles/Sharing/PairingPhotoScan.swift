@@ -4,11 +4,12 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Scan from Photo on the pairing and sync join screens: a photo or screenshot
-/// of a code, chosen from Photos on a phone and from files on a Mac. The first
+/// A photo or screenshot of a code, for the add screen and the sync join screen,
+/// chosen from Photos on a phone and from files on a Mac. The first
 /// QR link `accepts` takes goes to `onFound`, the same way as a camera scan; a
 /// picture without one calls `onMiss`.
 struct PairingPhotoButton: View {
+    var title: LocalizedStringKey = "Scan from Photo"
     var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onFound: (URL) -> Void
     let onMiss: () -> Void
@@ -24,7 +25,7 @@ struct PairingPhotoButton: View {
             picking = true
         } label: {
             HStack {
-                Label("Scan from Photo", systemImage: "photo")
+                Label(title, systemImage: "photo")
                 Spacer()
                 if reading { ProgressView() }
             }

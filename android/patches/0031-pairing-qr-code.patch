@@ -1,15 +1,14 @@
-PairingView draws its QR code with Core Image, which Android lacks; Android draws QRCodeMatrix (Android/Platform/QRCode+Android.swift) instead.
+PairingQRCode draws its QR code with Core Image, which Android lacks; Android draws QRCodeMatrix (Android/Platform/QRCode+Android.swift) instead.
 
-diff --git a/Piru/Views/Profiles/Sharing/PairingView.swift b/Piru/Views/Profiles/Sharing/PairingView.swift
-index f9e6f92f..fe6dd220 100644
---- a/Piru/Views/Profiles/Sharing/PairingView.swift
-+++ b/Piru/Views/Profiles/Sharing/PairingView.swift
-@@ -155,6 +155,15 @@ struct PairingView: View {
+diff --git a/Piru/Views/Profiles/Sharing/PairingQRCode.swift b/Piru/Views/Profiles/Sharing/PairingQRCode.swift
+--- a/Piru/Views/Profiles/Sharing/PairingQRCode.swift
++++ b/Piru/Views/Profiles/Sharing/PairingQRCode.swift
+@@ -7,7 +7,16 @@
  struct PairingQRCode: View {
      let text: String
  
 +#if os(Android)
-+    var body: some View {
+     var body: some View {
 +        if let matrix = QRCodeMatrix(text) {
 +            AndroidQRCodeView(matrix: matrix)
 +                .padding(Spacing.lg)
@@ -17,10 +16,11 @@ index f9e6f92f..fe6dd220 100644
 +        }
 +    }
 +#else
-     var body: some View {
++    var body: some View {
          if let image = Self.image(for: text) {
              Image(decorative: image, scale: 1)
-@@ -173,6 +182,7 @@ struct PairingQRCode: View {
+                 .interpolation(.none)
+@@ -25,6 +34,7 @@
          guard let output = filter.outputImage else { return nil }
          return CIContext().createCGImage(output, from: output.extent)
      }

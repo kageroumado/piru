@@ -3,9 +3,9 @@ import Vision
 import VisionKit
 
 /// The camera, reading QR codes until one is a link `accepts` takes: a Piru pairing link unless
-/// the caller says otherwise. The title says whose code: a person's by default.
+/// the caller says otherwise. The title says whose code: a person's invite by default.
 struct PairingScannerSheet: View {
-    var title: LocalizedStringKey = "Scan Their Code"
+    var title: LocalizedStringKey = "Scan Their Invite"
     var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 
