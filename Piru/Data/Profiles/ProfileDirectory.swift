@@ -594,18 +594,22 @@ final class ProfileDirectory {
     /// `pairedAs` is the local profile known to hold the key they have for
     /// this phone; `nil` keeps the one already recorded, or for someone new,
     /// takes the active profile, whose code is the one shown back to them.
+    ///
+    /// `localName` shows them under a name of the user's on this device from this save on
+    /// (``PiruPerson/localName``); `nil` leaves the name they show under as it is.
     @discardableResult
     func savePerson(
         personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, pairedAs: UUID? = nil,
-        replacingKey: Bool = false,
+        replacingKey: Bool = false, localName: String? = nil,
     ) throws -> PiruPerson {
         let trimmed = PairingCode.cleanName(name)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
         guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
             throw DirectoryError.unknownProfile
         }
+        let shownAs = localName.map(PairingCode.cleanName).flatMap { $0.isEmpty ? nil : $0 }
         var next = pairedPeople
-        let person: PiruPerson
+        var person: PiruPerson
         if let index = next.firstIndex(where: { $0.id == personID }) {
             // Paired in the other journal: no person here.
             guard next[index].profile.lens == owner.lens else { throw DirectoryError.unknownProfile }
@@ -619,6 +623,7 @@ final class ProfileDirectory {
                 profile: updated.profile, ownName: updated.ownName, publicKey: publicKey, pairedAt: updated.pairedAt,
                 pairedAs: pairedAs ?? updated.pairedAs,
             )
+            if let shownAs { person.setLocalName(shownAs) }
             next[index] = person
         } else {
             var paired = PiruPerson.new(
@@ -631,6 +636,7 @@ final class ProfileDirectory {
             // A person belongs to the journal they were paired in.
             paired.profile.role = owner.role
             paired.pairedAs = pairedAs ?? activeProfileID
+            if let shownAs { paired.setLocalName(shownAs) }
             person = paired
             next.append(person)
         }

@@ -511,4 +511,38 @@ nonisolated enum SyncJoinExchange {
             }
         }
     }
+
+    /// Posts this device's owner's answer to the other device's "share instead". The slot stays
+    /// open for the other device to read it.
+    static func shareAnswer(
+        _ answer: SyncJoinShareAnswer, _ seal: SyncJoinShareSeal, slot: String, rendezvous: some SyncJoinRendezvous,
+    ) async throws {
+        try await rendezvous.post(SyncJoinMessage.shareAnswer(seal.sealed(answer)).encoded, to: slot)
+    }
+
+    /// Returns `other`'s answer to this device's "share instead" once it is in the slot. Its own
+    /// "share instead" for this exchange counts as accepted: both owners asked for the same
+    /// pairing. A message from any other mailbox, or a box `seal` does not open, is passed over.
+    /// Throws when the slot is spent or `deadline` passes, and spends nothing itself.
+    static func awaitShareAnswer(
+        _ seal: SyncJoinShareSeal, from other: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+        until deadline: ContinuousClock.Instant,
+    ) async throws -> SyncJoinShareAnswer {
+        var seen = SyncJoinMessage.exchangeLength
+        while true {
+            try Task.checkCancellation()
+            for message in try await rendezvous.messages(in: slot, after: seen, wait: longPoll(until: deadline)) {
+                seen = max(seen, message.number)
+                guard message.from == other.mailbox else { continue }
+                switch SyncJoinMessage.decode(message.body) {
+                case let .shareAnswer(sealed):
+                    if let answer = seal.answer(in: sealed) { return answer }
+                case let .shareInstead(sealed) where seal.opens(sealed):
+                    return .accepted
+                default:
+                    continue
+                }
+            }
+        }
+    }
 }

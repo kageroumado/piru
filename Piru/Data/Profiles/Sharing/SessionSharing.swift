@@ -352,11 +352,13 @@ enum ShareReceiver {
     ///
     /// `scanned` is a camera scan in person; only then does a code shown back
     /// to one of this phone's profiles say which profile they paired with.
+    /// `localName` is the name the user gave someone new on this device.
     @discardableResult
     static func pair(
         with code: PairingCode,
         replacingKey: Bool = false,
         scanned: Bool = false,
+        localName: String? = nil,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
     ) throws -> PiruPerson {
@@ -375,7 +377,7 @@ enum ShareReceiver {
         let known = directory.person(id: code.personID)
         return try directory.savePerson(
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
-            publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey,
+            publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
     }
 }

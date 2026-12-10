@@ -34,7 +34,7 @@ struct SyncAddDeviceView: View {
                 SyncJoinOutcomeSection(
                     symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
                 )
-            case .declined:
+            case .declined, .shareDeclined:
                 SyncJoinOutcomeSection(
                     symbol: "xmark.circle", title: "Not Added",
                     detail: "Nothing was shared with the other device. To add it, start again with a new code.",

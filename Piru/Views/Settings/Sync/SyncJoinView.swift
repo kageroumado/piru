@@ -44,12 +44,16 @@ struct SyncJoinView: View {
                     detail: "Your journal is coming over from your other devices.",
                 )
             case let .asksToShare(name):
-                SyncJoinShareAskSection(name: name, accept: model.acceptShare, decline: model.declineShare)
+                SyncJoinShareAskSection(
+                    name: name,
+                    accept: { Task(name: "Accept sharing instead") { await model.acceptShare() } },
+                    decline: { Task(name: "Decline sharing instead") { await model.declineShare() } },
+                )
             case let .sharedInstead(name):
                 SyncJoinOutcomeSection(
                     symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
                 )
-            case .declined:
+            case .declined, .shareDeclined:
                 SyncJoinEndedSection(
                     symbol: "xmark.circle",
                     detail: "Nothing was joined or shared. To join, start again with a new code.",

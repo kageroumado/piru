@@ -260,24 +260,28 @@ final class SyncAddDeviceModel {
         /// The join ended as a share: the other owner is a paired person here, and no device
         /// was admitted.
         case sharedInstead(name: String)
+        /// The other owner declined this device's "share instead": the person it saved for the
+        /// share is unpaired again, and no device was admitted.
+        case shareDeclined(name: String)
         case declined
         case stopped(SyncJoinProblem)
     }
 
     private(set) var phase = Phase.starting
-    /// "Share instead" is on its way to the new device.
-    private(set) var isSharing = false
-    /// This device's part in "share instead", once the exchange confirmed and both journals
+    /// This device's side of "share instead", once the exchange confirmed and both journals
     /// name an owner to pair with.
-    private var share: SyncJoinShare?
-    /// The person confirmed the words.
-    private var matched = false
+    private var sharing: SyncJoinShareFlow?
     /// The exchange with the new device, then the wait for its "share instead".
     private var exchange: Task<Void, Never>?
     private var context: SyncCoordinator.JoinContext?
     private var link: SyncJoinLink?
     private var code: SyncJoinCode?
+    private let people: SyncJoinPeople
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+
+    init(people: SyncJoinPeople = SyncJoinPeople()) {
+        self.people = people
+    }
 
     func start() async {
         guard case .starting = phase else { return }
@@ -311,12 +315,12 @@ final class SyncAddDeviceModel {
                     journal: context.journal, holdings: holdings, rendezvous: link.rendezvous, until: deadline,
                 )
                 // A scan that proved itself has no words to compare, so a merge is the one question.
-                share = SyncJoinShare(
+                watch(SyncJoinShare(
                     confirmation, isHost: true, agreementKey: context.identity.agreementKey, secret: invite.secret,
                     slot: invite.code.slot, rendezvous: link.rendezvous,
-                )
+                ), until: deadline)
                 phase = confirmation.scanned && confirmation.mergesJournals ? .confirmingMerge(confirmation) : .confirming(confirmation)
-                await watchForShare(until: deadline)
+                await watchForShare()
             } catch is CancellationError {
                 return
             } catch SyncJoinFailure.expired {
@@ -340,7 +344,7 @@ final class SyncAddDeviceModel {
         let confirmation: SyncJoinConfirmation
         switch phase {
         case let .confirming(asked) where asked.mergesJournals:
-            matched = true
+            sharing?.confirmWords()
             return phase = .confirmingMerge(asked)
         case let .confirming(asked), let .confirmingMerge(asked):
             confirmation = asked
@@ -386,12 +390,21 @@ final class SyncAddDeviceModel {
     }
 
     /// Cancel, or the sheet closing: ends the exchange and spends the code unless it is done.
+    /// With the new device's "share instead" unanswered, it declines it.
     func cancel() {
         exchange?.cancel()
         switch phase {
         // After "share instead" the slot stays open for the new device to read it.
-        case .added, .sharedInstead, .declined, .stopped: return
-        default: break
+        case .added, .sharedInstead, .shareDeclined, .declined, .stopped:
+            return
+        case .asksToShare:
+            // The slot stays open for the new device to read the answer.
+            phase = .declined
+            guard let sharing else { return }
+            Task(name: "Decline sharing instead") { await sharing.decline() }
+            return
+        default:
+            break
         }
         phase = .declined
         guard let link, let code else { return }
@@ -402,57 +415,111 @@ final class SyncAddDeviceModel {
     /// people in place of a join.
     var shareInsteadName: String? {
         switch phase {
-        case .confirming, .confirmingMerge: share?.name
+        case .confirming, .confirmingMerge: sharing?.share.name
         default: nil
         }
     }
 
+    /// "Share instead" is on its way to the new device, or its owner is being saved.
+    var isSharing: Bool {
+        sharing?.isPairing ?? false
+    }
+
+    /// The exchange whose check words the person compares before this device pairs with the
+    /// other owner, while a share is on offer or asked for. The screen shows the words and
+    /// calls ``confirmWords()`` when the person goes on from them. `nil` once the code was
+    /// scanned or the words confirmed.
+    var shareWordsToConfirm: SyncJoinConfirmation? {
+        switch phase {
+        case .confirming, .confirmingMerge, .asksToShare: sharing?.wordsToConfirm
+        default: nil
+        }
+    }
+
+    /// What the person answers before the other owner is saved (``answerShare(_:)``): they
+    /// look like someone already paired on this device.
+    var shareQuestion: SyncJoinShareQuestion? {
+        sharing?.question
+    }
+
+    /// What the other owner said to this device's "share instead", once their device answered.
+    var shareAnswer: SyncJoinShareAnswer? {
+        sharing?.answer
+    }
+
+    /// The person compared the check words on this device's screen and went on from it.
+    func confirmWords() {
+        sharing?.confirmWords()
+    }
+
     /// "Share with <name> Instead": tells the new device, saves its owner as a paired person, and
-    /// ends the join with no device admitted. The pairing counts as verified when the code was
-    /// scanned or the person confirmed the words.
+    /// ends the join with no device admitted. Does nothing until the code was scanned or the
+    /// person confirmed the words, and waits on ``shareQuestion`` when it asks one.
     func shareInstead() async {
-        guard let share, !isSharing, shareInsteadName != nil else { return }
-        let verified = share.confirmation.scanned || matched
-        guard let code = share.code(verified: verified) else { return }
-        isSharing = true
-        defer { isSharing = false }
-        exchange?.cancel()
-        do {
-            try await share.send()
-            try ShareReceiver.pair(with: code, scanned: verified)
-        } catch {
-            log.error("Share instead not sent: \(String(describing: error), privacy: .public)")
-            return phase = .stopped(.failed)
-        }
-        phase = .sharedInstead(name: code.name)
+        guard let sharing, shareInsteadName != nil else { return }
+        await took(sharing.pair())
     }
 
-    /// The answer to ``Phase/asksToShare(name:)``: pairs back with the new device's owner.
+    /// The answer to ``Phase/asksToShare(name:)``: pairs back with the new device's owner and
+    /// tells it so, under the conditions of ``shareInstead()``.
     func acceptShare() async {
-        guard case .asksToShare = phase, let share else { return }
-        let verified = share.confirmation.scanned || matched
-        guard let code = share.code(verified: verified) else { return }
-        do {
-            try ShareReceiver.pair(with: code, scanned: verified)
-            phase = .sharedInstead(name: code.name)
-        } catch {
-            log.error("Share instead not accepted: \(String(describing: error), privacy: .public)")
-            phase = .stopped(.failed)
-        }
-        await share.spend()
+        guard case .asksToShare = phase, let sharing else { return }
+        await took(sharing.pair())
     }
 
-    /// Declines ``Phase/asksToShare(name:)``: nothing is saved, and the code is spent.
+    /// The answer to ``shareQuestion``. Stopping declines the new device's "share instead" when
+    /// it asked, and otherwise leaves the join where it was.
+    func answerShare(_ response: SyncJoinShareResponse) async {
+        guard let sharing, sharing.question != nil else { return }
+        await took(sharing.pair(answering: response))
+    }
+
+    /// Declines ``Phase/asksToShare(name:)``: nothing is saved, and the new device is told.
     func declineShare() async {
-        guard case .asksToShare = phase else { return }
-        await decline()
+        guard case .asksToShare = phase, let sharing else { return }
+        exchange?.cancel()
+        phase = .declined
+        await sharing.decline()
+    }
+
+    private func took(_ step: SyncJoinShareFlow.Step) async {
+        switch step {
+        case .refused, .asks:
+            break
+        case let .paired(name):
+            // The slot stays open: each device reads what the other sent.
+            exchange?.cancel()
+            phase = .sharedInstead(name: name)
+        case .declined:
+            exchange?.cancel()
+            phase = .declined
+        case .failed:
+            exchange?.cancel()
+            phase = .stopped(.failed)
+            if let link, let code {
+                try? await link.rendezvous.spend(code.slot)
+            }
+        }
+    }
+
+    /// Keeps this device's side of "share instead" for an exchange that can end as one.
+    private func watch(_ share: SyncJoinShare?, until deadline: ContinuousClock.Instant) {
+        guard let share else { return }
+        let flow = SyncJoinShareFlow(share, people: people, until: deadline)
+        flow.answered = { [weak self] answer in self?.answered(answer) }
+        sharing = flow
+    }
+
+    private func answered(_ answer: SyncJoinShareAnswer) {
+        guard answer == .declined, case let .sharedInstead(name) = phase else { return }
+        phase = .shareDeclined(name: name)
     }
 
     /// Waits for the new device's "share instead" while this device still asks its question.
-    private func watchForShare(until deadline: ContinuousClock.Instant) async {
-        guard let share, await (try? share.arrives(until: deadline)) != nil, !Task.isCancelled else { return }
+    private func watchForShare() async {
+        guard let sharing, await sharing.theirRequest() else { return }
         switch phase {
-        case .confirming, .confirmingMerge: phase = .asksToShare(name: share.name)
+        case .confirming, .confirmingMerge: phase = .asksToShare(name: sharing.share.name)
         default: break
         }
     }
@@ -517,11 +584,8 @@ struct SyncJoinSetup {
     let holdings: SyncJoinHoldings
     /// Saves the joined journal's record and sync state, turns sync on and starts it.
     let install: (VerifiedSyncJoinWelcome) async throws -> Void
-    /// Saves the other journal's owner as a paired person, for a join that ends as a share:
-    /// the path a scanned pairing code takes, `verified` standing for a scan in person.
-    var pair: (PairingCode, _ verified: Bool) throws -> Void = { code, verified in
-        _ = try ShareReceiver.pair(with: code, scanned: verified)
-    }
+    /// The people paired on this device, for a join that ends as a share.
+    var people = SyncJoinPeople()
 
     /// This device's setup, with sync off or on. Turns nothing on. `nil` while this device
     /// cannot count what its journal holds, which every join sends.
@@ -590,19 +654,18 @@ final class SyncJoinModel {
         /// The join ended as a share: the other owner is a paired person here, and nothing was
         /// installed.
         case sharedInstead(name: String)
+        /// The other owner declined this device's "share instead": the person it saved for the
+        /// share is unpaired again, and nothing was installed.
+        case shareDeclined(name: String)
         case declined
         case stopped(SyncJoinProblem)
     }
 
     private(set) var phase = Phase.entering
     private(set) var invalidCode = false
-    /// "Share instead" is on its way to the other device.
-    private(set) var isSharing = false
-    /// This device's part in "share instead", once the exchange confirmed and both journals
+    /// This device's side of "share instead", once the exchange confirmed and both journals
     /// name an owner to pair with.
-    private var share: SyncJoinShare?
-    /// The person confirmed the words, or what a scanned code asked.
-    private var matched = false
+    private var sharing: SyncJoinShareFlow?
     /// The welcome is being installed, which nothing interrupts.
     private var installing = false
     /// The exchange with the other device, which ends with the confirmation to show, then the
@@ -656,8 +719,7 @@ final class SyncJoinModel {
         activeCode = code
         invalidCode = false
         merges = hasEntries
-        share = nil
-        matched = false
+        sharing = nil
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
         task = Task(name: "Join with a code") { await exchange(invite, asksFirst: asksFirst) }
@@ -671,7 +733,7 @@ final class SyncJoinModel {
         let confirmation: SyncJoinConfirmation
         switch phase {
         case let .confirming(asked) where merges:
-            matched = true
+            sharing?.confirmWords()
             return phase = .confirmingMerge(asked)
         case let .confirming(asked), let .confirmingMerge(asked):
             confirmation = asked
@@ -679,7 +741,7 @@ final class SyncJoinModel {
             return
         }
         guard !isSharing else { return }
-        matched = true
+        sharing?.confirmWords()
         phase = .joining(confirmation)
         joinTask = Task(name: "Join the journal") { await accept(confirmation, setup: setup) }
     }
@@ -692,7 +754,15 @@ final class SyncJoinModel {
         phase = .declined
     }
 
+    /// Cancel, or the sheet closing: ends the join and spends the code unless it is done. With
+    /// the other device's "share instead" unanswered, it declines it.
     func cancel() {
+        if case .asksToShare = phase, let sharing {
+            // The slot stays open for the other device to read the answer.
+            activeCode = nil
+            phase = .declined
+            Task(name: "Decline sharing instead") { await sharing.decline() }
+        }
         spendActiveSlot()
         task?.cancel()
         joinTask?.cancel()
@@ -700,7 +770,7 @@ final class SyncJoinModel {
 
     private func spendActiveSlot() {
         switch phase {
-        case .joined, .sharedInstead, .declined, .stopped: return
+        case .joined, .sharedInstead, .shareDeclined, .declined, .stopped: return
         default: break
         }
         guard let rendezvous = setup?.link.rendezvous, let slot = activeCode?.slot else { return }
@@ -719,10 +789,10 @@ final class SyncJoinModel {
             let confirmation = try await SyncJoinExchange.guest(
                 code: invite.code, machine: machine, rendezvous: setup.link.rendezvous, until: deadline,
             )
-            share = SyncJoinShare(
+            watch(SyncJoinShare(
                 confirmation, isHost: false, agreementKey: setup.agreementKey, secret: invite.secret,
                 slot: invite.code.slot, rendezvous: setup.link.rendezvous,
-            )
+            ), people: setup.people)
             exchanged(confirmation, asksFirst: asksFirst)
         } catch {
             guard case .connecting = phase else { return }
@@ -767,59 +837,114 @@ final class SyncJoinModel {
     /// people in place of a join.
     var shareInsteadName: String? {
         switch phase {
-        case .confirming, .confirmingMerge: share?.name
+        case .confirming, .confirmingMerge: sharing?.share.name
         default: nil
         }
     }
 
-    /// "Share with <name> Instead": tells the other device, saves its owner as a paired person,
-    /// and ends the join with nothing installed. The pairing counts as verified when the code
-    /// was scanned or the person confirmed the words.
-    func shareInstead() async {
-        guard let share, let setup, !isSharing, shareInsteadName != nil else { return }
-        let verified = share.confirmation.scanned || matched
-        guard let code = share.code(verified: verified) else { return }
-        isSharing = true
-        defer { isSharing = false }
-        task?.cancel()
-        do {
-            try await share.send()
-            try setup.pair(code, verified)
-        } catch {
-            log.error("Share instead not sent: \(String(describing: error), privacy: .public)")
-            cancel()
-            return phase = .stopped(.failed)
-        }
-        // The slot stays open for the other device to read what was sent.
-        activeCode = nil
-        phase = .sharedInstead(name: code.name)
+    /// "Share instead" is on its way to the other device, or its owner is being saved.
+    var isSharing: Bool {
+        sharing?.isPairing ?? false
     }
 
-    /// The answer to ``Phase/asksToShare(name:)``: pairs back with the other device's owner.
-    func acceptShare() {
-        guard case .asksToShare = phase, let share, let setup else { return }
-        let verified = share.confirmation.scanned || matched
-        guard let code = share.code(verified: verified) else { return }
-        cancel()
-        do {
-            try setup.pair(code, verified)
-            phase = .sharedInstead(name: code.name)
-        } catch {
-            log.error("Share instead not accepted: \(String(describing: error), privacy: .public)")
+    /// The exchange whose check words the person compares before this device pairs with the
+    /// other owner, while a share is on offer or asked for. The screen shows the words and
+    /// calls ``confirmWords()`` when the person goes on from them. `nil` once the code was
+    /// scanned or the words confirmed.
+    var shareWordsToConfirm: SyncJoinConfirmation? {
+        switch phase {
+        case .confirming, .confirmingMerge, .asksToShare: sharing?.wordsToConfirm
+        default: nil
+        }
+    }
+
+    /// What the person answers before the other owner is saved (``answerShare(_:)``): they
+    /// look like someone already paired on this device.
+    var shareQuestion: SyncJoinShareQuestion? {
+        sharing?.question
+    }
+
+    /// What the other owner said to this device's "share instead", once their device answered.
+    var shareAnswer: SyncJoinShareAnswer? {
+        sharing?.answer
+    }
+
+    /// The person compared the check words on this device's screen and went on from it.
+    func confirmWords() {
+        sharing?.confirmWords()
+    }
+
+    /// "Share with <name> Instead": tells the other device, saves its owner as a paired person,
+    /// and ends the join with nothing installed. Does nothing until the code was scanned or the
+    /// person confirmed the words, and waits on ``shareQuestion`` when it asks one.
+    func shareInstead() async {
+        guard let sharing, shareInsteadName != nil else { return }
+        await took(sharing.pair())
+    }
+
+    /// The answer to ``Phase/asksToShare(name:)``: pairs back with the other device's owner and
+    /// tells it so, under the conditions of ``shareInstead()``.
+    func acceptShare() async {
+        guard case .asksToShare = phase, let sharing else { return }
+        await took(sharing.pair())
+    }
+
+    /// The answer to ``shareQuestion``. Stopping declines the other device's "share instead"
+    /// when it asked, and otherwise leaves the join where it was.
+    func answerShare(_ response: SyncJoinShareResponse) async {
+        guard let sharing, sharing.question != nil else { return }
+        await took(sharing.pair(answering: response))
+    }
+
+    /// Declines ``Phase/asksToShare(name:)``: nothing is saved, and the other device is told.
+    func declineShare() async {
+        guard case .asksToShare = phase, let sharing else { return }
+        endWithSlotOpen(.declined)
+        await sharing.decline()
+    }
+
+    private func took(_ step: SyncJoinShareFlow.Step) {
+        switch step {
+        case .refused, .asks:
+            break
+        case let .paired(name):
+            endWithSlotOpen(.sharedInstead(name: name))
+        case .declined:
+            endWithSlotOpen(.declined)
+        case .failed:
+            spendActiveSlot()
+            task?.cancel()
+            joinTask?.cancel()
             phase = .stopped(.failed)
         }
     }
 
-    /// Declines ``Phase/asksToShare(name:)``: nothing is saved, and the code is spent.
-    func declineShare() {
-        guard case .asksToShare = phase else { return }
-        decline()
+    /// Ends the join in `phase` and leaves the code unspent: the other device still reads what
+    /// this one sent.
+    private func endWithSlotOpen(_ phase: Phase) {
+        activeCode = nil
+        task?.cancel()
+        joinTask?.cancel()
+        self.phase = phase
+    }
+
+    /// Keeps this device's side of "share instead" for an exchange that can end as one.
+    private func watch(_ share: SyncJoinShare?, people: SyncJoinPeople) {
+        guard let share else { return }
+        let flow = SyncJoinShareFlow(share, people: people, until: deadline)
+        flow.answered = { [weak self] answer in self?.answered(answer) }
+        sharing = flow
+    }
+
+    private func answered(_ answer: SyncJoinShareAnswer) {
+        guard answer == .declined, case let .sharedInstead(name) = phase else { return }
+        phase = .shareDeclined(name: name)
     }
 
     /// Waits for the other device's "share instead" while this join still asks or waits for the
     /// welcome. One that arrives once the welcome is being installed changes nothing.
     private func watchForShare() async {
-        guard let share, await (try? share.arrives(until: deadline)) != nil, !Task.isCancelled else { return }
+        guard let sharing, await sharing.theirRequest() else { return }
         switch phase {
         case .confirming, .confirmingMerge:
             break
@@ -828,7 +953,7 @@ final class SyncJoinModel {
         default:
             return
         }
-        phase = .asksToShare(name: share.name)
+        phase = .asksToShare(name: sharing.share.name)
     }
 
     private func stop(_ error: any Error) {

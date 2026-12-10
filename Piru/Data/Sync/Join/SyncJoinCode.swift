@@ -389,13 +389,20 @@ nonisolated struct SyncJoinHoldingsSeal {
 /// transcript, so it opens only for the other end of the exchange the transcript names.
 ///
 /// Under a typed code a relay that swapped the agreement keys can make this box for each side,
-/// as it can read their holdings; the check words then differ, so a pairing made from it counts
-/// as verified only once the person confirmed the words. Under a scanned code the relay lacks
-/// the secret and makes none.
+/// as it can read their holdings; the check words then differ, so a device pairs from it only
+/// once its person confirmed the words (``SyncJoinShareFlow/isAuthenticated``). Under a scanned
+/// code the relay lacks the secret and makes none.
+///
+/// The device that reads one answers with a second box (``SyncJoinShareAnswer``), sealed the same
+/// way under its own context over the transcript and one byte for the answer, so the device that
+/// asked learns whether the other owner paired back.
 nonisolated struct SyncJoinShareSeal {
     /// ChaChaPoly's nonce and tag around the 32-byte transcript.
     static let length = 60
+    /// The same around the transcript and the answer's byte.
+    static let answerLength = 61
     private static let context = Data("glass.kagerou.piru.sync.join.share.v1\n".utf8)
+    private static let answerContext = Data("glass.kagerou.piru.sync.join.share.answer.v1\n".utf8)
 
     private let material: SymmetricKey
     private let transcript: Data
@@ -419,23 +426,50 @@ nonisolated struct SyncJoinShareSeal {
 
     /// The box this device posts.
     func sealed() throws -> Data {
-        try ChaChaPoly.seal(transcript, using: key(mine)).combined
+        try ChaChaPoly.seal(transcript, using: key(mine, Self.context)).combined
     }
 
     /// Whether `sealed` is the other device's box for this exchange.
     func opens(_ sealed: Data) -> Bool {
         guard sealed.count == Self.length, let box = try? ChaChaPoly.SealedBox(combined: sealed),
-              let plain = try? ChaChaPoly.open(box, using: key(mine == .fromOld ? .fromNew : .fromOld))
+              let plain = try? ChaChaPoly.open(box, using: key(theirs, Self.context))
         else { return false }
         return plain == transcript
     }
 
-    private func key(_ direction: SyncJoinHoldingsSeal.Direction) -> SymmetricKey {
+    /// This device's owner's answer to the other device's "share instead", as the box it posts.
+    func sealed(_ answer: SyncJoinShareAnswer) throws -> Data {
+        try ChaChaPoly.seal(transcript + Data([answer.rawValue]), using: key(mine, Self.answerContext)).combined
+    }
+
+    /// The other owner's answer in `sealed`, or `nil` for anything but their device's answer box
+    /// for this exchange: one from another exchange, one this device made, a "share instead" box.
+    func answer(in sealed: Data) -> SyncJoinShareAnswer? {
+        guard sealed.count == Self.answerLength, let box = try? ChaChaPoly.SealedBox(combined: sealed),
+              let plain = try? ChaChaPoly.open(box, using: key(theirs, Self.answerContext)),
+              plain.count == transcript.count + 1, plain.prefix(transcript.count) == transcript, let byte = plain.last
+        else { return nil }
+        return SyncJoinShareAnswer(rawValue: byte)
+    }
+
+    private var theirs: SyncJoinHoldingsSeal.Direction {
+        mine == .fromOld ? .fromNew : .fromOld
+    }
+
+    private func key(_ direction: SyncJoinHoldingsSeal.Direction, _ context: Data) -> SymmetricKey {
         HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: material, salt: transcript, info: Self.context + Data(direction.rawValue.utf8),
+            inputKeyMaterial: material, salt: transcript, info: context + Data(direction.rawValue.utf8),
             outputByteCount: 32,
         )
     }
+}
+
+/// What the other owner said to "share instead".
+nonisolated enum SyncJoinShareAnswer: UInt8, Hashable, Sendable {
+    /// They paired back.
+    case accepted = 1
+    /// They saved no one.
+    case declined = 2
 }
 
 /// The messages of a join, in the order they must appear in the slot.
@@ -457,6 +491,9 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     case holdings(Data, proof: Data? = nil)
     /// After the four above, either device: "share instead" (``SyncJoinShareSeal``).
     case shareInstead(Data)
+    /// The device that read the other's "share instead": its owner's answer
+    /// (``SyncJoinShareSeal/sealed(_:)``).
+    case shareAnswer(Data)
 
     static let nonceLength = 32
     /// How many messages the exchange takes before both devices confirm.
@@ -501,6 +538,8 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
             return SyncJoinHoldingsSeal.lengths.contains(sealed.count) ? message : nil
         case let .shareInstead(sealed):
             return sealed.count == SyncJoinShareSeal.length ? message : nil
+        case let .shareAnswer(sealed):
+            return sealed.count == SyncJoinShareSeal.answerLength ? message : nil
         }
     }
 }
