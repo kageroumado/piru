@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Your journal is on 2 other devices": that Turn On Sync joins the account's journal with no code.
+/// "Your journal is on 2 other devices": what turning the switch on joins with no code.
 struct SyncAccountDevicesLine: View {
     let count: Int
 
@@ -34,11 +34,9 @@ enum SyncSameAccountWait {
     }
 }
 
-/// Settings ▸ Sharing, on: that no other device has answered yet, with Join with a Code. Its
-/// parent runs the wait: a `.task` here would sit on a view the `List` drops while it is empty.
-struct SharingWaitingSection: View {
-    @Environment(\.appNavigator) private var navigator
-
+/// Your Devices, on: no other device has answered yet. Its parent runs the wait: a `.task` here
+/// would sit on a view the `List` drops while it is empty.
+struct SyncWaitingSection: View {
     var body: some View {
         Section {
             Label {
@@ -46,12 +44,52 @@ struct SharingWaitingSection: View {
             } icon: {
                 Image(systemName: "hourglass")
             }
-            Button {
-                navigator.present(.syncJoin())
-            } label: {
-                Label("Join with a Code", systemImage: "keyboard")
-            }
         }
         .listRowBackground(CardBackground())
+    }
+}
+
+/// The offer at the top of Devices & Backup on a device that is not yet one of the journal's
+/// while the owner's Apple Account has the journal on others: how many, and the button that adds
+/// this one. A device with entries of its own is asked first whether both journals are theirs.
+/// ``YourDevicesLink``, on the same screen, loads the count.
+struct SyncAccountOfferSection: View {
+    @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
+    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
+    @State private var model = SyncDevicesModel.shared
+
+    var body: some View {
+        if directory.offersSync, !isOn, model.accountDevices > 0 {
+            Section {
+                Label {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        SyncAccountDevicesLine(count: model.accountDevices)
+                        Text("This device is signed in to the same Apple Account.")
+                            .captionSecondary()
+                    }
+                } icon: {
+                    Image(systemName: "laptopcomputer.and.iphone")
+                }
+                Button {
+                    Task(name: "Add this device to the account's journal") {
+                        await model.turnOn()
+                        if model.accountMerge != nil {
+                            navigator.present(.syncAccountMerge)
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(ThisDevice.add)
+                        if model.isBusy {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(model.isBusy)
+            }
+            .listRowBackground(CardBackground())
+        }
     }
 }

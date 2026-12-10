@@ -430,10 +430,13 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case shareInbox
     /// The journal `sharer` shares with the owner, from the Journal's notice that it arrived.
     case linkedJournal(sharer: UUID)
-    /// Settings ▸ Sharing ▸ Add a Device: this device's join code, then the prompt to add the device.
+    /// Your Devices ▸ Connect with a Code, opening on the face that fits this device: its own
+    /// code when it holds a journal, the camera when it is empty.
     case syncAddDevice
-    /// Join with a Code: the new device's side. `code` and `secret` come from a scanned or
-    /// tapped `piru://sync-join` link (``SyncJoinInvite``).
+    /// The question before this device's journal and the Apple Account's become one.
+    case syncAccountMerge
+    /// Connect with a Code, opening on the side that takes a code. `code` and `secret` come from
+    /// a scanned or tapped `piru://sync-join` link (``SyncJoinInvite``).
     case syncJoin(code: String? = nil, secret: Data? = nil)
     /// Entry detail sheet. Carries the entry's stable `id` with `timestamp`
     /// as the resolution fallback (see `PushRoute` — same compatibility

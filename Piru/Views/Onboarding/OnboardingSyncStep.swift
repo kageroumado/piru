@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// Sync, offered once and left off unless the user turns it on. It comes before import, so a second
-/// device can bring the journal over before anything else is added. Shown only in a build that
-/// syncs (``SyncCoordinator/isConfigured``); Settings ▸ Sharing turns it on and off later.
+/// Your other devices, offered once. It comes before import, so a second device can bring the
+/// journal over before anything else is added. Shown only in a build that sends and receives
+/// (``SyncCoordinator/isConfigured``); Settings ▸ Devices & Backup ▸ Your Devices has it later.
 ///
-/// When sync is on elsewhere on this account, the step says on how many devices, and Turn On Sync
-/// joins them and stays here until one answers; after 30 s it says it is waiting and offers a code.
+/// When the Apple Account already has the journal on other devices, the step says on how many,
+/// and its button adds this one and stays here until one answers; after 30 s it says it is
+/// waiting and offers a code. Otherwise it offers the code alone.
 struct OnboardingSyncStep: View {
     @Environment(\.onboardingNav) private var nav
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
-    @State private var joining = false
-    /// Turn On Sync is joining the account's journal: the wait is written when it returns, so the
-    /// footer shows no button until then.
+    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
+    @State private var connecting = false
+    /// The button is adding this device to the account's journal: the wait is written when it
+    /// returns, so the footer shows no button until then.
     @State private var turningOn = false
     @State private var model = SyncDevicesModel.shared
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
@@ -21,33 +22,34 @@ struct OnboardingSyncStep: View {
         since > 0 && waitedFor == since
     }
 
+    private var onAccount: Bool {
+        model.accountDevices > 0
+    }
+
     var body: some View {
         OnboardingLayout(
-            title: "Sync your journal",
-            subtitle: "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on.",
+            title: onAccount ? "Your journal is on your other devices" : "Have Piru on another device?",
+            subtitle: onAccount
+                ? "This device is signed in to the same Apple Account."
+                : "Bring your journal over with a code from that device.",
         ) {
-            OnboardingIconHero(symbol: "arrow.triangle.2.circlepath")
+            OnboardingIconHero(symbol: "laptopcomputer.and.iphone")
         } mid: {
             VStack(spacing: 18) {
-                if model.accountDevices > 0, !syncOn {
+                if onAccount, !isOn {
                     SyncAccountDevicesLine(count: model.accountDevices)
                         .font(.headline)
                         .padding(.horizontal, Spacing.xxxl)
                 }
                 OnboardingBulletRow(
                     symbol: "lock.shield",
-                    title: "Sealed on this device",
-                    detail: "Each change is encrypted here and sealed to your other devices and the people you share with.",
-                )
-                OnboardingBulletRow(
-                    symbol: "tray.and.arrow.down",
-                    title: "Deleted once delivered",
-                    detail: "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
+                    title: "Encrypted end to end",
+                    detail: "Only your devices and the people you share with can read your journal.",
                 )
                 OnboardingBulletRow(
                     symbol: "person.2",
                     title: "You choose who",
-                    detail: "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.",
+                    detail: "A person sees your journal only after you share it with them.",
                 )
             }
             .onboardingGroupedCard()
@@ -56,49 +58,54 @@ struct OnboardingSyncStep: View {
         } footer: {
             if turningOn {
                 ProgressView()
-            } else if syncOn, since > 0, !hasWaited {
+            } else if isOn, since > 0, !hasWaited {
                 HStack(spacing: Spacing.md) {
                     ProgressView()
-                    Text("Joining your journal…")
+                    Text("Getting your journal…")
                 }
                 .foregroundStyle(Theme.secondaryLabel)
-            } else if syncOn {
+            } else if isOn {
                 if hasWaited {
                     Text("Waiting for your other device. Open Piru there.")
                         .multilineTextAlignment(.center)
                         .foregroundStyle(Theme.secondaryLabel)
-                    GlassPillButton(title: "Join with a Code", prominence: .neutral) { joining = true }
+                    GlassPillButton(title: "Connect with a Code", prominence: .neutral) { connecting = true }
                 }
                 GlassPillButton(title: "Continue", action: nav.advance)
-            } else {
-                GlassPillButton(title: "Turn On Sync") {
-                    let joinsAccount = model.accountDevices > 0
-                    turningOn = joinsAccount
-                    syncOn = true
-                    Task(name: "Turn on sync") {
+            } else if onAccount {
+                GlassPillButton(title: ThisDevice.add) {
+                    turningOn = true
+                    isOn = true
+                    Task(name: "Add this device to the account's journal") {
                         await SyncCoordinator.shared.applySwitch()
                         turningOn = false
                     }
-                    if !joinsAccount {
-                        nav.advance()
-                    }
                 }
-                GlassPillButton(title: "Join with a Code", prominence: .neutral) { joining = true }
+                GlassPillButton(title: "Connect with a Code", prominence: .neutral) { connecting = true }
+                GlassPillButton(title: "Not Now", prominence: .neutral, action: nav.advance)
+            } else {
+                GlassPillButton(title: "Connect with a Code") { connecting = true }
                 GlassPillButton(title: "Not Now", prominence: .neutral, action: nav.advance)
             }
         }
         .task { await model.loadAccount() }
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
-        // A welcome answered the join: the journal is on its way, so onboarding goes on.
+        // A welcome answered: the journal is on its way, so onboarding goes on.
         .onChange(of: since) { old, new in
-            if old > 0, new == 0, syncOn {
+            if old > 0, new == 0, isOn {
                 nav.advance()
             }
         }
-        // Onboarding covers the app's own sheets, so it presents the join screen itself. A Mac
+        // A code connected this device: the same.
+        .onChange(of: connecting) { _, open in
+            if !open, isOn, since == 0 {
+                nav.advance()
+            }
+        }
+        // Onboarding covers the app's own sheets, so it presents the code screen itself. A Mac
         // sheet sizes to its content and a List has none, so it takes the frame the app's other
         // sheets get from SheetStackPresenter.
-        .sheet(isPresented: $joining) {
+        .sheet(isPresented: $connecting) {
             NavigationStack {
                 SyncJoinView()
             }

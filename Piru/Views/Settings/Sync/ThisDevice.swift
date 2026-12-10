@@ -43,6 +43,16 @@ enum ThisDevice {
         }
     }
 
+    /// The button that makes this device one of the journal's.
+    static var add: LocalizedStringResource {
+        switch kind {
+        case .iPhone: "Add This iPhone"
+        case .iPad: "Add This iPad"
+        case .mac: "Add This Mac"
+        case .phone: "Add This Phone"
+        }
+    }
+
     static var symbol: String {
         switch kind {
         case .iPhone: "iphone"

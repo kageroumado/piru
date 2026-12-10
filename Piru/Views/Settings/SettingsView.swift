@@ -132,14 +132,14 @@ private struct ScreensSection: View {
                 NavigationLink {
                     ProfilesSettingsView()
                 } label: {
-                    Label("Profiles", systemImage: "person.2")
+                    Label("Profiles", systemImage: "person.crop.circle")
                 }
             #endif
             if directory.offersSync {
                 NavigationLink {
                     SharingView()
                 } label: {
-                    Label("Sharing", systemImage: "arrow.triangle.2.circlepath")
+                    Label("Sharing", systemImage: "person.2")
                 }
             }
             NavigationLink {
@@ -160,7 +160,7 @@ private struct ScreensSection: View {
             NavigationLink {
                 DataStorageView()
             } label: {
-                Label("Data & Backup", systemImage: "externaldrive")
+                Label("Devices & Backup", systemImage: "laptopcomputer.and.iphone")
             }
             NavigationLink {
                 TabsSettingsView()

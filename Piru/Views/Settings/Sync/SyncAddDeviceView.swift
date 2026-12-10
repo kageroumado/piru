@@ -1,8 +1,13 @@
 import SwiftUI
 
-/// Add a Device, on the device that has the journal: the QR code and the code, a countdown, then
-/// "Add <device>?": with the three words to compare for a typed code, without them for a scan.
+/// Connect with a Code, on the device that shows its code: the QR code and the code, a countdown,
+/// then "Add <device> to your devices?": with the three words to compare for a typed code, without
+/// them for a scan. A device that holds entries of its own brings the merge question instead.
 struct SyncAddDeviceView: View {
+    /// Switches the sheet to taking the other device's code; `nil` on a device that only shows its own.
+    var switchFace: (() -> Void)?
+    /// Leaves for Sharing; `nil` where there is no Sharing to go to.
+    var openSharing: (() -> Void)?
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncAddDeviceModel()
 
@@ -14,27 +19,54 @@ struct SyncAddDeviceView: View {
                     .listRowBackground(CardBackground())
             case let .showing(invite, expires):
                 SyncJoinCodeSection(invite: invite, expires: expires)
+                if let switchFace {
+                    Section {
+                        Button(action: switchFace) {
+                            Label("Scan or Type a Code Instead", systemImage: "qrcode.viewfinder")
+                        }
+                    }
+                    .listRowBackground(CardBackground())
+                }
+                if let openSharing {
+                    SyncWrongDoorSection(detail: "To let them see your journal, use Sharing.") {
+                        model.cancel()
+                        openSharing()
+                    }
+                }
             case let .confirming(confirmation):
                 SyncHostConfirmSection(confirmation: confirmation, model: model)
             case let .confirmingMerge(confirmation):
-                // The merge question: the words are answered, so only Add is left to tap.
-                SyncHostConfirmSection(confirmation: confirmation.provedByScan(), model: model)
+                if let question = model.shareQuestion {
+                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                } else {
+                    SyncMergeQuestionSection(confirmation: confirmation, isHost: true, share: model.shareControls) {
+                        Task(name: "Merge the journals") { await model.match() }
+                    }
+                }
             case let .added(name):
-                SyncJoinOutcomeSection(
-                    symbol: "checkmark.circle", title: "Device Added",
-                    detail: "\(name) is getting your journal now.",
-                )
+                if SyncMergeUndoStore.current()?.devices == [name] {
+                    SyncJoinOutcomeSection(
+                        symbol: "arrow.triangle.merge", title: "Journals merged",
+                        detail: "On this device and \(name). You can undo for 7 days, from Your Devices.",
+                    )
+                } else {
+                    SyncJoinOutcomeSection(
+                        symbol: "checkmark.circle", title: "Device Added",
+                        detail: "\(name) is getting your journal now.",
+                    )
+                }
             case let .asksToShare(name):
-                SyncJoinShareAskSection(
-                    name: name,
-                    accept: { Task(name: "Accept sharing instead") { await model.acceptShare() } },
-                    decline: { Task(name: "Decline sharing instead") { await model.declineShare() } },
-                )
+                if let question = model.shareQuestion {
+                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                } else {
+                    SyncShareAskSection(name: name, share: model.shareControls)
+                }
             case let .askedToShare(name):
                 SyncJoinShareAskedSection(name: name)
             case let .sharedInstead(name):
                 SyncJoinOutcomeSection(
-                    symbol: "person.2", title: "Sharing Instead", detail: "\(name) is in People now. Nothing was joined.",
+                    symbol: "person.2", title: "Sharing Instead",
+                    detail: "\(name) is under Sharing now. No device was added.",
                 )
             case .declined, .shareDeclined:
                 SyncJoinOutcomeSection(
@@ -46,8 +78,6 @@ struct SyncAddDeviceView: View {
             }
         }
         .themedPage()
-        .navigationTitle("Add a Device")
-        .inlineNavigationTitle()
         .toolbar {
             if case .added = model.phase {
                 ToolbarItem(placement: .confirmationAction) {
@@ -77,9 +107,13 @@ private struct SyncJoinCodeSection: View {
     var body: some View {
         Section {
             VStack(spacing: Spacing.xxl) {
+                Text("Only for your own devices. The device gets your whole journal and can change it.")
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 PairingQRCode(text: invite.url.absoluteString)
                     .frame(maxWidth: 240)
-                    .accessibilityLabel(Text("Join code"))
+                    .accessibilityLabel(Text("Code"))
                 Text(verbatim: invite.code.text)
                     .font(.title2.weight(.semibold))
                     .multilineTextAlignment(.center)
@@ -91,13 +125,14 @@ private struct SyncJoinCodeSection: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
         } footer: {
-            Text("On the new device, choose Join with a Code in Piru and type this code, or scan it.")
+            Text("On your other device, open Your Devices in Piru's settings and choose Connect with a Code.")
         }
         .listRowBackground(CardBackground())
     }
 }
 
-/// "Add <device>?": a scanned code proved itself, so one tap adds it; a typed code shows the words.
+/// "Add <device> to your devices?": a scanned code proved itself, so one tap adds it; a typed
+/// code shows the words.
 private struct SyncHostConfirmSection: View {
     let confirmation: SyncJoinConfirmation
     let model: SyncAddDeviceModel
@@ -105,15 +140,17 @@ private struct SyncHostConfirmSection: View {
     var body: some View {
         if confirmation.scanned {
             SyncConfirmSection(
-                title: "Add \(confirmation.guest.name)?", words: nil,
-                confirmTitle: "Add", declineTitle: nil,
+                title: "Add \(confirmation.guest.name) to your devices?", words: nil,
+                instruction: "It gets your journal and can change it.",
+                confirmTitle: "Add \(confirmation.guest.name)", declineTitle: nil,
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
         } else {
             SyncConfirmSection(
-                title: "Add \(confirmation.guest.name)?", words: confirmation.words,
-                instruction: "Check that the new device shows these three words.",
+                title: "Add \(confirmation.guest.name) to your devices?", words: confirmation.words,
+                instruction: "Check that \(confirmation.guest.name) shows these three words. It gets your journal and can change it.",
+                confirmTitle: "Add \(confirmation.guest.name)", declineTitle: "The Words Don't Match",
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
@@ -129,8 +166,8 @@ struct SyncConfirmSection: View {
     var instruction: LocalizedStringKey?
     var note: LocalizedStringKey?
     var confirmTitle: LocalizedStringResource = "They Match"
-    /// `nil` when the toolbar's Cancel is the only way out, as after a scanned code.
-    var declineTitle: LocalizedStringResource? = "They Don't Match"
+    /// `nil` when the toolbar's Close is the only way out, as after a scanned code.
+    var declineTitle: LocalizedStringResource? = "The Words Don't Match"
     let confirm: () -> Void
     let decline: () -> Void
 
@@ -215,26 +252,6 @@ struct SyncJoinOutcomeSection: View {
     }
 }
 
-/// The other journal's owner asked to share in place of the join: Share pairs back with them,
-/// Don't Share ends it with nothing saved.
-struct SyncJoinShareAskSection: View {
-    let name: String
-    let accept: () -> Void
-    let decline: () -> Void
-
-    var body: some View {
-        SyncJoinOutcomeSection(
-            symbol: "person.2", title: "\(name) wants to share journals instead",
-            detail: "No device joins. You each keep your own journal.",
-        )
-        Section {
-            Button("Share with \(name)", action: accept)
-            Button("Don't Share", role: .cancel, action: decline)
-        }
-        .listRowBackground(CardBackground())
-    }
-}
-
 /// This device asked to share in place of the join, and the other owner has yet to answer.
 struct SyncJoinShareAskedSection: View {
     let name: String
@@ -250,14 +267,14 @@ struct SyncJoinShareAskedSection: View {
 extension SyncJoinProblem {
     var message: LocalizedStringKey {
         switch self {
-        case .unavailable: "Sync couldn't start on this device. Unlock it and try again."
+        case .unavailable: "Piru couldn't start sending and receiving on this device. Unlock it and try again."
         case .invalidCode: "A code is a number and three words, like 4 orange tiger lemon."
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
         case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
         case let .removedBefore(name):
-            "\(name) was removed from this journal earlier. On \(name), go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code."
+            "\(name) was removed from your devices earlier. On \(name), open Your Devices in Piru's settings, open its own page and choose Remove This Device. Then connect it again with a new code."
         }
     }
 }

@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// One of the journal's devices: when it was added and last synced, and Remove for any device
-/// but this one.
+/// One of the journal's devices: what it is, when it was added and last sent anything, and
+/// Remove. On this device's own page Remove takes it out of the journal's devices, keeping its
+/// journal.
 struct SyncDeviceDetailView: View {
     let member: SyncMembershipRecord.Member
     let isThisDevice: Bool
@@ -17,7 +18,7 @@ struct SyncDeviceDetailView: View {
                     Text(verbatim: member.displayName)
                         .font(.title3.weight(.semibold))
                     if isThisDevice {
-                        Text("This Device")
+                        Text(ThisDevice.title)
                             .captionSecondary()
                     }
                 }
@@ -30,41 +31,65 @@ struct SyncDeviceDetailView: View {
                 LabeledContent("Added") {
                     Text(member.addedDate, format: .dateTime.day().month().year())
                 }
-                if let synced = isThisDevice ? SyncActivity.lastPass : SyncActivity.lastHeard(from: member.device) {
-                    LabeledContent("Last Synced") {
-                        Text(synced, format: .relative(presentation: .named))
+                if let heard = isThisDevice ? SyncActivity.lastPass : SyncActivity.lastHeard(from: member.device) {
+                    LabeledContent("Last Update") {
+                        Text(heard, format: .relative(presentation: .named))
                     }
                 }
             }
             .listRowBackground(CardBackground())
 
-            if !isThisDevice {
-                Section {
-                    Button("Remove", role: .destructive) { removing = true }
-                        .frame(maxWidth: .infinity)
-                        .disabled(model.isBusy)
-                } footer: {
-                    if model.actionFailed {
-                        SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+            Section {
+                Button(role: .destructive) {
+                    removing = true
+                } label: {
+                    if isThisDevice {
+                        Text("Remove This Device…")
+                    } else {
+                        Text("Remove \(member.displayName)")
                     }
                 }
-                .listRowBackground(CardBackground())
+                .frame(maxWidth: .infinity)
+                .disabled(model.isBusy)
+            } footer: {
+                if model.actionFailed {
+                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+                }
             }
+            .listRowBackground(CardBackground())
         }
         .themedPage()
         .inlineNavigationTitle()
         .confirmationDialog(
-            String(localized: "Remove \(member.displayName)?"), isPresented: $removing, titleVisibility: .visible,
+            isThisDevice
+                ? String(localized: "Remove this device from your devices?")
+                : String(localized: "Remove \(member.displayName)?"),
+            isPresented: $removing, titleVisibility: .visible,
         ) {
-            Button("Remove", role: .destructive) {
-                Task(name: "Remove a device") {
-                    if await model.remove(member.device) {
-                        dismiss()
+            if isThisDevice {
+                Button("Remove This Device", role: .destructive) {
+                    Task(name: "Remove this device") {
+                        await model.reset()
+                        if !model.actionFailed {
+                            dismiss()
+                        }
+                    }
+                }
+            } else {
+                Button("Remove \(member.displayName)", role: .destructive) {
+                    Task(name: "Remove a device") {
+                        if await model.remove(member.device) {
+                            dismiss()
+                        }
                     }
                 }
             }
         } message: {
-            Text("It stops getting changes from this journal. What's already on it stays there.")
+            if isThisDevice {
+                Text("Nothing is deleted. This device keeps its journal and stops exchanging it with your other devices. To use it with them again, add it back.")
+            } else {
+                Text("It stops getting changes to your journal. Entries already on it stay there.")
+            }
         }
     }
 }

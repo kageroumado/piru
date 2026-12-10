@@ -590,7 +590,8 @@ nonisolated enum DeepLink {
              .pairing,
              .shareInbox,
              .linkedJournal,
-             .syncAddDevice:
+             .syncAddDevice,
+             .syncAccountMerge:
             return nil
 
         case let .syncJoin(code, secret):

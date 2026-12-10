@@ -1,113 +1,76 @@
 import SwiftUI
 
-/// Sync off: what it does in one line, then the two ways it starts: Add a Device, which turns
-/// sync on here and shows the code, and Join with a Code for a device whose journal is elsewhere.
-/// When sync is on elsewhere on this account, the line says on how many devices, and Turn On Sync
-/// takes Add a Device's place and joins them. Above them, when another device removed this one,
-/// who did. A progress spinner takes the buttons' place while sync turns on.
-struct SharingOffList: View {
-    @Binding var turningOn: SharingView.TurnOn?
+/// Devices & Backup ▸ Your Devices: the picture of where this device's journal goes, the switch,
+/// the journal's devices, and Connect with a Code.
+struct YourDevicesView: View {
     @Environment(\.appNavigator) private var navigator
-    @State private var model = SyncDevicesModel.shared
-
-    var body: some View {
-        List {
-            SharingRemovedSection()
-            Section {
-                VStack(spacing: Spacing.xxl) {
-                    OnboardingIconHero(symbol: "arrow.triangle.2.circlepath", size: 72)
-                    Group {
-                        if model.accountDevices > 0 {
-                            SyncAccountDevicesLine(count: model.accountDevices)
-                        } else {
-                            Text("Keep your journal on your other devices.")
-                        }
-                    }
-                    .font(.title3.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                    VStack(spacing: Spacing.lg) {
-                        if turningOn != nil {
-                            ProgressView()
-                        } else {
-                            if model.accountDevices > 0 {
-                                GlassPillButton(title: "Turn On Sync") { turningOn = .sync }
-                            } else {
-                                GlassPillButton(title: "Add a Device") { turningOn = .addingDevice }
-                            }
-                            GlassPillButton(title: "Join with a Code", prominence: .neutral) {
-                                navigator.present(.syncJoin())
-                            }
-                        }
-                    }
-                    .padding(.top, Spacing.md)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.xxxl)
-            } footer: {
-                Text("Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.")
-            }
-            .listRowBackground(Color.clear)
-        }
-        .task { await model.loadAccount() }
-    }
-}
-
-/// That another device removed this one from its journal, until sync is turned on or joined again.
-struct SharingRemovedSection: View {
-    @AppStorage(SyncCoordinator.removedFromKey) private var remover: String?
-    @AppStorage(SyncCoordinator.removedMutuallyKey) private var mutual = false
-
-    var body: some View {
-        if let remover {
-            Section {
-                Label {
-                    if mutual {
-                        Text(
-                            "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.",
-                        )
-                    } else if remover.isEmpty {
-                        Text("This device was removed from its journal.")
-                    } else {
-                        Text("This device was removed from \(remover)'s journal.")
-                    }
-                } icon: {
-                    Image(systemName: "minus.circle")
-                }
-            } footer: {
-                if !mutual {
-                    Text("Its entries are still here.")
-                }
-            }
-            .listRowBackground(CardBackground())
-        }
-    }
-}
-
-/// Sync on: a status line, Your Devices, People, then turning sync off or starting it over.
-struct SharingOnList: View {
-    @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
+    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
+    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
     @State private var model = SyncDevicesModel.shared
     @State private var people = SyncPeopleModel.shared
-    @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
     @State private var waitedFor: Double = 0
+    @State private var turningOff = false
+
+    private var otherDevices: [SyncMembershipRecord.Member] {
+        model.devices.filter { $0.device != model.thisDevice }
+    }
+
+    private var wirePeople: [SyncWirePerson] {
+        let gets = Set(people.status.sharedWith)
+        let gives = people.status.sharers
+        return gets.union(gives).sorted { $0.uuidString < $1.uuidString }.compactMap { id in
+            directory.person(id: id).map {
+                SyncWirePerson(id: id, profile: $0.profile, gets: gets.contains(id), gives: gives.contains(id))
+            }
+        }
+    }
 
     var body: some View {
         List {
-            if since > 0, waitedFor == since {
-                SharingWaitingSection()
+            if model.needsRestart {
+                SyncRestartSection()
+            } else {
+                SyncRemovedSection()
+                if let merge = model.accountMerge {
+                    SyncAccountMergePendingSection(merge: merge)
+                }
+                if let device = model.mergeUndoneBy {
+                    SyncMergeUndoneSection(device: device, model: model)
+                }
+                SyncWireCard(
+                    isOn: isOn, devices: otherDevices, people: wirePeople, isBusy: model.isBusy, toggle: toggle,
+                )
+                if isOn, since > 0, waitedFor == since {
+                    SyncWaitingSection()
+                }
+                if let merge = model.mergeUndo, merge.undoneBy == nil {
+                    SyncMergeUndoSection(merge: merge, model: model)
+                }
+                if isOn, !model.devices.isEmpty {
+                    SyncDevicesSection(model: model)
+                }
+                if model.unreadable {
+                    SyncUnreadableSection(model: model)
+                }
+                if isOn, model.joiningPaused {
+                    SyncJoiningPausedSection(model: model)
+                }
+                SyncConnectSection(isOn: isOn)
             }
-            SharingStatusSection(
-                deviceCount: model.devices.count,
-                sharedWith: people.sharedWith.compactMap { directory.person(id: $0)?.profile.name },
-                // Both lists loaded: an unread list is empty too.
-                syncsNowhere: model.thisDevice != nil && model.devices.count == 1 && people.status.ownerDevices == 1
-                    && people.status.shares.isEmpty && people.status.pending.isEmpty && people.status.linked.isEmpty,
-                revision: model.revision,
-            )
-            SharingDevicesSection(model: model)
-            SharingPeopleSection(model: people)
-            SharingControlsSection(model: model)
+        }
+        .themedPage()
+        .navigationTitle("Your Devices")
+        .inlineNavigationTitle()
+        .confirmationDialog(
+            "Turn off Send & Receive Journal?", isPresented: $turningOff, titleVisibility: .visible,
+        ) {
+            Button("Turn Off", role: .destructive) {
+                Task(name: "Turn off sending and receiving") { await model.turnOff() }
+            }
+        } message: {
+            let names = otherDevices.map(\.displayName) + wirePeople.map(\.profile.name)
+            Text("This device stops exchanging journals with \(names.formatted(.list(type: .and))). Nothing is deleted. Turn it back on anytime to catch up.")
         }
         .task(id: navigator.sheetStack.count) {
             await model.load()
@@ -115,7 +78,8 @@ struct SharingOnList: View {
         }
         // A device another one added or removed, and a person's share or answer, show while the
         // screen is open.
-        .task {
+        .task(id: isOn) {
+            guard isOn else { return }
             while !Task.isCancelled {
                 await SyncCoordinator.shared.passReadingPeople()
                 await model.load()
@@ -125,56 +89,57 @@ struct SharingOnList: View {
         }
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
     }
-}
 
-/// "On 2 devices · shared with Sam", and when this device last finished a sync.
-struct SharingStatusSection: View {
-    let deviceCount: Int
-    /// The names of the people the journal is shared with.
-    let sharedWith: [String]
-    /// This device is the journal's only one and no journal is shared either way.
-    let syncsNowhere: Bool
-    /// Moves on every load, so the last sync is read again.
-    let revision: Int
-
-    var body: some View {
-        Section {
-            Label {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    if !sharedWith.isEmpty {
-                        let names = sharedWith.formatted(.list(type: .and))
-                        if deviceCount > 1 {
-                            Text("On \(deviceCount) devices · shared with \(names)")
-                        } else {
-                            Text("On this device · shared with \(names)")
-                        }
-                    } else if deviceCount > 1 {
-                        Text("On \(deviceCount) devices")
-                    } else {
-                        Text("On this device only")
-                    }
-                    if syncsNowhere {
-                        Text("Add a device to start syncing.")
-                            .captionSecondary()
-                    } else if let synced = SyncActivity.lastPass {
-                        Text("Synced \(synced, format: .relative(presentation: .named))")
-                            .captionSecondary()
-                    }
+    /// On: joins the account's journal when it has one, asking first on a device with entries of
+    /// its own. Off: at once when nothing is exchanged, and after a question otherwise.
+    private func toggle(_ on: Bool) {
+        if on {
+            Task(name: "Turn on sending and receiving") {
+                await model.turnOn()
+                if model.accountMerge != nil {
+                    navigator.present(.syncAccountMerge)
                 }
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Theme.accent)
             }
-            .id(revision)
+        } else if otherDevices.isEmpty, wirePeople.isEmpty {
+            Task(name: "Turn off sending and receiving") { await model.turnOff() }
+        } else {
+            turningOff = true
         }
-        .listRowBackground(CardBackground())
     }
 }
 
-/// Your Devices: each device opens to its detail and Remove; Add a Device below them.
-struct SharingDevicesSection: View {
+/// That another device removed this one, until it sends and receives again.
+private struct SyncRemovedSection: View {
+    @AppStorage(SyncCoordinator.removedFromKey) private var remover: String?
+    @AppStorage(SyncCoordinator.removedMutuallyKey) private var mutual = false
+
+    var body: some View {
+        if let remover {
+            Section {
+                Label {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        if mutual {
+                            Text("The device you removed also removed this one")
+                        } else if remover.isEmpty {
+                            Text("This device was removed from your devices")
+                        } else {
+                            Text("\(remover) removed this device")
+                        }
+                        Text("Your entries are still here, and new ones stay on this device.")
+                            .captionSecondary()
+                    }
+                } icon: {
+                    Image(systemName: "minus.circle")
+                }
+            }
+            .listRowBackground(CardBackground())
+        }
+    }
+}
+
+/// The journal's devices; each opens to its page.
+private struct SyncDevicesSection: View {
     let model: SyncDevicesModel
-    @Environment(\.appNavigator) private var navigator
 
     var body: some View {
         Section {
@@ -186,101 +151,16 @@ struct SharingDevicesSection: View {
                     SyncDeviceRow(member: member, isThisDevice: isThisDevice, revision: model.revision)
                 }
             }
-            if model.joiningPaused {
-                SharingJoiningPausedRow(model: model)
-            }
-            Button {
-                navigator.present(.syncAddDevice)
-            } label: {
-                Label("Add a Device", systemImage: "plus.circle")
-            }
-            // Joining another journal is for a device that is still alone in its own.
-            if model.devices.count <= 1 {
-                Button {
-                    navigator.present(.syncJoin())
-                } label: {
-                    Label("Join with a Code", systemImage: "keyboard")
-                }
-            }
-        } header: {
-            Text("Your Devices")
         }
         .listRowBackground(CardBackground())
     }
 }
 
-/// A removal paused joining on the same Apple Account: why, and the button that resumes it.
-struct SharingJoiningPausedRow: View {
-    let model: SyncDevicesModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text(
-                "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.",
-            )
-            .font(.footnote)
-            .foregroundStyle(Theme.secondaryLabel)
-            Button {
-                Task(name: "Turn on automatic joining") { await model.resumeJoining() }
-            } label: {
-                SyncActionLabel(title: "Turn On Automatic Joining", isWorking: model.isBusy)
-            }
-            .disabled(model.isBusy)
-            if model.actionFailed {
-                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
-                    .font(.footnote)
-            }
-        }
-    }
-}
-
-/// Turn Off Sync and Reset Sync, each behind a confirmation.
-struct SharingControlsSection: View {
-    let model: SyncDevicesModel
-    @State private var turningOff = false
-    @State private var resetting = false
-
-    var body: some View {
-        Section {
-            Button("Turn Off Sync", role: .destructive) { turningOff = true }
-                .disabled(model.isBusy)
-            Button("Reset Sync", role: .destructive) { resetting = true }
-                .disabled(model.isBusy)
-        } footer: {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                if model.unreadable {
-                    Text("This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.")
-                }
-                if model.actionFailed {
-                    SyncFailureLine(text: "That didn't work. Check your connection and try again.")
-                }
-            }
-        }
-        .listRowBackground(CardBackground())
-        .confirmationDialog("Turn Off Sync?", isPresented: $turningOff, titleVisibility: .visible) {
-            Button("Turn Off Sync", role: .destructive) {
-                Task(name: "Turn off sync") { await model.turnOff() }
-            }
-        } message: {
-            Text("This device stops syncing. Your journal stays here and on your other devices.")
-        }
-        .confirmationDialog("Reset Sync?", isPresented: $resetting, titleVisibility: .visible) {
-            Button("Reset Sync", role: .destructive) {
-                Task(name: "Reset sync") { await model.reset() }
-            }
-        } message: {
-            Text(
-                "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.",
-            )
-        }
-    }
-}
-
-/// A device: its name, and This Device or when it last synced.
+/// A device: its name, and that it is this one or when it last sent anything.
 struct SyncDeviceRow: View {
     let member: SyncMembershipRecord.Member
     let isThisDevice: Bool
-    /// Moves on every load, so the last sync is read again.
+    /// Moves on every load, so the last update is read again.
     let revision: Int
 
     var body: some View {
@@ -289,9 +169,9 @@ struct SyncDeviceRow: View {
                 Text(verbatim: member.displayName)
                 Group {
                     if isThisDevice {
-                        Text("This Device")
-                    } else if let synced = SyncActivity.lastHeard(from: member.device) {
-                        Text("Synced \(synced, format: .relative(presentation: .named))")
+                        Text(ThisDevice.title)
+                    } else if let heard = SyncActivity.lastHeard(from: member.device) {
+                        Text("Updated \(heard, format: .relative(presentation: .named))")
                     } else {
                         Text("Added \(member.addedDate, format: .dateTime.day().month().year())")
                     }
@@ -301,6 +181,106 @@ struct SyncDeviceRow: View {
             .id(revision)
         } icon: {
             Image(systemName: member.symbol)
+        }
+    }
+}
+
+/// This device cannot read its list of devices, so nothing is exchanged: what that means, and
+/// the way out, which starts a journal of this device's own from what is on it.
+private struct SyncUnreadableSection: View {
+    let model: SyncDevicesModel
+    @State private var asking = false
+
+    var body: some View {
+        Section {
+            Label {
+                Text("This device can't read its list of devices, so nothing is sent or received.")
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+            }
+            Button("Start Over on This Device…", role: .destructive) { asking = true }
+                .disabled(model.isBusy)
+        } footer: {
+            if model.actionFailed {
+                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+            }
+        }
+        .listRowBackground(CardBackground())
+        .confirmationDialog("Start over on this device?", isPresented: $asking, titleVisibility: .visible) {
+            Button("Start Over", role: .destructive) {
+                Task(name: "Start over on this device") { await model.reset() }
+            }
+        } message: {
+            Text("Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.")
+        }
+    }
+}
+
+/// A removal stopped the account's devices from being added by themselves: why, and the button
+/// that lets them again.
+private struct SyncJoiningPausedSection: View {
+    let model: SyncDevicesModel
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("New devices need a code for now")
+                Text("Since a device was removed, devices on your Apple Account are no longer added automatically.")
+                    .captionSecondary()
+            }
+            Button {
+                Task(name: "Add devices automatically again") { await model.resumeJoining() }
+            } label: {
+                SyncActionLabel(title: "Add Them Automatically Again", isWorking: model.isBusy)
+            }
+            .disabled(model.isBusy)
+        } footer: {
+            if model.actionFailed {
+                SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// Connect with a Code, and while nothing is sent, the way to Sharing for someone who came here
+/// to show their journal to another person.
+private struct SyncConnectSection: View {
+    let isOn: Bool
+    @Environment(\.appNavigator) private var navigator
+
+    var body: some View {
+        Section {
+            Button {
+                navigator.present(.syncAddDevice)
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Connect with a Code")
+                        Group {
+                            if ThisDevice.kind == .phone {
+                                Text("For another phone, a tablet, or a computer of yours.")
+                            } else {
+                                Text("For an Android phone, or a device on another Apple Account.")
+                            }
+                        }
+                        .captionSecondary()
+                    }
+                } icon: {
+                    Image(systemName: "keyboard")
+                }
+            }
+        }
+        .listRowBackground(CardBackground())
+        if !isOn {
+            Section {
+                NavigationLink {
+                    SharingView()
+                } label: {
+                    Label("Share with Someone Else", systemImage: "person.2")
+                }
+            }
+            .listRowBackground(CardBackground())
         }
     }
 }
@@ -323,17 +303,6 @@ extension SyncMembershipRecord.Member {
     }
 }
 
-/// Devices & Backup ▸ Your Devices: who this device exchanges the journal with, the switch, and
-/// the journal's devices.
-struct YourDevicesView: View {
-    var body: some View {
-        SharingOnList()
-            .themedPage()
-            .navigationTitle("Your Devices")
-            .inlineNavigationTitle()
-    }
-}
-
 /// The Your Devices row of Devices & Backup, valued with how many devices hold the journal.
 struct YourDevicesLink: View {
     @State private var model = SyncDevicesModel.shared
@@ -343,19 +312,18 @@ struct YourDevicesLink: View {
             YourDevicesView()
         } label: {
             LabeledContent {
-                Text(ThisDevice.only)
+                if model.devices.count > 1 {
+                    Text("\(model.devices.count) devices")
+                } else {
+                    Text(ThisDevice.only)
+                }
             } label: {
                 Label("Your Devices", systemImage: "laptopcomputer.and.iphone")
             }
         }
-        .task { await model.load() }
-    }
-}
-
-/// The offer at the top of Devices & Backup on a device that holds no journal of the account's
-/// yet: where the journal is, and the button that adds this device.
-struct SyncAccountOfferSection: View {
-    var body: some View {
-        EmptyView()
+        .task {
+            await model.load()
+            await model.loadAccount()
+        }
     }
 }

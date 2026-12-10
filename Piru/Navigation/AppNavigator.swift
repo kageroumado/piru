@@ -309,7 +309,7 @@ final class AppNavigator {
     /// Quick log presents only at the root: see ``presentAtRoot(_:)``.
     func present(_ sheet: SheetRoute, replacingTop: Bool = false) {
         switch sheet {
-        case .syncJoin, .syncAddDevice:
+        case .syncJoin, .syncAddDevice, .syncAccountMerge:
             // Never open sync sheets inside the Decoy journal or a secondary profile.
             guard ProfileDirectory.shared.offersSync else { return }
         default:

@@ -94,20 +94,6 @@ nonisolated struct SyncJoinConfirmation: Hashable, Sendable {
             holdingsCommit: hostHoldings.commitment,
         )
     }
-
-    private init(_ confirmation: Self, scanned: Bool) {
-        host = confirmation.host
-        guest = confirmation.guest
-        journal = confirmation.journal
-        transcript = confirmation.transcript
-        hostHoldings = confirmation.hostHoldings
-        guestHoldings = confirmation.guestHoldings
-        self.scanned = scanned
-    }
-
-    func provedByScan() -> Self {
-        Self(self, scanned: true)
-    }
 }
 
 /// What a side does after taking a message.
