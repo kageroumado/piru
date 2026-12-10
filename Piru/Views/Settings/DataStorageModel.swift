@@ -101,6 +101,8 @@ final class DataStorageModel {
             )
         case let .locked(backup):
             return backup
+        case let .asksStrategy(data):
+            pendingRestore = .plaintext(data)
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
                 self?.finishPeopleImport(outcome)
@@ -180,6 +182,11 @@ final class DataStorageModel {
 
     func clearPending() {
         pendingRestore = nil
+    }
+
+    /// A restore waits for the Merge or Replace answer.
+    var asksRestoreStrategy: Bool {
+        pendingRestore != nil
     }
 
     // MARK: - Recoverable copies

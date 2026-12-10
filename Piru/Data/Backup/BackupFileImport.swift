@@ -2,9 +2,10 @@ import Foundation
 import SwiftData
 
 /// Takes a picked file as whatever it is — a Piru or PsychonautWiki JSON file
-/// imports at once, an encrypted backup comes back locked — so every import
-/// surface offers one picker rather than asking the user which kind of file
-/// they have.
+/// imports at once, an encrypted backup comes back locked, a Piru export
+/// headed for a journal that holds entries comes back for the Merge or Replace
+/// question — so every import surface offers one picker rather than asking the
+/// user which kind of file they have.
 enum BackupFileImport {
     /// An encrypted backup read from a picked file, waiting to be unlocked.
     struct LockedBackup: Identifiable {
@@ -17,6 +18,9 @@ enum BackupFileImport {
     enum Outcome {
         case imported
         case locked(LockedBackup)
+        /// A Piru export picked while the journal holds entries: nothing is
+        /// imported until the caller has asked whether it merges or replaces.
+        case asksStrategy(Data)
         /// A PsychonautWiki file naming other people: nothing is imported until
         /// the people sheet says whose journal each person's doses go into.
         case needsPeople(PsyLogPendingImport)
@@ -47,6 +51,7 @@ enum BackupFileImport {
                 return (data, PsyLogPendingImport.inspect(data))
             }.value
             if let people { return .needsPeople(people) }
+            if asksStrategy(for: data, context: context) { return .asksStrategy(data) }
             do {
                 guard try await BackupManager.shared.restore(plaintext: data, strategy: .merge, context: context) else {
                     return .cancelled
@@ -59,6 +64,15 @@ enum BackupFileImport {
         } catch {
             return .failed(DataExportImport.importErrorMessage(for: error))
         }
+    }
+
+    /// Whether importing `data` is a choice between merging and replacing: a
+    /// Piru export is a whole journal, and the open one holds entries of its
+    /// own. Any other file only ever adds, and an empty journal has nothing to
+    /// replace. A journal that cannot be counted is asked about.
+    static func asksStrategy(for data: Data, context: ModelContext) -> Bool {
+        guard case .piruNative = try? DataExportImport.classify(data) else { return false }
+        return (try? SyncJoinLocalData.hasRecords(in: context)) ?? true
     }
 
     /// Adds a plain JSON file to the journals it holds, skipping entries

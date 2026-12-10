@@ -247,6 +247,21 @@ struct DataExportImportRoundTripTests {
     // MARK: Format detection
 
     @Test
+    func `A Piru export asks Merge or Replace only when the journal holds entries`() throws {
+        let source = try ModelContext(makeTestContainer())
+        source.insert(DoseEntry(substance: "Caffeine", amount: 200, unit: "mg", route: .oral, timestamp: Date(timeIntervalSince1970: 1_700_000_000)))
+        try source.save()
+        let export = try DataExportImport.exportJSON(context: source)
+
+        let empty = try ModelContext(makeTestContainer())
+        #expect(!BackupFileImport.asksStrategy(for: export, context: empty))
+        #expect(BackupFileImport.asksStrategy(for: export, context: source))
+        // A file of another app only ever adds entries.
+        let psyLog = Data(#"{"experiences": []}"#.utf8)
+        #expect(!BackupFileImport.asksStrategy(for: psyLog, context: source))
+    }
+
+    @Test
     func `JSON with 'experiences' key routes to PsyLog import path`() throws {
         let container = try makeTestContainer()
         let context = ModelContext(container)

@@ -180,6 +180,9 @@ struct DataStorageView: View {
     private func handlePickedFile(_ result: Result<URL, Error>) {
         Task {
             lockedBackup = await model.importPickedFile(result, context: modelContext)
+            if model.asksRestoreStrategy {
+                showingStrategyDialog = true
+            }
         }
     }
 

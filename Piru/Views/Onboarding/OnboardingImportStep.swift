@@ -75,6 +75,7 @@ struct OnboardingImportStep: View {
             switch await BackupFileImport.importPicked(result, context: modelContext) {
             case .imported: succeed()
             case let .locked(backup): lockedBackup = backup
+            case let .asksStrategy(plaintext): restore(plaintext)
             case let .needsPeople(pending):
                 PsyLogImportRequest.present(pending) { outcome in
                     switch outcome {
