@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha256 `aaab5b036ba03c6809af0678127775cc8124f2c0c7b4f3c356f71f65a55cf4c0`)
+Built 2026-12-10.4 → `Piru/Data/piru-substances.sqlite` (22,581,248 bytes, sha256 `457181dcbf5c5bdab8ed0c7fd7913c4e76f5d3843e5c591e8812d4b54680bc38`)
 
 ## Row counts
 
@@ -24,7 +24,7 @@ Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,470 |
+| bindings | 1,471 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -155,7 +155,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
 | piru-curated | 150 | 457 | 673 | 2,334 |
-| peer-review-primary | 0 | 1,001 | 0 | 1,580 |
+| peer-review-primary | 0 | 1,002 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
 | psychonautwiki | 376 | 0 | 63 | 316 |

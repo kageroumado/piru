@@ -278,4 +278,13 @@ struct PharmacologyParametersTests {
         // Antidepressant and its browse_extra_categories Opioid row puts it in the μ pool.
         #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Tianeptine").categoryClasses.contains(.muOpioid))
     }
+
+    @Test
+    func `Zaleplon engages the GABA tolerance class through its binding`() {
+        let parameters = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Zaleplon")
+        let classes = ToleranceStore.toleranceTargets(parameters).map {
+            ReceptorClasses.classify(target: $0.target, action: $0.action)
+        }
+        #expect(classes.contains(.gaba))
+    }
 }
