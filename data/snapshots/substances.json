@@ -17661,8 +17661,8 @@
       "Unit Dose Bisacodyl",
       "Womens Gentle Laxative"
     ],
-    "category": "Stimulant",
-    "display_class": "recreational",
+    "category": "Gastrointestinal",
+    "display_class": "otc",
     "tags": [
       "stimulant laxative"
     ],
@@ -27404,7 +27404,7 @@
       "Stool Softner",
       "Surfak Stool Softener"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "otc",
     "tags": [
       "stool softener"
@@ -38706,7 +38706,7 @@
       "Generlac",
       "Kristalose"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "medical_rx",
     "tags": [
       "ammonium detoxicant"
@@ -44116,7 +44116,7 @@
     "aliases": [
       "Citrucel"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "otc",
     "tags": [
       "bulk-forming laxative"
@@ -48342,15 +48342,15 @@
     "references": [
       "WHO ECDD 46th meeting (2023), nitrous oxide pre-review",
       "Flippo TS, Holder WD Jr. Neurologic degeneration associated with nitrous oxide anesthesia in patients with vitamin B12 deficiency. Arch Surg 1993;128(12):1391-1395",
-      "10.1097/00000542-198802000-00006",
+      "Rate of Inactivation of Human and Rodent Hepatic Methionine Synthase by Nitrous Oxide",
       "Mechanisms Involved in the Neurotoxicity and Abuse Liability of Nitrous Oxide: A Narrative Review",
-      "10.3390/jcm8040551",
+      "Global Burden Related to Nitrous Oxide Exposure in Medical and Recreational Settings: A Systematic Review and Individual Patient Data Meta-Analysis",
       "Marsden P, Sharma AA, Rotella JA. Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: a systematic review. Emerg Med Australas 2022;34(4):492-503",
-      "10.3390/antiox12061191",
-      "10.1515/cclm-2025-1060",
-      "10.1177/0269881119882532",
+      "Vitamin B12 Status in Recreational Users of Nitrous Oxide: A Systematic Review Focusing on the Prevalence of Laboratory Abnormalities",
+      "Addressing the silent epidemic of recreational nitrous oxide use: a position, call to action and recommendations by the European Federation of Clinical Chemistry and Laboratory Medicine Committee on Biological Markers of Nitrous Oxide Abuse",
+      "Nitrous oxide causes peripheral neuropathy in a dose dependent manner among recreational users",
       "Temple C, Horowitz BZ. Nitrous oxide abuse induced subacute combined degeneration despite patient initiated B12 supplementation. Clin Toxicol (Phila) 2022;60(7):872-875",
-      "10.1136/bmjno-2025-001234",
+      "Evaluation of outcomes for patients with nitrous oxide-related myeloneuropathy treated with self-injection of hydroxocobalamin versus nurse-led injections on an ambulatory care pathway",
       "https://www.bjaed.org/article/S2058-5349(17)30084-7/fulltext"
     ],
     "data_gaps": []
@@ -52578,7 +52578,7 @@
     "aliases": [
       "FiberCon"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "otc",
     "tags": [
       "bulk-forming laxative"
@@ -52606,7 +52606,7 @@
     "aliases": [
       "MiraLax"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "otc",
     "tags": [],
     "default_route": "",
@@ -54318,7 +54318,7 @@
     "aliases": [
       "Metamucil"
     ],
-    "category": "",
+    "category": "Gastrointestinal",
     "display_class": "otc",
     "tags": [
       "bulk-forming laxative"
@@ -57275,8 +57275,8 @@
       "Ex-Lax",
       "Senokot"
     ],
-    "category": "Stimulant",
-    "display_class": "recreational",
+    "category": "Gastrointestinal",
+    "display_class": "otc",
     "tags": [
       "stimulant laxative"
     ],
@@ -57331,8 +57331,8 @@
       "Senna Plus",
       "Senokot-S"
     ],
-    "category": "Stimulant",
-    "display_class": "recreational",
+    "category": "Gastrointestinal",
+    "display_class": "otc",
     "tags": [
       "stimulant laxative",
       "stool softener"

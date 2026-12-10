@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-09.0",
-  "generated_at": "2026-12-09T11:16:16.049022+00:00",
+  "content_version": "2026-12-10.0",
+  "generated_at": "2026-12-10T16:05:36.914232+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 6,
   "sources": {
@@ -81,7 +81,7 @@
     },
     "pyrls": {
       "bindings": 0,
-      "categories": 99,
+      "categories": 106,
       "dose_ranges": 0
     },
     "tripsit": {
@@ -96,7 +96,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "e34457627b1739279f7faa9555fca2e62bfc49c75b786da8167c2aa52d307665",
-  "sqlite_size_bytes": 22577152,
+  "sqlite_sha256": "498a67cbfda6bae317da2bd7ead26fc5419d27416cb44771b9215491327ee7b5",
+  "sqlite_size_bytes": 22056960,
   "substance_count": 1691
 }

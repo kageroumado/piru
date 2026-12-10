@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,577,152 bytes, sha256 `e34457627b1739279f7faa9555fca2e62bfc49c75b786da8167c2aa52d307665`)
+Built 2026-12-10.0 → `Piru/Data/piru-substances.sqlite` (22,056,960 bytes, sha256 `498a67cbfda6bae317da2bd7ead26fc5419d27416cb44771b9215491327ee7b5`)
 
 ## Row counts
 
@@ -11,7 +11,7 @@ Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,577,152 bytes, sha
 | sources | 18 |
 | source_field_priority | 2 |
 | citations | 2,949 |
-| categories | 1,594 |
+| categories | 1,601 |
 | tags | 7,124 |
 | dose_ranges | 2,725 |
 | durations | 10,479 |
@@ -167,7 +167,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | pubchem | 0 | 0 | 0 | 0 |
 | wikidata | 0 | 0 | 95 | 340 |
 | dea-orange-book | 0 | 0 | 0 | 0 |
-| pyrls | 0 | 0 | 99 | 612 |
+| pyrls | 0 | 0 | 106 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
