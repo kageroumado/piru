@@ -75,7 +75,7 @@ extension TodaySummaryEntry {
         }
         return HiddenWidgetSummary(
             headline: Text("\(doses.count) active"),
-            detail: Text("Since \(since, format: .dateTime.hour().minute())"),
+            detail: Text("Since \(since, format: JournalClockFormat.current.timeStyle)"),
         )
     }
 }
@@ -87,7 +87,7 @@ extension RecentDoseEntry {
         }
         return HiddenWidgetSummary(
             headline: Text("Last entry"),
-            detail: Text(doseTime, format: .dateTime.hour().minute()),
+            detail: Text(doseTime, format: JournalClockFormat.current.timeStyle),
         )
     }
 }
@@ -102,7 +102,7 @@ extension NextDoseEntry {
         }
         return HiddenWidgetSummary(
             headline: Text("Next reminder"),
-            detail: Text(nextSlot.dueDate, format: .dateTime.hour().minute()),
+            detail: Text(nextSlot.dueDate, format: JournalClockFormat.current.timeStyle),
         )
     }
 }

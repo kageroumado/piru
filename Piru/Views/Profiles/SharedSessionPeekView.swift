@@ -133,7 +133,7 @@ private struct SharedSessionPeekContent: View {
                     }
                     ForEach(snapshot.notes) { note in
                         VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(note.timestamp, format: .dateTime.hour().minute())
+                            Text(note.timestamp, format: JournalClockFormat.timeStyle)
                                 .font(.caption)
                                 .foregroundStyle(Theme.secondaryLabel)
                             Text(verbatim: note.text)

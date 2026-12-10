@@ -226,7 +226,7 @@ struct TimelineMilestoneMark: View {
         .frame(maxWidth: width, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(milestone.accessibilityLabel))
-        .accessibilityValue(Text("around \(milestone.time.formatted(date: .omitted, time: .shortened))"))
+        .accessibilityValue(Text("around \(milestone.time.formatted(JournalClockFormat.timeStyle))"))
     }
 
     private func capsule(showsWord: Bool) -> some View {
@@ -240,7 +240,7 @@ struct TimelineMilestoneMark: View {
                     .foregroundStyle(.primary)
                     .lineLimit(1)
             }
-            Text(verbatim: "~\(milestone.time.formatted(date: .omitted, time: .shortened))")
+            Text(verbatim: "~\(milestone.time.formatted(JournalClockFormat.timeStyle))")
                 .scaledSystemFont(size: 11, weight: .medium, design: .rounded, relativeTo: .caption2, maximumSize: 14, monospacedDigit: true)
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(1)

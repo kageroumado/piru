@@ -8,6 +8,11 @@ No-break spaces are written `\u00a0` so they show in the source.
 """
 
 FR: dict[str, str] = {
+    "Time Format": "Format de l’heure",
+    "Automatic": "Automatique",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Les entrées avant cette heure comptent pour la veille. Choisis minuit pour suivre les jours du calendrier.",
     "library.common": "Substances courantes",
     "alcohol.strength": "Degré d’alcool",
     "In parentheses: estimated blood alcohol, based on %@": "Entre parenthèses : alcoolémie estimée, d’après %@",

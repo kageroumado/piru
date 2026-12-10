@@ -185,7 +185,7 @@ private struct SessionTargetRow: View {
     private func timeRange(for doses: [DoseEntry]) -> String {
         guard let first = doses.first?.timestamp else { return "" }
         let last = doses.last?.timestamp ?? first
-        let style = Date.FormatStyle.dateTime.hour().minute()
+        let style = JournalClockFormat.timeStyle
         if Calendar.current.isDate(first, equalTo: last, toGranularity: .minute) {
             return first.formatted(style)
         }

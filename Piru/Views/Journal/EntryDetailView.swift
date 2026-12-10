@@ -152,7 +152,7 @@ struct EntryDetailView: View {
                     deleteEntry()
                 }
             } message: {
-                Text("\(entry.amountDisplay) \(entry.unit.unitDisplay(for: entry.amount)) \(DoseTitle.resolve(for: entry)) on \(entry.timestamp.formatted(date: .abbreviated, time: .shortened))")
+                Text("\(entry.amountDisplay) \(entry.unit.unitDisplay(for: entry.amount)) \(DoseTitle.resolve(for: entry)) on \(entry.timestamp.formatted(JournalClockFormat.timeStyle.month(.abbreviated).day().year()))")
             }
             .sheet(isPresented: $showColorPicker) {
                 SubstanceColorPickerView(substanceName: entry.substance) { showColorPicker = false }

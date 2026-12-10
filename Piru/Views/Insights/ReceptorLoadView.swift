@@ -287,7 +287,7 @@ private struct ReceptorLoadReadout: View {
         .sorted { $0.load > $1.load }
 
         ChartScrubReadout(
-            title: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour()),
+            title: date.formatted(JournalClockFormat.hourStyle.weekday(.abbreviated).day().month(.abbreviated)),
             items: rows, id: \.series.id,
             emptyText: Text("Nothing driven at this time"),
             name: { $0.series.name },

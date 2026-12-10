@@ -82,7 +82,7 @@ struct SessionShareCard: View {
     }
 
     private var subtitle: String {
-        let time = capturedAt.formatted(date: .omitted, time: .shortened)
+        let time = capturedAt.formatted(JournalClockFormat.timeStyle)
         if title.isEmpty || title == dateText { return time }
         return "\(dateText) · \(time)"
     }

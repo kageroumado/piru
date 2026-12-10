@@ -7,6 +7,11 @@ The register, typography, format rules and glossary are in `localization/PT_BR_S
 """
 
 PT_BR: dict[str, str] = {
+    "Time Format": "Formato de hora",
+    "Automatic": "Automático",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Os registros antes desse horário contam para o dia anterior. Escolha meia-noite para usar os dias do calendário.",
     "library.common": "Comum",
     "alcohol.strength": "Concentração",
     "In parentheses: estimated blood alcohol, based on %@": "Entre parênteses: alcoolemia estimada, com base em %@",

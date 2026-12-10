@@ -458,7 +458,8 @@ struct ExportRoundTripTests {
         case .bool: true
         case .int: 7
         case .double: 1.75
-        case .string: "value-\(setting.key)"
+        case .string:
+            setting.key == JournalClockFormat.defaultsKey ? JournalClockFormat.twentyFourHour.rawValue : "value-\(setting.key)"
         case .strings: ["a-\(setting.key)", "b"]
         case .data: Data("data-\(setting.key)".utf8)
         }

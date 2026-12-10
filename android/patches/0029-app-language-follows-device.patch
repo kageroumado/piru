@@ -1,22 +1,5 @@
 Android follows the device's languages: Bundle.main cannot be re-classed there and Skip's UserDefaults has no domains, so AppLanguageRuntime keeps the device's language, AppLanguageStore reads no AppleLanguages, Settings shows no Language row, and the root sets no locale over SkipUI's
 
-diff --git a/Piru/Views/ContentView.swift b/Piru/Views/ContentView.swift
-index 9b48a12f..59bdbafe 100644
---- a/Piru/Views/ContentView.swift
-+++ b/Piru/Views/ContentView.swift
-@@ -35,7 +35,11 @@ struct ContentView: View {
-             .modifier(LaunchSheetModifier())
-             .modifier(StoreDiagnosticsModifier())
-             .onOpenURL { handleDeepLink($0) }
--            .environment(\.locale, language.locale)
-+        #if !os(Android)
-+            // An empty Android branch would end the modifier chain: SkipUI keeps the device's
-+            // locale there, where AppLanguageRuntime has no choice to apply.
-+            .environment(\.locale, language.locale)
-+        #endif
-         #if DEBUG
-             // `-piruRoute <piru://url>` lands on a screen at launch, for
-             // simulator screenshots: `simctl openurl` is blocked by the
 diff --git a/Shared/AppLanguage.swift b/Shared/AppLanguage.swift
 index 66033676..bb83cd70 100644
 --- a/Shared/AppLanguage.swift

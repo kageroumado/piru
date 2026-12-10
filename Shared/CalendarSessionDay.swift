@@ -1,5 +1,10 @@
 import Foundation
 
+#if !os(Android)
+    import Observation
+    import Synchronization
+#endif
+
 /// The user's journal day: the unit every surface that groups logged doses by
 /// day reads (Journal sections, the vertical timeline, the calendar's counts,
 /// Insights and reports).
@@ -169,3 +174,99 @@ nonisolated extension Calendar {
         return Array(symbols[offset...] + symbols[..<offset])
     }
 }
+
+/// The clock shown in the app. Scheduling and stored timestamps use the system calendar.
+nonisolated enum JournalClockFormat: String {
+    case automatic
+    case twelveHour
+    case twentyFourHour
+
+    static let defaultsKey = "journalClockFormat"
+
+    static var store: UserDefaults {
+        UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard
+    }
+
+    static var current: Self {
+        #if !os(Android)
+            JournalClockObservation.shared.read()
+        #else
+            stored(in: store)
+        #endif
+    }
+
+    static func stored(in defaults: UserDefaults) -> Self {
+        defaults.string(forKey: defaultsKey).flatMap(Self.init(rawValue:)) ?? .automatic
+    }
+
+    var timeStyle: Date.FormatStyle {
+        Self.hourStyle(for: .dateTime.locale(locale)).minute()
+    }
+
+    var locale: Locale {
+        locale(for: AppLanguageRuntime.locale, systemHourCycle: Self.systemHourCycle)
+    }
+
+    static var systemHourCycle: Locale.HourCycle {
+        #if os(Android)
+            Bundle.androidSystemHourCycle ?? AppLanguageRuntime.locale.hourCycle
+        #else
+            Locale.autoupdatingCurrent.hourCycle
+        #endif
+    }
+
+    func locale(for base: Locale, systemHourCycle: Locale.HourCycle) -> Locale {
+        var components = Locale.Components(locale: base)
+        switch self {
+        case .automatic:
+            components.hourCycle = systemHourCycle
+        case .twelveHour:
+            components.hourCycle = .oneToTwelve
+        case .twentyFourHour:
+            components.hourCycle = .zeroToTwentyThree
+        }
+        return Locale(components: components)
+    }
+
+    static var dateStyle: Date.FormatStyle {
+        .dateTime.locale(current.locale)
+    }
+
+    static var timeStyle: Date.FormatStyle {
+        current.timeStyle
+    }
+
+    static var hourStyle: Date.FormatStyle {
+        hourStyle(for: dateStyle)
+    }
+
+    static func hourStyle(for style: Date.FormatStyle) -> Date.FormatStyle {
+        let twelveHour = [.oneToTwelve, .zeroToEleven].contains(style.locale.hourCycle)
+        return style.hour(.defaultDigits(amPM: twelveHour ? .abbreviated : .omitted))
+    }
+}
+
+#if !os(Android)
+    /// Tracks clock reads in open SwiftUI views, including sheets outside the tab tree.
+    final nonisolated class JournalClockObservation: Observable, Sendable {
+        static let shared = JournalClockObservation()
+        private let registrar = ObservationRegistrar()
+
+        private let configuredSelection = Mutex<JournalClockFormat?>(nil)
+
+        private var selection: JournalClockFormat {
+            configuredSelection.withLock { $0 } ?? JournalClockFormat.stored(in: JournalClockFormat.store)
+        }
+
+        func read() -> JournalClockFormat {
+            registrar.access(self, keyPath: \.selection)
+            return selection
+        }
+
+        func refresh(_ selection: JournalClockFormat) {
+            registrar.withMutation(of: self, keyPath: \.selection) {
+                configuredSelection.withLock { $0 = selection }
+            }
+        }
+    }
+#endif

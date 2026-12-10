@@ -2,6 +2,10 @@ import SwiftData
 import SwiftUI
 import TipKit
 
+#if !os(Android)
+    import WidgetKit
+#endif
+
 #if canImport(UIKit)
     import UIKit
 #endif
@@ -19,6 +23,21 @@ struct ContentView: View {
     /// computed in a body is read again in the new language; the locale reaches
     /// the sheets above it through the environment.
     @State private var language = AppLanguageModel.shared
+    @AppStorage(JournalClockFormat.defaultsKey, store: JournalClockFormat.store) private var clockFormat = JournalClockFormat.automatic
+    @State private var systemHourCycle = JournalClockFormat.systemHourCycle
+
+    private var androidClockIdentity: Locale.HourCycle? {
+        #if os(Android)
+            clockLocale.hourCycle
+        #else
+            nil
+        #endif
+    }
+
+    private var clockLocale: Locale {
+        clockFormat.locale(for: language.locale, systemHourCycle: systemHourCycle)
+    }
+
     #if DEBUG
         /// Whether `-piruRoute` / `-piruRouteTour` already ran this process.
         private static var handledLaunchRoute = false
@@ -32,7 +51,11 @@ struct ContentView: View {
     /// out of the tab tree.
     var body: some View {
         rootNavigation
-            .id(RootIdentity(englishSubstanceNames: englishSubstanceNames, localization: language.localization))
+            .id(RootIdentity(
+                englishSubstanceNames: englishSubstanceNames,
+                localization: language.localization,
+                clockFormat: androidClockIdentity,
+            ))
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
@@ -42,7 +65,7 @@ struct ContentView: View {
             .modifier(LaunchSheetModifier())
             .modifier(StoreDiagnosticsModifier())
             .onOpenURL { handleDeepLink($0) }
-            .environment(\.locale, language.locale)
+            .modifier(JournalClockLocaleModifier(locale: clockLocale, selection: clockFormat))
         #if DEBUG
             // `-piruRoute <piru://url>` lands on a screen at launch, for
             // simulator screenshots: `simctl openurl` is blocked by the
@@ -73,12 +96,23 @@ struct ContentView: View {
         #endif
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
+                    refreshSystemClock()
                     ActiveSessionManager.shared.refresh()
                     // The foreground tick died with the suspension; the Lock
                     // Screen widget gets a current push and a re-armed tick.
                     LiveActivityManager.shared.resumeIfRunning()
                 }
             }
+    }
+
+    private func refreshSystemClock() {
+        let cycle = JournalClockFormat.systemHourCycle
+        guard cycle != systemHourCycle else { return }
+        systemHourCycle = cycle
+        #if !os(Android)
+            JournalClockObservation.shared.refresh(clockFormat)
+            WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     /// The tab bar: floating at the top on iPad, at the bottom on iPhone, in the
@@ -813,9 +847,28 @@ private struct DiagnosticsFile: Identifiable {
     let url: URL
 }
 
+private struct JournalClockLocaleModifier: ViewModifier {
+    let locale: Locale
+    let selection: JournalClockFormat
+
+    func body(content: Content) -> some View {
+        #if os(Android)
+            content
+        #else
+            content
+                .environment(\.locale, locale)
+                .onChange(of: selection, initial: true) { previous, selection in
+                    JournalClockObservation.shared.refresh(selection)
+                    if previous != selection { WidgetCenter.shared.reloadAllTimelines() }
+                }
+        #endif
+    }
+}
+
 /// What the tab tree is rebuilt on: the inputs a substance title or a looked-up
 /// string reads outside SwiftUI's dependency tracking.
 private struct RootIdentity: Hashable {
     let englishSubstanceNames: Bool
     let localization: String
+    let clockFormat: Locale.HourCycle?
 }

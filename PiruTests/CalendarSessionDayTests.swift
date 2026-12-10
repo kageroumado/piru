@@ -15,6 +15,25 @@ struct CalendarSessionDayTests {
         return (cal, cal.date(from: comps)!)
     }
 
+    @Test(arguments: [
+        (Locale.HourCycle.oneToTwelve, "6:30"),
+        (Locale.HourCycle.zeroToTwentyThree, "18:30"),
+    ])
+    func `French automatic follows the phone's clock`(cycle: Locale.HourCycle, expectedTime: String) {
+        let french = JournalClockFormat.automatic.locale(for: Locale(identifier: "fr_FR"), systemHourCycle: cycle)
+        let instant = Date(timeIntervalSince1970: 18 * 3_600 + 30 * 60)
+        let style = Date.FormatStyle(locale: french, timeZone: .gmt)
+        #expect(french.hourCycle == cycle)
+        #expect(instant.formatted(JournalClockFormat.hourStyle(for: style).minute()).hasPrefix(expectedTime))
+    }
+
+    @Test
+    func `Explicit clock modes override the phone's clock`() {
+        let french = Locale(identifier: "fr_FR")
+        #expect(JournalClockFormat.twelveHour.locale(for: french, systemHourCycle: .zeroToTwentyThree).hourCycle == .oneToTwelve)
+        #expect(JournalClockFormat.twentyFourHour.locale(for: french, systemHourCycle: .oneToTwelve).hourCycle == .zeroToTwentyThree)
+    }
+
     @Test
     func `French weekday labels preserve the journal grid order`() {
         var calendar = Calendar(identifier: .gregorian)

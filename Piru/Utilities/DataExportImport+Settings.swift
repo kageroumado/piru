@@ -85,6 +85,7 @@ enum ExportedSettings {
         .init(key: "journalGrouping", domain: .appGroup, kind: .string),
         .init(key: "journalGroupKey", domain: .appGroup, kind: .string),
         .init(key: Calendar.dayBoundaryHourKey, domain: .appGroup, kind: .int),
+        .init(key: JournalClockFormat.defaultsKey, domain: .appGroup, kind: .string),
         .init(key: JournalVisibility.hidesSupplementsKey, domain: .appGroup, kind: .bool),
         .init(key: JournalVisibility.hidesMedsKey, domain: .appGroup, kind: .bool),
         .init(key: LaneModeDefaults.enabledKey, domain: .appGroup, kind: .bool),

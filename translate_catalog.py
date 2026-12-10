@@ -20,6 +20,14 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "Time Format": ("时间格式", "時間格式"),
+    "Automatic": ("自动", "自動"),
+    "12 h": ("12 小时", "12 小時"),
+    "24 h": ("24 小时", "24 小時"),
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": (
+        "此时间之前的记录归入前一天。设为午夜即可按自然日分组。",
+        "此時間之前的記錄歸入前一天。設為午夜即可按自然日分組。",
+    ),
     "library.common": ("中等", "中等"),
     "alcohol.strength": ("浓度", "濃度"),
     "In parentheses: estimated blood alcohol, based on %@": (
@@ -11239,6 +11247,11 @@ if __name__ == "__main__":
     )
     NEW_KEYS.update(
         {
+            "Time Format",
+            "Automatic",
+            "12 h",
+            "24 h",
+            "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.",
             "In parentheses: estimated blood alcohol, based on %@",
             "In parentheses: estimated blood alcohol",
             "Add Your Weight",

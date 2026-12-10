@@ -220,7 +220,7 @@ final class FeltPatternsModel {
         components.hour = Int(hour)
         components.minute = Int((hour - Double(Int(hour))) * 60)
         let date = calendar.date(from: components) ?? Date(timeIntervalSince1970: hour * 3_600)
-        return date.formatted(date: .omitted, time: .shortened)
+        return date.formatted(JournalClockFormat.timeStyle)
     }
 
     private nonisolated static func amountSplit(substance: String, rows: [RatedDay]) -> Split? {

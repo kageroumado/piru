@@ -24,6 +24,11 @@ Not medical advice→No es consejo médico.
 """
 
 ES = {
+    "Time Format": "Formato de hora",
+    "Automatic": "Automático",
+    "12 h": "12 h",
+    "24 h": "24 h",
+    "Entries before this hour count toward the previous day. Set to midnight for standard calendar days.": "Los registros antes de esta hora cuentan para el día anterior. Elige medianoche para usar días naturales.",
     "library.common": "Común",
     "alcohol.strength": "Concentración",
     "In parentheses: estimated blood alcohol, based on %@": "Entre paréntesis: alcoholemia estimada, según %@",

@@ -14,7 +14,7 @@ nonisolated enum TimelineGutter {
     /// split so the hour can carry the primary weight and the rest — minutes
     /// and any day-half — reads lighter, the colon being the visual shift.
     static func timeParts(_ date: Date) -> (hour: String, rest: String) {
-        let text = date.formatted(date: .omitted, time: .shortened)
+        let text = date.formatted(JournalClockFormat.timeStyle)
         guard let colon = text.firstIndex(of: ":") else { return (text, "") }
         return (String(text[..<colon]), String(text[colon...]))
     }
@@ -41,7 +41,7 @@ struct TimelineTimeCapsule: View {
                 leadingPadding: hasDotSlot ? Self.dotSlotWidth : 0,
             )
             .view
-            .accessibilityLabel(Text(date.formatted(date: .omitted, time: .shortened)))
+            .accessibilityLabel(Text(date.formatted(JournalClockFormat.timeStyle)))
         #else
             TimelineGutterMark(lines: .one) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -54,7 +54,7 @@ struct TimelineTimeCapsule: View {
                 .padding(.leading, hasDotSlot ? Self.dotSlotWidth : 0)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(date.formatted(date: .omitted, time: .shortened)))
+            .accessibilityLabel(Text(date.formatted(JournalClockFormat.timeStyle)))
         #endif
     }
 

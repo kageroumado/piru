@@ -477,7 +477,7 @@ private struct UsageHourHistogram: View {
     private func hourLabel(_ hour: Int) -> String {
         let components = DateComponents(hour: hour)
         guard let date = Calendar.current.date(from: components) else { return "\(hour)" }
-        return date.formatted(.dateTime.hour())
+        return date.formatted(JournalClockFormat.hourStyle)
     }
 
     private func summary(total: Double) -> String {

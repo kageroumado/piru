@@ -394,6 +394,6 @@ extension DockTimer {
 enum DockHour {
     static func label(_ hour: Int) -> String {
         let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
-        return date.formatted(.dateTime.hour())
+        return date.formatted(JournalClockFormat.hourStyle)
     }
 }
