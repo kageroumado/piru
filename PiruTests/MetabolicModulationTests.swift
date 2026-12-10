@@ -242,6 +242,15 @@ struct MetabolicModulationTests {
     }
 
     @Test
+    func `Checker reads a substance logged many times as one`() {
+        let once = MetabolicModulation.checkerEffects(among: ["Ritonavir", "Midazolam"])
+        let repeated = MetabolicModulation.checkerEffects(
+            among: ["Ritonavir"] + Array(repeating: "Midazolam", count: 50) + ["ritonavir"],
+        )
+        #expect(repeated.map(\.id) == once.map(\.id))
+    }
+
+    @Test
     func `Checker is silent for two unrelated substrates`() {
         // Two CYP3A4 substrates that neither inhibit nor induce → no modulation between them.
         let effects = MetabolicModulation.checkerEffects(among: ["Midazolam", "Triazolam"])

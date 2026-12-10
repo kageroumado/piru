@@ -331,7 +331,11 @@ nonisolated enum MetabolicModulation {
     /// When both layers fire on the same pair, the curated entry wins (it has the richer copy).
     /// Context flags and self-edges are excluded (the checker reasons about substance combinations only).
     @MainActor
-    static func checkerEffects(among substances: [String]) -> [Effect] {
+    static func checkerEffects(among names: [String]) -> [Effect] {
+        // Callers pass one name per logged dose, so the same substance can arrive thousands of
+        // times; each substrate below costs store reads on the main actor.
+        var unique: Set<String> = []
+        let substances = names.filter { unique.insert($0.lowercased()).inserted }
         let store = SubstanceStore.shared
         let catalog = store.enzymeModulators()
         var seen: Set<String> = []
