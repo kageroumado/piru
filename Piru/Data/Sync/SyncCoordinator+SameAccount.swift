@@ -86,7 +86,10 @@ extension SyncCoordinator {
         }
         guard let usable else { return true }
         if approvedAccountMerge != usable.account.journal, holdsRecords() {
-            accountMerge = SyncAccountMerge(journal: usable.account.journal, devices: usable.resolved.active.map(\.name))
+            let active = usable.resolved.active
+            accountMerge = SyncAccountMerge(
+                journal: usable.account.journal, devices: active.map(\.name), deviceIDs: active.map(\.device),
+            )
             log.notice("The account's journal waits for the merge question")
             // A launch reaches here with no sync screen open: the model the screens read takes
             // the question, so whatever shows it can.

@@ -53,9 +53,13 @@ final class SyncDevicesModel {
     private(set) var accountMerge: SyncAccountMerge?
     /// What this device's journal holds, while ``accountMerge`` asks its question.
     private(set) var holdings: SyncJoinHoldings?
-    /// The merge of two journals this device can still undo, with the day the offer ends
-    /// (``SyncMergeUndo/availableUntil``) and the devices it merged with.
+    /// The merge of two journals this device has on record, with the day its undo ends
+    /// (``SyncMergeUndo/availableUntil``) and the devices it merged with. Its "Before a Merge"
+    /// copy is listed under Saved Copies whether or not the undo is on offer.
     private(set) var mergeUndo: SyncMergeUndo?
+    /// Why ``mergeUndo`` cannot be undone on this device now: the merged journal has devices
+    /// besides the two that merged. `nil` while it can be undone, or with no merge on record.
+    private(set) var mergeUndoBlocked: SyncMergeUndo.Blocked?
     /// ``undoMerge()`` put the copy from before the merge in place: Piru must be relaunched to open it.
     private(set) var needsRestart = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
@@ -108,9 +112,10 @@ final class SyncDevicesModel {
         await SyncPeopleModel.shared.load()
     }
 
-    /// Until when the last merge can be undone on this device; `nil` when there is none to undo.
+    /// Until when the last merge can be undone on this device; `nil` when there is none to undo
+    /// or ``mergeUndoBlocked`` says why this one cannot be.
     var mergeUndoAvailableUntil: Date? {
-        mergeUndo?.availableUntil
+        mergeUndoBlocked == nil ? mergeUndo?.availableUntil : nil
     }
 
     /// The device that undid the merge on its side, while the person here has yet to answer:
@@ -132,6 +137,9 @@ final class SyncDevicesModel {
         do {
             try await SyncCoordinator.shared.undoMerge()
             needsRestart = true
+        } catch SyncCoordinator.MergeUndoError.blocked {
+            // A device joined since the list was read: the load below says which.
+            log.notice("Merge not undone: the journal has other devices")
         } catch {
             actionFailed = true
             log.error("Merge not undone: \(String(describing: error), privacy: .public)")
@@ -146,6 +154,9 @@ final class SyncDevicesModel {
     func keepMerge() {
         SyncMergeUndoStore.dismissNotice()
         mergeUndo = SyncMergeUndoStore.current()
+        if mergeUndo == nil {
+            mergeUndoBlocked = nil
+        }
     }
 
     func loadAccount() async {
@@ -158,6 +169,7 @@ final class SyncDevicesModel {
         accountMerge = await SyncCoordinator.shared.accountMerge
         holdings = accountMerge == nil ? nil : await SyncCoordinator.shared.joinHoldings()
         mergeUndo = SyncMergeUndoStore.current()
+        mergeUndoBlocked = await SyncCoordinator.shared.mergeUndoBlocked()
         guard let context = await SyncCoordinator.shared.joinContext else {
             devices = []
             thisDevice = nil
@@ -366,7 +378,9 @@ final class SyncAddDeviceModel {
             try context.members.save(record)
             SyncSameAccount.refresh(record)
             if confirmation.mergesJournals {
-                await SyncCoordinator.shared.recordMerge(journal: context.journal, with: [confirmation.guest.name])
+                await SyncCoordinator.shared.recordMerge(
+                    journal: context.journal, with: [confirmation.guest.name], ids: [confirmation.guest.device],
+                )
             }
             try? await link.rendezvous.spend(code.slot)
             phase = .added(name: confirmation.guest.name)
@@ -824,7 +838,9 @@ final class SyncJoinModel {
             defer { installing = false }
             try await setup.install(verified)
             if confirmation.hostHoldings.hasRecords {
-                await SyncCoordinator.shared.recordMerge(journal: confirmation.journal, with: [confirmation.host.name])
+                await SyncCoordinator.shared.recordMerge(
+                    journal: confirmation.journal, with: [confirmation.host.name], ids: [confirmation.host.device],
+                )
             }
             phase = .joined
             task?.cancel()

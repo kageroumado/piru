@@ -6,6 +6,10 @@ import Foundation
 /// Undoing restores that copy, leaves the merged journal as Reset Sync does and tells its other
 /// devices (``SyncCoordinator/undoMerge()``). Each of them shows who undid it (``undoneBy``) and
 /// restores its own copy only when its person asks for that there.
+///
+/// Only the two devices that merged hold a copy from before, so the undo is theirs alone: with
+/// any other device in the merged journal it is blocked (``blocked(among:thisDevice:)``), and the
+/// record and its copy stay.
 nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     /// How long after a merge it can be undone.
     static let window: TimeInterval = 7 * 24 * 3600
@@ -17,6 +21,8 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     let copy: String
     /// The other journal's devices, by name.
     let devices: [String]
+    /// The same devices by id. `nil` in a record that kept their names alone.
+    var partners: [SyncDeviceID]?
     /// The device that undid the merge on its side, once its notice arrived.
     var undoneBy: String?
 
@@ -26,6 +32,30 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
 
     func isAvailable(now: Date = Date()) -> Bool {
         now < availableUntil
+    }
+
+    /// Why a merge on record cannot be undone on this device.
+    enum Blocked: Hashable, Sendable {
+        /// The merged journal has devices besides the two that merged, named here. None of them
+        /// holds a copy from before the merge, so each would keep both journals' entries.
+        case otherDevices([String])
+    }
+
+    /// What stands in the way of undoing this merge while `active` are the merged journal's
+    /// active devices and `thisDevice` is one of them; `nil` when nothing does. The merge is
+    /// two devices' to undo: this one and the one device it merged with, or this one alone once
+    /// the other left. A merge with a journal of several devices is blocked while any is there.
+    func blocked(among active: [SyncMembershipRecord.Member], thisDevice: SyncDeviceID) -> Blocked? {
+        let others = active.filter { $0.device != thisDevice }
+        let extra: [SyncMembershipRecord.Member] = if let partner = partners?.first, partners?.count == 1 {
+            others.filter { $0.device != partner }
+        } else if partners == nil, devices.count == 1, others.count <= 1 {
+            // A record with the other device's name alone: one other device stands for it.
+            []
+        } else {
+            others
+        }
+        return extra.isEmpty ? nil : .otherDevices(extra.map(\.name))
     }
 }
 

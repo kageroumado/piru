@@ -8,6 +8,8 @@ nonisolated struct SyncAccountMerge: Hashable, Sendable {
     let journal: UUID
     /// The journal's active devices, by name.
     let devices: [String]
+    /// The same devices by id.
+    let deviceIDs: [SyncDeviceID]
 }
 
 /// What a join that makes two journals one needs from this device first: what it holds, the
@@ -71,7 +73,7 @@ extension SyncCoordinator {
         }
         try setAsideBeforeMerge()
         // The account's journal has devices that sync, so it counts as holding entries.
-        recordMerge(journal: pending.journal, with: pending.devices)
+        recordMerge(journal: pending.journal, with: pending.devices, ids: pending.deviceIDs)
         approvedAccountMerge = pending.journal
         accountMerge = nil
         await resume()
@@ -79,28 +81,50 @@ extension SyncCoordinator {
 
     // MARK: Undoing a merge
 
-    /// A join just merged this device's journal with the one `devices` were on, and both held
-    /// entries: for ``SyncMergeUndo/window`` this device can take it back, from the copy
-    /// ``setAsideBeforeMerge()`` made. A join where this device held nothing made no copy and
-    /// records nothing.
-    func recordMerge(journal: UUID, with devices: [String], now: Date = Date()) {
+    /// A join just merged this device's journal with the one `devices` were on (`ids`, the same
+    /// devices by id), and both held entries: for ``SyncMergeUndo/window`` this device can take
+    /// it back, from the copy ``setAsideBeforeMerge()`` made. A join where this device held
+    /// nothing made no copy and records nothing.
+    func recordMerge(journal: UUID, with devices: [String], ids: [SyncDeviceID], now: Date = Date()) {
         guard let copy = mergeCopy else { return }
         mergeCopy = nil
-        SyncMergeUndoStore.record(SyncMergeUndo(journal: journal, mergedAt: now, copy: copy.lastPathComponent, devices: devices))
+        SyncMergeUndoStore.record(SyncMergeUndo(
+            journal: journal, mergedAt: now, copy: copy.lastPathComponent, devices: devices, partners: ids,
+        ))
     }
 
-    enum MergeUndoError: Error {
+    enum MergeUndoError: Error, Equatable {
         /// No merge is on record, its window ended, or its copy is no longer on disk.
         case unavailable
+        /// The merged journal has devices besides the two that merged.
+        case blocked(SyncMergeUndo.Blocked)
+    }
+
+    /// What stands in the way of undoing the merge on record, read from the merged journal's
+    /// record as this device holds it, with sync on or off. `nil` when nothing does, when no
+    /// merge is on record, or when this device is no longer in that journal: the undo then
+    /// changes this device alone.
+    func mergeUndoBlocked() -> SyncMergeUndo.Blocked? {
+        guard let undo = SyncMergeUndoStore.current(), let stateDirectory = lastStart?.stateDirectory else { return nil }
+        if let running, running.engine.replica.journal != undo.journal { return nil }
+        let members = running?.members ?? SyncMembershipStore(stateDirectory: stateDirectory)
+        guard let device = running?.identity.device ?? (try? SyncIdentity.load())?.device,
+              let record = try? members.record(for: undo.journal), let resolved = try? record.resolve(),
+              resolved.active.contains(where: { $0.device == device })
+        else { return nil }
+        return undo.blocked(among: resolved.active, thisDevice: device)
     }
 
     /// Undo This Merge: leaves the merged journal as Reset Sync does, telling its other devices
     /// why (``SyncDeviceDeparture/undoesMerge``), then puts this device's copy from before the
     /// merge in the store's place. The merged journal, with what was logged since, is moved
     /// aside as a saved copy (``StoreRecovery/mergeUndoReason``). Piru must be relaunched to
-    /// open the restored store; sync then founds a fresh journal from it.
+    /// open the restored store; sync then founds a fresh journal from it. Throws
+    /// ``MergeUndoError/blocked(_:)`` and changes nothing while ``mergeUndoBlocked()`` names a
+    /// reason.
     func undoMerge() async throws {
         guard let undo = SyncMergeUndoStore.current() else { throw MergeUndoError.unavailable }
+        if let blocked = mergeUndoBlocked() { throw MergeUndoError.blocked(blocked) }
         let copy = SyncMergeUndoStore.copyURL(of: undo)
         // Leaving first: the departure goes out while this device is still a member, and
         // nothing of the restored store is sent to the merged journal.

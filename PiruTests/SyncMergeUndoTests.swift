@@ -71,6 +71,67 @@ struct SyncMergeUndoTests {
         #expect(kept.devices == ["Sam's iPhone"])
     }
 
+    private func member(_ name: String, _ device: SyncDeviceID = SyncDeviceID()) -> SyncMembershipRecord.Member {
+        SyncMembershipRecord.Member(
+            device: device, person: UUID(), signingKey: Data(), agreementKey: Data(), name: name, platform: "iOS",
+            addedBy: device, addedAt: 0, removed: false,
+        )
+    }
+
+    @Test
+    func `A merge is the two merged devices' to undo, and this device's alone once the other left`() {
+        let mine = member("Kiri's iPhone"), partner = member("Sam's iPhone")
+        let undo = SyncMergeUndo(
+            journal: journal, mergedAt: merged, copy: "copy", devices: [partner.name], partners: [partner.device],
+        )
+        #expect(undo.blocked(among: [mine, partner], thisDevice: mine.device) == nil)
+        #expect(undo.blocked(among: [mine], thisDevice: mine.device) == nil)
+    }
+
+    @Test
+    func `Any other device in the merged journal blocks the undo and is named, while the record stays on offer`() throws {
+        let mine = member("Kiri's iPhone"), partner = member("Sam's iPhone"), later = member("Kiri's iPad")
+        let undo = SyncMergeUndo(
+            journal: journal, mergedAt: merged, copy: "default.store.premerge-1800000000", devices: [partner.name],
+            partners: [partner.device],
+        )
+        #expect(undo.blocked(among: [mine, partner, later], thisDevice: mine.device) == .otherDevices(["Kiri's iPad"]))
+        // The partner gone and another device in its place: that device holds no copy either.
+        #expect(undo.blocked(among: [mine, later], thisDevice: mine.device) == .otherDevices(["Kiri's iPad"]))
+
+        // Blocked or not, the record and the copy it names are kept until the window ends.
+        try Data("copy".utf8).write(to: folder.appendingPathComponent(undo.copy))
+        SyncMergeUndoStore.record(undo, defaults: defaults)
+        #expect(current() == undo)
+    }
+
+    @Test
+    func `A merge into a journal of several devices cannot be undone while any of them is there`() {
+        let mine = member("Kiri's iPhone"), mac = member("Mac"), pad = member("iPad")
+        let undo = SyncMergeUndo(
+            journal: journal, mergedAt: merged, copy: "copy", devices: [mac.name, pad.name],
+            partners: [mac.device, pad.device],
+        )
+        #expect(undo.blocked(among: [mac, pad, mine], thisDevice: mine.device) == .otherDevices(["Mac", "iPad"]))
+        #expect(undo.blocked(among: [mac, mine], thisDevice: mine.device) == .otherDevices(["Mac"]))
+        #expect(undo.blocked(among: [mine], thisDevice: mine.device) == nil)
+    }
+
+    @Test
+    func `A record that names one device and no id counts one other device as it`() throws {
+        let mine = member("Kiri's iPhone"), partner = member("Sam's iPhone"), later = member("Kiri's iPad")
+        let undo = try record()
+        #expect(undo.partners == nil)
+        #expect(undo.blocked(among: [mine, partner], thisDevice: mine.device) == nil)
+        #expect(
+            undo.blocked(among: [mine, partner, later], thisDevice: mine.device)
+                == .otherDevices(["Sam's iPhone", "Kiri's iPad"]),
+        )
+        // Written before the ids were kept, it still decodes.
+        let old = Data(#"{"journal":"\#(journal.uuidString)","mergedAt":0,"copy":"c","devices":["Sam's iPhone"]}"#.utf8)
+        #expect(try JSONDecoder().decode(SyncMergeUndo.self, from: old).partners == nil)
+    }
+
     @Test
     func `With no merge on record, a notice and a clear do nothing`() {
         #expect(!SyncMergeUndoStore.noteUndone(by: "Mac", journal: journal, defaults: defaults, storeFolder: folder))
