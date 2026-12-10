@@ -231,13 +231,13 @@ nonisolated enum SyncSameAccount {
         refresh(record, in: storage)
         guard !(storage is NoSecretStorage), let before, admission(of: device, in: before) == nil,
               let resolved = try? before.resolve(),
-              !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == keychainlessPlatform
+              !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == platformOutsideTheAccount
         else { return }
         try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
     }
 
     /// The platform name (``SyncDeviceInfo/platform``) of devices that cannot hold the account's item.
-    static let keychainlessPlatform = "Android"
+    static let platformOutsideTheAccount = "Android"
 
     /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
     /// leaves it, with the record, for the account's other devices.

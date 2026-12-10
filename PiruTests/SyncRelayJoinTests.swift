@@ -561,7 +561,7 @@ struct SyncRelayJoinTests {
         try record.admit(
             pixel.identity.device, signingKey: pixel.identity.signingKey.publicKey.rawRepresentation,
             agreementKey: pixel.identity.agreementKey.publicKey.rawRepresentation, name: pixel.name,
-            platform: SyncSameAccount.keychainlessPlatform, by: mac.identity, now: 3,
+            platform: SyncSameAccount.platformOutsideTheAccount, by: mac.identity, now: 3,
         )
         try mac.members.save(record)
 
@@ -589,7 +589,7 @@ struct SyncRelayJoinTests {
             try record.admit(
                 android.identity.device, signingKey: android.identity.signingKey.publicKey.rawRepresentation,
                 agreementKey: android.identity.agreementKey.publicKey.rawRepresentation, name: android.name,
-                platform: SyncSameAccount.keychainlessPlatform, by: mac.identity, now: at,
+                platform: SyncSameAccount.platformOutsideTheAccount, by: mac.identity, now: at,
             )
         }
         try pixel.members.save(record)
@@ -617,7 +617,7 @@ struct SyncRelayJoinTests {
         try foundForAccount(mac, account: account)
         let usable = try #require(try SyncSameAccount.usable(in: account))
         let record = try SyncSameAccount.admit(
-            liar.identity, into: usable, name: liar.name, platform: SyncSameAccount.keychainlessPlatform, now: 3,
+            liar.identity, into: usable, name: liar.name, platform: SyncSameAccount.platformOutsideTheAccount, now: 3,
         )
         try mac.members.save(record)
 

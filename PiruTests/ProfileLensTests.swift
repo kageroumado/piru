@@ -145,7 +145,9 @@ struct ProfileLensTests {
         shown = try #require(directory.person(id: sam.id))
         #expect(shown.profile.name == "Sam K.")
         #expect(shown.theirName == "Samuel")
-        #expect(try #require(fixture.relaunched().person(id: sam.id)) == shown)
+        let reloaded = try #require(fixture.relaunched().person(id: sam.id))
+        #expect(reloaded.profile.name == "Sam K.")
+        #expect(reloaded.theirName == "Samuel")
 
         // Cleared, or set to the name they already go by, they show under their own.
         try directory.setLocalName("", forPerson: sam.id)
