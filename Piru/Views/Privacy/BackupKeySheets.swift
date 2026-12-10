@@ -73,7 +73,7 @@ struct EnterBackupKeySheet: View {
                     if let message {
                         Text(message).foregroundStyle(.cautionText)
                     } else {
-                        Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.")
+                        Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on.")
                     }
                 }
                 .listRowBackground(CardBackground())

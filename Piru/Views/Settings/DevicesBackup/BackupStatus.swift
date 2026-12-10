@@ -42,6 +42,10 @@ struct BackupSummary {
         if !places.isEmpty {
             return BackupSummary(state: .encrypted(places: places, last: dates.max()))
         }
+        // While the decoy journal shows, nothing may say how the real journal is in device backups.
+        guard !DecoyJournal.shared.isShowing else {
+            return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count))
+        }
         switch backups.deviceBackupContents {
         case .journal: return BackupSummary(state: .inDeviceBackup(encrypted: false))
         case .encryptedJournal: return BackupSummary(state: .inDeviceBackup(encrypted: true))

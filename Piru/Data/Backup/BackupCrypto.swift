@@ -90,7 +90,7 @@ nonisolated enum BackupCrypto {
             case .malformed:
                 String(localized: "This file isn't a valid Piru backup.")
             case .deviceKeyUnavailable:
-                String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.")
+                String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
             case .keychainFailure:
                 String(localized: "Couldn't access the secure keychain.")
             }

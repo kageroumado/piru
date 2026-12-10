@@ -12,16 +12,20 @@ struct BackupSections: View {
     @State private var restore = DataStorageModel()
     @State private var showingStrategyDialog = false
     @State private var keyRequest: BackupKeyAction?
+    @State private var decoy = DecoyJournal.shared
 
     var body: some View {
         let encryptedOn = iCloud.isOn || backups.backupFolderName != nil
+        // While the decoy journal shows, the screen holds nothing that reaches the real
+        // journal's device backup or the key that opens it.
+        let showsKey = !decoy.isShowing
         List {
             BackupStatusSection(
                 summary: BackupSummary.current(backups),
                 status: backups.status,
                 folderFailure: backups.folderFailure,
             )
-            if let pending = backups.pendingRestore {
+            if showsKey, let pending = backups.pendingRestore {
                 PendingRestoreSection(pending: pending, enterKey: { keyRequest = .enter })
             }
             BackupPlacesSection(iCloud: iCloud)
@@ -29,8 +33,9 @@ struct BackupSections: View {
             if iCloud.existingBackupFound {
                 ExistingICloudBackupSection(model: iCloud)
             }
-            if encryptedOn || backups.deviceBackupContents == .encryptedJournal {
+            if encryptedOn || (showsKey && backups.deviceBackupContents == .encryptedJournal) {
                 BackupActionsSection(
+                    showsKey: showsKey,
                     showsBackUp: encryptedOn,
                     showsRestore: encryptedOn && iCloud.backupExists,
                     isRunning: backups.status == .running,
@@ -281,6 +286,7 @@ private struct ExistingICloudBackupSection: View {
 // MARK: - Actions
 
 private struct BackupActionsSection: View {
+    let showsKey: Bool
     let showsBackUp: Bool
     let showsRestore: Bool
     let isRunning: Bool
@@ -300,10 +306,12 @@ private struct BackupActionsSection: View {
                     Label("Restore Latest Backup…", systemImage: "square.and.arrow.down")
                 }
             }
-            NavigationLink {
-                BackupKeyView()
-            } label: {
-                Label("Backup Key", systemImage: "key.horizontal")
+            if showsKey {
+                NavigationLink {
+                    BackupKeyView()
+                } label: {
+                    Label("Backup Key", systemImage: "key.horizontal")
+                }
             }
         }
         .listRowBackground(CardBackground())
