@@ -32,6 +32,12 @@ final class DoseLogService {
     /// per commit, and no per-field Observation subscriptions on the models themselves.
     private(set) var revision = 0
 
+    /// ``revision`` for the journal on screen alone: its own commits and a switch of store. A
+    /// commit to another journal (a sharer's journal arriving, a dose logged for someone else)
+    /// leaves it. The Journal's list and timeline, which rebuild the whole journal on screen from
+    /// their key, read this one.
+    private(set) var shownRevision = 0
+
     /// Counts the batches logged from this device's own screens, the moments a rating may be asked.
     /// Doses from the Watch and from Shortcuts arrive with nobody looking at the phone and are left out.
     private(set) var dosesLogged = 0
@@ -208,6 +214,7 @@ final class DoseLogService {
     /// another store now, and every change-stream subscriber re-reads.
     func storeSwitched() {
         revision += 1
+        shownRevision += 1
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -222,6 +229,7 @@ final class DoseLogService {
 
     func changed() {
         revision += 1
+        if ProfileScope.isActive { shownRevision += 1 }
         if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
             defaults.set(defaults.integer(forKey: Self.storeGenerationKey) + 1, forKey: Self.storeGenerationKey)
         }

@@ -81,9 +81,10 @@ final class SyncCoordinator {
     var peopleListener: Task<Void, Never>?
     let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
-    /// Counts `DoseLogService.shared.changed()` ticks emitted by `announce(_:)` itself so `watch()`
-    /// does not bounce a remote merge back into a redundant local pass 2 s later.
-    @MainActor private static var suppressedChangeTicks = 0
+    /// How many times `announce(_:)` has moved `DoseLogService.revision` for a merge from
+    /// elsewhere. `watch()` weighs it against the revision (``SyncLocalChangeGate``), so a remote
+    /// merge is not bounced back into a pass 2 s later.
+    @MainActor private static var announcedChanges = 0
 
     /// Seconds between passes while the app is open on a transport without long-poll/push.
     private static let folderPollSeconds = 30
@@ -840,7 +841,7 @@ final class SyncCoordinator {
             }
             DoseLogEntries.shared.invalidate()
             SharedExperienceStore.shared.invalidate()
-            Self.suppressedChangeTicks += 1
+            Self.announcedChanges += 1
             DoseLogService.shared.changed()
             if let container {
                 let context = container.mainContext
@@ -905,11 +906,10 @@ final class SyncCoordinator {
         let pollInterval = isRelay ? Self.relayPollSeconds : Self.folderPollSeconds
         watchers = [
             Task(name: "Sync after dose changes") { @MainActor in
+                var gate = SyncLocalChangeGate(revision: DoseLogService.shared.revision, announced: Self.announcedChanges)
                 for await _ in DoseLogService.shared.changeStream() {
-                    if Self.suppressedChangeTicks > 0 {
-                        Self.suppressedChangeTicks -= 1
-                        continue
-                    }
+                    guard gate.takeLocalChange(revision: DoseLogService.shared.revision, announced: Self.announcedChanges)
+                    else { continue }
                     try? await Task.sleep(for: .seconds(2))
                     await SyncCoordinator.shared.pass()
                 }

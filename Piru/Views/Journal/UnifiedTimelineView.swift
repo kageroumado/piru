@@ -123,7 +123,7 @@ struct UnifiedTimelineView: View {
                 else { return }
                 proxy.scrollTo(target.id, anchor: target.anchor)
             }
-            .task(id: DoseLogService.shared.revision) { await deriveFacets() }
+            .task(id: DoseLogService.shared.shownRevision) { await deriveFacets() }
             .task(id: rebuildKey) {
                 let hidden = hiddenCategories
                 let isFiltered = journal.filters.hasActiveFilters
@@ -172,7 +172,7 @@ struct UnifiedTimelineView: View {
     /// category is known.
     private var rebuildKey: String {
         let filters = journal.filters.hasActiveFilters ? "\(journal.filters.signature)|\(journal.builtLogRevision ?? -1)" : "-"
-        return "\(DoseLogService.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
+        return "\(DoseLogService.shared.shownRevision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
     }
 
     private var hiddenCategories: Set<SubstanceCategory> {
@@ -183,7 +183,7 @@ struct UnifiedTimelineView: View {
     /// strip: a Journal that has resolved this store hands its state over, so
     /// opening the screen from the Journal resolves nothing.
     private func deriveFacets() async {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.shownRevision
         if journal.isDerived(atLogRevision: revision) { return }
         let isFirst = !journal.hasStartedLoading
         journal.hasStartedLoading = true
@@ -209,7 +209,7 @@ struct UnifiedTimelineView: View {
             groupKey: .substance,
             searchText: "",
             stackRedoses: false,
-            revision: DoseLogService.shared.revision,
+            revision: DoseLogService.shared.shownRevision,
             dayBoundaryHour: Calendar.sessionDayBoundaryHour,
         )
     }

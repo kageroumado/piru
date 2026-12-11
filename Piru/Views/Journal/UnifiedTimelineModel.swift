@@ -49,9 +49,9 @@ final class UnifiedTimelineModel {
         // (a wipe, a restore) can delete them underneath it, and a deleted
         // dose's fields trap on read once the deletion is saved: past any
         // await, a moved log revision ends the build, and a newer one follows.
-        let logRevision = DoseLogService.shared.revision
+        let logRevision = DoseLogService.shared.shownRevision
         func logMoved() -> Bool {
-            Task.isCancelled || DoseLogService.shared.revision != logRevision
+            Task.isCancelled || DoseLogService.shared.shownRevision != logRevision
         }
         let now = DebugClock.now
         let cacheKey = TimelineStripCache.key(

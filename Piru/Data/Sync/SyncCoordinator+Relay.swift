@@ -194,13 +194,15 @@ extension SyncCoordinator {
     private func listenToPeopleUntilStopped() async {
         var polls: [String: Task<Void, Never>] = [:]
         while !Task.isCancelled, let relay = running?.transport as? SyncRelayTransport {
-            let inboxes = await peopleInboxes(base: relay.base)
+            let (inboxes, hello) = await peopleInboxes(base: relay.base)
             for (mailbox, poll) in polls where inboxes[mailbox] == nil {
                 poll.cancel()
                 polls[mailbox] = nil
             }
             for (mailbox, inbox) in inboxes where polls[mailbox] == nil {
-                polls[mailbox] = Task(name: "Sync person listener") { await self.listen(toPerson: inbox) }
+                polls[mailbox] = mailbox == hello
+                    ? Task(name: "Sync hello listener") { await self.listen(toHellos: inbox) }
+                    : Task(name: "Sync person listener") { await self.listen(toPerson: inbox) }
             }
             try? await Task.sleep(for: Self.peopleListenerRefresh)
         }
@@ -209,8 +211,9 @@ extension SyncCoordinator {
         }
     }
 
-    /// The mailboxes to listen to, by mailbox id, each with a transport that reads it.
-    private func peopleInboxes(base: URL) async -> [String: SyncRelayTransport] {
+    /// The mailboxes to listen to, by mailbox id, each with a transport that reads it, and which
+    /// of them is the owner's hello mailbox.
+    private func peopleInboxes(base: URL) async -> (inboxes: [String: SyncRelayTransport], hello: String?) {
         let (peers, owner) = await MainActor.run { (SyncLinkedMirror.pairedPeers(), SyncHelloIntake.ownerIdentity()) }
         var inboxes: [String: SyncRelayTransport] = [:]
         for peer in peers.sorted(by: { $0.person.uuidString < $1.person.uuidString }).prefix(Self.maxPeopleListened) {
@@ -226,8 +229,32 @@ extension SyncCoordinator {
         if SyncHelloStore.shared.awaitsHellos(), let owner, let mailbox = try? SyncPersonLink.helloMailbox(of: owner),
            let inbox = try? Self.helloInbox(base: base, identity: owner) {
             inboxes[mailbox] = inbox
+            return (inboxes, mailbox)
         }
-        return inboxes
+        return (inboxes, nil)
+    }
+
+    /// The hello mailbox's loop. Anyone who holds the invite can write there, so an arrival is
+    /// read and acknowledged on its own, and a pass follows only when someone added here said
+    /// hello (``takeHellosOutsideAPass()``): never a pass per arrival.
+    private func listen(toHellos inbox: SyncRelayTransport) async {
+        var relay = inbox
+        relay.wait = 25
+        var newest: String?
+        var failures = 0
+        while !Task.isCancelled {
+            do {
+                if let seen = try await relay.waitForItems(after: newest) {
+                    newest = seen
+                    await takeHellosOutsideAPass()
+                }
+                failures = 0
+            } catch {
+                guard !Task.isCancelled else { return }
+                failures += 1
+                try? await Task.sleep(for: SyncRelayTransport.listenerBackoff(failures: failures, after: error))
+            }
+        }
     }
 
     /// One mailbox's loop: when something newer than the newest seen arrives, a pass that reads

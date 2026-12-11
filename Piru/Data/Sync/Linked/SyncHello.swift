@@ -28,6 +28,8 @@ nonisolated struct SyncIntroduction: Codable, Hashable, Identifiable, Sendable {
 /// rest when sync starts over:
 /// - the hellos this device owes: the people it added from an invite that named a hello
 ///   mailbox, until the hello is sent;
+/// - the mailbox each of those hellos went to, for as long as it is kept here: the only one a
+///   later link naming that person is answered at;
 /// - the introductions: the people whose hello arrived, until the owner answers;
 /// - when the owner's invite was last on screen, which is how long the hello mailbox is read
 ///   while sync is off;
@@ -40,6 +42,15 @@ nonisolated struct SyncHelloStore: Sendable {
     static let shared = SyncHelloStore(directory: ProfileRegistry.containerURL.appending(path: "Sync").appending(path: "hello"))
 
     let directory: URL
+
+    /// The hello mailbox the owner's add of `person` used.
+    struct Greeted: Codable, Hashable, Sendable {
+        let person: UUID
+        let mailbox: String
+    }
+
+    /// The greeted mailboxes kept: more people than anyone adds.
+    static let maxGreeted = 256
 
     /// A hello to send: to `mailbox`, about the owner, for the person filed as `person`.
     struct Owed: Codable, Hashable, Sendable {
@@ -63,6 +74,10 @@ nonisolated struct SyncHelloStore: Sendable {
 
     private var owedFile: URL {
         directory.appending(path: "owed.json")
+    }
+
+    private var greetedFile: URL {
+        directory.appending(path: "greeted.json")
     }
 
     private var introductionsFile: URL {
@@ -95,6 +110,33 @@ nonisolated struct SyncHelloStore: Sendable {
     /// The hello to `person` was sent, or they are no longer added here.
     func settle(_ person: UUID) {
         change([Owed].self, in: owedFile) { $0.filter { $0.person != person } }
+    }
+
+    // MARK: Mailboxes greeted
+
+    /// The mailbox the owner's add of `person` said hello to.
+    func greeted(_ person: UUID) -> String? {
+        read([Greeted].self, from: greetedFile).last { $0.person == person }?.mailbox
+    }
+
+    /// Whether a link naming `person`, who is added here, is answered at `mailbox`: only at the
+    /// one the owner's own add said hello to.
+    func answers(_ mailbox: String?, for person: UUID) -> Bool {
+        guard let mailbox else { return false }
+        return greeted(person) == mailbox
+    }
+
+    /// `person` is no longer added here: nothing is owed them, and no mailbox is kept for them.
+    func forget(_ person: UUID) {
+        settle(person)
+        change([Greeted].self, in: greetedFile) { $0.filter { $0.person != person } }
+    }
+
+    /// The owner added `person` from an invite naming `mailbox`. The newest ``maxGreeted`` are kept.
+    func greet(_ person: UUID, mailbox: String) {
+        change([Greeted].self, in: greetedFile) { kept in
+            Array((kept.filter { $0.person != person } + [Greeted(person: person, mailbox: mailbox)]).suffix(Self.maxGreeted))
+        }
     }
 
     // MARK: Introductions
@@ -248,7 +290,21 @@ enum SyncHelloIntake {
         guard let mailbox = code.hello, directory.syncsOwnerJournal, (person.pairedAs ?? directory.owner.id) == directory.owner.id
         else { return false }
         store.owe(person.id, mailbox: mailbox)
+        store.greet(person.id, mailbox: mailbox)
         return true
+    }
+
+    /// The owner opened the invite of `person`, who is added here already. They are told again
+    /// only at the mailbox the owner's own add said hello to. Never at another: an invite's
+    /// mailbox cannot be checked against its key, so a link made from someone's invite with a
+    /// mailbox of the maker's choosing would otherwise learn, from a hello arriving, that this
+    /// device has them added.
+    @discardableResult
+    static func oweAgain(
+        for code: PairingCode, person: PiruPerson, directory: ProfileDirectory = .shared, store: SyncHelloStore = .shared,
+    ) -> Bool {
+        guard store.answers(code.hello, for: person.id) else { return false }
+        return owe(for: code, person: person, directory: directory, store: store)
     }
 }
 

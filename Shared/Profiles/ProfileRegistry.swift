@@ -363,7 +363,9 @@ nonisolated enum ProfileScope {
     /// Whether the code running now works in the journal on screen, as
     /// opposed to writing into someone else's (a dose logged for them).
     static var isActive: Bool {
-        pinned.map { $0 == activeID } ?? true
+        guard let pinned else { return true }
+        let active = activeID
+        return pinned == active || (ProfileRegistry.isOwner(pinned) && ProfileRegistry.isOwner(active))
     }
 
     static var current: PiruProfile {

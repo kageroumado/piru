@@ -288,6 +288,61 @@ struct SyncHelloTests {
     }
 
     @Test
+    func `An invite taken again says hello only at the mailbox the add used`() throws {
+        let identities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+        let (sam, _) = try makeScratchProfileDirectory(identities: identities)
+        let store = scratchHelloStore()
+        let kiri = ShareIdentity.make()
+        let mailbox = try SyncPersonLink.helloMailbox(of: kiri)
+        let person = try sam.savePerson(
+            personID: kiri.personID, name: "Kiri", avatar: .monogram(for: "Kiri"), publicKey: kiri.publicKey.rawRepresentation,
+        )
+        let code = PairingCode(identity: kiri, profile: PiruProfile.defaultOwner(name: "Kiri"), hello: mailbox)
+        // Added another way, with no hello sent: a link naming them is answered nowhere.
+        #expect(!SyncHelloIntake.oweAgain(for: code, person: person, directory: sam, store: store))
+        #expect(store.owed().isEmpty)
+
+        let shares = SyncCoordinator.isConfigured
+        #expect(SyncHelloIntake.owe(for: code, person: person, directory: sam, store: store) == shares)
+        store.settle(person.id)
+        #expect(store.greeted(person.id) == (shares ? mailbox : nil))
+        #expect(SyncHelloIntake.oweAgain(for: code, person: person, directory: sam, store: store) == shares)
+        store.settle(person.id)
+
+        // Their id and key with a mailbox of someone else's choosing: no hello goes there. The
+        // mailbox is recorded by hand, so the comparison is what refuses on a build with no relay too.
+        store.greet(person.id, mailbox: mailbox)
+        let other = try SyncPersonLink.helloMailbox(of: ShareIdentity.make())
+        let crafted = PairingCode(identity: kiri, profile: PiruProfile.defaultOwner(name: "Kiri"), hello: other)
+        #expect(store.answers(mailbox, for: person.id))
+        #expect(!store.answers(other, for: person.id))
+        #expect(!store.answers(nil, for: person.id))
+        #expect(!SyncHelloIntake.oweAgain(for: crafted, person: person, directory: sam, store: store))
+        #expect(store.owed().isEmpty)
+        #expect(store.greeted(person.id) == mailbox)
+
+        // Removed here: nothing is kept for them, and a link naming them is answered nowhere.
+        store.forget(person.id)
+        #expect(store.greeted(person.id) == nil)
+        #expect(!store.answers(mailbox, for: person.id))
+    }
+
+    @Test
+    func `Only a change this device made asks for a pass`() {
+        var gate = SyncLocalChangeGate(revision: 10, announced: 4)
+        // In order: a merge from elsewhere moves both totals; three merges behind one coalesced
+        // tick; a dose logged here; a dose logged here and a merge behind one tick; merges
+        // announced while no tick was read; a tick with nothing moved.
+        let steps: [(revision: Int, announced: Int, isLocal: Bool)] = [
+            (11, 5, false), (14, 8, false), (15, 8, true), (17, 9, true), (20, 12, false), (20, 12, false),
+        ]
+        for step in steps {
+            let isLocal = gate.takeLocalChange(revision: step.revision, announced: step.announced)
+            #expect(isLocal == step.isLocal, "revision \(step.revision), announced \(step.announced)")
+        }
+    }
+
+    @Test
     func `A person who says hello again is sent the owner's card again`() throws {
         let members = SyncMembershipStore(
             directory: FileManager.default.temporaryDirectory.appendingPathComponent("hello-members-\(UUID().uuidString)"),

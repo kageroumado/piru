@@ -186,7 +186,7 @@ struct EntryListView: View {
             groupKey: groupKey,
             searchText: searchText,
             stackRedoses: prefs.stackRedoses,
-            revision: DoseLogService.shared.revision,
+            revision: DoseLogService.shared.shownRevision,
             dayBoundaryHour: dayBoundaryHour,
         )
     }
@@ -270,18 +270,18 @@ struct EntryListView: View {
         }
         // Single derive driver: runs once on appear (paints fast, no animation)
         // and re-runs whenever the dose log commits a change (an edit / add /
-        // delete — every mutation path bumps `DoseLogService.revision`),
+        // delete — every mutation path bumps `DoseLogService.shownRevision`),
         // debouncing briefly and animating the diff in. Keying off the one
         // observed Int — instead of hashing every entry's fields in `body` —
         // keeps this view from subscribing to every property of every dose.
         // The model's generation guard makes a newer run supersede an in-flight
         // one, so the overlap on first appear can't corrupt state.
         .refreshesSharedSessionMarks()
-        .task(id: DoseLogService.shared.revision) {
+        .task(id: DoseLogService.shared.shownRevision) {
             // A `.task(id:)` also fires on re-appearance (a tab switch, a
             // pop back) with the id unchanged; the derived data is still
             // current then, and re-deriving it costs a ~400 ms hang.
-            let revision = DoseLogService.shared.revision
+            let revision = DoseLogService.shared.shownRevision
             if model.isDerived(atLogRevision: revision) { return }
             let isFirst = !model.hasStartedLoading
             model.hasStartedLoading = true
@@ -543,7 +543,7 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous

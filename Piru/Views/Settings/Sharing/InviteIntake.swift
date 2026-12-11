@@ -88,7 +88,7 @@ final class InviteIntake {
                 return
             }
             // Taking their invite again tells them again, for a device of theirs that lost this side.
-            if SyncHelloIntake.owe(for: code, person: person, directory: directory) {
+            if SyncHelloIntake.oweAgain(for: code, person: person, directory: directory) {
                 Task(name: "Sync after taking an invite again") { await SyncCoordinator.shared.pass() }
             }
             notice = .alreadyAdded(name: person.profile.name)

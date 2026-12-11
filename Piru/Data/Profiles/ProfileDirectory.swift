@@ -778,6 +778,7 @@ final class ProfileDirectory {
         let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        SyncHelloStore.shared.forget(id)
         sweepPhotos()
         StoreRecovery.backUpStore(at: storeURL(for: person.profile), reason: StoreRecovery.profileDeleteReason)
     }

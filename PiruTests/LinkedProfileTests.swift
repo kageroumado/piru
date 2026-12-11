@@ -139,6 +139,28 @@ struct LinkedProfileTests {
         #expect(JournalEditor.of(link.sharer) == .nothing)
     }
 
+    /// The Journal's list and timeline rebuild the whole journal on screen when their key moves.
+    @Test
+    func `A commit to another journal leaves the revision of the journal on screen`() {
+        let log = DoseLogService.shared
+        let other = UUID()
+        defer { ProfileRegistry.groupDefaults.removeObject(forKey: ProfileScope.key("doseLogStoreGeneration", for: other)) }
+        let all = log.revision
+        let shown = log.shownRevision
+
+        log.changed(in: other)
+        #expect(log.revision == all + 1)
+        #expect(log.shownRevision == shown)
+
+        log.changed(in: ProfileScope.activeID)
+        #expect(log.shownRevision == shown + 1)
+        log.changed()
+        #expect(log.shownRevision == shown + 2)
+        log.storeSwitched()
+        #expect(log.revision == all + 4)
+        #expect(log.shownRevision == shown + 3)
+    }
+
     /// Rows ask the directory in their bodies; services ask ``JournalEditor/of(_:)``. Both give one answer.
     @Test
     func `The directory holds the editor of the journal on screen`() throws {
