@@ -60,7 +60,7 @@ struct SyncWireSentence {
         if let withPeople {
             return "\(withPeople) \(String(localized: "Encrypted end to end."))"
         }
-        guard SyncCoordinator.joinsByAccount else {
+        guard SyncCoordinator.joinsByAccount, SyncSameAccount.isAvailable else {
             return String(localized: "To add another device, use Connect with a Code.")
         }
         return String(localized: "To add an iPhone, iPad, or Mac, open Piru on it. It finds this journal through your Apple Account.")

@@ -50,6 +50,12 @@ private struct WhereSection: View {
             } label: {
                 LabeledContent {
                     Text("^[\(storage.counts.doses) entry](inflect: true)")
+                        // Counted on appearance and after each dose-log commit (an import, a
+                        // restore or Delete Everything moves it). On the row's own view, since
+                        // Android runs no task attached to a section.
+                        .task(id: DoseLogService.shared.revision) {
+                            storage.refresh(context: modelContext)
+                        }
                 } label: {
                     Label { Text(ThisDevice.title) } icon: { Image(systemName: ThisDevice.symbol) }
                 }
@@ -70,11 +76,6 @@ private struct WhereSection: View {
             }
         }
         .listRowBackground(CardBackground())
-        // Counted on appearance and after each dose-log commit (an import, a
-        // restore or Delete Everything moves it).
-        .task(id: DoseLogService.shared.revision) {
-            storage.refresh(context: modelContext)
-        }
     }
 }
 
