@@ -57,10 +57,11 @@ extension Session {
         JournalEditor.of().canEdit(id)
     }
 
-    /// Whether the session and every dose in it may change: what a split or a merge needs.
+    /// Whether the session and every dose and note in it may change: what a split or a merge,
+    /// which move them to another session, needs.
     var isEditableThroughout: Bool {
         let editor = JournalEditor.of()
-        return editor.canEdit(id) && editor.canEditAll((doses ?? []).map(\.id))
+        return editor.canEdit(id) && editor.canEditAll((doses ?? []).map(\.id)) && editor.canEditAll((notes ?? []).map(\.id))
     }
 }
 

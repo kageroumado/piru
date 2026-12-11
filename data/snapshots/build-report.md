@@ -1,20 +1,20 @@
 # Piru SQLite build report
 
-Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,052,864 bytes, sha256 `548e3a8e1084adda078e33c305a4b083c3e4aa8766d15a745c0dd8416cba929c`)
+Built 2026-12-10.5 → `Piru/Data/piru-substances.sqlite` (22,065,152 bytes, sha256 `3b2045f6d060521ef31ea7db3586e501647e77c4476ff0dcbdbd9bc977a98a74`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 1,691 |
-| aliases | 6,070 |
+| aliases | 6,071 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,942 |
-| categories | 1,594 |
+| citations | 2,957 |
+| categories | 1,607 |
 | tags | 7,124 |
 | dose_ranges | 2,725 |
-| durations | 10,479 |
+| durations | 10,486 |
 | drug_community_timelines | 755 |
 | half_lives | 713 |
 | mechanisms_summary | 1,249 |
@@ -24,7 +24,7 @@ Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,052,864 bytes, sha
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,470 |
+| bindings | 1,471 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -43,17 +43,17 @@ Built 2026-12-09.0 → `Piru/Data/piru-substances.sqlite` (22,052,864 bytes, sha
 | molecule_shapes | 976 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
-| substance_flags | 12 |
+| substance_flags | 13 |
 | regional_names | 6 |
 | localized_names | 4,761 |
 | opioid_mme | 11 |
-| interaction_rules | 95 |
-| substance_interaction_classes | 213 |
+| interaction_rules | 96 |
+| substance_interaction_classes | 227 |
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
-| model_overrides | 19 |
-| model_alias | 24 |
+| model_overrides | 17 |
+| model_alias | 18 |
 | tolerance_modulation | 0 |
 | enzyme_modulators | 12 |
 | combination_metabolites | 2 |
@@ -154,8 +154,8 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 150 | 457 | 667 | 2,334 |
-| peer-review-primary | 0 | 1,001 | 0 | 1,580 |
+| piru-curated | 150 | 457 | 673 | 2,334 |
+| peer-review-primary | 0 | 1,002 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
@@ -167,7 +167,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | pubchem | 0 | 0 | 0 | 0 |
 | wikidata | 0 | 0 | 95 | 340 |
 | dea-orange-book | 0 | 0 | 0 | 0 |
-| pyrls | 0 | 0 | 99 | 612 |
+| pyrls | 0 | 0 | 106 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |

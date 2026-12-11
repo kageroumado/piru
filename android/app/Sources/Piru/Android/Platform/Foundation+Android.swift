@@ -150,9 +150,8 @@ nonisolated struct AndroidMeasurementFormat {
         AndroidMeasurementFormat(numberStyle: numberFormatStyle)
     }
 
-    /// The number format carries its own locale, and the unit's symbol has one form.
-    func locale(_: Locale) -> AndroidMeasurementFormat {
-        self
+    func locale(_ locale: Locale) -> AndroidMeasurementFormat {
+        AndroidMeasurementFormat(numberStyle: numberStyle.locale(locale))
     }
 }
 

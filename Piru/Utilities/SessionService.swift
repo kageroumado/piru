@@ -192,8 +192,8 @@ enum SessionService {
         return SessionClustering.fitsHorizon(first: first, last: last)
     }
 
-    /// Merge `source` entirely into `target`; every source dose is reassigned and
-    /// the now-empty source session is deleted. The user's explicit say-so, so no
+    /// Move the source session's doses and notes to the target, then delete
+    /// the source. The user's explicit say-so, so no
     /// heuristic re-evaluation beyond ``canMerge(_:_:)``, which the caller checks
     /// before offering it. No-op if they're the same session, or when either
     /// holds a row this device may not change (``JournalEditor``).
@@ -202,6 +202,19 @@ enum SessionService {
               target.isEditableThroughout else { return }
         for dose in source.orderedDoses {
             dose.session = target
+        }
+        let targetSummary = SessionNoteService.ensureSummaryNote(for: target)
+        let sourceSummary = SessionNoteService.ensureSummaryNote(for: source)
+        for note in source.orderedNotes {
+            if note === sourceSummary {
+                if targetSummary == nil {
+                    target.note = note.text.isEmpty ? nil : note.text
+                } else {
+                    // A session has one summary. Keep the source summary on the timeline.
+                    note.kind = .observation
+                }
+            }
+            note.session = target
         }
         context.delete(source)
         target.refreshDoseBounds()

@@ -21,6 +21,9 @@ nonisolated struct PharmacologyParameters {
         /// The effect model was calibrated against human data for this substance, so it may *anchor*
         /// a simulation. See ``SubstanceModelDatabase/isCalibratedTrigger(_:)``.
         static let modelCalibrated = "model-calibrated"
+        /// A true prodrug (`data/curated/prodrugs.json`): what a person is exposed to is its active
+        /// metabolite. Read by ``MetabolicModulation/clearanceEnzymes(forSubstanceName:metabolism:store:)``.
+        static let prodrug = "prodrug"
     }
 
     /// Which constant a target's ``TargetEngagement/halfMaxNanomolar`` is, by mechanism.

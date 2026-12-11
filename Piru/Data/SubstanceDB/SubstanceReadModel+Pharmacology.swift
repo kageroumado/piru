@@ -389,12 +389,34 @@ extension SubstanceReadModel {
     }
 
     /// The tolerance classes a substance's **pharmacological categories** imply (benzodiazepine → GABA,
-    /// opioid → μ, …), read from the `categories` table for one substance id. `nonisolated static` so the
-    /// off-main batch resolve can run it on the dedicated batch connection. Drives the category fallback
-    /// that rescues categorized-but-untargeted RC substances.
-    nonisolated static func toleranceCategoryClasses(substanceID id: Int64, db queue: DatabaseQueue) -> Set<ReceptorClasses.ReceptorClass> {
+    /// opioid → μ, …): its priority-resolved category, ranked as `resolvedCategory` ranks it, plus its
+    /// curated `browse_extra_categories`. `nonisolated static` so the off-main batch resolve can run it on
+    /// the dedicated batch connection. Drives the category fallback that rescues categorized-but-untargeted
+    /// RC substances.
+    ///
+    /// Only the resolved winner counts. The fallback models a substance AS its class representative, so a
+    /// category a lower-priority source assigned (erowid-tihkal's Psychedelic on melatonin) would put the
+    /// substance in a pool its pharmacology never enters.
+    nonisolated static func toleranceCategoryClasses(
+        substanceID id: Int64, db queue: DatabaseQueue, order: [String],
+    ) -> Set<ReceptorClasses.ReceptorClass> {
+        let enabled = enabledSourceListSQL(order)
+        let priority = priorityCaseSQL(order)
         let raws: [String] = (try? queue.read { db in
-            try String.fetchAll(db, sql: "SELECT category FROM categories WHERE substance_id = ?", arguments: [id])
+            let primary = try String.fetchOne(db, sql: """
+                SELECT c.category
+                  FROM categories c
+                  JOIN sources src ON src.id = c.source_id
+                 WHERE c.substance_id = ?
+                   AND src.slug IN (\(enabled))
+                 ORDER BY (c.category = 'Other' AND src.slug != 'piru-curated') ASC,
+                          \(priority) ASC
+                 LIMIT 1
+            """, arguments: [id])
+            let extras = try String.fetchAll(
+                db, sql: "SELECT category FROM browse_extra_categories WHERE substance_id = ?", arguments: [id],
+            )
+            return (primary.map { [$0] } ?? []) + extras
         }) ?? []
         var classes: Set<ReceptorClasses.ReceptorClass> = []
         for raw in raws {

@@ -100,6 +100,21 @@ enum BackupFileImport {
         return try await Task.detached { try BackupCrypto.decrypt(envelope, passphrase: passphrase) }.value
     }
 
+    /// Opens a locked backup sealed with a device key using the key another
+    /// device showed, typed as `keyText`; this device's own key stays as it
+    /// is. Throws ``BackupManager/ManagerError/notABackupKey`` for text that
+    /// spells no key and ``BackupManager/ManagerError/keyDoesNotOpenBackup``
+    /// for a key that didn't seal this backup.
+    static func unlock(_ backup: LockedBackup, keyText: String) async throws -> Data {
+        guard let key = BackupCrypto.parseKeyText(keyText) else { throw BackupManager.ManagerError.notABackupKey }
+        let envelope = backup.envelope
+        do {
+            return try await Task.detached { try BackupCrypto.decrypt(envelope, deviceKey: key) }.value
+        } catch BackupCrypto.BackupError.decryptionFailed {
+            throw BackupManager.ManagerError.keyDoesNotOpenBackup
+        }
+    }
+
     private static func locked(_ data: Data) async -> Outcome {
         do {
             let kind = try await Task.detached { try BackupCrypto.inspect(data).kind }.value

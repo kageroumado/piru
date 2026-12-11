@@ -687,6 +687,7 @@ struct EntryListView: View {
         NavigationStack {
             JournalCalendarView(
                 entries: entries,
+                hiddenCategories: hiddenCategories,
                 onSelectDate: { date in
                     showingCalendar = false
                     jump(to: date, proxy: proxy)

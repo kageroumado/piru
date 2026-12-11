@@ -12,5 +12,73 @@
     "Whippets",
     "Nangs",
     "NOS"
+  ],
+  "description": "Nitrous oxide is a gas, N2O, that has been a medical anesthetic since its first use in dentistry in 1844 and is on the WHO Model List of Essential Medicines. It is not potent enough to be used alone, so in medicine it accompanies other agents. It is poorly soluble in blood and is not metabolized: onset is 15-30 seconds, offset 10-15 minutes, and the gas leaves unchanged in exhaled breath. The cognitive and psychomotor impairment it produces is dose-dependent and resolves within 5-20 minutes of stopping.\n\nIts chronic toxicity runs on a different clock from its effect. Nitrous oxide irreversibly oxidizes the cobalt ion at the center of vitamin B12, which leaves the vitamin unable to act as the cofactor of methionine synthase, the enzyme that regenerates methionine and tetrahydrofolate and so maintains the methylation the myelin sheath depends on. In 22 patients anesthetized with 70% nitrous oxide, hepatic methionine synthase was inactivated with a half-time of 46 minutes.\n\nRepeated heavy exposure produces a functional B12 deficiency that presents neurologically. In an individual-patient meta-analysis of 100 published cases of medical and recreational exposure (57% recreational), the most frequent outcomes were subacute combined degeneration of the spinal cord (28%), myelopathy (26%) and generalized demyelinating polyneuropathy (23%), and 80% had paresthesia. In recreational-user case series, serum B12 is a poor way to see this: it was normal or raised in 133 of 243 case-series subjects in one systematic review, and across 23 case series (574 users) total B12 was low in 42.2% (n=486) while homocysteine was elevated in 79.7% (n=429) and methylmalonic acid in 79.6% of the 98 tested. European laboratory medicine's position paper accordingly puts homocysteine and methylmalonic acid at the center of the diagnosis and calls B12 concentrations potentially falsely reassuring.\n\nThe risk tracks exposure. Among 16,124 past-year users in the Global Drug Survey, 537 (3.3%) reported persistent numbness or tingling in the hands or feet; the modeled probability was about 0.018 at one or two doses per session and about 0.085 at 100 doses per session. Published case series describe patients who reached a clinic after months of using 50 to several hundred bulbs a day. Recovery after stopping, with B12 replacement, is usual but not complete for everyone: of 46 patients treated on one ambulatory care pathway, 74% reached full or substantial improvement.",
+  "descriptionReferences": [
+    "WHO ECDD 46th meeting (2023), nitrous oxide pre-review; https://cdn.who.int/media/docs/default-source/46th-ecdd/nitrous-oxide_46th-ecdd_critical-review_public-version.pdf",
+    "doi:10.1001/archsurg.1993.01420240099018",
+    "doi:10.1097/00000542-198802000-00006",
+    "doi:10.3390/ijms232314747",
+    "doi:10.3390/jcm8040551",
+    "doi:10.1111/1742-6723.13997",
+    "doi:10.3390/antiox12061191",
+    "doi:10.1515/cclm-2025-1060",
+    "doi:10.1177/0269881119882532",
+    "doi:10.1080/15563650.2022.2046772",
+    "doi:10.1136/bmjno-2025-001234"
+  ],
+  "misconceptions": [
+    {
+      "claim": "Taking vitamin B12 makes nitrous oxide safe",
+      "correction": "It does not. Nitrous oxide does not use up a store of B12 — it **oxidizes the cobalt ion** of whatever cobalamin is present, including a supplement, so the vitamin is still there and no longer works as the cofactor of methionine synthase. Spinal cord degeneration has been reported in heavy users who were taking B12 on their own, with normal serum B12 and raised methylmalonic acid and homocysteine. **No controlled study has tested whether supplementing prevents this** — B12 is the usual treatment after stopping, not cover for continuing.",
+      "citations": [
+        {
+          "ref": "doi:10.1080/15563650.2022.2046772",
+          "role": "refutes",
+          "note": "Temple 2022 · four cases of subacute combined degeneration despite self-administered B12"
+        },
+        {
+          "ref": "doi:10.5811/cpcem.39674",
+          "role": "refutes",
+          "note": "Graves 2025 · toxicity with an elevated serum B12 from prophylactic self-supplementation"
+        },
+        {
+          "ref": "doi:10.3390/jcm8040551",
+          "role": "refutes",
+          "note": "Oussalah 2019 · calls for evaluation of whether correcting B12 would prevent toxicity"
+        },
+        {
+          "ref": "doi:10.1001/archsurg.1993.01420240099018",
+          "role": "refutes",
+          "note": "Flippo 1993 · the oxidation that inactivates cobalamin"
+        },
+        {
+          "ref": "doi:10.1111/1742-6723.13997",
+          "role": "refutes",
+          "note": "Marsden 2022 · B12 replacement the treatment of choice, after stopping"
+        }
+      ]
+    },
+    {
+      "claim": "A normal B12 blood test means nitrous oxide has done no damage",
+      "correction": "A normal result is expected and does not rule it out. The deficiency is **functional**: serum B12 was normal or raised in 133 of 243 case-series subjects, and across 574 users total B12 was low in only 42.2% (n=486) while homocysteine was raised in 79.7% (n=429) and methylmalonic acid in 79.6% of the 98 tested. European laboratory medicine's committee calls B12 levels **falsely reassuring** and puts homocysteine and methylmalonic acid at the center of the diagnosis.",
+      "citations": [
+        {
+          "ref": "doi:10.1111/1742-6723.13997",
+          "role": "refutes",
+          "note": "Marsden 2022 · serum B12 normal or raised in 133/243 case-series subjects"
+        },
+        {
+          "ref": "doi:10.3390/antiox12061191",
+          "role": "refutes",
+          "note": "Ménétrier 2023 · 23 case series, 574 users: tHcy 79.7%, MMA 79.6% abnormal"
+        },
+        {
+          "ref": "doi:10.1515/cclm-2025-1060",
+          "role": "refutes",
+          "note": "Grzych 2025 (EFLM position paper) · B12 may be falsely reassuring; HCY and MMA central"
+        }
+      ]
+    }
   ]
 }

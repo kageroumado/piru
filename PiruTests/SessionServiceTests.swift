@@ -290,6 +290,78 @@ struct SessionServiceTests {
     }
 
     @Test
+    func `Merge with previous preserves both sessions' timeline notes after saving`() throws {
+        let context = try makeContext()
+        let earlier = insert(context, hoursFromNow: 0)
+        let later = insert(context, hoursFromNow: 4)
+        let source = Session(startDate: earlier.timestamp)
+        let target = Session(startDate: later.timestamp)
+        context.insert(source)
+        context.insert(target)
+        earlier.session = source
+        later.session = target
+        let earlierNote = try #require(SessionNoteService.add(
+            to: source, timestamp: earlier.timestamp.addingTimeInterval(1_800), text: "Earlier note",
+        ))
+        let laterNote = try #require(SessionNoteService.add(
+            to: target, timestamp: later.timestamp.addingTimeInterval(1_800), text: "Later note", kind: .checkIn,
+        ))
+        let noteIDs = [earlierNote.id, laterNote.id]
+        let timestamps = [earlierNote.timestamp, laterNote.timestamp]
+        let targetID = target.id
+        try context.save()
+
+        SessionService.merge(source, into: target, in: context)
+        try context.save()
+
+        let reader = ModelContext(context.container)
+        let remaining = try sessions(reader)
+        let merged = try #require(remaining.first)
+        #expect(remaining.map(\.id) == [targetID])
+        #expect(merged.orderedNotes.map(\.id) == noteIDs)
+        #expect(merged.orderedNotes.map(\.timestamp) == timestamps)
+        #expect(merged.orderedNotes.map(\.text) == ["Earlier note", "Later note"])
+        #expect(merged.orderedNotes.map(\.kind) == [.observation, .checkIn])
+    }
+
+    @Test
+    func `Merge preserves a legacy source summary even when the target has a summary`() throws {
+        let context = try makeContext()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let source = Session(startDate: start, note: "Earlier summary")
+        let target = Session(startDate: start.addingTimeInterval(3_600))
+        context.insert(source)
+        context.insert(target)
+        SessionNoteService.setSummary("Later summary", for: target)
+        try context.save()
+
+        SessionService.merge(source, into: target, in: context)
+        try context.save()
+
+        let reader = ModelContext(context.container)
+        let merged = try #require(try sessions(reader).first)
+        #expect(merged.note == "Later summary")
+        #expect(merged.orderedNotes.map(\.text) == ["Earlier summary", "Later summary"])
+        #expect(merged.orderedNotes.map(\.kind) == [.observation, .summary])
+    }
+
+    @Test
+    func `Ordered doses leave out a dose deleted but not yet saved`() throws {
+        let context = try makeContext()
+        let kept = insert(context, hoursFromNow: 0)
+        let removed = insert(context, hoursFromNow: 1)
+        let session = Session(startDate: kept.timestamp)
+        context.insert(session)
+        kept.session = session
+        removed.session = session
+        try context.save()
+
+        context.delete(removed)
+
+        #expect(session.orderedDoses.map(\.id) == [kept.id])
+    }
+
+    @Test
     func `Split moves the pivot and later doses into a new session`() throws {
         let context = try makeContext()
         let doses = [0.0, 1, 2, 3].map { insert(context, hoursFromNow: $0) }

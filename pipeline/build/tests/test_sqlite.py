@@ -3967,8 +3967,23 @@ class TestSignatureGates(unittest.TestCase):
             ("clonidine", "alpha2Agonist"),
             ("tramadol", "serotonergic"),
             ("zolpidem", "benzodiazepine"),
+            ("sildenafil", "pde5Inhibitor"),
+            ("tadalafil", "pde5Inhibitor"),
+            ("nitroglycerin", "nitricOxideDonor"),
+            ("poppers", "nitricOxideDonor"),
         ):
             self.assertIn((name, drug_class), rows, f"{name} is not classed {drug_class}")
+
+    def test_pde5_inhibitors_with_nitrates_are_dangerous(self):
+        """Contraindicated on every PDE5 inhibitor label (sildenafil, tadalafil,
+        vardenafil, avanafil §4.1): the two together can drop blood pressure to
+        fainting or myocardial ischemia."""
+        severity = self.db.execute(
+            "SELECT severity FROM interaction_rules"
+            " WHERE (class_a = 'pde5Inhibitor' AND class_b = 'nitricOxideDonor')"
+            "    OR (class_a = 'nitricOxideDonor' AND class_b = 'pde5Inhibitor')"
+        ).fetchall()
+        self.assertEqual([("dangerous",)], severity)
 
     def test_pyrrolidinophenones_never_ride_the_empathogen_bucket(self):
         """MDPV and the α-PVP family are pure reuptake blockers, SERT-sparing. Class

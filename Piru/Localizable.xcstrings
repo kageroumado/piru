@@ -4404,7 +4404,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante"
+            "value" : "%@ équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -4468,7 +4468,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante sur %lld entrées"
+            "value" : "%@ équivalents de dose habituelle sur %lld entrées"
           }
         },
         "ko" : {
@@ -4532,7 +4532,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ unités de dose courante, surtout vers %@"
+            "value" : "%@ équivalents de dose habituelle, surtout vers %@"
           }
         },
         "ko" : {
@@ -10621,7 +10621,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le journal de %@ part avec le profil : chaque dose, session, note et médicament noté pour cette personne."
+            "value" : "Le journal de %@ sera lui aussi supprimé : chaque dose, session, note et médicament noté pour cette personne."
           }
         },
         "ko" : {
@@ -14800,7 +14800,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pour cent des %lld doses classées étaient courantes ou au-delà, %lld très fortes"
+            "value" : "%lld pour cent des %lld doses classées étaient dans la plage habituelle ou au-dessus, %lld très fortes"
           }
         },
         "ko" : {
@@ -24294,7 +24294,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une alerte si le total quotidien d’une substance atteint la plage très forte, ou si un stock suivi s’épuise."
+            "value" : "Une alerte si le total quotidien d’une substance atteint la plage très forte, ou si le stock d’un produit suivi devient faible."
           }
         },
         "ko" : {
@@ -24352,7 +24352,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une alerte quand un produit que tu suis s’épuise ou est épuisé, avant que le flacon vide ne te surprenne."
+            "value" : "Une alerte quand le stock d’un produit suivi devient faible ou tombe à zéro, avant que le flacon vide ne te surprenne."
           }
         },
         "ko" : {
@@ -28861,7 +28861,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durée active : du début à la descente"
+            "value" : "Durée active : du début à la phase de décroissance des effets"
           }
         },
         "ko" : {
@@ -28919,7 +28919,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actif en microgrammes, soit un millième de milligramme. Mesure toujours par dilution volumétrique. Impossible de le doser à l’œil."
+            "value" : "Actif en microgrammes, soit un millième de milligramme. Fais toujours une mesure volumétrique. Impossible de le doser à l’œil."
           }
         },
         "ko" : {
@@ -43812,7 +43812,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à dose courante ou plus"
+            "value" : "à dose habituelle ou plus"
           }
         },
         "ko" : {
@@ -43871,7 +43871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "à dose courante ou plus · %lld très fortes"
+            "value" : "à dose habituelle ou plus · %lld très fortes"
           }
         },
         "ko" : {
@@ -46840,7 +46840,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Barre : plage des participants ; point : moyenne."
+            "value" : "Barre : valeurs minimale et maximale observées ; point : moyenne."
           }
         },
         "ko" : {
@@ -47310,7 +47310,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "D’après %lld des %lld entrées avec une dose courante"
+            "value" : "D’après %lld entrées sur %lld pour lesquelles la dose habituelle de la substance est connue"
           }
         },
         "ko" : {
@@ -53951,7 +53951,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caféine dans l’heure"
+            "value" : "Caféine dans l’heure précédente"
           }
         },
         "ko" : {
@@ -61798,7 +61798,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réduit l’estimation du modèle"
+            "value" : "Replie les détails de l’estimation"
           }
         },
         "ko" : {
@@ -63075,7 +63075,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courante"
+            "value" : "Habituelle"
           }
         },
         "ko" : {
@@ -63133,7 +63133,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courante %@–%@ %@"
+            "value" : "Habituelle %@–%@ %@"
           }
         },
         "ko" : {
@@ -63191,7 +63191,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "doses courantes"
+            "value" : "équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -63249,7 +63249,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes"
+            "value" : "Équivalents de dose habituelle"
           }
         },
         "ko" : {
@@ -63307,7 +63307,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par jour"
+            "value" : "Équivalents de dose habituelle par jour"
           }
         },
         "ko" : {
@@ -63365,7 +63365,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par semaine, moyenne glissante sur 4 semaines"
+            "value" : "Équivalents de dose habituelle par semaine, moyenne glissante sur 4 semaines"
           }
         },
         "ko" : {
@@ -63423,7 +63423,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doses courantes par semaine, moyenne glissante sur 7 jours"
+            "value" : "Équivalents de dose habituelle par semaine, moyenne glissante sur 7 jours"
           }
         },
         "ko" : {
@@ -63539,7 +63539,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "courante ou plus"
+            "value" : "habituelle ou plus"
           }
         },
         "ko" : {
@@ -63597,7 +63597,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unités de dose courante par jour de la semaine, surtout le %@"
+            "value" : "Équivalents de dose habituelle par jour de la semaine, surtout le %@"
           }
         },
         "ko" : {
@@ -63661,7 +63661,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les unités de dose courante comptent chaque dose comme un multiple de sa dose courante. %lld substances sur %lld en ont une."
+            "value" : "Les équivalents de dose habituelle comptent chaque dose comme un multiple de sa dose habituelle. %lld substances sur %lld en ont une."
           }
         },
         "ko" : {
@@ -64009,7 +64009,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Souvent rapporté avec cette classe. Un tremblement sévère, ou accompagné de confusion ou d’une forte fièvre, est une raison de chercher de l’aide tout de suite."
+            "value" : "Souvent rapporté avec cette classe. Un tremblement sévère, ou accompagné de confusion ou d’une température corporelle élevée, est une raison de chercher de l’aide tout de suite."
           }
         },
         "ko" : {
@@ -68652,7 +68652,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre × concentration"
+            "value" : "Nombre × quantité par unité"
           }
         },
         "ko" : {
@@ -68884,7 +68884,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La couverture est incomplète. L’absence d’une interaction ne signifie pas l’absence de risque."
+            "value" : "La couverture est incomplète. Même si une interaction n’est pas répertoriée, un risque reste possible."
           }
         },
         "ko" : {
@@ -69761,7 +69761,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écrasé (pris comme libération immédiate)"
+            "value" : "Écrasé (considéré comme à libération immédiate)"
           }
         },
         "ko" : {
@@ -110300,64 +110300,6 @@
         }
       }
     },
-    "Hidden entries stay recorded. Search, Insights, and exports still include them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros ocultos se conservan. La búsqueda, Tendencias y las exportaciones los siguen incluyendo."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros ocultos se conservan. La búsqueda, Tendencias y las exportaciones los siguen incluyendo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les entrées masquées restent enregistrées. La recherche, les Analyses et les exports les incluent toujours."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "숨긴 기록도 그대로 남습니다. 검색, 인사이트, 내보내기에도 포함됩니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os registros ocultos continuam salvos. A busca, as Análises e as exportações ainda os incluem."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрытые записи остаются записанными. Поиск, аналитика и экспорт их по-прежнему включают."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gizli kayıtlar silinmez. Arama, Analizler ve dışa aktarımlar bunları içermeye devam eder."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐藏的记录仍会保留，搜索、洞察和导出中依然包含它们。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隱藏的記錄仍會保留，搜尋、洞察和匯出中依然包含它們。"
-          }
-        }
-      }
-    },
     "Hide Details" : {
       "localizations" : {
         "es" : {
@@ -111829,7 +111771,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée."
+            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs réduisent ces réserves ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée."
           }
         },
         "ko" : {
@@ -111888,7 +111830,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs les vident ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie."
+            "value" : "Le niveau de remplissage des réserves vésiculaires modélisées. Les agents libérateurs réduisent ces réserves ; la synthèse les remplit, plus lentement tant que la dopamine reste élevée. Des réserves basses pèsent sur l’énergie sous forme de léthargie."
           }
         },
         "ko" : {
@@ -117120,7 +117062,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans le modèle, les agents libérateurs vident les réserves et les inhibiteurs de la recapture les laissent pleines. La synthèse les remplit, plus lentement tant que la dopamine est élevée et d’autant plus vite qu’elles sont basses depuis longtemps. Un agent libérateur élève moins la dopamine à mesure que les réserves se vident : une nouvelle dose prise quand elles sont basses l’élève donc moins que la première."
+            "value" : "Dans le modèle, les agents libérateurs puisent dans les réserves et les inhibiteurs de la recapture les laissent pleines. La synthèse les remplit, plus lentement tant que la dopamine est élevée et d’autant plus vite qu’elles sont basses depuis longtemps. Un agent libérateur élève moins la dopamine à mesure que les réserves se vident : une nouvelle dose prise quand elles sont basses l’élève donc moins que la première."
           }
         },
         "ko" : {
@@ -123263,7 +123205,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde un œil sur ce que tu as sous la main et sois prévenu quand ça s’épuise."
+            "value" : "Suis ton stock et reçois une alerte quand il devient faible."
           }
         },
         "ko" : {
@@ -127374,7 +127316,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stable"
+            "value" : "Niveau"
           }
         },
         "ko" : {
@@ -127614,7 +127556,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Courante"
+            "value" : "Substances courantes"
           }
         },
         "ko" : {
@@ -134673,7 +134615,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markdown, notes avec décalages T+"
+            "value" : "Markdown, notes avec le temps écoulé depuis la prise (T+)"
           }
         },
         "ko" : {
@@ -140622,7 +140564,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). Au-dessus de ce niveau, le modèle y voit une récompense ; en dessous, une descente une fois les réserves épuisées."
+            "value" : "Dopamine modélisée (trait plein) et le niveau auquel elle s’adapte (pointillés). Au-dessus de ce niveau, le modèle y voit une récompense ; en dessous, une descente quand les réserves deviennent faibles."
           }
         },
         "ko" : {
@@ -149101,7 +149043,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune dose courante définie"
+            "value" : "Aucune dose habituelle définie"
           }
         },
         "ko" : {
@@ -149159,7 +149101,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune dose courante définie pour ces substances"
+            "value" : "Aucune dose habituelle définie pour ces substances"
           }
         },
         "ko" : {
@@ -151250,7 +151192,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune substance précédente"
+            "value" : "Aucune substance enregistrée"
           }
         },
         "ko" : {
@@ -154968,7 +154910,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. %lld sessions avec notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. %lld sessions avec notes"
           }
         },
         "ko" : {
@@ -155026,7 +154968,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. 1 session avec notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. 1 session avec notes"
           }
         },
         "ko" : {
@@ -155084,7 +155026,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notes à leurs décalages T+, descripteurs par domaine. Aucune des sessions sélectionnées n’a encore de notes"
+            "value" : "Notes avec le temps écoulé depuis la prise (T+), descripteurs par domaine. Aucune des sessions sélectionnées n’a encore de notes"
           }
         },
         "ko" : {
@@ -162314,7 +162256,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Niveaux d’injection"
+            "value" : "Ouvrir les niveaux après injection"
           }
         },
         "ko" : {
@@ -165621,7 +165563,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les effets sur la recapture de la sérotonine se cumulent. Le risque de syndrome sérotoninergique augmente."
+            "value" : "Les effets inhibiteurs sur la recapture de la sérotonine s’additionnent. Le risque de syndrome sérotoninergique augmente."
           }
         },
         "ko" : {
@@ -167490,7 +167432,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plage entre participants"
+            "value" : "Valeurs min. et max. observées"
           }
         },
         "ko" : {
@@ -170339,7 +170281,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tableau des médicaments"
+            "value" : "Tableau pharmacologique"
           }
         },
         "ko" : {
@@ -171795,7 +171737,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fichiers Piru et PsychonautWiki sont du JSON brut. Les importations s’ajoutent à ton journal (doublons ignorés). Les restaurations chiffrées peuvent fusionner ou remplacer. Le stock est inclus dans les sauvegardes Piru et chiffrées, mais pas dans les fichiers PsychonautWiki."
+            "value" : "Les fichiers Piru et PsychonautWiki sont du JSON brut. Les importations s’ajoutent à ton journal (doublons ignorés). Les restaurations chiffrées peuvent fusionner ou remplacer. Le stock est inclus dans les fichiers Piru et dans les sauvegardes chiffrées, mais pas dans les fichiers PsychonautWiki."
           }
         },
         "ko" : {
@@ -172376,7 +172318,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru ne peut pas distinguer une confusion passagère d’un symptôme grave. Une confusion qui s’aggrave, ou qui s’accompagne d’une forte fièvre, est une raison de demander de l’aide maintenant."
+            "value" : "Piru ne peut pas distinguer une confusion passagère d’un symptôme grave. Une confusion qui s’aggrave, ou qui s’accompagne d’une température corporelle élevée, est une raison de demander de l’aide maintenant."
           }
         },
         "ko" : {
@@ -182674,7 +182616,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les récepteurs et les enzymes s’adaptent, et ta ligne de base baisse. C’est la tolérance dont parlent la plupart des gens, et ce que montre la barre de chaque carte. Elle revient après l’arrêt, à un rythme fixé par le récepteur."
+            "value" : "Les récepteurs et les enzymes s’adaptent, et ta ligne de base baisse. C’est la tolérance dont parlent la plupart des gens, et ce que montre la barre de chaque carte. Après l’arrêt, le niveau de base remonte à un rythme qui dépend du récepteur."
           }
         },
         "ko" : {
@@ -184418,7 +184360,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échanger un code"
+            "value" : "Utiliser un code"
           }
         },
         "ko" : {
@@ -193074,7 +193016,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Risque de dépression respiratoire, d’inhalation de vomissures et de perte de connaissance."
+            "value" : "Risque de dépression respiratoire, de fausse route et de perte de connaissance."
           }
         },
         "ko" : {
@@ -194409,7 +194351,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sécurité et provisions"
+            "value" : "Sécurité et stock"
           }
         },
         "ko" : {
@@ -214217,7 +214159,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empiler les sessions chargées"
+            "value" : "Séparer les courbes par substance"
           }
         },
         "ko" : {
@@ -214275,7 +214217,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empiler à partir de"
+            "value" : "Séparer à partir de"
           }
         },
         "ko" : {
@@ -217178,7 +217120,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il te reste des compléments à prendre (%@) ?"
+            "value" : "Il te reste des compléments à prendre pour le créneau « %@ » ?"
           }
         },
         "ko" : {
@@ -226193,6 +226135,7 @@
       }
     },
     "That key doesn't open the backup on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -232272,7 +232215,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ces courbes illustrent les hypothèses du modèle. Elles ne mesurent ni tes ressentis, ni ton énergie, ni ton altération, ni ta sécurité physique. Les réponses individuelles et les associations peuvent être très différentes."
+            "value" : "Ces courbes illustrent les hypothèses du modèle. Elles ne mesurent ni tes ressentis, ni ton énergie, ni l’altération de tes capacités, ni ta sécurité physique. Les réponses individuelles et les associations peuvent être très différentes."
           }
         },
         "ko" : {
@@ -233007,7 +232950,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cela peut ancrer un changement plus profond qui met des mois à se relâcher. Il n’apparaît que bien au-delà des doses courantes ou thérapeutiques."
+            "value" : "Cela peut ancrer un changement plus profond qui met des mois à se relâcher. Il n’apparaît que bien au-delà des doses habituelles ou thérapeutiques."
           }
         },
         "ko" : {
@@ -240928,7 +240871,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total pris sur cette période, dans l’unité de dose courante de chaque substance"
+            "value" : "Total pris sur cette période, dans l’unité de dose habituelle de chaque substance"
           }
         },
         "ko" : {
@@ -246443,7 +246386,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non sûr"
+            "value" : "Risqué"
           }
         },
         "ko" : {
@@ -257919,7 +257862,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu es debout depuis plus de %lld heures. Essaie de ralentir : baisse les lumières, pose ton téléphone et laisse-toi dormir."
+            "value" : "Ta session dure depuis plus de %lld heures. Essaie de ralentir : baisse les lumières, pose ton téléphone et laisse-toi dormir."
           }
         },
         "ko" : {
@@ -263185,6 +263128,420 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
+          }
+        }
+      }
+    },
+    "alcohol.strength" : {
+      "comment" : "Alcohol drink: percentage of alcohol by volume",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strength"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degré d’alcool"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浓度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
+          }
+        }
+      }
+    },
+    "Are you sure you want to remove this entry?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres eliminar este registro?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres eliminar este registro?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulez-vous vraiment supprimer cette entrée ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 항목을 삭제하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem certeza de que deseja remover este registro?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы уверены, что хотите удалить эту запись?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kaydı kaldırmak istediğinizden emin misiniz?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定要删除此条目吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定要刪除此條目嗎？"
+          }
+        }
+      }
+    },
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées masquées restent enregistrées, et la recherche, les exports et le reste des Analyses les incluent toujours. Analyses ▸ Utilisation ne compte jamais les compléments ni les doses notées depuis un médicament silencieux, et laisse de côté les médicaments masqués ici. Activité les affiche toujours sous leur propre classe, et les doses d’un médicament silencieux sous Complément."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 기록도 그대로 남으며, 검색, 내보내기, 나머지 인사이트에는 계속 포함됩니다. 인사이트 ▸ 사용은 보충제와 조용한 약에서 기록한 복용량을 늘 집계에서 빼고, 여기서 숨긴 약도 뺍니다. 활성에서는 여전히 각자의 계열로 보여 주며, 조용한 약의 복용량은 보충제 아래에 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros ocultos continuam salvos, e a busca, as exportações e o restante das Análises ainda os incluem. Análises ▸ Uso nunca conta suplementos nem doses registradas de um medicamento Silencioso, e deixa de fora os medicamentos ocultos aqui. Atividade ainda os mostra na própria classe, e as doses de um medicamento Silencioso em Suplemento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрытые записи остаются записанными, а поиск, экспорт и остальная аналитика их по-прежнему включают. «Аналитика ▸ Использование» никогда не учитывает добавки и дозы тихих препаратов и не учитывает препараты, скрытые здесь. В разделе «Активность» они по-прежнему показаны по своим классам, а дозы тихих препаратов — в классе «Добавка»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli kayıtlar silinmez. Arama, Analizler ve dışa aktarımlar bunları içermeye devam eder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。"
+          }
+        }
+      }
+    },
+    "Remove Entry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar registro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’entrée"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 삭제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover registro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除条目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除條目"
+          }
+        }
+      }
+    },
+    "That key doesn't open this backup." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre esta copia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre esta copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette clé n’ouvre pas cette sauvegarde."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 키는 이 백업을 열지 못합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa chave não abre este backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ключ не открывает эту резервную копию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu anahtar bu yedeği açmıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥打不开这份备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰打不開這份備份。"
+          }
+        }
+      }
+    },
+    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde s’ouvre avec la clé de sauvegarde de l’appareil qui l’a faite : les 64 caractères que cet appareil affiche sous Afficher la clé de sauvegarde."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 백업은 백업을 만든 기기의 백업 키로 열립니다. 그 기기에서 백업 키 보기를 눌렀을 때 나오는 64자입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este backup abre com a chave do backup do dispositivo que o fez: os 64 caracteres que esse dispositivo mostra em Mostrar chave do backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта резервная копия открывается ключом резервной копии устройства, которое её сделало: 64 символа, которые это устройство показывает под «Показать ключ резервной копии»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yedek, onu oluşturan cihazın yedek anahtarıyla açılır: o cihazın “Yedek anahtarını göster” altında gösterdiği 64 karakter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份备份要用制作它的那台设备的备份密钥才能打开：也就是那台设备在“显示备份密钥”中显示的 64 个字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這份備份要用製作它的那部裝置的備份金鑰才能打開：也就是那部裝置在「顯示備份金鑰」中顯示的 64 個字元。"
+          }
+        }
+      }
+    },
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chute sévère de la tension artérielle. Les deux relâchent les vaisseaux sanguins par la même voie du monoxyde d’azote, ce qui peut provoquer un malaise ou priver le cœur d’oxygène. La notice du sildénafil exclut les nitrates et les nitrites sous toutes leurs formes, poppers compris."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈압이 심하게 떨어집니다. 둘 다 같은 산화질소 경로로 혈관을 이완시켜 실신하거나 심장에 산소가 부족해질 수 있습니다. 실데나필 허가사항은 팝퍼스를 포함해 어떤 형태의 질산염·아질산염과도 함께 쓰지 못하게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda grave da pressão arterial. Os dois relaxam os vasos sanguíneos pela mesma via do óxido nítrico, o que pode causar desmaio ou deixar o coração sem oxigênio. A bula da sildenafila exclui nitratos e nitritos em qualquer forma, poppers incluídos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резкое падение давления. Оба расширяют сосуды через один и тот же путь оксида азота, что может вызвать обморок или кислородное голодание сердца. Инструкция силденафила запрещает нитраты и нитриты в любой форме, включая попперсы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的說明書禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。"
           }
         }
       }

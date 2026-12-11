@@ -11,6 +11,9 @@ struct BackupSections: View {
     /// The restore of the latest iCloud Drive backup, and its result.
     @State private var restore = DataStorageModel()
     @State private var showingStrategyDialog = false
+    /// The iCloud Drive backup this device could not open by itself: it asks for its passphrase or
+    /// backup key before the merge-or-replace choice.
+    @State private var lockedBackup: BackupFileImport.LockedBackup?
     @State private var keyRequest: BackupKeyAction?
     @State private var decoy = DecoyJournal.shared
 
@@ -41,11 +44,9 @@ struct BackupSections: View {
                     showsBackUp: encryptedOn,
                     showsRestore: iCloud.backupExists,
                     isRunning: backups.status == .running,
+                    isOpeningBackup: restore.isOpeningICloudBackup,
                     onBackUpNow: backUpNow,
-                    onRestore: {
-                        restore.prepareICloudRestore()
-                        showingStrategyDialog = true
-                    },
+                    onRestore: restoreFromICloud,
                 )
             }
         }
@@ -54,8 +55,26 @@ struct BackupSections: View {
             await OtherDevices.load()
         }
         .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: restore)
+        .backupPassphraseAlert(for: $lockedBackup) { plaintext in
+            restore.prepareRestore(plaintext: plaintext)
+            showingStrategyDialog = true
+        }
         .noticeAlert(restore)
         .backupKeyFlows($keyRequest)
+    }
+
+    /// Downloads and opens the latest iCloud Drive backup, then offers the merge-or-replace
+    /// choice. A backup this device can't open goes through the same unlock as a picked file first.
+    private func restoreFromICloud() {
+        guard !restore.isOpeningICloudBackup else { return }
+        // Immediate, so the busy flag is set before a second tap can pass the guard.
+        Task.immediate(name: "Open iCloud backup for restore") {
+            switch await restore.prepareICloudRestore() {
+            case .ready: showingStrategyDialog = true
+            case let .locked(backup): lockedBackup = backup
+            case .failed: break
+            }
+        }
     }
 
     private func backUpNow() {
@@ -289,6 +308,8 @@ private struct BackupActionsSection: View {
     let showsBackUp: Bool
     let showsRestore: Bool
     let isRunning: Bool
+    /// The iCloud Drive backup is downloading and opening for a restore.
+    let isOpeningBackup: Bool
     let onBackUpNow: () -> Void
     let onRestore: () -> Void
 
@@ -302,8 +323,15 @@ private struct BackupActionsSection: View {
             }
             if showsRestore {
                 Button(action: onRestore) {
-                    Label("Restore from iCloud Drive…", systemImage: "square.and.arrow.down")
+                    HStack {
+                        Label("Restore from iCloud Drive…", systemImage: "square.and.arrow.down")
+                        if isOpeningBackup {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
                 }
+                .disabled(isOpeningBackup)
             }
             if showsKey {
                 NavigationLink {

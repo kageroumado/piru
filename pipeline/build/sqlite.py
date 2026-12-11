@@ -11891,16 +11891,19 @@ class Build:
                 display = v.get("displayName") or v["name"]
                 max_pop = max(max_pop, vpop)
                 tag_isomer(vid, code, display)
-                # Protect the variant name + brands from the strip_stereo drop and
-                # the chemnoise purge so they survive as searchable parent aliases.
-                for nm in (v["name"], *(v.get("brands") or [])):
+                # Protect the variant name, brands and synonyms from the
+                # strip_stereo drop and the chemnoise purge so they survive as
+                # searchable parent aliases ("d-amphetamine" on Amphetamine).
+                curated_names = [*(v.get("brands") or []), *(v.get("synonyms") or [])]
+                for nm in (v["name"], *curated_names):
                     self.isomer_alias_protect.add(normalise(nm))
                 dropped_half_lives += self._drop_variant_half_lives(vid)
                 self._drop_variant_only_tags(vid)
                 self._merge_into(parent_id, vid, fold_aliases=True)
-                # Brands may not already be aliases on the variant row — add them.
-                for brand in v.get("brands") or []:
-                    self._add_alias(parent_id, brand, "piru-curated")
+                # Brands and synonyms may not already be aliases on the variant
+                # row — add them.
+                for nm in curated_names:
+                    self._add_alias(parent_id, nm, "piru-curated")
                 folded += 1
             self.cur.execute("UPDATE substances SET popularity=? WHERE id=?", (max_pop, parent_id))
             # pk_routes counts as cover: derive_half_lives_from_pk promotes it
@@ -12945,6 +12948,46 @@ class Build:
                     ),
                 )
                 stats["inserted"] += 1
+        return stats
+
+    def ingest_prodrug_flags(self) -> dict[str, int]:
+        """Flag every true prodrug in ``data/curated/prodrugs.json`` as ``prodrug``.
+
+        The app's metabolic-modulation readout follows a flagged substance to its
+        linked active metabolites' clearance enzymes: an inhibitor that slows
+        dextroamphetamine's clearance raises what a person on lisdexamfetamine is
+        exposed to (Vyvanse label §7.1), though lisdexamfetamine's own hydrolysis
+        names no CYP. The list is the one curated set of true prodrugs, so a drug
+        whose active metabolites only extend its own action (codeine, tramadol,
+        diazepam) carries no flag. Only an entry with its own citation is flagged,
+        and the citation ships with the row."""
+        path = CURATED_DIR.parent / "prodrugs.json"
+        stats = {"inserted": 0, "unmatched": 0, "uncited": 0}
+        if not path.exists():
+            return stats
+        index = self._alias_index()
+        source_id = self.source_ids["piru-curated"]
+        for entry in json.loads(path.read_text()).get("entries", []):
+            if not entry.get("citation"):
+                stats["uncited"] += 1
+                continue
+            sid = index.get(normalise(entry["prodrug"]))
+            if sid is None:
+                stats["unmatched"] += 1
+                continue
+            metabolite = entry.get("active_metabolite") or entry.get("via_substance")
+            self.cur.execute(
+                "INSERT OR REPLACE INTO substance_flags"
+                "(substance_id, flag, source_id, citation_id, notes) VALUES (?, ?, ?, ?, ?)",
+                (
+                    sid,
+                    "prodrug",
+                    source_id,
+                    self.cite(entry["citation"]),
+                    f"True prodrug; the active metabolite is {metabolite} (prodrugs.json).",
+                ),
+            )
+            stats["inserted"] += 1
         return stats
 
     def ingest_category_mechanisms(self, path: Path) -> dict[str, int]:
@@ -16723,6 +16766,8 @@ def main() -> int:
 
     substance_flags = build.ingest_substance_flags()
     print(f"Substance flags: {substance_flags}", file=sys.stderr)
+    prodrug_flags = build.ingest_prodrug_flags()
+    print(f"Prodrug flags: {prodrug_flags}", file=sys.stderr)
 
     category_mechanisms = build.ingest_category_mechanisms(CATEGORY_MECHANISMS)
     print(f"Category mechanism floor: {category_mechanisms}", file=sys.stderr)

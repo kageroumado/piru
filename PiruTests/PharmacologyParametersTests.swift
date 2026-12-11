@@ -263,4 +263,28 @@ struct PharmacologyParametersTests {
         // "g active GHB / sodium oxybate" is grams with a basis note.
         #expect(reference("GHB") >= 1_000, "GHB's heavy dose is grams")
     }
+
+    @Test
+    func `Category classes come from the resolved category, never a losing source's label`() {
+        // Each carries a Psychedelic row from a lower-priority source and resolves to
+        // another category (Melatonin to Supplement).
+        for name in ["Melatonin", "Phenethylamine", "Pentylone", "Ethylcathinone", "Endomorphin-1"] {
+            let classes = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name).categoryClasses
+            #expect(!classes.contains(.psychedelic5HT2A), "\(name) is in the psychedelic tolerance pool")
+        }
+        // The resolved category still maps: a benzodiazepine stays in the GABA pool.
+        #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Etizolam").categoryClasses.contains(.gaba))
+        // A curated extra category joins the resolved one: tianeptine resolves to
+        // Antidepressant and its browse_extra_categories Opioid row puts it in the μ pool.
+        #expect(SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Tianeptine").categoryClasses.contains(.muOpioid))
+    }
+
+    @Test
+    func `Zaleplon engages the GABA tolerance class through its binding`() {
+        let parameters = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Zaleplon")
+        let classes = ToleranceStore.toleranceTargets(parameters).map {
+            ReceptorClasses.classify(target: $0.target, action: $0.action)
+        }
+        #expect(classes.contains(.gaba))
+    }
 }

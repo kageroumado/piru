@@ -3487,6 +3487,7 @@ TR: dict[str, str] = {
     "Substances you create or personalize appear here. You can also create them from the Quick Log search.": "Oluşturduğun veya kişiselleştirdiğin maddeler burada görünür. Hızlı kayıt aramasından da oluşturabilirsin.",
     "Substrate releaser": "Substrat tipi salıverici",
     "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death.": "Ani bilinç kaybı ve yavaşlayan solunum. Sodyum oksibat (GHB) prospektüsü, genel anesteziklerin ve diğer depresanların solunum depresyonu ve ölüm riskini artırdığı konusunda uyarır.",
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar.",
     "Suicide & Crisis Lifeline": "Suicide & Crisis Lifeline",
     "Suicide Crisis Helpline": "Suicide Crisis Helpline",
     "Suicide Prevention": "İntiharı önleme",
@@ -3570,7 +3571,8 @@ TR: dict[str, str] = {
     "Text from PsychonautWiki and FreeOD Wiki, as edited and merged in Piru.": "Metin PsychonautWiki ve FreeOD Wiki’den alınmış, Piru’da düzenlenip birleştirilmiştir.",
     "Text HOME to 741741": "741741 numarasına HOME yazıp gönder",
     "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F.": "Bu bir Piru yedek anahtarı değil. Anahtar 64 karakterdir: rakamlar ve A’dan F’ye harfler.",
-    "That key doesn't open the backup on this device.": "Bu anahtar bu cihazdaki yedeği açmıyor.",
+    "That key doesn't open this backup.": "Bu anahtar bu yedeği açmıyor.",
+    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.": "Bu yedek, onu oluşturan cihazın yedek anahtarıyla açılır: o cihazın “Yedek anahtarını göster” altında gösterdiği 64 karakter.",
     "That passcode is taken. Pick another.": "Bu erişim kodu kullanımda. Başka bir tane seç.",
     "That passphrase didn't open the backup. Try again.": "Bu parola yedeği açmadı. Yeniden dene.",
     "That preset already exists.": "Bu ön ayar zaten var.",
@@ -4482,4 +4484,5 @@ TR: dict[str, str] = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Günlüğün, profillerin, ilaçların, envanterin ve hızlı kayıt kestirmelerin",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Diğer cihazlarının kayıtları geliyor. Geri almak için Cihazların bölümünü aç.",
     "Your preferences, without the journal.": "Tercihlerin, günlük hariç.",
+    "alcohol.strength": "Güç",
 }
