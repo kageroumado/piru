@@ -10,42 +10,62 @@ nonisolated struct SyncPairing: Codable, Hashable, Sendable {
     let person: UUID
     var name: String
     /// Their X25519 pairing key, raw.
-    let key: Data
+    var key: Data
     /// The person id the pairing named the owner by: the identity's (``ShareIdentity/personID``).
     let identity: UUID
-    /// The identity's X25519 private key, raw.
+    /// The identity's X25519 private key that they hold, raw: what a build that reads no ``keys``
+    /// pairs under.
     let privateKey: Data
+    /// Every private key of the identity the owner's devices still use with them, oldest first and
+    /// the current last, while they have not acknowledged the current one
+    /// (``SyncPairingAcknowledgments``); `nil` while one key is all there is.
+    var keys: [Data]?
 
     /// The most pairings one device sends or keeps from one other device.
     static let maxCount = 256
 
-    init(person: UUID, name: String, key: Data, identity: ShareIdentity) {
+    /// The pairing under `identity`. With `earlier`, the keys it was rotated out of, oldest first,
+    /// the pairing names those too, and `privateKey` is the oldest of them unless they
+    /// `holdCurrent`.
+    init(person: UUID, name: String, key: Data, identity: ShareIdentity, earlier: [ShareIdentity] = [], holdCurrent: Bool = true) {
         self.person = person
         self.name = name
         self.key = key
         self.identity = identity.personID
-        privateKey = identity.privateKey.rawRepresentation
+        let used = holdCurrent ? [] : earlier.filter { $0.personID == identity.personID }
+        privateKey = (used.first ?? identity).privateKey.rawRepresentation
+        keys = used.isEmpty ? nil : (used + [identity]).map(\.privateKey.rawRepresentation)
     }
 
-    /// The identity the owner paired as, when the private key reads.
+    /// The identity the owner is paired as now, when the private key reads.
     var shareIdentity: ShareIdentity? {
-        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: privateKey)).map {
-            ShareIdentity(personID: identity, privateKey: $0)
-        }
+        Self.identity(identity, keys?.last ?? privateKey)
+    }
+
+    /// The identity's earlier keys the owner's devices still use with them, oldest first.
+    var earlierIdentities: [ShareIdentity] {
+        (keys ?? []).dropLast().compactMap { Self.identity(identity, $0) }
+    }
+
+    private static func identity(_ person: UUID, _ raw: Data) -> ShareIdentity? {
+        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: raw)).map { ShareIdentity(personID: person, privateKey: $0) }
     }
 
     /// The paired person as linking reaches them through this pairing.
     var peer: SyncPairedPeer? {
-        shareIdentity.map { SyncPairedPeer(person: person, key: key, name: name, identity: $0) }
+        shareIdentity.map { SyncPairedPeer(person: person, key: key, name: name, identity: $0, earlier: earlierIdentities) }
     }
 
     /// The pairing as this device keeps it from another: its name cleaned as pairing cleans one
-    /// (``PairingCode/cleanName(_:)``), or `nil` when a key does not read, the name is empty, or it
-    /// pairs the owner with themselves.
+    /// (``PairingCode/cleanName(_:)``), or `nil` when a key does not read, it names more than
+    /// ``ShareIdentityStore/maxRetired`` earlier keys, the name is empty, or it pairs the owner
+    /// with themselves.
     var cleaned: Self? {
         var copy = self
         copy.name = PairingCode.cleanName(name)
-        guard person != identity, shareIdentity != nil, !copy.name.isEmpty,
+        guard person != identity, Self.identity(identity, privateKey) != nil, !copy.name.isEmpty,
+              (keys ?? []).count <= ShareIdentityStore.maxRetired + 1,
+              (keys ?? []).allSatisfy({ Self.identity(identity, $0) != nil }),
               (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)) != nil
         else { return nil }
         return copy
@@ -124,6 +144,22 @@ nonisolated struct SyncAdoptedPairings: Sendable {
         try save(next)
     }
 
+    /// Gives every pairing kept for `person` whose key is one of `replaced` the key `key`: the
+    /// person's owner rotated it (``SyncPairingRotation``). Answers whether what is kept changed.
+    @discardableResult
+    func rekey(_ person: UUID, from replaced: Set<Data>, to key: Data) throws -> Bool {
+        let kept = all
+        let next = kept.map { adopted in
+            guard adopted.pairing.person == person, replaced.contains(adopted.pairing.key) else { return adopted }
+            var pairing = adopted.pairing
+            pairing.key = key
+            return Adopted(source: adopted.source, pairing: pairing)
+        }
+        guard next != kept else { return false }
+        try save(next)
+        return true
+    }
+
     /// Forgets every pairing kept: sync starts over on this device.
     func forgetAll() {
         try? storage.delete()
@@ -161,6 +197,13 @@ nonisolated extension SyncMembershipStore {
     func pairingsOwed(_ digest: Data, to devices: [SyncDeviceID]) -> [SyncDeviceID] {
         let sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
         return devices.filter { sent[$0] != digest }
+    }
+
+    /// Every device this one sent its pairings to, and so its pairing key: a device the journal
+    /// removes from among them is answered by a rotation (``rotatedFor``).
+    var pairingsReceivers: Set<SyncDeviceID> {
+        let sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) }
+        return Set((sent ?? [:]).keys)
     }
 
     func pairingsSent(_ digest: Data, to devices: [SyncDeviceID]) throws {

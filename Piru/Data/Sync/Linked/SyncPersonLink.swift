@@ -68,11 +68,20 @@ nonisolated enum SyncPersonLink {
         }
     }
 
+    /// A device's word, sealed to the owner's rotated pairing key in its mailbox, that it took
+    /// that key (``SyncPairingRotation``): the owner's devices stop using the keys it replaced
+    /// with the sender. A build that predates it fails to decode the message and drops it.
+    struct Holds: Codable, Hashable, Sendable {
+        /// The owner's X25519 public key the sender now holds, raw.
+        let key: Data
+    }
+
     /// What one paired person's device sends the other's. A build that reads none of a kind fails
     /// to decode the message, and drops it as it drops any that does not open.
     enum Message: Codable, Hashable, Sendable {
         case invite(Invite)
         case accept(Accept)
+        case holds(Holds)
         /// The sender's profile card (``SyncPersonCard``).
         case card(SyncPersonCard)
         /// The sender took the recipient's invite and holds their key: who the sender is, as an
@@ -225,8 +234,22 @@ nonisolated struct SyncPairedPeer: Sendable {
     /// Their X25519 pairing key, raw.
     let key: Data
     let name: String
-    /// This device's identity for the profile they paired with: the owner's.
+    /// This device's identity for the profile they paired with: the owner's, with its current key.
     let identity: ShareIdentity
+    /// The keys the identity was rotated out of that they may still hold, oldest first: empty once
+    /// they acknowledged the current one (``SyncPairingAcknowledgments``). The owner's devices read
+    /// and send under each of these as well until then.
+    var earlier: [ShareIdentity] = []
+
+    /// Every identity the owner's devices use with them: the current one, then the earlier ones.
+    var identities: [ShareIdentity] {
+        [identity] + earlier
+    }
+
+    /// The same person reached under `identity` alone.
+    func through(_ identity: ShareIdentity) -> Self {
+        SyncPairedPeer(person: person, key: key, name: name, identity: identity)
+    }
 
     var publicKey: Curve25519.KeyAgreement.PublicKey? {
         try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)

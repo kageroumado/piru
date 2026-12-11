@@ -2,15 +2,17 @@ import Foundation
 
 /// What travels between devices besides the engine's batches and catch-up steps: the journal's
 /// membership and links records, the welcome the old device sends a new one, a link notice, the
-/// pairings one owner device sends the others, a reader's leave, and a device's departure. It
-/// shares the engine envelope's JSON shape, one key naming the kind (`{"membership":…}`,
-/// `{"links":…}`, `{"welcome":…}`, `{"linked":…}`, `{"pairings":…}`, `{"leave":…}`, `{"depart":…}`
-/// beside `{"batch":…}` and `{"reconcile":…}`), so a build that reads only engine envelopes
+/// pairings one owner device sends the others, a reader's leave, a device's departure, a pairing
+/// key rotation and the acknowledgments of one. It shares the engine envelope's JSON shape, one
+/// key naming the kind (`{"membership":…}`, `{"links":…}`, `{"welcome":…}`, `{"linked":…}`,
+/// `{"pairings":…}`, `{"leave":…}`, `{"depart":…}`, `{"rotation":…}`, `{"acknowledged":…}` beside
+/// `{"batch":…}` and `{"reconcile":…}`), so a build that reads only engine envelopes
 /// refuses it as one it cannot read and acknowledges it.
 ///
 /// None needs a signature of its own: every statement of a record is signed by a member, a
-/// welcome by the old device under the join context, and a notice under the linked context. The
-/// pairings, a leave and a departure are taken only from the sender the relay authenticated.
+/// welcome by the old device under the join context, a notice under the linked context, and a
+/// rotation under its own. The pairings, a leave, a departure and acknowledgments are taken only
+/// from the sender the relay authenticated.
 nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case membership(SyncMembershipRecord)
     /// A journal's links record (``SyncLinksRecord``): whole among the owner's devices, the part
@@ -26,10 +28,15 @@ nonisolated enum SyncControlEnvelope: Codable, Sendable {
     case leave(SyncLinkedLeave)
     /// A device is leaving its journal (Remove This Device), sent to the journal's other active devices.
     case depart(SyncDeviceDeparture)
+    /// The owner's pairing key under one identity was rotated, sent by an owner device to the
+    /// devices of the people linked with the owner.
+    case rotation(SyncPairingRotation.Announcement)
+    /// The people known to hold the owner's pairing keys, sent among the owner's active devices.
+    case acknowledged([SyncPairingAcknowledgment])
 
     private static let prefixes = [
         #"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#, #"{"pairings":"#, #"{"leave":"#,
-        #"{"depart":"#,
+        #"{"depart":"#, #"{"rotation":"#, #"{"acknowledged":"#,
     ].map { Data($0.utf8) }
 
     /// The control envelope `data` holds, or `nil` for an engine envelope. Only bytes that begin

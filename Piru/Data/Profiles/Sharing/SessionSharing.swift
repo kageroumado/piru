@@ -56,7 +56,7 @@ enum ShareSender {
         guard !(session.doses ?? []).isEmpty else { throw SessionSharingError.nothingToSend }
 
         let profile = directory.activeProfile
-        let identity = try identities.identity(for: profile.id)
+        let identity = try sealingIdentity(profileID: profile.id, to: people, identities: identities)
         let experience: UUID
         if let existing = session.sharedExperienceID {
             experience = existing
@@ -85,6 +85,20 @@ enum ShareSender {
         try envelope.encoded().write(to: url, options: .atomic)
         return url
     }
+
+    /// The identity a share to `people` is sealed from: the profile's current key once any of them
+    /// holds it, else the oldest key it was rotated out of, which people who have not acknowledged
+    /// a rotation hold (``SyncPairingAcknowledgments``). With some of each, the current key: the
+    /// others are asked to scan the invite again, as for any changed key.
+    static func sealingIdentity(
+        profileID: UUID, to people: [PiruPerson], identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
+    ) throws -> ShareIdentity {
+        let current = try identities.identity(for: profileID)
+        guard let oldest = identities.retiredIdentities(for: profileID).first else { return current }
+        let key = current.publicKey.rawRepresentation
+        return people.contains { acknowledgments.holds($0.id, key: key) } ? current : oldest
+    }
 }
 
 // MARK: - Receiving
@@ -110,14 +124,22 @@ enum ShareReceiver {
         /// The local profile it was sealed to.
         let recipientProfileID: UUID
         let sender: Sender
+        /// The profile's current key, when it was sealed to it and the profile's key was rotated:
+        /// accepting it records that the sender holds the new key (``SyncPairingAcknowledgments``).
+        var acknowledgedKey: Data?
     }
 
     /// Open `data` with the identity of whichever local profile it names,
-    /// preferring the active one.
+    /// preferring the active one: its current key, or one it was rotated out of
+    /// (``ShareIdentityStore/retiredIdentities(for:)``) while the sender has not
+    /// acknowledged the current one. A share sealed to a retired key from someone
+    /// who holds the current one is refused as damaged: anyone who kept the
+    /// retired private key can seal one in their name.
     static func open(
         _ data: Data,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
     ) throws -> Opened {
         let envelope: ShareEnvelope
         do {
@@ -144,10 +166,21 @@ enum ShareReceiver {
             sender = .new
         }
 
+        let retired = identities.retiredIdentities(for: recipient.0)
+        let current = recipient.1.publicKey.rawRepresentation
         let plaintext: Data
         let share: SessionShare
+        var acknowledgedKey: Data?
         do {
-            plaintext = try envelope.open(with: recipient.1)
+            if let opened = try? envelope.open(with: recipient.1) {
+                plaintext = opened
+                acknowledgedKey = retired.isEmpty ? nil : current
+            } else if let opened = retired.lazy.compactMap({ try? envelope.open(with: $0) }).first {
+                guard !acknowledgments.holds(envelope.sender.id, key: current) else { throw SessionSharingError.damaged }
+                plaintext = opened
+            } else {
+                throw SessionSharingError.damaged
+            }
             share = try SessionShare.decode(plaintext)
         } catch {
             throw SessionSharingError.damaged
@@ -156,7 +189,7 @@ enum ShareReceiver {
 
         return Opened(
             share: share, senderID: envelope.sender.id, senderKey: envelope.sender.key,
-            recipientProfileID: recipient.0, sender: sender,
+            recipientProfileID: recipient.0, sender: sender, acknowledgedKey: acknowledgedKey,
         )
     }
 
@@ -172,7 +205,9 @@ enum ShareReceiver {
     /// replace their side of the experience, and link the active profile's
     /// session from the same time. The recipient profile must be active.
     @discardableResult
-    static func accept(_ opened: Opened, directory: ProfileDirectory = .shared) throws -> Outcome {
+    static func accept(
+        _ opened: Opened, directory: ProfileDirectory = .shared, acknowledgments: SyncPairingAcknowledgments = .shared,
+    ) throws -> Outcome {
         precondition(opened.recipientProfileID == directory.activeProfileID, "Switch to the recipient before accepting")
         let person = try directory.savePerson(
             personID: opened.senderID,
@@ -181,6 +216,9 @@ enum ShareReceiver {
             publicKey: opened.senderKey,
             pairedAs: opened.recipientProfileID,
         )
+        if let key = opened.acknowledgedKey {
+            try? acknowledgments.record(person.id, key: key)
+        }
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
         }
@@ -361,6 +399,7 @@ enum ShareReceiver {
         localName: String? = nil,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
     ) throws -> PiruPerson {
         let person = try file(
             code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory, identities: identities,
@@ -391,9 +430,15 @@ enum ShareReceiver {
             )
         }
         let known = directory.person(id: code.personID)
-        return try directory.savePerson(
+        let person = try directory.savePerson(
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
+        // Someone added after the profile's key was rotated was shown its current invite.
+        if known == nil, let profile = person.pairedAs, !identities.retiredIdentities(for: profile).isEmpty,
+           let current = identities.existingIdentity(for: profile) {
+            try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation)
+        }
+        return person
     }
 }
