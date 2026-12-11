@@ -44,8 +44,14 @@ enum ProfileSwitcher {
     /// owner's journal is fully open; `nil` when `sharer` was not on screen.
     @discardableResult
     static func leaveLinkedProfile(_ sharer: UUID, directory: ProfileDirectory = .shared) -> Task<Void, Never>? {
-        guard directory.activeLinkedPerson?.id == sharer,
-              let container = open(directory.owner.id, directory: directory) else { return nil }
+        guard directory.activeLinkedPerson?.id == sharer else { return nil }
+        // The app's stores, screens and launch passes follow the app's own directory. Any
+        // other directory changes its active profile and nothing else.
+        guard directory === ProfileDirectory.shared else {
+            _ = directory.activate(directory.owner.id)
+            return nil
+        }
+        guard let container = open(directory.owner.id, directory: directory) else { return nil }
         return Task(name: "Leave linked profile") { await finish(container) }
     }
 
