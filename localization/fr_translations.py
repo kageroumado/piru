@@ -4417,6 +4417,7 @@ FR: dict[str, str] = {
     "No other devices yet": "Aucun autre appareil pour l’instant",
     "No saved copies on this device.": "Aucune copie enregistrée sur cet appareil.",
     "Not Affected": "Non concerné",
+    "Sharing Ends With": "Le partage s’arrête avec",
     "Not backed up": "Non sauvegardé",
     "Not backed up yet": "Pas encore sauvegardé",
     "Not Connected": "Non connecté",

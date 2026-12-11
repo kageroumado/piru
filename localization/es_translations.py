@@ -4449,6 +4449,7 @@ ES = {
     "No other devices yet": "Aún no hay otros dispositivos",
     "No saved copies on this device.": "No hay copias guardadas en este dispositivo.",
     "Not Affected": "Sin afectar",
+    "Sharing Ends With": "Se deja de compartir con",
     "Not backed up": "Sin copia",
     "Not backed up yet": "Aún sin copia",
     "Not Connected": "Sin conectar",

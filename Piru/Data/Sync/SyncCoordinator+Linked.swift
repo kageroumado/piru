@@ -756,6 +756,29 @@ extension SyncCoordinator {
         await pass()
     }
 
+    /// Delete Everything on the journal's only device: stops every share of the owner's journal,
+    /// drops the invites still waiting, and leaves every journal shared with the owner, each with
+    /// the pass that tells the other person's devices while this device still has its mailbox.
+    /// With other devices on the journal nothing ends: they go on sharing and following it. A
+    /// stop or a leave that fails is logged, and the delete goes on.
+    func endSharingForDeleteEverything() async {
+        guard let status = try? linkedStatus(), status.ownerDevices <= 1 else { return }
+        for person in Set(status.sharedWith).union(status.pending.keys) {
+            do {
+                try await stopSharing(with: person)
+            } catch {
+                log.error("Share not stopped before Delete Everything: \(String(describing: error), privacy: .public)")
+            }
+        }
+        for sharer in status.sharers {
+            do {
+                try await leave(sharer)
+            } catch {
+                log.error("Journal not left before Delete Everything: \(String(describing: error), privacy: .public)")
+            }
+        }
+    }
+
     /// Who the owner's journal is shared with, the invites waiting, and the journals shared with
     /// the owner, as this device's records hold them, with sync on or off. `nil` when this
     /// device holds no journal's record: it never synced, so it shares with no one. Throws

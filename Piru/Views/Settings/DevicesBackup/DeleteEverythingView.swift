@@ -29,6 +29,8 @@ struct DeleteEverythingView: View {
                     Text("Deleted on This Device")
                 }
 
+                SharingEndsSection()
+
                 NotAffectedSection(otherDevices: OtherDevices.count)
 
                 Section {
@@ -45,6 +47,10 @@ struct DeleteEverythingView: View {
             }
             .themedPage()
             .inlineNavigationTitle()
+            .task {
+                await OtherDevices.load()
+                await SyncPeopleModel.shared.load()
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -56,6 +62,33 @@ struct DeleteEverythingView: View {
                 }
             }
         }
+    }
+}
+
+/// The people sharing ends with when the journal's only device deletes it: those the owner's
+/// journal is shared with or offered to, and those whose journals it reads. With other devices
+/// on the journal they go on sharing, and the section stays away.
+private struct SharingEndsSection: View {
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        let names = names
+        if !names.isEmpty {
+            Section {
+                Text(names.formatted(.list(type: .and)))
+                    .listRowBackground(CardBackground())
+            } header: {
+                Text("Sharing Ends With")
+            }
+        }
+    }
+
+    private var names: [String] {
+        let status = SyncPeopleModel.shared.status
+        guard directory.offersSync, status.ownerDevices <= 1 else { return [] }
+        return Set(status.sharedWith).union(status.pending.keys).union(status.sharers)
+            .compactMap { directory.person(id: $0)?.profile.name }
+            .sorted()
     }
 }
 

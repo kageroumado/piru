@@ -238,6 +238,7 @@ final class DataStorageModel {
         guard !isDeleting else { return }
         isDeleting = true
         defer { isDeleting = false }
+        await AllDataDeletion.endSharing()
         do {
             try AllDataDeletion.deleteJournal(context: context)
         } catch {

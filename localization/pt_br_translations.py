@@ -4414,6 +4414,7 @@ PT_BR: dict[str, str] = {
     "No other devices yet": "Nenhum outro dispositivo ainda",
     "No saved copies on this device.": "Nenhuma cópia salva neste dispositivo.",
     "Not Affected": "Não afetados",
+    "Sharing Ends With": "O compartilhamento termina com",
     "Not backed up": "Sem backup",
     "Not backed up yet": "Ainda sem backup",
     "Not Connected": "Não conectado",

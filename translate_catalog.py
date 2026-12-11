@@ -9925,6 +9925,7 @@ T = {
         "不受影响",
         "不受影響",
     ),
+    "Sharing Ends With": ("将停止与以下用户共享", "將停止與以下使用者共享"),
     "Not backed up": (
         "未备份",
         "未備份",
@@ -12854,6 +12855,7 @@ if __name__ == "__main__":
             "Before a Merge",
             "Before a Merge Was Undone",
             "Before an Update",
+            "Sharing Ends With",
             "Don't Share",
             "No device joins. You each keep your own journal.",
             "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.",

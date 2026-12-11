@@ -5,11 +5,33 @@ import WidgetKit
 /// Delete Everything: the journal itself, then every store, cache, schedule
 /// and system surface that holds a copy of it or would act on it.
 ///
-/// Two steps, so a caller can drop its own references to the old journal
-/// between them: ``deleteJournal(context:)`` throws and leaves everything else
-/// untouched when the journal cannot be deleted; ``resetEverythingElse(context:)``
-/// runs only after it succeeds.
+/// ``endSharing()`` runs first. Then two steps, so a caller can drop its own
+/// references to the old journal between them: ``deleteJournal(context:)``
+/// throws and leaves everything else untouched when the journal cannot be
+/// deleted; ``resetEverythingElse(context:)`` runs only after it succeeds.
 enum AllDataDeletion {
+    /// How long Delete Everything waits for the people it shares with to be told.
+    private static let sharingEndTimeout: Duration = .seconds(8)
+
+    /// Ends the owner's shares before their real journal is deleted, so the people it was shared
+    /// with are told while this device can still reach them
+    /// (``SyncCoordinator/endSharingForDeleteEverything()``). Cut short after
+    /// ``sharingEndTimeout``: with no connection the delete goes ahead.
+    static func endSharing() async {
+        let directory = ProfileDirectory.shared
+        guard directory.lens == .real, directory.activeProfile.isOwner else { return }
+        let ending = Task(name: "End sharing before Delete Everything") {
+            await SyncCoordinator.shared.endSharingForDeleteEverything()
+        }
+        // The sync state is wiped next, so a pass cut short here loses nothing a later one would send.
+        let timeout = Task(name: "Delete Everything sharing timeout") {
+            try? await Task.sleep(for: sharingEndTimeout)
+            ending.cancel()
+        }
+        await ending.value
+        timeout.cancel()
+    }
+
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
     static func deleteJournal(context: ModelContext) throws {

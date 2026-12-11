@@ -4396,6 +4396,7 @@ RU = {
     "No other devices yet": "Других устройств пока нет",
     "No saved copies on this device.": "На этом устройстве нет сохранённых копий.",
     "Not Affected": "Не затрагивается",
+    "Sharing Ends With": "Общий доступ закроется для",
     "Not backed up": "Нет резервной копии",
     "Not backed up yet": "Резервной копии пока нет",
     "Not Connected": "Не подключено",

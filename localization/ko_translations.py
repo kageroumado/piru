@@ -4456,6 +4456,7 @@ KO = {
     "No other devices yet": "아직 다른 기기 없음",
     "No saved copies on this device.": "이 기기에 저장된 사본이 없습니다.",
     "Not Affected": "영향 없음",
+    "Sharing Ends With": "공유가 끝나는 사람",
     "Not backed up": "백업되지 않음",
     "Not backed up yet": "아직 백업되지 않음",
     "Not Connected": "연결되지 않음",

@@ -4316,6 +4316,7 @@ TR: dict[str, str] = {
     "No saved copies on this device.": "Bu cihazda kaydedilmiş kopya yok.",
     "Not Added": "Eklenmedi",
     "Not Affected": "Etkilenmeyenler",
+    "Sharing Ends With": "Paylaşımı sona erecek kişiler",
     "Not backed up": "Yedeklenmedi",
     "Not backed up yet": "Henüz yedeklenmedi",
     "Not Connected": "Bağlı değil",
