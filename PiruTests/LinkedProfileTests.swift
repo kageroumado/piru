@@ -6,7 +6,7 @@ import Testing
 /// A linked profile: the profile of someone who shares their journal with the owner, on screen in
 /// place of the owner's. The choice lives in this process alone, sync keeps running over the
 /// owner's store, and only the rows the owner authored can change.
-@Suite("Profiles — a linked profile on screen", .serialized)
+@Suite("Profiles — a linked profile on screen", .serialized, .ownLinkedProfile)
 @MainActor
 struct LinkedProfileTests {
     private struct Fixture {
@@ -194,4 +194,22 @@ struct LinkedProfileTests {
         #expect(AppLaunch.openPasses(linkedProfile: false) == AppLaunch.OpenPass.allCases)
         #expect(AppLaunch.OpenPass.store.allSatisfy(\.writesJournal))
     }
+}
+
+/// Runs each test with a linked-profile slot of its own, so the linked profile one shows is never
+/// the profile a test running beside it reads its scoped keys under.
+struct OwnLinkedProfileTrait: SuiteTrait, TestTrait, TestScoping {
+    let isRecursive = true
+
+    func provideScope(
+        for _: Test, testCase _: Test.Case?, performing function: @Sendable () async throws -> Void,
+    ) async throws {
+        try await ProfileScope.$linkedSlot.withValue(ProfileScope.LinkedSlot()) {
+            try await function()
+        }
+    }
+}
+
+extension Trait where Self == OwnLinkedProfileTrait {
+    static var ownLinkedProfile: Self { Self() }
 }

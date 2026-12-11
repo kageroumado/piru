@@ -234,17 +234,23 @@ enum SyncMergeNote {
         "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies."
 }
 
-/// The join ended with the other owner under Sharing: what happened, and the way to what they
-/// see of this journal, which nothing has chosen yet.
+/// The join ended with the other owner added as a person: what happened, and the way to what
+/// they see of this journal, which nothing has chosen yet.
 struct SyncSharedInsteadSection: View {
     let name: String
     @Environment(\.profileDirectory) private var directory
 
+    /// Names the screen the person is listed on, which differs by platform.
+    private var detail: LocalizedStringKey {
+        #if os(Android)
+            "\(name) is under Sharing now. No device was added."
+        #else
+            "\(name) is in Profiles now. No device was added."
+        #endif
+    }
+
     var body: some View {
-        SyncJoinOutcomeSection(
-            symbol: "person.2", title: "Sharing Instead",
-            detail: "\(name) is under Sharing now. No device was added.",
-        )
+        SyncJoinOutcomeSection(symbol: "person.2", title: "Sharing Instead", detail: detail)
         // Found by the name they were added under; two people showing under it give no link.
         let matches = directory.people.filter { $0.profile.name == name }
         if matches.count == 1, let person = matches.first {

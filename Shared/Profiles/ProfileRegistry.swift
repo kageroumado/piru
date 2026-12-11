@@ -324,13 +324,26 @@ nonisolated enum ProfileRegistry {
 nonisolated enum ProfileScope {
     @TaskLocal static var pinned: UUID?
 
-    private static let linked = Mutex<PiruProfile?>(nil)
+    /// Where the linked profile on screen is kept.
+    final nonisolated class LinkedSlot: Sendable {
+        private let profile = Mutex<PiruProfile?>(nil)
+
+        fileprivate var value: PiruProfile? {
+            get { profile.withLock { $0 } }
+            set { profile.withLock { $0 = newValue } }
+        }
+    }
+
+    /// The slot the running code reads: the app has one for the process. A
+    /// test binds its own, so the linked profile it shows stays out of the
+    /// scope every other test reads.
+    @TaskLocal static var linkedSlot: LinkedSlot = .init()
 
     /// The linked profile the app shows, or `nil` while it shows a journal of
     /// its own. Set by the app's profile switch alone.
     static var linkedProfile: PiruProfile? {
-        get { linked.withLock { $0 } }
-        set { linked.withLock { $0 = newValue } }
+        get { linkedSlot.value }
+        set { linkedSlot.value = newValue }
     }
 
     /// The profile on screen: the linked profile while one shows, else the
