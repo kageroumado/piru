@@ -37,6 +37,7 @@ arrow.up.right	north_east	0
 arrow.up.right.square	open_in_new	0
 arrow.up.to.line	vertical_align_top	0
 arrow.uturn.backward	undo	0
+arrow.uturn.backward.circle	undo	0
 at	alternate_email	0
 atom	science	0
 backward.end.fill	skip_previous	1
@@ -170,6 +171,7 @@ icloud	cloud	0
 icloud.fill	cloud	1
 info.circle	info	0
 internaldrive	hard_drive	0
+ipad	tablet_mac	0
 iphone	smartphone	0
 iphone.slash	mobile_off	0
 key	key	0
@@ -178,12 +180,14 @@ key.icloud	cloud_lock	0
 keyboard	keyboard	0
 ladybug	bug_report	0
 laptopcomputer	laptop_mac	0
+laptopcomputer.and.iphone	devices	0
 leaf	eco	0
 leaf.fill	eco	1
 lifepreserver	support	0
 light.min	light_mode	0
 line.3.horizontal.decrease	filter_list	0
 line.3.horizontal.decrease.circle	filter_list	0
+link	link	0
 link.circle.fill	link	1
 list.bullet.rectangle	list_alt	0
 list.clipboard	assignment	0
@@ -218,6 +222,7 @@ number	tag	0
 paintbrush	brush	0
 paintpalette	palette	0
 paintpalette.fill	palette	1
+pause.fill	pause	1
 pawprint.fill	pets	1
 pencil	edit	0
 pencil.tip.crop.circle	draw	0
@@ -225,6 +230,7 @@ pentagon.fill	pentagon	1
 person.2	group	0
 person.2.badge.plus	group_add	0
 person.2.fill	group	1
+person.crop.circle	account_circle	0
 person.crop.circle.fill	account_circle	1
 person.fill	person	1
 person.fill.questionmark	person_search	1
@@ -239,6 +245,7 @@ pills	medication	0
 pills.circle	medication	0
 pills.fill	pill	1
 pin	push_pin	0
+play.fill	play_arrow	1
 plus	add	0
 plus.circle	add_circle	0
 plus.circle.fill	add_circle	1
