@@ -99,8 +99,24 @@ final class DataStorageModel {
         }
     }
 
-    /// Imports a picked file, returning the backup to unlock when it is encrypted.
-    func importPickedFile(_ result: Result<URL, Error>, context: ModelContext) async -> BackupFileImport.LockedBackup? {
+    /// Where a picked file goes next.
+    enum ImportStep {
+        /// A CSV, TSV or plain-text file: the spreadsheet import takes it.
+        case spreadsheet(URL)
+        /// An encrypted backup this device can't open by itself: its passphrase or key first.
+        case locked(BackupFileImport.LockedBackup)
+        /// A backup to restore: the merge-or-replace choice comes next.
+        case asksStrategy
+        /// Imported, cancelled or failed; ``notice`` says which when there is anything to say.
+        case done
+    }
+
+    /// Routes a picked file: a spreadsheet goes to the spreadsheet import, and every other file
+    /// is read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
+    func route(picked result: Result<URL, Error>, context: ModelContext) async -> ImportStep {
+        if case let .success(url) = result, Self.isSpreadsheet(url) {
+            return .spreadsheet(url)
+        }
         switch await BackupFileImport.importPicked(result, context: context) {
         case .imported:
             notice = Notice(
@@ -108,9 +124,10 @@ final class DataStorageModel {
                 message: String(localized: "Your data was imported."),
             )
         case let .locked(backup):
-            return backup
+            return .locked(backup)
         case let .asksStrategy(data):
             pendingRestore = data
+            return .asksStrategy
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
                 self?.finishPeopleImport(outcome)
@@ -120,7 +137,11 @@ final class DataStorageModel {
         case let .failed(message):
             notice = Notice(title: String(localized: "Import Failed"), message: message)
         }
-        return nil
+        return .done
+    }
+
+    private static func isSpreadsheet(_ url: URL) -> Bool {
+        ["csv", "tsv", "tab", "txt"].contains(url.pathExtension.lowercased())
     }
 
     private func finishPeopleImport(_ outcome: PsyLogImportRequest.Outcome) {
@@ -220,11 +241,6 @@ final class DataStorageModel {
 
     func clearPending() {
         pendingRestore = nil
-    }
-
-    /// A restore waits for the Merge or Replace answer.
-    var asksRestoreStrategy: Bool {
-        pendingRestore != nil
     }
 
     // MARK: - Saved copies

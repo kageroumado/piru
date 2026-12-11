@@ -34,6 +34,23 @@ struct PersonSeesSection: View {
                 title: "Nothing", detail: nil,
                 isChecked: sees == nil, isWorking: isWorking && choosing == .nothing,
             ) { choose(.nothing, current: sees) }
+                .confirmationDialog(Text("Stop sharing with \(name)?"), isPresented: $stopping, titleVisibility: .visible) {
+                    Button("Stop Sharing", role: .destructive) {
+                        choosing = .nothing
+                        Task(name: "Stop sharing my journal") { await model.stopSharing(with: person.id) }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    if model.sharesWithOwner(person.id) {
+                        Text(
+                            "Your journal is removed from \(name)'s devices the next time \(name) opens Piru. Entries \(name) added stay with \(name), and you still see \(name)'s journal.",
+                        )
+                    } else {
+                        Text(
+                            "Your journal is removed from \(name)'s devices the next time \(name) opens Piru. Entries \(name) added stay with \(name).",
+                        )
+                    }
+                }
         } header: {
             Text("\(name) Sees")
         } footer: {
@@ -50,23 +67,6 @@ struct PersonSeesSection: View {
         }
         .listRowBackground(CardBackground())
         .disabled(isWorking)
-        .confirmationDialog(Text("Stop sharing with \(name)?"), isPresented: $stopping, titleVisibility: .visible) {
-            Button("Stop Sharing", role: .destructive) {
-                choosing = .nothing
-                Task(name: "Stop sharing my journal") { await model.stopSharing(with: person.id) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            if model.sharesWithOwner(person.id) {
-                Text(
-                    "Your journal is removed from \(name)'s devices the next time \(name) opens Piru. Entries \(name) added stay with \(name), and you still see \(name)'s journal.",
-                )
-            } else {
-                Text(
-                    "Your journal is removed from \(name)'s devices the next time \(name) opens Piru. Entries \(name) added stay with \(name).",
-                )
-            }
-        }
     }
 
     private func choose(_ choice: Choice, current: SyncShareScope?) {
@@ -149,17 +149,17 @@ struct PersonSharesSection: View {
                 SyncActionLabel(title: "Leave \(name)'s Journal", isWorking: isWorking)
             }
             .disabled(isWorking)
+            .confirmationDialog(Text("Leave \(name)'s Journal?"), isPresented: $leaving, titleVisibility: .visible) {
+                Button("Leave \(name)'s Journal", role: .destructive) {
+                    Task(name: "Leave a shared journal") { await model.leave(person.id) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("\(name)'s journal is removed from this device. Entries you added to it stay, in a new profile.")
+            }
         } header: {
             Text("\(name) Shares with You")
         }
         .listRowBackground(CardBackground())
-        .confirmationDialog(Text("Leave \(name)'s Journal?"), isPresented: $leaving, titleVisibility: .visible) {
-            Button("Leave \(name)'s Journal", role: .destructive) {
-                Task(name: "Leave a shared journal") { await model.leave(person.id) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("\(name)'s journal is removed from this device. Entries you added to it stay, in a new profile.")
-        }
     }
 }

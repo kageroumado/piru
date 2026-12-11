@@ -15,7 +15,9 @@ final class ShareInbox {
         case pairing(PairingCode, scanned: Bool)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
-        case received(ShareReceiver.Outcome)
+        /// The share went in. `asksSwitch` is set when its sender was new and Send & Receive
+        /// Journal was left off for the owner to turn on.
+        case received(ShareReceiver.Outcome, asksSwitch: Bool)
         case failed(String)
     }
 
@@ -64,13 +66,21 @@ final class ShareInbox {
         return true
     }
 
-    func accept(_ opened: ShareReceiver.Opened) {
+    /// Files `opened`. A sender who was new is someone added, which turns Send & Receive Journal
+    /// on, or asks to while the inbox still shows this share.
+    func accept(_ opened: ShareReceiver.Opened) async {
+        let outcome: ShareReceiver.Outcome
         do {
-            let outcome = try ShareReceiver.accept(opened)
-            item = .received(outcome)
+            outcome = try ShareReceiver.accept(opened)
         } catch {
             item = .failed(error.localizedDescription)
+            return
         }
+        item = .received(outcome, asksSwitch: false)
+        guard opened.sender == .new, await SyncPeopleModel.shared.personAdded(),
+              case let .received(shown, _) = item, shown == outcome
+        else { return }
+        item = .received(outcome, asksSwitch: true)
     }
 
     private func show(_ item: Item) {

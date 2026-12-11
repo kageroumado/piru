@@ -126,6 +126,9 @@ final class BackupManager {
     /// reading ``backupFolderName`` and ``lastFolderBackupDate`` (which live
     /// in the defaults) update.
     private var folderRevision = 0
+    /// Moves whenever the iCloud Drive switch or its last write changes, so views reading
+    /// ``autoICloudEnabled`` and ``lastBackupDate`` (which live in the defaults) update.
+    private var iCloudRevision = 0
     /// Why the last write into the backup folder failed, `nil` once one
     /// succeeds. The other copies keep their own ``status``.
     var folderFailure: String? {
@@ -279,20 +282,28 @@ final class BackupManager {
 
     /// Whether automatic iCloud backups are enabled. Off by default.
     var autoICloudEnabled: Bool {
-        get { PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.autoEnabledKey) }
-        set { PrivacySettings.journalChoices(defaults: defaults).set(newValue, forKey: Self.autoEnabledKey) }
+        get {
+            _ = iCloudRevision
+            return PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.autoEnabledKey)
+        }
+        set {
+            PrivacySettings.journalChoices(defaults: defaults).set(newValue, forKey: Self.autoEnabledKey)
+            iCloudRevision += 1
+        }
     }
 
     /// When the journal the iCloud Drive copy holds was read (`nil` if
     /// never): it holds every change saved before then.
     var lastBackupDate: Date? {
         get {
+            _ = iCloudRevision
             let t = PrivacySettings.journalChoices(defaults: defaults).double(forKey: Self.lastDateKey)
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
             PrivacySettings.journalChoices(defaults: defaults)
                 .set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lastDateKey)
+            iCloudRevision += 1
         }
     }
 

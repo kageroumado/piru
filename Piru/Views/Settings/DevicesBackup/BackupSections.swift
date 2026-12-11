@@ -14,7 +14,7 @@ struct BackupSections: View {
     /// The iCloud Drive backup this device could not open by itself: it asks for its passphrase or
     /// backup key before the merge-or-replace choice.
     @State private var lockedBackup: BackupFileImport.LockedBackup?
-    @State private var keyRequest: BackupKeyAction?
+    @State private var keyFlow = BackupKeyFlow()
     @State private var decoy = DecoyJournal.shared
 
     var body: some View {
@@ -31,7 +31,7 @@ struct BackupSections: View {
                 folderFailure: backups.folderFailure,
             )
             if showsKey, let pending = backups.pendingRestore {
-                PendingRestoreSection(pending: pending, enterKey: { keyRequest = .enter })
+                PendingRestoreSection(pending: pending, enterKey: { keyFlow.begin(.enter, context: modelContext) })
             }
             BackupPlacesSection(iCloud: iCloud)
             EncryptInDeviceBackupSection()
@@ -60,7 +60,7 @@ struct BackupSections: View {
             showingStrategyDialog = true
         }
         .noticeAlert(restore)
-        .backupKeyFlows($keyRequest)
+        .backupKeyFlows(keyFlow)
     }
 
     /// Downloads and opens the latest iCloud Drive backup, then offers the merge-or-replace
@@ -84,13 +84,10 @@ struct BackupSections: View {
 
 // MARK: - iCloud Drive
 
-/// The encrypted copy in iCloud Drive: whether it is on, and whether a backup
-/// is already there. The switch's state is kept here as well as in the
-/// defaults, so the screen redraws when it moves.
+/// The encrypted copy in iCloud Drive: whether it is on, and whether a backup is already there.
 @Observable
 @MainActor
 final class ICloudBackupModel {
-    private(set) var isOn: Bool
     /// iCloud Drive holds a backup of Piru's.
     private(set) var backupExists = false
     /// A backup was in iCloud Drive with the switch off when the screen looked: it is merged or
@@ -99,12 +96,19 @@ final class ICloudBackupModel {
     private(set) var existingBackupFound = false
     var mergeFailure: String?
 
-    init() {
-        isOn = BackupManager.shared.autoICloudEnabled
+    /// The switch, read from ``BackupManager``, which keeps it observed.
+    var isOn: Bool {
+        BackupManager.shared.autoICloudEnabled
     }
 
     var isAvailable: Bool {
         BackupManager.shared.iCloudAvailable
+    }
+
+    /// The Restore Failed alert is up; dismissing it clears ``mergeFailure``.
+    var showsMergeFailure: Bool {
+        get { mergeFailure != nil }
+        set { if !newValue { mergeFailure = nil } }
     }
 
     func check() async {
@@ -115,7 +119,6 @@ final class ICloudBackupModel {
 
     func setOn(_ on: Bool, context: ModelContext) {
         BackupManager.shared.autoICloudEnabled = on
-        isOn = on
         if on { Task { await BackupManager.shared.runAutomaticBackup(context: context) } }
     }
 
@@ -132,7 +135,6 @@ final class ICloudBackupModel {
             guard try await BackupManager.shared.restoreFromICloud(passphrase: nil, strategy: .merge, context: context)
             else { return }
             BackupManager.shared.autoICloudEnabled = true
-            isOn = true
             existingBackupFound = false
         } catch {
             mergeFailure = error.localizedDescription
@@ -244,7 +246,7 @@ private struct EncryptInDeviceBackupSection: View {
 /// A backup already in iCloud Drive while the switch is off: merge it into
 /// the journal, or remove it to start fresh.
 private struct ExistingICloudBackupSection: View {
-    let model: ICloudBackupModel
+    @Bindable var model: ICloudBackupModel
 
     @Environment(\.modelContext) private var modelContext
     @State private var showingRemoveConfirmation = false
@@ -266,38 +268,35 @@ private struct ExistingICloudBackupSection: View {
             } label: {
                 Label("Merge With Current Data", systemImage: "arrow.triangle.merge")
             }
+            .confirmationDialog("Merge Backup", isPresented: $showingMergeConfirmation, titleVisibility: .visible) {
+                Button("Merge With Current Data") {
+                    Task(name: "Merge iCloud backup") { await model.merge(context: modelContext) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Entries from the backup will be added to your current data. Duplicates are skipped. Automatic backups will be turned on.")
+            }
+            .alert("Restore Failed", isPresented: $model.showsMergeFailure) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(model.mergeFailure ?? "")
+            }
 
             Button(role: .destructive) {
                 showingRemoveConfirmation = true
             } label: {
                 Label("Remove Existing Backup", systemImage: "trash")
             }
+            .alert("Remove Backup?", isPresented: $showingRemoveConfirmation) {
+                Button("Remove", role: .destructive) {
+                    Task { await model.remove() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The backup in iCloud Drive will be permanently deleted. This cannot be undone.")
+            }
         }
         .listRowBackground(CardBackground())
-        .alert("Remove Backup?", isPresented: $showingRemoveConfirmation) {
-            Button("Remove", role: .destructive) {
-                Task { await model.remove() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The backup in iCloud Drive will be permanently deleted. This cannot be undone.")
-        }
-        .confirmationDialog("Merge Backup", isPresented: $showingMergeConfirmation, titleVisibility: .visible) {
-            Button("Merge With Current Data") {
-                Task(name: "Merge iCloud backup") { await model.merge(context: modelContext) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Entries from the backup will be added to your current data. Duplicates are skipped. Automatic backups will be turned on.")
-        }
-        .alert("Restore Failed", isPresented: Binding(
-            get: { model.mergeFailure != nil },
-            set: { if !$0 { model.mergeFailure = nil } },
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.mergeFailure ?? "")
-        }
     }
 }
 

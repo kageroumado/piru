@@ -114,18 +114,10 @@ private struct PersonNameSection: View {
         .onDisappear(perform: save)
     }
 
-    /// Saves the name unless it would read as someone else's here: a name like another person's,
-    /// or none while their own name is like another person's. The field goes back to what is saved.
+    /// Saves the name (``ProfileDirectory/renamePerson(id:to:)``); the field goes back to what
+    /// is saved.
     private func save() {
-        let cleaned = PairingCode.cleanName(name)
-        let shown = cleaned.isEmpty ? person.theirName : cleaned
-        let taken = directory.people.contains { other in
-            other.id != person.id
-                && (PairingCode.namesLookAlike(other.profile.name, shown) || PairingCode.namesLookAlike(other.theirName, shown))
-        }
-        if !taken {
-            try? directory.setLocalName(cleaned.isEmpty ? nil : cleaned, forPerson: person.id)
-        }
+        directory.renamePerson(id: person.id, to: name)
         if let saved = directory.person(id: person.id), saved.profile.name != name {
             name = saved.profile.name
         }
@@ -165,31 +157,28 @@ private struct RemovePersonSection: View {
                 SyncActionLabel(title: "Remove \(name)", isWorking: removing)
             }
             .disabled(removing)
+            .confirmationDialog(Text("Remove \(name)?"), isPresented: $confirming, titleVisibility: .visible) {
+                Button("Remove \(name)", role: .destructive, action: remove)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Ends sharing both ways and removes the sessions \(name) sent you.")
+            }
+            .alert("That didn't work. Check your connection and try again.", isPresented: $failed) {
+                Button("OK", role: .cancel) {}
+            }
         }
         .listRowBackground(CardBackground())
-        .confirmationDialog(Text("Remove \(name)?"), isPresented: $confirming, titleVisibility: .visible) {
-            Button("Remove \(name)", role: .destructive, action: remove)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Ends sharing both ways and removes the sessions \(name) sent you.")
-        }
-        .alert("That didn't work. Check your connection and try again.", isPresented: $failed) {
-            Button("OK", role: .cancel) {}
-        }
     }
 
     private func remove() {
         removing = true
-        ProfileSwitcher.leaveLinkedProfile(person.id, directory: directory)
         Task(name: "Remove a person") {
             defer { removing = false }
             do {
-                try await directory.removePerson(id: person.id)
+                try await ProfileSwitcher.removePerson(person.id, directory: directory)
             } catch {
                 failed = true
             }
-            SharedExperienceStore.shared.invalidate()
-            DoseLogService.shared.changed()
         }
     }
 }

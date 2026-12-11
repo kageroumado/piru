@@ -160,6 +160,32 @@ struct ProfileLensTests {
     }
 
     @Test
+    func `A rename that would read as someone else's saves nothing`() throws {
+        let fixture = try LensFixture()
+        let directory = fixture.directory
+        let sam = try directory.savePerson(
+            personID: UUID(), name: "Sam", avatar: .monogram(for: "Sam"), publicKey: Data(repeating: 7, count: 32),
+        )
+        let rio = try directory.savePerson(
+            personID: UUID(), name: "Rio", avatar: .monogram(for: "Rio"), publicKey: Data(repeating: 8, count: 32),
+        )
+
+        #expect(!directory.renamePerson(id: rio.id, to: "Sam"))
+        #expect(directory.person(id: rio.id)?.profile.name == "Rio")
+
+        #expect(directory.renamePerson(id: rio.id, to: "  Rio B. "))
+        #expect(directory.person(id: rio.id)?.profile.name == "Rio B.")
+
+        // Emptied while their own name is like another person's: the name given here stays.
+        try directory.savePerson(personID: rio.id, name: "Sam", avatar: .monogram(for: "Sam"), publicKey: Data(repeating: 8, count: 32))
+        #expect(!directory.renamePerson(id: rio.id, to: ""))
+        #expect(directory.person(id: rio.id)?.profile.name == "Rio B.")
+
+        #expect(directory.renamePerson(id: sam.id, to: "Samantha"))
+        #expect(!directory.renamePerson(id: UUID(), to: "Zed"))
+    }
+
+    @Test
     func `A newcomer looks like someone by their own name or the name given here`() throws {
         let fixture = try LensFixture()
         let directory = fixture.directory

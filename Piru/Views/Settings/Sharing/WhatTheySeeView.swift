@@ -44,7 +44,7 @@ struct WhatTheySeeView: View {
 
 /// Send & Receive Journal is off while this journal has other devices: what the person shares
 /// can't arrive until it is on again.
-private struct SwitchOffCard: View {
+struct SwitchOffCard: View {
     let name: String
     @State private var devices = SyncDevicesModel.shared
 
@@ -71,15 +71,14 @@ private struct InviteBackSection: View {
     let name: String
     let scanned: Bool
     @Environment(\.profileDirectory) private var directory
-    @State private var code: PairingCode?
-    @State private var codeFailed = false
+    @State private var invite = OwnInvite()
 
     var body: some View {
         Group {
-            if codeFailed {
+            if invite.isUnavailable {
                 Section { InviteUnavailableLine() }
                     .listRowBackground(CardBackground())
-            } else if let code {
+            } else if let code = invite.code {
                 if scanned {
                     Section {
                         PairingQRCode(text: code.appURL.absoluteString)
@@ -101,9 +100,8 @@ private struct InviteBackSection: View {
                 }
             }
         }
-        .task(id: personID) {
-            code = try? PairingCode.invite(shownTo: personID, directory: directory)
-            codeFailed = code == nil
+        .task(id: OwnInvite.Key(directory: directory, shownTo: personID)) {
+            invite.load(shownTo: personID, directory: directory)
         }
     }
 }

@@ -718,6 +718,22 @@ final class ProfileDirectory {
         refreshLinkedScope()
     }
 
+    /// Names person `id` `name` on this device; emptied, they show under their own name. Saves
+    /// nothing when the name shown would read as someone else's here: a name like another
+    /// person's, or none while their own name is like another person's. `true` when it saved.
+    @discardableResult
+    func renamePerson(id: UUID, to name: String) -> Bool {
+        guard let person = person(id: id) else { return false }
+        let cleaned = PairingCode.cleanName(name)
+        guard !isPersonNameTaken(cleaned.isEmpty ? person.theirName : cleaned, besides: id) else { return false }
+        do {
+            try setLocalName(cleaned.isEmpty ? nil : cleaned, forPerson: id)
+        } catch {
+            return false
+        }
+        return true
+    }
+
     /// Unpair someone and set aside what they shared, the way a deleted
     /// profile's store is set aside. Sync first stops sharing the owner's
     /// journal with them and leaves any journal they share, while they are

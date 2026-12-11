@@ -113,6 +113,18 @@ enum ProfileSwitcher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Removes person `id` (``ProfileDirectory/removePerson(id:)``), leaving their linked
+    /// profile for the owner's first when it is the one on screen, and redraws what showed
+    /// their sessions whether or not the removal went through.
+    static func removePerson(_ id: UUID, directory: ProfileDirectory = .shared) async throws {
+        await leaveLinkedProfile(id, directory: directory)?.value
+        defer {
+            SharedExperienceStore.shared.invalidate()
+            DoseLogService.shared.changed()
+        }
+        try await directory.removePerson(id: id)
+    }
+
     /// Whether a link or a notification that names `id` may be followed: the
     /// journal that is showing holds that profile. A profile the lens hides
     /// reads exactly like one that does not exist.

@@ -1,3 +1,4 @@
+import Observation
 import SwiftUI
 
 /// A person's avatar and name, large, over one line: the head of a person's page and of the
@@ -66,6 +67,54 @@ extension PairingCode {
     }
 }
 
+/// This side's invite for a screen that shows it: read from the Keychain in ``load(shownTo:directory:)``,
+/// from the screen's `.task(id: OwnInvite.Key(…))`, and held until the key moves.
+@Observable
+@MainActor
+final class OwnInvite {
+    enum State: Equatable {
+        case loading
+        case ready(PairingCode)
+        /// The Keychain is locked or unavailable.
+        case unavailable
+    }
+
+    /// What the invite carries: whose journal is on screen, the profile it names and how, and
+    /// whom it is shown back to.
+    struct Key: Hashable {
+        let profileID: UUID
+        let name: String
+        let avatar: ProfileAvatar
+        let shownTo: UUID?
+
+        init(directory: ProfileDirectory, shownTo: UUID?) {
+            let profile = directory.showsLinkedProfile ? directory.owner : directory.activeProfile
+            profileID = directory.activeProfileID
+            name = profile.name
+            avatar = profile.avatar
+            self.shownTo = shownTo
+        }
+    }
+
+    private(set) var state = State.loading
+
+    var code: PairingCode? {
+        if case let .ready(code) = state { code } else { nil }
+    }
+
+    var isUnavailable: Bool {
+        state == .unavailable
+    }
+
+    func load(shownTo: UUID?, directory: ProfileDirectory = .shared) {
+        do {
+            state = try .ready(PairingCode.invite(shownTo: shownTo, directory: directory))
+        } catch {
+            state = .unavailable
+        }
+    }
+}
+
 /// "Name on This iPhone": the header over the name a person is shown under on this device.
 enum NameOnThisDevice {
     static var header: LocalizedStringKey {
@@ -122,7 +171,8 @@ extension SyncPeopleModel.Failure {
 /// shared; a spinner while a change to it runs, and a line when it failed.
 struct SharingPersonRow: View {
     let person: PiruPerson
-    let model: SyncPeopleModel
+    /// Built by the list for each person (``SyncPeopleModel/row(for:)``).
+    let state: PersonShareState
     let offersSync: Bool
     /// Another person shows under a name like this one's: the row adds when this one was added.
     let showsAddedDate: Bool
@@ -138,17 +188,17 @@ struct SharingPersonRow: View {
                         Text("Added \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
                     }
                     if offersSync {
-                        SharingDirectionLines(person: person.id, model: model)
+                        SharingDirectionLines(state: state)
                     }
                 }
                 .captionSecondary()
-                if let failure = model.failures[person.id] {
+                if let failure = state.failure {
                     Text(failure.message)
                         .captionSecondary()
                         .foregroundStyle(.red)
                 }
             }
-            if model.working.contains(person.id) {
+            if state.isWorking {
                 Spacer()
                 ProgressView()
             }
@@ -160,24 +210,21 @@ struct SharingPersonRow: View {
 /// What the owner shares with a person and what they share back, a line each; "Nothing shared"
 /// when neither.
 struct SharingDirectionLines: View {
-    let person: UUID
-    let model: SyncPeopleModel
+    let state: PersonShareState
 
     var body: some View {
-        let sees = model.sees(person)
-        let theirs = model.sharesWithOwner(person)
-        switch sees {
+        switch state.sees {
         case .everything: Text("Sees everything")
         case .sessions: Text("Sees sessions with them")
         case nil: EmptyView()
         }
-        if sees != nil, model.isWaiting(on: person) {
+        if state.sees != nil, state.isWaiting {
             Text("Hasn't opened it yet")
         }
-        if theirs {
+        if state.sharesWithOwner {
             Text("You see their journal")
         }
-        if sees == nil, !theirs {
+        if state.sees == nil, !state.sharesWithOwner {
             Text("Nothing shared")
         }
     }

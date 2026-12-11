@@ -52,7 +52,7 @@ struct AddPeopleView: View {
         }
         .alert(
             "Couldn't Add",
-            isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } }),
+            isPresented: $model.showsError,
         ) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -76,6 +76,12 @@ final class AddPeopleModel {
     /// The linked profiles the session is shared with.
     private(set) var audience: Set<UUID> = []
     var error: String?
+
+    /// The Couldn't Add alert is up; dismissing it clears ``error``.
+    var showsError: Bool {
+        get { error != nil }
+        set { if !newValue { error = nil } }
+    }
 
     func load(sessionID: UUID, context: ModelContext) {
         guard let session = session(sessionID, in: context) else { return }

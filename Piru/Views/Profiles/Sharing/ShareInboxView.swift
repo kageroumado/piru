@@ -11,8 +11,8 @@ struct ShareInboxView: View {
                     .id(code.personID)
             case let .share(opened):
                 IncomingShare(opened: opened)
-            case let .received(outcome):
-                ReceivedNotice(outcome: outcome)
+            case let .received(outcome, asksSwitch):
+                ReceivedNotice(outcome: outcome, asksSwitch: asksSwitch)
             case let .failed(message):
                 ContentUnavailableView("Couldn't Open", systemImage: "exclamationmark.triangle", description: Text(verbatim: message))
             case nil:
@@ -74,10 +74,7 @@ private struct IncomingShare: View {
             .listRowBackground(Color.clear)
             Section {
                 Button("Add to Your Journal", role: lookalike == nil ? nil : .destructive) {
-                    ShareInbox.shared.accept(opened)
-                    if opened.sender == .new {
-                        Task(name: "Journal switch for a new sender") { _ = await SyncPeopleModel.shared.personAdded() }
-                    }
+                    Task.immediate(name: "Accept a shared session") { await ShareInbox.shared.accept(opened) }
                 }
                 .frame(maxWidth: .infinity)
             } footer: {
@@ -127,7 +124,10 @@ private struct IncomingShare: View {
 
 private struct ReceivedNotice: View {
     let outcome: ShareReceiver.Outcome
+    /// Send & Receive Journal was left off for the owner to turn on.
+    let asksSwitch: Bool
     @Environment(\.appNavigator) private var navigator
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
         let name = outcome.person.profile.name
@@ -142,6 +142,9 @@ private struct ReceivedNotice: View {
                 )
             }
             .listRowBackground(Color.clear)
+            if asksSwitch, !syncOn {
+                SwitchOffCard(name: name)
+            }
             if let sessionID = outcome.linkedSessionID {
                 Section {
                     Button("Open Session") { open(sessionID) }

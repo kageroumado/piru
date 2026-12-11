@@ -1,3 +1,4 @@
+import Observation
 import SwiftData
 import SwiftUI
 
@@ -12,39 +13,44 @@ enum BackupKeyAction: Equatable {
 }
 
 extension View {
-    /// Carries out the backup-key action `request` names, behind the Piru
-    /// passcode when App Lock is on, and clears it.
-    func backupKeyFlows(_ request: Binding<BackupKeyAction?>) -> some View {
-        modifier(BackupKeyFlows(request: request))
+    /// Presents what the backup-key `flow` holds: the passcode, the key, a passphrase or a key to
+    /// enter, and why a change failed.
+    func backupKeyFlows(_ flow: BackupKeyFlow) -> some View {
+        modifier(BackupKeyFlows(flow: flow))
     }
 }
 
 /// Backup ▸ Backup Key: seeing the key Piru's encrypted backups use, entering
 /// another device's, and trading it for a passphrase.
 struct BackupKeyView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var backups = BackupManager.shared
-    @State private var request: BackupKeyAction?
+    @State private var keyFlow = BackupKeyFlow()
 
     var body: some View {
         List {
             BackupKeySection(
                 key: backups.automaticKey,
-                show: { request = .show },
-                enter: { request = .enter },
-                usePassphrase: { request = .usePassphrase },
-                useDeviceKey: { request = .useDeviceKey },
+                show: { keyFlow.begin(.show, context: modelContext) },
+                enter: { keyFlow.begin(.enter, context: modelContext) },
+                usePassphrase: { keyFlow.begin(.usePassphrase, context: modelContext) },
+                useDeviceKey: { keyFlow.begin(.useDeviceKey, context: modelContext) },
             )
             .listRowBackground(CardBackground())
         }
         .themedPage()
         .navigationTitle("Backup Key")
         .inlineNavigationTitle()
-        .backupKeyFlows($request)
+        .backupKeyFlows(keyFlow)
     }
 }
 
-private struct BackupKeyFlows: ViewModifier {
-    private enum Sheet: Identifiable {
+/// One backup-key action from the tap to its end: the Piru passcode first while App Lock is on,
+/// then, once that sheet has closed, the action itself and the sheet it shows.
+@Observable
+@MainActor
+final class BackupKeyFlow {
+    enum Sheet: Identifiable {
         case passphrase
         case passcode(BackupKeyAction)
         case key(String)
@@ -60,61 +66,56 @@ private struct BackupKeyFlows: ViewModifier {
         }
     }
 
-    @Binding var request: BackupKeyAction?
-
-    @Environment(\.modelContext) private var modelContext
-    @State private var backups = BackupManager.shared
-    @State private var sheet: Sheet?
+    var sheet: Sheet?
+    /// Why the last change failed.
+    var failure: String?
     /// The action the passcode sheet let through, carried out once that
     /// sheet has closed.
-    @State private var confirmed: BackupKeyAction?
-    @State private var failure: String?
+    @ObservationIgnored private var confirmed: BackupKeyAction?
+    private let backups: BackupManager
 
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: request) { _, action in
-                guard let action else { return }
-                request = nil
-                begin(action)
-            }
-            .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
-                switch sheet {
-                case .passphrase:
-                    PassphraseSheet { passphrase in
-                        self.sheet = nil
-                        Task(name: "Protect automatic backup with passphrase") {
-                            await run { try await backups.setAutomaticPassphrase(passphrase, context: modelContext) }
-                        }
-                    }
-                case let .passcode(action):
-                    PasscodeSetupView(purpose: .confirm) { _ in confirmed = action }
-                case let .key(text):
-                    BackupKeySheet(key: text)
-                case .enterKey:
-                    EnterBackupKeySheet { text in
-                        try await backups.enterDeviceKey(text, context: modelContext)
-                    }
-                }
-            }
-            .alert("Couldn't Change the Backup Key", isPresented: Binding(
-                get: { failure != nil },
-                set: { if !$0 { failure = nil } },
-            )) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(failure ?? "")
-            }
+    init(backups: BackupManager = .shared) {
+        self.backups = backups
     }
 
-    private func begin(_ action: BackupKeyAction) {
+    /// The failure alert is up; dismissing it clears ``failure``.
+    var showsFailure: Bool {
+        get { failure != nil }
+        set { if !newValue { failure = nil } }
+    }
+
+    func begin(_ action: BackupKeyAction, context: ModelContext) {
         if AppLockStore.shared.isEnabled {
             sheet = .passcode(action)
         } else {
-            perform(action)
+            perform(action, context: context)
         }
     }
 
-    private func perform(_ action: BackupKeyAction) {
+    /// The passcode sheet let `action` through.
+    func confirm(_ action: BackupKeyAction) {
+        confirmed = action
+    }
+
+    /// A sheet closed: the action its passcode let through runs now.
+    func sheetClosed(context: ModelContext) {
+        guard let action = confirmed else { return }
+        confirmed = nil
+        perform(action, context: context)
+    }
+
+    func protect(with passphrase: String, context: ModelContext) {
+        sheet = nil
+        Task(name: "Protect automatic backup with passphrase") {
+            await run { try await backups.setAutomaticPassphrase(passphrase, context: context) }
+        }
+    }
+
+    func enterKey(_ text: String, context: ModelContext) async throws {
+        try await backups.enterDeviceKey(text, context: context)
+    }
+
+    private func perform(_ action: BackupKeyAction, context: ModelContext) {
         switch action {
         case .show:
             Task(name: "Read backup key") {
@@ -128,15 +129,9 @@ private struct BackupKeyFlows: ViewModifier {
             sheet = .passphrase
         case .useDeviceKey:
             Task(name: "Encrypt automatic backup with device key") {
-                await run { try await backups.setAutomaticPassphrase(nil, context: modelContext) }
+                await run { try await backups.setAutomaticPassphrase(nil, context: context) }
             }
         }
-    }
-
-    private func sheetClosed() {
-        guard let action = confirmed else { return }
-        confirmed = nil
-        perform(action)
     }
 
     private func run(_ change: () async throws -> Void) async {
@@ -145,6 +140,35 @@ private struct BackupKeyFlows: ViewModifier {
         } catch {
             failure = error.localizedDescription
         }
+    }
+}
+
+private struct BackupKeyFlows: ViewModifier {
+    @Bindable var flow: BackupKeyFlow
+
+    @Environment(\.modelContext) private var modelContext
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $flow.sheet, onDismiss: { flow.sheetClosed(context: modelContext) }) { sheet in
+                switch sheet {
+                case .passphrase:
+                    PassphraseSheet { passphrase in flow.protect(with: passphrase, context: modelContext) }
+                case let .passcode(action):
+                    PasscodeSetupView(purpose: .confirm) { _ in flow.confirm(action) }
+                case let .key(text):
+                    BackupKeySheet(key: text)
+                case .enterKey:
+                    EnterBackupKeySheet { text in
+                        try await flow.enterKey(text, context: modelContext)
+                    }
+                }
+            }
+            .alert("Couldn't Change the Backup Key", isPresented: $flow.showsFailure) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(flow.failure ?? "")
+            }
     }
 }
 

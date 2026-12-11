@@ -16,8 +16,7 @@ struct AddSomeoneSections: View {
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var mode = AddSomeoneMode.together
-    @State private var code: PairingCode?
-    @State private var codeFailed = false
+    @State private var invite = OwnInvite()
 
     var body: some View {
         if ShareNameSection.isNeeded(directory.activeProfile) {
@@ -32,31 +31,19 @@ struct AddSomeoneSections: View {
                 .labelsHidden()
             }
             .listRowBackground(Color.clear)
-            .task(id: InviteKey(profile: directory.activeProfile, shownTo: shownTo)) { makeCode() }
+            .task(id: OwnInvite.Key(directory: directory, shownTo: shownTo)) {
+                invite.load(shownTo: shownTo, directory: directory)
+            }
             switch mode {
             case .together:
                 AddTogetherSections(
-                    code: code, codeFailed: codeFailed, intake: intake,
+                    code: invite.code, codeFailed: invite.isUnavailable, intake: intake,
                     // Adding someone turns the switch on; the screen says so while it is off.
                     turnsSwitchOn: directory.showsSyncedOwnerJournal && !syncOn,
                 )
             case .apart:
-                AddApartSections(code: code, codeFailed: codeFailed, intake: intake)
+                AddApartSections(code: invite.code, codeFailed: invite.isUnavailable, intake: intake)
             }
-        }
-    }
-
-    private struct InviteKey: Hashable {
-        let profile: PiruProfile
-        let shownTo: UUID?
-    }
-
-    private func makeCode() {
-        do {
-            code = try PairingCode.invite(shownTo: shownTo, directory: directory)
-            codeFailed = false
-        } catch {
-            codeFailed = true
         }
     }
 }

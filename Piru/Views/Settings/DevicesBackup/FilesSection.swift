@@ -110,23 +110,19 @@ struct JournalFilesSection: View {
     }
 
     private func handlePickedFile(_ result: Result<URL, Error>) {
-        if case let .success(url) = result, Self.isSpreadsheet(url) {
-            SpreadsheetImportModel.pendingFile = url
-            navigator.present(.spreadsheetImport)
-            return
-        }
-        Task {
-            lockedBackup = await model.importPickedFile(result, context: modelContext)
-            if model.asksRestoreStrategy {
+        Task.immediate(name: "Route a picked file") {
+            switch await model.route(picked: result, context: modelContext) {
+            case let .spreadsheet(url):
+                SpreadsheetImportModel.pendingFile = url
+                navigator.present(.spreadsheetImport)
+            case let .locked(backup):
+                lockedBackup = backup
+            case .asksStrategy:
                 showingStrategyDialog = true
+            case .done:
+                break
             }
         }
-    }
-
-    /// A CSV, TSV or plain-text file goes to the spreadsheet import; every other file is
-    /// read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
-    private static func isSpreadsheet(_ url: URL) -> Bool {
-        ["csv", "tsv", "tab", "txt"].contains(url.pathExtension.lowercased())
     }
 }
 

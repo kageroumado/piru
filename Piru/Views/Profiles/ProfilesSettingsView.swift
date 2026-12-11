@@ -124,7 +124,7 @@ private struct PeopleSection: View {
                     PersonPageView(personID: person.id)
                 } label: {
                     SharingPersonRow(
-                        person: person, model: model, offersSync: true,
+                        person: person, state: model.row(for: person.id), offersSync: true,
                         showsAddedDate: lookAlike.contains(person.id),
                     )
                 }
