@@ -289,6 +289,7 @@ private let excludedSettingKeys: [String: String] = [
     "sync.arrivedShares": "this device's sync state: the people whose share the owner has yet to see",
     "sync.linkedSharers": "this device's sync state: the people whose journals it mirrors",
     "sync.mergeUndo": "this device's sync state: the merge it can still undo, from a copy on this device",
+    "sync.offWithOtherDevices": "this device's sync state: the switch was turned off by hand while other devices held the journal",
     "sync.relay.clockOffset": "this device's sync state: its clock's offset from the relay's, learned from the relay",
     "sync.relay.journal": "this device's sync identity on the relay; a restore elsewhere must not claim it",
     "sync.relay.owner": "this device's sync identity on the relay; a restore elsewhere must not claim it",
