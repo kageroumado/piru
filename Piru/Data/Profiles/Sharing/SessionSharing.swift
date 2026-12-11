@@ -375,9 +375,15 @@ enum ShareReceiver {
             )
         }
         let known = directory.person(id: code.personID)
-        return try directory.savePerson(
+        let person = try directory.savePerson(
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
+        // The mailboxes shared with them are derived from the identity of the profile paired as,
+        // which someone who opened an invite link has not made an invite from yet.
+        if let pairedAs = person.pairedAs {
+            _ = try? identities.identity(for: pairedAs)
+        }
+        return person
     }
 }

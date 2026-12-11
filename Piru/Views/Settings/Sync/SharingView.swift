@@ -70,7 +70,7 @@ import SwiftUI
                             PersonPageView(personID: person.id)
                         } label: {
                             SharingPersonRow(
-                                person: person, model: model, offersSync: directory.showsSyncedOwnerJournal,
+                                person: person, state: model.row(for: person.id), offersSync: directory.showsSyncedOwnerJournal,
                                 showsAddedDate: lookAlike.contains(person.id),
                             )
                         }

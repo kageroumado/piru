@@ -61,6 +61,20 @@ struct SessionSharingTests {
     // MARK: - Envelope
 
     @Test
+    func `Someone added from an invite link is reached, by a phone that has made no invite yet`() throws {
+        let kiri = try Phone(ownerName: "Kiri"), sam = try Phone(ownerName: "Sam")
+        let invite = try kiri.code()
+        #expect(sam.identities.existingIdentity(for: sam.directory.owner.id) == nil)
+
+        try ShareReceiver.pair(with: invite, directory: sam.directory, identities: sam.identities)
+
+        let none = SyncAdoptedPairings(storage: InMemorySecretStorage())
+        let peers = SyncLinkedMirror.pairedPeers(directory: sam.directory, identities: sam.identities, adopted: none)
+        #expect(peers.map(\.person) == [invite.personID])
+        #expect(try peers.first?.outboxMailbox() != nil)
+    }
+
+    @Test
     func `A sealed share opens only for the people it names, and only intact`() throws {
         let sender = ShareIdentity.make()
         let bob = ShareIdentity.make()

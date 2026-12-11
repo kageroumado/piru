@@ -13,6 +13,7 @@ struct WhatTheySeeView: View {
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var devices = SyncDevicesModel.shared
+    @State private var invite = OwnInvite()
 
     var body: some View {
         let shown = directory.person(id: person.id) ?? person
@@ -25,7 +26,7 @@ struct WhatTheySeeView: View {
                 SwitchOffCard(name: name)
             }
             if reach != .bothWays {
-                InviteBackSection(personID: person.id, name: name, scanned: scanned)
+                InviteBackSection(invite: invite, name: name, scanned: scanned, isNeeded: reach == .oneWay)
             }
             if directory.showsSyncedOwnerJournal {
                 // A share waits for the answer to the card above.
@@ -38,6 +39,9 @@ struct WhatTheySeeView: View {
                 }
                 .listRowBackground(Color.clear)
             }
+        }
+        .task(id: OwnInvite.Key(directory: directory, shownTo: person.id)) {
+            invite.load(shownTo: person.id, directory: directory)
         }
     }
 }
@@ -67,41 +71,40 @@ struct SwitchOffCard: View {
 /// This side's invite again, for a person who may not hold it yet: as a QR code to scan when they
 /// are together, or the share sheet when they are apart.
 private struct InviteBackSection: View {
-    let personID: UUID
+    let invite: OwnInvite
     let name: String
     let scanned: Bool
-    @Environment(\.profileDirectory) private var directory
-    @State private var invite = OwnInvite()
+    /// They do not hold this side's invite yet, so nothing shared reaches them until they do.
+    let isNeeded: Bool
 
     var body: some View {
-        Group {
-            if invite.isUnavailable {
-                Section { InviteUnavailableLine() }
-                    .listRowBackground(CardBackground())
-            } else if let code = invite.code {
-                if scanned {
-                    Section {
-                        PairingQRCode(text: code.appURL.absoluteString)
-                            .frame(maxWidth: 200)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, Spacing.md)
-                            .accessibilityLabel(Text("Your invite"))
-                    } footer: {
-                        Text("Let \(name) scan your invite too.")
-                    }
-                    .listRowBackground(CardBackground())
-                } else {
-                    Section {
-                        SendInviteRow(code: code)
-                    } header: {
-                        Text("Yours")
-                    }
-                    .listRowBackground(CardBackground())
+        if invite.isUnavailable {
+            Section { InviteUnavailableLine() }
+                .listRowBackground(CardBackground())
+        } else if let code = invite.code {
+            if scanned {
+                Section {
+                    PairingQRCode(text: code.appURL.absoluteString)
+                        .frame(maxWidth: 200)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.md)
+                        .accessibilityLabel(Text("Your invite"))
+                } footer: {
+                    Text("Let \(name) scan your invite too.")
                 }
+                .listRowBackground(CardBackground())
+            } else {
+                Section {
+                    SendInviteRow(code: code)
+                } header: {
+                    Text("Yours")
+                } footer: {
+                    if isNeeded {
+                        Text("\(name) needs your invite to add you back.")
+                    }
+                }
+                .listRowBackground(CardBackground())
             }
-        }
-        .task(id: OwnInvite.Key(directory: directory, shownTo: personID)) {
-            invite.load(shownTo: personID, directory: directory)
         }
     }
 }
@@ -147,8 +150,7 @@ private struct ShareChoiceSection: View {
     private func share(_ scope: SyncShareScope) {
         choosing = scope
         Task(name: "Share my journal") {
-            await model.share(with: personID, scope: scope)
-            if model.failures[personID] == nil {
+            if await model.share(with: personID, scope: scope) {
                 onDone()
             }
         }

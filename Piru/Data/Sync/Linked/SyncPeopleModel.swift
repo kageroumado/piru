@@ -164,8 +164,9 @@ final class SyncPeopleModel {
     }
 
     /// Shares the journal with `person`, turning sync on first when it is off. With someone already
-    /// shared with, it changes what they read to `scope`.
-    func share(with person: UUID, scope: SyncShareScope) async {
+    /// shared with, it changes what they read to `scope`. `true` when the share was made.
+    @discardableResult
+    func share(with person: UUID, scope: SyncShareScope) async -> Bool {
         await run(for: person, "Journal not shared") {
             try await startSync()
             try await SyncCoordinator.shared.share(with: person, scope: scope)
@@ -267,13 +268,18 @@ final class SyncPeopleModel {
         case syncNotStopped
     }
 
-    private func run(for person: UUID, _ failure: String, _ body: () async throws -> Void) async {
-        guard !working.contains(person) else { return }
+    /// Runs one action for `person`; `true` when it went through. An action already running for
+    /// them makes this one `false` without a failure.
+    @discardableResult
+    private func run(for person: UUID, _ failure: String, _ body: () async throws -> Void) async -> Bool {
+        guard !working.contains(person) else { return false }
         working.insert(person)
         defer { working.remove(person) }
+        var done = false
         do {
             try await body()
             failures[person] = nil
+            done = true
         } catch {
             let reason = Failure(error)
             failures[person] = reason
@@ -282,6 +288,7 @@ final class SyncPeopleModel {
             )
         }
         await load()
+        return done
     }
 }
 
