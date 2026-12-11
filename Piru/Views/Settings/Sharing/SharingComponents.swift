@@ -58,12 +58,17 @@ struct SendInviteRow: View {
 
 extension PairingCode {
     /// The active profile's invite, shown back to `shownTo` when given. While a linked profile
-    /// shows, the invite is the owner's: the journal on screen is the sharer's.
+    /// shows, the invite is the owner's: the journal on screen is the sharer's. The owner's
+    /// invite names the mailbox hellos reach them at, so whoever takes it needs to send none
+    /// back; a profile kept on this device exchanges nothing through the relay and names none.
     @MainActor
     static func invite(shownTo: UUID? = nil, directory: ProfileDirectory = .shared) throws -> PairingCode {
         let linked = directory.showsLinkedProfile
         let identity = try ShareIdentityStore.shared.identity(for: linked ? directory.owner.id : directory.activeProfileID)
-        return PairingCode(identity: identity, profile: linked ? directory.owner : directory.activeProfile, shownTo: shownTo)
+        let hello = directory.syncsOwnerJournal ? try? SyncPersonLink.helloMailbox(of: identity) : nil
+        return PairingCode(
+            identity: identity, profile: linked ? directory.owner : directory.activeProfile, shownTo: shownTo, hello: hello,
+        )
     }
 }
 
@@ -204,6 +209,43 @@ struct SharingPersonRow: View {
             }
         }
         .padding(.vertical, Spacing.xxs)
+    }
+}
+
+/// Someone who took the owner's invite and waits to be added: their avatar and name, opening the
+/// question. Swiping it away is the owner's no.
+struct IntroductionRow: View {
+    let introduction: SyncIntroduction
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        Button {
+            SyncIntroductionsModel.shared.ask(introduction)
+        } label: {
+            HStack(spacing: Spacing.lg) {
+                ProfileAvatarView(avatar: introduction.avatar, color: directory.color(forNewPerson: introduction.person), diameter: 32)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: introduction.name)
+                        .foregroundStyle(Color.primary)
+                    Text("Opened your invite")
+                        .captionSecondary()
+                }
+                Spacer(minLength: 0)
+                Text("Add")
+                    .foregroundStyle(Theme.accent)
+            }
+            .padding(.vertical, Spacing.xxs)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        #if !os(Android)
+            .swipeActions {
+                Button("Don't Add", role: .destructive) {
+                    SyncIntroductionsModel.shared.settle(introduction.person)
+                }
+            }
+        #endif
     }
 }
 

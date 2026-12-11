@@ -13,6 +13,9 @@ final class ShareInbox {
         /// A pairing code waiting for a yes; `scanned` when it came from the
         /// in-app camera, in person.
         case pairing(PairingCode, scanned: Bool)
+        /// Someone took the owner's invite and said hello: their invite, as if they had sent
+        /// one, waiting for a yes.
+        case introduction(PairingCode)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
         /// The share went in. `asksSwitch` is set when its sender was new and Send & Receive
@@ -81,6 +84,11 @@ final class ShareInbox {
               case let .received(shown, _) = item, shown == outcome
         else { return }
         item = .received(outcome, asksSwitch: true)
+    }
+
+    /// Raises the question whether to add the person `code` names, who took the owner's invite.
+    func introduce(_ code: PairingCode) {
+        show(.introduction(code))
     }
 
     private func show(_ item: Item) {

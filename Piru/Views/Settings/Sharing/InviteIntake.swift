@@ -16,8 +16,9 @@ final class InviteIntake {
         case sameName(PairingCode, existing: PiruPerson, scanned: Bool)
         /// The invite is from `existing`, with a key that is not the one they were added with.
         case keyChanged(PairingCode, existing: PiruPerson, scanned: Bool)
-        /// `person` was just added. `reach` says whether they hold this side's invite already;
-        /// `asksSwitch` is set when Send & Receive Journal was left off for the person to turn on.
+        /// `person` was just added. `reach` says whether they hold this side's invite already, or
+        /// learn of this side from a hello; `asksSwitch` is set when Send & Receive Journal was
+        /// left off for the person to turn on.
         case added(PiruPerson, reach: ShareReceiver.Reach, scanned: Bool, asksSwitch: Bool)
 
         var id: UUID {
@@ -49,6 +50,9 @@ final class InviteIntake {
     var notice: Notice?
     /// An invite is being added.
     private(set) var isAdding = false
+    /// The invite in hand is an introduction (``SyncIntroduction``): its person took the owner's
+    /// invite and said hello, so they hold this side's key already.
+    private(set) var introduced = false
 
     /// Takes the invite at `url`. `scanned` is a camera scan in person; a pasted or pictured invite
     /// could come from anyone.
@@ -61,20 +65,40 @@ final class InviteIntake {
     }
 
     /// Takes `code`. Someone new is added at once from the add screen, where taking their invite
-    /// is the yes; `asksFirst` is an invite that arrived as a link, which waits for one.
-    func take(_ code: PairingCode, scanned: Bool, asksFirst: Bool = false, directory: ProfileDirectory = .shared) {
+    /// is the yes; `asksFirst` is an invite that arrived as a link, or an introduction
+    /// (`introduced`), which waits for one.
+    func take(
+        _ code: PairingCode, scanned: Bool, asksFirst: Bool = false, introduced: Bool = false,
+        directory: ProfileDirectory = .shared,
+    ) {
+        self.introduced = introduced
         switch ShareReceiver.prompt(for: code, directory: directory) {
         case .new where asksFirst:
             step = .confirm(code, scanned: scanned)
         case .new:
-            Task(name: "Add someone") { await add(code, scanned: scanned) }
+            Task(name: "Add someone") { await add(code, scanned: scanned, introduced: introduced) }
         case let .alreadyPaired(person):
             // A scan in person still says which profile they hold an invite from.
             if scanned {
                 _ = try? ShareReceiver.pair(with: code, scanned: true, directory: directory)
             }
+            if introduced {
+                // Added another way since their hello arrived: nothing is left to ask.
+                SyncIntroductionsModel.shared.settle(person.id)
+                return
+            }
+            // Taking their invite again tells them again, for a device of theirs that lost this side.
+            if SyncHelloIntake.owe(for: code, person: person, directory: directory) {
+                Task(name: "Sync after taking an invite again") { await SyncCoordinator.shared.pass() }
+            }
             notice = .alreadyAdded(name: person.profile.name)
         case let .keyChanged(person):
+            if introduced {
+                // Added under another key since their hello arrived. Only an invite taken in
+                // hand replaces a key.
+                SyncIntroductionsModel.shared.settle(person.id)
+                return
+            }
             step = .keyChanged(code, existing: person, scanned: scanned)
         case let .lookalike(person):
             step = .sameName(code, existing: person, scanned: scanned)
@@ -90,6 +114,20 @@ final class InviteIntake {
         }
     }
 
+    /// Don't Add: closes the question in hand. For an introduction it is the owner's no, and
+    /// the person stops waiting.
+    func dontAdd() {
+        if introduced {
+            switch step {
+            case let .confirm(code, _), let .sameName(code, _, _):
+                SyncIntroductionsModel.shared.settle(code.personID)
+            case .keyChanged, .added, nil:
+                break
+            }
+        }
+        step = nil
+    }
+
     /// Adds the look-alike `code` names under `name`, which has to set them apart: cleaned, and
     /// reading as no name someone added already shows under. Anything else adds nobody.
     func addLookalike(_ code: PairingCode, scanned: Bool, as name: String) async {
@@ -99,11 +137,15 @@ final class InviteIntake {
     }
 
     /// Adds the person `code` names, under `localName` on this device when given, then turns Send &
-    /// Receive Journal on, or asks to.
-    func add(_ code: PairingCode, scanned: Bool, replacingKey: Bool = false, localName: String? = nil) async {
+    /// Receive Journal on, or asks to. `introduced` says whether `code` is an introduction; left
+    /// out, it is what the invite in hand was taken as.
+    func add(
+        _ code: PairingCode, scanned: Bool, replacingKey: Bool = false, localName: String? = nil, introduced: Bool? = nil,
+    ) async {
         guard !isAdding else { return }
         isAdding = true
         defer { isAdding = false }
+        let introduced = introduced ?? self.introduced
         let directory = ProfileDirectory.shared
         let person: PiruPerson
         do {
@@ -115,13 +157,20 @@ final class InviteIntake {
             notice = .failed(error.localizedDescription)
             return
         }
-        let reach = ShareReceiver.reach(of: code, scanned: scanned, directory: directory)
+        SyncIntroductionsModel.shared.settle(person.id)
+        // Someone introduced holds this side's key; anyone else whose invite names a hello
+        // mailbox is told of this side by the pass that follows. Neither needs an invite back.
+        let saysHello = !introduced && SyncHelloIntake.owe(for: code, person: person, directory: directory)
+        let traded = ShareReceiver.reach(of: code, scanned: scanned, directory: directory)
+        let reach = introduced || saysHello ? .bothWays : traded
         step = .added(person, reach: reach, scanned: scanned, asksSwitch: false)
         // The step is set again only while it still shows this person.
         guard await SyncPeopleModel.shared.personAdded(),
               case let .added(shown, _, _, _) = step, shown.id == person.id
         else { return }
-        step = .added(shown, reach: reach, scanned: scanned, asksSwitch: true)
+        // The hello leaves on a pass, and there is none while the switch stays off: the invite
+        // back is offered beside the switch.
+        step = .added(shown, reach: saysHello ? traded : reach, scanned: scanned, asksSwitch: true)
     }
 }
 

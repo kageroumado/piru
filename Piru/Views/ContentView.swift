@@ -77,6 +77,8 @@ struct ContentView: View {
                     // The foreground tick died with the suspension; the Lock
                     // Screen widget gets a current push and a re-armed tick.
                     LiveActivityManager.shared.resumeIfRunning()
+                    // Someone who took the owner's invite while Piru was away is asked about now.
+                    SyncIntroductionsModel.shared.arrived(asks: true)
                 }
             }
     }

@@ -9,6 +9,9 @@ struct ShareInboxView: View {
             case let .pairing(code, scanned):
                 InviteLinkView(code: code, scanned: scanned)
                     .id(code.personID)
+            case let .introduction(code):
+                InviteLinkView(code: code, scanned: false, introduced: true)
+                    .id(code.personID)
             case let .share(opened):
                 IncomingShare(opened: opened)
             case let .received(outcome, asksSwitch):
@@ -26,7 +29,10 @@ struct ShareInboxView: View {
 
     /// An invite goes on to the choice of what the person sees, which fills the screen.
     private var detents: Set<PresentationDetent> {
-        if case .pairing = ShareInbox.shared.item { [.large] } else { [.medium, .large] }
+        switch ShareInbox.shared.item {
+        case .pairing, .introduction: [.large]
+        default: [.medium, .large]
+        }
     }
 }
 

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Settings ▸ Profiles: the people in this app. The owner and the profiles kept on this device
-/// come first, then the people added from their own device. A local row opens its editor and a
-/// person's row opens their page; + adds either kind.
+/// come first, then the people added from their own device, under anyone who took the owner's
+/// invite and waits to be added. A local row opens its editor and a person's row opens their
+/// page; + adds either kind.
 ///
 /// People are listed while the owner's own synced journal is on screen
 /// (``ProfileDirectory/showsSyncedOwnerJournal``), the screen that edits what they see. With the
@@ -11,17 +12,19 @@ struct ProfilesSettingsView: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
     @State private var addingProfile = false
+    @State private var introductions = SyncIntroductionsModel.shared
 
     var body: some View {
         let listsPeople = directory.showsSyncedOwnerJournal
         let people = listsPeople ? directory.people : []
+        let waiting = listsPeople ? introductions.waiting : []
         List {
             if listsPeople {
                 PendingAccountJournalSection()
             }
-            LocalProfilesSection(profiles: directory.profiles, titled: !people.isEmpty)
-            if !people.isEmpty {
-                PeopleSection(people: people)
+            LocalProfilesSection(profiles: directory.profiles, titled: !people.isEmpty || !waiting.isEmpty)
+            if !people.isEmpty || !waiting.isEmpty {
+                PeopleSection(people: people, waiting: waiting)
             }
         }
         .themedPage()
@@ -40,6 +43,7 @@ struct ProfilesSettingsView: View {
             }
         }
         .task(id: !people.isEmpty) {
+            introductions.load()
             if !people.isEmpty {
                 await SyncPeopleModel.shared.refreshWhileVisible()
             }
@@ -111,14 +115,19 @@ private struct LocalProfilesSection: View {
     }
 }
 
-/// The people added from their own device, each with what is shared between you, opening their page.
+/// The people who took the owner's invite and wait to be added, each raising the question, then
+/// the people added from their own device, each with what is shared between you, opening their page.
 private struct PeopleSection: View {
     let people: [PiruPerson]
+    var waiting: [SyncIntroduction] = []
     @State private var model = SyncPeopleModel.shared
 
     var body: some View {
         let lookAlike = ShareSessionView.sharedNames(people)
         Section {
+            ForEach(waiting) { introduction in
+                IntroductionRow(introduction: introduction)
+            }
             ForEach(people) { person in
                 NavigationLink {
                     PersonPageView(personID: person.id)

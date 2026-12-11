@@ -9714,6 +9714,26 @@ T = {
         "每项更改都用 Ed25519 签名，并用其专属的 ChaCha20-Poly1305 密钥加密；该密钥再通过 HPKE (X25519) 为每台接收设备加密。设备的密钥从不离开设备。",
         "每項變更都用 Ed25519 簽署，並用其專屬的 ChaCha20-Poly1305 金鑰加密；該金鑰再透過 HPKE (X25519) 為每部接收裝置加密。裝置的金鑰從不離開裝置。",
     ),
+    "One of you scans the other's invite. Nothing is shared until you choose what.": (
+        "一方扫描另一方的邀请即可。在你选择共享什么之前，不会共享任何内容。",
+        "一方掃描另一方的邀請即可。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "They scan your invite. Nothing is shared until you choose what.": (
+        "对方扫描你的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "對方掃描你的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Send your invite, or add theirs. Nothing is shared until you choose what.": (
+        "发送你的邀请，或添加对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "傳送你的邀請，或加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "%@ opened your invite. Nothing is shared until you choose what.": (
+        "%@打开了你的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "%@打開了你的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Opened your invite": (
+        "已打开你的邀请",
+        "已打開你的邀請",
+    ),
     "Each of you adds the other with their invite. Nothing is shared until you choose what.": (
         "你们各自用对方的邀请添加对方。在你选择共享什么之前，不会共享任何内容。",
         "你們各自用對方的邀請加入對方。在你選擇分享什麼之前，不會分享任何內容。",
@@ -12041,6 +12061,15 @@ if __name__ == "__main__":
             "%lld more",
             "%@ %@ remaining, %lld%% eliminated",
             "One standard drink",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "One of you scans the other's invite. Nothing is shared until you choose what.",
+            "They scan your invite. Nothing is shared until you choose what.",
+            "Send your invite, or add theirs. Nothing is shared until you choose what.",
+            "%@ opened your invite. Nothing is shared until you choose what.",
+            "Opened your invite",
         }
     )
     NEW_KEYS.add("^[%lld result](inflect: true)")

@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// How two people trade invites: side by side, each scanning the other's; or apart, each sending
-/// theirs and giving Piru the other's.
+/// How an invite gets from one person to the other: side by side, one scanning the other's; or
+/// apart, one sending theirs or giving Piru the other's. Whoever takes an invite says hello to
+/// its owner, who is then asked to add them, so one invite is enough.
 enum AddSomeoneMode: Hashable {
     case together
     case apart
@@ -17,6 +18,7 @@ struct AddSomeoneSections: View {
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var mode = AddSomeoneMode.together
     @State private var invite = OwnInvite()
+    @State private var introductions = SyncIntroductionsModel.shared
 
     var body: some View {
         if ShareNameSection.isNeeded(directory.activeProfile) {
@@ -33,6 +35,21 @@ struct AddSomeoneSections: View {
             .listRowBackground(Color.clear)
             .task(id: OwnInvite.Key(directory: directory, shownTo: shownTo)) {
                 invite.load(shownTo: shownTo, directory: directory)
+                introductions.load()
+            }
+            // While the invite is on screen, whoever takes it shows up here within seconds.
+            .task(id: invite.code?.hello) {
+                if invite.code?.hello != nil {
+                    await SyncCoordinator.shared.watchHellosWhileInviteShows()
+                }
+            }
+            // Asked here, in place, only as the owner: a profile kept on this device adds people
+            // of its own.
+            .task(id: introductions.nextToAsk?.person) {
+                if directory.showsSyncedOwnerJournal, let next = introductions.nextToAsk, intake.step == nil, !intake.isAdding {
+                    introductions.markAsked(next.person)
+                    intake.take(next.code, scanned: false, asksFirst: true, introduced: true)
+                }
             }
             switch mode {
             case .together:
@@ -95,9 +112,9 @@ private struct AddTogetherSections: View {
         } footer: {
             VStack(spacing: Spacing.sm) {
                 #if os(macOS)
-                    Text("They scan your invite. Add theirs under Apart. Nothing is shared until you choose what.")
+                    Text("They scan your invite. Nothing is shared until you choose what.")
                 #else
-                    Text("Scan each other's invite. Nothing is shared until you choose what.")
+                    Text("One of you scans the other's invite. Nothing is shared until you choose what.")
                 #endif
                 if turnsSwitchOn {
                     SwitchTurnsOnLine()
@@ -183,7 +200,7 @@ private struct AddApartSections: View {
         } header: {
             Text("Theirs")
         } footer: {
-            Text("Each of you adds the other with their invite. Nothing is shared until you choose what.")
+            Text("Send your invite, or add theirs. Nothing is shared until you choose what.")
         }
         .listRowBackground(CardBackground())
     }

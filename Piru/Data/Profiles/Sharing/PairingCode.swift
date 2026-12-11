@@ -14,27 +14,39 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// the pairing both ways. `nil` for a first scan. An app that predates the
     /// field ignores the query item.
     let shownTo: UUID?
+    /// The relay mailbox this person reads hellos from (``SyncPersonLink/helloMailbox(of:)``):
+    /// a phone that takes the code says hello there, and its owner is offered to this person to
+    /// add, with no code going back. `nil` in a code from a profile that exchanges nothing, or
+    /// from an app that predates the field.
+    let hello: String?
 
     private static let host = "pair"
     private static let webHost = "kagerou.glass"
     private static let webPath = "/piru/pair"
 
-    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil) {
+    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil, hello: String? = nil) {
         self.personID = personID
         self.publicKey = publicKey
         self.name = name
         self.avatar = avatar
         self.shownTo = shownTo
+        self.hello = hello
     }
 
-    init(identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil) {
+    init(identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil, hello: String? = nil) {
         self.init(
             personID: identity.personID,
             publicKey: identity.publicKey.rawRepresentation,
             name: profile.name,
             avatar: profile.avatar.withPhoto(nil),
             shownTo: shownTo,
+            hello: hello,
         )
+    }
+
+    /// Whether `text` reads as a relay mailbox id: base64url of 32 bytes, as the relay names one.
+    static func isMailbox(_ text: String) -> Bool {
+        text.utf8.count == 43 && Data(base64URLEncoded: text)?.count == 32
     }
 
     /// The shared link: the code's fields in the fragment of the web page, so
@@ -68,6 +80,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
         items.append(URLQueryItem(name: avatar.kind == .emoji ? "e" : "m", value: avatar.text))
         if let shownTo {
             items.append(URLQueryItem(name: "p", value: shownTo.uuidString.lowercased()))
+        }
+        if let hello {
+            items.append(URLQueryItem(name: "h", value: hello))
         }
         var fields = URLComponents()
         fields.queryItems = items
@@ -117,6 +132,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
         self.init(
             personID: id, publicKey: key, name: name, avatar: avatar,
             shownTo: value("p").flatMap(UUID.init(uuidString:)),
+            hello: value("h").flatMap { Self.isMailbox($0) ? $0 : nil },
         )
     }
 

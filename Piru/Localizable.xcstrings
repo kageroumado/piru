@@ -7285,6 +7285,64 @@
         }
       }
     },
+    "%@ opened your invite. Nothing is shared until you choose what." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ abrió tu invitación. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ abrió tu invitación. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a ouvert ton invitation. Rien n’est partagé tant que tu ne choisis pas quoi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 님이 내 초대를 열었습니다. 무엇을 공유할지 고르기 전에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ abriu seu convite. Nada é compartilhado até você escolher o quê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — приглашение открыто. Ничего не передаётся, пока ты не выберешь, что именно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ davetini açtı. Neyi paylaşacağını seçene kadar hiçbir şey paylaşılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@打开了你的邀请。在你选择共享什么之前，不会共享任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@打開了你的邀請。在你選擇分享什麼之前，不會分享任何內容。"
+          }
+        }
+      }
+    },
     "%@ or later" : {
       "localizations" : {
         "es" : {
@@ -84978,6 +85036,7 @@
       }
     },
     "Each of you adds the other with their invite. Nothing is shared until you choose what." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -161675,6 +161734,64 @@
         }
       }
     },
+    "One of you scans the other's invite. Nothing is shared until you choose what." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de ustedes escanea la invitación del otro. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de ustedes escanea la invitación del otro. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’un de vous scanne l’invitation de l’autre. Rien n’est partagé tant que tu ne choisis pas quoi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 중 한 명이 상대방의 초대를 스캔하세요. 무엇을 공유할지 고르기 전에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um de vocês escaneia o convite do outro. Nada é compartilhado até você escolher o quê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один из вас сканирует приглашение другого. Ничего не передаётся, пока ты не выберешь, что именно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biriniz diğerinin davetini tarasın. Neyi paylaşacağını seçene kadar hiçbir şey paylaşılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一方扫描另一方的邀请即可。在你选择共享什么之前，不会共享任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一方掃描另一方的邀請即可。在你選擇分享什麼之前，不會分享任何內容。"
+          }
+        }
+      }
+    },
     "one panel" : {
       "comment" : "Signature gate clause — declared comparable set",
       "localizations" : {
@@ -163467,6 +163584,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "open.fda.gov · 國家藥品代碼（NDC）目錄"
+          }
+        }
+      }
+    },
+    "Opened your invite" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrió tu invitación"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrió tu invitación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvert ton invitation"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 초대를 열었음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriu seu convite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашение открыто"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davetini açtı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已打开你的邀请"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已打開你的邀請"
           }
         }
       }
@@ -196904,6 +197079,7 @@
       }
     },
     "Scan each other's invite. Nothing is shared until you choose what." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -200962,6 +201138,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送到 dose.wiki？"
+          }
+        }
+      }
+    },
+    "Send your invite, or add theirs. Nothing is shared until you choose what." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía tu invitación o agrega la suya. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía tu invitación o agrega la suya. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoie ton invitation ou ajoute la sienne. Rien n’est partagé tant que tu ne choisis pas quoi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 초대를 보내거나 상대방의 초대를 추가하세요. 무엇을 공유할지 고르기 전에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envie seu convite ou adicione o dela. Nada é compartilhado até você escolher o quê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправь своё приглашение или добавь чужое. Ничего не передаётся, пока ты не выберешь, что именно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davetini gönder ya da onunkini ekle. Neyi paylaşacağını seçene kadar hiçbir şey paylaşılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送你的邀请，或添加对方的邀请。在你选择共享什么之前，不会共享任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送你的邀請，或加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。"
           }
         }
       }
@@ -233599,6 +233833,7 @@
       }
     },
     "They scan your invite. Add theirs under Apart. Nothing is shared until you choose what." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -233652,6 +233887,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對方掃描你的邀請。在「不在身邊」下加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。"
+          }
+        }
+      }
+    },
+    "They scan your invite. Nothing is shared until you choose what." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa persona escanea tu invitación. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa persona escanea tu invitación. No se comparte nada hasta que elijas qué."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne scanne ton invitation. Rien n’est partagé tant que tu ne choisis pas quoi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상대방이 내 초대를 스캔합니다. 무엇을 공유할지 고르기 전에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pessoa escaneia seu convite. Nada é compartilhado até você escolher o quê."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой человек сканирует твоё приглашение. Ничего не передаётся, пока ты не выберешь, что именно."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O senin davetini tarar. Neyi paylaşacağını seçene kadar hiçbir şey paylaşılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方扫描你的邀请。在你选择共享什么之前，不会共享任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方掃描你的邀請。在你選擇分享什麼之前，不會分享任何內容。"
           }
         }
       }

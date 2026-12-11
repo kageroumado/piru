@@ -56,6 +56,7 @@ import SwiftUI
         @Environment(\.profileDirectory) private var directory
         @State private var model = SyncPeopleModel.shared
         @State private var devices = SyncDevicesModel.shared
+        @State private var introductions = SyncIntroductionsModel.shared
 
         var body: some View {
             let people = directory.people
@@ -65,6 +66,11 @@ import SwiftUI
                     SyncAccountJournalSection(merge: merge, model: devices)
                 }
                 Section {
+                    if directory.showsSyncedOwnerJournal {
+                        ForEach(introductions.waiting) { introduction in
+                            IntroductionRow(introduction: introduction)
+                        }
+                    }
                     ForEach(people) { person in
                         NavigationLink {
                             PersonPageView(personID: person.id)
@@ -80,6 +86,7 @@ import SwiftUI
                 OwnerNameSection()
             }
             .task(id: directory.showsSyncedOwnerJournal) {
+                introductions.load()
                 if directory.showsSyncedOwnerJournal {
                     await model.refreshWhileVisible()
                 }

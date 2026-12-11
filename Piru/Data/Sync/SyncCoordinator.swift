@@ -77,6 +77,8 @@ final class SyncCoordinator {
     private var watchers: [Task<Void, Never>] = []
     /// The relay long-poll, while the app is in the foreground (``listen()``).
     var listener: Task<Void, Never>?
+    /// Keeps the long-polls on the mailboxes paired people write to (``listenToPeopleUntilStopped()``).
+    var peopleListener: Task<Void, Never>?
     let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
 
     /// Counts `DoseLogService.shared.changed()` ticks emitted by `announce(_:)` itself so `watch()`
@@ -242,6 +244,11 @@ final class SyncCoordinator {
         lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
         guard eligible, Self.isEnabled, !awaitsRelaunch else {
             stop()
+            // With sync off, someone may still have taken an invite the owner showed. Launch
+            // waits on this start, so the read runs beside it.
+            if eligible {
+                Task(name: "Read hellos with sync off") { await self.readHellos() }
+            }
             return
         }
         if running?.container != ObjectIdentifier(container) {

@@ -21,7 +21,8 @@ struct InviteStepView: View {
     }
 }
 
-/// "Add Sam?": an invite that arrived as a link, from someone new.
+/// "Add Sam?": an invite that arrived as a link, from someone new, or someone new who took the
+/// owner's invite.
 private struct ConfirmAddView: View {
     let code: PairingCode
     let scanned: Bool
@@ -33,7 +34,9 @@ private struct ConfirmAddView: View {
             SharingPersonHero(
                 avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
                 title: Text("Add \(code.name)?"),
-                detail: Text("Nothing is shared until you choose what."),
+                detail: intake.introduced
+                    ? Text("\(code.name) opened your invite. Nothing is shared until you choose what.")
+                    : Text("Nothing is shared until you choose what."),
             )
             Section {
                 VStack(spacing: Spacing.md) {
@@ -41,7 +44,7 @@ private struct ConfirmAddView: View {
                         Task(name: "Add someone from a link") { await intake.add(code, scanned: scanned) }
                     }
                     .disabled(intake.isAdding)
-                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.step = nil }
+                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.dontAdd() }
                 }
             }
             .listRowBackground(Color.clear)
@@ -106,7 +109,7 @@ private struct SameNameView: View {
                         }
                     }
                     .disabled(cleaned.isEmpty || isTaken || intake.isAdding)
-                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.step = nil }
+                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.dontAdd() }
                 }
             }
             .listRowBackground(Color.clear)
@@ -140,7 +143,7 @@ private struct KeyChangedView: View {
                         }
                     }
                     .disabled(intake.isAdding)
-                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.step = nil }
+                    GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.dontAdd() }
                 }
             }
             .listRowBackground(Color.clear)
@@ -148,11 +151,13 @@ private struct KeyChangedView: View {
     }
 }
 
-/// An invite that arrived as a link, in the inbox sheet: the same steps as one taken on the add
-/// screen, with a yes first for someone new. A step that ends without adding closes the sheet.
+/// An invite that arrived as a link, or the invite of someone who took the owner's
+/// (`introduced`), in the inbox sheet: the same steps as one taken on the add screen, with a yes
+/// first for someone new. A step that ends without adding closes the sheet.
 struct InviteLinkView: View {
     let code: PairingCode
     let scanned: Bool
+    var introduced = false
     @Environment(\.appNavigator) private var navigator
     @State private var intake = InviteIntake()
 
@@ -171,7 +176,11 @@ struct InviteLinkView: View {
                 Color.clear
             }
         }
-        .task { intake.take(code, scanned: scanned, asksFirst: true) }
+        .task {
+            intake.take(code, scanned: scanned, asksFirst: true, introduced: introduced)
+            // An introduction of someone added since has nothing to ask.
+            if intake.step == nil, intake.notice == nil { navigator.dismiss() }
+        }
         .onChange(of: intake.step) { _, step in
             if step == nil, intake.notice == nil { navigator.dismiss() }
         }

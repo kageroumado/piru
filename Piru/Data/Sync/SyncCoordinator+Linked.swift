@@ -237,8 +237,10 @@ extension SyncCoordinator {
     /// Linking's share of a pass: shows the sharers this device holds its key, keeps the people
     /// this device is steward of in step with their own records, sends the owner's own record to
     /// the journals shared with the owner, tells the owner's other devices of links and of this
-    /// device's pairings, sends the owner's card to the people paired here, tells sharers the
-    /// owner left, ends what was stopped, and reads the paired people's mailboxes once a minute.
+    /// device's pairings, sends the hellos it owes and the owner's card to the people paired here,
+    /// tells sharers the owner left, ends what was stopped, and reads the paired people's
+    /// mailboxes and the hello mailbox once a minute, or at once when a listener heard something
+    /// arrive (``listenToPeopleUntilStopped()``).
     func linkedPass(_ running: Running) async {
         guard let relay = running.transport as? SyncRelayTransport,
               let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
@@ -250,12 +252,14 @@ extension SyncCoordinator {
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
         await sharePairings(running, own: own)
+        await sendHellos(running, relay: relay)
         await sendPersonCards(running, relay: relay)
         await tellLeft(running, relay: relay)
         await endStoppedLinks(running)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
+        await readHellosInPass(running)
     }
 
     /// Forgets the pairings taken from owner devices the journal has since removed
@@ -557,6 +561,10 @@ extension SyncCoordinator {
             return true
         case let .card(card):
             return await takeCard(card, from: peer)
+        case .hello:
+            // They added the owner again: their device has no card of the owner's.
+            sendCardsAgain(to: [peer.person], members: running.members)
+            return true
         }
     }
 

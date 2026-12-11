@@ -11,6 +11,7 @@ import Foundation
 /// so both paired devices derive it, and nobody else can read it.
 nonisolated enum SyncPersonLink {
     static let mailboxInfo = Data("glass.kagerou.piru.sync.link.mailbox.v1\n".utf8)
+    static let helloMailboxInfo = Data("glass.kagerou.piru.sync.hello.mailbox.v1\n".utf8)
     static let purpose = "glass.kagerou.piru.sync.link.v1"
     static let magic = Data("PIRULINK".utf8)
 
@@ -74,6 +75,18 @@ nonisolated enum SyncPersonLink {
         case accept(Accept)
         /// The sender's profile card (``SyncPersonCard``).
         case card(SyncPersonCard)
+        /// The sender took the recipient's invite and holds their key: who the sender is, as an
+        /// invite of theirs would say it. It goes to the hello mailbox the invite named
+        /// (``helloMailbox(of:)``) and carries no photo.
+        case hello(SyncPersonCard)
+    }
+
+    /// A hello as it opened: the person who sealed it, the pairing key it proves they hold, and
+    /// the card they go by.
+    struct Hello: Hashable, Sendable {
+        let person: UUID
+        let key: Data
+        let card: SyncPersonCard
     }
 
     private struct Wrapped: Codable {
@@ -104,6 +117,35 @@ nonisolated enum SyncPersonLink {
         try RelayRequestSigner.mailbox(of: mailboxKey(to: recipient, identity: identity, peerKey: peerKey).publicKey.rawRepresentation)
     }
 
+    /// The key whose mailbox holds hellos to `identity`: an Ed25519 key whose seed is
+    /// `HKDF-SHA256(ikm: the identity's X25519 private key, salt: empty,
+    /// info: "glass.kagerou.piru.sync.hello.mailbox.v1\n" ‖ person id)`. Only the identity's
+    /// holder derives it, so only they read the mailbox; its id travels in their invite
+    /// (``PairingCode/hello``), and anyone holding the invite can send there.
+    static func helloKey(of identity: ShareIdentity) throws -> Curve25519.Signing.PrivateKey {
+        var info = helloMailboxInfo
+        withUnsafeBytes(of: identity.personID.uuid) { info.append(contentsOf: $0) }
+        let seed = HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: SymmetricKey(data: identity.privateKey.rawRepresentation), info: info, outputByteCount: 32,
+        )
+        return try seed.withUnsafeBytes { try Curve25519.Signing.PrivateKey(rawRepresentation: Data($0)) }
+    }
+
+    /// The relay mailbox id of hellos to `identity`.
+    static func helloMailbox(of identity: ShareIdentity) throws -> String {
+        try RelayRequestSigner.mailbox(of: helloKey(of: identity).publicKey.rawRepresentation)
+    }
+
+    /// The hello in `blob`, when `identity` can open it: sealed by whoever holds the key the
+    /// envelope names, which the seal proves. Any other message throws, since a hello mailbox
+    /// takes nothing else.
+    static func openHello(_ blob: Data, with identity: ShareIdentity) throws -> Hello {
+        let envelope = try envelope(in: blob)
+        guard envelope.sender.id != identity.personID, envelope.senderKey != nil else { throw LinkError.wrongSender }
+        guard case let .hello(card) = try message(in: envelope, with: identity) else { throw LinkError.malformed }
+        return Hello(person: envelope.sender.id, key: envelope.sender.key, card: card)
+    }
+
     /// `message` sealed from `identity` to the paired person, padded to a relay bucket.
     static func seal(
         _ message: Message, from identity: ShareIdentity, to person: UUID, key: Curve25519.KeyAgreement.PublicKey,
@@ -122,14 +164,23 @@ nonisolated enum SyncPersonLink {
     /// The message in `blob`, when `identity` can open it and it was sealed by `person` holding
     /// `key`: the paired person's pairing key, never the one the envelope claims.
     static func open(_ blob: Data, with identity: ShareIdentity, from person: UUID, key: Data) throws -> Message {
+        let envelope = try envelope(in: blob)
+        guard envelope.sender.id == person, envelope.sender.key == key else { throw LinkError.wrongSender }
+        return try message(in: envelope, with: identity)
+    }
+
+    /// The envelope a blob frames: the magic, a length, the envelope, then zero padding.
+    private static func envelope(in blob: Data) throws -> ShareEnvelope {
         let header = magic.count + 4
         guard blob.count >= header, blob.prefix(magic.count) == magic else { throw LinkError.malformed }
         let length = blob.dropFirst(magic.count).prefix(4).reduce(0) { $0 << 8 | Int($1) }
         guard length > 0, header + length <= blob.count,
               blob.dropFirst(header + length).allSatisfy({ $0 == 0 })
         else { throw LinkError.malformed }
-        let envelope = try ShareEnvelope.decode(Data(blob.dropFirst(header).prefix(length)))
-        guard envelope.sender.id == person, envelope.sender.key == key else { throw LinkError.wrongSender }
+        return try ShareEnvelope.decode(Data(blob.dropFirst(header).prefix(length)))
+    }
+
+    private static func message(in envelope: ShareEnvelope, with identity: ShareIdentity) throws -> Message {
         let wrapped = try JSONDecoder().decode(Wrapped.self, from: envelope.open(with: identity))
         guard wrapped.purpose == purpose else { throw LinkError.malformed }
         return wrapped.message

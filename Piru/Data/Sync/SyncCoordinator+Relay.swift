@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import os
 
@@ -135,16 +136,24 @@ extension SyncCoordinator {
     // MARK: Listening
 
     /// Keeps one long-poll inbox read open on the relay and runs a pass whenever something new
-    /// arrives, so changes land within seconds while the app is in the foreground. ``start`` and
-    /// ``resume`` open it; going to the background and ``stop()`` close it.
+    /// arrives, so changes land within seconds while the app is in the foreground, and the same
+    /// on each mailbox a paired person writes to (``listenToPeopleUntilStopped()``). ``start`` and
+    /// ``resume`` open them; going to the background and ``stop()`` close them.
     func listen() {
-        guard listener == nil, running?.transport is SyncRelayTransport else { return }
-        listener = Task(name: "Sync relay listener") { await self.listenUntilStopped() }
+        guard running?.transport is SyncRelayTransport else { return }
+        if listener == nil {
+            listener = Task(name: "Sync relay listener") { await self.listenUntilStopped() }
+        }
+        if peopleListener == nil {
+            peopleListener = Task(name: "Sync people listener") { await self.listenToPeopleUntilStopped() }
+        }
     }
 
     func stopListening() {
         listener?.cancel()
         listener = nil
+        peopleListener?.cancel()
+        peopleListener = nil
     }
 
     /// The listener's loop. It waits for items newer than the newest it has seen, so an item a
@@ -158,6 +167,81 @@ extension SyncCoordinator {
             do {
                 if let seen = try await relay.waitForItems(after: newest) {
                     newest = seen
+                    await pass()
+                }
+                failures = 0
+            } catch {
+                guard !Task.isCancelled else { return }
+                failures += 1
+                try? await Task.sleep(for: SyncRelayTransport.listenerBackoff(failures: failures, after: error))
+            }
+        }
+    }
+
+    // MARK: Listening to paired people
+
+    /// The most paired people's mailboxes listened to at once, the first by person id: with the
+    /// device's own and the hello mailbox it keeps a device well under the relay's long-polls per
+    /// address. The rest are read once a minute by the pass.
+    private static let maxPeopleListened = 8
+    /// How often the set of mailboxes listened to is brought in line with who is paired.
+    private static let peopleListenerRefresh: Duration = .seconds(30)
+
+    /// Keeps a long-poll open on the mailbox each paired person writes to and on the owner's
+    /// hello mailbox, so a card, a share, its answer or a hello lands within seconds while the
+    /// app is in the foreground. The pass reads those mailboxes once a minute at most, and only
+    /// when something else starts one.
+    private func listenToPeopleUntilStopped() async {
+        var polls: [String: Task<Void, Never>] = [:]
+        while !Task.isCancelled, let relay = running?.transport as? SyncRelayTransport {
+            let inboxes = await peopleInboxes(base: relay.base)
+            for (mailbox, poll) in polls where inboxes[mailbox] == nil {
+                poll.cancel()
+                polls[mailbox] = nil
+            }
+            for (mailbox, inbox) in inboxes where polls[mailbox] == nil {
+                polls[mailbox] = Task(name: "Sync person listener") { await self.listen(toPerson: inbox) }
+            }
+            try? await Task.sleep(for: Self.peopleListenerRefresh)
+        }
+        for poll in polls.values {
+            poll.cancel()
+        }
+    }
+
+    /// The mailboxes to listen to, by mailbox id, each with a transport that reads it.
+    private func peopleInboxes(base: URL) async -> [String: SyncRelayTransport] {
+        let (peers, owner) = await MainActor.run { (SyncLinkedMirror.pairedPeers(), SyncHelloIntake.ownerIdentity()) }
+        var inboxes: [String: SyncRelayTransport] = [:]
+        for peer in peers.sorted(by: { $0.person.uuidString < $1.person.uuidString }).prefix(Self.maxPeopleListened) {
+            guard let key = try? peer.inboxKey() else { continue }
+            inboxes[RelayRequestSigner.mailbox(of: key.publicKey.rawRepresentation)] = SyncRelayTransport(
+                base: base,
+                identity: SyncIdentity(signingKey: key, agreementKey: peer.identity.privateKey),
+                membership: SyncMembership(owner: peer.identity.personID),
+            )
+        }
+        // The hello mailbox costs the relay a waiting request like any other: it is held open only
+        // while an invite shown lately may still be taken.
+        if SyncHelloStore.shared.awaitsHellos(), let owner, let mailbox = try? SyncPersonLink.helloMailbox(of: owner),
+           let inbox = try? Self.helloInbox(base: base, identity: owner) {
+            inboxes[mailbox] = inbox
+        }
+        return inboxes
+    }
+
+    /// One mailbox's loop: when something newer than the newest seen arrives, a pass that reads
+    /// the paired people's mailboxes whatever the once-a-minute limit says.
+    private func listen(toPerson inbox: SyncRelayTransport) async {
+        var relay = inbox
+        relay.wait = 25
+        var newest: String?
+        var failures = 0
+        while !Task.isCancelled {
+            do {
+                if let seen = try await relay.waitForItems(after: newest) {
+                    newest = seen
+                    linkPolledAt = 0
                     await pass()
                 }
                 failures = 0
