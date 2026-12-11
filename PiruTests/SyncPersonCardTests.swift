@@ -231,4 +231,15 @@ struct SyncPersonCardTests {
         #expect(try await pair.take(renamed) == .taken)
         #expect(pair.samOnKiri?.profile.name == "Samantha")
     }
+
+    @Test
+    func `A card that renames a person to the name of a profile on this device keeps their name`() async throws {
+        let pair = try Pair()
+        let local = try pair.kiri.addProfile(name: "Robin")
+        for name in [pair.kiri.owner.name, local.name] {
+            let card = SyncPersonCard(name: name, avatarKind: .emoji, avatarText: "🦊", photo: nil)
+            #expect(try await pair.take(card) == .taken)
+            #expect(pair.samOnKiri?.profile.name == "Sam")
+        }
+    }
 }

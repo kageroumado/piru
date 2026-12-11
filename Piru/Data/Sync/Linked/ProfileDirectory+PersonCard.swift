@@ -32,8 +32,8 @@ extension ProfileDirectory {
 
     /// Takes `card`, sealed by the pairing key `key`, into the person filed as `id`: the name they
     /// go by (a name the user gave them here stays, ``PiruPerson/take(theirName:)``, and so does
-    /// their current name when the card's reads as another person's), the avatar's
-    /// letters or emoji as pairing cleans them (``PairingCode/cleanAvatar(_:name:)``), and `photo`,
+    /// their current name when the card's reads as another person's or as a profile's on this
+    /// device), the avatar's letters or emoji as pairing cleans them (``PairingCode/cleanAvatar(_:name:)``), and `photo`,
     /// checked already (``SyncPersonCard/received(_:maxBytes:maxSide:)``), saved under a name of
     /// this device's choosing. The person keeps their color, and the file they showed before is
     /// swept.
