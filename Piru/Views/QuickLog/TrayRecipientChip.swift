@@ -40,8 +40,8 @@ struct TrayRecipientRow: View {
     }
 }
 
-/// The chip: the recipient's avatar and name ("Me" for the active profile),
-/// tinted while it names someone else. The Menu is overlaid as the tap target
+/// The chip: the recipient's avatar and name ("Me" for the active profile of this device's own;
+/// a linked profile is always named), tinted while it names someone else. The Menu is overlaid as the tap target
 /// so the chip's width animates in one SwiftUI pass, as the When chip does.
 private struct TrayRecipientChip: View {
     let recipient: PiruProfile
@@ -49,10 +49,14 @@ private struct TrayRecipientChip: View {
     @Binding var selection: UUID
     @Environment(\.profileDirectory) private var directory
 
+    private var label: String {
+        isOther || directory.showsLinkedProfile ? recipient.name : String(localized: "Me")
+    }
+
     var body: some View {
         HStack(spacing: 6) {
             ProfileAvatarView(recipient, diameter: 22)
-            Text(isOther ? recipient.name : String(localized: "Me"))
+            Text(label)
                 .lineLimit(1)
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.semibold))
@@ -89,7 +93,7 @@ private struct TrayRecipientChip: View {
                 Color.clear.contentShape(Capsule())
             }
             .menuOrder(.fixed)
-            .accessibilityLabel(Text("Log for: \(isOther ? recipient.name : String(localized: "Me"))"))
+            .accessibilityLabel(Text("Log for: \(label)"))
             .accessibilityInputLabels([Text("Log for"), Text("For")])
         }
     }

@@ -26,7 +26,12 @@ struct WhatTheySeeView: View {
                 SwitchOffCard(name: name)
             }
             if reach != .bothWays {
-                InviteBackSection(invite: invite, name: name, scanned: scanned, isNeeded: reach == .oneWay)
+                // An invite carries the owner's name, so it waits for one.
+                if ShareNameSection.isNeeded(directory.activeProfile) {
+                    ShareNameSection()
+                } else {
+                    InviteBackSection(invite: invite, name: name, scanned: scanned, isNeeded: reach == .oneWay)
+                }
             }
             if directory.showsSyncedOwnerJournal {
                 // A share waits for the answer to the card above.

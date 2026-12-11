@@ -27,6 +27,7 @@ extension ProfileDirectory {
     /// the For chip and the profile switcher offer beside the owner's own profiles. Only the
     /// owner's real journal has any, and they stay listed while one of them is on screen.
     var linkedMirrors: [PiruProfile] {
+        _ = linkedSharersRevision
         guard syncsOwnerJournal else { return [] }
         let sharers = SyncLinkedSharers.all
         return people.filter { sharers.contains($0.id) }.map(\.profile)
@@ -42,6 +43,7 @@ extension ProfileDirectory {
     /// screen. Opening one from a local profile starts sync over the owner's store, as opening
     /// it from the owner's does.
     var switchableLinkedProfiles: [PiruProfile] {
+        _ = linkedSharersRevision
         guard SyncCoordinator.isConfigured, lens == .real else { return [] }
         let sharers = SyncLinkedSharers.all
         return people.filter { sharers.contains($0.id) }.map(\.profile)

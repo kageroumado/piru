@@ -357,10 +357,14 @@ nonisolated enum SyncLinkedSharers {
     }
 
     static func record(_ links: [SyncLinkedJournal]) {
-        UserDefaults.standard.set(
-            Dictionary(links.map { ($0.sharer.uuidString, $0.me.uuidString) }, uniquingKeysWith: { first, _ in first }), forKey: key,
-        )
+        let next = Dictionary(links.map { ($0.sharer.uuidString, $0.me.uuidString) }, uniquingKeysWith: { first, _ in first })
+        let changed = next != stored
+        UserDefaults.standard.set(next, forKey: key)
         SyncArrivedShares.keep(only: Set(links.map(\.sharer)))
+        if changed {
+            // UserDefaults is not observed: the switcher and the For chip redraw on this.
+            Task(name: "Linked sharers changed") { @MainActor in ProfileDirectory.shared.linkedSharersChanged() }
+        }
     }
 }
 

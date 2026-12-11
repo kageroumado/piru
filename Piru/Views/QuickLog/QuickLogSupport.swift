@@ -221,6 +221,7 @@ struct QuickLogCardList: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     @Query private var quickLogDoses: [QuickLogDose]
     @Query(sort: [SortDescriptor(\FavoriteSubstance.sortOrder), SortDescriptor(\FavoriteSubstance.createdAt, order: .reverse)]) private var favorites: [FavoriteSubstance]
@@ -275,7 +276,10 @@ struct QuickLogCardList: View {
         // Whose journal this log goes into leads the sheet, before anything is
         // staged, once there is more than one profile.
         TrayRecipientRow(model: tray)
-        dailySection()
+        // In a linked profile the section holds their meds to log, and nothing to manage.
+        if !directory.showsLinkedProfile || !content.cachedDailyGroups.isEmpty {
+            dailySection()
+        }
 
         let products = customSubstanceStore.all.filter(\.isCombination)
         let medAmounts = productMedAmounts
@@ -346,7 +350,10 @@ struct QuickLogCardList: View {
                 ForEach(content.cachedDailyGroups) { group in
                     routinePill(group)
                 }
-                manageMedsPill
+                // My Meds is the owner's to manage, in their own journal.
+                if !directory.showsLinkedProfile {
+                    manageMedsPill
+                }
             }
         }
     }

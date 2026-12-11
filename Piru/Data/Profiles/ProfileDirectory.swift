@@ -53,6 +53,9 @@ final class ProfileDirectory {
     /// its own: a view that only hides what a linked profile has no part in reads this, and is
     /// left alone when a person's name or photo changes.
     private(set) var showsLinkedProfile = false
+    /// Moves when the people who share their journal with the owner change
+    /// (``SyncLinkedSharers``, kept in UserDefaults): what lists them reads it to redraw.
+    private(set) var linkedSharersRevision = 0
 
     /// Every profile of the journal that is showing, its owner first.
     var profiles: [PiruProfile] {
@@ -694,6 +697,10 @@ final class ProfileDirectory {
         pairedPeople = next
         refreshLinkedScope()
         return person
+    }
+
+    func linkedSharersChanged() {
+        linkedSharersRevision &+= 1
     }
 
     /// Keeps ``ProfileScope/linkedProfile`` in step with the linked profile on screen after its
