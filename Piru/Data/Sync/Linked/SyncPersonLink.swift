@@ -67,9 +67,13 @@ nonisolated enum SyncPersonLink {
         }
     }
 
+    /// What one paired person's device sends the other's. A build that reads none of a kind fails
+    /// to decode the message, and drops it as it drops any that does not open.
     enum Message: Codable, Hashable, Sendable {
         case invite(Invite)
         case accept(Accept)
+        /// The sender's profile card (``SyncPersonCard``).
+        case card(SyncPersonCard)
     }
 
     private struct Wrapped: Codable {

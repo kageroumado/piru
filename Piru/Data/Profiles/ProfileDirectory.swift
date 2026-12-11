@@ -538,8 +538,10 @@ final class ProfileDirectory {
         updated.role = registry[index].role
         guard !updated.name.isEmpty else { throw DirectoryError.emptyName }
         var next = registry
+        let previous = next[index]
         next[index] = updated
         try save(next)
+        ownerCardChanged(from: previous, to: updated)
     }
 
     /// Remove a person and set their journal aside. The store file is moved to
@@ -626,7 +628,8 @@ final class ProfileDirectory {
             }
             var updated = next[index]
             updated.take(theirName: trimmed)
-            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed)
+            // The photo comes only with the person's card (``take(_:photo:from:key:)``).
+            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed).withPhoto(updated.profile.avatar.photo)
             person = PiruPerson(
                 profile: updated.profile, ownName: updated.ownName, publicKey: publicKey, pairedAt: updated.pairedAt,
                 pairedAs: pairedAs ?? updated.pairedAs,
@@ -685,19 +688,36 @@ final class ProfileDirectory {
         let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        sweepPhotos()
         StoreRecovery.backUpStore(at: storeURL(for: person.profile), reason: StoreRecovery.profileDeleteReason)
+    }
+
+    /// Puts `person` in place of the paired person with their id, as it stands.
+    func replacePerson(_ person: PiruPerson) throws {
+        guard let index = pairedPeople.firstIndex(where: { $0.id == person.id }) else { throw DirectoryError.unknownProfile }
+        var next = pairedPeople
+        next[index] = person
+        try PeopleRegistry.save(next, to: directory)
+        pairedPeople = next
+        sweepPhotos()
     }
 
     private func save(_ next: [PiruProfile]) throws {
         try ProfileRegistry.save(next, to: directory)
         registry = ProfileRegistry.normalized(next)
-        // Only after a write: a registry that failed to decode reads as the
-        // owner alone, and a sweep then would take everyone else's photo.
-        // Every profile's photo is kept, whatever the lens shows.
-        ProfilePhotoStore.sweep(keeping: registry, in: directory)
+        sweepPhotos()
+    }
+
+    /// Removes the photos no profile or person names. Runs only after a
+    /// write: a registry that failed to decode reads as the owner alone, and
+    /// a sweep then would take everyone else's photo. Every profile's and
+    /// person's photo is kept, whatever the lens shows.
+    private func sweepPhotos() {
+        let everyone = registry + pairedPeople.map(\.profile)
+        ProfilePhotoStore.sweep(keeping: everyone, in: directory)
         // A photo only the decoy journal names would be a file no profile in
         // a device backup names.
-        for name in registry.filter(\.isDecoy).compactMap(\.avatar.photo) {
+        for name in everyone.filter(\.isDecoy).compactMap(\.avatar.photo) {
             var url = ProfilePhotoStore.url(named: name, in: directory)
             var values = URLResourceValues()
             values.isExcludedFromBackup = true

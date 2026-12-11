@@ -158,6 +158,9 @@ final class SyncPeopleModel {
         )
         if step == .turnOn {
             await SyncDevicesModel.shared.turnOn()
+        } else if step == .leave {
+            // The pass sends the owner's card to the person added.
+            Task(name: "Sync after adding someone") { await SyncCoordinator.shared.pass() }
         }
         return step == .ask
     }

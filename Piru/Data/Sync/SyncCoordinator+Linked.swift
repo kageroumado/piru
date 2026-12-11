@@ -237,8 +237,8 @@ extension SyncCoordinator {
     /// Linking's share of a pass: shows the sharers this device holds its key, keeps the people
     /// this device is steward of in step with their own records, sends the owner's own record to
     /// the journals shared with the owner, tells the owner's other devices of links and of this
-    /// device's pairings, tells sharers the owner left, ends what was stopped, and reads the paired
-    /// people's mailboxes once a minute.
+    /// device's pairings, sends the owner's card to the people paired here, tells sharers the
+    /// owner left, ends what was stopped, and reads the paired people's mailboxes once a minute.
     func linkedPass(_ running: Running) async {
         guard let relay = running.transport as? SyncRelayTransport,
               let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
@@ -250,6 +250,7 @@ extension SyncCoordinator {
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
         await sharePairings(running, own: own)
+        await sendPersonCards(running, relay: relay)
         await tellLeft(running, relay: relay)
         await endStoppedLinks(running)
         guard Self.now - linkPolledAt >= Self.linkPollMillis else { return }
@@ -491,7 +492,8 @@ extension SyncCoordinator {
     }
 
     /// Takes a message from a paired person's mailbox. Answers whether it is done with, and is
-    /// acknowledged: every message but an accept that another owner device's invite awaits.
+    /// acknowledged: every message but an accept that another owner device's invite awaits, and a
+    /// card for a person another owner device has filed and this one has not.
     private func take(
         _ message: SyncPersonLink.Message, from peer: SyncPairedPeer, running: Running, relay: SyncRelayTransport,
         own: SyncMembershipRecord.Resolved,
@@ -553,6 +555,8 @@ extension SyncCoordinator {
             }
             passAgain = true
             return true
+        case let .card(card):
+            return await takeCard(card, from: peer)
         }
     }
 
