@@ -504,7 +504,7 @@ struct SyncRelayJoinTests {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
         try foundForAccount(mac, account: account)
-        #expect(SyncSameAccount.otherDevices(in: account, except: phone.identity.device) == 1)
+        #expect(SyncSameAccount.otherDevices(in: account, except: [phone.identity.device]) == 1)
 
         try await joinByAccount(phone, account: account)
         #expect(phone.members.joinedJournal == journal)

@@ -61,11 +61,15 @@ struct SharingView: View {
 private struct SharingPeopleList: View {
     @Environment(\.profileDirectory) private var directory
     @State private var model = SyncPeopleModel.shared
+    @State private var devices = SyncDevicesModel.shared
 
     var body: some View {
         let people = directory.people
         let lookAlike = ShareSessionView.sharedNames(people)
         List {
+            if directory.offersSync, let merge = devices.accountMerge {
+                SyncAccountJournalSection(merge: merge, model: devices)
+            }
             Section {
                 ForEach(people) { person in
                     NavigationLink {

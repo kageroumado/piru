@@ -7,8 +7,6 @@ struct SyncJournalTile: View {
     /// The journal owner's name, or empty when they have not named themselves.
     var owner = ""
     var holdings: SyncJoinHoldings?
-    /// What stands under the device when there are no counts to show.
-    var caption: LocalizedStringKey?
     /// The two journals name different owners.
     var flagged = false
 
@@ -33,10 +31,6 @@ struct SyncJournalTile: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
-            } else if let caption {
-                Text(caption)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryLabel)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

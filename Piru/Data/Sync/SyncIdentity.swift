@@ -35,9 +35,14 @@ nonisolated struct SyncIdentity: Sendable {
     }
 
     private struct Stored: Codable {
+        /// How many earlier ids are kept.
+        static let retiredLimit = 16
+
         let device: SyncDeviceID
         let signing: Data
         let agreement: Data
+        /// The ids renewed away on this device, the oldest first.
+        var retired: [SyncDeviceID]?
     }
 
     /// Readable from the first unlock after boot: a push that wakes a locked phone runs a pass.
@@ -57,8 +62,17 @@ nonisolated struct SyncIdentity: Sendable {
         try storage.write(JSONEncoder().encode(Stored(
             device: identity.device, signing: identity.signingKey.rawRepresentation,
             agreement: identity.agreementKey.rawRepresentation,
+            retired: Array(formerDevices(in: storage).suffix(Stored.retiredLimit)),
         )))
         return identity
+    }
+
+    /// Every id this device has signed under, the saved one last: what tells a journal's member
+    /// that is this device before a reinstall or a reset from another device of the account.
+    /// Empty on a device that never made an identity or while the Keychain is locked.
+    static func formerDevices(in storage: some SecretStorage = storage) -> [SyncDeviceID] {
+        guard let data = try? storage.read(), let stored = try? JSONDecoder().decode(Stored.self, from: data) else { return [] }
+        return (stored.retired ?? []) + [stored.device]
     }
 
     /// The saved identity, or `nil` on a device that never made one. Makes and saves nothing:

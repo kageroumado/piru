@@ -222,6 +222,36 @@ struct SyncSameAccountTests {
     }
 
     @Test
+    func `A journal that lists only this device's earlier ids has no other device`() throws {
+        let account = InMemorySecretStorage(), keychain = InMemorySecretStorage()
+        let members = store()
+        defer { try? FileManager.default.removeItem(at: members.directory.deletingLastPathComponent()) }
+        // The phone founds the account's journal, then loses its sync state: a reinstall keeps
+        // the Keychain, and the next start renews the identity.
+        let before = try SyncIdentity.load(from: keychain)
+        _ = try SyncSameAccount.foundIfNeeded(
+            in: members, journal: journal, owner: owner, identity: before, name: "iPhone", platform: "iOS", now: 1,
+            storage: account,
+        )
+        #expect(SyncIdentity.formerDevices(in: keychain) == [before.device])
+        let renewed = try SyncIdentity.load(from: keychain, renew: true)
+        #expect(SyncIdentity.formerDevices(in: keychain) == [before.device, renewed.device])
+        #expect(try SyncIdentity.load(from: keychain).device == renewed.device)
+
+        let usable = try #require(try SyncSameAccount.usable(in: account))
+        #expect(usable.others(than: SyncIdentity.formerDevices(in: keychain)).isEmpty)
+        #expect(SyncSameAccount.otherDevices(in: account, except: Set(SyncIdentity.formerDevices(in: keychain))) == 0)
+        // To a device that never was that phone, it is another device.
+        #expect(usable.others(than: [makeIdentity().device]).map(\.name) == ["iPhone"])
+
+        // With a second device on the journal, that one is still another device.
+        let mac = makeIdentity()
+        try SyncSameAccount.refresh(SyncSameAccount.admit(mac, into: usable, name: "Mac", platform: "macOS", now: 2), in: account)
+        let both = try #require(try SyncSameAccount.usable(in: account))
+        #expect(both.others(than: SyncIdentity.formerDevices(in: keychain)).map(\.name) == ["Mac"])
+    }
+
+    @Test
     func `Founding leaves the key for the account, and a second device finds the journal`() throws {
         let account = InMemorySecretStorage()
         let mac = makeIdentity(), phone = makeIdentity()
@@ -234,8 +264,8 @@ struct SyncSameAccountTests {
         )
         let usable = try #require(try SyncSameAccount.usable(in: account))
         #expect(usable.account.journal == journal)
-        #expect(SyncSameAccount.otherDevices(in: account, except: phone.device) == 1)
-        #expect(SyncSameAccount.otherDevices(in: account, except: mac.device) == 0)
+        #expect(SyncSameAccount.otherDevices(in: account, except: [phone.device]) == 1)
+        #expect(SyncSameAccount.otherDevices(in: account, except: [mac.device]) == 0)
 
         let record = try SyncSameAccount.admit(phone, into: usable, name: "Phone", platform: "iOS", now: 2)
         #expect(try record.resolve().isActive(phone.device))
@@ -280,7 +310,7 @@ struct SyncSameAccountTests {
         let before = account.stored
         account.setDeviceLocked(true)
         #expect(throws: SyncSameAccount.ReadError.self) { try SyncSameAccount.usable(in: account) }
-        #expect(SyncSameAccount.otherDevices(in: account, except: nil) == 0)
+        #expect(SyncSameAccount.otherDevices(in: account, except: []) == 0)
         let record = try #require(try members.record(for: journal))
         SyncSameAccount.publish(record, key: .random(), to: account)
         account.setDeviceLocked(false)

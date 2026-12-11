@@ -45,8 +45,12 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     /// active devices and `thisDevice` is one of them; `nil` when nothing does. The merge is
     /// two devices' to undo: this one and the one device it merged with, or this one alone once
     /// the other left. A merge with a journal of several devices is blocked while any is there.
-    func blocked(among active: [SyncMembershipRecord.Member], thisDevice: SyncDeviceID) -> Blocked? {
-        let others = active.filter { $0.device != thisDevice }
+    /// `own` are this device's earlier ids (``SyncIdentity/formerDevices(in:)``): a member under
+    /// one of them is this device before a reinstall, and holds nothing to keep.
+    func blocked(
+        among active: [SyncMembershipRecord.Member], thisDevice: SyncDeviceID, own: Set<SyncDeviceID> = [],
+    ) -> Blocked? {
+        let others = active.filter { $0.device != thisDevice && !own.contains($0.device) }
         let extra = partners.count == 1 ? others.filter { $0.device != partners[0] } : others
         return extra.isEmpty ? nil : .otherDevices(extra.map(\.name))
     }

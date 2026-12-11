@@ -36,8 +36,8 @@ private struct PersonPageList: View {
         List {
             SharingPersonHero(person.profile, detail: detail)
             PersonNameSection(person: person)
-            if directory.offersSync, devices.accountMerge != nil {
-                SharingMergePendingSection()
+            if directory.offersSync, let merge = devices.accountMerge {
+                SyncAccountJournalSection(merge: merge, model: devices)
             }
             if directory.offersSync {
                 PersonSeesSection(person: person, model: model)

@@ -109,6 +109,15 @@ nonisolated enum SyncSameAccount {
         let account: SyncAccountJournal
         let key: SyncAdmissionKey
         let resolved: SyncMembershipRecord.Resolved
+
+        /// The journal's active devices that are other devices: `own` are the ids this device
+        /// has signed under (``SyncIdentity/formerDevices(in:)``). A device that holds no record
+        /// of the journal and finds only its own earlier ids here is the journal's last device
+        /// after a reinstall or a reset, and nobody holds the journal.
+        func others(than own: some Collection<SyncDeviceID>) -> [SyncMembershipRecord.Member] {
+            let own = Set(own)
+            return resolved.active.filter { !own.contains($0.device) }
+        }
     }
 
     enum ReadError: Error {
@@ -149,11 +158,11 @@ nonisolated enum SyncSameAccount {
         return Usable(account: account, key: key, resolved: resolved)
     }
 
-    /// How many active devices the account's journal has besides `device`: what turning the switch on
+    /// How many active devices the account's journal has besides `devices`: what turning the switch on
     /// joins. Zero when there is no usable item.
-    static func otherDevices(in storage: any SecretStorage = storage, except device: SyncDeviceID?) -> Int {
+    static func otherDevices(in storage: any SecretStorage = storage, except devices: Set<SyncDeviceID>) -> Int {
         guard let usable = try? usable(in: storage) else { return 0 }
-        return usable.resolved.active.count(where: { $0.device != device })
+        return usable.others(than: devices).count
     }
 
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and

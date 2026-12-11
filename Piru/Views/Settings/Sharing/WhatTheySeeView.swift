@@ -19,8 +19,8 @@ struct WhatTheySeeView: View {
         let name = shown.profile.name
         List {
             SharingPersonHero(shown.profile, detail: Text("Added just now"))
-            if devices.accountMerge != nil {
-                SharingMergePendingSection()
+            if let merge = devices.accountMerge {
+                SyncAccountJournalSection(merge: merge, model: devices)
             } else if asksSwitch, !syncOn {
                 SwitchOffCard(name: name)
             }
@@ -28,7 +28,10 @@ struct WhatTheySeeView: View {
                 InviteBackSection(personID: person.id, name: name, scanned: scanned)
             }
             if directory.offersSync {
-                ShareChoiceSection(personID: person.id, name: name, onDone: onDone)
+                // A share waits for the answer to the card above.
+                if devices.accountMerge == nil {
+                    ShareChoiceSection(personID: person.id, name: name, onDone: onDone)
+                }
             } else {
                 Section {
                     GlassPillButton(title: "Done", action: onDone)

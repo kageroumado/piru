@@ -4,7 +4,8 @@ import os
 /// Joining on one Apple Account (``SyncSameAccount``): a device that turns sync on with no journal
 /// of its own joins the account's journal with its admission key, and the device that founds a
 /// journal leaves the key for the others. A device that holds entries joins only once the person
-/// says both journals are theirs (``SyncCoordinator/accountMerge``).
+/// says to merge the two (``SyncCoordinator/accountMerge``); told to keep them separate, it
+/// founds its own journal, which becomes the account's.
 ///
 /// While a device that joined this way waits for a welcome or its first catch-up,
 /// ``sameAccountSinceKey`` holds when it joined, so Your Devices and onboarding can say it
@@ -98,11 +99,20 @@ extension SyncCoordinator {
             return false
         }
         guard let usable else { return true }
+        // Only this device's own earlier ids are on the account's journal: it was that journal's
+        // last device before a reinstall or a reset, and no device holds it. The item goes, and
+        // the journal this device founds next is the account's.
+        let others = usable.others(than: SyncIdentity.formerDevices())
+        if others.isEmpty {
+            SyncSameAccount.forget(usable.account.journal)
+            log.notice("The account's journal had no other device and was dropped")
+            return true
+        }
         // Counted with no await: every caller names the journal's store before it calls.
         if approved?.journal != usable.account.journal, holdsRecordsInStartedStore() {
-            let active = usable.resolved.active
             accountMerge = SyncAccountMerge(
-                journal: usable.account.journal, devices: active.map(\.name), deviceIDs: active.map(\.device),
+                journal: usable.account.journal, devices: others.map(\.name), deviceIDs: others.map(\.device),
+                since: others.map(\.addedAt).min().map { Date(timeIntervalSince1970: Double($0) / 1000) },
             )
             log.notice("The account's journal waits for the merge question")
             // A launch reaches here with no sync screen open: the model the screens read takes
@@ -218,7 +228,8 @@ extension SyncCoordinator {
     /// Your Devices and onboarding's sync step say the switch joins.
     func accountDeviceCount() -> Int {
         guard Self.joinsByAccount else { return 0 }
-        let device = (try? SyncIdentity.saved())?.device
-        return SyncSameAccount.otherDevices(except: running?.identity.device ?? device)
+        var own = Set(SyncIdentity.formerDevices())
+        if let running { own.insert(running.identity.device) }
+        return SyncSameAccount.otherDevices(except: own)
     }
 }

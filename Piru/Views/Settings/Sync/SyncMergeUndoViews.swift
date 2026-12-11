@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The account's journal is on other devices and this one holds entries of its own: the question
-/// before the two become one, asked in a sheet from wherever the switch was turned on.
+/// before the two become one, as a sheet over a screen that has no room for the card itself.
 struct SyncAccountMergeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model = SyncDevicesModel.shared
@@ -16,9 +16,7 @@ struct SyncAccountMergeView: View {
                     detail: "On this device and \(merged.formatted(.list(type: .and))). To undo, open Your Devices.",
                 )
             } else if let merge = model.accountMerge {
-                SyncAccountMergeQuestion(
-                    merge: merge, model: model, merged: { merged = merge.devices }, declined: { dismiss() },
-                )
+                SyncAccountJournalSection(merge: merge, model: model) { merged = merge.devices }
             } else {
                 Section { ProgressView().frame(maxWidth: .infinity) }
                     .listRowBackground(Color.clear)
@@ -44,8 +42,8 @@ struct SyncAccountMergeView: View {
         .onChange(of: model.accountMerge == nil) { closeIfAnswered() }
     }
 
-    /// Answered from another screen: nothing is left to ask. While this screen's own answer
-    /// runs the model is busy, and the outcome follows.
+    /// Answered from another screen, or kept separate here: nothing is left to ask. While this
+    /// screen's own merge runs the model is busy, and the outcome follows.
     private func closeIfAnswered() {
         if model.accountMerge == nil, merged == nil, !model.isBusy {
             dismiss()
@@ -53,94 +51,58 @@ struct SyncAccountMergeView: View {
     }
 }
 
-/// The two tiles and the two answers.
-private struct SyncAccountMergeQuestion: View {
+/// The question as one card, on whatever screen it holds up: the Apple Account has a journal on
+/// other devices, this device holds entries of its own, and the two answers.
+struct SyncAccountJournalSection: View {
     let merge: SyncAccountMerge
     let model: SyncDevicesModel
-    let merged: () -> Void
-    let declined: () -> Void
+    /// The two journals became one.
+    var merged: () -> Void = {}
     /// Merge Both Journals ran and the question still waits.
     @State private var notMerged = false
 
     var body: some View {
         Section {
-            VStack(spacing: Spacing.xxl) {
-                Text("Are both of these yours?")
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(alignment: .top, spacing: Spacing.xl) {
-                    SyncJournalTile(
-                        symbol: ThisDevice.symbol, device: Text(ThisDevice.title), owner: model.holdings?.owner ?? "",
-                        holdings: model.holdings,
-                    )
-                    SyncJournalTile(
-                        symbol: "laptopcomputer.and.iphone", device: Text(verbatim: merge.devices.formatted(.list(type: .and))),
-                        caption: "The journal on your Apple Account",
-                    )
-                }
-                Text(SyncMergeNote.text)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                if model.mergeCopyFailed {
-                    SyncFailureLine(text: SyncJoinProblem.noCopy.message)
-                } else if model.actionFailed || notMerged {
-                    SyncFailureLine(text: "That didn't work. Unlock this device, check your connection and try again.")
-                }
-                VStack(spacing: Spacing.lg) {
-                    if model.isBusy {
-                        ProgressView()
-                    } else {
-                        GlassPillButton(title: "Merge Both Journals") {
-                            Task(name: "Merge into the account's journal") {
-                                await model.confirmAccountMerge()
-                                if model.accountMerge == nil, !model.actionFailed {
-                                    merged()
-                                } else {
-                                    notMerged = !model.actionFailed
-                                }
-                            }
-                        }
-                        GlassPillButton(title: "Keep Them Separate", prominence: .neutral) {
-                            Task(name: "Decline the account's journal") {
-                                await model.declineAccountMerge()
-                                declined()
-                            }
-                        }
-                        Text("Keeping them separate turns Send & Receive Journal off on this device.")
-                            .captionSecondary()
-                            .multilineTextAlignment(.center)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.xxl)
-        }
-        .listRowBackground(Color.clear)
-    }
-}
-
-/// Your Devices, while the question above waits for an answer: what it is about, and the way to it.
-struct SyncAccountMergePendingSection: View {
-    let merge: SyncAccountMerge
-    @Environment(\.appNavigator) private var navigator
-
-    var body: some View {
-        Section {
             Label {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Your journal is also on \(merge.devices.formatted(.list(type: .and)))")
-                    Text("This device has entries of its own, so nothing is sent until you choose.")
-                        .captionSecondary()
+                    Text("Your Apple Account has another journal")
+                    place.captionSecondary()
                 }
             } icon: {
                 Image(systemName: "laptopcomputer.and.iphone")
             }
-            Button("Merge or Keep Separate…") { navigator.present(.syncAccountMerge) }
+            if model.mergeCopyFailed {
+                SyncFailureLine(text: SyncJoinProblem.noCopy.message)
+            } else if model.actionFailed || notMerged {
+                SyncFailureLine(text: "That didn't work. Unlock this device, check your connection and try again.")
+            }
+            Button {
+                Task(name: "Merge into the account's journal") {
+                    await model.confirmAccountMerge()
+                    if model.accountMerge == nil, !model.actionFailed {
+                        merged()
+                    } else {
+                        notMerged = !model.actionFailed
+                    }
+                }
+            } label: {
+                SyncActionLabel(title: "Merge Both Journals", isWorking: model.isBusy)
+            }
+            Button("Keep Them Separate") {
+                Task(name: "Keep the account's journal separate") { await model.declineAccountMerge() }
+            }
         }
+        .disabled(model.isBusy)
         .listRowBackground(CardBackground())
+    }
+
+    /// Where that journal is, and since when.
+    private var place: Text {
+        let devices = merge.devices.formatted(.list(type: .and))
+        if let since = merge.since {
+            return Text("On \(devices) since \(since, format: .dateTime.day().month()).")
+        }
+        return Text("On \(devices).")
     }
 }
 
@@ -250,4 +212,16 @@ struct SyncRestartSection: View {
         }
         .listRowBackground(CardBackground())
     }
+}
+
+#Preview("Account journal question") {
+    List {
+        SyncAccountJournalSection(
+            merge: SyncAccountMerge(
+                journal: UUID(), devices: ["iPhone"], deviceIDs: [], since: Date(timeIntervalSinceNow: -86400),
+            ),
+            model: SyncDevicesModel.shared,
+        )
+    }
+    .themedPage()
 }

@@ -9817,6 +9817,16 @@ T = {
         "日记已合并",
         "日記已合併",
     ),
+    "Your Apple Account has another journal": (
+        "你的 Apple 账户里还有另一份日记",
+        "你的 Apple 帳號裡還有另一份日記",
+    ),
+    "On %@ since %@.": ("在 %1$@ 上，自 %2$@ 起。", "在 %1$@ 上，自 %2$@ 起。"),
+    "On %@.": ("在 %@ 上。", "在 %@ 上。"),
+    "Waiting for your answer about the journal on your Apple Account.": (
+        "正在等你决定如何处理 Apple 账户里的日记。",
+        "正在等你決定如何處理 Apple 帳號裡的日記。",
+    ),
     "Just the sessions you add %@ to.": (
         "仅限你添加了“%@”的场次。",
         "僅限你加入了「%@」的場次。",
@@ -12856,6 +12866,10 @@ if __name__ == "__main__":
             "Before a Merge Was Undone",
             "Before an Update",
             "Sharing Ends With",
+            "Your Apple Account has another journal",
+            "On %@ since %@.",
+            "On %@.",
+            "Waiting for your answer about the journal on your Apple Account.",
             "Don't Share",
             "No device joins. You each keep your own journal.",
             "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.",

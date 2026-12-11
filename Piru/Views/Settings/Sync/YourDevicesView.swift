@@ -33,7 +33,7 @@ struct YourDevicesView: View {
             } else {
                 SyncRemovedSection()
                 if let merge = model.accountMerge {
-                    SyncAccountMergePendingSection(merge: merge)
+                    SyncAccountJournalSection(merge: merge, model: model)
                 }
                 if let device = model.mergeUndoneBy {
                     SyncMergeUndoneSection(device: device, model: model)
@@ -95,16 +95,11 @@ struct YourDevicesView: View {
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
     }
 
-    /// On: joins the account's journal when it has one, asking first on a device with entries of
-    /// its own. Off: at once when nothing is exchanged, and after a question otherwise.
+    /// On: joins the account's journal when it has one; a device with entries of its own gets
+    /// the question at the top of this screen first. Off: at once when nothing is exchanged, and after a question otherwise.
     private func toggle(_ on: Bool) {
         if on {
-            Task(name: "Turn on sending and receiving") {
-                await model.turnOn()
-                if model.accountMerge != nil {
-                    navigator.present(.syncAccountMerge)
-                }
-            }
+            Task(name: "Turn on sending and receiving") { await model.turnOn() }
         } else if otherDevices.isEmpty, wirePeople.isEmpty {
             Task(name: "Turn off sending and receiving") { await model.turnOff() }
         } else {

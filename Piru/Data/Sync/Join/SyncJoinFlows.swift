@@ -54,8 +54,6 @@ final class SyncDevicesModel {
     /// The account's journal this device would join, while sync waits for the person's answer:
     /// this device holds entries of its own, and joining merges them into that journal.
     private(set) var accountMerge: SyncAccountMerge?
-    /// What this device's journal holds, while ``accountMerge`` asks its question.
-    private(set) var holdings: SyncJoinHoldings?
     /// The merge of two journals this device has on record, with the day its undo ends
     /// (``SyncMergeUndo/availableUntil``) and the devices it merged with. Its "Before a Merge"
     /// copy is listed under Saved Copies whether or not the undo is on offer.
@@ -81,7 +79,7 @@ final class SyncDevicesModel {
         await SyncPeopleModel.shared.load()
     }
 
-    /// The person said both journals are theirs: sets a copy of this device's aside, joins the
+    /// The person said to merge the two: sets a copy of this device's aside, joins the
     /// account's journal and merges into it.
     func confirmAccountMerge() async {
         guard !isBusy, accountMerge != nil else { return }
@@ -97,16 +95,18 @@ final class SyncDevicesModel {
             log.error("Account's journal not merged: \(String(describing: error), privacy: .public)")
         }
         await load()
+        if accountMerge == nil { SyncPeopleModel.shared.mergeAnswered() }
         await SyncPeopleModel.shared.load()
     }
 
-    /// The person declined: sync turns off here and nothing is merged.
+    /// The person keeps the journals separate: this device syncs its own and nothing is merged.
     func declineAccountMerge() async {
         guard !isBusy, accountMerge != nil else { return }
         isBusy = true
         defer { isBusy = false }
         try? await SyncCoordinator.shared.answerAccountMerge(merging: false)
         await load()
+        SyncPeopleModel.shared.mergeAnswered()
         await SyncPeopleModel.shared.load()
     }
 
@@ -172,7 +172,6 @@ final class SyncDevicesModel {
         revision += 1
         unreadable = await SyncCoordinator.shared.membershipUnreadable
         accountMerge = await SyncCoordinator.shared.accountMerge
-        holdings = accountMerge == nil ? nil : await SyncCoordinator.shared.joinHoldings()
         mergeUndo = SyncMergeUndoStore.current()
         mergeUndoBlocked = await SyncCoordinator.shared.mergeUndoBlocked()
         guard let context = await SyncCoordinator.shared.joinContext else {

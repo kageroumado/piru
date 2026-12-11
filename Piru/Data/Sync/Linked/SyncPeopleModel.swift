@@ -61,6 +61,11 @@ final class SyncPeopleModel {
         }
     }
 
+    /// The merge question was answered: the shares that waited on it can be tried again.
+    func mergeAnswered() {
+        failures = failures.filter { $0.value != .awaitsMerge }
+    }
+
     /// How often a screen that shows who shares with whom syncs while it is open.
     static let visibleRefresh: Duration = .seconds(5)
 

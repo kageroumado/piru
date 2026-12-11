@@ -101,6 +101,8 @@ struct SyncMergeUndoTests {
         #expect(undo.blocked(among: [mine, partner, later], thisDevice: mine.device) == .otherDevices(["Kiri's iPad"]))
         // The partner gone and another device in its place: that device holds no copy either.
         #expect(undo.blocked(among: [mine, later], thisDevice: mine.device) == .otherDevices(["Kiri's iPad"]))
+        // A member under this device's own earlier id is this device before a reinstall.
+        #expect(undo.blocked(among: [mine, partner, later], thisDevice: mine.device, own: [later.device]) == nil)
 
         // Blocked or not, the record and the copy it names are kept until the window ends.
         try Data("copy".utf8).write(to: folder.appendingPathComponent(undo.copy))

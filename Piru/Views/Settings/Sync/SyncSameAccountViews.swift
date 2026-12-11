@@ -51,7 +51,7 @@ struct SyncWaitingSection: View {
 
 /// The offer at the top of Devices & Backup on a device that is not yet one of the journal's
 /// while the owner's Apple Account has the journal on others: how many, and the button that adds
-/// this one. A device with entries of its own is asked first whether both journals are theirs.
+/// this one. A device with entries of its own is asked first whether the two journals merge.
 /// ``YourDevicesLink``, on the same screen, loads the count.
 struct SyncAccountOfferSection: View {
     @Environment(\.appNavigator) private var navigator

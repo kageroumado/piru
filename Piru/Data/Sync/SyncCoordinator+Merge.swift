@@ -6,10 +6,12 @@ import SwiftData
 /// it does: joining merges its entries into that journal, on every device the journal is on.
 nonisolated struct SyncAccountMerge: Hashable, Sendable {
     let journal: UUID
-    /// The journal's active devices, by name.
+    /// The journal's other active devices, by name.
     let devices: [String]
     /// The same devices by id.
     let deviceIDs: [SyncDeviceID]
+    /// When the earliest of them was added to the journal.
+    var since: Date?
 }
 
 /// What a join that makes two journals one needs from this device first: what it holds, the
@@ -70,12 +72,16 @@ extension SyncCoordinator {
 
     /// The person's answer to ``accountMerge``. Merging sets a copy of this device's store aside
     /// and starts sync, which joins the account's journal and records the merge once this device
-    /// is in it (``joinSameAccountIfAlone(stateDirectory:)``); declining turns sync off here.
+    /// is in it (``joinSameAccountIfAlone(stateDirectory:)``). Keeping them separate drops the
+    /// account's item and starts sync on this device's own journal, which becomes the one the
+    /// account's next device joins; the other journal stays on the devices that hold it, and
+    /// Connect with a Code still merges the two.
     func answerAccountMerge(merging: Bool) async throws {
         guard let pending = accountMerge else { return }
         guard merging else {
-            UserDefaults.standard.set(false, forKey: Self.enabledKey)
-            await turnedOff()
+            SyncSameAccount.forget(pending.journal)
+            accountMerge = nil
+            await resume()
             return
         }
         try await setAsideBeforeMerge()
@@ -132,7 +138,7 @@ extension SyncCoordinator {
               let record = try? members.record(for: undo.journal), let resolved = try? record.resolve(),
               resolved.active.contains(where: { $0.device == device })
         else { return nil }
-        return undo.blocked(among: resolved.active, thisDevice: device)
+        return undo.blocked(among: resolved.active, thisDevice: device, own: Set(SyncIdentity.formerDevices()))
     }
 
     /// Undo This Merge: leaves the merged journal as Remove This Device does, telling its other devices
