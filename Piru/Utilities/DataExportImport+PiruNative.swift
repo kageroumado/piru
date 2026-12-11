@@ -586,6 +586,7 @@ extension DataExportImport {
         for sessionData in file.sessions {
             let doses = sessionData.doses.compactMap(makeDose)
             let session: Session
+            let heldHere = sessionsByID[sessionData.id] != nil
             if let existing = sessionsByID[sessionData.id] {
                 session = existing
                 if session.title == nil { session.title = sessionData.title }
@@ -616,8 +617,12 @@ extension DataExportImport {
             if session.sharedExperienceID == nil {
                 session.sharedExperienceID = sessionData.sharedExperienceID
             }
-            for person in sessionData.audience ?? [] {
-                session.addToAudience(person)
+            // A file never widens who sees a session this install already holds: its audience is
+            // the one chosen here. Only a session the file brings comes with the file's audience.
+            if !heldHere {
+                for person in sessionData.audience ?? [] {
+                    session.addToAudience(person)
+                }
             }
         }
 

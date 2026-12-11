@@ -208,6 +208,35 @@ struct TripReportBuildTests {
 @Suite("SessionNote — export")
 struct SessionNoteExportTests {
     @Test
+    func `An import gives its audience to the sessions it brings, never to one already here`() throws {
+        let context = try makeContext()
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let session = Session(startDate: start)
+        context.insert(session)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: start)
+        dose.session = session
+        context.insert(dose)
+        let person = UUID()
+        session.addToAudience(person)
+        try context.save()
+        let data = try DataExportImport.exportJSON(format: .piru, context: context)
+
+        // The owner takes the person out of the session, then merges the older file in.
+        session.removeFromAudience(person)
+        try context.save()
+        try DataExportImport.importJSON(data: data, context: context)
+        try context.save()
+        #expect(try context.fetch(FetchDescriptor<Session>()).first?.audiencePeople.isEmpty == true)
+
+        // Into an emptied store the file's sessions are new, and come with their audience.
+        try DataExportImport.deleteAll(context: context)
+        try context.save()
+        try DataExportImport.importJSON(data: data, context: context)
+        try context.save()
+        #expect(try context.fetch(FetchDescriptor<Session>()).first?.audiencePeople == [person])
+    }
+
+    @Test
     func `Native export carries notes and a re-import keeps them once`() throws {
         let context = try makeContext()
         let start = Date(timeIntervalSince1970: 1_700_000_000)
