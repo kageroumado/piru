@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 import Testing
@@ -249,7 +250,8 @@ struct LinkedProfileTests {
         }
         #expect(AppLaunch.openPasses(linkedProfile: true) == [.sync])
         #expect(AppLaunch.openPasses(linkedProfile: false) == AppLaunch.OpenPass.allCases)
-        #expect(AppLaunch.OpenPass.store.allSatisfy(\.writesJournal))
+        let storePassesWrite = AppLaunch.OpenPass.store.allSatisfy(\.writesJournal)
+        #expect(storePassesWrite)
     }
 }
 
@@ -259,7 +261,7 @@ struct OwnLinkedProfileTrait: SuiteTrait, TestTrait, TestScoping {
     let isRecursive = true
 
     func provideScope(
-        for _: Test, testCase _: Test.Case?, performing function: @Sendable () async throws -> Void,
+        for _: Test, testCase _: Test.Case?, performing function: @concurrent @Sendable () async throws -> Void,
     ) async throws {
         try await ProfileScope.$linkedSlot.withValue(ProfileScope.LinkedSlot()) {
             try await function()
