@@ -38,7 +38,7 @@ diff --git a/Piru/Views/QuickLog/QuickLogView.swift b/Piru/Views/QuickLog/QuickL
 index 0891a67b..abf62256 100644
 --- a/Piru/Views/QuickLog/QuickLogView.swift
 +++ b/Piru/Views/QuickLog/QuickLogView.swift
-@@ -302,11 +302,48 @@ struct QuickLogView: View {
+@@ -302,11 +302,35 @@ struct QuickLogView: View {
              // Staging haptics live in a leaf, not this body: reading the tick
              // counters here would re-run the whole `QuickLogView.body` on
              // every stage/increment.
@@ -54,7 +54,9 @@ index 0891a67b..abf62256 100644
 +                // One presentation: the dock is the foot of the cover itself, sized as its
 +                // detent would size it. A detented sheet over the cover is a second window
 +                // that takes every tap, and Compose sheets have no undimmed detents.
-+                .androidSafeAreaInset(edge: .bottom, spacing: 0) {
++                .modifier(AndroidQuickLogDockLayout(
++                    tray: tray, searchActive: $searchActive, containerHeight: containerHeight,
++                ) {
 +                    DockSheetHost(
 +                        tray: tray,
 +                        content: content,
@@ -67,40 +69,8 @@ index 0891a67b..abf62256 100644
 +                        showScanner: $showScanner,
 +                        onCommit: commitTray,
 +                    )
-+                    .frame(maxWidth: .infinity)
-+                    // A fixed height, so the stack gives the dock its room before the list: a
-+                    // min-max frame is flexible, and the stack would split the height between the two.
-+                    .frame(height: androidDockHeight)
-+                    // The sheet the dock is on iOS: a floating rounded panel over the list,
-+                    // clear of the gesture bar.
-+                    // The shadow is cast by the panel shape alone, so only that shape is redrawn
-+                    // into it rather than the whole dock.
-+                    .background {
-+                        RoundedRectangle(cornerRadius: 32, style: .continuous)
-+                            .fill(.regularMaterial)
-+                            .shadow(color: .black.opacity(0.14), radius: 16, y: 2)
-+                    }
-+                    .padding(.horizontal, 8)
-+                    .padding(.bottom, 12)
-+                }
++                })
 +            #endif
              #if canImport(UIKit)
                  .background(CoverAccessibilityUnmasker())
              #endif
-@@ -376,6 +413,16 @@ struct QuickLogView: View {
-         #endif
-     }
- 
-+    #if os(Android)
-+        /// The height the dock's detent gives it on iOS: the search pill alone, room for the
-+        /// tray and its Log button, or most of the screen while searching.
-+        private var androidDockHeight: CGFloat {
-+            let height = containerHeight > 0 ? containerHeight : 800
-+            if searchActive { return height * 0.7 }
-+            return tray.isEmpty ? 104 : height * 0.62
-+        }
-+    #endif
-+
-     // MARK: - Daily routine
- 
-     /// Cheap change-signature for the group pills' inputs (tiny N), used to

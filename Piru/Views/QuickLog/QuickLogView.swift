@@ -270,10 +270,6 @@ struct QuickLogView: View {
                 QuickLogCardList(content: content, tray: tray)
                     .padding(.horizontal)
                     .padding(.top, Spacing.xs)
-                    // With a dose editor open in the dock, hide the cards behind it
-                    // from assistive tech so VoiceOver/Voice Control focus the
-                    // editor's controls instead of interleaving the dimmed list.
-                    .accessibilityHidden(!tray.expandedItemIDs.isEmpty)
             }
             // Staging haptics live in a leaf, not this body: reading the tick
             // counters here would re-run the whole `QuickLogView.body` on
@@ -602,3 +598,33 @@ struct QuickLogView: View {
         }
     }
 }
+
+#if os(Android)
+    private struct AndroidQuickLogDockLayout<Dock: View>: ViewModifier {
+        let tray: DoseTrayModel
+        @Binding var searchActive: Bool
+        let containerHeight: CGFloat
+        @ViewBuilder let dock: () -> Dock
+
+        func body(content: Content) -> some View {
+            let isExpanded = searchActive || !tray.expandedItemIDs.isEmpty
+            let height = containerHeight > 0 ? containerHeight : 800
+            let compactHeight = tray.isEmpty ? 104 : height * 0.62
+
+            content.androidSafeAreaInset(edge: .bottom, spacing: 0, fillsAvailableHeight: isExpanded) {
+                dock()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: isExpanded ? nil : compactHeight)
+                    .frame(maxHeight: isExpanded ? .infinity : nil)
+                    .animation(.snappy, value: isExpanded)
+                    .background {
+                        RoundedRectangle(cornerRadius: 32, style: .continuous)
+                            .fill(.regularMaterial)
+                            .shadow(color: .black.opacity(0.14), radius: 16, y: 2)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 12)
+            }
+        }
+    }
+#endif
