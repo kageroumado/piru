@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-10.5 → `Piru/Data/piru-substances.sqlite` (22,065,152 bytes, sha256 `3b2045f6d060521ef31ea7db3586e501647e77c4476ff0dcbdbd9bc977a98a74`)
+Built 2026-12-11.0 → `Piru/Data/piru-substances.sqlite` (22,073,344 bytes, sha256 `b0c64a01a8b609022df60d893faef293a2c64f8fbb181c5ad4e90626f976e54d`)
 
 ## Row counts
 
@@ -43,7 +43,7 @@ Built 2026-12-10.5 → `Piru/Data/piru-substances.sqlite` (22,065,152 bytes, sha
 | molecule_shapes | 976 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
-| substance_flags | 13 |
+| substance_flags | 14 |
 | regional_names | 6 |
 | localized_names | 4,761 |
 | opioid_mme | 11 |
@@ -52,8 +52,8 @@ Built 2026-12-10.5 → `Piru/Data/piru-substances.sqlite` (22,065,152 bytes, sha
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
-| model_overrides | 17 |
-| model_alias | 18 |
+| model_overrides | 19 |
+| model_alias | 24 |
 | tolerance_modulation | 0 |
 | enzyme_modulators | 12 |
 | combination_metabolites | 2 |
