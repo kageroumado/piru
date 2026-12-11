@@ -20,6 +20,9 @@ struct SettingsView: View {
         }
         .themedPage()
         .navigationTitle("Settings")
+        .navigationDestination(for: SettingsScreen.self) { screen in
+            SettingsScreenView(screen: screen)
+        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button {
@@ -123,57 +126,100 @@ private struct ScreensSection: View {
             // Profiles lists everyone, the people added from their own device included. Android
             // keeps one journal and has no Profiles, so Sharing holds those people there.
             #if os(Android)
-                NavigationLink {
-                    SharingView()
-                } label: {
-                    Label("Sharing", systemImage: "person.2")
-                }
+                SettingsScreenLink(screen: .sharing)
             #else
-                NavigationLink {
-                    ProfilesSettingsView()
-                } label: {
-                    Label("Profiles", systemImage: "person.crop.circle")
-                }
+                SettingsScreenLink(screen: .profiles)
             #endif
-            NavigationLink {
-                NotificationSettingsView()
-            } label: {
-                Label("Notifications", systemImage: "bell.badge")
-            }
-            .ownRecordsOnly()
-            NavigationLink {
-                JournalSettingsView()
-            } label: {
-                Label("Journal", systemImage: "book")
-            }
-            NavigationLink {
-                PrivacySettingsView()
-            } label: {
-                Label("Privacy", systemImage: "hand.raised")
-            }
-            .ownRecordsOnly()
-            NavigationLink {
-                DataStorageView()
-            } label: {
-                Label("Devices & Backup", systemImage: "laptopcomputer.and.iphone")
-            }
-            .ownRecordsOnly()
-            NavigationLink {
-                TabsSettingsView()
-            } label: {
-                Label("Tabs", systemImage: "dock.rectangle")
-            }
-            NavigationLink {
-                YourBodyView()
-            } label: {
-                Label("Your Body", systemImage: "scalemass")
-            }
-            .ownRecordsOnly()
-            NavigationLink {
-                SourcePriorityView()
-            } label: {
-                Label("Source Priority", systemImage: "list.number")
-            }
+            SettingsScreenLink(screen: .notifications)
+                .ownRecordsOnly()
+            SettingsScreenLink(screen: .journal)
+            SettingsScreenLink(screen: .privacy)
+                .ownRecordsOnly()
+            SettingsScreenLink(screen: .devicesBackup)
+                .ownRecordsOnly()
+            SettingsScreenLink(screen: .tabs)
+            SettingsScreenLink(screen: .yourBody)
+                .ownRecordsOnly()
+            SettingsScreenLink(screen: .sourcePriority)
+        }
+    }
+}
+
+/// A screen Settings pushes. A row carries the value alone, so the screen and the models it
+/// owns are made when it is pushed, and every row is one view type.
+private enum SettingsScreen: Hashable {
+    case sharing
+    case profiles
+    case notifications
+    case journal
+    case privacy
+    case devicesBackup
+    case tabs
+    case yourBody
+    case sourcePriority
+    case about
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .sharing: "Sharing"
+        case .profiles: "Profiles"
+        case .notifications: "Notifications"
+        case .journal: "Journal"
+        case .privacy: "Privacy"
+        case .devicesBackup: "Devices & Backup"
+        case .tabs: "Tabs"
+        case .yourBody: "Your Body"
+        case .sourcePriority: "Source Priority"
+        case .about: "About Piru"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .sharing: "person.2"
+        case .profiles: "person.crop.circle"
+        case .notifications: "bell.badge"
+        case .journal: "book"
+        case .privacy: "hand.raised"
+        case .devicesBackup: "laptopcomputer.and.iphone"
+        case .tabs: "dock.rectangle"
+        case .yourBody: "scalemass"
+        case .sourcePriority: "list.number"
+        case .about: "info.circle"
+        }
+    }
+}
+
+private struct SettingsScreenLink: View {
+    let screen: SettingsScreen
+
+    var body: some View {
+        NavigationLink(value: screen) {
+            Label(screen.title, systemImage: screen.systemImage)
+        }
+    }
+}
+
+private struct SettingsScreenView: View {
+    let screen: SettingsScreen
+
+    var body: some View {
+        switch screen {
+        case .sharing: SharingView()
+        case .profiles:
+            #if os(Android)
+                SharingView()
+            #else
+                ProfilesSettingsView()
+            #endif
+        case .notifications: NotificationSettingsView()
+        case .journal: JournalSettingsView()
+        case .privacy: PrivacySettingsView()
+        case .devicesBackup: DataStorageView()
+        case .tabs: TabsSettingsView()
+        case .yourBody: YourBodyView()
+        case .sourcePriority: SourcePriorityView()
+        case .about: AboutView()
         }
     }
 }
@@ -183,11 +229,7 @@ private struct ScreensSection: View {
 private struct AboutSection: View {
     var body: some View {
         Section {
-            NavigationLink {
-                AboutView()
-            } label: {
-                Label("About Piru", systemImage: "info.circle")
-            }
+            SettingsScreenLink(screen: .about)
         }
     }
 }
