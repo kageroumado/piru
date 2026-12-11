@@ -27,6 +27,7 @@ struct TolerancePerSubstanceSection: View {
     let tier: UserProfile
     /// Forward projections for scheduled meds, keyed by substance name → class.
     let projections: [String: [ReceptorClasses.ReceptorClass: ToleranceStore.ToleranceProjection]]
+    let recoveryForecasts: [String: [ReceptorClasses.ReceptorClass: ToleranceStore.RecoveryForecast]]
     /// The per-substance replay is still running (first entry into this view).
     let isReplayRunning: Bool
     @Binding var expandedSubstances: Set<String>
@@ -43,6 +44,7 @@ struct TolerancePerSubstanceSection: View {
                     ToleranceSubstanceCard(
                         group: group, tier: tier,
                         projections: projections[group.name] ?? [:],
+                        recoveryForecasts: recoveryForecasts[group.name] ?? [:],
                         expandedSubstances: $expandedSubstances,
                     )
                 }
@@ -66,6 +68,7 @@ struct ToleranceSubstanceCard: View {
     let tier: UserProfile
     /// This substance's forward projections, keyed by class — present when it is a scheduled med.
     let projections: [ReceptorClasses.ReceptorClass: ToleranceStore.ToleranceProjection]
+    let recoveryForecasts: [ReceptorClasses.ReceptorClass: ToleranceStore.RecoveryForecast]
     @Binding var expandedSubstances: Set<String>
 
     /// Most doses shown when a card is expanded — enough to see the recent pattern without a
@@ -90,7 +93,10 @@ struct ToleranceSubstanceCard: View {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 ForEach(group.classes) { snapshot in
                     ToleranceMechanismRow(
-                        row: ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass)),
+                        row: ToleranceRow(
+                            snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass),
+                            recoveryForecast: recoveryForecasts[snapshot.receptorClass],
+                        ),
                         name: toleranceClassName(snapshot.receptorClass, tier: tier),
                         projection: projections[snapshot.receptorClass],
                     )

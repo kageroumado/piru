@@ -44,7 +44,7 @@ struct ToleranceToolView: View {
 
     var body: some View {
         let rows = rows
-        let plotted = rows.filter { $0.snapshot.severity > Self.minimumPlottedSeverity }
+        let plotted = rows.filter { $0.recoveryPeakPercent > Self.minimumPlottedSeverity * 100 }
         let projections = tolerance.projections
         let frame = ToleranceChartFrame(rows: plotted, projections: projections)
         let series = plotted.map { ToleranceRecoverySeries(row: $0, tier: tier, frame: frame, projection: projections[$0.id]) }
@@ -94,6 +94,7 @@ struct ToleranceToolView: View {
                             groups: substanceGroups,
                             tier: tier,
                             projections: tolerance.perSubstanceProjections,
+                            recoveryForecasts: tolerance.perSubstanceRecoveryForecasts,
                             isReplayRunning: tolerance.perSubstanceStates.isEmpty && !tolerance.states.isEmpty,
                             expandedSubstances: $expandedSubstances,
                         )
@@ -226,7 +227,10 @@ struct ToleranceToolView: View {
 
     private var allRows: [ToleranceRow] {
         tolerance.states.values.map { snapshot in
-            ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass))
+            ToleranceRow(
+                snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass),
+                recoveryForecast: tolerance.recoveryForecasts[snapshot.receptorClass],
+            )
         }
     }
 

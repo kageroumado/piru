@@ -7,6 +7,9 @@ import SwiftUI
 struct ToleranceRow: Identifiable {
     let snapshot: ClassTolerance
     let params: ReceptorClasses.Parameters
+    var recoveryForecast: ToleranceStore.RecoveryForecast?
+
+    var recoveryPeakPercent: Double { recoveryForecast?.peakPercent ?? snapshot.severity * 100 }
 
     var id: ReceptorClasses.ReceptorClass {
         snapshot.receptorClass
@@ -29,7 +32,7 @@ struct ToleranceRow: Identifiable {
     /// a note to carry (the adrenergic rebound hosts, a chronically used GABAergic), so a
     /// discontinuation warning always has a card to sit on.
     var earnsCard: Bool {
-        snapshot.severity > Self.minimumCardSeverity || (isSafetyCritical && !safetyNotes().isEmpty)
+        recoveryPeakPercent > Self.minimumCardSeverity * 100 || (isSafetyCritical && !safetyNotes().isEmpty)
     }
 
     /// Classes pinned to the top of the flat list — the reset-overdose, dependence-kindling, and
@@ -83,6 +86,7 @@ struct ToleranceRow: Identifiable {
     /// ``PDModel/responseFraction`` and mechanism-aware cap as the gauge, so a curve, a readout and the
     /// bar can never disagree.
     func tolerancePercent(afterMinutes minutes: Double) -> Double {
+        if let recoveryForecast { return recoveryForecast.percent(afterMinutes: minutes) }
         let shift = ToleranceRecovery.shiftFactor(layers: recoveryLayers(), afterMinutes: max(0, minutes))
         let tolerance = 1 - PDModel.responseFraction(
             shiftFactor: shift, representativeOccupancy: snapshot.representativeOccupancy,
@@ -127,7 +131,8 @@ struct ToleranceRow: Identifiable {
     /// shift `S` at which that response is reached, then all four layers decay on their own time-constants
     /// to it. The cap must match the curve/bar or the axis span and the plotted line would disagree.
     func recoveryMinutes(toTolerance target: Double, shiftScale: Double = 1) -> Double? {
-        ToleranceRecovery.minutes(
+        if shiftScale == 1, let recoveryForecast { return recoveryForecast.minutes(toTolerance: target) }
+        return ToleranceRecovery.minutes(
             toTolerance: target, layers: recoveryLayers(shiftScale: shiftScale),
             occupancy: snapshot.representativeOccupancy,
             occupancyCap: snapshot.receptorClass.gaugeOccupancyCap,

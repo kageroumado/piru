@@ -69,6 +69,50 @@ struct ToleranceScheduledProjectionTests {
         #expect(projection.isEmpty)
     }
 
+    @Test
+    func `No-new-dose forecast matches a later replay while cannabinoid exposure lingers`() throws {
+        let name = "Synthetic CB1 agonist"
+        let params = [name: PharmacologyParameters(
+            molarMassGramsPerMole: 314, vdLPerKg: 3.4,
+            bioavailabilityFraction: 0.35, bioavailabilityConfidence: .high,
+            doseScale: 1, doseScaleConfidence: .high, halfLifeMinutes: 1800,
+            vdConfidence: .high, referenceDoseMg: 30, suppressesSerotoninSynthesis: false,
+            targets: [.init(target: "CB1", action: .partialAgonist, halfMaxNanomolar: 10, kind: .ki, confidence: .high)],
+            tmaxMinutes: 30, tmaxConfidence: .high, intrinsicEfficacy: 0.6,
+        )]
+        let now = Self.now
+        let past = [ToleranceStore.SimDose(substance: name, amountMg: 20, timestamp: now.addingTimeInterval(-3600))]
+        let forecast = try #require(ToleranceStore.recoveryForecasts(
+            past: past, params: params, now: now, weightKg: Self.weightKg,
+        )[.cannabinoidCB1])
+
+        let start = forecast.percent(afterMinutes: 0)
+        #expect(forecast.peakPercent > start + 1)
+        for offset: Double in [0, 12 * 60, 24 * 60, 48 * 60, 8 * 1440, 45 * 1440] {
+            let later = try #require(ToleranceStore.simulate(
+                doses: past, params: params, now: now.addingTimeInterval(offset * 60), weightKg: Self.weightKg,
+            )[.cannabinoidCB1])
+            #expect(abs(forecast.percent(afterMinutes: offset) - later.severity * 100) < 0.2)
+        }
+        let crossing = try #require(forecast.minutes(toTolerance: 0.1))
+        #expect(crossing > 0)
+        #expect(abs(forecast.percent(afterMinutes: crossing) - 10) < 0.01)
+        let expired = ToleranceStore.recoveryForecasts(
+            past: past, params: params, now: now.addingTimeInterval(100 * 86400), weightKg: Self.weightKg,
+        )
+        #expect(expired.isEmpty)
+    }
+
+    @Test
+    func `Near baseline uses the final descending crossing`() throws {
+        let forecast = ToleranceStore.RecoveryForecast(
+            levels: [8, 14, 9, 12, 6], stepMinutes: 30, terminalLayers: nil, occupancy: 0.1, occupancyCap: nil,
+        )
+        let crossing = try #require(forecast.minutes(toTolerance: 0.1))
+        #expect(abs(crossing - 100) < 1e-8)
+        #expect(abs(forecast.percent(afterMinutes: crossing) - 10) < 1e-8)
+    }
+
     // MARK: - 3. Every-other-day projects on the right days
 
     @Test

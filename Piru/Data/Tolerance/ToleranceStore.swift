@@ -262,12 +262,16 @@ final class ToleranceStore {
     /// Per-class **forward projection** of the tolerance curve when a scheduled My Meds item feeds the
     /// class: the trajectory with its future doses kept coming across the chart window, instead of the
     /// default "nothing more is logged" decay. Keyed by mechanism class; a class with no scheduled
-    /// contributor has no entry (its card stays the decay-only curve). Populated lazily by
+    /// contributor has no entry (its card keeps the no-new-dose curve). Populated lazily by
     /// ``recomputeProjections(from:scheduledMeds:now:)`` while the tool is shown; off-main.
     private(set) var projections: [ReceptorClasses.ReceptorClass: ToleranceProjection] = [:]
     /// Per-substance forward projections, keyed by logged substance name → its scheduled classes, for the
     /// By-substance view. Only a substance that is itself a scheduled med appears.
     private(set) var perSubstanceProjections: [String: [ReceptorClasses.ReceptorClass: ToleranceProjection]] = [:]
+    /// No-new-dose trajectories for classes still driven by a previously logged exposure.
+    private(set) var recoveryForecasts: [ReceptorClasses.ReceptorClass: RecoveryForecast] = [:]
+    private(set) var perSubstanceRecoveryForecasts: [String: [ReceptorClasses.ReceptorClass: RecoveryForecast]] = [:]
+
     /// The log, weight, hour and schedule behind ``projections`` and behind ``perSubstanceProjections``.
     @ObservationIgnored private var projectionSignature: String?
     @ObservationIgnored private var perSubstanceProjectionSignature: String?
@@ -616,6 +620,49 @@ final class ToleranceStore {
         let percent: Double
     }
 
+    /// Run the replay dynamics while a past exposure can still drive tolerance, then analytically
+    /// decay the final layers once it has cleared. Percent values use the same gauge as the snapshot.
+    nonisolated struct RecoveryForecast: Sendable {
+        let levels: [Double]
+        let stepMinutes: Double
+        let terminalLayers: [ToleranceRecovery.Layer]?
+        let occupancy: Double
+        let occupancyCap: Double?
+
+        var peakPercent: Double { levels.max() ?? 0 }
+        var replayMinutes: Double { Double(levels.count - 1) * stepMinutes }
+
+        func percent(afterMinutes minutes: Double) -> Double {
+            let time = Swift.max(0, minutes)
+            if time >= replayMinutes {
+                guard let terminalLayers else { return levels.last ?? 0 }
+                let shift = ToleranceRecovery.shiftFactor(layers: terminalLayers, afterMinutes: time - replayMinutes)
+                return (1 - PDModel.responseFraction(
+                    shiftFactor: shift, representativeOccupancy: occupancy, occupancyCap: occupancyCap,
+                )) * 100
+            }
+            let index = Int(time / stepMinutes)
+            let fraction = time / stepMinutes - Double(index)
+            return levels[index] + (levels[index + 1] - levels[index]) * fraction
+        }
+
+        /// The final downward crossing, not an initial period below target before lingering exposure
+        /// drives the curve up again.
+        func minutes(toTolerance target: Double) -> Double? {
+            let percent = target * 100
+            guard let lastAbove = levels.lastIndex(where: { $0 > percent }) else { return 0 }
+            if lastAbove + 1 < levels.count {
+                let a = levels[lastAbove]
+                let b = levels[lastAbove + 1]
+                return (Double(lastAbove) + (a - percent) / (a - b)) * stepMinutes
+            }
+            guard let terminalLayers, let beyond = ToleranceRecovery.minutes(
+                toTolerance: target, layers: terminalLayers, occupancy: occupancy, occupancyCap: occupancyCap,
+            ) else { return nil }
+            return replayMinutes + beyond
+        }
+    }
+
     /// A class's forward projection under its My Meds schedule.
     nonisolated struct ToleranceProjection: Sendable {
         /// What the projected curve does by the end of the window.
@@ -672,8 +719,8 @@ final class ToleranceStore {
     }
 
     /// Replay each class's tolerance forward with its scheduled My Meds doses kept coming, so a daily
-    /// medication's curve settles instead of decaying to baseline. Signature-gated on the dose log,
-    /// weight, hour and the schedule (editing a My Meds item refreshes it), off-main.
+    /// medication's curve can settle without dropping to baseline. Also forecast recovery for
+    /// already-logged exposure, even without a schedule. Signature-gated and computed off-main.
     ///
     /// Seeds from ``states`` and ``perSubstanceStates``, each only once it was replayed from this same
     /// dose log: call after ``recompute(from:now:)`` and, for the By-substance projections, after
@@ -691,8 +738,8 @@ final class ToleranceStore {
         guard signature != projectionSignature || needsPerSubstance else { return }
 
         let future = Self.futureDoses(scheduledMeds, from: now, horizonMinutes: Self.projectionHorizonMinutes)
-        var computed: Projections = ([:], [:])
-        if !future.isEmpty {
+        var computed: Projections = ([:], [:], [:], [:])
+        if !states.isEmpty {
             let doses = snapshots.map(\.replayDose)
             let params = await parameters(for: doses, alsoResolving: future.map(\.substance))
             computed = await Self.computeProjectionsOffMain(
@@ -704,9 +751,11 @@ final class ToleranceStore {
         // A newer log's replay may have landed during the awaits; its own projection call follows.
         guard !Task.isCancelled, stateLogKey == logKey else { return }
         projections = computed.joint
+        recoveryForecasts = computed.recovery
         projectionSignature = signature
         if needsPerSubstance, perSubstanceLogKey == logKey {
             perSubstanceProjections = computed.perSubstance
+            perSubstanceRecoveryForecasts = computed.perSubstanceRecovery
             perSubstanceProjectionSignature = signature
         }
     }
@@ -773,6 +822,8 @@ final class ToleranceStore {
     typealias Projections = (
         joint: [ReceptorClasses.ReceptorClass: ToleranceProjection],
         perSubstance: [String: [ReceptorClasses.ReceptorClass: ToleranceProjection]],
+        recovery: [ReceptorClasses.ReceptorClass: RecoveryForecast],
+        perSubstanceRecovery: [String: [ReceptorClasses.ReceptorClass: RecoveryForecast]],
     )
 
     private nonisolated static func computeProjectionsOffMain(
@@ -782,7 +833,7 @@ final class ToleranceStore {
         perSubstanceSnapshot: [String: [ReceptorClasses.ReceptorClass: ClassTolerance]],
     ) async -> Projections {
         await withTaskExecutorPreference(replayExecutor) {
-            let jointTrails = projectTrails(
+            let jointTrails = future.isEmpty ? [:] : projectTrails(
                 past: doses, future: future, cycleDays: cycleDays, params: params,
                 now: now, weightKg: weightKg, snapshot: jointSnapshot,
             )
@@ -805,7 +856,17 @@ final class ToleranceStore {
                 }
                 if !capped.isEmpty { perSubstance[name] = capped }
             }
-            return (jointTrails.mapValues(makeProjection), perSubstance)
+            let recovery = makeRecoveryForecasts(
+                past: doses, params: params, now: now, weightKg: weightKg, snapshot: jointSnapshot,
+            )
+            var aloneRecovery: [String: [ReceptorClasses.ReceptorClass: RecoveryForecast]] = [:]
+            for (name, seed) in perSubstanceSnapshot {
+                let forecasts = makeRecoveryForecasts(
+                    past: pastBySubstance[name] ?? [], params: params, now: now, weightKg: weightKg, snapshot: seed,
+                )
+                if !forecasts.isEmpty { aloneRecovery[name] = forecasts }
+            }
+            return (jointTrails.mapValues(makeProjection), perSubstance, recovery, aloneRecovery)
         }
     }
 
@@ -838,7 +899,7 @@ final class ToleranceStore {
 
     /// Build the per-class forward trail for every class that both (1) has a current snapshot to seed
     /// from and (2) a *future* scheduled dose contributes to. Classes with only past doses are not
-    /// projected — their card keeps the decay-only curve.
+    /// given a scheduled projection — their card uses the separate no-new-dose curve.
     private nonisolated static func projectTrails(
         past: [SimDose], future: [SimDose], cycleDays: [String: Int], params: [String: PharmacologyParameters],
         now: Date, weightKg: Double, snapshot: [ReceptorClasses.ReceptorClass: ClassTolerance],
@@ -862,9 +923,49 @@ final class ToleranceStore {
                 occupancyCap: work.receptorClass.gaugeOccupancyCap,
             )
             let cycle = work.contributorSubstances.compactMap { cycleDays[$0] }.reduce(1, leastCommonCycle)
-            out[work.receptorClass] = ProjectedTrail(levels: levels, cycleDays: cycle)
+            out[work.receptorClass] = ProjectedTrail(levels: levels.levels, cycleDays: cycle)
         }
         return out
+    }
+
+    /// Testable seam for the same no-new-dose trajectory rendered by the tool.
+    nonisolated static func recoveryForecasts(
+        past: [SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
+    ) -> [ReceptorClasses.ReceptorClass: RecoveryForecast] {
+        makeRecoveryForecasts(
+            past: past, params: params, now: now, weightKg: weightKg,
+            snapshot: simulate(doses: past, params: params, now: now, weightKg: weightKg),
+        )
+    }
+
+    private nonisolated static func makeRecoveryForecasts(
+        past: [SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
+        snapshot: [ReceptorClasses.ReceptorClass: ClassTolerance],
+    ) -> [ReceptorClasses.ReceptorClass: RecoveryForecast] {
+        guard !snapshot.isEmpty, let prepared = buildClassWork(
+            doses: past, params: params, now: now, weightKg: weightKg, lookbackDays: defaultLookbackDays,
+        ) else { return [:] }
+
+        let step = defaultTimestepMinutes
+        var forecasts: [ReceptorClasses.ReceptorClass: RecoveryForecast] = [:]
+        for work in prepared.work {
+            guard let seed = snapshot[work.receptorClass],
+                  let expiry = work.contributors.map(\.expiry).max(), expiry > prepared.totalMinutes else { continue }
+            let untilCleared = expiry - prepared.totalMinutes
+            let duration = Swift.min(projectionHorizonMinutes, ceil(untilCleared / step) * step)
+            let cap = work.receptorClass.gaugeOccupancyCap
+            let trail = forwardToleranceTrail(
+                work: work, params: ReceptorClasses.parameters(for: work.receptorClass), seed: seed,
+                totalMinutes: prepared.totalMinutes, horizonMinutes: duration, step: step,
+                representativeOccupancy: seed.representativeOccupancy, occupancyCap: cap,
+            )
+            forecasts[work.receptorClass] = RecoveryForecast(
+                levels: trail.levels, stepMinutes: step,
+                terminalLayers: duration >= untilCleared ? trail.layers : nil,
+                occupancy: seed.representativeOccupancy, occupancyCap: cap,
+            )
+        }
+        return forecasts
     }
 
     /// Testable seam: the per-class projection from a past log plus future doses, seeded from the past
@@ -905,7 +1006,7 @@ final class ToleranceStore {
         work: ClassWork, params: ReceptorClasses.Parameters, seed: ClassTolerance,
         totalMinutes: Double, horizonMinutes: Double, step: Double,
         representativeOccupancy: Double, occupancyCap: Double?,
-    ) -> [Double] {
+    ) -> (levels: [Double], layers: [ToleranceRecovery.Layer]) {
         var sAcute = seed.sAcute
         var sAdaptive = seed.sAdaptive
         var sDeep = seed.sDeep
@@ -991,7 +1092,10 @@ final class ToleranceStore {
             t += cellLength
             record()
         }
-        return levels
+        return (levels, [
+            (sAcute, params.tauAcuteMinutes), (sAdaptive, params.tauAdaptiveMinutes),
+            (sDeep, params.tauDeepMinutes), (sSynthesis, params.tauSynthesisMinutes),
+        ])
     }
 
     /// What a projected curve does by the end of the window, read from whole schedule cycles counted back

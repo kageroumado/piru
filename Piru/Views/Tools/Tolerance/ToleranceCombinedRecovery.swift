@@ -5,7 +5,7 @@ import SwiftUI
 struct ToleranceRecoverySeries: Identifiable {
     let row: ToleranceRow
     let name: LocalizedStringResource
-    /// The "no further doses" decay curve — drawn solid when nothing is scheduled, thin and dashed
+    /// The "no further doses" recovery curve — drawn solid when nothing is scheduled, thin and dashed
     /// beneath the projection when a scheduled med feeds this class.
     let points: [ToleranceChartPoint]
     /// The curve with the scheduled med's future doses kept coming, when one feeds this class. Drawn as
@@ -82,7 +82,7 @@ struct ToleranceChartFrame: Equatable {
             settleMinutes: settleMinutes,
         )
         time = ToleranceChartScale.timeAxis(spanDays: span / 1_440)
-        let decayPeak = rows.map { $0.snapshot.severity * 100 }.max() ?? 0
+        let decayPeak = rows.map(\.recoveryPeakPercent).max() ?? 0
         let projectedPeak = rows.compactMap { projections[$0.id]?.points.map(\.percent).max() }.max() ?? 0
         value = ToleranceChartScale.valueAxis(peakPercent: max(decayPeak, projectedPeak))
     }
