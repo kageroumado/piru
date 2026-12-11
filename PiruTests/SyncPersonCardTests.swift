@@ -185,6 +185,20 @@ struct SyncPersonCardTests {
     }
 
     @Test
+    func `A card that arrives while a picked photo waits for Save leaves its file`() async throws {
+        let pair = try Pair(samPhoto: png(width: 64, height: 64))
+        let picked = try png(width: 32, height: 32)
+        let name = try pair.kiri.writePickedPhoto(picked, fileExtension: "png")
+        #expect(try await pair.take(#require(pair.sam.ownerCard())) == .taken)
+        #expect(ProfilePhotoStore.data(named: name, in: pair.kiriFolder) == picked)
+
+        var owner = pair.kiri.owner
+        owner.avatar = owner.avatar.withPhoto(name)
+        try pair.kiri.update(owner)
+        #expect(pair.kiri.ownerCard()?.photo == picked)
+    }
+
+    @Test
     func `A card without a photo clears it and sweeps the file`() async throws {
         let pair = try Pair(samPhoto: png(width: 64, height: 64))
         try await pair.take(#require(pair.sam.ownerCard()))

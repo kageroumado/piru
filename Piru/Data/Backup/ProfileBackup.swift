@@ -131,7 +131,7 @@ extension BackupManager {
         // Only photos a profile takes from the backup, at a photo's size.
         let named = Set(plan.steps.filter(\.takesDetails).compactMap(\.incoming.avatar.photo))
         for (name, data) in section.photos ?? [:] where named.contains(name) && data.count <= PiruProfilesSection.maxPhotoBytes {
-            try? ProfilePhotoStore.write(data, named: name, in: directory.containerURL)
+            try? directory.writeRestoredPhoto(data, named: name)
         }
         for step in plan.steps {
             try directory.restoreProfile(step.incoming, as: step.target, takingDetails: step.takesDetails)

@@ -7,6 +7,7 @@ import SwiftUI
 struct ProfilePhotoPickerRow: View {
     @Binding var photo: String?
 
+    @Environment(\.profileDirectory) private var directory
     @State private var picking = false
     @State private var item: PhotosPickerItem?
     @State private var source: ProfilePhotoSource?
@@ -57,12 +58,12 @@ struct ProfilePhotoPickerRow: View {
     }
 
     /// Writes the file now and hands back its name; the profile takes it on
-    /// Save, and a cancelled editor's file goes at the registry's next write.
+    /// Save, and a cancelled editor's file goes at a registry write after the app next starts.
     private func save(_ source: ProfilePhotoSource, crop: CGRect) async {
         working = true
         defer { working = false }
         guard let encoded = await ProfilePhotoImporter.encode(source, crop: crop),
-              let name = try? ProfilePhotoStore.write(encoded.data, fileExtension: encoded.fileExtension)
+              let name = try? directory.writePickedPhoto(encoded.data, fileExtension: encoded.fileExtension)
         else {
             failed = true
             return

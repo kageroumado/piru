@@ -80,6 +80,11 @@ final class ProfileDirectory {
     private(set) var openedActiveContainer: ModelContainer?
 
     @ObservationIgnored private var openContainers: [OpenKey: ModelContainer] = [:]
+    /// The photos written ahead of the profile that will name them: one picked in an editor that
+    /// has yet to save, a backup's while its profiles are restored one by one. The sweep keeps
+    /// each until a profile or person names it, so a registry write in between (a paired
+    /// person's card arriving under an open editor) leaves the file in place.
+    @ObservationIgnored private var heldPhotos: Set<String> = []
     @ObservationIgnored private let directory: URL
 
     /// The folder holding `profiles.json`, every store and the photos.
@@ -800,13 +805,29 @@ final class ProfileDirectory {
         sweepPhotos()
     }
 
-    /// Removes the photos no profile or person names. Runs only after a
-    /// write: a registry that failed to decode reads as the owner alone, and
-    /// a sweep then would take everyone else's photo. Every profile's and
-    /// person's photo is kept, whatever the lens shows.
+    /// Writes a photo picked in an editor and answers its file name, which the profile takes on
+    /// Save. Until then the sweep keeps the file (``heldPhotos``).
+    func writePickedPhoto(_ data: Data, fileExtension: String) throws -> String {
+        let name = try ProfilePhotoStore.write(data, fileExtension: fileExtension, in: directory)
+        heldPhotos.insert(name)
+        return name
+    }
+
+    /// Writes a backup's photo under the name its profile carries. The sweep keeps the file
+    /// until that profile is restored (``heldPhotos``).
+    func writeRestoredPhoto(_ data: Data, named name: String) throws {
+        try ProfilePhotoStore.write(data, named: name, in: directory)
+        heldPhotos.insert(name)
+    }
+
+    /// Removes the photos no profile or person names and none is held for (``heldPhotos``).
+    /// Runs only after a write: a registry that failed to decode reads as the owner alone, and
+    /// a sweep then would take everyone else's photo. Every profile's and person's photo is
+    /// kept, whatever the lens shows.
     private func sweepPhotos() {
         let everyone = registry + pairedPeople.map(\.profile)
-        ProfilePhotoStore.sweep(keeping: everyone, in: directory)
+        heldPhotos.subtract(everyone.compactMap(\.avatar.photo))
+        ProfilePhotoStore.sweep(keeping: everyone, and: heldPhotos, in: directory)
         // A photo only the decoy journal names would be a file no profile in
         // a device backup names.
         for name in everyone.filter(\.isDecoy).compactMap(\.avatar.photo) {

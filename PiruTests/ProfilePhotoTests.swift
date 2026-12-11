@@ -31,6 +31,14 @@ struct ProfilePhotoTests {
     }
 
     @Test
+    func `A picked photo no profile names yet stays through a registry write`() throws {
+        let (directory, dir) = try makeScratchProfileDirectory()
+        let picked = try directory.writePickedPhoto(Self.pixels, fileExtension: "heic")
+        try directory.addProfile(name: "Alice")
+        #expect(ProfilePhotoStore.data(named: picked, in: dir) == Self.pixels)
+    }
+
+    @Test
     func `Deleting a profile removes its photo`() throws {
         let (directory, dir) = try makeScratchProfileDirectory()
         let name = try ProfilePhotoStore.write(Self.pixels, fileExtension: "heic", in: dir)
@@ -75,6 +83,39 @@ struct ProfilePhotoTests {
         )
         #expect(restored.owner.avatar.photo == name)
         #expect(ProfilePhotoStore.data(named: name, in: restoredDir) == Self.pixels)
+    }
+
+    @Test
+    func `A restore keeps the photo of every profile it brings`() throws {
+        let (source, sourceDir) = try makeScratchProfileDirectory()
+        var photos: [String: String] = [:]
+        for person in ["Alice", "Bob"] {
+            let name = try ProfilePhotoStore.write(Data(person.utf8), fileExtension: "heic", in: sourceDir)
+            try source.addProfile(name: person, avatar: ProfileAvatar.monogram(for: person).withPhoto(name))
+            photos[person] = name
+        }
+        let data = try DataExportImport.exportBackupJSON(context: source.activeContainer.mainContext, directory: source)
+
+        let (restored, restoredDir) = try makeScratchProfileDirectory()
+        try BackupManager.shared.apply(
+            plaintext: data, strategy: .merge, context: restored.activeContainer.mainContext, directory: restored,
+        )
+        for (person, name) in photos {
+            #expect(restored.profiles.first { $0.name == person }?.avatar.photo == name)
+            #expect(ProfilePhotoStore.data(named: name, in: restoredDir) == Data(person.utf8))
+        }
+    }
+
+    @Test
+    func `A photo a profile replaced goes at the next registry write`() throws {
+        let (directory, dir) = try makeScratchProfileDirectory()
+        let first = try directory.writePickedPhoto(Self.pixels, fileExtension: "heic")
+        var alice = try directory.addProfile(name: "Alice", avatar: ProfileAvatar.monogram(for: "Alice").withPhoto(first))
+        let second = try directory.writePickedPhoto(Self.pixels, fileExtension: "heic")
+        alice.avatar = alice.avatar.withPhoto(second)
+        try directory.update(alice)
+        #expect(ProfilePhotoStore.data(named: first, in: dir) == nil)
+        #expect(ProfilePhotoStore.data(named: second, in: dir) == Self.pixels)
     }
 
     @Test
