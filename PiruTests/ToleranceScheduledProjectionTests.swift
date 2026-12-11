@@ -94,9 +94,12 @@ struct ToleranceScheduledProjectionTests {
             )[.cannabinoidCB1])
             #expect(abs(forecast.percent(afterMinutes: offset) - later.severity * 100) < 0.2)
         }
-        let crossing = try #require(forecast.minutes(toTolerance: 0.1))
+        // The synthetic fixture is intentionally light; choose a target between its current value
+        // and its peak. The separate fixture below checks the 10% baseline crossing explicitly.
+        let targetPercent = (start + forecast.peakPercent) / 2
+        let crossing = try #require(forecast.minutes(toTolerance: targetPercent / 100))
         #expect(crossing > 0)
-        #expect(abs(forecast.percent(afterMinutes: crossing) - 10) < 0.01)
+        #expect(abs(forecast.percent(afterMinutes: crossing) - targetPercent) < 0.01)
         let expired = ToleranceStore.recoveryForecasts(
             past: past, params: params, now: now.addingTimeInterval(100 * 86400), weightKg: Self.weightKg,
         )
