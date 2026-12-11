@@ -9394,6 +9394,42 @@ T = {
         "%@ · 由你添加",
         "%@ · 由你加入",
     ),
+    "New Profile on This iPhone": (
+        "在这台 iPhone 上新建个人资料",
+        "在這支 iPhone 上新增個人檔案",
+    ),
+    "New Profile on This iPad": (
+        "在这台 iPad 上新建个人资料",
+        "在這部 iPad 上新增個人檔案",
+    ),
+    "New Profile on This Mac": (
+        "在这台 Mac 上新建个人资料",
+        "在這部 Mac 上新增個人檔案",
+    ),
+    "New Profile on This Phone": (
+        "在这部手机上新建个人资料",
+        "在這支手機上新增個人檔案",
+    ),
+    "Someone with Their Own Device": (
+        "有自己设备的人",
+        "有自己裝置的人",
+    ),
+    "Their Own Devices": (
+        "在各自的设备上",
+        "在各自的裝置上",
+    ),
+    "%@ is in Profiles already.": (
+        "“%@”已在“个人资料”中。",
+        "「%@」已在「個人檔案」中。",
+    ),
+    "%@ is in Profiles now. No device was added.": (
+        "“%@”现已在“个人资料”中。没有添加任何设备。",
+        "「%@」現已在「個人檔案」中。沒有加入任何裝置。",
+    ),
+    "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": (
+        "“%@”还不在“个人资料”中。添加后，你也能向对方共享。",
+        "「%@」還不在「個人檔案」中。加入後，你也能分享給對方。",
+    ),
     "%@ is in Sharing already.": (
         "“%@”已在“共享”中。",
         "「%@」已在「共享」中。",
@@ -10863,6 +10899,15 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "New Profile on This iPhone",
+        "New Profile on This iPad",
+        "New Profile on This Mac",
+        "New Profile on This Phone",
+        "Someone with Their Own Device",
+        "Their Own Devices",
+        "%@ is in Profiles already.",
+        "%@ is in Profiles now. No device was added.",
+        "%@ isn't in Profiles yet. Adding this adds them, so you can share back.",
         "library.common",
         "alcohol.strength",
         "Delete Med and %@",

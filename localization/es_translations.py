@@ -4317,6 +4317,15 @@ ES = {
     # 1.17: Your Devices, Sharing, Devices & Backup
     "“%@” on their phone": "“%@” en su teléfono",
     "%@ · added by you": "%@ · agregado por ti",
+    "New Profile on This iPhone": "Nuevo perfil en este iPhone",
+    "New Profile on This iPad": "Nuevo perfil en este iPad",
+    "New Profile on This Mac": "Nuevo perfil en esta Mac",
+    "New Profile on This Phone": "Nuevo perfil en este teléfono",
+    "Someone with Their Own Device": "Alguien con su propio dispositivo",
+    "Their Own Devices": "En sus propios dispositivos",
+    "%@ is in Profiles already.": "%@ ya está en Perfiles.",
+    "%@ is in Profiles now. No device was added.": "%@ ahora está en Perfiles. No se agregó ningún dispositivo.",
+    "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella.",
     "%@ is in Sharing already.": "%@ ya está en Compartir.",
     "%@ is on a new phone or reinstalled Piru": "%@ tiene un teléfono nuevo o reinstaló Piru",
     "%@ is under Sharing now. No device was added.": "%@ ahora está en Compartir. No se agregó ningún dispositivo.",
@@ -4626,6 +4635,7 @@ ES_ES = {
     "On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": "En un dispositivo que tenga tu diario, abre Ajustes ▸ Dispositivos y copia de seguridad ▸ Tus dispositivos en Piru y elige Conectar con un código.",
     "On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": "En tu otro dispositivo, abre Ajustes ▸ Dispositivos y copia de seguridad ▸ Tus dispositivos en Piru y elige Conectar con un código.",
     "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.": "Este dispositivo aún no tiene la clave de esta copia. El llavero de iCloud la trae de tus otros dispositivos, o puedes escribirla en Ajustes ▸ Dispositivos y copia de seguridad ▸ Copia de seguridad ▸ Clave de la copia.",
+    "New Profile on This Mac": "Nuevo perfil en este Mac",
     "This Mac": "Este Mac",
     "This Mac only": "Solo este Mac",
 }
