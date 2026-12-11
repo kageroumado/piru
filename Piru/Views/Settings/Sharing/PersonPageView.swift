@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sharing ▸ a person: everything about them. Their name on this device, what they see of the
+/// Profiles (Sharing on Android) ▸ a person: everything about them. Their name on this device, what they see of the
 /// owner's journal, their journal when they share it, the check code, and Remove. Choosing
 /// Nothing is how sharing stops.
 struct PersonPageView: View {

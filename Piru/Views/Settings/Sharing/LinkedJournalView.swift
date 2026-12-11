@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A journal shared with the owner, as its mirror holds it: the newest doses first, under who
 /// shares it. The sharer's entries are read-only here; the owner's own can be deleted, and new
-/// ones are logged with the quick log's For chip. Leaving it is on the sharer's page in Sharing.
+/// ones are logged with the quick log's For chip. Leaving it is on the sharer's page in Profiles (Sharing on Android).
 struct LinkedJournalView: View {
     let person: PiruPerson
     @State private var model = LinkedJournalModel()

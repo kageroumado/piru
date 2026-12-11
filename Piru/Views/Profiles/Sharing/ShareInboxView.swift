@@ -85,7 +85,11 @@ private struct IncomingShare: View {
                     Text("This is from a different phone. Add it only if you know who sent it.")
                 } else if opened.sender == .new {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
+                        #if os(Android)
+                            Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
+                        #else
+                            Text("\(name) isn't in Profiles yet. Adding this adds them, so you can share back.")
+                        #endif
                         if directory.showsSyncedOwnerJournal, !syncOn {
                             SwitchTurnsOnLine()
                         }

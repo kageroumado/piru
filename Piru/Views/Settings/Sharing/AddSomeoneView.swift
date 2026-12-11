@@ -202,61 +202,57 @@ private struct AddApartSections: View {
     }
 }
 
-/// Settings ▸ Sharing with nobody added: the add screen itself, under what it is for, with the
-/// way to Your Devices at the foot.
-struct SharingAddScreen: View {
-    let intake: InviteIntake
-    @Environment(\.profileDirectory) private var directory
+#if os(Android)
+    /// Settings ▸ Sharing on Android with nobody added: the add screen itself, under what it is
+    /// for, with the way to Your Devices at the foot.
+    struct SharingAddScreen: View {
+        let intake: InviteIntake
+        @Environment(\.profileDirectory) private var directory
 
-    var body: some View {
-        List {
-            Section {
-                VStack(spacing: Spacing.sm) {
-                    Text("Add someone to share with")
-                        .font(.title2.weight(.semibold))
-                    Text("Each of you chooses what the other sees.")
-                        .foregroundStyle(Theme.secondaryLabel)
+        var body: some View {
+            List {
+                Section {
+                    VStack(spacing: Spacing.sm) {
+                        Text("Add someone to share with")
+                            .font(.title2.weight(.semibold))
+                        Text("Each of you chooses what the other sees.")
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
                 }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-            }
-            .listRowBackground(Color.clear)
-            AddSomeoneSections(intake: intake)
-            #if os(Android)
+                .listRowBackground(Color.clear)
+                AddSomeoneSections(intake: intake)
                 if !ShareNameSection.isNeeded(directory.activeProfile) {
                     OwnerNameSection()
                 }
-            #endif
-            if directory.showsSyncedOwnerJournal {
-                Section {} footer: {
-                    YourDevicesLinkLine()
+                if directory.showsSyncedOwnerJournal {
+                    Section {} footer: {
+                        YourDevicesLinkLine()
+                    }
                 }
             }
         }
     }
-}
 
-/// "Setting up another device of yours? Your Devices", opening Your Devices.
-private struct YourDevicesLinkLine: View {
-    var body: some View {
-        NavigationLink {
-            YourDevicesView()
-        } label: {
-            #if os(Android)
+    /// "Setting up another device of yours? Your Devices", opening Your Devices.
+    private struct YourDevicesLinkLine: View {
+        var body: some View {
+            NavigationLink {
+                YourDevicesView()
+            } label: {
                 Text("Setting up another device of yours? \(Text("Your Devices"))")
-            #else
-                Text("Setting up another device of yours? \(Text("Your Devices").foregroundStyle(Theme.accent))")
-            #endif
+            }
+            .buttonStyle(.plain)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
     }
-}
+#endif
 
-/// The add screen as a sheet: from + in Sharing, and wherever an invite is shown back
-/// (``SheetRoute/pairing(shownTo:)``). Once an invite is taken, the step it leads to takes the
-/// sheet's place, and finishing it closes the sheet.
+/// The add screen as a sheet: from + in Profiles (Sharing on Android), and wherever an invite
+/// is shown back (``SheetRoute/pairing(shownTo:)``). Once an invite is taken, the step it leads to
+/// takes the sheet's place, and finishing it closes the sheet.
 struct AddSomeoneSheet: View {
     var shownTo: UUID?
     @State private var intake = InviteIntake()

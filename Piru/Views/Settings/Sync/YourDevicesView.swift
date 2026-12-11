@@ -242,8 +242,8 @@ private struct SyncJoiningPausedSection: View {
     }
 }
 
-/// Connect with a Code, and while nothing is sent, the way to Sharing for someone who came here
-/// to show their journal to another person.
+/// Connect with a Code, and while nothing is sent, the add screen for someone who came here to
+/// show their journal to another person.
 private struct SyncConnectSection: View {
     let isOn: Bool
     @Environment(\.appNavigator) private var navigator
@@ -273,8 +273,8 @@ private struct SyncConnectSection: View {
         .listRowBackground(CardBackground())
         if !isOn {
             Section {
-                NavigationLink {
-                    SharingView()
+                Button {
+                    navigator.present(.pairing())
                 } label: {
                     Label("Share with Someone Else", systemImage: "person.2")
                 }

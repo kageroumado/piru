@@ -53,6 +53,16 @@ enum ThisDevice {
         }
     }
 
+    /// The + menu item in Profiles that adds a profile kept on this device.
+    static var newProfile: LocalizedStringKey {
+        switch kind {
+        case .iPhone: "New Profile on This iPhone"
+        case .iPad: "New Profile on This iPad"
+        case .mac: "New Profile on This Mac"
+        case .phone: "New Profile on This Phone"
+        }
+    }
+
     static var symbol: String {
         switch kind {
         case .iPhone: "iphone"

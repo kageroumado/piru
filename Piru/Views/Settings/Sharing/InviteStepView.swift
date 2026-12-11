@@ -190,7 +190,12 @@ extension InviteIntake.Notice {
     var message: Text {
         switch self {
         case let .notFound(miss): Text(miss.message)
-        case let .alreadyAdded(name): Text("\(name) is in Sharing already.")
+        case let .alreadyAdded(name):
+            #if os(Android)
+                Text("\(name) is in Sharing already.")
+            #else
+                Text("\(name) is in Profiles already.")
+            #endif
         case let .failed(message): Text(verbatim: message)
         }
     }

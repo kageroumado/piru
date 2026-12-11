@@ -1,27 +1,28 @@
 import SwiftUI
 
-/// Settings ▸ Profiles: the journals kept on this device, one per profile. A row
-/// opens that profile's editor; + adds one. People with their own phone are in
-/// Sharing, which the footer opens.
+/// Settings ▸ Profiles: the people in this app. The owner and the profiles kept on this device
+/// come first, then the people added from their own device. A local row opens its editor and a
+/// person's row opens their page; + adds either kind.
+///
+/// People are listed while the owner's own synced journal is on screen
+/// (``ProfileDirectory/showsSyncedOwnerJournal``), the screen that edits what they see. With the
+/// decoy, a local profile or a person's journal on screen, the list holds the local profiles alone.
 struct ProfilesSettingsView: View {
     @Environment(\.profileDirectory) private var directory
+    @Environment(\.appNavigator) private var navigator
     @State private var addingProfile = false
-    @State private var openingSharing = false
 
     var body: some View {
+        let listsPeople = directory.showsSyncedOwnerJournal
+        let people = listsPeople ? directory.people : []
         List {
-            Section {
-                ForEach(directory.profiles) { profile in
-                    NavigationLink {
-                        ProfileEditorView(editing: profile)
-                    } label: {
-                        ProfileRow(profile: profile)
-                    }
-                }
-            } footer: {
-                ProfilesSharingFooter { openingSharing = true }
+            if listsPeople {
+                PendingAccountJournalSection()
             }
-            .listRowBackground(CardBackground())
+            LocalProfilesSection(profiles: directory.profiles, titled: !people.isEmpty)
+            if !people.isEmpty {
+                PeopleSection(people: people)
+            }
         }
         .themedPage()
         .navigationTitle("Profiles")
@@ -29,40 +30,109 @@ struct ProfilesSettingsView: View {
         .navigationDestination(isPresented: $addingProfile) {
             ProfileEditorView(editing: nil)
         }
-        .navigationDestination(isPresented: $openingSharing) {
-            SharingView()
-        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
+                AddProfileButton(addsSomeone: listsPeople) {
                     addingProfile = true
-                } label: {
-                    Image(systemName: "plus")
+                } addSomeone: {
+                    navigator.present(.pairing())
                 }
-                .accessibilityLabel(Text("Add Profile"))
+            }
+        }
+        .task(id: !people.isEmpty) {
+            if !people.isEmpty {
+                await SyncPeopleModel.shared.refreshWhileVisible()
             }
         }
     }
 }
 
-/// What a profile is, and where the people with their own phone are: Sharing, a tap away.
-private struct ProfilesSharingFooter: View {
-    let openSharing: () -> Void
+/// + : a profile on this device, or, where people are listed, a menu that also adds someone
+/// with their own device.
+private struct AddProfileButton: View {
+    let addsSomeone: Bool
+    let addProfile: () -> Void
+    let addSomeone: () -> Void
 
     var body: some View {
-        Button(action: openSharing) {
-            #if os(Android)
-                Text(
-                    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in \(Text("Sharing")).",
-                )
-            #else
-                Text(
-                    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in \(Text("Sharing").foregroundStyle(Theme.accent)).",
-                )
-            #endif
+        if addsSomeone {
+            Menu {
+                Button(action: addProfile) {
+                    Label(ThisDevice.newProfile, systemImage: ThisDevice.symbol)
+                }
+                Button(action: addSomeone) {
+                    Label("Someone with Their Own Device", systemImage: "person.2")
+                }
+            } label: {
+                Image(systemName: "plus")
+            }
+            .accessibilityLabel(Text("Add Profile"))
+        } else {
+            Button(action: addProfile) {
+                Image(systemName: "plus")
+            }
+            .accessibilityLabel(Text("Add Profile"))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(Text("Opens Sharing"))
+    }
+}
+
+/// The question about the Apple Account's other journal, while one waits for an answer.
+private struct PendingAccountJournalSection: View {
+    @State private var devices = SyncDevicesModel.shared
+
+    var body: some View {
+        if let merge = devices.accountMerge {
+            SyncAccountJournalSection(merge: merge, model: devices)
+        }
+    }
+}
+
+/// The owner and the profiles kept on this device, each opening its editor. Titled with this
+/// device's name only when people follow under their own title.
+private struct LocalProfilesSection: View {
+    let profiles: [PiruProfile]
+    let titled: Bool
+
+    var body: some View {
+        Section {
+            ForEach(profiles) { profile in
+                NavigationLink {
+                    ProfileEditorView(editing: profile)
+                } label: {
+                    ProfileRow(profile: profile)
+                }
+            }
+        } header: {
+            if titled {
+                Text(ThisDevice.title)
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// The people added from their own device, each with what is shared between you, opening their page.
+private struct PeopleSection: View {
+    let people: [PiruPerson]
+    @State private var model = SyncPeopleModel.shared
+
+    var body: some View {
+        let lookAlike = ShareSessionView.sharedNames(people)
+        Section {
+            ForEach(people) { person in
+                NavigationLink {
+                    PersonPageView(personID: person.id)
+                } label: {
+                    SharingPersonRow(
+                        person: person, model: model, offersSync: true,
+                        showsAddedDate: lookAlike.contains(person.id),
+                    )
+                }
+            }
+        } header: {
+            Text("Their Own Devices")
+        }
+        .listRowBackground(CardBackground())
     }
 }
 
@@ -89,5 +159,36 @@ private struct ProfileRow: View {
             }
         }
         .padding(.vertical, Spacing.xxs)
+    }
+}
+
+private enum ProfilesPreview {
+    static let owner = PiruProfile.defaultOwner(name: "Kiri")
+    static let local = PiruProfile.new(name: "Mika", avatar: .monogram(for: "Mika"), color: .teal)
+    static let person = PiruPerson.new(
+        personID: UUID(), name: "Ely", avatar: .monogram(for: "Ely"), color: .violet, publicKey: Data(),
+    )
+}
+
+#Preview("Owner only") {
+    NavigationStack {
+        List {
+            LocalProfilesSection(profiles: [ProfilesPreview.owner], titled: false)
+        }
+        .themedPage()
+        .navigationTitle("Profiles")
+        .inlineNavigationTitle()
+    }
+}
+
+#Preview("Owner, local and linked") {
+    NavigationStack {
+        List {
+            LocalProfilesSection(profiles: [ProfilesPreview.owner, ProfilesPreview.local], titled: true)
+            PeopleSection(people: [ProfilesPreview.person])
+        }
+        .themedPage()
+        .navigationTitle("Profiles")
+        .inlineNavigationTitle()
     }
 }

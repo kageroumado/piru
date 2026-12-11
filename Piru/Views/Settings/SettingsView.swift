@@ -118,36 +118,23 @@ private struct SubstanceNamesSection: View {
 /// the ones about the app; the ones that edit the owner's own data are hidden there
 /// (`ownRecordsOnly()`).
 private struct ScreensSection: View {
-    @Environment(\.profileDirectory) private var directory
-
-    /// Sharing holds the people added from other phones. Profiles' footer leads to it where
-    /// Profiles exists; Android has this row alone.
-    private var showsSharing: Bool {
-        #if os(Android)
-            true
-        #else
-            directory.showsSyncedOwnerJournal
-        #endif
-    }
-
     var body: some View {
         Section {
-            // Android keeps one journal, so Profiles has nothing to hold there, and Sharing is
-            // the one way to the people added from other phones.
-            #if !os(Android)
+            // Profiles lists everyone, the people added from their own device included. Android
+            // keeps one journal and has no Profiles, so Sharing holds those people there.
+            #if os(Android)
+                NavigationLink {
+                    SharingView()
+                } label: {
+                    Label("Sharing", systemImage: "person.2")
+                }
+            #else
                 NavigationLink {
                     ProfilesSettingsView()
                 } label: {
                     Label("Profiles", systemImage: "person.crop.circle")
                 }
             #endif
-            if showsSharing {
-                NavigationLink {
-                    SharingView()
-                } label: {
-                    Label("Sharing", systemImage: "person.2")
-                }
-            }
             NavigationLink {
                 NotificationSettingsView()
             } label: {

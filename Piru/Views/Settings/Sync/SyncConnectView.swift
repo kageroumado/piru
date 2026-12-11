@@ -58,8 +58,8 @@ struct SyncConnectView: View {
     }
 }
 
-/// "Is this someone else's device?", on both faces: the way to Sharing before a code makes two
-/// people's journals one.
+/// "Is this someone else's device?", on both faces: the way to adding them as a person before a
+/// code makes two people's journals one.
 struct SyncWrongDoorSection: View {
     let detail: LocalizedStringKey
     let openSharing: () -> Void
