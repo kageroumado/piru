@@ -88,11 +88,15 @@ struct ToleranceScheduledProjectionTests {
 
         let start = forecast.percent(afterMinutes: 0)
         #expect(forecast.peakPercent > start + 1)
-        for offset: Double in [0, 12 * 60, 24 * 60, 48 * 60, 8 * 1440, 45 * 1440] {
-            let later = try #require(ToleranceStore.simulate(
-                doses: past, params: params, now: now.addingTimeInterval(offset * 60), weightKg: Self.weightKg,
-            )[.cannabinoidCB1])
-            #expect(abs(forecast.percent(afterMinutes: offset) - later.severity * 100) < 0.2)
+        let offsetsHours: [Double] = [0, 12, 24, 48, 192, 1080]
+        for hours in offsetsHours {
+            let offsetMinutes = hours * 60
+            let laterDate = now.addingTimeInterval(hours * 3600)
+            let snapshot = ToleranceStore.simulate(doses: past, params: params, now: laterDate, weightKg: Self.weightKg)
+            let later = try #require(snapshot[.cannabinoidCB1])
+            let forecastPercent = forecast.percent(afterMinutes: offsetMinutes)
+            let replayPercent = later.severity * 100
+            #expect(abs(forecastPercent - replayPercent) < 0.2)
         }
         // The synthetic fixture is intentionally light; choose a target between its current value
         // and its peak. The separate fixture below checks the 10% baseline crossing explicitly.
