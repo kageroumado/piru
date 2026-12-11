@@ -744,6 +744,7 @@ TR: dict[str, str] = {
     "Before %@": "%@ öncesi",
     "before 12:00": "12:00 öncesi",
     "Before a Restore": "Geri yükleme öncesi",
+    "Before an Update": "Güncelleme öncesi",
     "Before You Deleted Everything": "Her şeyi silmeden önce",
     "Befrienders": "Befrienders",
     "Befrienders Kenya": "Befrienders Kenya",

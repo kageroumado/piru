@@ -21,6 +21,12 @@ struct ShareInboxView: View {
         }
         .themedPage()
         .inlineNavigationTitle()
+        .presentationDetents(detents)
+    }
+
+    /// An invite goes on to the choice of what the person sees, which fills the screen.
+    private var detents: Set<PresentationDetent> {
+        if case .pairing = ShareInbox.shared.item { [.large] } else { [.medium, .large] }
     }
 }
 

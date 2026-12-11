@@ -86,7 +86,6 @@ struct SheetRouteView: View {
                 ShareInboxView()
                     .withCancellationCloseButton()
             }
-            .presentationDetents([.medium, .large])
 
         case let .linkedJournal(sharer):
             NavigationStack {

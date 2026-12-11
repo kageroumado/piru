@@ -403,17 +403,22 @@ struct SyncJoinSharePairingTests {
         ))
     }
 
-    /// A confirmed exchange: this device's side of "share instead", and the other device's.
-    private func exchanged(secret: Data? = nil) async throws -> (flow: SyncJoinShareFlow, theirs: SyncJoinShare) {
+    /// A confirmed exchange: this device's side of "share instead", and the other device's. The
+    /// old device holds its QR code's `secret` either way; this device holds it unless the code
+    /// was `typed`.
+    private func exchanged(
+        secret: Data? = nil, typed: Bool = false,
+    ) async throws -> (flow: SyncJoinShareFlow, theirs: SyncJoinShare) {
+        let scanned = typed ? nil : secret
         async let hostSide = host.hosting(code, in: slots, secret: secret)
-        let mine = try await guest.joining(code, in: slots, secret: secret)
+        let mine = try await guest.joining(code, in: slots, secret: scanned)
         let hostSeen = try await hostSide
         let theirs = try #require(SyncJoinShare(
             hostSeen, isHost: true, agreementKey: host.keys.agreementKey, secret: secret, slot: code.slot,
             rendezvous: host.rendezvous(slots),
         ))
         let share = try #require(SyncJoinShare(
-            mine, isHost: false, agreementKey: guest.keys.agreementKey, secret: secret, slot: code.slot,
+            mine, isHost: false, agreementKey: guest.keys.agreementKey, secret: scanned, slot: code.slot,
             rendezvous: guest.rendezvous(slots),
         ))
         let people = SyncJoinPeople(directory: directory, identities: identities)
@@ -426,6 +431,17 @@ struct SyncJoinSharePairingTests {
 
     private var otherKey: Data {
         Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
+    }
+
+    @Test
+    func `A typed code pairs both ways though only the old device holds the QR code's secret`() async throws {
+        let (flow, theirs) = try await exchanged(secret: Data(repeating: 0x2A, count: 16), typed: true)
+        #expect(!flow.share.confirmation.scanned)
+        try await theirs.send()
+        #expect(await flow.theirRequest())
+        flow.confirmWords()
+        #expect(await flow.pair() == .paired(name: "Kiri"))
+        #expect(try await theirs.answer(until: .now + .seconds(5)) == .accepted)
     }
 
     @Test

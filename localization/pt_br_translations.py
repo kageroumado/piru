@@ -781,6 +781,7 @@ PT_BR: dict[str, str] = {
     "Before %@": "Antes de %@",
     "Before You Deleted Everything": "Antes de você apagar tudo",
     "Before a Restore": "Antes de uma restauração",
+    "Before an Update": "Antes de uma atualização",
     "Befrienders": "Befrienders",
     "Befrienders Kenya": "Befrienders Kenya",
     "Below model threshold": "Abaixo do limiar do modelo",

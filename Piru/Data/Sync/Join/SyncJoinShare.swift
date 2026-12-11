@@ -39,8 +39,12 @@ struct SyncJoinShare {
         _ confirmation: SyncJoinConfirmation, isHost: Bool, agreementKey: Curve25519.KeyAgreement.PrivateKey,
         secret: Data?, slot: String, rendezvous: any SyncJoinRendezvous,
     ) {
+        // The old device always holds its QR code's secret and a device that typed the code holds
+        // none, so the secret goes into the boxes only when the exchange proved both hold it.
         guard confirmation.otherOwner(isHost: isHost) != nil,
-              let seal = SyncJoinShareSeal(confirmation, isHost: isHost, mine: agreementKey, secret: secret)
+              let seal = SyncJoinShareSeal(
+                  confirmation, isHost: isHost, mine: agreementKey, secret: confirmation.scanned ? secret : nil,
+              )
         else { return nil }
         self.confirmation = confirmation
         self.isHost = isHost

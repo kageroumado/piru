@@ -338,14 +338,11 @@ private struct SyncGuestWaitingSection: View {
             if !confirmation.scanned {
                 SyncCheckWords(words: confirmation.words)
                     .listRowInsets(EdgeInsets())
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
             Label { Text("Connecting…") } icon: { ProgressView() }
         } footer: {
-            if confirmation.scanned {
-                Text("Waiting for \(confirmation.host.name) to add this device.")
-            } else {
-                Text("Waiting for \(confirmation.host.name) to confirm the same words.")
-            }
+            Text("Waiting for \(confirmation.host.name) to add this device.")
         }
         .listRowBackground(CardBackground())
     }

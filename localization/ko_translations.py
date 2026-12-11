@@ -789,6 +789,7 @@ KO = {
     "Before %@": "%@ 이전",
     "before 12:00": "12:00 이전",
     "Before a Restore": "복원 전에",
+    "Before an Update": "업데이트 전에",
     "Before You Deleted Everything": "모두 삭제하기 전 상태",
     "Befrienders": "Befrienders",
     "Befrienders Kenya": "Befrienders 케냐",

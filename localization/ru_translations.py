@@ -1870,6 +1870,7 @@ RU = {
     "%lld records": "записей: %lld",
     "Auto-recovered Data": "Автоматически восстановленные данные",
     "Before a Restore": "Перед восстановлением",
+    "Before an Update": "Перед обновлением",
     "Before You Deleted Everything": "Перед удалением всего",
     "Checking for recoverable copies…": "Поиск восстанавливаемых копий…",
     "Couldn't Prepare Logs": "Не удалось подготовить журналы",

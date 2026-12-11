@@ -19,6 +19,7 @@ struct SyncWireCard: View {
             )
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.xl)
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             .accessibilityHidden(true)
             Toggle(isOn: Binding(get: { isOn }, set: { toggle($0) })) {
                 Text("Send & Receive Journal")

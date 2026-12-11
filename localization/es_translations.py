@@ -885,6 +885,7 @@ ES = {
     "Before %@": "Antes de %@",
     "before 12:00": "antes de las 12:00",
     "Before a Restore": "Antes de una restauración",
+    "Before an Update": "Antes de una actualización",
     "Before You Deleted Everything": "Antes de que lo eliminaras todo",
     "Befrienders": "Befrienders",
     "Befrienders Kenya": "Befrienders Kenya",
