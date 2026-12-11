@@ -236,10 +236,12 @@ struct SyncPersonCardTests {
     func `A card that renames a person to the name of a profile on this device keeps their name`() async throws {
         let pair = try Pair()
         let local = try pair.kiri.addProfile(name: "Robin")
-        for name in [pair.kiri.owner.name, local.name] {
-            let card = SyncPersonCard(name: name, avatarKind: .emoji, avatarText: "🦊", photo: nil)
+        // Each card brings a new avatar, so it is taken while the name stays.
+        for (name, emoji) in [(pair.kiri.owner.name, "🦊"), (local.name, "🐻")] {
+            let card = SyncPersonCard(name: name, avatarKind: .emoji, avatarText: emoji, photo: nil)
             #expect(try await pair.take(card) == .taken)
             #expect(pair.samOnKiri?.profile.name == "Sam")
+            #expect(pair.samOnKiri?.profile.avatar.text == emoji)
         }
     }
 }

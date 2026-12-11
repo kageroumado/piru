@@ -74,6 +74,7 @@ struct PiruSchemaTests {
             context.insert(NotificationPreferences())
             context.insert(RoutineOccurrence(substance: "Caffeine", route: .oral, dueDay: .now))
             context.insert(SessionNote(text: "Private note", session: session))
+            context.insert(SessionAudienceMember(person: UUID(), session: session))
             context.insert(LabMeasurement(value: 100, note: "Private result"))
             try context.save()
             for model in PiruSchema.models { #expect(try Self.count(model, in: context) > 0) }
