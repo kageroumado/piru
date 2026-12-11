@@ -765,6 +765,8 @@ RU = {
     'Define a unit like "1 capsule = 30 mg" and it appears in the dose picker for that substance. Log half a capsule, get 15 mg.': "Определи единицу вида «1 капсула = 30 мг», и она появится в выборе дозы для этого вещества. Запишешь половину капсулы — получишь 15 мг.",
     "Approximate amount": "Приблизительное количество",
     "Unknown amount": "Неизвестное количество",
+    "Don’t count against my inventory": "Не учитывать в моих запасах",
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": "Включай эту настройку, только если используешь чужие запасы, а не свои.",
     "unknown amount": "неизвестное количество",
     "Logs the dose with no number; it stays out of curves, totals, and tolerance.": "Записывает дозу без числа; она не попадает в кривые, итоги и толерантность.",
     "Logged with no number, so it stays out of curves, totals, and tolerance.": "Записано без числа, поэтому не попадает в кривые, итоги и толерантность.",

@@ -2781,6 +2781,8 @@ KO = {
     "Unknown": "알 수 없음",
     "unknown amount": "알 수 없는 양",
     "Unknown amount": "알 수 없는 양",
+    "Don’t count against my inventory": "내 재고에서 차감하지 않기",
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": "내 재고가 아닌 다른 사람의 재고를 사용하는 경우에만 켜세요.",
     "unknown date": "알 수 없는 날짜",
     "Unlikely to dominate": "주도할 가능성 낮음",
     "Unlink %@'s Session": "%@의 세션 연결 해제",

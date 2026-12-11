@@ -1619,6 +1619,11 @@ T = {
     # ---- Approximate dose flag ----
     "Approximate amount": ("近似用量", "近似用量"),
     "Unknown amount": ("用量未知", "用量未知"),
+    "Don’t count against my inventory": ("不计入我的库存", "不計入我的庫存"),
+    "Only toggle this if you’re using someone else’s stock instead of your personal stock.": (
+        "仅在你使用他人库存而非个人库存时开启此项。",
+        "僅在你使用他人庫存而非個人庫存時開啟此項。",
+    ),
     "unknown amount": ("用量未知", "用量未知"),
     "Logs the dose with no number; it stays out of curves, totals, and tolerance.": (
         "不记录数值；这条记录不会计入曲线、总量和耐受性。",
@@ -9308,6 +9313,8 @@ if __name__ == "__main__":
         "A profile needs a name.",
         "Profiles",
         "Manage Profiles…",
+        "Don’t count against my inventory",
+        "Only toggle this if you’re using someone else’s stock instead of your personal stock.",
         "Profile: %@",
         "Profile",
         "%@'s journal",

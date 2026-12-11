@@ -1,0 +1,156 @@
+Show the opt-out only when inventory is tracked and let journal edits preserve the choice.
+
+diff --git a/Piru/Data/Services/DoseTrayModel.swift b/Piru/Data/Services/DoseTrayModel.swift
+index 490bbcff..3d09052d 100644
+--- a/Piru/Data/Services/DoseTrayModel.swift
++++ b/Piru/Data/Services/DoseTrayModel.swift
+@@ -50,6 +50,7 @@ final class DoseTrayModel {
+     var staged: [StagedDose] = []
+     var time: TrayTime = .now
+     var tags: Set<String> = []
++    var doesNotCountAgainstInventory = false
+     var location: PickedLocation?
+     /// What was eaten before this dose. Tray-wide like the location, but committed
+     /// only onto oral doses: it is the stomach an oral dose waits in.
+diff --git a/Piru/Utilities/SessionEditingService.swift b/Piru/Utilities/SessionEditingService.swift
+index afb9dca4..7f6ce796 100644
+--- a/Piru/Utilities/SessionEditingService.swift
++++ b/Piru/Utilities/SessionEditingService.swift
+@@ -144,6 +144,7 @@ final class SessionEditingService {
+         entry.displayNameSnapshot = DoseTitle.snapshot(canonicalName: entry.substance, isomer: draft.isomer, releaseForm: entry.releaseForm)
+         entry.timestamp = draft.timestamp
+         entry.isUnknownDose = draft.isUnknownDose
++        entry.doesNotCountAgainstInventory = draft.doesNotCountAgainstInventory
+         entry.isApproximate = draft.isApproximate && !draft.isUnknownDose
+         entry.amountDeviation = draft.parsedDeviation
+         entry.notes = draft.notes.isEmpty ? nil : draft.notes
+diff --git a/Piru/Views/Journal/EntryDetailView.swift b/Piru/Views/Journal/EntryDetailView.swift
+index c0431e09..4649162c 100644
+--- a/Piru/Views/Journal/EntryDetailView.swift
++++ b/Piru/Views/Journal/EntryDetailView.swift
+@@ -19,6 +19,7 @@ struct EntryDetailView: View {
+     @Environment(\.appNavigator) private var navigator
+     @Environment(\.sessionEditingService) private var editing
+     @Query private var substanceColors: [SubstanceColor]
++    @Query private var inventoryItems: [InventoryItem]
+ 
+     let entry: DoseEntry
+ 
+@@ -99,6 +100,7 @@ struct EntryDetailView: View {
+                         substance: substanceInfo,
+                         substanceColor: substanceColor,
+                         tint: currentTint,
++                        showsInventoryOptOut: !inventoryItems.isEmpty,
+                         showColorPicker: $showColorPicker,
+                         showLocationPicker: $showLocationPicker,
+                         showingDeleteConfirmation: $showingDeleteConfirmation,
+diff --git a/Piru/Views/Journal/EntryDraft.swift b/Piru/Views/Journal/EntryDraft.swift
+index 15ed6a8f..9eae643b 100644
+--- a/Piru/Views/Journal/EntryDraft.swift
++++ b/Piru/Views/Journal/EntryDraft.swift
+@@ -28,6 +28,7 @@ final class EntryDraft {
+     /// The dose has no amount at all — committed as `amount = 0` with
+     /// ``DoseEntry/isUnknownDose`` set, and the amount field is irrelevant.
+     var isUnknownDose = false
++    var doesNotCountAgainstInventory = false
+ 
+     /// Whether Done may commit: an unknown dose needs no number; any other needs
+     /// a parseable, positive one.
+@@ -102,6 +103,7 @@ final class EntryDraft {
+         isApproximate = entry.isApproximate
+         deviation = entry.amountDeviation.map { DecimalInput.editingText($0) } ?? ""
+         isUnknownDose = entry.isUnknownDose
++        doesNotCountAgainstInventory = entry.doesNotCountAgainstInventory
+         if entry.isUnknownDose { amount = "" }
+         meal = entry.meal
+         injectionSite = entry.injectionSite
+diff --git a/Piru/Views/Journal/EntryEditContent.swift b/Piru/Views/Journal/EntryEditContent.swift
+index 194b3932..3e6512b3 100644
+--- a/Piru/Views/Journal/EntryEditContent.swift
++++ b/Piru/Views/Journal/EntryEditContent.swift
+@@ -9,6 +9,7 @@ struct EntryEditContent: View {
+     let substance: Substance?
+     let substanceColor: Color
+     let tint: P3Color
++    let showsInventoryOptOut: Bool
+     @Binding var showColorPicker: Bool
+     @Binding var showLocationPicker: Bool
+     @Binding var showingDeleteConfirmation: Bool
+@@ -82,6 +83,15 @@ struct EntryEditContent: View {
+                     amountFocused = false
+                 }
+             }
++            if showsInventoryOptOut {
++                Toggle(isOn: $draft.doesNotCountAgainstInventory) {
++                    VStack(alignment: .leading, spacing: Spacing.xxs) {
++                        Text("Don’t count against my inventory")
++                        Text("Only toggle this if you’re using someone else’s stock instead of your personal stock.")
++                            .captionSecondary()
++                    }
++                }
++            }
+             Picker("Route", selection: $draft.route) {
+                 ForEach(availableRoutes) { route in
+                     Text(route.localizedName).tag(route)
+diff --git a/Piru/Views/QuickLog/DoseTrayViews.swift b/Piru/Views/QuickLog/DoseTrayViews.swift
+index db541303..7e2d6a9d 100644
+--- a/Piru/Views/QuickLog/DoseTrayViews.swift
++++ b/Piru/Views/QuickLog/DoseTrayViews.swift
+@@ -122,15 +122,20 @@ struct TrayCommitBar: View {
+ 
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     @Environment(\.profileDirectory) private var directory
++    @Query(sort: \InventoryItem.createdAt) private var inventoryItems: [InventoryItem]
+ 
+     var body: some View {
+         VStack(spacing: 0) {
+             if !dynamicTypeSize.isAccessibilitySize {
+                 TrayWarningBanner(model: model, content: content)
+                 TrayMetaChips(model: model, content: content)
++            }
++            if inventoryItems.isEmpty {
+                 commitButton
+-                    .padding(.top, 14)
++                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : 14)
+             } else {
++                inventoryToggle
++                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : 14)
+                 commitButton
+             }
+         }
+@@ -138,6 +143,15 @@ struct TrayCommitBar: View {
+ 
+     // MARK: Commit
+ 
++    private var inventoryToggle: some View {
++        Toggle(isOn: $model.doesNotCountAgainstInventory) {
++            Text("Don’t count against my inventory")
++                .lineLimit(1)
++                .fontWeight(model.doesNotCountAgainstInventory ? .bold : .regular)
++        }
++        .padding(.bottom, Spacing.sm)
++    }
++
+     private var commitButton: some View {
+         Button(action: onCommit) {
+             Text(commitLabel)
+diff --git a/Piru/Views/QuickLog/QuickLogView.swift b/Piru/Views/QuickLog/QuickLogView.swift
+index 5a517af4..94035ad4 100644
+--- a/Piru/Views/QuickLog/QuickLogView.swift
++++ b/Piru/Views/QuickLog/QuickLogView.swift
+@@ -519,6 +519,7 @@ struct QuickLogView: View {
+         let tags = Array(tray.tags)
+         let location = tray.location
+         let meal = tray.meal
++        let doesNotCountAgainstInventory = tray.doesNotCountAgainstInventory
+         let fixedOrder = quickLogFixedOrder
+         let context = modelContext
+         let recentEntries = Array(allEntries)
+@@ -548,6 +549,7 @@ struct QuickLogView: View {
+ 
+             for item in stagedItems {
+                 let entry = item.makeEntry(timestamp: sharedTime, tags: tags, meal: meal, location: location)
++                entry.doesNotCountAgainstInventory = doesNotCountAgainstInventory
+                 batch.append((entry, item.librarySubstance))
+ 
+                 // Record each component's chip amount (not the merged total) so
