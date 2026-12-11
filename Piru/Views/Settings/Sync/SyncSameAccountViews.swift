@@ -73,8 +73,7 @@ struct SyncAccountOfferSection: View {
                 }
                 Button {
                     Task(name: "Add this device to the account's journal") {
-                        await model.turnOn()
-                        if model.accountMerge != nil {
+                        if await model.turnOn() == .asksAboutMerge {
                             navigator.present(.syncAccountMerge)
                         }
                     }

@@ -10,8 +10,6 @@ struct SyncAddDeviceView: View {
     var openSharing: (() -> Void)?
     @Environment(\.appNavigator) private var navigator
     @State private var model = SyncAddDeviceModel()
-    /// When the sheet opened: a merge on record from after it is this join's.
-    @State private var opened = Date()
 
     var body: some View {
         List {
@@ -39,14 +37,14 @@ struct SyncAddDeviceView: View {
                 SyncHostConfirmSection(confirmation: confirmation, model: model)
             case let .confirmingMerge(confirmation):
                 if let question = model.shareQuestion {
-                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                    SyncShareQuestionSection(question: question, share: model)
                 } else {
-                    SyncMergeQuestionSection(confirmation: confirmation, isHost: true, share: model.shareControls) {
+                    SyncMergeQuestionSection(confirmation: confirmation, isHost: true, share: model) {
                         Task(name: "Merge the journals") { await model.match() }
                     }
                 }
             case let .added(name):
-                if let merge = SyncMergeUndoStore.current(), merge.mergedAt >= opened {
+                if model.mergedJournals {
                     SyncJoinOutcomeSection(
                         symbol: "arrow.triangle.merge", title: "Journals Merged",
                         detail: "On this device and \(name). To undo, open Your Devices.",
@@ -59,9 +57,9 @@ struct SyncAddDeviceView: View {
                 }
             case let .asksToShare(name):
                 if let question = model.shareQuestion {
-                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                    SyncShareQuestionSection(question: question, share: model)
                 } else {
-                    SyncShareAskSection(name: name, share: model.shareControls)
+                    SyncShareAskSection(name: name, share: model)
                 }
             case let .askedToShare(name):
                 SyncJoinShareAskedSection(name: name)

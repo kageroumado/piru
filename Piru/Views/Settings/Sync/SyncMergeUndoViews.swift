@@ -58,8 +58,6 @@ struct SyncAccountJournalSection: View {
     let model: SyncDevicesModel
     /// The two journals became one.
     var merged: () -> Void = {}
-    /// Merge Both Journals ran and the question still waits.
-    @State private var notMerged = false
 
     var body: some View {
         Section {
@@ -73,16 +71,13 @@ struct SyncAccountJournalSection: View {
             }
             if model.mergeCopyFailed {
                 SyncFailureLine(text: SyncJoinProblem.noCopy.message)
-            } else if model.actionFailed || notMerged {
+            } else if model.actionFailed || model.accountMergeStillAsks {
                 SyncFailureLine(text: "That didn't work. Unlock this device, check your connection and try again.")
             }
             Button {
                 Task(name: "Merge into the account's journal") {
-                    await model.confirmAccountMerge()
-                    if model.accountMerge == nil, !model.actionFailed {
+                    if await model.confirmAccountMerge() == .merged {
                         merged()
-                    } else {
-                        notMerged = !model.actionFailed
                     }
                 }
             } label: {
@@ -137,6 +132,16 @@ struct SyncMergeUndoSection: View {
             if model.mergeUndoBlocked == nil {
                 Button("Undo Merge") { asking = true }
                     .disabled(model.isBusy)
+                    .confirmationDialog(
+                        String(localized: "Undo the merge with \(partners)?"), isPresented: $asking,
+                        titleVisibility: .visible,
+                    ) {
+                        Button("Undo Merge", role: .destructive) {
+                            Task(name: "Undo the merge") { await model.undoMerge() }
+                        }
+                    } message: {
+                        Text("This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies.")
+                    }
             }
         } footer: {
             if model.actionFailed {
@@ -144,15 +149,6 @@ struct SyncMergeUndoSection: View {
             }
         }
         .listRowBackground(CardBackground())
-        .confirmationDialog(
-            String(localized: "Undo the merge with \(partners)?"), isPresented: $asking, titleVisibility: .visible,
-        ) {
-            Button("Undo Merge", role: .destructive) {
-                Task(name: "Undo the merge") { await model.undoMerge() }
-            }
-        } message: {
-            Text("This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies.")
-        }
     }
 }
 

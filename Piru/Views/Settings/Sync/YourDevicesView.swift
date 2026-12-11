@@ -3,28 +3,12 @@ import SwiftUI
 /// Devices & Backup ▸ Your Devices: the picture of where this device's journal goes, the switch,
 /// the journal's devices, and Connect with a Code.
 struct YourDevicesView: View {
-    @Environment(\.appNavigator) private var navigator
-    @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
     @State private var model = SyncDevicesModel.shared
     @State private var people = SyncPeopleModel.shared
     @State private var waitedFor: Double = 0
     @State private var turningOff = false
-
-    private var otherDevices: [SyncMembershipRecord.Member] {
-        model.devices.filter { $0.device != model.thisDevice }
-    }
-
-    private var wirePeople: [SyncWirePerson] {
-        let gets = Set(people.status.sharedWith)
-        let gives = people.status.sharers
-        return gets.union(gives).sorted { $0.uuidString < $1.uuidString }.compactMap { id in
-            directory.person(id: id).map {
-                SyncWirePerson(id: id, profile: $0.profile, gets: gets.contains(id), gives: gives.contains(id))
-            }
-        }
-    }
 
     var body: some View {
         List {
@@ -41,7 +25,7 @@ struct YourDevicesView: View {
                 // While the account's question waits, the switch is on and nothing is exchanged:
                 // the picture is the one for off.
                 SyncWireCard(
-                    isOn: isOn && model.accountMerge == nil, devices: otherDevices, people: wirePeople,
+                    isOn: isOn && model.accountMerge == nil, devices: model.otherDevices, people: people.wirePeople,
                     isBusy: model.isBusy, toggle: toggle,
                 )
                 if isOn, since > 0, waitedFor == since {
@@ -74,22 +58,18 @@ struct YourDevicesView: View {
                 Task(name: "Turn off sending and receiving") { await model.turnOff() }
             }
         } message: {
-            let names = otherDevices.map(\.displayName) + wirePeople.map(\.profile.name)
+            let names = model.otherDevices.map(\.displayName) + people.wirePeople.map(\.profile.name)
             Text("This device stops exchanging journals with \(names.formatted(.list(type: .and))). Nothing is deleted. Turn it back on anytime to catch up.")
         }
-        .task(id: navigator.sheetStack.count) {
-            await model.load()
-            await people.load()
-        }
-        // A device another one added or removed, and a person's share or answer, show while the
-        // screen is open.
+        // Loaded on arrival and whenever the switch moves. The flows behind Connect with a Code
+        // reload the device list when they finish; while the switch is on, a device another one
+        // added or removed, and a person's share or answer, show as the screen stays open.
         .task(id: isOn) {
-            guard isOn else { return }
-            while !Task.isCancelled {
-                await SyncCoordinator.shared.passReadingPeople()
-                await model.load()
+            await model.load()
+            if isOn {
+                await people.refreshWhileVisible()
+            } else {
                 await people.load()
-                try? await Task.sleep(for: SyncPeopleModel.visibleRefresh)
             }
         }
         .task(id: since) { waitedFor = await SyncSameAccountWait.waited(since: since) }
@@ -100,7 +80,7 @@ struct YourDevicesView: View {
     private func toggle(_ on: Bool) {
         if on {
             Task(name: "Turn on sending and receiving") { await model.turnOn() }
-        } else if otherDevices.isEmpty, wirePeople.isEmpty {
+        } else if !model.turnOffNeedsAsking {
             Task(name: "Turn off sending and receiving") { await model.turnOff() }
         } else {
             turningOff = true
@@ -148,7 +128,9 @@ private struct SyncDevicesSection: View {
                 NavigationLink {
                     SyncDeviceDetailView(member: member, isThisDevice: isThisDevice)
                 } label: {
-                    SyncDeviceRow(member: member, isThisDevice: isThisDevice, revision: model.revision)
+                    SyncDeviceRow(
+                        member: member, isThisDevice: isThisDevice, lastHeard: model.lastHeard[member.device],
+                    )
                 }
             }
         }
@@ -160,8 +142,8 @@ private struct SyncDevicesSection: View {
 struct SyncDeviceRow: View {
     let member: SyncMembershipRecord.Member
     let isThisDevice: Bool
-    /// Moves on every load, so the last update is read again.
-    let revision: Int
+    /// When the device was last heard from.
+    let lastHeard: Date?
 
     var body: some View {
         Label {
@@ -170,7 +152,7 @@ struct SyncDeviceRow: View {
                 Group {
                     if isThisDevice {
                         Text(ThisDevice.title)
-                    } else if let heard = SyncActivity.lastHeard(from: member.device) {
+                    } else if let heard = lastHeard {
                         Text("Updated \(heard, format: .relative(presentation: .named))")
                     } else {
                         Text("Added \(member.addedDate, format: .dateTime.day().month().year())")
@@ -199,19 +181,19 @@ private struct SyncUnreadableSection: View {
             }
             Button("Start Over on This Device…", role: .destructive) { asking = true }
                 .disabled(model.isBusy)
+                .confirmationDialog("Start over on this device?", isPresented: $asking, titleVisibility: .visible) {
+                    Button("Start Over", role: .destructive) {
+                        Task(name: "Start over on this device") { await model.reset() }
+                    }
+                } message: {
+                    Text("Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.")
+                }
         } footer: {
             if model.actionFailed {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
             }
         }
         .listRowBackground(CardBackground())
-        .confirmationDialog("Start over on this device?", isPresented: $asking, titleVisibility: .visible) {
-            Button("Start Over", role: .destructive) {
-                Task(name: "Start over on this device") { await model.reset() }
-            }
-        } message: {
-            Text("Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.")
-        }
     }
 }
 

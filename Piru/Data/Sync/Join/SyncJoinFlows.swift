@@ -38,10 +38,14 @@ final class SyncDevicesModel {
 
     private(set) var devices: [SyncMembershipRecord.Member] = []
     private(set) var thisDevice: SyncDeviceID?
+    /// ``devices`` without this one: who turning the switch off stops exchanging with.
+    private(set) var otherDevices: [SyncMembershipRecord.Member] = []
+    /// When each other device was last heard from (``SyncActivity``), as of the last ``load()``.
+    private(set) var lastHeard: [SyncDeviceID: Date] = [:]
+    /// When this device last finished a pass, as of the last ``load()``.
+    private(set) var lastPass: Date?
     /// This device's membership record is there and cannot be read: sync is off until Remove This Device.
     private(set) var unreadable = false
-    /// Moves on every ``load()``, so rows reading ``SyncActivity`` read it again.
-    private(set) var revision = 0
     /// Active devices of the account's journal besides this one: what turning the switch on joins.
     private(set) var accountDevices = 0
     /// A removal retired the journal's admission key and none is current, on a build that joins
@@ -65,27 +69,59 @@ final class SyncDevicesModel {
     private(set) var needsRestart = false
     /// ``confirmAccountMerge()`` stopped because the copy of this device's journal could not be made.
     private(set) var mergeCopyFailed = false
+    /// ``confirmAccountMerge()`` ran without an error and the account's question still waits.
+    private(set) var accountMergeStillAsks = false
     private let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+
+    /// What ``turnOn()`` led to.
+    enum TurnOnOutcome {
+        /// Another device action was in flight: nothing ran.
+        case ignored
+        case on
+        /// The switch is on and sync waits for the answer to ``accountMerge``.
+        case asksAboutMerge
+    }
+
+    /// What ``confirmAccountMerge()`` led to.
+    enum AccountMergeOutcome {
+        /// Another device action was in flight, or no question waits: nothing ran.
+        case ignored
+        case merged
+        /// The merge failed (``actionFailed``, ``mergeCopyFailed``).
+        case failed
+        /// The merge ran and the question still waits (``accountMergeStillAsks``).
+        case stillAsks
+    }
+
+    /// Whether turning the switch off asks first: this device exchanges its journal with
+    /// another device or a person.
+    var turnOffNeedsAsking: Bool {
+        !otherDevices.isEmpty || !SyncPeopleModel.shared.wirePeople.isEmpty
+    }
 
     /// The switch, on: starts sync here and lists this device as the journal's first. On a device
     /// that holds entries while the account has a journal, sync waits on ``accountMerge``.
-    func turnOn() async {
-        guard !isBusy else { return }
+    @discardableResult
+    func turnOn() async -> TurnOnOutcome {
+        guard !isBusy else { return .ignored }
         isBusy = true
         actionFailed = false
         defer { isBusy = false }
         _ = await SyncCoordinator.shared.turnOn()
         await load()
         await SyncPeopleModel.shared.load()
+        return accountMerge == nil ? .on : .asksAboutMerge
     }
 
     /// The person said to merge the two: sets a copy of this device's aside, joins the
     /// account's journal and merges into it.
-    func confirmAccountMerge() async {
-        guard !isBusy, accountMerge != nil else { return }
+    @discardableResult
+    func confirmAccountMerge() async -> AccountMergeOutcome {
+        guard !isBusy, accountMerge != nil else { return .ignored }
         isBusy = true
         actionFailed = false
         mergeCopyFailed = false
+        accountMergeStillAsks = false
         defer { isBusy = false }
         do {
             try await SyncCoordinator.shared.answerAccountMerge(merging: true)
@@ -97,12 +133,19 @@ final class SyncDevicesModel {
         await load()
         if accountMerge == nil { SyncPeopleModel.shared.mergeAnswered() }
         await SyncPeopleModel.shared.load()
+        if actionFailed { return .failed }
+        guard accountMerge == nil else {
+            accountMergeStillAsks = true
+            return .stillAsks
+        }
+        return .merged
     }
 
     /// The person keeps the journals separate: this device syncs its own and nothing is merged.
     func declineAccountMerge() async {
         guard !isBusy, accountMerge != nil else { return }
         isBusy = true
+        accountMergeStillAsks = false
         defer { isBusy = false }
         try? await SyncCoordinator.shared.answerAccountMerge(merging: false)
         await load()
@@ -168,28 +211,67 @@ final class SyncDevicesModel {
         accountDevices = await SyncCoordinator.shared.accountDeviceCount()
     }
 
+    /// Reads the device list and the merge state again. Screens that show them reload every few
+    /// seconds while open, so each field is set only when its value changed: an `@Observable`
+    /// set notifies its readers even when the value is equal.
     func load() async {
-        revision += 1
-        unreadable = await SyncCoordinator.shared.membershipUnreadable
-        accountMerge = await SyncCoordinator.shared.accountMerge
-        mergeUndo = SyncMergeUndoStore.current()
-        mergeUndoBlocked = await SyncCoordinator.shared.mergeUndoBlocked()
-        guard let context = await SyncCoordinator.shared.joinContext else {
+        let coordinator = SyncCoordinator.shared
+        var unreadable = await coordinator.membershipUnreadable
+        let accountMerge = await coordinator.accountMerge
+        let mergeUndo = SyncMergeUndoStore.current()
+        let mergeUndoBlocked = await coordinator.mergeUndoBlocked()
+        // A list that cannot be read keeps the devices last read.
+        var devices = self.devices
+        var thisDevice = self.thisDevice
+        var joiningPaused = self.joiningPaused
+        if let context = await coordinator.joinContext {
+            do {
+                let record = try await coordinator.foundRecord(context, name: SyncDeviceInfo.name)
+                let resolved = try record.resolve()
+                devices = resolved.active
+                thisDevice = context.identity.device
+                joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
+            } catch {
+                unreadable = error is SyncMembershipStore.Unreadable
+                log.error("Device list unavailable: \(String(describing: error), privacy: .public)")
+            }
+        } else {
             devices = []
             thisDevice = nil
             joiningPaused = false
-            return
         }
-        do {
-            let record = try await SyncCoordinator.shared.foundRecord(context, name: SyncDeviceInfo.name)
-            let resolved = try record.resolve()
-            devices = resolved.active
-            thisDevice = context.identity.device
-            joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
-        } catch {
-            unreadable = error is SyncMembershipStore.Unreadable
-            log.error("Device list unavailable: \(String(describing: error), privacy: .public)")
+        update(\.unreadable, to: unreadable)
+        update(\.accountMerge, to: accountMerge)
+        if accountMerge == nil {
+            update(\.accountMergeStillAsks, to: false)
         }
+        update(\.mergeUndo, to: mergeUndo)
+        update(\.mergeUndoBlocked, to: mergeUndoBlocked)
+        update(\.devices, to: devices)
+        update(\.thisDevice, to: thisDevice)
+        update(\.otherDevices, to: devices.filter { $0.device != thisDevice })
+        update(\.joiningPaused, to: joiningPaused)
+        update(\.lastHeard, to: SyncActivity.heard)
+        update(\.lastPass, to: SyncActivity.lastPass)
+    }
+
+    /// Sets `property` only when `value` differs from it, so its readers redraw only on a change.
+    private func update<Value: Equatable>(
+        _ property: ReferenceWritableKeyPath<SyncDevicesModel, Value>, to value: Value,
+    ) {
+        if self[keyPath: property] != value {
+            self[keyPath: property] = value
+        }
+    }
+
+    /// How Connect with a Code opens on this device: on its own code when its journal has other
+    /// devices or this device holds records, and whether it can switch to taking a code.
+    func connectOpening(in modelContext: ModelContext) async -> SyncConnectOpening {
+        await load()
+        let canTake = devices.count <= 1
+        // A store that cannot be counted is treated as holding a journal.
+        let holdsJournal = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true
+        return SyncConnectOpening(showsCode: !canTake || holdsJournal, canTakeCode: canTake)
     }
 
     /// Signs `device`'s removal into the record, which retires the journal's admission key and
@@ -236,21 +318,34 @@ final class SyncDevicesModel {
         await SyncCoordinator.shared.pass()
     }
 
-    /// Remove This Device: a fresh journal from this device's data, which the other devices join again.
-    func reset() async {
-        guard !isBusy else { return }
+    /// Remove This Device: a fresh journal from this device's data, which the other devices join
+    /// again. `true` when it was done.
+    @discardableResult
+    func reset() async -> Bool {
+        guard !isBusy else { return false }
         isBusy = true
         actionFailed = false
         defer { isBusy = false }
+        var done = true
         do {
             try await SyncCoordinator.shared.resetSync(leavingAccount: true)
         } catch {
+            done = false
             actionFailed = true
             log.error("Sync not reset: \(String(describing: error), privacy: .public)")
         }
         await load()
         await SyncPeopleModel.shared.load()
+        return done
     }
+}
+
+/// How Connect with a Code opens (``SyncDevicesModel/connectOpening(in:)``).
+struct SyncConnectOpening: Equatable {
+    /// The sheet opens on this device's own code, and otherwise on taking the other device's.
+    let showsCode: Bool
+    /// The sheet can switch to taking the other device's code: this journal has no other devices.
+    let canTakeCode: Bool
 }
 
 /// Connect with a Code, on the device that has the journal: turns sync on if it is off, shows a code and
@@ -288,6 +383,9 @@ final class SyncAddDeviceModel {
     }
 
     private(set) var phase = Phase.starting
+    /// The device in ``Phase/added(name:)`` brought entries of its own, and the merge of the two
+    /// journals is on record.
+    private(set) var mergedJournals = false
     /// This device's side of "share instead", once the exchange confirmed and both journals
     /// name an owner to pair with.
     private var sharing: SyncJoinShareFlow?
@@ -382,10 +480,11 @@ final class SyncAddDeviceModel {
         guard turnedSyncOn else { return }
         turnedSyncOn = false
         Task(name: "Sync off after Connect with a Code") {
-            guard await SyncCoordinator.shared.accountMerge == nil else { return }
-            await SyncDevicesModel.shared.load()
-            guard SyncDevicesModel.shared.devices.count <= 1 else { return }
-            await SyncDevicesModel.shared.turnOff()
+            let devices = SyncDevicesModel.shared
+            // Loaded either way: Your Devices shows the switch this sheet turned on.
+            await devices.load()
+            guard devices.accountMerge == nil, devices.devices.count <= 1 else { return }
+            await devices.turnOff()
         }
     }
 
@@ -438,6 +537,7 @@ final class SyncAddDeviceModel {
             }
             try? await link.rendezvous.spend(code.slot)
             turnedSyncOn = false
+            mergedJournals = confirmation.mergesJournals && SyncMergeUndoStore.current() != nil
             phase = .added(name: confirmation.guest.name)
             await SyncDevicesModel.shared.load()
             await SyncCoordinator.shared.pass()
@@ -779,6 +879,9 @@ final class SyncJoinModel {
 
     private(set) var phase = Phase.entering
     private(set) var invalidCode = false
+    /// The join in ``Phase/joined`` merged this device's entries into the other device's
+    /// journal, and the merge is on record.
+    private(set) var mergedJournals = false
     /// This device's side of "share instead", once the exchange confirmed and both journals
     /// name an owner to pair with.
     private var sharing: SyncJoinShareFlow?
@@ -840,6 +943,13 @@ final class SyncJoinModel {
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
         task = Task(name: "Join with a code") { await exchange(invite, asksFirst: asksFirst) }
+    }
+
+    /// ``join(_:scanned:hasEntries:)`` with what `modelContext` holds: a store that holds
+    /// records, or cannot be counted, merges into the other journal, so the join asks first.
+    func join(_ text: String, scanned: SyncJoinInvite?, countingIn modelContext: ModelContext) {
+        let hasEntries = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true
+        join(text, scanned: scanned, hasEntries: hasEntries)
     }
 
     /// The person tapped They Match, then answered the merge question when this device holds
@@ -946,9 +1056,13 @@ final class SyncJoinModel {
             try Task.checkCancellation()
             installing = true
             defer { installing = false }
+            let installed = Date()
             try await setup.install(verified, confirmation)
+            // A merge on record from this install on is this join's.
+            mergedJournals = SyncMergeUndoStore.current().map { $0.mergedAt >= installed } ?? false
             phase = .joined
             task?.cancel()
+            await SyncDevicesModel.shared.load()
         } catch {
             stop(error)
         }

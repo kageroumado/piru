@@ -13,6 +13,12 @@ final class SyncPeopleModel {
     /// Why the last share, accept, stop or leave failed, for each person it failed for; the next
     /// one for them clears it.
     private(set) var failures: [UUID: Failure] = [:]
+    /// The people this journal goes to or comes from, as of the last ``load()``: what Your
+    /// Devices draws and names when turning the switch off.
+    private(set) var wirePeople: [SyncWirePerson] = []
+    /// The screens in ``refreshWhileVisible()`` now; the one refresh loop runs while any is.
+    @ObservationIgnored private var visibleScreens = 0
+    @ObservationIgnored private var refreshLoop: Task<Void, Never>?
 
     /// Why a share, an accept, a stop or a leave did not go through: something on this device,
     /// which trying again leaves as it is, or the way to the relay.
@@ -59,6 +65,20 @@ final class SyncPeopleModel {
         if loaded != status {
             status = loaded
         }
+        let wire = Self.wirePeople(in: status, directory: ProfileDirectory.shared)
+        if wire != wirePeople {
+            wirePeople = wire
+        }
+    }
+
+    private static func wirePeople(in status: SyncLinkedStatus, directory: ProfileDirectory) -> [SyncWirePerson] {
+        let gets = Set(status.sharedWith)
+        let gives = status.sharers
+        return gets.union(gives).sorted { $0.uuidString < $1.uuidString }.compactMap { id in
+            directory.person(id: id).map {
+                SyncWirePerson(id: id, profile: $0.profile, gets: gets.contains(id), gives: gives.contains(id))
+            }
+        }
     }
 
     /// The merge question was answered: the shares that waited on it can be tried again.
@@ -69,15 +89,34 @@ final class SyncPeopleModel {
     /// How often a screen that shows who shares with whom syncs while it is open.
     static let visibleRefresh: Duration = .seconds(5)
 
-    /// Run in the `.task` of a screen that shows who shares with whom: loads the status, then
-    /// keeps syncing with the paired people and loading again until the screen goes. A person's
-    /// mailbox is otherwise read once a minute at most, and only when a pass runs.
+    /// Run in the `.task` of a screen that shows who shares with whom, or which devices hold the
+    /// journal: loads the status, then keeps syncing with the paired people and loading again,
+    /// the device list included, until the screen goes. Screens open side by side share one
+    /// loop. A person's mailbox is otherwise read once a minute at most, and only when a pass runs.
     func refreshWhileVisible() async {
+        visibleScreens += 1
+        defer {
+            visibleScreens -= 1
+            if visibleScreens == 0 {
+                refreshLoop?.cancel()
+                refreshLoop = nil
+            }
+        }
         await load()
+        if refreshLoop == nil, !Task.isCancelled {
+            refreshLoop = Task(name: "Sync while a sharing screen is open") {
+                while !Task.isCancelled {
+                    await SyncCoordinator.shared.passReadingPeople()
+                    guard !Task.isCancelled else { return }
+                    await load()
+                    await SyncDevicesModel.shared.load()
+                    try? await Task.sleep(for: Self.visibleRefresh)
+                }
+            }
+        }
+        // Held until the screen's task is cancelled; the loop above does the work.
         while !Task.isCancelled {
-            await SyncCoordinator.shared.passReadingPeople()
-            await load()
-            try? await Task.sleep(for: Self.visibleRefresh)
+            try? await Task.sleep(for: .seconds(3600))
         }
     }
 

@@ -42,13 +42,11 @@ struct SyncConnectView: View {
         .navigationTitle("Connect with a Code")
         .inlineNavigationTitle()
         .task {
-            let model = SyncDevicesModel.shared
-            await model.load()
-            canTake = model.devices.count <= 1
-            guard face == nil else { return }
-            // A store that cannot be counted is treated as holding a journal.
-            let holdsJournal = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true
-            face = !canTake || holdsJournal ? .showing : .taking
+            let opening = await SyncDevicesModel.shared.connectOpening(in: modelContext)
+            canTake = opening.canTakeCode
+            if face == nil {
+                face = opening.showsCode ? .showing : .taking
+            }
         }
     }
 

@@ -28,8 +28,14 @@ nonisolated enum SyncActivity {
         return millis > 0 ? Date(timeIntervalSince1970: millis / 1000) : nil
     }
 
-    static func lastHeard(from device: SyncDeviceID) -> Date? {
-        let saved = UserDefaults.standard.dictionary(forKey: heardKey) as? [String: Double]
-        return saved?[device.rawValue.uuidString].map { Date(timeIntervalSince1970: $0 / 1000) }
+    /// When each device was last heard from, in one read: what ``SyncDevicesModel`` keeps for its rows.
+    static var heard: [SyncDeviceID: Date] {
+        let saved = UserDefaults.standard.dictionary(forKey: heardKey) as? [String: Double] ?? [:]
+        var heard: [SyncDeviceID: Date] = [:]
+        for (key, millis) in saved {
+            guard let id = UUID(uuidString: key) else { continue }
+            heard[SyncDeviceID(id)] = Date(timeIntervalSince1970: millis / 1000)
+        }
+        return heard
     }
 }

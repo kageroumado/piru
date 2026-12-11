@@ -31,7 +31,7 @@ struct SyncDeviceDetailView: View {
                 LabeledContent("Added") {
                     Text(member.addedDate, format: .dateTime.day().month().year())
                 }
-                if let heard = isThisDevice ? SyncActivity.lastPass : SyncActivity.lastHeard(from: member.device) {
+                if let heard = isThisDevice ? model.lastPass : model.lastHeard[member.device] {
                     LabeledContent("Last Update") {
                         Text(heard, format: .relative(presentation: .named))
                     }
@@ -69,8 +69,7 @@ struct SyncDeviceDetailView: View {
             if isThisDevice {
                 Button("Remove This Device", role: .destructive) {
                     Task(name: "Remove this device") {
-                        await model.reset()
-                        if !model.actionFailed {
+                        if await model.reset() {
                             dismiss()
                         }
                     }

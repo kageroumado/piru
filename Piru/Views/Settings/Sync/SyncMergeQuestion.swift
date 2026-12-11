@@ -48,7 +48,7 @@ struct SyncMergeQuestionSection: View {
     let confirmation: SyncJoinConfirmation
     /// This device is the one the other joins.
     let isHost: Bool
-    let share: SyncShareControls
+    let share: any SyncShareInstead
     let merge: () -> Void
 
     private var mine: SyncJoinHoldings {
@@ -88,13 +88,13 @@ struct SyncMergeQuestionSection: View {
                 VStack(spacing: Spacing.lg) {
                     if share.isSharing {
                         ProgressView()
-                    } else if share.name != nil, confirmation.ownersDiffer {
-                        GlassPillButton(title: "Not Mine: Share Instead") { share.run(share.share) }
+                    } else if share.shareInsteadName != nil, confirmation.ownersDiffer {
+                        GlassPillButton(title: "Not Mine: Share Instead") { share.run { await share.shareInstead() } }
                         GlassPillButton(title: "Merge Both Journals", prominence: .neutral, action: merge)
                     } else {
                         GlassPillButton(title: "Merge Both Journals", action: merge)
-                        if share.name != nil {
-                            GlassPillButton(title: "Not Mine: Share Instead", prominence: .neutral) { share.run(share.share) }
+                        if share.shareInsteadName != nil {
+                            GlassPillButton(title: "Not Mine: Share Instead", prominence: .neutral) { share.run { await share.shareInstead() } }
                         }
                     }
                 }
@@ -117,57 +117,46 @@ extension SyncJoinParty {
 }
 
 /// What either join screen needs to end a join as a share between two people: both join models
-/// answer the same calls.
-struct SyncShareControls {
+/// answer the same calls, and the sections read them straight from the model.
+@MainActor
+protocol SyncShareInstead: AnyObject {
     /// The other journal's owner, while the question on screen can end as a share.
-    let name: String?
+    var shareInsteadName: String? { get }
     /// A share is on its way out or being saved.
-    let isSharing: Bool
+    var isSharing: Bool { get }
     /// What the person answers before the other owner is saved.
-    let question: SyncJoinShareQuestion?
+    var shareQuestion: SyncJoinShareQuestion? { get }
     /// The exchange whose words are still to compare before a share is accepted.
-    let wordsToConfirm: SyncJoinConfirmation?
-    let confirmWords: () -> Void
-    let share: () async -> Void
-    let accept: () async -> Void
-    let answer: (SyncJoinShareResponse) async -> Void
-    let decline: () async -> Void
+    var shareWordsToConfirm: SyncJoinConfirmation? { get }
+    func confirmWords()
+    func shareInstead() async
+    func acceptShare() async
+    func answerShare(_ response: SyncJoinShareResponse) async
+    func declineShare() async
+}
 
+extension SyncShareInstead {
     func run(_ step: @escaping () async -> Void) {
         Task(name: "Share instead of joining") { await step() }
     }
 }
 
-extension SyncAddDeviceModel {
-    var shareControls: SyncShareControls {
-        SyncShareControls(
-            name: shareInsteadName, isSharing: isSharing, question: shareQuestion, wordsToConfirm: shareWordsToConfirm,
-            confirmWords: confirmWords, share: shareInstead, accept: acceptShare, answer: answerShare, decline: declineShare,
-        )
-    }
-}
+extension SyncAddDeviceModel: SyncShareInstead {}
 
-extension SyncJoinModel {
-    var shareControls: SyncShareControls {
-        SyncShareControls(
-            name: shareInsteadName, isSharing: isSharing, question: shareQuestion, wordsToConfirm: shareWordsToConfirm,
-            confirmWords: confirmWords, share: shareInstead, accept: acceptShare, answer: answerShare, decline: declineShare,
-        )
-    }
-}
+extension SyncJoinModel: SyncShareInstead {}
 
 /// The other journal's owner asked to share in place of the join. With a typed code the words
 /// are compared here first: sharing with them trusts the device at the other end.
 struct SyncShareAskSection: View {
     let name: String
-    let share: SyncShareControls
+    let share: any SyncShareInstead
 
     var body: some View {
         SyncJoinOutcomeSection(
             symbol: "person.2", title: "\(name) wants to share journals instead",
             detail: "No device joins. You each keep your own journal.",
         )
-        if let words = share.wordsToConfirm {
+        if let words = share.shareWordsToConfirm {
             Section {
                 SyncCheckWords(words: words.words)
                     .listRowInsets(EdgeInsets())
@@ -182,9 +171,9 @@ struct SyncShareAskSection: View {
             } else {
                 Button("Share with \(name)") {
                     share.confirmWords()
-                    share.run(share.accept)
+                    share.run { await share.acceptShare() }
                 }
-                Button("Don't Share", role: .cancel) { share.run(share.decline) }
+                Button("Don't Share", role: .cancel) { share.run { await share.declineShare() } }
             }
         }
         .listRowBackground(CardBackground())
@@ -195,7 +184,7 @@ struct SyncShareAskSection: View {
 /// for the new one, or a new key for the one who is there.
 struct SyncShareQuestionSection: View {
     let question: SyncJoinShareQuestion
-    let share: SyncShareControls
+    let share: any SyncShareInstead
     @State private var name = ""
 
     var body: some View {
@@ -204,9 +193,9 @@ struct SyncShareQuestionSection: View {
             Section {
                 TextField("Name", text: $name, prompt: Text("Name for the new one"))
                     .wordsAutocapitalize()
-                Button("Add") { share.run { await share.answer(.named(name.trimmingCharacters(in: .whitespaces))) } }
+                Button("Add") { share.run { await share.answerShare(.named(name.trimmingCharacters(in: .whitespaces))) } }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || share.isSharing)
-                Button("Cancel", role: .cancel) { share.run { await share.answer(.stop) } }
+                Button("Cancel", role: .cancel) { share.run { await share.answerShare(.stop) } }
             } header: {
                 Text("You already share with someone called \(person.profile.name)")
             } footer: {
@@ -215,9 +204,9 @@ struct SyncShareQuestionSection: View {
             .listRowBackground(CardBackground())
         case let .keyChanged(person):
             Section {
-                Button("Replace \(person.profile.name)") { share.run { await share.answer(.replaceKey) } }
+                Button("Replace \(person.profile.name)") { share.run { await share.answerShare(.replaceKey) } }
                     .disabled(share.isSharing)
-                Button("Cancel", role: .cancel) { share.run { await share.answer(.stop) } }
+                Button("Cancel", role: .cancel) { share.run { await share.answerShare(.stop) } }
             } header: {
                 Text("\(person.profile.name) is on a new phone or reinstalled Piru")
             } footer: {

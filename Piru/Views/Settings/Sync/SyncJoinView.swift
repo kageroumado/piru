@@ -14,14 +14,10 @@ struct SyncJoinView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @State private var model = SyncJoinModel()
-    /// When the sheet opened: a merge on record from after it is this join's.
-    @State private var opened = Date()
     @State private var text: String
     /// The invite a link or the scanner filled the field with; its secret counts only while the
     /// field still holds its code.
     @State private var scanned: SyncJoinInvite?
-    /// Any record on this device; assumed until counted, so a join asks rather than not.
-    @State private var hasEntries = true
 
     init(invite: SyncJoinInvite? = nil, switchFace: (() -> Void)? = nil, openSharing: (() -> Void)? = nil) {
         self.switchFace = switchFace
@@ -55,16 +51,16 @@ struct SyncJoinView: View {
                 SyncGuestConfirmSection(confirmation: confirmation, fromLink: scanned?.source != .camera, model: model)
             case let .confirmingMerge(confirmation):
                 if let question = model.shareQuestion {
-                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                    SyncShareQuestionSection(question: question, share: model)
                 } else {
                     SyncMergeQuestionSection(
-                        confirmation: confirmation, isHost: false, share: model.shareControls, merge: model.match,
+                        confirmation: confirmation, isHost: false, share: model, merge: model.match,
                     )
                 }
             case let .joining(confirmation):
                 SyncGuestWaitingSection(confirmation: confirmation)
             case .joined:
-                if let merge = SyncMergeUndoStore.current(), merge.mergedAt >= opened {
+                if model.mergedJournals {
                     SyncJoinOutcomeSection(
                         symbol: "arrow.triangle.merge", title: "Journals Merged",
                         detail: "Your other devices' entries are coming over. To undo, open Your Devices.",
@@ -77,9 +73,9 @@ struct SyncJoinView: View {
                 }
             case let .asksToShare(name):
                 if let question = model.shareQuestion {
-                    SyncShareQuestionSection(question: question, share: model.shareControls)
+                    SyncShareQuestionSection(question: question, share: model)
                 } else {
-                    SyncShareAskSection(name: name, share: model.shareControls)
+                    SyncShareAskSection(name: name, share: model)
                 }
             case let .askedToShare(name):
                 SyncJoinShareAskedSection(name: name)
@@ -113,20 +109,18 @@ struct SyncJoinView: View {
                 }
             }
         }
-        // A store that cannot be counted is treated as holding records, so the join asks.
-        .task { hasEntries = (try? SyncJoinLocalData.hasRecords(in: modelContext)) ?? true }
         .onDisappear { model.cancel() }
     }
 
     private func join() {
-        model.join(text, scanned: scanned, hasEntries: hasEntries)
+        model.join(text, scanned: scanned, countingIn: modelContext)
     }
 
     /// The camera read `invite` off the other device's screen: fills the field and joins.
     private func join(_ invite: SyncJoinInvite) {
         scanned = invite
         text = invite.code.text
-        model.join(invite.code.text, scanned: invite, hasEntries: hasEntries)
+        model.join(invite.code.text, scanned: invite, countingIn: modelContext)
     }
 
     /// Back to the code field, empty, after a join that ended.
