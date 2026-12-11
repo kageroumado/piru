@@ -4292,6 +4292,7 @@ PT_BR: dict[str, str] = {
     "%@ is in Profiles now. No device was added.": "%@ agora está em Perfis. Nenhum dispositivo foi adicionado.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ ainda não está em Perfis. Isto adiciona a pessoa, para você poder compartilhar de volta.",
     "Sees nothing of your journal": "Não vê nada do seu diário",
+    "Only in Your Journal": "Só no seu diário",
     "%@ is in Sharing already.": "%@ já está em Compartilhamento.",
     "%@ is on a new phone or reinstalled Piru": "%@ está em um celular novo ou reinstalou o Piru",
     "%@ is under Sharing now. No device was added.": "%@ agora está em Compartilhamento. Nenhum dispositivo foi adicionado.",

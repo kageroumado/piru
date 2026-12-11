@@ -4296,6 +4296,7 @@ FR: dict[str, str] = {
     "%@ is in Profiles now. No device was added.": "%@ est maintenant dans Profils. Aucun appareil n’a été ajouté.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ n’est pas encore dans Profils. L’ajouter ici l’y ajoute, pour que tu puisses partager en retour.",
     "Sees nothing of your journal": "Ne voit rien de ton journal",
+    "Only in Your Journal": "Uniquement dans ton journal",
     "%@ is in Sharing already.": "%@ est déjà dans Partage.",
     "%@ is on a new phone or reinstalled Piru": "%@ a un nouveau téléphone ou a réinstallé Piru",
     "%@ is under Sharing now. No device was added.": "%@ est maintenant dans Partage. Aucun appareil n’a été ajouté.",
