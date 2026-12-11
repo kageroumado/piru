@@ -797,6 +797,9 @@
         }
       }
     },
+    "“%@” on their phone" : {
+
+    },
     "“2 due”, or the med’s name when one is due" : {
       "localizations" : {
         "es" : {
@@ -1945,6 +1948,9 @@
         }
       }
     },
+    "%@ · added by you" : {
+
+    },
     "%@ · crushed" : {
       "comment" : "Dose title: an extended-release product taken crushed, as immediate release",
       "localizations" : {
@@ -2005,6 +2011,7 @@
       }
     },
     "%@ · Logged by you" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2185,6 +2192,7 @@
       }
     },
     "%@ · since %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5641,6 +5649,7 @@
       }
     },
     "%@ is in People now. Nothing was joined." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5691,6 +5700,9 @@
           }
         }
       }
+    },
+    "%@ is in Sharing already." : {
+
     },
     "%@ is logged on a different day. Pick a time within this session's day so the session stays a single day." : {
       "localizations" : {
@@ -5749,6 +5761,15 @@
           }
         }
       }
+    },
+    "%@ is on a new phone or reinstalled Piru" : {
+
+    },
+    "%@ is under Sharing now. No device was added." : {
+
+    },
+    "%@ isn't in Sharing yet. Adding this adds them, so you can share back." : {
+
     },
     "%@ left" : {
       "localizations" : {
@@ -6925,6 +6946,9 @@
         }
       }
     },
+    "%@ removed this device" : {
+
+    },
     "%@ rising to %@ per day" : {
       "localizations" : {
         "en" : {
@@ -7118,6 +7142,7 @@
       }
     },
     "%@ sees" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7168,6 +7193,9 @@
           }
         }
       }
+    },
+    "%@ Sees" : {
+
     },
     "%@ shared a session" : {
       "localizations" : {
@@ -7278,6 +7306,9 @@
           }
         }
       }
+    },
+    "%@ Shares with You" : {
+
     },
     "%@ since %@" : {
       "localizations" : {
@@ -7955,6 +7986,9 @@
         }
       }
     },
+    "%@ undid the merge" : {
+
+    },
     "%@ vs %@" : {
       "comment" : "Signature basis with reference agonist",
       "localizations" : {
@@ -8073,6 +8107,7 @@
       }
     },
     "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -8120,6 +8155,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 之前已被移出這本日記。請在 %@ 上前往 設定 ▸ 共享，點一下「重設同步」，然後用新代碼重新加入。"
+          }
+        }
+      }
+    },
+    "%@ was removed from your devices earlier. On %@, open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was removed from your devices earlier. On %2$@, open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code."
           }
         }
       }
@@ -9343,6 +9388,26 @@
         }
       }
     },
+    "%@. To undo, first remove %@ from your devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. To undo, first remove %2$@ from your devices."
+          }
+        }
+      }
+    },
+    "%@. You can undo until %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. You can undo until %2$@."
+          }
+        }
+      }
+    },
     "%@'s" : {
       "localizations" : {
         "es" : {
@@ -9402,6 +9467,7 @@
       }
     },
     "%@'s code has changed" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9460,6 +9526,7 @@
       }
     },
     "%@'s code has changed since you paired. Scan their code again to keep sharing." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9516,6 +9583,15 @@
           }
         }
       }
+    },
+    "%@'s invite" : {
+
+    },
+    "%@'s invite has changed" : {
+
+    },
+    "%@'s invite has changed since you added them. Scan their invite again to keep sharing." : {
+
     },
     "%@'s journal" : {
       "localizations" : {
@@ -9684,6 +9760,9 @@
           }
         }
       }
+    },
+    "%@'s journal is removed from this device. Entries you added to it stay, in a new profile." : {
+
     },
     "%@'s Session" : {
       "localizations" : {
@@ -16783,6 +16862,9 @@
         }
       }
     },
+    "^[%lld device](inflect: true)" : {
+
+    },
     "^[%lld dose](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -17522,6 +17604,9 @@
         }
       }
     },
+    "^[%lld medication](inflect: true)" : {
+
+    },
     "^[%lld more combination](inflect: true)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17768,6 +17853,9 @@
           }
         }
       }
+    },
+    "^[%lld session](inflect: true)" : {
+
     },
     "^[%lld staged dose](inflect: true)" : {
       "localizations" : {
@@ -22182,6 +22270,9 @@
         }
       }
     },
+    "A backup is already in iCloud Drive" : {
+
+    },
     "A binding-affinity measurement, not clinical potency." : {
       "localizations" : {
         "es" : {
@@ -22700,6 +22791,7 @@
       }
     },
     "A CSV or TSV dose log from Google Sheets, Excel or Numbers" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -23687,6 +23779,9 @@
         }
       }
     },
+    "A person sees your journal only after you share it with them." : {
+
+    },
     "A photo of their code or their link works too. After pairing, compare check codes to be sure it's theirs." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23746,7 +23841,11 @@
         }
       }
     },
+    "A Piru file, spreadsheet, or encrypted backup" : {
+
+    },
     "A Piru, PsychonautWiki, or DrugsPRO file, or an encrypted backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28137,6 +28236,22 @@
         }
       }
     },
+    "Add %@ Again" : {
+
+    },
+    "Add %@ again only if %@ is with you and you scanned it from their phone. An invite sent to you could be someone else's." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add %1$@ again only if %2$@ is with you and you scanned it from their phone. An invite sent to you could be someone else's."
+          }
+        }
+      }
+    },
+    "Add %@ to your devices?" : {
+
+    },
     "Add %@?" : {
       "localizations" : {
         "es" : {
@@ -28306,6 +28421,7 @@
       }
     },
     "Add a Device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28358,6 +28474,7 @@
       }
     },
     "Add a device to start syncing." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -28816,6 +28933,9 @@
           }
         }
       }
+    },
+    "Add as %@" : {
+
     },
     "Add Component" : {
       "localizations" : {
@@ -30267,6 +30387,15 @@
         }
       }
     },
+    "Add Someone" : {
+
+    },
+    "Add someone first: you each scan the other's invite, once." : {
+
+    },
+    "Add someone to share with" : {
+
+    },
     "Add Summary" : {
       "localizations" : {
         "es" : {
@@ -30446,6 +30575,21 @@
           }
         }
       }
+    },
+    "Add Them Automatically Again" : {
+
+    },
+    "Add This iPad" : {
+
+    },
+    "Add This iPhone" : {
+
+    },
+    "Add This Mac" : {
+
+    },
+    "Add This Phone" : {
+
     },
     "Add Title" : {
       "localizations" : {
@@ -31189,6 +31333,9 @@
         }
       }
     },
+    "Added Already" : {
+
+    },
     "Added at this strength, in the item's unit." : {
       "localizations" : {
         "es" : {
@@ -31363,6 +31510,9 @@
         }
       }
     },
+    "Added just now" : {
+
+    },
     "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill." : {
       "localizations" : {
         "es" : {
@@ -31420,6 +31570,9 @@
           }
         }
       }
+    },
+    "Adding someone turns on Send & Receive Journal, so what they share can arrive." : {
+
     },
     "Additional Info" : {
       "localizations" : {
@@ -35488,7 +35641,11 @@
         }
       }
     },
+    "All substance data ships with the app." : {
+
+    },
     "All substance data ships with the app. Reorder sources to choose which one wins when they disagree on a fact." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -36187,6 +36344,7 @@
       }
     },
     "Already paired with %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -36725,6 +36883,9 @@
           }
         }
       }
+    },
+    "Also Saved Copies and the encrypted backup in iCloud Drive. Encrypted in a Folder turns off, and its last file stays in the folder. Your Watch clears its copy when it reconnects." : {
+
     },
     "Alter perception, thought, and sense of reality." : {
       "extractionState" : "stale",
@@ -38006,6 +38167,7 @@
       }
     },
     "An existing iCloud backup was found" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -38064,6 +38226,7 @@
       }
     },
     "An existing iCloud backup was found. Merge it with your current data to restore it, or remove it to start fresh." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -39399,6 +39562,9 @@
         }
       }
     },
+    "Anyone who can read the backup can read it." : {
+
+    },
     "anytime" : {
       "localizations" : {
         "es" : {
@@ -39515,6 +39681,9 @@
         }
       }
     },
+    "Apart" : {
+
+    },
     "App Lock" : {
       "localizations" : {
         "es" : {
@@ -39630,6 +39799,9 @@
           }
         }
       }
+    },
+    "Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on." : {
+
     },
     "Apple Health" : {
       "localizations" : {
@@ -39978,6 +40150,9 @@
           }
         }
       }
+    },
+    "Are both of these yours?" : {
+
     },
     "Armodafinil" : {
       "extractionState" : "stale",
@@ -41610,6 +41785,7 @@
       }
     },
     "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -42531,7 +42707,11 @@
         }
       }
     },
+    "Back Up To" : {
+
+    },
     "Back Up to a Folder…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -42588,6 +42768,9 @@
           }
         }
       }
+    },
+    "Backed up %@" : {
+
     },
     "Backed up to iCloud %@" : {
       "localizations" : {
@@ -42646,6 +42829,12 @@
           }
         }
       }
+    },
+    "Backed up today, %@" : {
+
+    },
+    "Backed up yesterday, %@" : {
+
     },
     "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks." : {
       "localizations" : {
@@ -43057,6 +43246,7 @@
       }
     },
     "Backups of this device carry nothing of Piru. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43115,6 +43305,7 @@
       }
     },
     "Backups of this device carry nothing of Piru. If you lose this device or erase it, Piru starts again empty." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43173,6 +43364,7 @@
       }
     },
     "Backups of this device carry only Piru's settings. If you lose this device or erase it, none of your journal will be restored." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43231,6 +43423,7 @@
       }
     },
     "Backups of this device carry only Piru's settings. If you lose this device or erase it, only iCloud Backup or your backup folder can bring your journal back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43289,6 +43482,7 @@
       }
     },
     "Backups of this device carry Piru's encrypted backup in place of your journal. Its key travels in iCloud Keychain. With iCloud Keychain off, keep a copy of the key." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43347,6 +43541,7 @@
       }
     },
     "Backups of this device carry Piru's encrypted backup in place of your journal. Your passphrase opens it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43405,6 +43600,7 @@
       }
     },
     "Backups of this device carry your journal as it is." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43522,6 +43718,7 @@
       }
     },
     "Backups, export & import are under Tools › Data & Backup; preferences are under Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -43578,6 +43775,9 @@
           }
         }
       }
+    },
+    "Backups, export & import are under Tools › Devices & Backup; preferences are under Settings." : {
+
     },
     "Bacteriostatic water" : {
       "localizations" : {
@@ -53824,6 +54024,7 @@
       }
     },
     "Change Your Name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -54399,7 +54600,11 @@
         }
       }
     },
+    "Check that %@ shows these three words. It gets your journal and can change it." : {
+
+    },
     "Check that the new device shows these three words." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -54858,6 +55063,7 @@
       }
     },
     "Checking for recoverable copies…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -54914,6 +55120,9 @@
           }
         }
       }
+    },
+    "Checking for saved copies…" : {
+
     },
     "Checking Permission…" : {
       "localizations" : {
@@ -55439,6 +55648,9 @@
         }
       }
     },
+    "Choose a Photo of Their Invite" : {
+
+    },
     "Choose Another Folder…" : {
       "localizations" : {
         "es" : {
@@ -55845,6 +56057,9 @@
         }
       }
     },
+    "Choose first whether this device's journal merges with the one on your Apple Account." : {
+
+    },
     "Choose Photo" : {
       "localizations" : {
         "es" : {
@@ -56077,6 +56292,9 @@
         }
       }
     },
+    "Choose What %@ Sees" : {
+
+    },
     "Choose what Piru may send. Everything stays adjustable in Settings, switch by switch." : {
       "localizations" : {
         "es" : {
@@ -56134,6 +56352,9 @@
           }
         }
       }
+    },
+    "Choose…" : {
+
     },
     "Chroma" : {
       "localizations" : {
@@ -57179,6 +57400,9 @@
           }
         }
       }
+    },
+    "Close Piru and open it again to see the journal from before the merge." : {
+
     },
     "Close record" : {
       "localizations" : {
@@ -61074,6 +61298,7 @@
       }
     },
     "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your codes on the way." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -61130,6 +61355,9 @@
           }
         }
       }
+    },
+    "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your invites on the way." : {
+
     },
     "Compare your \"did it work?\" answers" : {
       "localizations" : {
@@ -62814,6 +63042,9 @@
         }
       }
     },
+    "Connect" : {
+
+    },
     "Connect Apple Health" : {
       "localizations" : {
         "es" : {
@@ -62930,6 +63161,15 @@
           }
         }
       }
+    },
+    "Connect to %@?" : {
+
+    },
+    "Connect with a Code" : {
+
+    },
+    "Connected" : {
+
     },
     "Connecting…" : {
       "localizations" : {
@@ -63513,6 +63753,7 @@
       }
     },
     "Copies set aside automatically (after an upgrade hiccup) or before a restore appear here, ready to restore." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -64673,6 +64914,7 @@
       }
     },
     "Couldn't share. Check your connection and try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -68687,6 +68929,7 @@
       }
     },
     "Data & Backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -71185,6 +71428,12 @@
         }
       }
     },
+    "Delete everything on this device?" : {
+
+    },
+    "Delete Everything…" : {
+
+    },
     "Delete Failed" : {
       "localizations" : {
         "es" : {
@@ -71765,7 +72014,11 @@
         }
       }
     },
+    "Deleted on This Device" : {
+
+    },
     "Deleted once delivered" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -71818,6 +72071,7 @@
       }
     },
     "Deletes journal records, profile, schedules, inventory, custom presets and local recovery copies. Watch deletion takes effect when it reconnects." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -72565,7 +72819,11 @@
         }
       }
     },
+    "Device Backup" : {
+
+    },
     "Device Backups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -72623,7 +72881,11 @@
         }
       }
     },
+    "Device backups bring back nothing of Piru." : {
+
+    },
     "Device Backups Carry" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -72680,6 +72942,9 @@
           }
         }
       }
+    },
+    "Devices & Backup" : {
+
     },
     "Dextrorphan blocks NMDA receptors more strongly than DXM itself does. It's the more dissociative species, and the main reason the character shifts at higher doses rather than simply lasting longer." : {
       "localizations" : {
@@ -74543,6 +74808,9 @@
         }
       }
     },
+    "Don't Add" : {
+
+    },
     "Don't isolate yourself. Let someone know where you are." : {
       "localizations" : {
         "es" : {
@@ -74884,6 +75152,9 @@
           }
         }
       }
+    },
+    "Don't use their code. A code merges their journal into yours." : {
+
     },
     "Done" : {
       "localizations" : {
@@ -79830,6 +80101,7 @@
       }
     },
     "Each change is encrypted here and sealed to your other devices and the people you share with." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -79881,7 +80153,11 @@
         }
       }
     },
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is encrypted to every receiving device with HPKE (X25519). A device's keys never leave it." : {
+
+    },
     "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -80281,7 +80557,17 @@
         }
       }
     },
+    "Each of you adds the other with their invite. Nothing is shared until you choose what." : {
+
+    },
+    "Each of you chooses what the other sees." : {
+
+    },
+    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in %@." : {
+
+    },
     "Each profile is its own journal. Deleting one deletes its journal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -84712,6 +84998,9 @@
         }
       }
     },
+    "Encrypt It in Device Backup" : {
+
+    },
     "Encrypted backup" : {
       "localizations" : {
         "es" : {
@@ -84771,6 +85060,7 @@
       }
     },
     "Encrypted Backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -84886,6 +85176,18 @@
         }
       }
     },
+    "Encrypted backups open only with your Backup Key." : {
+
+    },
+    "Encrypted backups open only with your passphrase." : {
+
+    },
+    "Encrypted end to end" : {
+
+    },
+    "Encrypted end to end." : {
+
+    },
     "Encrypted exports turn your passphrase into a key with 600,000 rounds of PBKDF2. Piru keeps no copy of the passphrase and cannot recover it. Plain exports are unencrypted." : {
       "localizations" : {
         "es" : {
@@ -84943,6 +85245,37 @@
           }
         }
       }
+    },
+    "Encrypted in %@ and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Encrypted in %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "Encrypted in %@." : {
+
+    },
+    "Encrypted in a Folder" : {
+
+    },
+    "Encrypted in iCloud Drive" : {
+
+    },
+    "Encrypted Journal" : {
+
+    },
+    "Encrypted with AES-256-GCM. Tampering is detected and refused." : {
+
+    },
+    "Encrypted. Only your Backup Key opens it." : {
+
+    },
+    "Encrypted. Only your passphrase opens it." : {
+
     },
     "End" : {
       "localizations" : {
@@ -85175,6 +85508,9 @@
           }
         }
       }
+    },
+    "Ends sharing both ways and removes the sessions %@ sent you." : {
+
     },
     "Energy" : {
       "localizations" : {
@@ -90304,6 +90640,12 @@
         }
       }
     },
+    "Every entry, session, and note." : {
+
+    },
+    "Every entry, session, and note. %@ can add entries." : {
+
+    },
     "Every hour" : {
       "localizations" : {
         "es" : {
@@ -91170,6 +91512,7 @@
       }
     },
     "Everything Piru stores in the app on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -91462,6 +91805,9 @@
           }
         }
       }
+    },
+    "Everything you log here from now on goes to the journal on %@ and its other devices." : {
+
     },
     "Everything, Forever" : {
       "localizations" : {
@@ -92503,6 +92849,7 @@
       }
     },
     "Export & Import" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -92792,6 +93139,9 @@
           }
         }
       }
+    },
+    "Exported files, Apple Health records, and Device Backup" : {
+
     },
     "Exports and backups" : {
       "localizations" : {
@@ -95992,6 +96342,12 @@
         }
       }
     },
+    "For an Android phone, or a device on another Apple Account." : {
+
+    },
+    "For another phone, a tablet, or a computer of yours." : {
+
+    },
     "For Back Tap, make a shortcut with Piru's Switch Journal action, then pick it in Settings ▸ Accessibility ▸ Touch ▸ Back Tap." : {
       "localizations" : {
         "es" : {
@@ -97446,6 +97802,7 @@
       }
     },
     "From your automatic iCloud backups" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -99948,6 +100305,9 @@
         }
       }
     },
+    "Getting your journal…" : {
+
+    },
     "GHB / GBL" : {
       "localizations" : {
         "es" : {
@@ -100762,6 +101122,9 @@
         }
       }
     },
+    "Go Back to Before the Merge" : {
+
+    },
     "Goes into %@'s journal" : {
       "localizations" : {
         "es" : {
@@ -100819,6 +101182,9 @@
           }
         }
       }
+    },
+    "Going back moves the entries logged since the merge to Saved Copies." : {
+
     },
     "gone" : {
       "localizations" : {
@@ -102505,6 +102871,9 @@
         }
       }
     },
+    "Hasn't opened it yet" : {
+
+    },
     "Hätänumero" : {
       "localizations" : {
         "es" : {
@@ -102620,6 +102989,9 @@
           }
         }
       }
+    },
+    "Have Piru on another device?" : {
+
     },
     "Have some water and a snack if you haven't recently." : {
       "localizations" : {
@@ -105712,6 +106084,7 @@
       }
     },
     "How Encryption Works" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -107398,6 +107771,9 @@
         }
       }
     },
+    "How Your Journal Is Protected" : {
+
+    },
     "Hue" : {
       "localizations" : {
         "es" : {
@@ -108154,6 +108530,9 @@
         }
       }
     },
+    "iCloud Drive" : {
+
+    },
     "iCloud Drive isn't available. Check that you're signed in to iCloud and that iCloud Drive is on." : {
       "localizations" : {
         "es" : {
@@ -108388,6 +108767,7 @@
       }
     },
     "If %@ already scanned your code, you're paired both ways. If not, show them yours." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -108446,6 +108826,7 @@
       }
     },
     "If %@ hasn't scanned your code yet, show it now so they can send you sessions too." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -110246,6 +110627,7 @@
       }
     },
     "Import Spreadsheet…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -110534,6 +110916,9 @@
           }
         }
       }
+    },
+    "In Device Backup" : {
+
     },
     "In line with your resting %lld bpm" : {
       "localizations" : {
@@ -111701,6 +112086,9 @@
           }
         }
       }
+    },
+    "Include in Device Backup" : {
+
     },
     "Included in calibration" : {
       "localizations" : {
@@ -114199,6 +114587,9 @@
         }
       }
     },
+    "Is this someone else's device?" : {
+
+    },
     "Isomer" : {
       "localizations" : {
         "es" : {
@@ -114373,6 +114764,12 @@
         }
       }
     },
+    "It gets your journal and can change it." : {
+
+    },
+    "It goes wherever this device backs up, and can be read there." : {
+
+    },
     "It is on GitHub, where Piru comes from, and installing it over this version keeps your journal." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -114491,6 +114888,7 @@
       }
     },
     "It stops getting changes from this journal. What's already on it stays there." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -114541,6 +114939,12 @@
           }
         }
       }
+    },
+    "It stops getting changes to your journal. Entries already on it stay there." : {
+
+    },
+    "It went back to the journal it had before, and this device is no longer one of its devices." : {
+
     },
     "It's been a long session. Your body and brain need sleep to recover. Try to wind down." : {
       "localizations" : {
@@ -114599,6 +115003,12 @@
           }
         }
       }
+    },
+    "It's on this device and your ^[%lld other device](inflect: true)." : {
+
+    },
+    "It's only on this device." : {
+
     },
     "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged." : {
       "localizations" : {
@@ -114776,6 +115186,7 @@
       }
     },
     "Its entries are still here." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115002,6 +115413,7 @@
       }
     },
     "Join" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115054,6 +115466,7 @@
       }
     },
     "Join %@'s journal?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115106,6 +115519,7 @@
       }
     },
     "Join code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115274,6 +115688,7 @@
       }
     },
     "Join with a Code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115326,6 +115741,7 @@
       }
     },
     "Joined" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115378,6 +115794,7 @@
       }
     },
     "Joining your journal…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115430,6 +115847,7 @@
       }
     },
     "Joining…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115540,6 +115958,7 @@
       }
     },
     "Journal Included" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115598,6 +116017,7 @@
       }
     },
     "Journal Left Out" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -115712,6 +116132,9 @@
           }
         }
       }
+    },
+    "Journals Merged" : {
+
     },
     "Jump to Date" : {
       "localizations" : {
@@ -115887,6 +116310,19 @@
         }
       }
     },
+    "Just the sessions you add %@ to." : {
+
+    },
+    "Just the sessions you add %@ to. %@ can add entries to them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Just the sessions you add %1$@ to. %2$@ can add entries to them."
+          }
+        }
+      }
+    },
     "Kaleidoscope" : {
       "localizations" : {
         "es" : {
@@ -115946,6 +116382,7 @@
       }
     },
     "Keep Add a Device open on your other device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -116289,6 +116726,7 @@
       }
     },
     "Keep Settings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -116462,6 +116900,15 @@
         }
       }
     },
+    "Keep the code open on your other device." : {
+
+    },
+    "Keep the Merged Journal" : {
+
+    },
+    "Keep Them Separate" : {
+
+    },
     "Keep This Device's" : {
       "localizations" : {
         "es" : {
@@ -116579,6 +117026,7 @@
       }
     },
     "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -116631,6 +117079,7 @@
       }
     },
     "Keep your journal on your other devices." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -116681,6 +117130,9 @@
           }
         }
       }
+    },
+    "Keeping them separate turns Send & Receive Journal off on this device." : {
+
     },
     "Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal." : {
       "localizations" : {
@@ -118551,6 +119003,7 @@
       }
     },
     "Last Synced" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -118601,6 +119054,9 @@
           }
         }
       }
+    },
+    "Last Update" : {
+
     },
     "Latest" : {
       "localizations" : {
@@ -119124,6 +119580,9 @@
         }
       }
     },
+    "Leave %@'s Journal" : {
+
+    },
     "Leave %@'s Journal?" : {
       "localizations" : {
         "es" : {
@@ -119351,6 +119810,7 @@
       }
     },
     "Leave Journal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -119981,6 +120441,12 @@
           }
         }
       }
+    },
+    "Let %@ scan your invite too." : {
+
+    },
+    "Let %@ See Your Journal?" : {
+
     },
     "Letters" : {
       "localizations" : {
@@ -126642,7 +127108,11 @@
         }
       }
     },
+    "Makes an encrypted backup of your journal, encrypted with the same key as your iCloud backup, for the shortcut to save wherever you choose." : {
+
+    },
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -128977,6 +129447,9 @@
         }
       }
     },
+    "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies." : {
+
+    },
     "Medisinsk nødnummer" : {
       "localizations" : {
         "es" : {
@@ -129851,6 +130324,9 @@
         }
       }
     },
+    "Merge Both Journals" : {
+
+    },
     "Merge It, Then Back Up Here" : {
       "localizations" : {
         "es" : {
@@ -129910,6 +130386,7 @@
       }
     },
     "Merge keeps your current entries and adds the backup's. Replace deletes your current data first (a recovery snapshot is taken automatically) and restores only the backup." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -129966,6 +130443,15 @@
           }
         }
       }
+    },
+    "Merge keeps your current entries and adds the backup's. Replace puts your current journal in Saved Copies, then restores only the backup." : {
+
+    },
+    "Merge or Keep Separate…" : {
+
+    },
+    "Merge Undone" : {
+
     },
     "Merge With Current Data" : {
       "localizations" : {
@@ -130082,6 +130568,9 @@
           }
         }
       }
+    },
+    "Merged with %@" : {
+
     },
     "Metabolism" : {
       "localizations" : {
@@ -137740,6 +138229,9 @@
         }
       }
     },
+    "Name for the new one" : {
+
+    },
     "Name on plot" : {
       "comment" : "Accessibility action on a ternary plot dot",
       "localizations" : {
@@ -137798,6 +138290,18 @@
           }
         }
       }
+    },
+    "Name on This iPad" : {
+
+    },
+    "Name on This iPhone" : {
+
+    },
+    "Name on This Mac" : {
+
+    },
+    "Name on This Phone" : {
+
     },
     "Name Taken" : {
       "localizations" : {
@@ -138903,6 +139407,9 @@
           }
         }
       }
+    },
+    "New devices need a code for now" : {
+
     },
     "New Drink" : {
       "localizations" : {
@@ -142456,6 +142963,9 @@
         }
       }
     },
+    "No Invite Found" : {
+
+    },
     "No logged dose still counts toward a mechanism this model follows. The model sees only what is logged, so an empty screen says nothing about your actual tolerance." : {
       "localizations" : {
         "es" : {
@@ -142862,6 +143372,9 @@
         }
       }
     },
+    "No other devices yet" : {
+
+    },
     "No overlap shown by this model. The interaction may still apply." : {
       "localizations" : {
         "es" : {
@@ -142921,6 +143434,7 @@
       }
     },
     "No Pairing Code Found" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -143095,6 +143609,7 @@
       }
     },
     "No recoverable copies on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -143267,6 +143782,9 @@
           }
         }
       }
+    },
+    "No saved copies on this device." : {
+
     },
     "no schedule" : {
       "extractionState" : "stale",
@@ -145412,6 +145930,18 @@
         }
       }
     },
+    "Not Affected" : {
+
+    },
+    "Not backed up" : {
+
+    },
+    "Not backed up yet" : {
+
+    },
+    "Not Connected" : {
+
+    },
     "Not enough history yet" : {
       "localizations" : {
         "es" : {
@@ -145703,6 +146233,7 @@
       }
     },
     "Not Joined" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -145817,6 +146348,9 @@
           }
         }
       }
+    },
+    "Not Mine: Share Instead" : {
+
     },
     "Not modeled" : {
       "localizations" : {
@@ -146921,6 +147455,7 @@
       }
     },
     "Nothing changes. Their name and picture update when they next send you a session." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -147496,6 +148031,7 @@
       }
     },
     "Nothing Included" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -147552,6 +148088,12 @@
           }
         }
       }
+    },
+    "Nothing is deleted. This device keeps its journal and stops exchanging it with your other devices. To use it with them again, add it back." : {
+
+    },
+    "Nothing is deleted. This device keeps its journal, and your other devices are added back with a code." : {
+
     },
     "Nothing is saved until you tap Import." : {
       "localizations" : {
@@ -147610,6 +148152,9 @@
           }
         }
       }
+    },
+    "Nothing is shared until you choose what." : {
+
     },
     "Nothing logged in this range." : {
       "localizations" : {
@@ -148076,6 +148621,9 @@
         }
       }
     },
+    "Nothing shared" : {
+
+    },
     "Nothing Staged" : {
       "localizations" : {
         "es" : {
@@ -148425,6 +148973,9 @@
         }
       }
     },
+    "Nothing was added or shared. To connect, start again with a new code." : {
+
+    },
     "Nothing was charged. You can try again." : {
       "localizations" : {
         "es" : {
@@ -148484,6 +149035,7 @@
       }
     },
     "Nothing was joined or shared. To join, start again with a new code." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -150567,6 +151119,7 @@
       }
     },
     "On %lld devices" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -150619,6 +151172,7 @@
       }
     },
     "On %lld devices · shared with %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -150671,6 +151225,7 @@
       }
     },
     "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -150721,6 +151276,9 @@
           }
         }
       }
+    },
+    "On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code." : {
+
     },
     "On a fixed schedule doses overlap and the level climbs until intake and clearance balance: steady state." : {
       "localizations" : {
@@ -151071,6 +151629,7 @@
       }
     },
     "On the new device, choose Join with a Code in Piru and type this code, or scan it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -151123,6 +151682,7 @@
       }
     },
     "On This Device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -151181,6 +151741,7 @@
       }
     },
     "On this device · shared with %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -151232,7 +151793,11 @@
         }
       }
     },
+    "On this device and %@. To undo, open Your Devices." : {
+
+    },
     "On this device only" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -151341,6 +151906,9 @@
           }
         }
       }
+    },
+    "On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code." : {
+
     },
     "Once a day, Piru asks GitHub for the newest release. Nothing about you or your journal is sent." : {
       "extractionState" : "stale",
@@ -152218,7 +152786,23 @@
         }
       }
     },
+    "Only for your own devices. The device gets your whole journal and can change it." : {
+
+    },
+    "Only Sessions with %@" : {
+
+    },
+    "Only you see it. It stays even if %@ changes their own name." : {
+
+    },
+    "Only your Backup Key opens it." : {
+
+    },
+    "Only your devices and the people you share with can read your journal." : {
+
+    },
     "Only your devices have this journal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -152269,6 +152853,9 @@
           }
         }
       }
+    },
+    "Only your passphrase opens it." : {
+
     },
     "Onset" : {
       "localizations" : {
@@ -153779,6 +154366,9 @@
         }
       }
     },
+    "Opens Sharing" : {
+
+    },
     "Opens the restock form" : {
       "localizations" : {
         "es" : {
@@ -154938,6 +155528,9 @@
           }
         }
       }
+    },
+    "Or type the code" : {
+
     },
     "Oral" : {
       "localizations" : {
@@ -156567,6 +157160,7 @@
       }
     },
     "Pair" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156625,6 +157219,7 @@
       }
     },
     "Pair Again" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156683,6 +157278,7 @@
       }
     },
     "Pair again only if %@ is with you and you scanned this from their phone. A code sent to you could be someone else's." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156741,6 +157337,7 @@
       }
     },
     "Pair Anyway" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156799,6 +157396,7 @@
       }
     },
     "Pair with %@?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156857,6 +157455,7 @@
       }
     },
     "Pair with Someone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156915,6 +157514,7 @@
       }
     },
     "Pair with someone first: you each scan the other's code, once, in person." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -156973,6 +157573,7 @@
       }
     },
     "Paired" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -157031,6 +157632,7 @@
       }
     },
     "Paired %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -157089,6 +157691,7 @@
       }
     },
     "Paired both ways. You can send each other sessions." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -157147,6 +157750,7 @@
       }
     },
     "Paired with %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -158417,6 +159021,7 @@
       }
     },
     "Paste Link" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -158473,6 +159078,9 @@
           }
         }
       }
+    },
+    "Paste Their Invite" : {
+
     },
     "Pathway bias" : {
       "localizations" : {
@@ -159461,6 +160069,7 @@
       }
     },
     "People" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -162081,6 +162690,7 @@
       }
     },
     "Piru and PsychonautWiki files are plain JSON. Imports add to your journal (duplicates skipped). Encrypted restores can merge or replace. Inventory is included in Piru and encrypted backups, but not PsychonautWiki files." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -162313,6 +162923,7 @@
       }
     },
     "Piru can also save the same encrypted backup to a folder you pick, in Files or a cloud app like Nextcloud or Dropbox, each time you leave the app. The **Back Up Piru** shortcut makes the same file for an automation." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -162778,6 +163389,7 @@
       }
     },
     "Piru couldn't make a pairing code: the Keychain is locked or unavailable." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -162834,6 +163446,9 @@
           }
         }
       }
+    },
+    "Piru couldn't make your invite: the Keychain is locked or unavailable." : {
+
     },
     "Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes." : {
       "localizations" : {
@@ -163119,6 +163734,9 @@
           }
         }
       }
+    },
+    "Piru couldn't start sending and receiving on this device. Unlock it and try again." : {
+
     },
     "Piru does not know a substance named “%@”." : {
       "localizations" : {
@@ -163881,6 +164499,9 @@
         }
       }
     },
+    "Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file." : {
+
+    },
     "Piru no longer tracks these items." : {
       "localizations" : {
         "es" : {
@@ -164114,6 +164735,7 @@
       }
     },
     "Piru, PsychonautWiki, a spreadsheet, or an encrypted backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -164171,7 +164793,11 @@
         }
       }
     },
+    "Piru, PsychonautWiki, spreadsheet, or encrypted backup" : {
+
+    },
     "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -165334,6 +165960,7 @@
       }
     },
     "Point the Camera app at the code instead. It opens in Piru." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -165443,6 +166070,9 @@
           }
         }
       }
+    },
+    "Point the Camera app at their invite instead. It opens in Piru." : {
+
     },
     "Point the camera at a medication box (the brand, the printed name, or the barcode) and Piru opens what it knows about the substance inside: the pharmacology, the doses on record, the interactions." : {
       "localizations" : {
@@ -173531,6 +174161,7 @@
       }
     },
     "Recoverable Copies" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -177078,6 +177709,9 @@
         }
       }
     },
+    "Remove %@…" : {
+
+    },
     "Remove Backup?" : {
       "localizations" : {
         "es" : {
@@ -177483,6 +178117,15 @@
           }
         }
       }
+    },
+    "Remove This Device" : {
+
+    },
+    "Remove this device from your devices?" : {
+
+    },
+    "Remove This Device…" : {
+
     },
     "Removes the descriptor" : {
       "localizations" : {
@@ -178180,6 +178823,9 @@
         }
       }
     },
+    "Replace %@" : {
+
+    },
     "Replace Everything" : {
       "localizations" : {
         "es" : {
@@ -178296,7 +178942,14 @@
         }
       }
     },
+    "Replace on This Device Only" : {
+
+    },
+    "Replace only if %@ is with you." : {
+
+    },
     "Replacing your data on restore takes a recoverable snapshot first." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -178353,6 +179006,9 @@
           }
         }
       }
+    },
+    "Replacing your journal on a restore puts the current one in Saved Copies first." : {
+
     },
     "Replay" : {
       "localizations" : {
@@ -179168,6 +179824,7 @@
       }
     },
     "Reset Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -179220,6 +179877,7 @@
       }
     },
     "Reset Sync?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -180839,7 +181497,11 @@
         }
       }
     },
+    "Restore from iCloud Drive…" : {
+
+    },
     "Restore Latest iCloud Backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -181187,7 +181849,11 @@
         }
       }
     },
+    "Restores keep a copy" : {
+
+    },
     "Restores keep a snapshot" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -184207,6 +184873,9 @@
         }
       }
     },
+    "Same backup, encrypted." : {
+
+    },
     "Same class, opposite behavior" : {
       "localizations" : {
         "es" : {
@@ -184845,6 +185514,9 @@
         }
       }
     },
+    "Saved Copies" : {
+
+    },
     "Saved Copy" : {
       "localizations" : {
         "es" : {
@@ -184902,6 +185574,9 @@
           }
         }
       }
+    },
+    "Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation." : {
+
     },
     "Saved each time you leave the app, encrypted with your passphrase. Turning this off leaves the last backup in the folder." : {
       "extractionState" : "stale",
@@ -184963,6 +185638,7 @@
       }
     },
     "Saved each time you leave the app, sealed with the same key as your iCloud backup. Turning this off leaves the last backup in the folder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -185420,6 +186096,9 @@
         }
       }
     },
+    "Scan each other's invite. Nothing is shared until you choose what." : {
+
+    },
     "Scan from Photo" : {
       "localizations" : {
         "es" : {
@@ -185478,7 +186157,11 @@
         }
       }
     },
+    "Scan or Type a Code Instead" : {
+
+    },
     "Scan Their Code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -185535,6 +186218,9 @@
           }
         }
       }
+    },
+    "Scan Their Invite" : {
+
     },
     "Scanner Unavailable" : {
       "localizations" : {
@@ -186175,6 +186861,7 @@
       }
     },
     "Sealed on this device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -186227,6 +186914,7 @@
       }
     },
     "Sealed with AES-256-GCM. Tampering is detected and refused." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -187970,6 +188658,12 @@
         }
       }
     },
+    "Sees everything" : {
+
+    },
+    "Sees sessions with them" : {
+
+    },
     "Seizure and mood-stabilizing drugs." : {
       "localizations" : {
         "es" : {
@@ -188726,6 +189420,15 @@
         }
       }
     },
+    "Send & Receive Journal" : {
+
+    },
+    "Send & Receive Journal is off or couldn't start on this device." : {
+
+    },
+    "Send & Receive Journal is off, so what %@ shares can't arrive." : {
+
+    },
     "Send Logs to Developer" : {
       "localizations" : {
         "es" : {
@@ -188783,6 +189486,9 @@
           }
         }
       }
+    },
+    "Send My Invite" : {
+
     },
     "Send to dose.wiki" : {
       "localizations" : {
@@ -188900,7 +189606,11 @@
         }
       }
     },
+    "Sends your doses, notes and body weight from this session, encrypted so only they can open it." : {
+
+    },
     "Sends your doses, notes and body weight from this session, sealed so only they can open it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -191170,6 +191880,7 @@
       }
     },
     "Sessions together" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -191510,6 +192221,9 @@
           }
         }
       }
+    },
+    "Setting up another device of yours? %@" : {
+
     },
     "Setting up the substance library needs %@ of free space on this phone. Free up some space, then try again. Your journal is untouched." : {
       "extractionState" : "stale",
@@ -192383,7 +193097,11 @@
         }
       }
     },
+    "Share Everything" : {
+
+    },
     "Share Link" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -192442,6 +193160,7 @@
       }
     },
     "Share My Journal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -192608,6 +193327,9 @@
           }
         }
       }
+    },
+    "Share Only Sessions with %@" : {
+
     },
     "Share Report" : {
       "localizations" : {
@@ -193008,6 +193730,9 @@
           }
         }
       }
+    },
+    "Share with Someone Else" : {
+
     },
     "Share With…" : {
       "localizations" : {
@@ -193648,7 +194373,11 @@
         }
       }
     },
+    "Shared with You" : {
+
+    },
     "Shares their journal with you" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -193800,6 +194529,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "改為共享"
+          }
+        }
+      }
+    },
+    "Sharing since %@. %@ can add entries to what you share." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sharing since %1$@. %2$@ can add entries to what you share."
           }
         }
       }
@@ -194268,6 +195007,9 @@
           }
         }
       }
+    },
+    "Show %@ My Invite" : {
+
     },
     "Show %lld latest entries" : {
       "localizations" : {
@@ -194907,6 +195649,9 @@
         }
       }
     },
+    "Show This Device's Code Instead" : {
+
+    },
     "Show Timeline Axis" : {
       "localizations" : {
         "es" : {
@@ -195024,6 +195769,7 @@
       }
     },
     "Show Your Code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -196714,6 +197460,7 @@
       }
     },
     "Since" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -196764,6 +197511,9 @@
           }
         }
       }
+    },
+    "Since a device was removed, devices on your Apple Account are no longer added automatically." : {
+
     },
     "since last" : {
       "localizations" : {
@@ -200319,6 +201069,9 @@
         }
       }
     },
+    "Someone here already shows under that name." : {
+
+    },
     "Someone who knows you can help more than you’d expect. You don’t have to explain everything. Just hearing a familiar voice helps." : {
       "localizations" : {
         "es" : {
@@ -203569,6 +204322,15 @@
         }
       }
     },
+    "Start Over" : {
+
+    },
+    "Start over on this device?" : {
+
+    },
+    "Start Over on This Device…" : {
+
+    },
     "Start time" : {
       "localizations" : {
         "es" : {
@@ -205827,7 +206589,11 @@
         }
       }
     },
+    "Stop sharing with %@?" : {
+
+    },
     "Stop Sharing?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209712,6 +210478,7 @@
       }
     },
     "Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209764,6 +210531,7 @@
       }
     },
     "Sync couldn't start on this device. Unlock it and try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209816,6 +210584,7 @@
       }
     },
     "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209868,6 +210637,7 @@
       }
     },
     "Sync your journal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -209920,6 +210690,7 @@
       }
     },
     "Synced %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -213744,6 +214515,12 @@
         }
       }
     },
+    "That didn't work. Try again." : {
+
+    },
+    "That didn't work. Unlock this device, check your connection and try again." : {
+
+    },
     "That isn't a Piru backup key. A key is 64 characters: digits and the letters A to F." : {
       "localizations" : {
         "es" : {
@@ -214210,6 +214987,7 @@
       }
     },
     "That's your own code. Scan the other person's." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214267,7 +215045,14 @@
         }
       }
     },
+    "That's your own invite. Scan theirs." : {
+
+    },
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on." : {
+
+    },
     "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -214501,6 +215286,9 @@
         }
       }
     },
+    "The backup in iCloud Drive will be permanently deleted. This cannot be undone." : {
+
+    },
     "The backup was merged with your journal." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -214618,6 +215406,9 @@
           }
         }
       }
+    },
+    "The check code shows here once %@ has your invite." : {
+
     },
     "The check code shows here once %@ sends you a session." : {
       "localizations" : {
@@ -214839,7 +215630,11 @@
         }
       }
     },
+    "The copied text has no Piru invite in it." : {
+
+    },
     "The copied text has no Piru pairing link in it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -215012,6 +215807,9 @@
           }
         }
       }
+    },
+    "The device you removed also removed this one" : {
+
     },
     "The documented cases come from chronic or frequent use: fenfluramine, the ergot drugs pergolide and cabergoline, and heavy MDMA use." : {
       "localizations" : {
@@ -215306,6 +216104,7 @@
       }
     },
     "The existing iCloud backup will be permanently deleted. This cannot be undone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -216352,6 +217151,9 @@
           }
         }
       }
+    },
+    "The journal on your Apple Account" : {
+
     },
     "The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach." : {
       "localizations" : {
@@ -218106,6 +218908,7 @@
       }
     },
     "The sessions %@ sent are removed from this phone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -218862,6 +219665,9 @@
         }
       }
     },
+    "The Words Don't Match" : {
+
+    },
     "Their doses come off this stock too. Only you can change who shares it or delete it." : {
       "localizations" : {
         "es" : {
@@ -218921,6 +219727,7 @@
       }
     },
     "Their journal is removed from this device. Entries you logged in it stay, in a new profile." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -218973,6 +219780,7 @@
       }
     },
     "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -219023,6 +219831,9 @@
           }
         }
       }
+    },
+    "Theirs" : {
+
     },
     "There is no session to add a note to yet." : {
       "localizations" : {
@@ -219434,6 +220245,7 @@
       }
     },
     "They Don't Match" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -219538,6 +220350,7 @@
       }
     },
     "They scan this code, and you scan theirs." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -219647,6 +220460,9 @@
           }
         }
       }
+    },
+    "They scan your invite. Add theirs under Apart. Nothing is shared until you choose what." : {
+
     },
     "They see what you share from the moment you tap Share. Stopping sharing stops new changes; what they've already seen stays on their devices." : {
       "extractionState" : "stale",
@@ -220219,6 +221035,7 @@
       }
     },
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220452,6 +221269,7 @@
       }
     },
     "This deletes your journal, profile, schedules, inventory, custom presets and local recovery copies. Your Watch clears its copy when it reconnects. Exported files, Apple Health records and device backups are not affected." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220568,6 +221386,7 @@
       }
     },
     "This Device" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220678,6 +221497,7 @@
       }
     },
     "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220729,7 +221549,11 @@
         }
       }
     },
+    "This device can't read its list of devices, so nothing is sent or received." : {
+
+    },
     "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220782,6 +221606,7 @@
       }
     },
     "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220839,7 +221664,23 @@
         }
       }
     },
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key." : {
+
+    },
+    "This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies." : {
+
+    },
+    "This device has entries of its own, so nothing is sent until you choose." : {
+
+    },
+    "This device is no longer one of your devices. Connect it again in Your Devices." : {
+
+    },
+    "This device is signed in to the same Apple Account." : {
+
+    },
     "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220891,7 +221732,14 @@
         }
       }
     },
+    "This device stops exchanging journals with %@. Nothing is deleted. Turn it back on anytime to catch up." : {
+
+    },
+    "This device stops sending to them first. Exported files, Apple Health records, and Device Backup stay too." : {
+
+    },
     "This device stops syncing. Your journal stays here and on your other devices." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220944,6 +221792,7 @@
       }
     },
     "This device was removed from %@'s journal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -220996,6 +221845,7 @@
       }
     },
     "This device was removed from its journal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -221046,6 +221896,9 @@
           }
         }
       }
+    },
+    "This device was removed from your devices" : {
+
     },
     "This device's backup key isn't available yet. If you just signed in, give iCloud Keychain a moment to sync." : {
       "extractionState" : "stale",
@@ -221107,6 +221960,7 @@
       }
     },
     "This device's entries, and everything you log here from now on, go to %@'s journal and its devices." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -222029,7 +222883,26 @@
         }
       }
     },
+    "This invite comes from a different phone. Add it only if this %@ gave it to you." : {
+
+    },
+    "This iPad" : {
+
+    },
+    "This iPad only" : {
+
+    },
+    "This iPhone" : {
+
+    },
+    "This iPhone only" : {
+
+    },
+    "This is a different phone. Give the new one a name you can tell apart." : {
+
+    },
     "This is an encrypted Piru backup. Import it from Tools → Data & Backup, which asks for its passphrase." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -222086,6 +222959,9 @@
           }
         }
       }
+    },
+    "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase." : {
+
     },
     "This is from a different phone. Add it only if you know who sent it." : {
       "localizations" : {
@@ -222202,6 +223078,12 @@
           }
         }
       }
+    },
+    "This Mac" : {
+
+    },
+    "This Mac only" : {
+
     },
     "This metabolite (HNK) barely touches the NMDA receptor ketamine acts on. It's studied for a separate, non-dissociative antidepressant effect, so it isn't simply ketamine continuing." : {
       "localizations" : {
@@ -222436,6 +223318,9 @@
         }
       }
     },
+    "This Phone" : {
+
+    },
     "This phone has no camera. Let them scan your code, then send you a session." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -222495,7 +223380,14 @@
         }
       }
     },
+    "This Phone only" : {
+
+    },
+    "This picture has no Piru invite in it." : {
+
+    },
     "This picture has no Piru pairing code in it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -222612,6 +223504,7 @@
       }
     },
     "This replaces your current data with the %@ in this copy. A snapshot of your current data is taken first, so it's reversible. Restart Piru afterwards to load it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -222668,6 +223561,9 @@
           }
         }
       }
+    },
+    "This replaces your current data with the %@ in this copy. Your current journal goes to Saved Copies first. Restart Piru afterwards to load it." : {
+
     },
     "This schedule takes more than %@ doses to settle, so it can't be projected." : {
       "localizations" : {
@@ -225058,6 +225954,18 @@
         }
       }
     },
+    "To add an iPhone, iPad, or Mac, open Piru on it. It finds this journal through your Apple Account." : {
+
+    },
+    "To add another device, use Connect with a Code." : {
+
+    },
+    "To go back here too, first remove %@ from your devices." : {
+
+    },
+    "To let them see your journal, use Sharing." : {
+
+    },
     "To share your journal, open someone you've paired with in People." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -225112,6 +226020,7 @@
       }
     },
     "To share your journal, open someone you've paired with in Profiles." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -225220,6 +226129,12 @@
           }
         }
       }
+    },
+    "Today, %@" : {
+
+    },
+    "Together" : {
+
     },
     "Toggle off any you don't want to log today" : {
       "localizations" : {
@@ -228360,6 +229275,9 @@
         }
       }
     },
+    "Turn Off" : {
+
+    },
     "Turn Off Decoy Journal?" : {
       "localizations" : {
         "es" : {
@@ -228476,7 +229394,11 @@
         }
       }
     },
+    "Turn off Send & Receive Journal?" : {
+
+    },
     "Turn Off Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -228529,6 +229451,7 @@
       }
     },
     "Turn Off Sync?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -228698,6 +229621,7 @@
       }
     },
     "Turn On Automatic Joining" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -228807,7 +229731,11 @@
         }
       }
     },
+    "Turn On Send & Receive Journal" : {
+
+    },
     "Turn On Sync" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -229032,6 +229960,9 @@
           }
         }
       }
+    },
+    "Turns Send & Receive Journal off. This device keeps only the file's entries, and your current journal goes to Saved Copies first. Your other devices keep theirs, and turning it back on brings their entries back." : {
+
     },
     "Twice daily" : {
       "localizations" : {
@@ -229852,6 +230783,12 @@
           }
         }
       }
+    },
+    "Undo Merge" : {
+
+    },
+    "Undo the merge with %@?" : {
+
     },
     "Unfavorite" : {
       "localizations" : {
@@ -231139,6 +232076,7 @@
       }
     },
     "Unpair" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -231197,6 +232135,7 @@
       }
     },
     "Unpair %@?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -232187,6 +233126,9 @@
           }
         }
       }
+    },
+    "Updated %@" : {
+
     },
     "uptake" : {
       "localizations" : {
@@ -234408,6 +235350,9 @@
         }
       }
     },
+    "Verify %@" : {
+
+    },
     "Very high" : {
       "localizations" : {
         "es" : {
@@ -235670,6 +236615,7 @@
       }
     },
     "Waiting for %@ to open Piru." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -238394,6 +239340,7 @@
       }
     },
     "When on, Piru encrypts your journal and saves it to your private iCloud Drive each time you leave the app. The key is stored only in your iCloud Keychain, so it's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices signed in to the same Apple Account." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -238452,6 +239399,7 @@
       }
     },
     "When on, Piru encrypts your journal with your backup passphrase and saves it to your private iCloud Drive each time you leave the app. It's end-to-end encrypted: **neither Apple nor Piru can read it**. It restores on your other devices with the passphrase." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -238624,6 +239572,9 @@
           }
         }
       }
+    },
+    "Where" : {
+
     },
     "Where a regular dose settles, from your own cadence" : {
       "localizations" : {
@@ -239092,6 +240043,7 @@
       }
     },
     "Which source wins when they disagree." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -240835,6 +241787,9 @@
         }
       }
     },
+    "Yesterday, %@" : {
+
+    },
     "Yesterday's %@ wasn't logged" : {
       "localizations" : {
         "es" : {
@@ -241299,7 +242254,11 @@
         }
       }
     },
+    "You already have a %@" : {
+
+    },
     "You already paired with %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -241356,6 +242315,9 @@
           }
         }
       }
+    },
+    "You already share with someone called %@" : {
+
     },
     "You are not alone. People care about you and help is available." : {
       "localizations" : {
@@ -241642,6 +242604,7 @@
       }
     },
     "You haven't paired with %@. Adding pairs you, so you can share back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -241873,6 +242836,28 @@
         }
       }
     },
+    "You see their journal" : {
+
+    },
+    "You see what %@ shared with you." : {
+
+    },
+    "You share your journal with %@, and see what %@ shared with you." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You share your journal with %1$@, and see what %2$@ shared with you."
+          }
+        }
+      }
+    },
+    "You share your journal with %@." : {
+
+    },
+    "You still get what %@ shares with you." : {
+
+    },
     "You take a dose. Dopamine goes up and stays up for hours." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -241991,6 +242976,7 @@
       }
     },
     "You'll be able to send each other sessions. Each of you sees only what the other sends." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -242279,6 +243265,9 @@
           }
         }
       }
+    },
+    "Your ^[%lld other device](inflect: true)" : {
+
     },
     "Your ALDH2 variant clears acetaldehyde (the first, toxic by-product of alcohol) slowly, so it builds up and lingers. That build-up *is* the flush, racing heart, and nausea, and it's a Group 1 carcinogen (IARC): for flush-reactive drinkers each drink carries more long-term throat and esophageal cancer risk. Less alcohol means less acetaldehyde. There's no amount that clears as cleanly as it does for others." : {
       "localizations" : {
@@ -243041,6 +244030,9 @@
         }
       }
     },
+    "Your devices" : {
+
+    },
     "Your Devices" : {
       "localizations" : {
         "es" : {
@@ -243092,6 +244084,9 @@
           }
         }
       }
+    },
+    "Your entries are still here, and new ones stay on this device." : {
+
     },
     "Your entries sync between your iPhone and a paired Apple Watch." : {
       "localizations" : {
@@ -243325,6 +244320,9 @@
         }
       }
     },
+    "Your invite" : {
+
+    },
     "Your iPad passcode doesn't open Piru." : {
       "localizations" : {
         "es" : {
@@ -243500,6 +244498,7 @@
       }
     },
     "Your Journal" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -243900,6 +244899,12 @@
         }
       }
     },
+    "Your journal is also on %@" : {
+
+    },
+    "Your journal is also on your other devices" : {
+
+    },
     "Your journal is coming over from your other devices." : {
       "localizations" : {
         "es" : {
@@ -243951,6 +244956,9 @@
           }
         }
       }
+    },
+    "Your journal is in Device Backup" : {
+
     },
     "Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself." : {
       "localizations" : {
@@ -244068,6 +245076,9 @@
         }
       }
     },
+    "Your journal is not backed up" : {
+
+    },
     "Your journal is on %lld other devices." : {
       "localizations" : {
         "es" : {
@@ -244171,6 +245182,35 @@
           }
         }
       }
+    },
+    "Your journal is on your other devices" : {
+
+    },
+    "Your journal is only on this device. Nothing is sent." : {
+
+    },
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@, and you still see %@'s journal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your journal is removed from %1$@'s devices the next time %2$@ opens Piru. Entries %3$@ added stay with %4$@, and you still see %5$@'s journal."
+          }
+        }
+      }
+    },
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your journal is removed from %1$@'s devices the next time %2$@ opens Piru. Entries %3$@ added stay with %4$@."
+          }
+        }
+      }
+    },
+    "Your journal is shared with as many people as it can be." : {
+
     },
     "Your journal is stored in the app on this device." : {
       "localizations" : {
@@ -244287,6 +245327,12 @@
           }
         }
       }
+    },
+    "Your journal stays the same on this device and your ^[%lld other device](inflect: true)." : {
+
+    },
+    "Your journal, profiles, medications, inventory, and quick-log shortcuts" : {
+
     },
     "Your Mac password doesn't open Piru." : {
       "localizations" : {
@@ -244579,6 +245625,7 @@
       }
     },
     "Your other devices join once sync is on there too. A person sees your journal only after you share it with them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -244629,6 +245676,9 @@
           }
         }
       }
+    },
+    "Your other devices' entries are coming over. To undo, open Your Devices." : {
+
     },
     "Your own lines. Piru sets no target." : {
       "localizations" : {
@@ -244747,6 +245797,7 @@
       }
     },
     "Your pairing code" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -244978,6 +246029,9 @@
           }
         }
       }
+    },
+    "Your preferences, without the journal." : {
+
     },
     "Your Products" : {
       "localizations" : {
