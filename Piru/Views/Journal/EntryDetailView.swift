@@ -257,10 +257,12 @@ struct EntryDoseMenu: View {
     let isSessionActive: Bool
     @Binding var showingDeleteConfirmation: Bool
 
+    @Environment(\.profileDirectory) private var directory
+
     var body: some View {
         Menu {
             // The Live Activity is the owner's own journal's, never a linked profile's.
-            if isSessionActive, ProfileScope.linkedProfile == nil {
+            if isSessionActive, !directory.showsLinkedProfile {
                 EntryLiveActivityButton(entry: entry, colors: colors)
             }
             Button(role: .destructive) {

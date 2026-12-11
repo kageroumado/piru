@@ -56,11 +56,13 @@ struct SendInviteRow: View {
 }
 
 extension PairingCode {
-    /// The active profile's invite, shown back to `shownTo` when given.
+    /// The active profile's invite, shown back to `shownTo` when given. While a linked profile
+    /// shows, the invite is the owner's: the journal on screen is the sharer's.
     @MainActor
     static func invite(shownTo: UUID? = nil, directory: ProfileDirectory = .shared) throws -> PairingCode {
-        let identity = try ShareIdentityStore.shared.identity(for: directory.activeProfileID)
-        return PairingCode(identity: identity, profile: directory.activeProfile, shownTo: shownTo)
+        let linked = directory.showsLinkedProfile
+        let identity = try ShareIdentityStore.shared.identity(for: linked ? directory.owner.id : directory.activeProfileID)
+        return PairingCode(identity: identity, profile: linked ? directory.owner : directory.activeProfile, shownTo: shownTo)
     }
 }
 

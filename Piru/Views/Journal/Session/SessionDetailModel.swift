@@ -52,11 +52,14 @@ final class SessionDetailModel {
     /// Fetch Health vitals for this session and derive the chart overlay, the
     /// per-dose row chips, and the summary — or clear them when disabled. Attempts
     /// the read unconditionally (iOS never reports read access); an empty result
-    /// simply leaves everything nil, so nothing about vitals shows.
-    func loadVitals(session: Session, entries: [DoseEntry], windowEnd: Date, showSessionVitals: Bool) async {
+    /// simply leaves everything nil, so nothing about vitals shows. Without `readsHealth` (a
+    /// linked profile's session, the sharer's) everything clears.
+    func loadVitals(session: Session, entries: [DoseEntry], windowEnd: Date, showSessionVitals: Bool, readsHealth: Bool) async {
         let start = session.startDate.addingTimeInterval(-VitalsAnalysis.baselineLookback)
         let end = windowEnd
-        let fetched = await fetchVitals(session: session, entries: entries, from: start, to: end, showSessionVitals: showSessionVitals)
+        let fetched = readsHealth
+            ? await fetchVitals(session: session, entries: entries, from: start, to: end, showSessionVitals: showSessionVitals)
+            : .empty
         guard !Task.isCancelled else { return }
 
         sessionVitals = fetched.isEmpty ? nil : fetched

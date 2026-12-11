@@ -79,8 +79,10 @@ final class DoseLogService {
     func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
         context.insert(entry)
         SessionService.assignSession(for: entry, in: context)
-        let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
+        if !JournalEditor.of().isLinked {
+            let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
+            SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
+        }
         try? context.save()
         DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
         CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
@@ -116,6 +118,8 @@ final class DoseLogService {
         guard !doses.isEmpty else { return }
         var colors = colors
         let linkedAuthor = SyncLinkedSharers.me(for: ProfileScope.currentID)
+        // A linked journal's colors are the sharer's: a first-time substance mints no row there.
+        let mintsColors = !JournalEditor.of().isLinked
         for (entry, _) in doses {
             if let linkedAuthor, !SyncAuthorship.isBound(entry.id, to: linkedAuthor) {
                 entry.id = SyncAuthorship.id(for: linkedAuthor)
@@ -131,7 +135,7 @@ final class DoseLogService {
             // A brand-new substance gets its class-color row up front, tracked
             // in the local snapshot so the live session picks it up without a
             // store round-trip.
-            if let newColor = SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context) {
+            if mintsColors, let newColor = SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context) {
                 colors.append(newColor)
             }
         }

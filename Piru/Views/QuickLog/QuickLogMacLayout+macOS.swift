@@ -19,6 +19,7 @@ struct QuickLogMacLayout: View {
     let onCommit: () -> Void
 
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     @State private var confirmingDiscard = false
     @State private var pendingCustomPrefill: EntryPrefillPayload?
@@ -52,7 +53,7 @@ struct QuickLogMacLayout: View {
             }
             // Routines and favorites are the owner's own journals' to keep, never a linked
             // profile's.
-            if ProfileScope.linkedProfile == nil {
+            if !directory.showsLinkedProfile {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") {
                         showEditSheet = true

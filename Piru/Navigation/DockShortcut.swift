@@ -72,6 +72,16 @@ nonisolated enum DockShortcut: Hashable, Codable, Identifiable {
         if case let .favorite(substance) = self { return substance }
         return nil
     }
+
+    /// Whether the slot shows while a linked profile does. Inventory and My Meds are the owner's
+    /// own journals' to keep, and a note or summary goes on a session the owner may change, which
+    /// the newest session of someone else's journal seldom is (``JournalEditor``).
+    var showsInLinkedProfile: Bool {
+        switch self {
+        case .inventory, .myMeds, .addNote, .addSummary: false
+        case .interactions, .timeline, .favorite: true
+        }
+    }
 }
 
 // MARK: - Preferences
@@ -115,6 +125,11 @@ final class DockPreferences {
                 labels = DockLabel.defaultLabels
             }
         }
+    }
+
+    /// The slots shown, leaving out those a linked profile has no use for (``DockShortcut/showsInLinkedProfile``).
+    func shownShortcuts(linkedProfile: Bool) -> [DockShortcut] {
+        linkedProfile ? shortcuts.filter(\.showsInLinkedProfile) : shortcuts
     }
 
     /// Re-reads both lists from the suite after an import rewrote them.

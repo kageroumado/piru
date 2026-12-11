@@ -49,6 +49,7 @@ struct SubstanceCardView: View, Equatable {
     }
 
     @State private var customSubstanceStore = CustomSubstanceStore.shared
+    @Environment(\.profileDirectory) private var directory
     /// Tracked inventory items — drives the passive "X left" hint. A `@Query`
     /// here re-renders only this card when stock changes, never the whole list.
     @Query(sort: \InventoryItem.createdAt) private var inventoryItems: [InventoryItem]
@@ -134,6 +135,8 @@ struct SubstanceCardView: View, Equatable {
             }
             .accessibilityLabel("More actions")
             .accessibilityInputLabels([Text("More actions"), Text("More")])
+            // The quick-log list of a linked profile is the sharer's.
+            .ownRecordsOnly()
         }
     }
 
@@ -333,16 +336,18 @@ struct SubstanceCardView: View, Equatable {
         .accessibilityValue(stagedCount > 0 ? Text("\(stagedCount) staged") : Text(verbatim: ""))
         .accessibilityAddTraits(stagedCount > 0 ? [.isSelected] : [])
         .contextMenu {
-            Button {
-                onMoveChip(group, chip, true)
-            } label: { Label("Move to Front", systemImage: "arrow.up.to.line") }
-            Button {
-                onMoveChip(group, chip, false)
-            } label: { Label("Move to Back", systemImage: "arrow.down.to.line") }
-            Divider()
-            Button(role: .destructive) {
-                onRemoveChip(group, chip)
-            } label: { Label("Remove from Quick Log", systemImage: "trash") }
+            if !directory.showsLinkedProfile {
+                Button {
+                    onMoveChip(group, chip, true)
+                } label: { Label("Move to Front", systemImage: "arrow.up.to.line") }
+                Button {
+                    onMoveChip(group, chip, false)
+                } label: { Label("Move to Back", systemImage: "arrow.down.to.line") }
+                Divider()
+                Button(role: .destructive) {
+                    onRemoveChip(group, chip)
+                } label: { Label("Remove from Quick Log", systemImage: "trash") }
+            }
         }
     }
 

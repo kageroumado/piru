@@ -71,6 +71,7 @@ struct QuickLogView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     /// Recent dose history only (since ``historyCutoff``), newest-first — every
     /// consumer (`rebuildEntryDerived`, the notification check) relies on the
@@ -308,7 +309,7 @@ struct QuickLogView: View {
                     // everything editable here: routines & prescriptions, the
                     // favorites order, and the "Keep Order" toggle. Those are the
                     // owner's own journals' to keep, never a linked profile's.
-                    if ProfileScope.linkedProfile == nil {
+                    if !directory.showsLinkedProfile {
                         ToolbarItem(placement: .platformTopBarTrailing) {
                             Button("Edit") {
                                 showEditSheet = true
@@ -545,7 +546,9 @@ struct QuickLogView: View {
             // doses join a session linked to the live one here.
             let recipient = recipientID.flatMap { DoseRecipient.other($0) }
                 ?? .active(context: context, colors: colors, recentEntries: recentEntries)
-            let liveSession = recipient.isActive ? nil : ActiveSessionManager.shared.liveSession(in: context)
+            // Only a session this device may change takes the link: in a linked profile, the owner's own.
+            let liveSession = recipient.isActive
+                ? nil : ActiveSessionManager.shared.liveSession(in: context).flatMap { $0.isEditableHere ? $0 : nil }
             var batch: [(entry: DoseEntry, substance: Substance?)] = []
             var curation: [QuickLogManager.LoggedDose] = []
 

@@ -322,10 +322,21 @@ final class AppNavigator {
             // Never open sync sheets inside the Decoy journal or a secondary profile.
             guard ProfileDirectory.shared.showsSyncedOwnerJournal else { return }
         case .dailyDoseLog, .dailyDoseSettings, .inventoryItemForm, .inventoryItemEdit, .spreadsheetImport,
-             .psyLogImport, .profileRestoreChoices, .checkInSchedule, .addPeople, .shareSession:
-            // Meds, inventory, imports, check-ins and a session's people are the owner's own
-            // journals' to keep: a linked profile mirrors someone else's.
+             .psyLogImport, .profileRestoreChoices, .checkInSchedule, .addPeople, .shareSession,
+             .personalizeSubstance:
+            // Meds, inventory, imports, check-ins, a session's people and personalized substances
+            // are the owner's own journals' to keep: a linked profile mirrors someone else's.
             guard ProfileScope.linkedProfile == nil else { return }
+        case .pairing, .shareInbox:
+            // Pairing and an arriving code act as the owner: they open over the owner's journal,
+            // once a linked profile on screen has left for it.
+            if let leaving = ProfileSwitcher.leaveLinkedProfile() {
+                Task(name: "Present as the owner") {
+                    await leaving.value
+                    present(sheet, replacingTop: replacingTop)
+                }
+                return
+            }
         default:
             break
         }

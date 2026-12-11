@@ -32,7 +32,7 @@ struct SessionMenu: View {
         // In a linked profile the sharer's session is read only (``JournalEditor``), and the Live
         // Activity is the owner's.
         let editable = session.isEditableHere
-        let linked = directory.activeLinkedPerson != nil
+        let linked = directory.showsLinkedProfile
         Menu {
             if editable {
                 SessionEditMenuItems(
@@ -142,7 +142,7 @@ private struct SessionEditMenuItems: View {
     @Environment(\.profileDirectory) private var directory
 
     var body: some View {
-        let linked = directory.activeLinkedPerson != nil
+        let linked = directory.showsLinkedProfile
         Button {
             onRename()
         } label: {

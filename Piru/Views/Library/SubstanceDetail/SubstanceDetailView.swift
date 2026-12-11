@@ -13,6 +13,7 @@ struct SubstanceDetailView: View {
     @State private var baseSubstance: Substance
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
     @Environment(\.colorScheme) private var colorScheme
     @Query private var historyEntries: [DoseEntry]
     @Query private var favorites: [FavoriteSubstance]
@@ -317,20 +318,23 @@ struct SubstanceDetailView: View {
                     )
                 }
 
-                Section {
-                    Button {
-                        navigator.present(.personalizeSubstance(name: baseSubstance.name))
-                    } label: {
-                        Label(
-                            personalOverride != nil ? "Edit Personalization…" : "Personalize Substance…",
-                            systemImage: "slider.horizontal.3",
-                        )
-                    }
-                    if let override = personalOverride {
-                        Button(role: .destructive) {
-                            customStore.delete(override)
+                // Personalizations are the owner's own journals' to keep, never a linked profile's.
+                if !directory.showsLinkedProfile {
+                    Section {
+                        Button {
+                            navigator.present(.personalizeSubstance(name: baseSubstance.name))
                         } label: {
-                            Label("Reset Personalization", systemImage: "arrow.uturn.backward")
+                            Label(
+                                personalOverride != nil ? "Edit Personalization…" : "Personalize Substance…",
+                                systemImage: "slider.horizontal.3",
+                            )
+                        }
+                        if let override = personalOverride {
+                            Button(role: .destructive) {
+                                customStore.delete(override)
+                            } label: {
+                                Label("Reset Personalization", systemImage: "arrow.uturn.backward")
+                            }
                         }
                     }
                 }

@@ -271,16 +271,16 @@ extension PushRoute {
         }
     }
 
-    /// Whether the route shows what only the owner's own journals keep: meds, inventory and the
-    /// owner's devices and backups. A linked profile, whose store mirrors someone else's journal,
-    /// opens none of them (``AppNavigator``).
+    /// Whether the route shows what only the owner's own journals keep: meds, inventory, custom
+    /// substances, units and colors, and the owner's devices and backups. A linked profile, whose
+    /// store mirrors someone else's journal, opens none of them (``AppNavigator``).
     nonisolated var keepsOwnRecords: Bool {
         switch self {
-        case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage:
+        case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage, .libraryCustom, .libraryUnits,
+             .libraryColors:
             true
         case .session, .entry, .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag,
-             .libraryFavorites, .libraryCustom, .libraryUnits, .libraryColors, .tool, .drugClass,
-             .drugClassGroup, .insight, .insightGroup, .substanceData:
+             .libraryFavorites, .tool, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }
     }

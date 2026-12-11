@@ -7,6 +7,7 @@ struct SessionDetailView: View {
     @Environment(\.sessionEditingService) private var editing
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
     let session: Session
     @Query private var substanceColors: [SubstanceColor]
 
@@ -118,9 +119,10 @@ struct SessionDetailView: View {
     /// because a `.task(id:)` already owns this fetch: returning to the app is
     /// just another reason the answer went stale. There is no HealthKit observer
     /// query anywhere in the app, so a reading taken on the Watch while Piru was
-    /// backgrounded has no other way in.
+    /// backgrounded has no other way in. A linked profile's session is the sharer's, so the
+    /// device owner's Health is read for none of it.
     private var vitalsTaskKey: String {
-        "\(session.id.uuidString)-\(showSessionVitals)-\(scenePhase == .active)"
+        "\(session.id.uuidString)-\(showSessionVitals)-\(scenePhase == .active)-\(directory.showsLinkedProfile)"
     }
 
     /// End of the window to read vitals over: the latest effect end, extended to
@@ -221,7 +223,7 @@ struct SessionDetailView: View {
 
                     // A linked profile's session is the sharer's: Health, check-ins and their
                     // schedule are the owner's own journal's.
-                    let linked = ProfileScope.linkedProfile != nil
+                    let linked = directory.showsLinkedProfile
                     if !linked, shouldOfferVitals(day.states) {
                         VitalsOfferBanner()
                     }
@@ -296,6 +298,7 @@ struct SessionDetailView: View {
                 await model.loadVitals(
                     session: session, entries: entries,
                     windowEnd: vitalsWindowEnd(resolvedDay.states), showSessionVitals: showSessionVitals,
+                    readsHealth: !directory.showsLinkedProfile,
                 )
             }
             .task(id: mechanisticSignature) {

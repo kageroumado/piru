@@ -71,6 +71,7 @@ struct DayEntryRow: View, Equatable {
                 Button { editing.requestRecolor(entry.substance) } label: {
                     Label("Change Color", systemImage: "paintbrush")
                 }
+                .ownRecordsOnly()
                 Button {
                     editing.requestEdit(entry)
                     navigator.push(.entry(timestamp: entry.timestamp, id: entry.id))

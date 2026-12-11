@@ -474,6 +474,7 @@ private struct LibraryYoursCard: View {
     let toggle: () -> Void
 
     @Query(sort: \SubstanceColor.substance) private var substanceColors: [SubstanceColor]
+    @Environment(\.profileDirectory) private var directory
 
     /// Raspberry — distinct from the warm Stimulants orange and the cool Common blue.
     private static let accent = Color(red: 0.85, green: 0.26, blue: 0.47)
@@ -482,7 +483,12 @@ private struct LibraryYoursCard: View {
         CustomSubstanceStore.shared.all.count
     }
 
+    /// The rows a linked profile shows leave out what only the owner's own journals keep.
     private var rows: [YoursRow] {
+        directory.showsLinkedProfile ? allRows.filter { !$0.route.keepsOwnRecords } : allRows
+    }
+
+    private var allRows: [YoursRow] {
         [
             .init(
                 id: "favorites",

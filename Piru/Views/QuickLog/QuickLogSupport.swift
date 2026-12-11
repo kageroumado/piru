@@ -468,6 +468,7 @@ struct QuickLogCardList: View {
 
     // MARK: - Quick-log list curation
 
+    // A linked journal's curated list is the sharer's, so none of these edits reach it (``JournalEditor``).
     /// The curated row backing a chip, matched by substance + route + measurement.
     private func quickLogDose(for group: SubstanceGroup, chip: DoseChip) -> QuickLogDose? {
         let key = QuickLogDose.makeKey(
@@ -489,12 +490,13 @@ struct QuickLogCardList: View {
     /// Remove a whole substance from the quick-log list — every chip on every
     /// route, in one action, and it stays removed across the history re-seed.
     private func removeCard(_ card: SubstanceCard) {
+        guard !JournalEditor.of().isLinked else { return }
         QuickLogManager.removeFromRecents(identityKey: card.id, context: modelContext)
         content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
     }
 
     private func removeChip(group: SubstanceGroup, chip: DoseChip) {
-        guard let dose = quickLogDose(for: group, chip: chip) else { return }
+        guard !JournalEditor.of().isLinked, let dose = quickLogDose(for: group, chip: chip) else { return }
         modelContext.delete(dose)
         try? modelContext.save()
         withAnimation(.snappy) { content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites) }
@@ -503,7 +505,7 @@ struct QuickLogCardList: View {
     /// Move a chip to the front (or back) of its (substance, route) group by
     /// rewriting its `sortOrder` just past the current min/max.
     private func moveChip(group: SubstanceGroup, chip: DoseChip, toFront: Bool) {
-        guard let dose = quickLogDose(for: group, chip: chip) else { return }
+        guard !JournalEditor.of().isLinked, let dose = quickLogDose(for: group, chip: chip) else { return }
         // Reorder within the same (identity, route) group — a Concerta chip floats
         // past its Concerta siblings, not Ritalin's.
         let siblings = quickLogDoses.filter { $0.identityKey == group.cardKey && $0.route == group.route }

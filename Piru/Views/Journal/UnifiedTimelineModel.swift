@@ -66,7 +66,9 @@ final class UnifiedTimelineModel {
         let entries = JournalVisibility.visible(entries, hiding: hiddenCategories)
         let sessions = Self.sessionsByID(of: entries)
 
-        let heartRate = showsAxis && HealthKitVitals.shared.isOn(overlay: showsVitals) ? await Self.recentHeartRate(entries: entries) : []
+        // A linked profile's timeline is the sharer's: the device owner's heart rate stays off it.
+        let readsHealth = showsAxis && ProfileScope.linkedProfile == nil && HealthKitVitals.shared.isOn(overlay: showsVitals)
+        let heartRate = readsHealth ? await Self.recentHeartRate(entries: entries) : []
         guard !logMoved() else { return }
         // The per-dose work (catalog, bubbles, days, sessions), in yielding
         // chunks: one pass over a multi-year log is too long to hold the main

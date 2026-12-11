@@ -108,12 +108,15 @@ struct PushRouteView: View {
 
         case .libraryCustom:
             CustomSubstancesListView()
+                .ownRecordsOnly()
 
         case .libraryUnits:
             CustomUnitsView()
+                .ownRecordsOnly()
 
         case .libraryColors:
             SubstanceColorsListView()
+                .ownRecordsOnly()
 
         case let .tool(tool):
             toolView(for: tool)

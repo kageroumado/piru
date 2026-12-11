@@ -624,6 +624,7 @@ private extension View {
         }
 
         @State private var preferences = DockPreferences.shared
+        @Environment(\.profileDirectory) private var directory
         /// Med slots due right now — the "+" badge; set by the idle label's
         /// derivation so the badge and the "N due" label never disagree.
         @State private var dueCount = 0
@@ -679,7 +680,10 @@ private extension View {
                     Color.clear
                         .frame(
                             width: DockShortcutSlots.reservedWidth(
-                                slots: DockShortcutSlots.visibleCount(of: preferences.shortcuts.count, compact: compact),
+                                slots: DockShortcutSlots.visibleCount(
+                                    of: preferences.shownShortcuts(linkedProfile: directory.showsLinkedProfile).count,
+                                    compact: compact,
+                                ),
                                 controlSide: controlSide,
                             ),
                             height: controlSide,
