@@ -12,6 +12,7 @@ struct MoveToSessionView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.sessionEditingService) private var editing
+    @Environment(\.profileDirectory) private var directory
     @Query(sort: \Session.startDate, order: .reverse) private var sessions: [Session]
     @Query private var substanceColors: [SubstanceColor]
     @State private var retimeTarget: Session?
@@ -33,7 +34,7 @@ struct MoveToSessionView: View {
     /// move targets, in the journal's reverse-chronological order. In a linked
     /// profile only the owner's own sessions take a dose (``JournalEditor``).
     private var targets: [Session] {
-        let editor = JournalEditor.of()
+        let editor = directory.shownJournalEditor
         return sessions.filter { $0.persistentModelID != currentSessionID && editor.canEdit($0.id) }
     }
 

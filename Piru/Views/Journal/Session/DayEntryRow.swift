@@ -20,6 +20,7 @@ struct DayEntryRow: View, Equatable {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.sessionEditingService) private var editing
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.profileDirectory) private var directory
 
     /// Compare on the render-ready `display` (a value type) + the two flags
     /// only — never on the `entry` reference (a SwiftData `@Model`; two refs to
@@ -95,6 +96,6 @@ struct DayEntryRow: View, Equatable {
     }
 
     private var editable: Bool {
-        JournalEditor.of().canEdit(display.core.entryID)
+        directory.canEditShown(display.core.entryID)
     }
 }

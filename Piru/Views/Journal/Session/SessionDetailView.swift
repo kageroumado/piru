@@ -193,7 +193,7 @@ struct SessionDetailView: View {
                             vitals: model.sessionVitals,
                             noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
                             onNoteTap: { id in
-                                guard JournalEditor.of().canEdit(id) else { return }
+                                guard directory.canEditShown(id) else { return }
                                 navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id))
                             },
                         )

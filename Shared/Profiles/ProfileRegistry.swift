@@ -59,12 +59,12 @@ nonisolated enum ProfileRegistry {
     }
 
     /// The App Group container, with the fallbacks the store uses so a
-    /// misconfigured entitlement still launches.
-    static var containerURL: URL {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppIdentity.appGroup)
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSTemporaryDirectory())
-    }
+    /// misconfigured entitlement still launches. Looked up once: the system
+    /// answers each lookup through its container service, and every read of
+    /// the registry starts here.
+    static let containerURL: URL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppIdentity.appGroup)
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        ?? URL(fileURLWithPath: NSTemporaryDirectory())
 
     /// The App Group defaults the app, the widgets and the Live Activity
     /// share. One instance for the process: the journal lens is read from it

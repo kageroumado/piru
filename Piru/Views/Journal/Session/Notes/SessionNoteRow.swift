@@ -51,6 +51,7 @@ struct SessionNoteRow: View, Equatable {
     let showRelativeTime: Bool
 
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     static func == (lhs: SessionNoteRow, rhs: SessionNoteRow) -> Bool {
         lhs.display == rhs.display && lhs.showRelativeTime == rhs.showRelativeTime && lhs.sessionID == rhs.sessionID
@@ -103,7 +104,7 @@ struct SessionNoteRow: View, Equatable {
     }
 
     private var editable: Bool {
-        JournalEditor.of().canEdit(display.id)
+        directory.canEditShown(display.id)
     }
 
     /// The one link from the record to the interpretation, and it points that

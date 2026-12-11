@@ -51,6 +51,24 @@ nonisolated enum JournalEditor: Hashable, Sendable {
     }
 }
 
+extension ProfileDirectory {
+    /// Whether the row with `id`, in the journal on screen, may be edited or deleted here. What a
+    /// view's body asks (``shownJournalEditor``); services ask ``JournalEditor/of(_:)``, which
+    /// follows the journal their task works in.
+    func canEditShown(_ id: UUID) -> Bool {
+        shownJournalEditor.canEdit(id)
+    }
+
+    /// Whether `session`, in the journal on screen, and every dose and note in it may change: what
+    /// a split or a merge needs. A journal of this device's answers without reading the session.
+    func canEditShownThroughout(_ session: Session) -> Bool {
+        let editor = shownJournalEditor
+        guard editor.isLinked else { return true }
+        return editor.canEdit(session.id) && editor.canEditAll((session.doses ?? []).map(\.id))
+            && editor.canEditAll((session.notes ?? []).map(\.id))
+    }
+}
+
 extension DoseEntry {
     /// Whether this device may edit or delete the dose (``JournalEditor``).
     var isEditableHere: Bool {

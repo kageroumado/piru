@@ -139,6 +139,37 @@ struct LinkedProfileTests {
         #expect(JournalEditor.of(link.sharer) == .nothing)
     }
 
+    /// Rows ask the directory in their bodies; services ask ``JournalEditor/of(_:)``. Both give one answer.
+    @Test
+    func `The directory holds the editor of the journal on screen`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let link = fixture.link
+        let mine = SyncAuthorship.id(for: link.me)
+        #expect(directory.shownJournalEditor == .everything)
+        #expect(directory.canEditShown(UUID()))
+
+        #expect(directory.activate(link.sharer) != nil)
+        #expect(directory.shownJournalEditor == .authoredBy(link.me))
+        #expect(directory.shownJournalEditor == JournalEditor.of())
+        #expect(directory.canEditShown(mine))
+        #expect(!directory.canEditShown(UUID()))
+
+        let session = Session(id: mine, startDate: .now)
+        #expect(directory.canEditShownThroughout(session) == session.isEditableThroughout)
+        #expect(!directory.canEditShownThroughout(Session(id: UUID(), startDate: .now)))
+
+        // The sharer's record of the owner goes: nothing in the linked journal can change.
+        SyncLinkedSharers.record([])
+        directory.linkedSharersChanged()
+        #expect(directory.shownJournalEditor == .nothing)
+        #expect(directory.shownJournalEditor == JournalEditor.of())
+
+        #expect(directory.activate(directory.owner.id) != nil)
+        #expect(directory.shownJournalEditor == .everything)
+    }
+
     /// The For chip and a linked profile on screen both log through ``DoseLogService/logBatch``:
     /// the dose and the session it opens are the owner's in the sharer's journal, and no live
     /// session of the owner's takes it. The check-ins, reminders and inventory it skips act on

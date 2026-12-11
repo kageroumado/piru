@@ -31,7 +31,7 @@ struct SessionMenu: View {
     var body: some View {
         // In a linked profile the sharer's session is read only (``JournalEditor``), and the Live
         // Activity is the owner's.
-        let editable = session.isEditableHere
+        let editable = directory.canEditShown(session.id)
         let linked = directory.showsLinkedProfile
         Menu {
             if editable {
@@ -65,7 +65,7 @@ struct SessionMenu: View {
                     }
                 }
             }
-            if let pivot = longestBreakPivot, session.isEditableThroughout {
+            if let pivot = longestBreakPivot, directory.canEditShownThroughout(session) {
                 Divider()
                 Button {
                     withAnimation { editing.split(at: pivot.dose, in: modelContext) }
@@ -77,7 +77,7 @@ struct SessionMenu: View {
                 }
             }
             if let previous = fetchPreviousSession(), SessionService.canMerge(previous, session),
-               previous.isEditableThroughout, session.isEditableThroughout {
+               directory.canEditShownThroughout(previous), directory.canEditShownThroughout(session) {
                 Divider()
                 Button {
                     withAnimation { SessionService.merge(previous, into: session, in: modelContext) }

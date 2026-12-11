@@ -40,17 +40,18 @@ struct SessionCardContextMenu: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.sessionEditingService) private var editing
+    @Environment(\.profileDirectory) private var directory
 
     var body: some View {
         // A sharer's session in a linked profile is read, never changed (``JournalEditor``).
-        if session.isEditableHere {
+        if directory.canEditShown(session.id) {
             Button {
                 actions.rename(session)
             } label: {
                 Label(session.title == nil ? "Add Title…" : "Rename…", systemImage: "pencil")
             }
         }
-        if session.isEditableThroughout {
+        if directory.canEditShownThroughout(session) {
             if let pivot = SessionMenu.longestBreakPivot(in: session.orderedDoses) {
                 Button {
                     editing.split(at: pivot.dose, in: modelContext)

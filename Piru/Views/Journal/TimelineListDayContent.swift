@@ -12,6 +12,7 @@ struct TimelineListDayContent: View {
     let onSessionTap: (UUID) -> Void
     @Environment(\.appNavigator) private var navigator
     @Environment(\.selectedRecord) private var selectedRecord
+    @Environment(\.profileDirectory) private var directory
 
     /// Consecutive groups sharing an envelope, or one group standing alone.
     private struct Run: Identifiable {
@@ -113,7 +114,7 @@ struct TimelineListDayContent: View {
             VStack(alignment: .leading, spacing: TimelineDayLayout.cardSpacing) {
                 ForEach(marks) { mark in
                     TimelineNoteMark(mark: mark, textWidth: .infinity) {
-                        guard JournalEditor.of().canEdit(mark.id) else { return }
+                        guard directory.canEditShown(mark.id) else { return }
                         navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
                     }
                 }

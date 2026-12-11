@@ -18,6 +18,7 @@ struct EntryDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appNavigator) private var navigator
     @Environment(\.sessionEditingService) private var editing
+    @Environment(\.profileDirectory) private var directory
     @Query private var substanceColors: [SubstanceColor]
 
     let entry: DoseEntry
@@ -203,7 +204,7 @@ struct EntryDetailView: View {
                     .fontWeight(.semibold)
                     .disabled(!draft.canCommit)
             }
-        } else if entry.isEditableHere {
+        } else if directory.canEditShown(entry.id) {
             // Two explicit trailing buttons in the same accent tint — "Edit"
             // (Apple's convention over a pencil glyph) and a separate ⋯ menu,
             // split into their own glass groups by a ToolbarSpacer. A sharer's
@@ -227,7 +228,7 @@ struct EntryDetailView: View {
     // MARK: - Actions
 
     private func beginEditing() {
-        guard entry.isEditableHere else { return }
+        guard directory.canEditShown(entry.id) else { return }
         draft.begin(from: entry, hasByVolumeCapability: byVolumeCapability != nil)
         isEditing = true
     }

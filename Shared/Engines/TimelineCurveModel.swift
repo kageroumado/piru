@@ -804,7 +804,8 @@ nonisolated enum TimelineCurveModel {
     }
 
     nonisolated static func zeroOrderDisplayCurve(for group: [ActiveSubstanceState], weights: [Double]) -> ZeroOrderDisplayCurve? {
-        guard group.count == weights.count else { return nil }
+        // Asked per curve sample: a group with no zero-order dose answers before anything is copied.
+        guard group.count == weights.count, let first = group.first, zeroOrderKinetics(for: first) != nil else { return nil }
         let sorted = zip(group, weights).sorted { $0.0.doseTimestamp < $1.0.doseTimestamp }
         guard let course = zeroOrderCourse(for: sorted.map(\.0)) else { return nil }
         return ZeroOrderDisplayCurve(course: course, weights: sorted.map(\.1))

@@ -53,6 +53,10 @@ final class ProfileDirectory {
     /// its own: a view that only hides what a linked profile has no part in reads this, and is
     /// left alone when a person's name or photo changes.
     private(set) var showsLinkedProfile = false
+    /// Which rows of the journal on screen this device may change (``JournalEditor``), held in
+    /// memory as a value of its own. A row asks it in its body: ``JournalEditor/of(_:)`` reads
+    /// the profile registry's files on every call, which a scrolling list cannot afford.
+    private(set) var shownJournalEditor = JournalEditor.everything
     /// Moves when the people who share their journal with the owner change
     /// (``SyncLinkedSharers``, kept in UserDefaults): what lists them reads it to redraw.
     private(set) var linkedSharersRevision = 0
@@ -145,6 +149,7 @@ final class ProfileDirectory {
         lens = PrivacySettings.lens(defaults: defaults)
         activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
         showsLinkedProfile = false
+        shownJournalEditor = .everything
         registryLoaded = true
     }
 
@@ -277,6 +282,7 @@ final class ProfileDirectory {
         if openedActiveContainer == nil {
             activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
             showsLinkedProfile = false
+            shownJournalEditor = .everything
         }
     }
 
@@ -541,6 +547,7 @@ final class ProfileDirectory {
         openedActiveContainer = container
         activeProfileID = id
         showsLinkedProfile = linked != nil
+        refreshShownJournalEditor()
         return container
     }
 
@@ -701,6 +708,14 @@ final class ProfileDirectory {
 
     func linkedSharersChanged() {
         linkedSharersRevision &+= 1
+        refreshShownJournalEditor()
+    }
+
+    /// Brings ``shownJournalEditor`` in line with the profile on screen and the sharers on record.
+    private func refreshShownJournalEditor() {
+        let next = SyncLinkedSharers.me(for: activeProfileID).map(JournalEditor.authoredBy)
+            ?? (showsLinkedProfile ? .nothing : .everything)
+        if next != shownJournalEditor { shownJournalEditor = next }
     }
 
     /// Keeps ``ProfileScope/linkedProfile`` in step with the linked profile on screen after its
