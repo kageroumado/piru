@@ -22,7 +22,7 @@ extension UserDefaults {
     /// Stores a dictionary of strings or numbers as its JSON text, which
     /// ``androidDictionary(forKey:)`` reads back. More specific than `set(_: Any?, forKey:)`, so
     /// every call site passing such a dictionary lands here.
-    nonisolated func set<Value: Encodable>(_ value: [String: Value], forKey key: String) {
+    nonisolated func set(_ value: [String: some Encodable], forKey key: String) {
         guard let data = try? JSONEncoder().encode(value) else { return }
         set(String(decoding: data, as: UTF8.self) as Any?, forKey: key)
     }
