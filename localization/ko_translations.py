@@ -4333,6 +4333,7 @@ KO = {
     "%@ is in Profiles already.": "%@님은 이미 프로필에 있습니다.",
     "%@ is in Profiles now. No device was added.": "이제 %@님이 프로필에 있습니다. 추가된 기기는 없습니다.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@님은 아직 프로필에 없습니다. 이 항목을 추가하면 프로필에도 추가되어 나도 공유할 수 있습니다.",
+    "Sees nothing of your journal": "내 저널을 볼 수 없음",
     "%@ is in Sharing already.": "%@님은 이미 공유에 있습니다.",
     "%@ is on a new phone or reinstalled Piru": "%@님이 새 폰을 쓰거나 Piru를 다시 설치했습니다",
     "%@ is under Sharing now. No device was added.": "이제 %@님이 공유에 있습니다. 추가된 기기는 없습니다.",

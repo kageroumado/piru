@@ -4174,6 +4174,7 @@ TR: dict[str, str] = {
     "%@ is in Profiles already.": "%@ zaten Profiller’de.",
     "%@ is in Profiles now. No device was added.": "%@ artık Profiller’de. Hiçbir cihaz eklenmedi.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ henüz Profiller’de değil. Bunu eklemek onu da ekler, böylece sen de paylaşabilirsin.",
+    "Sees nothing of your journal": "Günlüğünden hiçbir şey görmez",
     "%@ is in Sharing already.": "%@ zaten Paylaşım’da.",
     "%@ is on a new phone or reinstalled Piru": "%@ yeni bir telefonda ya da Piru’yu yeniden yükledi",
     "%@ is under Sharing now. No device was added.": "%@ artık Paylaşım’da. Hiçbir cihaz eklenmedi.",

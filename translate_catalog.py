@@ -9430,6 +9430,10 @@ T = {
         "“%@”还不在“个人资料”中。添加后，你也能向对方共享。",
         "「%@」還不在「個人檔案」中。加入後，你也能分享給對方。",
     ),
+    "Sees nothing of your journal": (
+        "看不到你的日记",
+        "看不到你的日記",
+    ),
     "%@ is in Sharing already.": (
         "“%@”已在“共享”中。",
         "「%@」已在「共享」中。",
@@ -10899,6 +10903,7 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "Sees nothing of your journal",
         "New Profile on This iPhone",
         "New Profile on This iPad",
         "New Profile on This Mac",

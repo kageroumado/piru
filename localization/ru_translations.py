@@ -4277,6 +4277,7 @@ RU = {
     "%@ is in Profiles already.": "%@ уже в разделе «Профили».",
     "%@ is in Profiles now. No device was added.": "%@ теперь в разделе «Профили». Ни одно устройство не добавлено.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ ещё не в разделе «Профили». Это приглашение добавит туда этого человека, и ты сможешь делиться в ответ.",
+    "Sees nothing of your journal": "Не видит твой журнал",
     "%@ is in Sharing already.": "%@ уже в разделе «Общий доступ».",
     "%@ is on a new phone or reinstalled Piru": "%@: новый телефон или Piru переустановлен",
     "%@ is under Sharing now. No device was added.": "%@ теперь в разделе «Общий доступ». Ни одно устройство не добавлено.",

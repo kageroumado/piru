@@ -161,7 +161,7 @@ nonisolated struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `Effect Estimates converts logged mass units identically and omits volume doses`() async throws {
+    func `Effect Estimates converts logged mass units identically and omits volume doses`() async {
         let start = Date(timeIntervalSince1970: 0)
         let (mgDoses, gDoses, ugDoses, volDoses, pharmacology) = await MainActor.run {
             let mg = SessionResolveModel.computeMechanisticDoses(

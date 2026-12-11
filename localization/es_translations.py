@@ -4326,6 +4326,7 @@ ES = {
     "%@ is in Profiles already.": "%@ ya está en Perfiles.",
     "%@ is in Profiles now. No device was added.": "%@ ahora está en Perfiles. No se agregó ningún dispositivo.",
     "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella.",
+    "Sees nothing of your journal": "No ve nada de tu diario",
     "%@ is in Sharing already.": "%@ ya está en Compartir.",
     "%@ is on a new phone or reinstalled Piru": "%@ tiene un teléfono nuevo o reinstaló Piru",
     "%@ is under Sharing now. No device was added.": "%@ ahora está en Compartir. No se agregó ningún dispositivo.",
