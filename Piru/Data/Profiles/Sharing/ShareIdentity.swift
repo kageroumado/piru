@@ -43,13 +43,22 @@ nonisolated struct ShareIdentityStore: Sendable {
     private struct Stored: Codable {
         let personID: UUID
         let privateKey: Data
-        /// The private keys rotated out that someone paired under the identity may still hold,
-        /// oldest first (``SyncPairingKeyring``).
-        var retired: [Data]?
+        /// The keys rotated out that someone paired under the identity may still hold, oldest
+        /// first (``SyncPairingKeyring``).
+        var retired: [StoredRetired]?
         /// How many times the key was rotated.
         var epoch: Int?
-        /// When the key was last rotated, in milliseconds.
-        var rotatedAt: Int64?
+    }
+
+    private struct StoredRetired: Codable {
+        let privateKey: Data
+        let at: Int64
+    }
+
+    /// A key an identity was rotated out of, and when, in milliseconds.
+    struct Retired: Sendable {
+        let identity: ShareIdentity
+        let at: Int64
     }
 
     /// `profileID`'s identity, minting and saving one the first time.
@@ -70,14 +79,19 @@ nonisolated struct ShareIdentityStore: Sendable {
     }
 
     /// The keys `profileID`'s identity was rotated out of and still keeps, oldest first, under its
-    /// person id.
-    func retiredIdentities(for profileID: UUID) -> [ShareIdentity] {
+    /// person id, each with when it was rotated out.
+    func retired(for profileID: UUID) -> [Retired] {
         guard let stored = stored(profileID) else { return [] }
-        return (stored.retired ?? []).compactMap { raw in
-            (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: raw)).map {
-                ShareIdentity(personID: stored.personID, privateKey: $0)
+        return (stored.retired ?? []).compactMap { retired in
+            (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: retired.privateKey)).map {
+                Retired(identity: ShareIdentity(personID: stored.personID, privateKey: $0), at: retired.at)
             }
         }
+    }
+
+    /// The keys `profileID`'s identity was rotated out of and still keeps, oldest first.
+    func retiredIdentities(for profileID: UUID) -> [ShareIdentity] {
+        retired(for: profileID).map(\.identity)
     }
 
     /// How many times `profileID`'s key was rotated: the epoch of its current key.
@@ -85,21 +99,16 @@ nonisolated struct ShareIdentityStore: Sendable {
         stored(profileID)?.epoch ?? 0
     }
 
-    /// When `profileID`'s key was last rotated, in milliseconds; `nil` when it never was.
-    func rotatedAt(for profileID: UUID) -> Int64? {
-        stored(profileID)?.rotatedAt
-    }
-
     /// Gives `profileID`'s identity a new key under the same person id at `now`, keeping the
-    /// current one as retired, and answers the identity as it now is. `nil` when no identity was
-    /// minted.
+    /// current one as rotated out at `now`, and answers the identity as it now is. `nil` when no
+    /// identity was minted.
     @discardableResult
     func rotate(profileID: UUID, now: Int64) throws -> ShareIdentity? {
         guard var stored = stored(profileID) else { return nil }
         let key = Curve25519.KeyAgreement.PrivateKey()
         stored = Stored(
-            personID: stored.personID, privateKey: key.rawRepresentation, retired: (stored.retired ?? []) + [stored.privateKey],
-            epoch: (stored.epoch ?? 0) + 1, rotatedAt: now,
+            personID: stored.personID, privateKey: key.rawRepresentation,
+            retired: (stored.retired ?? []) + [StoredRetired(privateKey: stored.privateKey, at: now)], epoch: (stored.epoch ?? 0) + 1,
         )
         try storage.write(JSONEncoder().encode(stored), profileID: profileID)
         return ShareIdentity(personID: stored.personID, privateKey: key)
@@ -109,10 +118,11 @@ nonisolated struct ShareIdentityStore: Sendable {
     /// `keeping`: nobody paired under it holds the others.
     func forgetRetired(profileID: UUID, keeping: Set<Data> = []) throws {
         guard var stored = stored(profileID), let retired = stored.retired else { return }
-        let kept = retired.filter { raw in
-            (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: raw)).map { keeping.contains($0.publicKey.rawRepresentation) } ?? false
+        let kept = retired.filter { retired in
+            (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: retired.privateKey))
+                .map { keeping.contains($0.publicKey.rawRepresentation) } ?? false
         }
-        guard kept != retired else { return }
+        guard kept.count != retired.count else { return }
         stored.retired = kept.isEmpty ? nil : kept
         try storage.write(JSONEncoder().encode(stored), profileID: profileID)
     }

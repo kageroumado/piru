@@ -17,7 +17,7 @@ nonisolated struct SyncPairing: Codable, Hashable, Sendable {
     /// pairs under.
     let privateKey: Data
     /// The key they hold, then the identity's current key, while they hold an earlier one within
-    /// ``SyncPairingKeyring/retiredUseMillis`` of the rotation; `nil` while one key is all the
+    /// ``SyncPairingKeyring/retiredUseMillis`` of its rotation; `nil` while one key is all the
     /// owner's devices use with them.
     var keys: [Data]?
 

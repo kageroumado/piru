@@ -8,8 +8,8 @@ import os
 /// journal, this device gives its pairing identity a new key, announces it to the people linked
 /// with the owner, and keeps using with each person the key they hold until their device answers
 /// under the new one (two phases per person). On the side of a person paired with the owner, it
-/// takes an announcement signed by a device active in the owner's record, answers it, and undoes
-/// one whose signer that record later shows removed.
+/// takes an announcement signed by a device active in the owner's record, answers it, and stops
+/// counting one whose signer that record later shows removed.
 ///
 /// Its calls run on the caller's actor; what reads profiles goes to the main actor.
 nonisolated struct SyncPairingRotator: Sendable {
@@ -59,7 +59,7 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// stays here (``SyncPairingAcknowledgments``).
     func shareAcknowledgments(own: SyncMembershipRecord.Resolved, transport: any SyncTransport) async throws {
         let others = own.active.map(\.device).filter { $0 != identity.device }.sorted()
-        let proved = acknowledgments.proved
+        let proved = try acknowledgments.proved()
         guard !others.isEmpty, !proved.isEmpty else { return }
         let digest = try SyncPairingAcknowledgments.digest(proved)
         let owed = members.acknowledgedOwed(digest, to: others)
@@ -69,33 +69,17 @@ nonisolated struct SyncPairingRotator: Sendable {
     }
 
     /// Announces this device's rotated pairing key to the devices of each person paired under it
-    /// who is not known to hold it and is linked with the owner: the journal is shared with them
-    /// (their devices in the links record), or they share theirs (their record's active devices).
-    /// Every copy is the one statement this device signed for the key; each device is sent it as
+    /// who is not known to hold it and is linked with the owner (``devices(of:own:)``). Every copy
+    /// is the one statement this device signed for the key; each device is sent it as
     /// ``SyncMembershipStore/rotationDue(_:now:)`` says.
     func announce(own: SyncMembershipRecord.Resolved, relay: SyncRelayTransport) async throws {
-        guard let state = await MainActor.run(body: {
-            SyncLinkedMirror.rotationState(directory: profiles, identities: identities, acknowledgments: acknowledgments)
+        guard let state = try await MainActor.run(body: {
+            try SyncLinkedMirror.rotationState(directory: profiles, identities: identities, acknowledgments: acknowledgments)
         }), !state.waiting.isEmpty, let record = try members.record(for: own.journal)
         else { return }
-        let links = members.links(for: own.journal).resolve(own)
-        var recipients: [SyncDeviceID: SyncRelayTransport.Recipient] = [:]
-        var people: [SyncDeviceID: UUID] = [:]
-        for person in state.waiting {
-            var devices = (links.people[person]?.activeDevices ?? []).map {
-                SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
-            }
-            for link in members.linkedJournals where link.sharer == person {
-                guard let sharer = try? members.record(for: link.journal)?.resolve() else { continue }
-                devices += sharer.active.filter { $0.person == sharer.owner }.map {
-                    SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
-                }
-            }
-            for device in devices where device.device != identity.device {
-                recipients[device.device] = device
-                people[device.device] = person
-            }
-        }
+        let devices = devices(of: state.waiting, own: own)
+        let recipients = devices.mapValues { $0.recipient }
+        let people = devices.mapValues { $0.person }
         let now = self.now()
         let key = state.identity.publicKey.rawRepresentation
         let owed = members.rotationOwed(key, to: people, now: now)
@@ -111,6 +95,54 @@ nonisolated struct SyncPairingRotator: Sendable {
         try members.rotationSent(key, to: people.filter { told.contains($0.key) }, now: now)
     }
 
+    /// The devices of `people` linked with the owner, each with its person: those the links record
+    /// holds active for them (the journal is shared with them), those active in their own record
+    /// the share in force follows, and the active devices of the journal they share with the owner.
+    private func devices(of people: [UUID], own: SyncMembershipRecord.Resolved)
+        -> [SyncDeviceID: (person: UUID, recipient: SyncRelayTransport.Recipient)] {
+        let links = members.links(for: own.journal).resolve(own)
+        var found: [SyncDeviceID: (person: UUID, recipient: SyncRelayTransport.Recipient)] = [:]
+        for person in people {
+            var devices = (links.people[person]?.activeDevices ?? []).map {
+                SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
+            }
+            var records: [SyncMembershipRecord.Resolved] = []
+            if let shared = links.people[person], shared.scope != nil, let anchor = shared.follows,
+               let followed = try? members.followedRecord(anchor: anchor)?.resolve() {
+                records.append(followed)
+            }
+            for link in members.linkedJournals where link.sharer == person {
+                if let sharer = try? members.record(for: link.journal)?.resolve() {
+                    records.append(sharer)
+                }
+            }
+            for record in records {
+                devices += record.active.filter { $0.person == record.owner }.map {
+                    SyncRelayTransport.Recipient(device: $0.device, signingKey: $0.signingKey, agreementKey: $0.agreementKey)
+                }
+            }
+            for device in devices where device.device != identity.device {
+                found[device.device] = (person, device)
+            }
+        }
+        return found
+    }
+
+    /// Lets announcements start over (``SyncMembershipStore/restartRotation(for:now:)``) to each
+    /// person waiting for this device's rotated key one of whose devices (``devices(of:own:)``)
+    /// is among `senders`, the devices the relay authenticated envelopes from in this pass.
+    func heard(from senders: Set<SyncDeviceID>, own: SyncMembershipRecord.Resolved) async throws {
+        guard !senders.isEmpty, let state = try await MainActor.run(body: {
+            try SyncLinkedMirror.rotationState(directory: profiles, identities: identities, acknowledgments: acknowledgments)
+        }), !state.waiting.isEmpty
+        else { return }
+        let devices = devices(of: state.waiting, own: own)
+        let now = self.now()
+        for person in Set(senders.compactMap { devices[$0]?.person }) {
+            try members.restartRotation(for: person, now: now)
+        }
+    }
+
     /// The statement of `identity`'s key at `epoch` this device signed, signing and keeping it the
     /// first time.
     private func signedRotation(_ pairing: ShareIdentity, epoch: Int, journal: UUID) throws -> SyncPairingRotation {
@@ -122,6 +154,16 @@ nonisolated struct SyncPairingRotator: Sendable {
         let rotation = try SyncPairingRotation(pairing: pairing, epoch: epoch, journal: journal, device: identity)
         try members.setSignedRotation(rotation)
         return rotation
+    }
+
+    /// The people of `peers` whom a message opened under the owner's current key acknowledges it:
+    /// those not known, proved, to hold it, however long ago it was rotated. Throws when the
+    /// acknowledgments cannot be read.
+    func owingAcknowledgment(_ peers: [SyncPairedPeer]) throws -> Set<UUID> {
+        let proved = try Set(acknowledgments.proved())
+        return Set(peers.filter {
+            !proved.contains(SyncPairingAcknowledgment(person: $0.person, key: $0.identity.publicKey.rawRepresentation))
+        }.map(\.person))
     }
 
     /// Keeps, proved, that `peer` holds the owner's current key, and deletes the mailboxes they
@@ -146,15 +188,21 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// Deletes each link mailbox of a person paired here under a key the owner's identity was
     /// rotated out of and they no longer hold (an acknowledgment, or ``SyncPairingKeyring``'s
     /// deadline), then forgets the rotated-out keys nobody holds whose mailboxes are all gone.
+    ///
+    /// The deadline is read on the earlier of this device's clock and the relay's as `relay` last
+    /// learned it (``SyncRelayClockOffset``), so a clock set forward alone forgets nothing early.
+    /// Nothing is deleted while the acknowledgments cannot be read.
     func tidyRetiredKeys(relay: SyncRelayTransport) async throws {
-        let now = self.now()
-        guard let state = await MainActor.run(body: {
-            SyncLinkedMirror.retiredKeys(directory: profiles, identities: identities, acknowledgments: acknowledgments, now: now)
+        let wall = now()
+        let now = min(wall, wall + relay.clockOffset.seconds * 1000)
+        guard let state = try await MainActor.run(body: {
+            try SyncLinkedMirror.retiredKeys(directory: profiles, identities: identities, acknowledgments: acknowledgments, now: now)
         }) else { return }
         let before = members.deletedInboxes
         var deleted = before
-        var keeping = Set(state.people.map { $0.held })
+        var keeping = Set<Data>()
         for person in state.people {
+            keeping.insert(person.held)
             for old in state.retired where old.publicKey.rawRepresentation != person.held {
                 let name = SyncMembershipStore.deletedInbox(person.person, key: old.publicKey.rawRepresentation)
                 guard !deleted.contains(name) else { continue }
@@ -179,20 +227,6 @@ nonisolated struct SyncPairingRotator: Sendable {
         }
     }
 
-    /// Lets announcements to the person whose own record, or the record of the journal they share
-    /// with the owner, `record` is start over when they had stopped: their device was heard from.
-    func restartAnnouncements(after record: SyncMembershipRecord, journal: UUID) throws {
-        let person: UUID? = if let link = members.linked(record.journal) {
-            link.sharer
-        } else if let own = try members.record(for: journal)?.resolve() {
-            members.links(for: journal).resolve(own).people.first { $0.value.follows == record.anchor }?.key
-        } else {
-            nil
-        }
-        guard let person else { return }
-        try members.restartRotation(for: person, now: now())
-    }
-
     /// The relay mailbox `peer` writes to under `peer.identity`, as a transport that reads it,
     /// reaching the relay as `relay` does.
     static func inbox(_ peer: SyncPairedPeer, relay: SyncRelayTransport) throws -> SyncRelayTransport? {
@@ -214,11 +248,13 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// Takes a paired person's rotated pairing key from `sender`, one of their devices: their record
     /// it carries is merged into the copy this device follows (the journal they share with the
     /// owner, or the record the owner's share in force with them follows), rotations whose signer
-    /// that record shows removed are undone (``revertForged()``), and this one is taken when the
+    /// that record shows removed stop standing (``revertForged()``), and this one is taken when the
     /// record holds `sender` and its signer active and it replaces the one taken before
-    /// (``SyncPairingRotation/replaces(_:in:)``). The person's key is then theirs everywhere here,
-    /// the mailbox they wrote to under the old one is deleted, and they are told over `relay` that
-    /// this device holds the new one, as they are again for a resend of a rotation already taken.
+    /// (``SyncPairingRotation/replaces(_:in:)``). The step is kept before the person's key changes
+    /// here, and dropped again when the change fails, so no key changes without a step that says
+    /// so. The person's key is then theirs everywhere here, the mailbox they wrote to under the old
+    /// one is deleted, and they are told over `relay` that this device holds the new one, as they
+    /// are again for a resend of a rotation already taken, whose key change is made again.
     /// `journal` is the owner's own. Answers whether anything changed.
     func take(
         _ announcement: SyncPairingRotation.Announcement, from sender: SyncDeviceID, journal: UUID, relay: SyncRelayTransport?,
@@ -236,23 +272,38 @@ nonisolated struct SyncPairingRotator: Sendable {
             else { return false }
             changed = try members.takeFollowed(record)
         }
-        changed = try await revertForged() || changed
+        changed = try revertForged() || changed
         guard let resolved = try followed(journal: record.journal, anchor: record.anchor)?.resolve(),
               resolved.members[sender]?.person == resolved.owner, resolved.isActive(sender)
         else { return changed }
-        let held = rotations.rotation(for: rotation.identity)
+        let steps = try rotations.steps()[rotation.identity] ?? []
+        let held = steps.last?.rotation
         if rotation.replaces(held, in: resolved) {
-            let rekeyed = try await MainActor.run {
-                try SyncLinkedMirror.rekey(rotation.identity, to: rotation.key, directory: profiles, adopted: adopted)
+            let replaced = try await MainActor.run { () throws -> [Data]? in
+                let profiles = self.profiles
+                guard let replaced = SyncLinkedMirror.replacedKeys(
+                    rotation.identity, by: rotation.key, directory: profiles, adopted: adopted,
+                ) else { return nil }
+                try rotations.take(rotation, replacing: replaced, anchor: record.anchor)
+                do {
+                    try SyncLinkedMirror.rekey(rotation.identity, to: rotation.key, directory: profiles, adopted: adopted)
+                } catch {
+                    try? rotations.set(steps, for: rotation.identity)
+                    throw error
+                }
+                return replaced
             }
-            guard let rekeyed else { return changed }
-            try rotations.take(rotation, previous: rekeyed.previous, replacing: rekeyed.replaced, anchor: record.anchor)
+            guard let replaced else { return changed }
             Self.log.notice("Took a paired person's rotated pairing key")
             changed = true
             if let relay {
-                await forgetOldInboxes(of: rotation.identity, replaced: rekeyed.replaced, relay: relay)
+                await forgetOldInboxes(of: rotation.identity, replaced: replaced, relay: relay)
             }
-        } else if held.map({ !$0.sameStatement(as: rotation) }) ?? true {
+        } else if let held, held.sameStatement(as: rotation) {
+            try await MainActor.run {
+                try SyncLinkedMirror.rekey(rotation.identity, to: rotation.key, directory: profiles, adopted: adopted)
+            }
+        } else {
             return changed
         }
         if let relay {
@@ -270,25 +321,20 @@ nonisolated struct SyncPairingRotator: Sendable {
         return members.followedRecord(anchor: anchor)
     }
 
-    /// Undoes each rotation taken whose signer the owner's record here now shows removed, and puts
-    /// back the key it replaced (``SyncTakenRotations/standing(_:record:)``): a device removed from
-    /// the owner's journal could sign one before its removal reached this device, for any of the
-    /// owner's identities. Waits while the decoy journal shows. Answers whether anything changed.
-    func revertForged() async throws -> Bool {
+    /// Drops each rotation taken whose signer the owner's record here now shows removed
+    /// (``SyncTakenRotations/standing(_:record:)``): a device removed from the owner's journal could
+    /// sign one before its removal reached this device, for any of the owner's identities. The key
+    /// it took stays until a rotation an active device signs replaces it, since the key before it
+    /// may be one the removed device holds too. Answers whether anything changed.
+    func revertForged() throws -> Bool {
         var changed = false
         for (person, steps) in try rotations.steps() {
             let standing = SyncTakenRotations.standing(steps) { step in
                 try? followed(journal: step.rotation.journal, anchor: step.anchor)?.resolve()
             }
-            guard standing.kept != steps else { continue }
-            if let restore = standing.restore {
-                let rekeyed = try await MainActor.run {
-                    try SyncLinkedMirror.rekey(person, to: restore, directory: profiles, adopted: adopted)
-                }
-                guard rekeyed != nil else { continue }
-            }
-            try rotations.set(standing.kept, for: person)
-            Self.log.notice("Undid a pairing key rotation its owner's journal removed the signer of")
+            guard standing != steps else { continue }
+            try rotations.set(standing, for: person)
+            Self.log.notice("Dropped a pairing key rotation its owner's journal removed the signer of")
             changed = true
         }
         return changed
@@ -313,9 +359,9 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// Deletes the mailboxes `person` wrote to under the keys of theirs a rotation `replaced`.
     ///
     /// Deleted at once, unread: what waits there was sealed under a key the departed device holds,
-    /// which can seal in the owner's name, so nothing in it can be taken. A rotation undone later
-    /// finds them empty, and loses what the owner sent there before it was taken; the owner's
-    /// devices send an unanswered invite again a day later.
+    /// which can seal in the owner's name, so nothing in it can be taken. What the owner sent there
+    /// before the rotation reached this device is lost with it; the owner's devices send an
+    /// unanswered invite again a day later.
     private func forgetOldInboxes(of person: UUID, replaced: [Data], relay: SyncRelayTransport) async {
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers(
             directory: profiles, identities: identities, adopted: adopted, acknowledgments: acknowledgments, rotations: rotations,

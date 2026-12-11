@@ -8,7 +8,8 @@ import Foundation
 /// It is signed by the rotating device's Ed25519 key, and taken only while the owner's membership
 /// record, as the person's device follows it, holds that device active: the departed device holds
 /// the old pairing key, so nothing sealed with that key alone could prove a new one. A statement
-/// taken from a device the record later shows removed is undone (``SyncTakenRotations/standing(_:record:)``).
+/// taken from a device the record later shows removed stops standing
+/// (``SyncTakenRotations/standing(_:record:)``), and the next one an active device signs replaces it.
 nonisolated struct SyncPairingRotation: Codable, Hashable, Sendable {
     static let signingContext = Data("glass.kagerou.piru.sync.pairing-rotation.v1\n".utf8)
 
@@ -158,14 +159,14 @@ nonisolated struct SyncPairingAcknowledgments: Sendable {
         return entries
     }
 
-    /// Every entry kept, proved or not; none while the Keychain cannot be read.
-    var held: Set<SyncPairingAcknowledgment> {
-        Set(((try? entries()) ?? []).map(\.acknowledgment))
+    /// Every entry kept, proved or not.
+    func held() throws -> Set<SyncPairingAcknowledgment> {
+        try Set(entries().map(\.acknowledgment))
     }
 
     /// The proved entries: what the owner's other devices are told.
-    var proved: [SyncPairingAcknowledgment] {
-        ((try? entries()) ?? []).filter(\.proved).map(\.acknowledgment)
+    func proved() throws -> [SyncPairingAcknowledgment] {
+        try entries().filter(\.proved).map(\.acknowledgment)
     }
 
     /// What identifies a list of acknowledgments as sent: SHA-256 over its sorted-key JSON.
@@ -173,11 +174,6 @@ nonisolated struct SyncPairingAcknowledgments: Sendable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         return try Data(SHA256.hash(data: encoder.encode(acknowledgments)))
-    }
-
-    /// Whether `person` holds the owner's key `key`.
-    func holds(_ person: UUID, key: Data) -> Bool {
-        held.contains(SyncPairingAcknowledgment(person: person, key: key))
     }
 
     /// Keeps that `person` holds `key`, proved or not. Answers whether it was new, or newly proved.
@@ -215,64 +211,72 @@ nonisolated struct SyncPairingAcknowledgments: Sendable {
 }
 
 /// One pairing identity's keys as the owner's devices use them with each paired person after a
-/// rotation: the current key, and while ``retiredUseMillis`` has not passed since the rotation,
-/// the key each person who has not acknowledged it holds.
+/// rotation: the current key, and the key each person who has not acknowledged it holds while
+/// ``retiredUseMillis`` has not passed since that key was rotated out.
 nonisolated struct SyncPairingKeyring: Sendable {
-    /// How long after a rotation the keys it replaced are still used with people who have not
-    /// acknowledged it: after that they are asked to scan the invite again.
+    /// How long after a key is rotated out it is still used with people who hold it: after that
+    /// they are asked to scan the invite again.
     static let retiredUseMillis: Int64 = 30 * 24 * 3600 * 1000
 
     let current: ShareIdentity
     /// Every key kept that the identity was rotated out of, oldest first.
-    let retired: [ShareIdentity]
-    /// Whether ``retiredUseMillis`` passed since the last rotation.
-    let expired: Bool
+    let retired: [ShareIdentityStore.Retired]
     let held: Set<SyncPairingAcknowledgment>
+    /// The time the keyring is read at, in milliseconds.
+    let now: Int64
 
-    /// `profileID`'s keyring, `nil` when it has no identity.
-    init?(profileID: UUID, identities: ShareIdentityStore, acknowledgments: SyncPairingAcknowledgments, now: Int64) {
+    /// `profileID`'s keyring, `nil` when it has no identity. Throws when the acknowledgments cannot
+    /// be read.
+    init?(profileID: UUID, identities: ShareIdentityStore, acknowledgments: SyncPairingAcknowledgments, now: Int64) throws {
         guard let current = identities.existingIdentity(for: profileID) else { return nil }
-        self.init(
-            current: current, retired: identities.retiredIdentities(for: profileID),
-            rotatedAt: identities.rotatedAt(for: profileID), held: acknowledgments.held, now: now,
-        )
+        try self.init(current: current, retired: identities.retired(for: profileID), held: acknowledgments.held(), now: now)
     }
 
-    init(current: ShareIdentity, retired: [ShareIdentity], rotatedAt: Int64?, held: Set<SyncPairingAcknowledgment>, now: Int64) {
+    init(current: ShareIdentity, retired: [ShareIdentityStore.Retired], held: Set<SyncPairingAcknowledgment>, now: Int64) {
         self.current = current
         self.retired = retired
-        expired = rotatedAt.map { now - $0 >= Self.retiredUseMillis } ?? true
         self.held = held
+        self.now = now
+    }
+
+    /// Whether ``retiredUseMillis`` passed since `key` was rotated out.
+    func expired(_ key: ShareIdentityStore.Retired) -> Bool {
+        now - key.at >= Self.retiredUseMillis
     }
 
     /// The key `person` holds: the newest key of the identity they are known to hold, else the
-    /// oldest kept; the current one once ``retiredUseMillis`` passed or when it was never rotated.
+    /// oldest kept, and the current one when that key expired or the identity was never rotated.
     func key(heldBy person: UUID) -> ShareIdentity {
-        guard !expired, let oldest = retired.first else { return current }
-        let keys = retired + [current]
-        return keys.last { held.contains(SyncPairingAcknowledgment(person: person, key: $0.publicKey.rawRepresentation)) } ?? oldest
-    }
-
-    /// Whether `person` holds the current key.
-    func holdsCurrent(_ person: UUID) -> Bool {
-        key(heldBy: person).publicKey.rawRepresentation == current.publicKey.rawRepresentation
+        func holds(_ key: ShareIdentity) -> Bool {
+            held.contains(SyncPairingAcknowledgment(person: person, key: key.publicKey.rawRepresentation))
+        }
+        if holds(current) { return current }
+        guard let key = retired.last(where: { holds($0.identity) }) ?? retired.first, !expired(key) else { return current }
+        return key.identity
     }
 }
 
 nonisolated extension ShareIdentityStore {
     /// `profileID`'s identity under the key `person` holds (``SyncPairingKeyring/key(heldBy:)``):
-    /// what the check code two paired phones compare is computed from.
+    /// what the check code two paired phones compare is computed from. The current key while the
+    /// acknowledgments cannot be read.
     func identity(
         heldBy person: UUID, profileID: UUID, acknowledgments: SyncPairingAcknowledgments = .shared,
         now: Int64 = HybridClock.millis(Date()),
     ) -> ShareIdentity? {
-        SyncPairingKeyring(profileID: profileID, identities: self, acknowledgments: acknowledgments, now: now)?.key(heldBy: person)
+        do {
+            return try SyncPairingKeyring(profileID: profileID, identities: self, acknowledgments: acknowledgments, now: now)?
+                .key(heldBy: person)
+        } catch {
+            return existingIdentity(for: profileID)
+        }
     }
 }
 
 /// The rotations a person's device took of the owners it is paired with, kept in the Keychain,
-/// this device only: for each owner, the statements taken in order, each with the key it replaced,
-/// so one whose signer the owner's record later shows removed is undone.
+/// this device only: for each owner, the statements taken in order, each with the keys it
+/// replaced, so one whose signer the owner's record later shows removed stops counting as taken
+/// and the next statement from an active device replaces it.
 nonisolated struct SyncTakenRotations: Sendable {
     static let shared = SyncTakenRotations(storage: KeychainSecretStorage(
         service: "glass.kagerou.piru.sync-pairings", account: "rotations", availability: .afterFirstUnlockThisDevice,
@@ -283,13 +287,14 @@ nonisolated struct SyncTakenRotations: Sendable {
     /// One rotation taken.
     struct Step: Codable, Hashable, Sendable {
         let rotation: SyncPairingRotation
-        /// The owner's key here before it was taken, raw: what undoing it restores.
-        let previous: Data?
         /// Every key of the owner's it replaced here, raw.
         let replaced: [Data]
         /// The anchor of the owner's record it was checked against.
         let anchor: String
     }
+
+    /// ``maxCount`` owners are kept already: a rotation of another is not taken.
+    struct Full: Error {}
 
     /// The most owners kept, and steps per owner.
     static let maxCount = 256
@@ -305,27 +310,25 @@ nonisolated struct SyncTakenRotations: Sendable {
         return steps
     }
 
-    private var all: [UUID: [Step]] {
-        (try? steps()) ?? [:]
-    }
-
     /// The rotation in force for `person`.
-    func rotation(for person: UUID) -> SyncPairingRotation? {
-        all[person]?.last?.rotation
+    func rotation(for person: UUID) throws -> SyncPairingRotation? {
+        try steps()[person]?.last?.rotation
     }
 
     /// The key to use for `person` in place of `key`: the one in force when a rotation replaced
     /// `key`, else `key`.
-    func current(for person: UUID, key: Data) -> Data {
-        guard let steps = all[person], let last = steps.last, steps.contains(where: { $0.replaced.contains(key) }) else { return key }
+    func current(for person: UUID, key: Data) throws -> Data {
+        guard let steps = try steps()[person], let last = steps.last, steps.contains(where: { $0.replaced.contains(key) })
+        else { return key }
         return last.rotation.key
     }
 
-    /// Keeps `rotation` in force for its owner, after the steps taken before.
-    func take(_ rotation: SyncPairingRotation, previous: Data?, replacing replaced: [Data], anchor: String) throws {
+    /// Keeps `rotation` in force for its owner, after the steps taken before. Throws ``Full`` for a
+    /// new owner past ``maxCount``.
+    func take(_ rotation: SyncPairingRotation, replacing replaced: [Data], anchor: String) throws {
         var kept = try steps()
-        guard kept[rotation.identity] != nil || kept.count < Self.maxCount else { return }
-        let step = Step(rotation: rotation, previous: previous, replaced: replaced, anchor: anchor)
+        guard kept[rotation.identity] != nil || kept.count < Self.maxCount else { throw Full() }
+        let step = Step(rotation: rotation, replaced: replaced, anchor: anchor)
         kept[rotation.identity] = Array(((kept[rotation.identity] ?? []) + [step]).suffix(Self.maxSteps))
         try storage.write(JSONEncoder().encode(kept))
     }
@@ -337,22 +340,14 @@ nonisolated struct SyncTakenRotations: Sendable {
         try storage.write(JSONEncoder().encode(kept))
     }
 
-    /// What stands of `steps` once each is checked against the owner's record as `record` finds it
-    /// (`nil`: not known here, so it stands): the steps whose signer is still active, and when the
-    /// last ones were not, the key before the earliest of those, which is the owner's again.
-    static func standing(
-        _ steps: [Step], record: (Step) -> SyncMembershipRecord.Resolved?,
-    ) -> (kept: [Step], restore: Data?) {
-        func stands(_ step: Step) -> Bool {
-            record(step).map { step.rotation.isSigned(in: $0) } ?? true
-        }
-        var trailing = steps
-        var restore: Data?
-        while let last = trailing.last, !stands(last) {
-            restore = last.previous
-            trailing.removeLast()
-        }
-        return (trailing.filter(stands), restore)
+    /// The steps of `steps` that stand once each is checked against the owner's record as `record`
+    /// finds it (`nil`: not known here, so it stands): those whose signer is still active.
+    ///
+    /// The key a fallen step took stays in use: the key before it is never put back, since the
+    /// removed device may hold that one too. The next rotation an active device signs replaces it
+    /// (``SyncPairingRotation/replaces(_:in:)``).
+    static func standing(_ steps: [Step], record: (Step) -> SyncMembershipRecord.Resolved?) -> [Step] {
+        steps.filter { step in record(step).map { step.rotation.isSigned(in: $0) } ?? true }
     }
 }
 
@@ -411,14 +406,20 @@ nonisolated extension SyncMembershipStore {
         let at: Int64
     }
 
-    /// How often an announcement goes out again: every 6 hours for a week, then daily, and not at
-    /// all a month after the first, until the person's device is heard from
-    /// (``restartRotation(for:)``).
+    /// How often an announcement goes out again: every 6 hours for a week, then daily, and weekly
+    /// from a month after the first, until the person's device is heard from
+    /// (``restartRotation(for:now:)``).
     static func rotationDue(_ sent: RotationSent, now: Int64) -> Bool {
         let hour: Int64 = 3600 * 1000
         let age = now - sent.first
-        if age >= SyncPairingKeyring.retiredUseMillis { return false }
-        return now - sent.at >= (age < 7 * 24 * hour ? 6 * hour : 24 * hour)
+        let interval = if age < 7 * 24 * hour {
+            6 * hour
+        } else if age < SyncPairingKeyring.retiredUseMillis {
+            24 * hour
+        } else {
+            7 * 24 * hour
+        }
+        return now - sent.at >= interval
     }
 
     /// Those of `devices`, each a device of the person it maps to, that are owed the rotation to
@@ -440,8 +441,8 @@ nonisolated extension SyncMembershipStore {
         try write(sent, to: rotationSentFile)
     }
 
-    /// Lets announcements to `person`'s devices that stopped (``rotationDue(_:now:)``) start over:
-    /// their device was heard from. Answers whether any did.
+    /// Lets announcements to `person`'s devices that went weekly (``rotationDue(_:now:)``) start
+    /// over: one of their devices was heard from. Answers whether any did.
     @discardableResult
     func restartRotation(for person: UUID, now: Int64) throws -> Bool {
         var sent = rotationsSent

@@ -167,10 +167,13 @@ extension SyncCoordinator {
                     guard followedAnchors(running).contains(record.anchor) else { return false }
                     changed = try running.members.takeFollowed(record)
                 }
-                let rotator = self.rotator(running)
-                try rotator.restartAnnouncements(after: record, journal: journal)
                 guard changed else { return false }
-                _ = try await rotator.revertForged()
+                // The record is merged whatever becomes of the rotations it drops.
+                do {
+                    _ = try rotator(running).revertForged()
+                } catch {
+                    log.error("Rotations of a removed signer not dropped: \(String(describing: error), privacy: .public)")
+                }
                 return true
             case let .links(links) where links.journal == journal:
                 guard let own = try running.members.record(for: journal)?.resolve() else { return false }
@@ -299,7 +302,23 @@ extension SyncCoordinator {
         SyncPairingRotator(members: running.members, identity: running.identity)
     }
 
-    /// Rotates this device's pairing key once a device it sent it to left the journal, and undoes
+    /// Lets announcements of this device's rotated pairing key start over to the people waiting
+    /// for it whose devices are among `senders`, the devices the relay authenticated this pass's
+    /// envelopes from, a batch of a journal linked with the owner's included
+    /// (``SyncPairingRotator/heard(from:own:)``).
+    func heardFrom(_ senders: Set<SyncDeviceID>, running: Running) async {
+        guard !senders.isEmpty, running.transport is SyncRelayTransport,
+              let own = try? running.members.record(for: running.engine.replica.journal)?.resolve(),
+              own.isActive(running.identity.device)
+        else { return }
+        do {
+            try await rotator(running).heard(from: senders, own: own)
+        } catch {
+            log.error("Rotation announcements not restarted: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Rotates this device's pairing key once a device it sent it to left the journal, and drops
     /// a rotation of a paired person's taken from a device their journal has since removed.
     private func rotatePairingKeyIfOwed(_ running: Running, own: SyncMembershipRecord.Resolved) async {
         let rotator = self.rotator(running)
@@ -308,7 +327,7 @@ extension SyncCoordinator {
                 log.notice("Pairing key rotated after a device left")
                 passAgain = true
             }
-            if try await rotator.revertForged() {
+            if try rotator.revertForged() {
                 passAgain = true
             }
         } catch {
@@ -517,14 +536,17 @@ extension SyncCoordinator {
     /// while they have not acknowledged it, the one under the key they hold
     /// (``SyncPairedPeer/earlier``), where only what refreshes a link that stands is taken
     /// (``SyncPersonLink/Message/isTakenOnRetiredKey(from:linked:follows:followed:)``). A message
-    /// that opens under the current key from someone who had not acknowledged it is their
-    /// acknowledgment: the pass reads the earlier mailbox one last time, then deletes it. Anything
-    /// that opens lets stopped announcements to them start over.
+    /// that opens under the current key from someone not known, proved, to hold it is their
+    /// acknowledgment, however long after the rotation it comes: the pass reads the earlier
+    /// mailbox one last time, then deletes it. While the acknowledgments cannot be read none is
+    /// taken. Anything that opens lets announcements to them start over.
     private func readLinkMailboxes(_ running: Running, relay: SyncRelayTransport, own: SyncMembershipRecord.Resolved) async {
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
         let rotator = self.rotator(running)
+        let owing = (try? rotator.owingAcknowledgment(peers)) ?? []
         for peer in peers {
             do {
+                let owed = owing.contains(peer.person)
                 var acknowledged = false
                 var heard = false
                 for identity in peer.identities {
@@ -541,7 +563,7 @@ extension SyncCoordinator {
                             continue
                         }
                         heard = true
-                        acknowledged = acknowledged || (current && !peer.earlier.isEmpty)
+                        acknowledged = acknowledged || (current && owed)
                         guard current || takesOnRetiredKey(message, from: peer.person, running: running, own: own) else {
                             done.append(item.id)
                             continue

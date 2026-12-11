@@ -643,6 +643,7 @@ final class SyncCoordinator {
             // waits in the inbox retires its devices before anything is sealed to them.
             let arrived = try await running.transport.incoming()
             guard token == generation else { return }
+            await heardFrom(Set(arrived.compactMap(\.sender)), running: running)
             var taken: [String] = []
             var pendingReplies: [(itemID: String, replies: [SyncReply])] = []
             var departures: [(departure: SyncDeviceDeparture, sender: SyncDeviceID)] = []

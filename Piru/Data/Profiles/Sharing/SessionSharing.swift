@@ -88,15 +88,16 @@ enum ShareSender {
 
     /// The identity a share to `people` is sealed from: the key they all hold
     /// (``SyncPairingKeyring/key(heldBy:)``), or the profile's current key when they hold different
-    /// ones, so everyone who holds the current key opens it, and the others are asked to scan the
-    /// invite again, as for any changed key.
+    /// ones or the acknowledgments cannot be read, so everyone who holds the current key opens it,
+    /// and the others are asked to scan the invite again, as for any changed key.
     static func sealingIdentity(
         profileID: UUID, to people: [PiruPerson], identities: ShareIdentityStore = .shared,
         acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64 = HybridClock.millis(Date()),
     ) throws -> ShareIdentity {
         let current = try identities.identity(for: profileID)
-        guard let keyring = SyncPairingKeyring(profileID: profileID, identities: identities, acknowledgments: acknowledgments, now: now)
-        else { return current }
+        guard let keyring = try? SyncPairingKeyring(
+            profileID: profileID, identities: identities, acknowledgments: acknowledgments, now: now,
+        ) else { return current }
         let held = people.map { keyring.key(heldBy: $0.id) }
         guard let first = held.first, held.allSatisfy({ $0.publicKey.rawRepresentation == first.publicKey.rawRepresentation })
         else { return current }
@@ -136,11 +137,12 @@ enum ShareReceiver {
     }
 
     /// Open `data` with the identity of whichever local profile it names,
-    /// preferring the active one: its current key, or within
-    /// ``SyncPairingKeyring/retiredUseMillis`` of a rotation the key the sender
-    /// holds (``SyncPairingKeyring/key(heldBy:)``). A share a paired sender sealed
-    /// to any other retired key is refused as damaged: anyone who kept that
-    /// private key can seal one in their name.
+    /// preferring the active one: its current key, or for a paired sender the
+    /// rotated-out key they hold (``SyncPairingKeyring/key(heldBy:)``), within
+    /// ``SyncPairingKeyring/retiredUseMillis`` of its rotation. A share sealed to
+    /// any other rotated-out key is refused as damaged, a new sender's included:
+    /// anyone who kept that private key can seal one in any sender's name, and
+    /// someone who scanned the invite after the rotation holds the current key.
     static func open(
         _ data: Data,
         directory: ProfileDirectory = .shared,
@@ -173,9 +175,13 @@ enum ShareReceiver {
             sender = .new
         }
 
-        let keyring = SyncPairingKeyring(profileID: recipient.0, identities: identities, acknowledgments: acknowledgments, now: now)
-        let retired: [ShareIdentity] = if let keyring, !keyring.expired {
-            if case .paired = sender { [keyring.key(heldBy: envelope.sender.id)] } else { keyring.retired }
+        let retired: [ShareIdentity] = if case .paired = sender,
+                                          let keyring = try? SyncPairingKeyring(
+                                              profileID: recipient.0, identities: identities, acknowledgments: acknowledgments, now: now,
+                                          ) {
+            [keyring.key(heldBy: envelope.sender.id)].filter {
+                $0.publicKey.rawRepresentation != recipient.1.publicKey.rawRepresentation
+            }
         } else {
             []
         }
@@ -185,7 +191,7 @@ enum ShareReceiver {
         do {
             if let opened = try? envelope.open(with: recipient.1) {
                 plaintext = opened
-                if keyring?.retired.isEmpty == false {
+                if identities.epoch(for: recipient.0) > 0 {
                     acknowledgedKey = recipient.1.publicKey.rawRepresentation
                 }
             } else if let opened = retired.lazy.compactMap({ try? envelope.open(with: $0) }).first {
@@ -449,7 +455,7 @@ enum ShareReceiver {
         )
         // Someone added after the profile's key was rotated was shown its current invite: that is
         // the key they hold, kept unproved, so it never reaches the owner's other devices.
-        if known == nil, let profile = person.pairedAs, !identities.retiredIdentities(for: profile).isEmpty,
+        if known == nil, let profile = person.pairedAs, identities.epoch(for: profile) > 0,
            let current = identities.existingIdentity(for: profile) {
             try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation, proved: false)
         }
