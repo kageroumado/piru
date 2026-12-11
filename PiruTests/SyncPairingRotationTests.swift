@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import SwiftData
+import Synchronization
 import Testing
 @testable import Piru
 
@@ -15,6 +15,71 @@ private extension SyncMembershipRecord {
             agreementKey: identity.agreementKey.publicKey.rawRepresentation, name: "", platform: "iOS", by: signer, now: now,
         )
     }
+}
+
+/// A relay transport for `device` that reaches `relay`.
+private func transport(_ device: SyncIdentity, relay: FakeRelay) -> SyncRelayTransport {
+    var transport = SyncRelayTransport(base: relay.base, identity: device, membership: SyncMembership(owner: UUID()))
+    transport.session = RelayStub.session()
+    transport.held = SyncRelayHeldItems()
+    transport.clockOffset = SyncRelayClockOffset()
+    return transport
+}
+
+private func scratchMembers() throws -> SyncMembershipStore {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "rotation-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    return SyncMembershipStore(directory: folder)
+}
+
+/// A clock the tests move, in milliseconds.
+private final class TestClock: Sendable {
+    private let millis = Mutex<Int64>(1_800_000_000_000)
+
+    var now: Int64 {
+        millis.withLock { $0 }
+    }
+
+    func advance(hours: Int64) {
+        millis.withLock { $0 += hours * 3600 * 1000 }
+    }
+}
+
+/// A Keychain item whose reads fail while it keeps taking writes, as a locked device's would not.
+private final class UnreadableSecretStorage: SecretStorage {
+    private let writes = Mutex(0)
+
+    var writeCount: Int {
+        writes.withLock { $0 }
+    }
+
+    func read() throws(SecretStorageError) -> Data? {
+        throw .failure(-25308)
+    }
+
+    func write(_: Data) throws(SecretStorageError) {
+        writes.withLock { $0 += 1 }
+    }
+
+    func delete() throws(SecretStorageError) {
+        writes.withLock { $0 += 1 }
+    }
+}
+
+/// A session share from the owner of `profiles` to the person `kiri`, as the share sheet gets it.
+@MainActor
+private func shareToKiri(from profiles: ProfileDirectory, identities: ShareIdentityStore, kiri: UUID) async throws -> Data {
+    let session = Session(startDate: Date(timeIntervalSince1970: 1_800_000_000))
+    let context = profiles.activeContainer.mainContext
+    context.insert(session)
+    let dose = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: session.startDate)
+    context.insert(dose)
+    dose.session = session
+    session.refreshDoseBounds()
+    try context.save()
+    let person = try #require(profiles.person(id: kiri))
+    let url = try await ShareSender.prepare(session: session, to: [person], directory: profiles, identities: identities)
+    return try Data(contentsOf: url)
 }
 
 /// The link messages a build that predates ``SyncPersonLink/Holds`` decodes.
@@ -32,391 +97,616 @@ private struct PairingBeforeKeys: Codable {
     let privateKey: Data
 }
 
-/// Kiri's journal on her Mac, phone and tablet; the tablet held the Mac's pairing with Bob, and
-/// leaves. Bob is paired with Kiri's Mac.
+/// Kiri's journal on her Mac, phone and tablet; the Mac sent its pairings to the tablet, which
+/// leaves. Bob is paired with Kiri's Mac; his phone is the one device of his journal.
 @MainActor
-private struct Kiri {
-    let mac = makeDevice(), phone = makeDevice(), tablet = makeDevice()
-    let person = UUID()
-    var record: SyncMembershipRecord
-    let identities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
-    let directory: ProfileDirectory
-    let bob = ShareIdentity.make()
-    /// The Mac's pairing identity before the rotation: what the tablet took with it.
+private struct World {
+    let mac = makeDevice(), phone = makeDevice(), tablet = makeDevice(), bobPhone = makeDevice()
+    let clock = TestClock()
+    let relay = FakeRelay()
+    /// Kiri's record with the tablet active.
+    let before: SyncMembershipRecord
+    /// The same once the Mac removed the tablet.
+    let after: SyncMembershipRecord
+    let bobRecord: SyncMembershipRecord
+
+    let macMembers: SyncMembershipStore
+    let macIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+    let macProfiles: ProfileDirectory
+    let macAcknowledgments = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
+    /// The Mac's pairing identity before any rotation: what the tablet took with it.
     let old: ShareIdentity
 
+    let bobMembers: SyncMembershipStore
+    let bobIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+    let bobProfiles: ProfileDirectory
+    let bobRotations = SyncTakenRotations(storage: InMemorySecretStorage())
+    let bob: ShareIdentity
+
     init() throws {
-        record = try .found(journal: UUID(), person: person, identity: mac, name: "Mac", platform: "macOS", now: 1)
+        var record = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: mac, name: "Mac", platform: "macOS", now: 1,
+        )
         try record.admitDevice(phone, by: mac, now: 2)
         try record.admitDevice(tablet, by: mac, now: 3)
-        directory = try makeScratchProfileDirectory(identities: identities).0
-        old = try identities.identity(for: directory.owner.id)
-        try directory.savePerson(
-            personID: bob.personID, name: "Bob", avatar: .monogram(for: "Bob"), publicKey: bob.publicKey.rawRepresentation,
-            pairedAs: directory.owner.id,
-        )
-    }
-
-    var journal: UUID {
-        record.journal
-    }
-
-    mutating func removeTablet() throws {
+        before = record
         try record.remove(tablet.device, by: mac, now: 4)
-    }
+        after = record
+        bobRecord = try .found(journal: UUID(), person: UUID(), identity: bobPhone, name: "Phone", platform: "iOS", now: 1)
 
-    /// Rotates the Mac's pairing key, as its pass does once the tablet is out.
-    func rotate() throws -> ShareIdentity {
-        try #require(try SyncLinkedMirror.rotateOwnerKey(directory: directory, identities: identities)).identity
-    }
+        macMembers = try scratchMembers()
+        try macMembers.save(before)
+        macProfiles = try makeScratchProfileDirectory(identities: macIdentities).0
+        old = try macIdentities.identity(for: macProfiles.owner.id)
 
-    func peers(_ acknowledgments: SyncPairingAcknowledgments, adopted: SyncAdoptedPairings? = nil) -> [SyncPairedPeer] {
-        SyncLinkedMirror.pairedPeers(
-            directory: directory, identities: identities, adopted: adopted ?? SyncAdoptedPairings(storage: InMemorySecretStorage()),
-            acknowledgments: acknowledgments, rotations: SyncTakenRotations(storage: InMemorySecretStorage()),
+        bobMembers = try scratchMembers()
+        try bobMembers.save(bobRecord)
+        bobProfiles = try makeScratchProfileDirectory(identities: bobIdentities).0
+        bob = try bobIdentities.identity(for: bobProfiles.owner.id)
+
+        try macProfiles.savePerson(
+            personID: bob.personID, name: "Bob", avatar: .monogram(for: "Bob"), publicKey: bob.publicKey.rawRepresentation,
+            pairedAs: macProfiles.owner.id,
         )
+        try bobProfiles.savePerson(
+            personID: old.personID, name: "Kiri", avatar: .monogram(for: "Kiri"), publicKey: old.publicKey.rawRepresentation,
+            pairedAs: bobProfiles.owner.id,
+        )
+        // Kiri shares her journal with Bob, and Bob his with Kiri.
+        #expect(try bobMembers.installLinked(
+            SyncLinkedJournal(
+                journal: before.journal, sharer: old.personID, me: bob.personID, sharerName: "Kiri",
+                sharerKey: old.publicKey.rawRepresentation,
+            ),
+            record: before, links: SyncLinksRecord(journal: before.journal),
+        ))
+        #expect(try macMembers.installLinked(
+            SyncLinkedJournal(
+                journal: bobRecord.journal, sharer: bob.personID, me: old.personID, sharerName: "Bob",
+                sharerKey: bob.publicKey.rawRepresentation,
+            ),
+            record: bobRecord, links: SyncLinksRecord(journal: bobRecord.journal),
+        ))
+    }
+
+    var macRotator: SyncPairingRotator {
+        let clock = clock
+        return SyncPairingRotator(
+            members: macMembers, identity: mac, directory: macProfiles, identities: macIdentities,
+            adopted: SyncAdoptedPairings(storage: InMemorySecretStorage()), acknowledgments: macAcknowledgments,
+            rotations: SyncTakenRotations(storage: InMemorySecretStorage()), now: { clock.now },
+        )
+    }
+
+    var bobRotator: SyncPairingRotator {
+        let clock = clock
+        return SyncPairingRotator(
+            members: bobMembers, identity: bobPhone, directory: bobProfiles, identities: bobIdentities,
+            adopted: SyncAdoptedPairings(storage: InMemorySecretStorage()),
+            acknowledgments: SyncPairingAcknowledgments(storage: InMemorySecretStorage()), rotations: bobRotations,
+            now: { clock.now },
+        )
+    }
+
+    /// The Mac's pass once it learns the tablet left: it sent the tablet its pairings, so it rotates.
+    func rotateMac() async throws -> ShareIdentity {
+        try macMembers.pairingsSending(to: [tablet.device])
+        try macMembers.save(after)
+        #expect(try await macRotator.rotateIfOwed(own: after.resolve()))
+        return try #require(macIdentities.existingIdentity(for: macProfiles.owner.id))
+    }
+
+    /// The Mac's word of `identity`'s key, with the record as it is after the removal.
+    func announcement(_ identity: ShareIdentity, epoch: Int = 1, by device: SyncIdentity? = nil) throws -> SyncPairingRotation.Announcement {
+        try .init(
+            rotation: SyncPairingRotation(pairing: identity, epoch: epoch, journal: before.journal, device: device ?? mac),
+            record: device.map { $0.device == tablet.device } == true ? before : after,
+        )
+    }
+
+    /// Bob's word sent to the mailbox of `key`, the Mac's.
+    func bobsMailbox(to key: ShareIdentity) throws -> String {
+        try SyncPersonLink.mailbox(to: old.personID, identity: bob, peerKey: key.publicKey)
+    }
+
+    var bobsKeyForKiri: Data? {
+        bobProfiles.person(id: old.personID)?.publicKey
+    }
+
+    var bobsDeviceMailbox: String {
+        RelayRequestSigner.mailbox(of: bobPhone.signingKey.publicKey.rawRepresentation)
     }
 }
 
 @Suite("Sync linked people: pairing key rotation", .serialized)
 @MainActor
 struct SyncPairingRotationTests {
+    // MARK: Keys and statements
+
     @Test
-    func `The identity store rotates under the same person id and keeps the keys it replaced`() throws {
+    func `The identity store rotates under the same person id and keeps the keys it replaced until told`() throws {
         let identities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
         let profile = UUID()
-        #expect(try identities.rotate(profileID: profile) == nil)
+        #expect(try identities.rotate(profileID: profile, now: 5) == nil)
         let first = try identities.identity(for: profile)
-        #expect(identities.epoch(for: profile) == 0)
-        let second = try #require(try identities.rotate(profileID: profile))
+        let second = try #require(try identities.rotate(profileID: profile, now: 10))
         #expect(second.personID == first.personID)
         #expect(second.publicKey.rawRepresentation != first.publicKey.rawRepresentation)
-        #expect(identities.existingIdentity(for: profile)?.publicKey.rawRepresentation == second.publicKey.rawRepresentation)
-        let third = try #require(try identities.rotate(profileID: profile))
-        #expect(identities.epoch(for: profile) == 2)
-        #expect(identities.retiredIdentities(for: profile).map(\.publicKey.rawRepresentation)
-            == [first.publicKey.rawRepresentation, second.publicKey.rawRepresentation])
-        #expect(identities.retiredIdentities(for: profile).allSatisfy { $0.personID == first.personID })
+        for _ in 0 ..< 10 {
+            try identities.rotate(profileID: profile, now: 20)
+        }
+        #expect(identities.epoch(for: profile) == 11)
+        #expect(identities.rotatedAt(for: profile) == 20)
+        #expect(identities.retiredIdentities(for: profile).count == 11)
+        #expect(identities.retiredIdentities(for: profile).first?.publicKey.rawRepresentation == first.publicKey.rawRepresentation)
 
-        try identities.forgetRetired(profileID: profile)
-        #expect(identities.retiredIdentities(for: profile).isEmpty)
-        #expect(identities.existingIdentity(for: profile)?.publicKey.rawRepresentation == third.publicKey.rawRepresentation)
-        #expect(identities.epoch(for: profile) == 2)
+        try identities.forgetRetired(profileID: profile, keeping: [second.publicKey.rawRepresentation])
+        #expect(identities.retiredIdentities(for: profile).map(\.publicKey.rawRepresentation) == [second.publicKey.rawRepresentation])
+        #expect(identities.retiredIdentities(for: profile).allSatisfy { $0.personID == first.personID })
     }
 
     @Test
     func `A rotation from a removed device is refused, and one signed by an active device is taken`() throws {
-        var kiri = try Kiri()
-        let before = try kiri.record.resolve()
-        try kiri.removeTablet()
-        let after = try kiri.record.resolve()
-        let rotated = try kiri.rotate()
-
-        let byMac = try SyncPairingRotation(pairing: rotated, epoch: 1, journal: kiri.journal, device: kiri.mac)
+        let world = try World()
+        let before = try world.before.resolve(), after = try world.after.resolve()
+        let rotated = ShareIdentity(personID: world.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
+        let byMac = try SyncPairingRotation(pairing: rotated, epoch: 1, journal: world.before.journal, device: world.mac)
         #expect(byMac.isSigned(in: after))
         #expect(byMac.replaces(nil, in: after))
 
-        // The departed tablet announces a key of its own, under the identity it took along.
-        let thiefKey = ShareIdentity(personID: kiri.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
-        let byTablet = try SyncPairingRotation(pairing: thiefKey, epoch: 99, journal: kiri.journal, device: kiri.tablet)
-        #expect(!byTablet.isSigned(in: after))
+        let thief = ShareIdentity(personID: world.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
+        let byTablet = try SyncPairingRotation(pairing: thief, epoch: 99, journal: world.before.journal, device: world.tablet)
         #expect(!byTablet.replaces(nil, in: after))
         #expect(!byTablet.replaces(byMac, in: after))
-
         // Taken before the removal was known, it gives way to the Mac's once the record says so.
         #expect(byTablet.replaces(nil, in: before))
-        #expect(!byMac.replaces(byTablet, in: before))
         #expect(byMac.replaces(byTablet, in: after))
 
-        // Another journal's record, a changed key or a device outside the record sign nothing.
-        let elsewhere = try SyncMembershipRecord.found(
-            journal: UUID(), person: kiri.person, identity: kiri.mac, name: "Mac", platform: "macOS", now: 1,
-        ).resolve()
-        #expect(!byMac.isSigned(in: elsewhere))
-        let changed = SyncPairingRotation(
-            identity: byMac.identity, journal: byMac.journal, epoch: byMac.epoch, key: thiefKey.publicKey.rawRepresentation,
+        let changedKey = SyncPairingRotation(
+            identity: byMac.identity, journal: byMac.journal, epoch: byMac.epoch, key: thief.publicKey.rawRepresentation,
             device: byMac.device, signature: byMac.signature,
         )
-        #expect(!changed.isSigned(in: after))
-        let stranger = try SyncPairingRotation(pairing: rotated, epoch: 1, journal: kiri.journal, device: makeDevice())
+        #expect(!changedKey.isSigned(in: after))
+        let stranger = try SyncPairingRotation(pairing: rotated, epoch: 1, journal: world.before.journal, device: makeDevice())
         #expect(!stranger.isSigned(in: after))
     }
 
     @Test
-    func `Two rotations converge on the same one, whatever order they arrive in`() throws {
-        var kiri = try Kiri()
-        try kiri.removeTablet()
-        let record = try kiri.record.resolve()
-        let identity = kiri.old.personID
-        func rotation(_ epoch: Int, by device: SyncIdentity) throws -> SyncPairingRotation {
-            try SyncPairingRotation(
-                pairing: ShareIdentity(personID: identity, privateKey: Curve25519.KeyAgreement.PrivateKey()), epoch: epoch,
-                journal: kiri.journal, device: device,
-            )
+    func `Rotations by two devices converge in any order, and a fresh signing of the one held changes nothing`() throws {
+        let world = try World()
+        let record = try world.after.resolve()
+        func key() -> ShareIdentity {
+            ShareIdentity(personID: world.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
         }
         func taken(_ arrivals: [SyncPairingRotation]) -> SyncPairingRotation? {
             arrivals.reduce(nil) { held, next in next.replaces(held, in: record) ? next : held }
         }
-
-        let sameEpoch = try [rotation(1, by: kiri.mac), rotation(1, by: kiri.phone)]
-        let winner = try #require(taken(sameEpoch))
-        #expect(taken(Array(sameEpoch.reversed())) == winner)
-        #expect(sameEpoch.allSatisfy { $0 == winner || $0.key.lexicographicallyPrecedes(winner.key) })
-
-        let later = try rotation(2, by: kiri.phone)
-        for order in [sameEpoch + [later], [later] + sameEpoch, [sameEpoch[1], later, sameEpoch[0]]] {
+        let journal = world.before.journal
+        let byMac = try SyncPairingRotation(pairing: key(), epoch: 1, journal: journal, device: world.mac)
+        let byPhone = try SyncPairingRotation(pairing: key(), epoch: 1, journal: journal, device: world.phone)
+        let laterKey = key()
+        let later = try SyncPairingRotation(pairing: laterKey, epoch: 2, journal: journal, device: world.phone)
+        for order in [[byMac, byPhone, later], [later, byPhone, byMac], [byPhone, later, byMac]] {
             #expect(taken(order) == later)
         }
-        // The same rotation again changes nothing.
-        #expect(!later.replaces(later, in: record))
+        let sameEpoch = try #require(taken([byMac, byPhone]))
+        #expect(taken([byPhone, byMac]) == sameEpoch)
+        let other = sameEpoch == byMac ? byPhone : byMac
+        #expect(other.key.lexicographicallyPrecedes(sameEpoch.key))
+
+        // CryptoKit's Ed25519 signs afresh each time: a resend is the same statement under
+        // another signature, and neither copy replaces the other.
+        let resigned = try SyncPairingRotation(pairing: laterKey, epoch: 2, journal: journal, device: world.phone)
+        #expect(resigned.signature != later.signature)
+        #expect(resigned.isSigned(in: record))
+        #expect(resigned.sameStatement(as: later))
+        #expect(!resigned.replaces(later, in: record))
+        #expect(!later.replaces(resigned, in: record))
     }
 
-    @Test
-    func `Pairings on the owner's other devices move to the new key, and to it alone once acknowledged`() throws {
-        var kiri = try Kiri()
-        let none = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        let before = try #require(SyncLinkedMirror.ownPairings(directory: kiri.directory, identities: kiri.identities, acknowledgments: none))
-        #expect(before.map(\.keys) == [nil])
-        try kiri.removeTablet()
-        let rotated = try kiri.rotate()
-
-        let after = try #require(SyncLinkedMirror.ownPairings(directory: kiri.directory, identities: kiri.identities, acknowledgments: none))
-        let pairing = try #require(after.first)
-        // A build that reads no `keys` keeps pairing under the key Bob holds.
-        #expect(pairing.privateKey == kiri.old.privateKey.rawRepresentation)
-        #expect(pairing.keys == [kiri.old.privateKey.rawRepresentation, rotated.privateKey.rawRepresentation])
-        let older = try JSONDecoder().decode(PairingBeforeKeys.self, from: JSONEncoder().encode(pairing))
-        #expect(older.privateKey == kiri.old.privateKey.rawRepresentation)
-
-        // The phone takes the Mac's list, and reads Bob under both keys.
-        let adopted = SyncAdoptedPairings(storage: InMemorySecretStorage())
-        #expect(try adopted.take(before, from: kiri.mac.device, own: kiri.record.resolve()))
-        #expect(try adopted.take(after, from: kiri.mac.device, own: kiri.record.resolve()))
-        let phoneIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
-        let phoneProfiles = try makeScratchProfileDirectory(identities: phoneIdentities).0
-        func onPhone(_ acknowledgments: SyncPairingAcknowledgments) throws -> SyncPairedPeer {
-            try #require(SyncLinkedMirror.pairedPeers(
-                directory: phoneProfiles, identities: phoneIdentities, adopted: adopted, acknowledgments: acknowledgments,
-                rotations: SyncTakenRotations(storage: InMemorySecretStorage()),
-            ).first)
-        }
-        let peer = try onPhone(none)
-        #expect(peer.identity.publicKey.rawRepresentation == rotated.publicKey.rawRepresentation)
-        #expect(peer.identities.map(\.publicKey.rawRepresentation)
-            == [rotated.publicKey.rawRepresentation, kiri.old.publicKey.rawRepresentation])
-        #expect(peer.identities.allSatisfy { $0.personID == kiri.old.personID })
-        #expect(try peer.through(kiri.old).outboxMailbox()
-            == SyncPersonLink.mailbox(to: kiri.bob.personID, identity: kiri.old, peerKey: kiri.bob.publicKey))
-
-        // Bob acknowledged the new key: every owner device reaches him under it alone.
-        let held = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        #expect(try held.record(kiri.bob.personID, key: rotated.publicKey.rawRepresentation))
-        #expect(try onPhone(held).earlier.isEmpty)
-        let acknowledged = try #require(
-            SyncLinkedMirror.ownPairings(directory: kiri.directory, identities: kiri.identities, acknowledgments: held)?.first,
-        )
-        #expect(acknowledged.keys == nil)
-        #expect(acknowledged.privateKey == rotated.privateKey.rawRepresentation)
-
-        // With everyone holding the current key, the Mac forgets the ones it replaced.
-        #expect(SyncLinkedMirror.rotatedOwnerKey(directory: kiri.directory, identities: kiri.identities, acknowledgments: held)?.epoch == 1)
-        #expect(kiri.identities.retiredIdentities(for: kiri.directory.owner.id).isEmpty)
-    }
+    // MARK: The person's device
 
     @Test
-    func `A person on an older build keeps exchanging invites and accepts through the old key`() throws {
-        var kiri = try Kiri()
-        try kiri.removeTablet()
-        let rotated = try kiri.rotate()
-        let peer = try #require(kiri.peers(SyncPairingAcknowledgments(storage: InMemorySecretStorage())).first)
-        #expect(peer.earlier.map(\.publicKey.rawRepresentation) == [kiri.old.publicKey.rawRepresentation])
+    func `A person's device takes a rotation, answers it, and answers a resend signed afresh again`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let relay = transport(world.bobPhone, relay: world.relay)
 
-        // The Mac sends an invite under each key; Bob reads the mailbox of the one he holds.
+        let first = try world.announcement(rotated)
+        #expect(try await world.bobRotator.take(first, from: world.mac.device, journal: world.bobRecord.journal, relay: relay))
+        #expect(world.bobsKeyForKiri == rotated.publicKey.rawRepresentation)
+        #expect(world.bobRotations.rotation(for: world.old.personID) == first.rotation)
+        let holds = try world.bobsMailbox(to: rotated)
+        #expect(world.relay.items(in: holds).count == 1)
+
+        // The Mac signs its word again for a resend; the signature differs, the statement does not.
+        let resend = try world.announcement(rotated)
+        #expect(resend.rotation.signature != first.rotation.signature)
+        _ = try await world.bobRotator.take(resend, from: world.mac.device, journal: world.bobRecord.journal, relay: relay)
+        #expect(world.relay.items(in: holds).count == 2)
+        #expect(world.bobRotations.rotation(for: world.old.personID) == first.rotation)
+
+        // What the departed tablet seals under the old key no longer opens as Kiri's on Bob's phone.
         let invite = SyncPersonLink.Invite(
-            id: UUID(), journal: kiri.journal, record: kiri.record, links: SyncLinksRecord(journal: kiri.journal),
+            id: UUID(), journal: world.before.journal, record: world.after, links: SyncLinksRecord(journal: world.before.journal),
             share: "share", scope: .everything,
         )
-        let bobInbox = try SyncPersonLink.mailbox(to: kiri.bob.personID, identity: kiri.bob, peerKey: kiri.old.publicKey)
-        var opened: [SyncPersonLink.Message] = []
-        for identity in peer.identities {
-            let channel = peer.through(identity)
-            let blob = try SyncPersonLink.seal(.invite(invite), from: channel.identity, to: kiri.bob.personID, key: kiri.bob.publicKey)
-            guard try channel.outboxMailbox() == bobInbox else { continue }
-            try opened.append(SyncPersonLink.open(
-                blob, with: kiri.bob, from: kiri.old.personID, key: kiri.old.publicKey.rawRepresentation,
-            ))
+        let forged = try SyncPersonLink.seal(.invite(invite), from: world.old, to: world.bob.personID, key: world.bob.publicKey)
+        #expect(throws: SyncPersonLink.LinkError.wrongSender) {
+            try SyncPersonLink.open(forged, with: world.bob, from: world.old.personID, key: #require(world.bobsKeyForKiri))
         }
-        #expect(opened == [.invite(invite)])
+    }
 
-        // Bob's accept, sealed to the old key, opens through the Mac's old channel.
-        let bobPhone = makeDevice()
-        let bobs = try SyncMembershipRecord.found(
-            journal: UUID(), person: UUID(), identity: bobPhone, name: "Phone", platform: "iOS", now: 1,
+    @Test
+    func `A rotation the departed device forged is undone once the record shows it removed`() async throws {
+        let world = try World()
+        let relay = transport(world.bobPhone, relay: world.relay)
+        let thief = ShareIdentity(personID: world.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
+
+        // The tablet, active in what Bob's phone knows, announces a key of its own.
+        let forged = try world.announcement(thief, epoch: 7, by: world.tablet)
+        #expect(try await world.bobRotator.take(forged, from: world.tablet.device, journal: world.bobRecord.journal, relay: relay))
+        #expect(world.bobsKeyForKiri == thief.publicKey.rawRepresentation)
+
+        // Kiri's record with the removal reaches Bob's phone, as the linking pass takes it.
+        #expect(try world.bobMembers.merge(world.after, identity: world.bobPhone))
+        #expect(try await world.bobRotator.revertForged())
+        #expect(world.bobsKeyForKiri == world.old.publicKey.rawRepresentation)
+        #expect(world.bobRotations.rotation(for: world.old.personID) == nil)
+        #expect(try await !world.bobRotator.revertForged())
+
+        // The Mac's real rotation is taken afterwards as any first one.
+        let rotated = try await world.rotateMac()
+        #expect(try await world.bobRotator.take(
+            world.announcement(rotated), from: world.mac.device, journal: world.bobRecord.journal, relay: relay,
+        ))
+        #expect(world.bobsKeyForKiri == rotated.publicKey.rawRepresentation)
+    }
+
+    @Test
+    func `A rotation that arrives while the decoy journal shows is taken once the real one does`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let relay = transport(world.bobPhone, relay: world.relay)
+        _ = try world.bobProfiles.addDecoyProfile()
+        world.bobProfiles.setLens(.decoy)
+
+        _ = try await world.bobRotator.take(world.announcement(rotated), from: world.mac.device, journal: world.bobRecord.journal, relay: relay)
+        #expect(world.bobRotations.rotation(for: world.old.personID) == nil)
+        #expect(try world.relay.items(in: world.bobsMailbox(to: rotated)).isEmpty)
+
+        world.bobProfiles.setLens(.real)
+        #expect(try await world.bobRotator.take(
+            world.announcement(rotated), from: world.mac.device, journal: world.bobRecord.journal, relay: relay,
+        ))
+        #expect(world.bobsKeyForKiri == rotated.publicKey.rawRepresentation)
+    }
+
+    // MARK: The owner's devices
+
+    @Test
+    func `The owner's device rotates once, announces with backoff, stops after a month and starts over when heard from`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        #expect(try await !world.macRotator.rotateIfOwed(own: world.after.resolve()))
+        #expect(world.macIdentities.epoch(for: world.macProfiles.owner.id) == 1)
+        let relay = transport(world.mac, relay: world.relay)
+        let own = try world.after.resolve()
+        func sends() -> Int {
+            world.relay.items(in: world.bobsDeviceMailbox).count
+        }
+
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 1)
+        let signed = world.macMembers.signedRotation
+        #expect(signed?.key == rotated.publicKey.rawRepresentation)
+        world.clock.advance(hours: 1)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 1)
+        world.clock.advance(hours: 5)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 2)
+        #expect(world.macMembers.signedRotation == signed)
+
+        // Past the first week, daily.
+        world.clock.advance(hours: 7 * 24)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 3)
+        world.clock.advance(hours: 12)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 3)
+        world.clock.advance(hours: 12)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == 4)
+
+        // A month after the first, none, until Bob's device is heard from.
+        world.clock.advance(hours: 23 * 24)
+        try await world.macRotator.announce(own: own, relay: relay)
+        world.clock.advance(hours: 48)
+        try await world.macRotator.announce(own: own, relay: relay)
+        let stopped = sends()
+        try world.macRotator.restartAnnouncements(after: world.bobRecord, journal: world.before.journal)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == stopped + 1)
+
+        // Once Bob holds the key, nobody is waiting.
+        try world.macAcknowledgments.record(world.bob.personID, key: rotated.publicKey.rawRepresentation)
+        world.clock.advance(hours: 48)
+        try await world.macRotator.announce(own: own, relay: relay)
+        #expect(sends() == stopped + 1)
+    }
+
+    @Test
+    func `A device whose pairings send failed is still answered by a rotation`() async throws {
+        let world = try World()
+        try world.macMembers.pairingsSending(to: [world.tablet.device])
+        #expect(world.macMembers.pairingsReceivers == [world.tablet.device])
+        try world.macMembers.save(world.after)
+        #expect(try await world.macRotator.rotateIfOwed(own: world.after.resolve()))
+    }
+
+    @Test
+    func `A person who acknowledged an intermediate key keeps it, and every rotated-out key goes after the deadline`() async throws {
+        let world = try World()
+        let carol = ShareIdentity.make()
+        try world.macProfiles.savePerson(
+            personID: carol.personID, name: "Carol", avatar: .monogram(for: "Carol"), publicKey: carol.publicKey.rawRepresentation,
+            pairedAs: world.macProfiles.owner.id,
         )
-        let accept = try SyncPersonLink.Accept(invite: invite.id, journal: kiri.journal, share: "share", record: bobs, identity: bobPhone)
-        let answer = try SyncPersonLink.seal(.accept(accept), from: kiri.bob, to: kiri.old.personID, key: kiri.old.publicKey)
-        let oldChannel = peer.through(kiri.old)
-        #expect(try oldChannel.inboxKey()?.publicKey.rawRepresentation
-            == SyncPersonLink.mailboxKey(to: kiri.old.personID, identity: kiri.bob, peerKey: kiri.old.publicKey).publicKey.rawRepresentation)
-        #expect(try SyncPersonLink.open(answer, with: oldChannel.identity, from: kiri.bob.personID, key: kiri.bob.publicKey.rawRepresentation)
-            == .accept(accept))
-        #expect(throws: (any Error).self) {
-            try SyncPersonLink.open(answer, with: rotated, from: kiri.bob.personID, key: kiri.bob.publicKey.rawRepresentation)
-        }
+        let profile = world.macProfiles.owner.id
+        let k0 = world.old
+        let k1 = try #require(try SyncLinkedMirror.rotateOwnerKey(
+            directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        )).identity
+        try world.macAcknowledgments.record(world.bob.personID, key: k1.publicKey.rawRepresentation)
+        world.clock.advance(hours: 1)
+        let k2 = try #require(try SyncLinkedMirror.rotateOwnerKey(
+            directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        )).identity
 
-        // What the older build cannot read costs it that message alone.
+        let pairings = try #require(SyncLinkedMirror.ownPairings(
+            directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        ))
+        let bobs = try #require(pairings.first { $0.person == world.bob.personID })
+        let carols = try #require(pairings.first { $0.person == carol.personID })
+        #expect(bobs.privateKey == k1.privateKey.rawRepresentation)
+        #expect(bobs.keys == [k1.privateKey.rawRepresentation, k2.privateKey.rawRepresentation])
+        #expect(carols.privateKey == k0.privateKey.rawRepresentation)
+        #expect(carols.keys == [k0.privateKey.rawRepresentation, k2.privateKey.rawRepresentation])
+        // A build that reads no `keys` pairs under the key each person holds.
+        let older = try JSONDecoder().decode(PairingBeforeKeys.self, from: JSONEncoder().encode(bobs))
+        #expect(older.privateKey == k1.privateKey.rawRepresentation)
+
+        let bobPerson = try #require(world.macProfiles.person(id: world.bob.personID))
+        let carolPerson = try #require(world.macProfiles.person(id: carol.personID))
+        func sealing(_ people: [PiruPerson]) throws -> Data {
+            try ShareSender.sealingIdentity(
+                profileID: profile, to: people, identities: world.macIdentities, acknowledgments: world.macAcknowledgments,
+                now: world.clock.now,
+            ).publicKey.rawRepresentation
+        }
+        #expect(try sealing([bobPerson]) == k1.publicKey.rawRepresentation)
+        #expect(try sealing([carolPerson]) == k0.publicKey.rawRepresentation)
+        #expect(try sealing([bobPerson, carolPerson]) == k2.publicKey.rawRepresentation)
+        #expect(world.macIdentities.identity(
+            heldBy: world.bob.personID, profileID: profile, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        )?.publicKey.rawRepresentation == k1.publicKey.rawRepresentation)
+
+        // Both earlier keys are still held: tidying keeps them.
+        let relay = transport(world.mac, relay: world.relay)
+        try await world.macRotator.tidyRetiredKeys(relay: relay)
+        #expect(Set(world.macIdentities.retiredIdentities(for: profile).map(\.publicKey.rawRepresentation))
+            == [k0.publicKey.rawRepresentation, k1.publicKey.rawRepresentation])
+
+        // A month on, only the current key is used, and the rotated-out ones are forgotten.
+        world.clock.advance(hours: 31 * 24)
+        let late = try #require(SyncLinkedMirror.ownPairings(
+            directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        ))
+        #expect(late.allSatisfy { $0.keys == nil && $0.privateKey == k2.privateKey.rawRepresentation })
+        try await world.macRotator.tidyRetiredKeys(relay: relay)
+        #expect(world.macIdentities.retiredIdentities(for: profile).isEmpty)
+    }
+
+    @Test
+    func `An acknowledgment read from the new mailbox deletes the old one, and Bob is then reached under the new key alone`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let adopted = SyncAdoptedPairings(storage: InMemorySecretStorage())
+        func peer() throws -> SyncPairedPeer {
+            try #require(SyncLinkedMirror.pairedPeers(
+                directory: world.macProfiles, identities: world.macIdentities, adopted: adopted,
+                acknowledgments: world.macAcknowledgments, rotations: SyncTakenRotations(storage: InMemorySecretStorage()),
+                now: world.clock.now,
+            ).first)
+        }
+        let waiting = try peer()
+        #expect(waiting.earlier.map(\.publicKey.rawRepresentation) == [world.old.publicKey.rawRepresentation])
+
+        // Something waits in the old mailbox when Bob's answer arrives.
+        let relay = transport(world.mac, relay: world.relay)
+        let oldInbox = try #require(SyncPairingRotator.inbox(waiting.through(world.old), relay: relay))
+        world.relay.deliver(Data(repeating: 1, count: 64), to: oldInbox.mailbox, from: "bob")
+        #expect(world.relay.items(in: oldInbox.mailbox).count == 1)
+
+        #expect(try await world.macRotator.recordAcknowledgment(of: waiting, relay: relay))
+        #expect(world.relay.items(in: oldInbox.mailbox).isEmpty)
+        #expect(world.macMembers.deletedInboxes.contains(
+            SyncMembershipStore.deletedInbox(world.bob.personID, key: world.old.publicKey.rawRepresentation),
+        ))
+        let after = try peer()
+        #expect(after.earlier.isEmpty)
+        #expect(after.identities.map(\.publicKey.rawRepresentation) == [rotated.publicKey.rawRepresentation])
+        let pairing = try #require(SyncLinkedMirror.ownPairings(
+            directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments, now: world.clock.now,
+        )?.first)
+        #expect(pairing.keys == nil)
+        #expect(pairing.privateKey == rotated.privateKey.rawRepresentation)
+
+        // Nobody holds the old key now: tidying forgets it.
+        try await world.macRotator.tidyRetiredKeys(relay: relay)
+        #expect(world.macIdentities.retiredIdentities(for: world.macProfiles.owner.id).isEmpty)
+    }
+
+    @Test
+    func `On a rotated-out key only what refreshes a link that stands is taken`() throws {
+        let world = try World()
+        let linked = SyncLinkedJournal(
+            journal: world.bobRecord.journal, sharer: world.bob.personID, me: world.old.personID, sharerName: "Bob",
+            sharerKey: world.bob.publicKey.rawRepresentation,
+        )
+        let invite = SyncPersonLink.Message.invite(SyncPersonLink.Invite(
+            id: UUID(), journal: world.bobRecord.journal, record: world.bobRecord, links: SyncLinksRecord(journal: world.bobRecord.journal),
+            share: "share", scope: .everything,
+        ))
+        #expect(invite.isTakenOnRetiredKey(from: world.bob.personID, linked: linked, follows: nil, followed: nil))
+        #expect(!invite.isTakenOnRetiredKey(from: world.bob.personID, linked: nil, follows: nil, followed: nil))
+        #expect(!invite.isTakenOnRetiredKey(from: UUID(), linked: linked, follows: nil, followed: nil))
+
+        let accept = try SyncPersonLink.Message.accept(SyncPersonLink.Accept(
+            invite: UUID(), journal: world.before.journal, share: "share", record: world.bobRecord, identity: world.bobPhone,
+        ))
+        let followed = try world.bobRecord.resolve()
+        #expect(accept.isTakenOnRetiredKey(from: world.bob.personID, linked: nil, follows: world.bobRecord.anchor, followed: followed))
+        #expect(!accept.isTakenOnRetiredKey(from: world.bob.personID, linked: nil, follows: nil, followed: nil))
+        let thiefs = try SyncMembershipRecord.found(
+            journal: UUID(), person: UUID(), identity: world.tablet, name: "", platform: "iOS", now: 1,
+        )
+        let forged = try SyncPersonLink.Message.accept(SyncPersonLink.Accept(
+            invite: UUID(), journal: world.before.journal, share: "share", record: thiefs, identity: world.tablet,
+        ))
+        #expect(!forged.isTakenOnRetiredKey(from: world.bob.personID, linked: nil, follows: world.bobRecord.anchor, followed: followed))
+
+        let holds = SyncPersonLink.Message.holds(.init(key: Data(count: 32)))
+        #expect(!holds.isTakenOnRetiredKey(from: world.bob.personID, linked: linked, follows: nil, followed: nil))
+    }
+
+    @Test
+    func `What a build that knows no rotation cannot read costs it that message alone`() throws {
+        let world = try World()
+        let rotated = ShareIdentity(personID: world.old.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
         let holds = try JSONEncoder().encode(SyncPersonLink.Message.holds(.init(key: rotated.publicKey.rawRepresentation)))
         #expect(throws: (any Error).self) { try JSONDecoder().decode(MessageBeforeHolds.self, from: holds) }
         let older = [#"{"membership":"#, #"{"welcome":"#, #"{"linked":"#, #"{"links":"#, #"{"pairings":"#, #"{"leave":"#, #"{"depart":"#]
-        let announcement = try SyncControlEnvelope.rotation(.init(
-            rotation: SyncPairingRotation(pairing: rotated, epoch: 1, journal: kiri.journal, device: kiri.mac), record: kiri.record,
-        )).encoded
-        let acknowledgments = try SyncControlEnvelope.acknowledged([.init(person: kiri.bob.personID, key: Data(count: 32))]).encoded
+        let announcement = try SyncControlEnvelope.rotation(world.announcement(rotated)).encoded
+        let acknowledgments = try SyncControlEnvelope.acknowledged([.init(person: world.bob.personID, key: Data(count: 32))]).encoded
         for envelope in [announcement, acknowledgments] {
             #expect(!older.contains { envelope.starts(with: Data($0.utf8)) })
-            #expect(SyncControlEnvelope.isControl(envelope))
             #expect(SyncControlEnvelope.peek(envelope) != nil)
         }
     }
 
     @Test
-    func `After the acknowledgment the old mailbox is not read, and nothing under the old key is taken`() throws {
-        var kiri = try Kiri()
-        try kiri.removeTablet()
-        let rotated = try kiri.rotate()
-        let held = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        try held.record(kiri.bob.personID, key: rotated.publicKey.rawRepresentation)
-        let peer = try #require(kiri.peers(held).first)
-        let oldInbox = try kiri.peers(SyncPairingAcknowledgments(storage: InMemorySecretStorage())).first?
-            .through(kiri.old).inboxKey()?.publicKey.rawRepresentation
-        #expect(try peer.identities.compactMap { try peer.through($0).inboxKey()?.publicKey.rawRepresentation }
-            == [peer.inboxKey()?.publicKey.rawRepresentation])
-        #expect(try peer.inboxKey()?.publicKey.rawRepresentation != oldInbox)
-
-        // Bob's phone took the rotation: Kiri is his under the new key alone.
-        let bobIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
-        let bobProfiles = try makeScratchProfileDirectory(identities: bobIdentities).0
-        try bobProfiles.savePerson(
-            personID: kiri.old.personID, name: "Kiri", avatar: .monogram(for: "Kiri"),
-            publicKey: kiri.old.publicKey.rawRepresentation, pairedAs: bobProfiles.owner.id,
-        )
-        let adopted = SyncAdoptedPairings(storage: InMemorySecretStorage())
-        let replaced = try SyncLinkedMirror.rekey(
-            kiri.old.personID, to: rotated.publicKey.rawRepresentation, directory: bobProfiles, adopted: adopted,
-        )
-        #expect(replaced == [kiri.old.publicKey.rawRepresentation])
-        #expect(bobProfiles.person(id: kiri.old.personID)?.publicKey == rotated.publicKey.rawRepresentation)
-        let taken = SyncTakenRotations(storage: InMemorySecretStorage())
-        let rotation = try SyncPairingRotation(pairing: rotated, epoch: 1, journal: kiri.journal, device: kiri.mac)
-        try taken.take(rotation, replacing: replaced)
-        #expect(taken.current(for: kiri.old.personID, key: kiri.old.publicKey.rawRepresentation) == rotated.publicKey.rawRepresentation)
-        #expect(try SyncLinkedMirror.rekey(kiri.old.personID, to: rotated.publicKey.rawRepresentation, directory: bobProfiles, adopted: adopted)
-            .isEmpty)
-
-        // An invite sealed under the old key, as the departed tablet can, is refused on Bob's phone.
-        let stored = try #require(bobProfiles.person(id: kiri.old.personID)?.publicKey)
-        let invite = SyncPersonLink.Invite(
-            id: UUID(), journal: kiri.journal, record: kiri.record, links: SyncLinksRecord(journal: kiri.journal),
-            share: "share", scope: .everything,
-        )
-        let forged = try SyncPersonLink.seal(.invite(invite), from: kiri.old, to: kiri.bob.personID, key: kiri.bob.publicKey)
-        #expect(throws: SyncPersonLink.LinkError.wrongSender) {
-            try SyncPersonLink.open(forged, with: kiri.bob, from: kiri.old.personID, key: stored)
-        }
-        let genuine = try SyncPersonLink.seal(.invite(invite), from: rotated, to: kiri.bob.personID, key: kiri.bob.publicKey)
-        #expect(try SyncPersonLink.open(genuine, with: kiri.bob, from: kiri.old.personID, key: stored) == .invite(invite))
-    }
-
-    @Test
-    func `The departed device's copy of the old key opens nothing sent after the acknowledgment`() throws {
-        var kiri = try Kiri()
-        try kiri.removeTablet()
-        let rotated = try kiri.rotate()
-        let tablet = kiri.old
-
-        // Bob's acknowledgment and everything after go to the new key, in the new key's mailbox.
+    func `The departed device's copy of the old key opens nothing sealed to the new one`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
         let holds = try SyncPersonLink.seal(
-            .holds(.init(key: rotated.publicKey.rawRepresentation)), from: kiri.bob, to: rotated.personID, key: rotated.publicKey,
+            .holds(.init(key: rotated.publicKey.rawRepresentation)), from: world.bob, to: rotated.personID, key: rotated.publicKey,
         )
-        #expect(try SyncPersonLink.open(holds, with: rotated, from: kiri.bob.personID, key: kiri.bob.publicKey.rawRepresentation)
-            == .holds(.init(key: rotated.publicKey.rawRepresentation)))
         #expect(throws: (any Error).self) {
-            try SyncPersonLink.open(holds, with: tablet, from: kiri.bob.personID, key: kiri.bob.publicKey.rawRepresentation)
+            try SyncPersonLink.open(holds, with: world.old, from: world.bob.personID, key: world.bob.publicKey.rawRepresentation)
         }
-        #expect(try SyncPersonLink.mailbox(to: tablet.personID, identity: tablet, peerKey: kiri.bob.publicKey)
-            != SyncPersonLink.mailbox(to: rotated.personID, identity: rotated, peerKey: kiri.bob.publicKey))
-
-        // A session share Bob seals to Kiri's new key opens for her and not for the tablet.
-        let share = try ShareEnvelope.seal(Data("night".utf8), from: kiri.bob, to: [(rotated.personID, rotated.publicKey)])
+        let share = try ShareEnvelope.seal(Data("night".utf8), from: world.bob, to: [(rotated.personID, rotated.publicKey)])
         #expect(try share.open(with: rotated) == Data("night".utf8))
-        #expect(throws: (any Error).self) { try share.open(with: tablet) }
+        #expect(throws: (any Error).self) { try share.open(with: world.old) }
     }
 
-    @Test
-    func `A share sealed to a replaced key opens until its sender acknowledged the new one`() async throws {
-        await SubstanceStore.shared.ensureAllLoaded()
-        var kiri = try Kiri()
-        let bobIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
-        let bobProfiles = try makeScratchProfileDirectory(identities: bobIdentities).0
-        let bobOwn = try bobIdentities.identity(for: bobProfiles.owner.id)
-        // Kiri's Mac has Bob under his real key; his phone has Kiri under the key it paired with.
-        _ = try kiri.directory.savePerson(
-            personID: bobOwn.personID, name: "Bobby", avatar: .monogram(for: "Bobby"),
-            publicKey: bobOwn.publicKey.rawRepresentation, pairedAs: kiri.directory.owner.id,
-        )
-        let kiriOnBob = try bobProfiles.savePerson(
-            personID: kiri.old.personID, name: "Kiri", avatar: .monogram(for: "Kiri"),
-            publicKey: kiri.old.publicKey.rawRepresentation, pairedAs: bobProfiles.owner.id,
-        )
-        let session = Session(startDate: Date(timeIntervalSince1970: 1_800_000_000))
-        bobProfiles.activeContainer.mainContext.insert(session)
-        let dose = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: session.startDate)
-        bobProfiles.activeContainer.mainContext.insert(dose)
-        dose.session = session
-        session.refreshDoseBounds()
-        try bobProfiles.activeContainer.mainContext.save()
-        let url = try await ShareSender.prepare(session: session, to: [kiriOnBob], directory: bobProfiles, identities: bobIdentities)
-        let data = try Data(contentsOf: url)
+    // MARK: Session shares
 
-        try kiri.removeTablet()
-        let rotated = try kiri.rotate()
-        let none = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        let opened = try ShareReceiver.open(data, directory: kiri.directory, identities: kiri.identities, acknowledgments: none)
-        #expect(opened.senderID == bobOwn.personID)
+    @Test
+    func `A share sealed to the key its sender holds opens until they acknowledge the new one or the deadline passes`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let world = try World()
+        let data = try await shareToKiri(from: world.bobProfiles, identities: world.bobIdentities, kiri: world.old.personID)
+
+        let rotated = try await world.rotateMac()
+        func open(_ acknowledgments: SyncPairingAcknowledgments) throws -> ShareReceiver.Opened {
+            try ShareReceiver.open(
+                data, directory: world.macProfiles, identities: world.macIdentities, acknowledgments: acknowledgments, now: world.clock.now,
+            )
+        }
+        let opened = try open(world.macAcknowledgments)
+        #expect(opened.senderID == world.bob.personID)
         #expect(opened.acknowledgedKey == nil)
 
         let held = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        try held.record(bobOwn.personID, key: rotated.publicKey.rawRepresentation)
-        #expect(throws: SessionSharingError.damaged) {
-            try ShareReceiver.open(data, directory: kiri.directory, identities: kiri.identities, acknowledgments: held)
-        }
+        try held.record(world.bob.personID, key: rotated.publicKey.rawRepresentation)
+        #expect(throws: SessionSharingError.damaged) { try open(held) }
 
-        // Kiri seals to Bob from the key he holds: the old one, then the new one once he says so.
-        let bobOnKiri = try #require(kiri.directory.person(id: bobOwn.personID))
-        let unacknowledged = try ShareSender.sealingIdentity(
-            profileID: kiri.directory.owner.id, to: [bobOnKiri], identities: kiri.identities, acknowledgments: none,
-        )
-        #expect(unacknowledged.publicKey.rawRepresentation == kiri.old.publicKey.rawRepresentation)
-        let acknowledged = try ShareSender.sealingIdentity(
-            profileID: kiri.directory.owner.id, to: [bobOnKiri], identities: kiri.identities, acknowledgments: held,
-        )
-        #expect(acknowledged.publicKey.rawRepresentation == rotated.publicKey.rawRepresentation)
-        #expect(kiri.identities.identity(heldBy: bobOwn.personID, profileID: kiri.directory.owner.id, acknowledgments: none)?
-            .publicKey.rawRepresentation == kiri.old.publicKey.rawRepresentation)
+        world.clock.advance(hours: 31 * 24)
+        #expect(throws: SessionSharingError.damaged) { try open(world.macAcknowledgments) }
     }
 
     @Test
-    func `Acknowledgments merge as a union, and the store keeps each once`() throws {
+    func `A share sealed to the new key acknowledges it only when its sender is paired under the key that sealed it`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let current = rotated.publicKey.rawRepresentation
+        func open(_ data: Data) throws -> ShareReceiver.Opened {
+            try ShareReceiver.open(
+                data, directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments,
+                now: world.clock.now,
+            )
+        }
+
+        // Bob's phone took the rotation, so his share is sealed to the new key, from his paired key.
+        _ = try SyncLinkedMirror.rekey(
+            world.old.personID, to: current, directory: world.bobProfiles, adopted: SyncAdoptedPairings(storage: InMemorySecretStorage()),
+        )
+        let fromBob = try open(shareToKiri(from: world.bobProfiles, identities: world.bobIdentities, kiri: world.old.personID))
+        #expect(fromBob.acknowledgedKey == current)
+        #expect(fromBob.acknowledgmentProved)
+
+        // Dan, whom the Mac never paired, holds the current key from Kiri's invite: nothing he says is proof.
+        let danIdentities = ShareIdentityStore(storage: InMemoryShareIdentityStorage())
+        let danProfiles = try makeScratchProfileDirectory(identities: danIdentities).0
+        try danProfiles.savePerson(
+            personID: world.old.personID, name: "Kiri", avatar: .monogram(for: "Kiri"), publicKey: current, pairedAs: danProfiles.owner.id,
+        )
+        let fromDan = try open(shareToKiri(from: danProfiles, identities: danIdentities, kiri: world.old.personID))
+        #expect(fromDan.sender == .new)
+        #expect(fromDan.acknowledgedKey == current)
+        #expect(!fromDan.acknowledgmentProved)
+    }
+
+    // MARK: Stores
+
+    @Test
+    func `Only proved acknowledgments reach the owner's other devices, and an unproved one can become proved`() throws {
         let store = SyncPairingAcknowledgments(storage: InMemorySecretStorage())
-        let bob = UUID(), key = Data(repeating: 7, count: 32)
+        let bob = UUID(), carol = UUID(), key = Data(repeating: 7, count: 32)
+        #expect(try store.record(carol, key: key, proved: false))
         #expect(try store.record(bob, key: key))
         #expect(try !store.record(bob, key: key))
         #expect(try !store.take([.init(person: bob, key: Data(count: 3))]))
-        let sam = SyncPairingAcknowledgment(person: UUID(), key: Data(repeating: 9, count: 32))
-        #expect(try store.take([.init(person: bob, key: key), sam]))
-        #expect(store.all == [.init(person: bob, key: key), sam])
-        #expect(store.holds(bob, key: key))
-        #expect(!store.holds(sam.person, key: key))
-        #expect(try SyncPairingAcknowledgments.digest(store.all) == SyncPairingAcknowledgments.digest(store.all))
+        #expect(store.holds(carol, key: key))
+        #expect(store.proved == [.init(person: bob, key: key)])
+        #expect(try store.take([.init(person: carol, key: key)]))
+        #expect(Set(store.proved) == [.init(person: bob, key: key), .init(person: carol, key: key)])
+        #expect(try !store.record(carol, key: key, proved: false))
+    }
+
+    @Test
+    func `A Keychain item that cannot be read or decoded is never written over`() throws {
+        let unreadable = UnreadableSecretStorage()
+        let acknowledgments = SyncPairingAcknowledgments(storage: unreadable)
+        #expect(throws: SecretStorageError.self) { try acknowledgments.record(UUID(), key: Data(repeating: 1, count: 32)) }
+        #expect(throws: SecretStorageError.self) { try acknowledgments.take([.init(person: UUID(), key: Data(repeating: 1, count: 32))]) }
+        let rotations = SyncTakenRotations(storage: unreadable)
+        let world = try World()
+        let rotation = try SyncPairingRotation(pairing: world.old, epoch: 1, journal: world.before.journal, device: world.mac)
+        #expect(throws: SecretStorageError.self) { try rotations.take(rotation, previous: nil, replacing: [], anchor: "a") }
+        #expect(unreadable.writeCount == 0)
+
+        let garbled = InMemorySecretStorage()
+        try garbled.write(Data("not json".utf8))
+        #expect(throws: SyncPairingAcknowledgments.Unreadable.self) {
+            try SyncPairingAcknowledgments(storage: garbled).record(UUID(), key: Data(repeating: 1, count: 32))
+        }
+        #expect(throws: SyncPairingAcknowledgments.Unreadable.self) {
+            try SyncTakenRotations(storage: garbled).take(rotation, previous: nil, replacing: [], anchor: "a")
+        }
+        #expect(garbled.stored == Data("not json".utf8))
     }
 }

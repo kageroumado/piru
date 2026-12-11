@@ -86,18 +86,21 @@ enum ShareSender {
         return url
     }
 
-    /// The identity a share to `people` is sealed from: the profile's current key once any of them
-    /// holds it, else the oldest key it was rotated out of, which people who have not acknowledged
-    /// a rotation hold (``SyncPairingAcknowledgments``). With some of each, the current key: the
-    /// others are asked to scan the invite again, as for any changed key.
+    /// The identity a share to `people` is sealed from: the key they all hold
+    /// (``SyncPairingKeyring/key(heldBy:)``), or the profile's current key when they hold different
+    /// ones, so everyone who holds the current key opens it, and the others are asked to scan the
+    /// invite again, as for any changed key.
     static func sealingIdentity(
         profileID: UUID, to people: [PiruPerson], identities: ShareIdentityStore = .shared,
-        acknowledgments: SyncPairingAcknowledgments = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64 = HybridClock.millis(Date()),
     ) throws -> ShareIdentity {
         let current = try identities.identity(for: profileID)
-        guard let oldest = identities.retiredIdentities(for: profileID).first else { return current }
-        let key = current.publicKey.rawRepresentation
-        return people.contains { acknowledgments.holds($0.id, key: key) } ? current : oldest
+        guard let keyring = SyncPairingKeyring(profileID: profileID, identities: identities, acknowledgments: acknowledgments, now: now)
+        else { return current }
+        let held = people.map { keyring.key(heldBy: $0.id) }
+        guard let first = held.first, held.allSatisfy({ $0.publicKey.rawRepresentation == first.publicKey.rawRepresentation })
+        else { return current }
+        return first
     }
 }
 
@@ -127,19 +130,23 @@ enum ShareReceiver {
         /// The profile's current key, when it was sealed to it and the profile's key was rotated:
         /// accepting it records that the sender holds the new key (``SyncPairingAcknowledgments``).
         var acknowledgedKey: Data?
+        /// Whether the sender showed it: they are paired here under the key that sealed the share.
+        /// A sender paired by accepting it is handed the current key, which is kept unproved.
+        var acknowledgmentProved = false
     }
 
     /// Open `data` with the identity of whichever local profile it names,
-    /// preferring the active one: its current key, or one it was rotated out of
-    /// (``ShareIdentityStore/retiredIdentities(for:)``) while the sender has not
-    /// acknowledged the current one. A share sealed to a retired key from someone
-    /// who holds the current one is refused as damaged: anyone who kept the
-    /// retired private key can seal one in their name.
+    /// preferring the active one: its current key, or within
+    /// ``SyncPairingKeyring/retiredUseMillis`` of a rotation the key the sender
+    /// holds (``SyncPairingKeyring/key(heldBy:)``). A share a paired sender sealed
+    /// to any other retired key is refused as damaged: anyone who kept that
+    /// private key can seal one in their name.
     static func open(
         _ data: Data,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
         acknowledgments: SyncPairingAcknowledgments = .shared,
+        now: Int64 = HybridClock.millis(Date()),
     ) throws -> Opened {
         let envelope: ShareEnvelope
         do {
@@ -166,17 +173,22 @@ enum ShareReceiver {
             sender = .new
         }
 
-        let retired = identities.retiredIdentities(for: recipient.0)
-        let current = recipient.1.publicKey.rawRepresentation
+        let keyring = SyncPairingKeyring(profileID: recipient.0, identities: identities, acknowledgments: acknowledgments, now: now)
+        let retired: [ShareIdentity] = if let keyring, !keyring.expired {
+            if case .paired = sender { [keyring.key(heldBy: envelope.sender.id)] } else { keyring.retired }
+        } else {
+            []
+        }
         let plaintext: Data
         let share: SessionShare
         var acknowledgedKey: Data?
         do {
             if let opened = try? envelope.open(with: recipient.1) {
                 plaintext = opened
-                acknowledgedKey = retired.isEmpty ? nil : current
+                if keyring?.retired.isEmpty == false {
+                    acknowledgedKey = recipient.1.publicKey.rawRepresentation
+                }
             } else if let opened = retired.lazy.compactMap({ try? envelope.open(with: $0) }).first {
-                guard !acknowledgments.holds(envelope.sender.id, key: current) else { throw SessionSharingError.damaged }
                 plaintext = opened
             } else {
                 throw SessionSharingError.damaged
@@ -190,6 +202,7 @@ enum ShareReceiver {
         return Opened(
             share: share, senderID: envelope.sender.id, senderKey: envelope.sender.key,
             recipientProfileID: recipient.0, sender: sender, acknowledgedKey: acknowledgedKey,
+            acknowledgmentProved: sender != .new,
         )
     }
 
@@ -217,7 +230,7 @@ enum ShareReceiver {
             pairedAs: opened.recipientProfileID,
         )
         if let key = opened.acknowledgedKey {
-            try? acknowledgments.record(person.id, key: key)
+            try? acknowledgments.record(person.id, key: key, proved: opened.acknowledgmentProved)
         }
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
@@ -434,10 +447,11 @@ enum ShareReceiver {
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
-        // Someone added after the profile's key was rotated was shown its current invite.
+        // Someone added after the profile's key was rotated was shown its current invite: that is
+        // the key they hold, kept unproved, so it never reaches the owner's other devices.
         if known == nil, let profile = person.pairedAs, !identities.retiredIdentities(for: profile).isEmpty,
            let current = identities.existingIdentity(for: profile) {
-            try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation)
+            try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation, proved: false)
         }
         return person
     }

@@ -160,11 +160,18 @@ extension SyncCoordinator {
         do {
             switch control {
             case let .membership(record) where record.journal != journal:
+                let changed: Bool
                 if running.members.linked(record.journal) != nil {
-                    return try running.members.merge(record, identity: running.identity)
+                    changed = try running.members.merge(record, identity: running.identity)
+                } else {
+                    guard followedAnchors(running).contains(record.anchor) else { return false }
+                    changed = try running.members.takeFollowed(record)
                 }
-                guard followedAnchors(running).contains(record.anchor) else { return false }
-                return try running.members.takeFollowed(record)
+                let rotator = self.rotator(running)
+                try rotator.restartAnnouncements(after: record, journal: journal)
+                guard changed else { return false }
+                _ = try await rotator.revertForged()
+                return true
             case let .links(links) where links.journal == journal:
                 guard let own = try running.members.record(for: journal)?.resolve() else { return false }
                 let fromOwner = sender.map { own.members[$0]?.person == own.owner && own.isActive($0) } ?? false
@@ -190,8 +197,8 @@ extension SyncCoordinator {
                 }
                 return try SyncAdoptedPairings.shared.take(pairings, from: sender, own: own)
             case let .rotation(announcement):
-                guard let sender, running.transport is SyncRelayTransport else { return false }
-                return try await takeRotation(announcement, from: sender, running: running)
+                guard let sender, let relay = running.transport as? SyncRelayTransport else { return false }
+                return try await rotator(running).take(announcement, from: sender, journal: journal, relay: relay)
             case let .acknowledged(acknowledgments):
                 guard let sender, running.transport is SyncRelayTransport,
                       let own = try running.members.record(for: journal)?.resolve(),
@@ -271,8 +278,7 @@ extension SyncCoordinator {
         await sendOwnRecordToSharers(running)
         await tellOwnDevicesOfLinks(running, own: own)
         await sharePairings(running, own: own)
-        await shareAcknowledgments(running, own: own)
-        await announceRotation(running, own: own, relay: relay)
+        await tellOfRotation(running, own: own, relay: relay)
         await sendHellos(running, relay: relay)
         await sendPersonCards(running, relay: relay)
         await tellLeft(running, relay: relay)
@@ -281,6 +287,49 @@ extension SyncCoordinator {
         linkPolledAt = Self.now
         await readLinkMailboxes(running, relay: relay, own: own)
         await readHellosInPass(running)
+        do {
+            try await rotator(running).tidyRetiredKeys(relay: relay)
+        } catch {
+            log.error("Rotated-out pairing keys not tidied: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Pairing key rotation for this device's linking (``SyncPairingRotator``).
+    func rotator(_ running: Running) -> SyncPairingRotator {
+        SyncPairingRotator(members: running.members, identity: running.identity)
+    }
+
+    /// Rotates this device's pairing key once a device it sent it to left the journal, and undoes
+    /// a rotation of a paired person's taken from a device their journal has since removed.
+    private func rotatePairingKeyIfOwed(_ running: Running, own: SyncMembershipRecord.Resolved) async {
+        let rotator = self.rotator(running)
+        do {
+            if try await rotator.rotateIfOwed(own: own) {
+                log.notice("Pairing key rotated after a device left")
+                passAgain = true
+            }
+            if try await rotator.revertForged() {
+                passAgain = true
+            }
+        } catch {
+            log.error("Pairing key not rotated: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Tells the owner's other devices who holds which pairing key, and the people linked with the
+    /// owner of this device's rotated key.
+    private func tellOfRotation(_ running: Running, own: SyncMembershipRecord.Resolved, relay: SyncRelayTransport) async {
+        let rotator = self.rotator(running)
+        do {
+            try await rotator.shareAcknowledgments(own: own, transport: running.transport)
+        } catch {
+            log.error("Acknowledgments not shared: \(String(describing: error), privacy: .public)")
+        }
+        do {
+            try await rotator.announce(own: own, relay: relay)
+        } catch {
+            log.error("Rotation not announced: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// Forgets the pairings taken from owner devices the journal has since removed
@@ -411,6 +460,7 @@ extension SyncCoordinator {
             let digest = try SyncMembershipStore.pairingsDigest(pairings)
             let owed = running.members.pairingsOwed(digest, to: others)
             guard !owed.isEmpty else { return }
+            try running.members.pairingsSending(to: owed)
             try await running.transport.send(SyncControlEnvelope.pairings(pairings).encoded, to: owed)
             try running.members.pairingsSent(digest, to: owed)
         } catch {
@@ -464,18 +514,23 @@ extension SyncCoordinator {
     // MARK: Paired people's mailboxes
 
     /// Reads each paired person's mailboxes: the one under the owner's current pairing key, and
-    /// while they have not acknowledged it, those under the keys it replaced
-    /// (``SyncPairedPeer/earlier``). A message that opens under the current key from someone who
-    /// had not acknowledged it is their acknowledgment: the pass reads the earlier mailboxes one
-    /// last time, then deletes them.
+    /// while they have not acknowledged it, the one under the key they hold
+    /// (``SyncPairedPeer/earlier``), where only what refreshes a link that stands is taken
+    /// (``SyncPersonLink/Message/isTakenOnRetiredKey(from:linked:follows:followed:)``). A message
+    /// that opens under the current key from someone who had not acknowledged it is their
+    /// acknowledgment: the pass reads the earlier mailbox one last time, then deletes it. Anything
+    /// that opens lets stopped announcements to them start over.
     private func readLinkMailboxes(_ running: Running, relay: SyncRelayTransport, own: SyncMembershipRecord.Resolved) async {
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
+        let rotator = self.rotator(running)
         for peer in peers {
             do {
                 var acknowledged = false
+                var heard = false
                 for identity in peer.identities {
                     let channel = peer.through(identity)
-                    guard let inbox = try linkInbox(channel, running: running, relay: relay) else { continue }
+                    let current = identity.publicKey.rawRepresentation == peer.identity.publicKey.rawRepresentation
+                    guard let inbox = try SyncPairingRotator.inbox(channel, relay: relay) else { continue }
                     let items = try await inbox.inbox(after: nil, wait: 0)
                     var done: [String] = []
                     for item in items {
@@ -485,8 +540,12 @@ extension SyncCoordinator {
                             done.append(item.id)
                             continue
                         }
-                        acknowledged = acknowledged || (!peer.earlier.isEmpty
-                            && identity.publicKey.rawRepresentation == peer.identity.publicKey.rawRepresentation)
+                        heard = true
+                        acknowledged = acknowledged || (current && !peer.earlier.isEmpty)
+                        guard current || takesOnRetiredKey(message, from: peer.person, running: running, own: own) else {
+                            done.append(item.id)
+                            continue
+                        }
                         if await take(message, from: channel, running: running, relay: relay, own: own) {
                             done.append(item.id)
                         }
@@ -495,8 +554,12 @@ extension SyncCoordinator {
                         try await inbox.acknowledge(done)
                     }
                 }
+                if heard {
+                    try running.members.restartRotation(for: peer.person, now: Self.now)
+                }
                 if acknowledged {
-                    try await recordAcknowledgment(of: peer, running: running, relay: relay)
+                    try await rotator.recordAcknowledgment(of: peer, relay: relay)
+                    passAgain = true
                 }
                 try await inviteIfOwed(peer, running: running, relay: relay)
             } catch {
@@ -505,14 +568,16 @@ extension SyncCoordinator {
         }
     }
 
-    /// The relay mailbox `peer` writes to under `peer.identity`, as a transport that reads it.
-    func linkInbox(_ peer: SyncPairedPeer, running: Running, relay: SyncRelayTransport) throws -> SyncRelayTransport? {
-        guard let key = try peer.inboxKey() else { return nil }
-        return SyncRelayTransport(
-            base: relay.base,
-            identity: SyncIdentity(device: running.identity.device, signingKey: key, agreementKey: running.identity.agreementKey),
-            membership: SyncMembership(owner: running.engine.membership.owner),
-        )
+    /// Whether `message`, opened from `person` under a key the owner's identity was rotated out
+    /// of, refreshes a link that stands here
+    /// (``SyncPersonLink/Message/isTakenOnRetiredKey(from:linked:follows:followed:)``).
+    private func takesOnRetiredKey(
+        _ message: SyncPersonLink.Message, from person: UUID, running: Running, own: SyncMembershipRecord.Resolved,
+    ) -> Bool {
+        let linked: SyncLinkedJournal? = if case let .invite(invite) = message { running.members.linked(invite.journal) } else { nil }
+        let follows = running.members.links(for: own.journal).resolve(own).people[person].flatMap { $0.scope == nil ? nil : $0.follows }
+        let followed = follows.flatMap { try? running.members.followedRecord(anchor: $0)?.resolve() }
+        return message.isTakenOnRetiredKey(from: person, linked: linked, follows: follows, followed: followed)
     }
 
     /// Sends `peer` the invite this device owes them: its pending one again, a day after it went
@@ -545,7 +610,7 @@ extension SyncCoordinator {
     ) async -> Bool {
         switch message {
         case .holds:
-            // Opening it was the acknowledgment (``readLinkMailboxes``).
+            // Opening it under the current key was the acknowledgment (``readLinkMailboxes``).
             return true
         case let .invite(invite):
             let link = SyncLinkedJournal(
@@ -614,7 +679,7 @@ extension SyncCoordinator {
 
     /// Sends `peer` an invite under `share` and keeps it pending, tied to that share: under each key
     /// of the owner's they may hold (``SyncPairedPeer/identities``), since they read the mailbox of
-    /// one.
+    /// one. A key whose mailbox refuses it leaves the others sent; it throws only when none took it.
     private func sendInvite(
         id: UUID, share: String, record: SyncMembershipRecord, scope: SyncShareScope, to peer: SyncPairedPeer,
         relay: SyncRelayTransport, members: SyncMembershipStore,
@@ -625,12 +690,20 @@ extension SyncCoordinator {
             id: id, journal: record.journal, record: record, links: links.part(for: peer.person, in: links.resolve(record.resolve())),
             share: share, scope: scope,
         )
+        var failure: (any Error)?
+        var sent = false
         for identity in peer.identities {
-            let channel = peer.through(identity)
-            guard let mailbox = try channel.outboxMailbox() else { throw LinkingError.notPaired }
-            let blob = try SyncPersonLink.seal(.invite(invite), from: channel.identity, to: peer.person, key: key)
-            try await relay.send(blob: blob, toMailboxes: [mailbox])
+            do {
+                let channel = peer.through(identity)
+                guard let mailbox = try channel.outboxMailbox() else { throw LinkingError.notPaired }
+                let blob = try SyncPersonLink.seal(.invite(invite), from: channel.identity, to: peer.person, key: key)
+                try await relay.send(blob: blob, toMailboxes: [mailbox])
+                sent = true
+            } catch {
+                failure = error
+            }
         }
+        if !sent, let failure { throw failure }
         try members.setPendingInvite(
             SyncPendingInvite(id: id, journal: record.journal, share: share, scope: scope, sentAt: Self.now), for: peer.person,
         )

@@ -236,9 +236,9 @@ nonisolated struct SyncPairedPeer: Sendable {
     let name: String
     /// This device's identity for the profile they paired with: the owner's, with its current key.
     let identity: ShareIdentity
-    /// The keys the identity was rotated out of that they may still hold, oldest first: empty once
-    /// they acknowledged the current one (``SyncPairingAcknowledgments``). The owner's devices read
-    /// and send under each of these as well until then.
+    /// The key the identity was rotated out of that they hold (``SyncPairingKeyring/key(heldBy:)``),
+    /// when it is not the current one: empty once they acknowledged that. The owner's devices read
+    /// and send under it as well until then.
     var earlier: [ShareIdentity] = []
 
     /// Every identity the owner's devices use with them: the current one, then the earlier ones.
