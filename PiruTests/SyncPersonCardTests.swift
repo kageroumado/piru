@@ -215,4 +215,20 @@ struct SyncPersonCardTests {
         #expect(pair.samOnKiri?.profile.avatar.photo == file)
         #expect(pair.photoFiles() == [file])
     }
+
+    @Test
+    func `A card that renames a person to a name another person shows under keeps their name`() async throws {
+        let pair = try Pair()
+        let alex = ShareIdentity.make()
+        try pair.kiri.savePerson(
+            personID: alex.personID, name: "Alex", avatar: .monogram(for: "Alex"), publicKey: alex.publicKey.rawRepresentation,
+        )
+        let card = SyncPersonCard(name: "Alex", avatarKind: .emoji, avatarText: "🦊", photo: nil)
+        #expect(try await pair.take(card) == .taken)
+        #expect(pair.samOnKiri?.profile.name == "Sam")
+        #expect(pair.samOnKiri?.profile.avatar.text == "🦊")
+        let renamed = SyncPersonCard(name: "Samantha", avatarKind: .emoji, avatarText: "🦊", photo: nil)
+        #expect(try await pair.take(renamed) == .taken)
+        #expect(pair.samOnKiri?.profile.name == "Samantha")
+    }
 }

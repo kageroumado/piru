@@ -586,10 +586,12 @@ final class ProfileDirectory {
     // MARK: - People
 
     /// Whether `name` reads as a name someone added already shows under, theirs or the one
-    /// given them here. A second person is added only under a name this is false for.
-    func isPersonNameTaken(_ name: String) -> Bool {
+    /// given them here. A second person is added only under a name this is false for, and a
+    /// person's card renames them only to one (`besides` is that person).
+    func isPersonNameTaken(_ name: String, besides person: UUID? = nil) -> Bool {
         people.contains {
-            PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name)
+            $0.id != person
+                && (PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name))
         }
     }
 
