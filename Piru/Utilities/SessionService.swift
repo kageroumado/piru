@@ -216,10 +216,8 @@ enum SessionService {
             }
             note.session = target
         }
-        // Everyone the source session was shared with keeps it, now as the merged session.
-        for person in source.audiencePeople {
-            target.addToAudience(person)
-        }
+        // The merged session is shared with the people the target was: taking the source's
+        // audience too would show them the target's entries, which nobody chose to share.
         context.delete(source)
         target.refreshDoseBounds()
         DoseLogService.shared.changed()
