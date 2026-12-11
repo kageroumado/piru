@@ -9375,6 +9375,1103 @@ T = {
         "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受与首次峰值相当，入睡再推迟 %@。",
         "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受與首次峰值相當，入睡再推遲 %@。",
     ),
+    # 1.17: Your Devices, Sharing, Devices & Backup
+    "“%@” on their phone": (
+        "对方手机上的“%@”",
+        "對方手機上的「%@」",
+    ),
+    "%@ · added by you": (
+        "%@ · 由你添加",
+        "%@ · 由你加入",
+    ),
+    "%@ is in Sharing already.": (
+        "“%@”已在“共享”中。",
+        "「%@」已在「共享」中。",
+    ),
+    "%@ is on a new phone or reinstalled Piru": (
+        "“%@”换了新手机或重装了 Piru",
+        "「%@」換了新手機或重新安裝了 Piru",
+    ),
+    "%@ is under Sharing now. No device was added.": (
+        "“%@”现已在“共享”中。没有添加任何设备。",
+        "「%@」現已在「共享」中。沒有加入任何裝置。",
+    ),
+    "%@ isn't in Sharing yet. Adding this adds them, so you can share back.": (
+        "“%@”还不在“共享”中。添加后，你也能向对方共享。",
+        "「%@」還不在「共享」中。加入後，你也能分享給對方。",
+    ),
+    "%@ removed this device": (
+        "“%@”移除了此设备",
+        "「%@」移除了此裝置",
+    ),
+    "%@ Sees": (
+        "“%@”可见的内容",
+        "「%@」可看到的內容",
+    ),
+    "%@ Shares with You": (
+        "“%@”与你共享的内容",
+        "「%@」分享給你的內容",
+    ),
+    "%@ undid the merge": (
+        "“%@”撤销了合并",
+        "「%@」還原了合併",
+    ),
+    "%@ was removed from your devices earlier. On %@, open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code.": (
+        "“%@”之前已从你的设备中移除。请在“%@”上打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，进入它自己的页面并选择“移除此设备”，然后用新代码重新连接。",
+        "「%@」之前已從你的裝置中移除。請在「%@」上打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，進入它自己的頁面並選擇「移除此裝置」，然後用新代碼重新連線。",
+    ),
+    "%@. To undo, first remove %@ from your devices.": (
+        "%@。如需撤销，请先从你的设备中移除 %@。",
+        "%@。如要還原，請先從你的裝置中移除 %@。",
+    ),
+    "%@. You can undo until %@.": (
+        "%@。%@ 前可以撤销。",
+        "%@。%@ 前都可以還原。",
+    ),
+    "%@'s invite": (
+        "“%@”的邀请",
+        "「%@」的邀請",
+    ),
+    "%@'s invite has changed": (
+        "“%@”的邀请已变更",
+        "「%@」的邀請已變更",
+    ),
+    "%@'s invite has changed since you added them. Scan their invite again to keep sharing.": (
+        "添加“%@”后，对方的邀请已变更。请重新扫描对方的邀请以继续共享。",
+        "加入「%@」後，對方的邀請已變更。請重新掃描對方的邀請以繼續分享。",
+    ),
+    "%@'s journal is removed from this device. Entries you added to it stay, in a new profile.": (
+        "“%@”的日记将从此设备移除。你添加到其中的记录会保留在一个新的个人资料中。",
+        "「%@」的日記將從此裝置移除。你加入其中的記錄會保留在一個新的個人檔案中。",
+    ),
+    "^[%lld device](inflect: true)": (
+        "%lld 台设备",
+        "%lld 部裝置",
+    ),
+    "^[%lld medication](inflect: true)": (
+        "%lld 项用药",
+        "%lld 項用藥",
+    ),
+    "^[%lld session](inflect: true)": (
+        "%lld 个场次",
+        "%lld 個場次",
+    ),
+    "A backup is already in iCloud Drive": (
+        "iCloud 云盘中已有备份",
+        "iCloud 雲碟中已有備份",
+    ),
+    "A person sees your journal only after you share it with them.": (
+        "只有在你与某人共享后，对方才能看到你的日记。",
+        "只有在你分享給某人後，對方才能看到你的日記。",
+    ),
+    "A Piru file, spreadsheet, or encrypted backup": (
+        "Piru 文件、电子表格或加密备份",
+        "Piru 檔案、試算表或加密備份",
+    ),
+    "Add %@ Again": (
+        "再次添加“%@”",
+        "再次加入「%@」",
+    ),
+    "Add %@ again only if %@ is with you and you scanned it from their phone. An invite sent to you could be someone else's.": (
+        "只有在“%@”就在你身边、且你是从对方手机上扫描的情况下，才再次添加“%@”。发给你的邀请可能来自别人。",
+        "只有在「%@」就在你身邊、且你是從對方手機上掃描的情況下，才再次加入「%@」。傳給你的邀請可能來自別人。",
+    ),
+    "Add %@ to your devices?": (
+        "要将“%@”添加到你的设备吗？",
+        "要將「%@」加入你的裝置嗎？",
+    ),
+    "Add as %@": (
+        "添加为“%@”",
+        "加入為「%@」",
+    ),
+    "Add Someone": (
+        "添加某人",
+        "加入某人",
+    ),
+    "Add someone first: you each scan the other's invite, once.": (
+        "请先添加某人：你们各自扫描一次对方的邀请。",
+        "請先加入某人：你們各自掃描一次對方的邀請。",
+    ),
+    "Add someone to share with": (
+        "添加要共享的对象",
+        "加入要分享的對象",
+    ),
+    "Add Them Automatically Again": (
+        "重新自动添加",
+        "重新自動加入",
+    ),
+    "Add This iPad": (
+        "添加这台 iPad",
+        "加入這部 iPad",
+    ),
+    "Add This iPhone": (
+        "添加这台 iPhone",
+        "加入這支 iPhone",
+    ),
+    "Add This Mac": (
+        "添加这台 Mac",
+        "加入這部 Mac",
+    ),
+    "Add This Phone": (
+        "添加这部手机",
+        "加入這支手機",
+    ),
+    "Added Already": (
+        "已添加",
+        "已加入",
+    ),
+    "Added just now": (
+        "刚刚添加",
+        "剛剛加入",
+    ),
+    "Adding someone turns on Send & Receive Journal, so what they share can arrive.": (
+        "添加某人会开启“收发日记”，这样对方共享的内容才能送达。",
+        "加入某人會開啟「收發日記」，這樣對方分享的內容才能送達。",
+    ),
+    "All substance data ships with the app.": (
+        "所有物质资料都随 App 提供。",
+        "所有物質資料都隨 App 提供。",
+    ),
+    "Also Saved Copies and the encrypted backup in iCloud Drive. Encrypted in a Folder turns off, and its last file stays in the folder. Your Watch clears its copy when it reconnects.": (
+        "还包括已保存的副本和 iCloud 云盘中的加密备份。“加密存于文件夹”会关闭，最后一个文件留在文件夹中。Watch 会在重新连接后清除其副本。",
+        "還包括已儲存的副本和 iCloud 雲碟中的加密備份。「加密存於資料夾」會關閉，最後一個檔案留在資料夾中。Watch 會在重新連線後清除其副本。",
+    ),
+    "Anyone who can read the backup can read it.": (
+        "任何能读取该备份的人都能读取它。",
+        "任何能讀取該備份的人都能讀取它。",
+    ),
+    "Apart": (
+        "不在身边",
+        "不在身邊",
+    ),
+    "Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.": (
+        "Apple 会将此设备备份到 iCloud 或电脑。除非开启了“高级数据保护”，否则 Apple 可以读取 iCloud 备份。",
+        "Apple 會將此裝置備份到 iCloud 或電腦。除非開啟了「進階資料保護」，否則 Apple 可以讀取 iCloud 備份。",
+    ),
+    "Are both of these yours?": (
+        "这两台设备都是你的吗？",
+        "這兩部裝置都是你的嗎？",
+    ),
+    "Back Up To": (
+        "备份到",
+        "備份到",
+    ),
+    "Backed up %@": (
+        "已于 %@ 备份",
+        "已於 %@ 備份",
+    ),
+    "Backed up today, %@": (
+        "今天 %@ 已备份",
+        "今天 %@ 已備份",
+    ),
+    "Backed up yesterday, %@": (
+        "昨天 %@ 已备份",
+        "昨天 %@ 已備份",
+    ),
+    "Backups, export & import are under Tools › Devices & Backup; preferences are under Settings.": (
+        "备份、导出与导入在“工具 › 设备与备份”；偏好设置在“设置”。",
+        "備份、匯出與匯入在「工具 › 裝置與備份」；偏好設定在「設定」。",
+    ),
+    "Check that %@ shows these three words. It gets your journal and can change it.": (
+        "确认“%@”显示的是这三个词。它会获得你的日记，并且可以修改。",
+        "確認「%@」顯示的是這三個詞。它會取得你的日記，並且可以修改。",
+    ),
+    "Checking for saved copies…": (
+        "正在查找已保存的副本…",
+        "正在尋找已儲存的副本…",
+    ),
+    "Choose a Photo of Their Invite": (
+        "选择对方邀请的照片",
+        "選擇對方邀請的照片",
+    ),
+    "Choose first whether this device's journal merges with the one on your Apple Account.": (
+        "请先选择此设备的日记是否与你 Apple 账户上的日记合并。",
+        "請先選擇此裝置的日記是否與你 Apple 帳號上的日記合併。",
+    ),
+    "Choose What %@ Sees": (
+        "选择“%@”可见的内容",
+        "選擇「%@」可看到的內容",
+    ),
+    "Choose…": (
+        "选择…",
+        "選擇…",
+    ),
+    "Close Piru and open it again to see the journal from before the merge.": (
+        "关闭 Piru 再重新打开，即可看到合并前的日记。",
+        "關閉 Piru 再重新打開，即可看到合併前的日記。",
+    ),
+    "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your invites on the way.": (
+        "当面或通话时，将它与“%@”手机上的代码对照。一致就说明你们的邀请在途中没有被调换。",
+        "當面或通話時，將它與「%@」手機上的代碼對照。一致就表示你們的邀請在途中沒有被調換。",
+    ),
+    "Connect": (
+        "连接",
+        "連線",
+    ),
+    "Connect to %@?": (
+        "要连接到“%@”吗？",
+        "要連線到「%@」嗎？",
+    ),
+    "Connect with a Code": (
+        "用代码连接",
+        "用代碼連線",
+    ),
+    "Connected": (
+        "已连接",
+        "已連線",
+    ),
+    "Delete everything on this device?": (
+        "要删除此设备上的所有数据吗？",
+        "要刪除此裝置上的所有資料嗎？",
+    ),
+    "Delete Everything…": (
+        "删除所有数据…",
+        "刪除所有資料…",
+    ),
+    "Deleted on This Device": (
+        "将从此设备删除",
+        "將從此裝置刪除",
+    ),
+    "Device Backup": (
+        "设备备份",
+        "裝置備份",
+    ),
+    "Device backups bring back nothing of Piru.": (
+        "设备备份不会恢复任何 Piru 内容。",
+        "裝置備份不會還原任何 Piru 內容。",
+    ),
+    "Devices & Backup": (
+        "设备与备份",
+        "裝置與備份",
+    ),
+    "Don't Add": (
+        "不添加",
+        "不加入",
+    ),
+    "Don't use their code. A code merges their journal into yours.": (
+        "不要使用对方的代码。代码会把对方的日记合并到你的日记中。",
+        "不要使用對方的代碼。代碼會把對方的日記合併到你的日記中。",
+    ),
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is encrypted to every receiving device with HPKE (X25519). A device's keys never leave it.": (
+        "每项更改都用 Ed25519 签名，并用其专属的 ChaCha20-Poly1305 密钥加密；该密钥再通过 HPKE (X25519) 为每台接收设备加密。设备的密钥从不离开设备。",
+        "每項變更都用 Ed25519 簽署，並用其專屬的 ChaCha20-Poly1305 金鑰加密；該金鑰再透過 HPKE (X25519) 為每部接收裝置加密。裝置的金鑰從不離開裝置。",
+    ),
+    "Each of you adds the other with their invite. Nothing is shared until you choose what.": (
+        "你们各自用对方的邀请添加对方。在你选择共享什么之前，不会共享任何内容。",
+        "你們各自用對方的邀請加入對方。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Each of you chooses what the other sees.": (
+        "你们各自选择对方能看到什么。",
+        "你們各自選擇對方能看到什麼。",
+    ),
+    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in %@.": (
+        "每个个人资料都是此设备上的一本独立日记，删除个人资料会删除其日记。使用自己手机的人在“%@”中。",
+        "每個個人檔案都是此裝置上的一本獨立日記，刪除個人檔案會刪除其日記。使用自己手機的人在「%@」中。",
+    ),
+    "Encrypt It in Device Backup": (
+        "在设备备份中加密",
+        "在裝置備份中加密",
+    ),
+    "Encrypted backups open only with your Backup Key.": (
+        "加密备份只能用你的备份密钥打开。",
+        "加密備份只能用你的備份金鑰打開。",
+    ),
+    "Encrypted backups open only with your passphrase.": (
+        "加密备份只能用你的口令打开。",
+        "加密備份只能用你的通行碼打開。",
+    ),
+    "Encrypted end to end": (
+        "端到端加密",
+        "端對端加密",
+    ),
+    "Encrypted end to end.": (
+        "端到端加密。",
+        "端對端加密。",
+    ),
+    "Encrypted in %@ and %@.": (
+        "已加密保存在 %@ 和 %@。",
+        "已加密儲存在 %@ 和 %@。",
+    ),
+    "Encrypted in %@.": (
+        "已加密保存在 %@。",
+        "已加密儲存在 %@。",
+    ),
+    "Encrypted in a Folder": (
+        "加密存于文件夹",
+        "加密存於資料夾",
+    ),
+    "Encrypted in iCloud Drive": (
+        "加密存于 iCloud 云盘",
+        "加密存於 iCloud 雲碟",
+    ),
+    "Encrypted Journal": (
+        "加密日记",
+        "加密日記",
+    ),
+    "Encrypted with AES-256-GCM. Tampering is detected and refused.": (
+        "采用 AES-256-GCM 加密。任何篡改都会被检测并拒绝。",
+        "採用 AES-256-GCM 加密。任何竄改都會被偵測並拒絕。",
+    ),
+    "Encrypted. Only your Backup Key opens it.": (
+        "已加密。只有你的备份密钥能打开。",
+        "已加密。只有你的備份金鑰能打開。",
+    ),
+    "Encrypted. Only your passphrase opens it.": (
+        "已加密。只有你的口令能打开。",
+        "已加密。只有你的通行碼能打開。",
+    ),
+    "Ends sharing both ways and removes the sessions %@ sent you.": (
+        "双向停止共享，并移除“%@”发给你的场次。",
+        "雙向停止分享，並移除「%@」傳給你的場次。",
+    ),
+    "Every entry, session, and note.": (
+        "每条记录、每个场次和每条备注。",
+        "每筆記錄、每個場次和每則備註。",
+    ),
+    "Every entry, session, and note. %@ can add entries.": (
+        "每条记录、每个场次和每条备注。“%@”可以添加记录。",
+        "每筆記錄、每個場次和每則備註。「%@」可以加入記錄。",
+    ),
+    "Everything you log here from now on goes to the journal on %@ and its other devices.": (
+        "从现在起，你在这里记录的所有内容都会进入“%@”及其其他设备上的日记。",
+        "從現在起，你在這裡記錄的所有內容都會進入「%@」及其其他裝置上的日記。",
+    ),
+    "Exported files, Apple Health records, and Device Backup": (
+        "已导出的文件、Apple 健康记录和设备备份",
+        "已匯出的檔案、Apple 健康記錄和裝置備份",
+    ),
+    "For an Android phone, or a device on another Apple Account.": (
+        "用于 Android 手机，或其他 Apple 账户上的设备。",
+        "用於 Android 手機，或其他 Apple 帳號上的裝置。",
+    ),
+    "For another phone, a tablet, or a computer of yours.": (
+        "用于你的另一部手机、平板或电脑。",
+        "用於你的另一支手機、平板或電腦。",
+    ),
+    "Getting your journal…": (
+        "正在获取你的日记…",
+        "正在取得你的日記…",
+    ),
+    "Go Back to Before the Merge": (
+        "回到合并之前",
+        "回到合併之前",
+    ),
+    "Going back moves the entries logged since the merge to Saved Copies.": (
+        "回到之前后，合并以来记录的内容会移到已保存的副本中。",
+        "回到之前後，合併以來記錄的內容會移到已儲存的副本中。",
+    ),
+    "Hasn't opened it yet": (
+        "尚未打开",
+        "尚未打開",
+    ),
+    "Have Piru on another device?": (
+        "在其他设备上也有 Piru？",
+        "在其他裝置上也有 Piru？",
+    ),
+    "How Your Journal Is Protected": (
+        "你的日记如何受到保护",
+        "你的日記如何受到保護",
+    ),
+    "iCloud Drive": (
+        "iCloud 云盘",
+        "iCloud 雲碟",
+    ),
+    "In Device Backup": (
+        "在设备备份中",
+        "在裝置備份中",
+    ),
+    "Include in Device Backup": (
+        "包含在设备备份中",
+        "包含在裝置備份中",
+    ),
+    "Is this someone else's device?": (
+        "这是别人的设备吗？",
+        "這是別人的裝置嗎？",
+    ),
+    "It gets your journal and can change it.": (
+        "它会获得你的日记，并且可以修改。",
+        "它會取得你的日記，並且可以修改。",
+    ),
+    "It goes wherever this device backs up, and can be read there.": (
+        "它会随此设备一起备份到任何地方，并可在那里被读取。",
+        "它會隨此裝置一起備份到任何地方，並可在那裡被讀取。",
+    ),
+    "It stops getting changes to your journal. Entries already on it stay there.": (
+        "它不再接收你日记的更改。已在其上的记录会保留。",
+        "它不再接收你日記的變更。已在其上的記錄會保留。",
+    ),
+    "It went back to the journal it had before, and this device is no longer one of its devices.": (
+        "它已回到之前的日记，此设备也不再属于它的设备。",
+        "它已回到之前的日記，此裝置也不再屬於它的裝置。",
+    ),
+    "It's on this device and your ^[%lld other device](inflect: true).": (
+        "它在此设备和你的另外 %lld 台设备上。",
+        "它在此裝置和你的另外 %lld 部裝置上。",
+    ),
+    "It's only on this device.": (
+        "它只在此设备上。",
+        "它只在此裝置上。",
+    ),
+    "Journals Merged": (
+        "日记已合并",
+        "日記已合併",
+    ),
+    "Just the sessions you add %@ to.": (
+        "仅限你添加了“%@”的场次。",
+        "僅限你加入了「%@」的場次。",
+    ),
+    "Just the sessions you add %@ to. %@ can add entries to them.": (
+        "仅限你添加了“%@”的场次。“%@”可以在其中添加记录。",
+        "僅限你加入了「%@」的場次。「%@」可以在其中加入記錄。",
+    ),
+    "Keep the code open on your other device.": (
+        "请在另一台设备上保持代码显示。",
+        "請在另一部裝置上保持代碼顯示。",
+    ),
+    "Keep the Merged Journal": (
+        "保留合并后的日记",
+        "保留合併後的日記",
+    ),
+    "Keep Them Separate": (
+        "保持分开",
+        "保持分開",
+    ),
+    "Keeping them separate turns Send & Receive Journal off on this device.": (
+        "保持分开会关闭此设备上的“收发日记”。",
+        "保持分開會關閉此裝置上的「收發日記」。",
+    ),
+    "Last Update": (
+        "上次更新",
+        "上次更新",
+    ),
+    "Leave %@'s Journal": (
+        "退出“%@”的日记",
+        "退出「%@」的日記",
+    ),
+    "Let %@ scan your invite too.": (
+        "也让“%@”扫描你的邀请。",
+        "也讓「%@」掃描你的邀請。",
+    ),
+    "Let %@ See Your Journal?": (
+        "要让“%@”看到你的日记吗？",
+        "要讓「%@」看到你的日記嗎？",
+    ),
+    "Makes an encrypted backup of your journal, encrypted with the same key as your iCloud backup, for the shortcut to save wherever you choose.": (
+        "为你的日记制作一份加密备份，使用与 iCloud 备份相同的密钥加密，交由快捷指令保存到你选择的任何位置。",
+        "為你的日記製作一份加密備份，使用與 iCloud 備份相同的金鑰加密，交由捷徑儲存到你選擇的任何位置。",
+    ),
+    "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies.": (
+        "两边都有的用药、库存和快捷项会出现两次。每台设备都会在已保存的副本中保留一份之前的副本。",
+        "兩邊都有的用藥、庫存和快捷項目會出現兩次。每部裝置都會在已儲存的副本中保留一份之前的副本。",
+    ),
+    "Merge Both Journals": (
+        "合并两本日记",
+        "合併兩本日記",
+    ),
+    "Merge keeps your current entries and adds the backup's. Replace puts your current journal in Saved Copies, then restores only the backup.": (
+        "合并会保留你当前的记录并加入备份中的记录。替换会先把你当前的日记放入已保存的副本，然后仅恢复备份内容。",
+        "合併會保留你目前的記錄並加入備份中的記錄。取代會先把你目前的日記放入已儲存的副本，然後僅還原備份內容。",
+    ),
+    "Merge or Keep Separate…": (
+        "合并或保持分开…",
+        "合併或保持分開…",
+    ),
+    "Merge Undone": (
+        "已撤销合并",
+        "已還原合併",
+    ),
+    "Merged with %@": (
+        "已与 %@ 合并",
+        "已與 %@ 合併",
+    ),
+    "Name for the new one": (
+        "给新的取个名字",
+        "為新的取個名字",
+    ),
+    "Name on This iPad": (
+        "在这台 iPad 上的名称",
+        "在這部 iPad 上的名稱",
+    ),
+    "Name on This iPhone": (
+        "在这台 iPhone 上的名称",
+        "在這支 iPhone 上的名稱",
+    ),
+    "Name on This Mac": (
+        "在这台 Mac 上的名称",
+        "在這部 Mac 上的名稱",
+    ),
+    "Name on This Phone": (
+        "在这部手机上的名称",
+        "在這支手機上的名稱",
+    ),
+    "New devices need a code for now": (
+        "新设备目前需要代码",
+        "新裝置目前需要代碼",
+    ),
+    "No Invite Found": (
+        "未找到邀请",
+        "找不到邀請",
+    ),
+    "No other devices yet": (
+        "还没有其他设备",
+        "還沒有其他裝置",
+    ),
+    "No saved copies on this device.": (
+        "此设备上没有已保存的副本。",
+        "此裝置上沒有已儲存的副本。",
+    ),
+    "Not Affected": (
+        "不受影响",
+        "不受影響",
+    ),
+    "Not backed up": (
+        "未备份",
+        "未備份",
+    ),
+    "Not backed up yet": (
+        "尚未备份",
+        "尚未備份",
+    ),
+    "Not Connected": (
+        "未连接",
+        "未連線",
+    ),
+    "Not Mine: Share Instead": (
+        "不是我的：改为共享",
+        "不是我的：改為分享",
+    ),
+    "Nothing is deleted. This device keeps its journal and stops exchanging it with your other devices. To use it with them again, add it back.": (
+        "不会删除任何内容。此设备保留自己的日记，并停止与你的其他设备交换。要再次与它们一起使用，请重新添加它。",
+        "不會刪除任何內容。此裝置保留自己的日記，並停止與你的其他裝置交換。要再次與它們一起使用，請重新加入它。",
+    ),
+    "Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.": (
+        "不会删除任何内容。此设备保留自己的日记，你的其他设备需用代码重新添加。",
+        "不會刪除任何內容。此裝置保留自己的日記，你的其他裝置需用代碼重新加入。",
+    ),
+    "Nothing is shared until you choose what.": (
+        "在你选择共享什么之前，不会共享任何内容。",
+        "在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Nothing shared": (
+        "未共享任何内容",
+        "未分享任何內容",
+    ),
+    "Nothing was added or shared. To connect, start again with a new code.": (
+        "没有添加或共享任何内容。要连接，请用新代码重新开始。",
+        "沒有加入或分享任何內容。要連線，請用新代碼重新開始。",
+    ),
+    "On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": (
+        "在已有你的日记的设备上，打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，然后选择“用代码连接”。",
+        "在已有你的日記的裝置上，打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，然後選擇「用代碼連線」。",
+    ),
+    "On this device and %@. To undo, open Your Devices.": (
+        "在此设备和 %@ 上。如需撤销，请打开“你的设备”。",
+        "在此裝置和 %@ 上。如要還原，請打開「你的裝置」。",
+    ),
+    "On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": (
+        "在你的另一台设备上，打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，然后选择“用代码连接”。",
+        "在你的另一部裝置上，打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，然後選擇「用代碼連線」。",
+    ),
+    "Only for your own devices. The device gets your whole journal and can change it.": (
+        "仅限你自己的设备。该设备会获得你的整本日记，并且可以修改。",
+        "僅限你自己的裝置。該裝置會取得你的整本日記，並且可以修改。",
+    ),
+    "Only Sessions with %@": (
+        "仅与“%@”的场次",
+        "僅與「%@」的場次",
+    ),
+    "Only you see it. It stays even if %@ changes their own name.": (
+        "只有你能看到。即使“%@”更改了自己的名字，它也会保留。",
+        "只有你看得到。即使「%@」更改了自己的名字，它也會保留。",
+    ),
+    "Only your Backup Key opens it.": (
+        "只有你的备份密钥能打开它。",
+        "只有你的備份金鑰能打開它。",
+    ),
+    "Only your devices and the people you share with can read your journal.": (
+        "只有你的设备和你共享的对象才能读取你的日记。",
+        "只有你的裝置和你分享的對象才能讀取你的日記。",
+    ),
+    "Only your passphrase opens it.": (
+        "只有你的口令能打开它。",
+        "只有你的通行碼能打開它。",
+    ),
+    "Opens Sharing": (
+        "打开“共享”",
+        "打開「共享」",
+    ),
+    "Or type the code": (
+        "或输入代码",
+        "或輸入代碼",
+    ),
+    "Paste Their Invite": (
+        "粘贴对方的邀请",
+        "貼上對方的邀請",
+    ),
+    "Piru couldn't make your invite: the Keychain is locked or unavailable.": (
+        "Piru 无法生成你的邀请：钥匙串已锁定或不可用。",
+        "Piru 無法產生你的邀請：鑰匙圈已鎖定或無法使用。",
+    ),
+    "Piru couldn't start sending and receiving on this device. Unlock it and try again.": (
+        "Piru 无法在此设备上开始收发。请解锁后重试。",
+        "Piru 無法在此裝置上開始收發。請解鎖後再試一次。",
+    ),
+    "Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file.": (
+        "Piru 会在恢复、合并或替换日记之前，以及修复损坏的文件时，保留一份日记副本。",
+        "Piru 會在還原、合併或取代日記之前，以及修復損壞的檔案時，保留一份日記副本。",
+    ),
+    "Piru, PsychonautWiki, spreadsheet, or encrypted backup": (
+        "Piru、PsychonautWiki、电子表格或加密备份",
+        "Piru、PsychonautWiki、試算表或加密備份",
+    ),
+    "Point the Camera app at their invite instead. It opens in Piru.": (
+        "请改用“相机”App 对准对方的邀请，它会在 Piru 中打开。",
+        "請改用「相機」App 對準對方的邀請，它會在 Piru 中打開。",
+    ),
+    "Remove %@…": (
+        "移除“%@”…",
+        "移除「%@」…",
+    ),
+    "Remove This Device": (
+        "移除此设备",
+        "移除此裝置",
+    ),
+    "Remove this device from your devices?": (
+        "要将此设备从你的设备中移除吗？",
+        "要將此裝置從你的裝置中移除嗎？",
+    ),
+    "Remove This Device…": (
+        "移除此设备…",
+        "移除此裝置…",
+    ),
+    "Replace %@": (
+        "替换“%@”",
+        "取代「%@」",
+    ),
+    "Replace on This Device Only": (
+        "仅在此设备上替换",
+        "僅在此裝置上取代",
+    ),
+    "Replace only if %@ is with you.": (
+        "只有在“%@”就在你身边时才替换。",
+        "只有在「%@」就在你身邊時才取代。",
+    ),
+    "Replacing your journal on a restore puts the current one in Saved Copies first.": (
+        "恢复时替换日记，会先把当前日记放入已保存的副本。",
+        "還原時取代日記，會先把目前的日記放入已儲存的副本。",
+    ),
+    "Restore from iCloud Drive…": (
+        "从 iCloud 云盘恢复…",
+        "從 iCloud 雲碟還原…",
+    ),
+    "Restores keep a copy": (
+        "恢复时会保留副本",
+        "還原時會保留副本",
+    ),
+    "Same backup, encrypted.": (
+        "同一份备份，已加密。",
+        "同一份備份，已加密。",
+    ),
+    "Saved Copies": (
+        "已保存的副本",
+        "已儲存的副本",
+    ),
+    "Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.": (
+        "每次离开 App 时保存，用你的备份密钥加密。关闭后，最后一份备份会留在文件夹中。**备份 Piru** 快捷指令会为自动化生成同一个文件。",
+        "每次離開 App 時儲存，用你的備份金鑰加密。關閉後，最後一份備份會留在資料夾中。**備份 Piru** 捷徑會為自動化產生同一個檔案。",
+    ),
+    "Scan each other's invite. Nothing is shared until you choose what.": (
+        "互相扫描对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "互相掃描對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Scan or Type a Code Instead": (
+        "改为扫描或输入代码",
+        "改為掃描或輸入代碼",
+    ),
+    "Scan Their Invite": (
+        "扫描对方的邀请",
+        "掃描對方的邀請",
+    ),
+    "Sees everything": (
+        "可看到全部",
+        "可看到全部",
+    ),
+    "Sees sessions with them": (
+        "可看到与对方的场次",
+        "可看到與對方的場次",
+    ),
+    "Send & Receive Journal": (
+        "收发日记",
+        "收發日記",
+    ),
+    "Send & Receive Journal is off or couldn't start on this device.": (
+        "此设备上的“收发日记”已关闭或无法启动。",
+        "此裝置上的「收發日記」已關閉或無法啟動。",
+    ),
+    "Send & Receive Journal is off, so what %@ shares can't arrive.": (
+        "“收发日记”已关闭，因此“%@”共享的内容无法送达。",
+        "「收發日記」已關閉，因此「%@」分享的內容無法送達。",
+    ),
+    "Send My Invite": (
+        "发送我的邀请",
+        "傳送我的邀請",
+    ),
+    "Sends your doses, notes and body weight from this session, encrypted so only they can open it.": (
+        "发送你在此场次中的剂量、备注和体重，经过加密，只有对方能打开。",
+        "傳送你在此場次中的劑量、備註和體重，經過加密，只有對方能打開。",
+    ),
+    "Setting up another device of yours? %@": (
+        "要设置你的另一台设备？%@",
+        "要設定你的另一部裝置？%@",
+    ),
+    "Share Everything": (
+        "共享全部",
+        "分享全部",
+    ),
+    "Share Only Sessions with %@": (
+        "仅共享与“%@”的场次",
+        "僅分享與「%@」的場次",
+    ),
+    "Share with Someone Else": (
+        "与其他人共享",
+        "與其他人分享",
+    ),
+    "Shared with You": (
+        "与你共享",
+        "分享給你",
+    ),
+    "Sharing since %@. %@ can add entries to what you share.": (
+        "自 %@ 起共享。“%@”可以在你共享的内容中添加记录。",
+        "自 %@ 起分享。「%@」可以在你分享的內容中加入記錄。",
+    ),
+    "Show %@ My Invite": (
+        "向“%@”出示我的邀请",
+        "向「%@」出示我的邀請",
+    ),
+    "Show This Device's Code Instead": (
+        "改为显示此设备的代码",
+        "改為顯示此裝置的代碼",
+    ),
+    "Since a device was removed, devices on your Apple Account are no longer added automatically.": (
+        "由于有设备被移除，你 Apple 账户上的设备不再自动添加。",
+        "由於有裝置被移除，你 Apple 帳號上的裝置不再自動加入。",
+    ),
+    "Someone here already shows under that name.": (
+        "这里已经有人使用这个名称。",
+        "這裡已經有人使用這個名稱。",
+    ),
+    "Start Over": (
+        "重新开始",
+        "重新開始",
+    ),
+    "Start over on this device?": (
+        "要在此设备上重新开始吗？",
+        "要在此裝置上重新開始嗎？",
+    ),
+    "Start Over on This Device…": (
+        "在此设备上重新开始…",
+        "在此裝置上重新開始…",
+    ),
+    "Stop sharing with %@?": (
+        "要停止与“%@”共享吗？",
+        "要停止與「%@」分享嗎？",
+    ),
+    "That didn't work. Try again.": (
+        "未成功。请重试。",
+        "未成功。請再試一次。",
+    ),
+    "That didn't work. Unlock this device, check your connection and try again.": (
+        "未成功。请解锁此设备、检查网络连接后重试。",
+        "未成功。請解鎖此裝置、檢查網路連線後再試一次。",
+    ),
+    "That's your own invite. Scan theirs.": (
+        "这是你自己的邀请。请扫描对方的。",
+        "這是你自己的邀請。請掃描對方的。",
+    ),
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on.": (
+        "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。",
+        "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。",
+    ),
+    "The backup in iCloud Drive will be permanently deleted. This cannot be undone.": (
+        "iCloud 云盘中的备份将被永久删除。此操作无法撤销。",
+        "iCloud 雲碟中的備份將被永久刪除。此操作無法復原。",
+    ),
+    "The check code shows here once %@ has your invite.": (
+        "“%@”收到你的邀请后，校验码会显示在这里。",
+        "「%@」收到你的邀請後，檢查碼會顯示在這裡。",
+    ),
+    "The copied text has no Piru invite in it.": (
+        "复制的文本中没有 Piru 邀请。",
+        "拷貝的文字中沒有 Piru 邀請。",
+    ),
+    "The device you removed also removed this one": (
+        "你移除的设备也移除了这一台",
+        "你移除的裝置也移除了這一部",
+    ),
+    "The journal on your Apple Account": (
+        "你 Apple 账户上的日记",
+        "你 Apple 帳號上的日記",
+    ),
+    "The Words Don't Match": (
+        "这三个词不一致",
+        "這三個詞不一致",
+    ),
+    "Theirs": (
+        "对方的",
+        "對方的",
+    ),
+    "They scan your invite. Add theirs under Apart. Nothing is shared until you choose what.": (
+        "对方扫描你的邀请。在“不在身边”下添加对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "對方掃描你的邀請。在「不在身邊」下加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "This device can't read its list of devices, so nothing is sent or received.": (
+        "此设备无法读取它的设备列表，因此不会发送或接收任何内容。",
+        "此裝置無法讀取它的裝置列表，因此不會傳送或接收任何內容。",
+    ),
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.": (
+        "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“设置 ▸ 设备与备份 ▸ 备份 ▸ 备份密钥”中输入。",
+        "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「設定 ▸ 裝置與備份 ▸ 備份 ▸ 備份金鑰」中輸入。",
+    ),
+    "This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies.": (
+        "此设备将回到合并前的日记，并离开你的其他设备。此后记录的内容会移到已保存的副本中。",
+        "此裝置將回到合併前的日記，並離開你的其他裝置。此後記錄的內容會移到已儲存的副本中。",
+    ),
+    "This device has entries of its own, so nothing is sent until you choose.": (
+        "此设备有自己的记录，因此在你选择之前不会发送任何内容。",
+        "此裝置有自己的記錄，因此在你選擇之前不會傳送任何內容。",
+    ),
+    "This device is no longer one of your devices. Connect it again in Your Devices.": (
+        "此设备已不再是你的设备之一。请在“你的设备”中重新连接。",
+        "此裝置已不再是你的裝置之一。請在「你的裝置」中重新連線。",
+    ),
+    "This device is signed in to the same Apple Account.": (
+        "此设备登录的是同一个 Apple 账户。",
+        "此裝置登入的是同一個 Apple 帳號。",
+    ),
+    "This device stops exchanging journals with %@. Nothing is deleted. Turn it back on anytime to catch up.": (
+        "此设备将停止与“%@”交换日记。不会删除任何内容。随时重新开启即可跟上最新内容。",
+        "此裝置將停止與「%@」交換日記。不會刪除任何內容。隨時重新開啟即可趕上最新內容。",
+    ),
+    "This device stops sending to them first. Exported files, Apple Health records, and Device Backup stay too.": (
+        "此设备会先停止向对方发送。已导出的文件、Apple 健康记录和设备备份也会保留。",
+        "此裝置會先停止傳送給對方。已匯出的檔案、Apple 健康記錄和裝置備份也會保留。",
+    ),
+    "This device was removed from your devices": (
+        "此设备已从你的设备中移除",
+        "此裝置已從你的裝置中移除",
+    ),
+    "This invite comes from a different phone. Add it only if this %@ gave it to you.": (
+        "这份邀请来自另一部手机。只有在这位“%@”亲自给你的情况下才添加。",
+        "這份邀請來自另一支手機。只有在這位「%@」親自給你的情況下才加入。",
+    ),
+    "This iPad": (
+        "这台 iPad",
+        "這部 iPad",
+    ),
+    "This iPad only": (
+        "仅这台 iPad",
+        "僅這部 iPad",
+    ),
+    "This iPhone": (
+        "这台 iPhone",
+        "這支 iPhone",
+    ),
+    "This iPhone only": (
+        "仅这台 iPhone",
+        "僅這支 iPhone",
+    ),
+    "This is a different phone. Give the new one a name you can tell apart.": (
+        "这是另一部手机。请给新手机起一个你能区分的名字。",
+        "這是另一支手機。請給新手機取一個你能分辨的名字。",
+    ),
+    "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase.": (
+        "这是加密的 Piru 备份。请在“工具 → 设备与备份”中导入，届时会要求输入其密码短语。",
+        "這是加密的 Piru 備份。請在「工具 → 裝置與備份」中匯入，屆時會要求輸入其密碼短語。",
+    ),
+    "This Mac": (
+        "这台 Mac",
+        "這部 Mac",
+    ),
+    "This Mac only": (
+        "仅这台 Mac",
+        "僅這部 Mac",
+    ),
+    "This Phone": (
+        "这部手机",
+        "這支手機",
+    ),
+    "This Phone only": (
+        "仅这部手机",
+        "僅這支手機",
+    ),
+    "This picture has no Piru invite in it.": (
+        "这张图片中没有 Piru 邀请。",
+        "這張圖片中沒有 Piru 邀請。",
+    ),
+    "This replaces your current data with the %@ in this copy. Your current journal goes to Saved Copies first. Restart Piru afterwards to load it.": (
+        "这将用此副本中的 %@ 替换你当前的数据。你当前的日记会先放入已保存的副本。之后请重新启动 Piru 以加载。",
+        "這會用此副本中的 %@ 取代你目前的資料。你目前的日記會先放入已儲存的副本。之後請重新啟動 Piru 以載入。",
+    ),
+    "To add an iPhone, iPad, or Mac, open Piru on it. It finds this journal through your Apple Account.": (
+        "要添加 iPhone、iPad 或 Mac，请在其上打开 Piru。它会通过你的 Apple 账户找到这本日记。",
+        "要加入 iPhone、iPad 或 Mac，請在其上打開 Piru。它會透過你的 Apple 帳號找到這本日記。",
+    ),
+    "To add another device, use Connect with a Code.": (
+        "要添加其他设备，请使用“用代码连接”。",
+        "要加入其他裝置，請使用「用代碼連線」。",
+    ),
+    "To go back here too, first remove %@ from your devices.": (
+        "要让这里也回到之前，请先从你的设备中移除 %@。",
+        "要讓這裡也回到之前，請先從你的裝置中移除 %@。",
+    ),
+    "To let them see your journal, use Sharing.": (
+        "要让对方看到你的日记，请使用“共享”。",
+        "要讓對方看到你的日記，請使用「共享」。",
+    ),
+    "Today, %@": (
+        "今天 %@",
+        "今天 %@",
+    ),
+    "Together": (
+        "在身边",
+        "在身邊",
+    ),
+    "Turn Off": (
+        "关闭",
+        "關閉",
+    ),
+    "Turn off Send & Receive Journal?": (
+        "要关闭“收发日记”吗？",
+        "要關閉「收發日記」嗎？",
+    ),
+    "Turn On Send & Receive Journal": (
+        "开启“收发日记”",
+        "開啟「收發日記」",
+    ),
+    "Turns Send & Receive Journal off. This device keeps only the file's entries, and your current journal goes to Saved Copies first. Your other devices keep theirs, and turning it back on brings their entries back.": (
+        "这会关闭“收发日记”。此设备只保留文件中的记录，你当前的日记会先放入已保存的副本。你的其他设备会保留它们的日记，重新开启后，它们的记录会回来。",
+        "這會關閉「收發日記」。此裝置只保留檔案中的記錄，你目前的日記會先放入已儲存的副本。你的其他裝置會保留它們的日記，重新開啟後，它們的記錄會回來。",
+    ),
+    "Undo Merge": (
+        "撤销合并",
+        "還原合併",
+    ),
+    "Undo the merge with %@?": (
+        "要撤销与 %@ 的合并吗？",
+        "要還原與 %@ 的合併嗎？",
+    ),
+    "Updated %@": (
+        "%@更新",
+        "%@更新",
+    ),
+    "Verify %@": (
+        "验证“%@”",
+        "驗證「%@」",
+    ),
+    "Where": (
+        "在哪里",
+        "在哪裡",
+    ),
+    "Yesterday, %@": (
+        "昨天 %@",
+        "昨天 %@",
+    ),
+    "You already have a %@": (
+        "你已经有一位“%@”",
+        "你已經有一位「%@」",
+    ),
+    "You already share with someone called %@": (
+        "你已经在与名为“%@”的人共享",
+        "你已經在與名為「%@」的人分享",
+    ),
+    "You see their journal": (
+        "你可以看到对方的日记",
+        "你可以看到對方的日記",
+    ),
+    "You see what %@ shared with you.": (
+        "你可以看到“%@”与你共享的内容。",
+        "你可以看到「%@」分享給你的內容。",
+    ),
+    "You share your journal with %@, and see what %@ shared with you.": (
+        "你与“%@”共享你的日记，也能看到“%@”与你共享的内容。",
+        "你與「%@」分享你的日記，也能看到「%@」分享給你的內容。",
+    ),
+    "You share your journal with %@.": (
+        "你与“%@”共享你的日记。",
+        "你與「%@」分享你的日記。",
+    ),
+    "You still get what %@ shares with you.": (
+        "你仍会收到“%@”与你共享的内容。",
+        "你仍會收到「%@」分享給你的內容。",
+    ),
+    "Your ^[%lld other device](inflect: true)": (
+        "你的另外 %lld 台设备",
+        "你的另外 %lld 部裝置",
+    ),
+    "Your devices": (
+        "你的设备",
+        "你的裝置",
+    ),
+    "Your entries are still here, and new ones stay on this device.": (
+        "你的记录仍在这里，新记录会保留在此设备上。",
+        "你的記錄仍在這裡，新記錄會保留在此裝置上。",
+    ),
+    "Your invite": (
+        "你的邀请",
+        "你的邀請",
+    ),
+    "Your journal is also on %@": (
+        "你的日记也在 %@ 上",
+        "你的日記也在 %@ 上",
+    ),
+    "Your journal is also on your other devices": (
+        "你的日记也在你的其他设备上",
+        "你的日記也在你的其他裝置上",
+    ),
+    "Your journal is in Device Backup": (
+        "你的日记在设备备份中",
+        "你的日記在裝置備份中",
+    ),
+    "Your journal is not backed up": (
+        "你的日记没有备份",
+        "你的日記沒有備份",
+    ),
+    "Your journal is on your other devices": (
+        "你的日记在你的其他设备上",
+        "你的日記在你的其他裝置上",
+    ),
+    "Your journal is only on this device. Nothing is sent.": (
+        "你的日记只在此设备上。不会发送任何内容。",
+        "你的日記只在此裝置上。不會傳送任何內容。",
+    ),
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@, and you still see %@'s journal.": (
+        "“%@”下次打开 Piru 时，你的日记会从“%@”的设备上移除。“%@”添加的记录仍归“%@”所有，你也仍能看到“%@”的日记。",
+        "「%@」下次打開 Piru 時，你的日記會從「%@」的裝置上移除。「%@」加入的記錄仍歸「%@」所有，你也仍能看到「%@」的日記。",
+    ),
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@.": (
+        "“%@”下次打开 Piru 时，你的日记会从“%@”的设备上移除。“%@”添加的记录仍归“%@”所有。",
+        "「%@」下次打開 Piru 時，你的日記會從「%@」的裝置上移除。「%@」加入的記錄仍歸「%@」所有。",
+    ),
+    "Your journal is shared with as many people as it can be.": (
+        "你的日记已与尽可能多的人共享。",
+        "你的日記已分享給盡可能多的人。",
+    ),
+    "Your journal stays the same on this device and your ^[%lld other device](inflect: true).": (
+        "你的日记在此设备和你的另外 %lld 台设备上保持不变。",
+        "你的日記在此裝置和你的另外 %lld 部裝置上保持不變。",
+    ),
+    "Your journal, profiles, medications, inventory, and quick-log shortcuts": (
+        "你的日记、个人资料、用药、库存和快捷记录快捷项",
+        "你的日記、個人檔案、用藥、庫存和快捷記錄快捷項目",
+    ),
+    "Your other devices' entries are coming over. To undo, open Your Devices.": (
+        "你其他设备上的记录正在传过来。如需撤销，请打开“你的设备”。",
+        "你其他裝置上的記錄正在傳過來。如要還原，請打開「你的裝置」。",
+    ),
+    "Your preferences, without the journal.": (
+        "你的偏好设置，不含日记。",
+        "你的偏好設定，不含日記。",
+    ),
 }
 
 # Widget translations
