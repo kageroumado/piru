@@ -49,6 +49,10 @@ final class ProfileDirectory {
     /// (``reopenAfterUnlock()``), so the root rebuilds on it.
     private(set) var storeEpoch = 0
     private(set) var activeProfileID: UUID
+    /// Whether a linked profile is the one on screen (``activeLinkedPerson``), as a value of
+    /// its own: a view that only hides what a linked profile has no part in reads this, and is
+    /// left alone when a person's name or photo changes.
+    private(set) var showsLinkedProfile = false
 
     /// Every profile of the journal that is showing, its owner first.
     var profiles: [PiruProfile] {
@@ -137,6 +141,7 @@ final class ProfileDirectory {
         pairedPeople = PeopleRegistry.load(from: directory)
         lens = PrivacySettings.lens(defaults: defaults)
         activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+        showsLinkedProfile = false
         registryLoaded = true
     }
 
@@ -268,6 +273,7 @@ final class ProfileDirectory {
         // launch opens.
         if openedActiveContainer == nil {
             activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+            showsLinkedProfile = false
         }
     }
 
@@ -518,7 +524,7 @@ final class ProfileDirectory {
         loadRegistryIfReadable()
         let id = canonical(id)
         guard id != activeProfileID else { return nil }
-        let linked = linkedMirrors.first { $0.id == id }
+        let linked = switchableLinkedProfiles.first { $0.id == id }
         guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
         if let previous = openedActiveContainer {
             try? previous.mainContext.save()
@@ -531,6 +537,7 @@ final class ProfileDirectory {
         ProfileScope.linkedProfile = linked
         openedActiveContainer = container
         activeProfileID = id
+        showsLinkedProfile = linked != nil
         return container
     }
 
@@ -616,6 +623,13 @@ final class ProfileDirectory {
             $0.id != person
                 && (PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name))
         }
+    }
+
+    /// Whether `name` reads as the name of a profile kept on this device, the owner's included,
+    /// whatever journal shows. A card never renames a person to one: the switcher lists them
+    /// beside those profiles, and two entries that read alike would let one pass for the other.
+    func isLocalProfileName(_ name: String) -> Bool {
+        registry.contains { PairingCode.namesLookAlike($0.name, name) }
     }
 
     /// Pair with someone, or take a newer name and avatar for someone already
@@ -715,7 +729,9 @@ final class ProfileDirectory {
             try await unpairing(id)
         }
         guard let person = person(id: id) else { return }
-        assert(id != activeProfileID, "Switch away from a linked profile before removing its person")
+        // Their journal on screen is a store in use: it is left before its person goes, never
+        // set aside under the screen.
+        guard id != activeProfileID else { throw CancellationError() }
         for writable in [true, false] {
             if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
                 try? container.mainContext.save()
@@ -735,6 +751,7 @@ final class ProfileDirectory {
         next[index] = person
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        refreshLinkedScope()
         sweepPhotos()
     }
 

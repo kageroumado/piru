@@ -33,25 +33,30 @@ enum ProfileSwitcher {
     /// device's, or a linked profile.
     static func isSwitchable(_ id: UUID, directory: ProfileDirectory = .shared) -> Bool {
         let id = directory.canonical(id)
-        return directory.profiles.contains { $0.id == id } || directory.isLinkedMirror(id)
+        return directory.profiles.contains { $0.id == id } || directory.switchableLinkedProfiles.contains { $0.id == id }
     }
 
     /// Leaves the linked profile `sharer` for the owner's, when it is the one
     /// on screen: run before its mirror is emptied or its person removed. The
     /// owner's store is bound before this returns; the passes follow.
-    static func leaveLinkedProfile(_ sharer: UUID, directory: ProfileDirectory = .shared) {
+    ///
+    /// Answers the task that runs those passes, for a caller that must not go on before the
+    /// owner's journal is fully open; `nil` when `sharer` was not on screen.
+    @discardableResult
+    static func leaveLinkedProfile(_ sharer: UUID, directory: ProfileDirectory = .shared) -> Task<Void, Never>? {
         guard directory.activeLinkedPerson?.id == sharer,
-              let container = open(directory.owner.id, directory: directory) else { return }
-        Task(name: "Leave linked profile") { await finish(container) }
+              let container = open(directory.owner.id, directory: directory) else { return nil }
+        return Task(name: "Leave linked profile") { await finish(container) }
     }
 
     /// Leaves whichever linked profile is on screen for the owner's. A linked
     /// profile shows only while the app is in front: what runs without the
     /// screen (a shortcut, an automatic backup, a wake for sync) works in a
     /// journal of this device's.
-    static func leaveLinkedProfile(directory: ProfileDirectory = .shared) {
-        guard let sharer = directory.activeLinkedPerson?.id else { return }
-        leaveLinkedProfile(sharer, directory: directory)
+    @discardableResult
+    static func leaveLinkedProfile(directory: ProfileDirectory = .shared) -> Task<Void, Never>? {
+        guard let sharer = directory.activeLinkedPerson?.id else { return nil }
+        return leaveLinkedProfile(sharer, directory: directory)
     }
 
     /// Steps 1 to 3: the store opens and every singleton binds to it, before

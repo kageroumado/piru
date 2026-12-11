@@ -42,7 +42,7 @@ extension ProfileDirectory {
         guard current.publicKey == key else { return .wrongKey }
         var next = current
         let name = PairingCode.cleanName(card.name)
-        if !name.isEmpty, !isPersonNameTaken(name, besides: id) {
+        if !name.isEmpty, !isPersonNameTaken(name, besides: id), !isLocalProfileName(name) {
             next.take(theirName: name)
         }
         let kept = current.profile.avatar.photo

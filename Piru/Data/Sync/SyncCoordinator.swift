@@ -485,6 +485,11 @@ final class SyncCoordinator {
         case .deleteEverything:
             try? FileManager.default.removeItem(at: stateDirectory)
             SyncLinkedSharers.record([])
+            // With the sharers forgotten, a linked profile still on screen would read as a
+            // journal of this device's.
+            Task(name: "Leave linked profile after sync state was deleted") { @MainActor in
+                ProfileSwitcher.leaveLinkedProfile()
+            }
         case .replace:
             let identity = try? SyncIdentity.load()
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
@@ -832,43 +837,54 @@ final class SyncCoordinator {
             DoseLogService.shared.changed()
             if let container {
                 let context = container.mainContext
-                if changes.types.contains(CustomSubstanceRecord.syncType) {
-                    CustomSubstanceStore.shared.configure(container: container)
-                }
-                if changes.types.contains(CustomUnitPreset.syncType) {
-                    CustomUnitStore.shared.configure(container: container)
-                }
-                if changes.types.contains(UserProfileRecord.syncType) {
-                    UserProfileStore.bindStore(container)
-                }
-                if changes.types.contains(NotificationPreferences.syncType) {
-                    NotificationPreferencesStore.shared.configure(container: container)
-                }
                 if changes.types.contains(DoseEntry.syncType) || changes.types.contains(SubstanceColor.syncType) {
                     SubstanceColorStore.mintMissingRows(in: context)
-                }
-                if changes.types.contains(DoseEntry.syncType) || changes.types.contains(Session.syncType)
-                    || changes.types.contains(SubstanceColor.syncType) {
-                    ActiveSessionManager.shared.recoverSession(container: container)
                 }
                 if changes.types.contains(InventoryItem.syncType) || changes.types.contains(DoseEntry.syncType) {
                     InventoryService.recomputeAll(in: context)
                 }
-                if changes.types.contains(DailyDoseItem.syncType) || changes.types.contains(DoseRoutine.syncType)
-                    || changes.types.contains(RoutineOccurrence.syncType)
-                    || changes.types.contains(NotificationPreferences.syncType)
-                    || changes.types.contains(DoseEntry.syncType) {
-                    Task(name: "Sync med reminders after remote merge") {
-                        await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
-                    }
-                }
-                if changes.types.contains(Session.syncType) || changes.types.contains(DoseEntry.syncType) {
-                    if let live = ActiveSessionManager.shared.liveSession(in: context) {
-                        CheckInScheduler.dosesLogged(in: [live])
-                    }
+                // The rest moves what is on screen and what the device does for the owner: the
+                // stores the screens read, the live session, the reminders. While a linked
+                // profile shows, those are bound to its mirror, and the owner's are brought up to
+                // date by the passes that run when the owner's journal opens again.
+                if !ProfileDirectory.shared.showsLinkedProfile {
+                    Self.refreshOwnerSurfaces(for: changes.types, container: container)
                 }
             }
             WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /// Brings the stores, the live session and the reminders in step with a merge into the
+    /// owner's journal, which `container` holds and the screen shows.
+    @MainActor
+    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+        if types.contains(CustomSubstanceRecord.syncType) {
+            CustomSubstanceStore.shared.configure(container: container)
+        }
+        if types.contains(CustomUnitPreset.syncType) {
+            CustomUnitStore.shared.configure(container: container)
+        }
+        if types.contains(UserProfileRecord.syncType) {
+            UserProfileStore.bindStore(container)
+        }
+        if types.contains(NotificationPreferences.syncType) {
+            NotificationPreferencesStore.shared.configure(container: container)
+        }
+        if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
+            ActiveSessionManager.shared.recoverSession(container: container)
+        }
+        if types.contains(DailyDoseItem.syncType) || types.contains(DoseRoutine.syncType)
+            || types.contains(RoutineOccurrence.syncType) || types.contains(NotificationPreferences.syncType)
+            || types.contains(DoseEntry.syncType) {
+            Task(name: "Sync med reminders after remote merge") {
+                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+            }
+        }
+        if types.contains(Session.syncType) || types.contains(DoseEntry.syncType) {
+            if let live = ActiveSessionManager.shared.liveSession(in: container.mainContext) {
+                CheckInScheduler.dosesLogged(in: [live])
+            }
         }
     }
 

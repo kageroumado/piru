@@ -36,4 +36,14 @@ extension ProfileDirectory {
     func isLinkedMirror(_ id: UUID) -> Bool {
         linkedMirrors.contains { $0.id == id }
     }
+
+    /// The linked profiles the profile switcher lists and ``activate(_:)`` opens: the people who
+    /// share their journal with the owner, whichever profile of the user's own journal is on
+    /// screen. Opening one from a local profile starts sync over the owner's store, as opening
+    /// it from the owner's does.
+    var switchableLinkedProfiles: [PiruProfile] {
+        guard SyncCoordinator.isConfigured, lens == .real else { return [] }
+        let sharers = SyncLinkedSharers.all
+        return people.filter { sharers.contains($0.id) }.map(\.profile)
+    }
 }

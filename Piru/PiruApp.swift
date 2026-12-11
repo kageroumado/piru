@@ -256,20 +256,23 @@ struct PiruApp: App {
         Self.publishLegacyHandoff(backgrounding: true)
         // The owner's journal is the one backed up, and the one every
         // shortcut and wake finds bound while the app is out of sight.
-        ProfileSwitcher.leaveLinkedProfile(directory: profiles)
+        let leaving = ProfileSwitcher.leaveLinkedProfile(directory: profiles)
         // A journal never opened has nothing to back up.
         guard let container = profiles.openedActiveContainer else { return }
         // Hold a background-execution assertion across the await so
         // iOS can't suspend the process mid-write; ended on completion
-        // or expiration, whichever comes first.
+        // or expiration, whichever comes first. The owner's journal
+        // finishes opening first, so its passes write before the seal.
         #if canImport(UIKit)
             let assertion = BackgroundTaskAssertion(name: "AutomaticBackup")
             Task {
                 defer { assertion.end() }
+                await leaving?.value
                 await AppLaunch.enteredBackground(container: container)
             }
         #else
             Task {
+                await leaving?.value
                 await AppLaunch.enteredBackground(container: container)
             }
         #endif

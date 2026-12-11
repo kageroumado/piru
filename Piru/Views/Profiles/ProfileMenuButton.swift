@@ -63,12 +63,12 @@ struct ProfileMenuButton: View {
     }
 
     /// The profiles the picker switches between: the owner's own, then, except on Android, the
-    /// linked profiles (``ProfileDirectory/linkedMirrors``).
+    /// linked profiles (``ProfileDirectory/switchableLinkedProfiles``).
     private var choices: [PiruProfile] {
         #if os(Android)
             directory.profiles
         #else
-            directory.profiles + directory.linkedMirrors
+            directory.profiles + directory.switchableLinkedProfiles
         #endif
     }
 
@@ -85,7 +85,7 @@ struct ProfileMenuButton: View {
 struct ProfileToolbarItem: ToolbarContent {
     var body: some ToolbarContent {
         let directory = ProfileDirectory.shared
-        if directory.hasMultipleProfiles || !directory.linkedMirrors.isEmpty {
+        if directory.hasMultipleProfiles || !directory.switchableLinkedProfiles.isEmpty {
             #if os(macOS)
                 // The avatar draws its own glass (``ProfileGlassAvatar``), so the
                 // toolbar's shared capsule stays off.
