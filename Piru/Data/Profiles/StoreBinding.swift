@@ -89,8 +89,13 @@ extension CustomUnitStore: StoreBound {
 }
 
 extension NotificationPreferencesStore: StoreBound {
+    /// The reminders and alerts are the owner's while a linked profile shows, and so are the
+    /// preferences that gate them: the owner's store stays bound, and the sharer's mirror is
+    /// neither seeded nor read.
     static func bindStore(_ container: ModelContainer) {
-        shared.configure(container: container)
+        let directory = ProfileDirectory.shared
+        let owner = directory.showsLinkedProfile ? directory.syncContainer : nil
+        shared.configure(container: owner ?? container)
     }
 }
 

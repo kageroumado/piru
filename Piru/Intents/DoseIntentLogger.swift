@@ -17,13 +17,32 @@ enum DoseIntentLogger {
     /// background first, so the store is open before `perform()` runs.
     static var boundContainer: ModelContainer?
 
-    /// The store an action reads and writes: the journal on screen, which is
-    /// one of this device's own. A linked profile on screen is left first
-    /// (``ProfileSwitcher/leaveLinkedProfile(directory:)``), so a shortcut
-    /// never logs into another person's journal.
+    /// The store an action that writes or opens a screen works in: the journal
+    /// on screen, which is one of this device's own. A linked profile on
+    /// screen is left first (``ProfileSwitcher/leaveLinkedProfile(directory:)``),
+    /// so a shortcut never logs into another person's journal. Called from
+    /// `perform()` alone: the system runs entity queries while Piru is in
+    /// front, and a query reads ``readableJournal()``.
     static func ownJournal() -> ModelContainer? {
         ProfileSwitcher.leaveLinkedProfile()
         return boundContainer
+    }
+
+    /// The store an entity query reads, leaving the screen as it is: the
+    /// journal on screen, or the owner's while a linked profile shows
+    /// (``ProfileDirectory/syncContainer``), the journal ``ownJournal()``
+    /// would switch to.
+    static func readableJournal(directory: ProfileDirectory = .shared) -> ModelContainer? {
+        directory.showsLinkedProfile ? directory.syncContainer : boundContainer
+    }
+
+    /// The custom substances of ``readableJournal()``. While a linked profile
+    /// shows, the shared store holds the sharer's, so the owner's are read
+    /// from the owner's store.
+    static func readableCustoms(directory: ProfileDirectory = .shared) -> [CustomSubstanceEntry] {
+        guard directory.showsLinkedProfile else { return CustomSubstanceStore.shared.all }
+        guard let owner = directory.syncContainer else { return [] }
+        return CustomSubstanceStore.inactiveProfile(container: owner).all
     }
 
     /// Whoever runs a shortcut may read and write the journal: the device is

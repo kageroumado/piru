@@ -233,7 +233,7 @@ enum SessionService {
         let doses = session.orderedDoses
         guard let index = doses.firstIndex(where: { $0 === pivot }), index > 0 else { return nil }
         let moving = Array(doses[index...])
-        let newSession = Session(startDate: pivot.timestamp)
+        let newSession = Session(id: JournalEditor.of().newID(), startDate: pivot.timestamp)
         context.insert(newSession)
         for dose in moving {
             dose.session = newSession

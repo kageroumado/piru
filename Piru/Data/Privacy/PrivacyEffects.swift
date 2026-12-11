@@ -122,7 +122,11 @@ enum PrivacyEffects {
             // again, in the form the choice asks for.
             if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {
                 await SubstanceStore.shared.ensureAllLoaded()
-                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+                // A linked profile's store is the sharer's mirror; the owner's
+                // reminders are rolled with every other profile's below.
+                if !ProfileDirectory.shared.showsLinkedProfile {
+                    await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+                }
                 await AppLaunch.syncOtherProfilesReminders()
             }
         }

@@ -37,6 +37,7 @@ enum SessionNoteService {
         // Built without its session: setting the relationship registers the
         // note with the context, so an empty draft must be rejected before that.
         let note = SessionNote(
+            id: JournalEditor.of().newID(),
             timestamp: timestamp,
             text: text.trimmingCharacters(in: .whitespacesAndNewlines),
             shulgin: shulgin, mood: mood, energy: energy, social: social, worked: worked,
@@ -120,7 +121,9 @@ enum SessionNoteService {
                 detachAndDelete(summary, in: context)
             }
         } else if let value, let context = session.modelContext {
-            context.insert(SessionNote(timestamp: session.startDate, text: value, kind: .summary, session: session))
+            context.insert(SessionNote(
+                id: JournalEditor.of().newID(), timestamp: session.startDate, text: value, kind: .summary, session: session,
+            ))
         }
         DoseLogService.shared.changed()
     }
@@ -134,12 +137,16 @@ enum SessionNoteService {
     /// Give a pre-notes session's ``Session/note`` its place on the timeline: a
     /// non-empty summary with no `.summary` note becomes one at `startDate`.
     /// Idempotent — a session already carrying its summary note is untouched.
+    /// A session this device may not change (``JournalEditor``) gets none: the
+    /// note would be a row of the sharer's journal that only this device holds.
     @discardableResult
     static func ensureSummaryNote(for session: Session) -> SessionNote? {
         if let existing = summaryNote(of: session) { return existing }
         guard let text = session.note?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty,
               let context = session.modelContext else { return nil }
-        let note = SessionNote(timestamp: session.startDate, text: text, kind: .summary, session: session)
+        let editor = JournalEditor.of()
+        guard editor.canEdit(session.id) else { return nil }
+        let note = SessionNote(id: editor.newID(), timestamp: session.startDate, text: text, kind: .summary, session: session)
         context.insert(note)
         return note
     }

@@ -41,6 +41,14 @@ nonisolated enum JournalEditor: Hashable, Sendable {
     var isLinked: Bool {
         self != .everything
     }
+
+    /// The id of a row this device adds to the journal: bound to the owner in a linked journal
+    /// (``SyncAuthorship``), so the row stays the owner's to change and the sharer's devices take
+    /// it; a plain one in a journal of this device's.
+    func newID() -> UUID {
+        if case let .authoredBy(reader) = self { return SyncAuthorship.id(for: reader) }
+        return UUID()
+    }
 }
 
 extension DoseEntry {

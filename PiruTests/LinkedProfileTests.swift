@@ -139,12 +139,84 @@ struct LinkedProfileTests {
         #expect(JournalEditor.of(link.sharer) == .nothing)
     }
 
+    /// The For chip and a linked profile on screen both log through ``DoseLogService/logBatch``:
+    /// the dose and the session it opens are the owner's in the sharer's journal, and no live
+    /// session of the owner's takes it. The check-ins, reminders and inventory it skips act on
+    /// systems this harness does not reach.
     @Test
-    func `A dose logged in a linked profile takes no bookkeeping`() throws {
+    func `A dose logged in a linked profile is the owner's and joins no live session`() throws {
         let fixture = try makeFixture()
         defer { tearDown() }
-        _ = try #require(fixture.directory.activate(fixture.link.sharer))
+        let mirror = try #require(fixture.directory.activate(fixture.link.sharer))
         #expect(!DoseLogService.takesBookkeeping(ProfileScope.currentID))
+        let context = mirror.mainContext
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+
+        DoseLogService.shared.logBatch([(entry: entry, substance: nil)], colors: [], in: context)
+
+        let saved = try #require(ModelContext(mirror).fetch(FetchDescriptor<DoseEntry>()).first { $0.id == entry.id })
+        #expect(SyncAuthorship.isBound(saved.id, to: fixture.link.me))
+        #expect(entry.isEditableHere)
+        let session = try #require(entry.session)
+        #expect(SyncAuthorship.isBound(session.id, to: fixture.link.me))
+        #expect(session.isEditableHere)
+        let joinedLiveSession = ActiveSessionManager.shared.activeEntries.contains { $0.snapshot.id == entry.id }
+        #expect(!joinedLiveSession)
+    }
+
+    /// A note and a summary the owner writes in a linked journal are bound to the owner, so the
+    /// owner can edit them; a sharer's session gets no summary note from this device.
+    @Test
+    func `A note the owner adds in a linked journal stays the owner's to edit`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let context = try #require(fixture.directory.activate(fixture.link.sharer)).mainContext
+        let mine = Session(id: SyncAuthorship.id(for: fixture.link.me), startDate: .now.addingTimeInterval(-3600))
+        let theirs = Session(startDate: .now.addingTimeInterval(-7200), note: "Their summary")
+        context.insert(mine)
+        context.insert(theirs)
+        try context.save()
+
+        let note = try #require(SessionNoteService.add(to: mine, timestamp: .now, text: "Felt it"))
+        #expect(SyncAuthorship.isBound(note.id, to: fixture.link.me))
+        #expect(note.isEditableHere)
+
+        SessionNoteService.setSummary("A good one", for: mine)
+        let summary = try #require(SessionNoteService.summaryNote(of: mine))
+        #expect(SyncAuthorship.isBound(summary.id, to: fixture.link.me))
+        #expect(summary.isEditableHere)
+
+        #expect(SessionNoteService.add(to: theirs, timestamp: .now, text: "Not mine") == nil)
+        #expect(SessionNoteService.ensureSummaryNote(for: theirs) == nil)
+        #expect((theirs.notes ?? []).isEmpty)
+    }
+
+    /// Splitting one of the owner's sessions in a linked journal makes a session bound to the
+    /// owner, which stays editable with everything moved into it.
+    @Test
+    func `A session the owner splits in a linked journal stays the owner's to edit`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let context = try #require(fixture.directory.activate(fixture.link.sharer)).mainContext
+        let me = fixture.link.me
+        let session = Session(id: SyncAuthorship.id(for: me), startDate: .now.addingTimeInterval(-7200))
+        context.insert(session)
+        let first = DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now.addingTimeInterval(-7200))
+        let second = DoseEntry(substance: "Caffeine", amount: 50, timestamp: .now.addingTimeInterval(-3600))
+        for dose in [first, second] {
+            dose.id = SyncAuthorship.id(for: me)
+            context.insert(dose)
+            dose.session = session
+        }
+        try context.save()
+        #expect(session.isEditableThroughout)
+
+        let split = try #require(SessionService.split(session, at: second, in: context))
+        #expect(SyncAuthorship.isBound(split.id, to: me))
+        #expect(split.isEditableHere)
+        #expect(split.isEditableThroughout)
+        let moved = split.orderedDoses.map(\.id)
+        #expect(moved == [second.id])
     }
 
     @Test

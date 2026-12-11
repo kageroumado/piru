@@ -193,7 +193,7 @@ enum DoseNotificationManager {
     /// cancellation reads the durable record (spec §D), not a re-inference
     /// over raw dose scans.
     static func syncMedReminders(in context: ModelContext) {
-        guard !context.container.isLaunchFallback else { return }
+        guard !context.container.isLaunchFallback, remindsFromCurrentJournal else { return }
         RoutineOccurrenceService.reconcile(in: context)
         scheduleMedReminders(in: context)
         pushMedsToWatch()
@@ -206,7 +206,7 @@ enum DoseNotificationManager {
     static func syncMedRemindersIfNeeded(container: ModelContainer) async {
         // The launch's temporary store lists no meds, and scheduling from it
         // would withdraw every routine reminder (``ModelContainer/isLaunchFallback``).
-        guard !container.isLaunchFallback else { return }
+        guard !container.isLaunchFallback, remindsFromCurrentJournal else { return }
         if await RoutineOccurrenceService.needsReconcile(container: container) {
             RoutineOccurrenceService.reconcile(in: container.mainContext)
             // Only a changed day changes the watch's checklist; the watch session
@@ -214,6 +214,18 @@ enum DoseNotificationManager {
             pushMedsToWatch()
         }
         scheduleMedReminders(in: container.mainContext)
+    }
+
+    /// Whether the journal the running code works in (``ProfileScope/currentID``)
+    /// schedules reminders: every journal of this device's does. A linked
+    /// journal is the sharer's mirror, whether on screen as a linked profile or
+    /// picked with the For chip: its meds are the sharer's, and scheduling from
+    /// it would put them in place of the owner's (``DoseLogService/takesBookkeeping(_:)``).
+    /// The owner's reminders keep rolling from the owner's store meanwhile
+    /// (``AppLaunch/syncOtherProfilesReminders(directory:)``).
+    private static var remindsFromCurrentJournal: Bool {
+        let current = ProfileScope.currentID
+        return DoseLogService.takesBookkeeping(current) && ProfileScope.linkedProfile?.id != current
     }
 
     /// The watch's My Meds checklist comes from the phone's manifest, and a med

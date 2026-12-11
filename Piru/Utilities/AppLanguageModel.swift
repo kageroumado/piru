@@ -68,9 +68,13 @@ final class AppLanguageModel {
         locale = AppLanguageRuntime.locale
 
         DoseNotificationManager.registerCategories()
-        if let modelContainer {
+        // The reminders are worded again in the new language: the journal on
+        // screen's, unless it is a linked profile's mirror, and every other
+        // profile's, the owner's among them while a linked profile shows.
+        if let modelContainer, !ProfileDirectory.shared.showsLinkedProfile {
             await DoseNotificationManager.syncMedRemindersIfNeeded(container: modelContainer)
         }
+        await AppLaunch.syncOtherProfilesReminders()
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

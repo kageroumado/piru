@@ -86,7 +86,8 @@ enum ProfileSwitcher {
         await SubstanceStore.shared.ensureAllLoaded()
         // The mirrors the widgets read are this journal's from here on: the
         // display names were rewritten on bind, and the product-med map is
-        // built, and published, on its first read.
+        // built, and published, on its first read. A linked profile publishes
+        // neither, and the owner's stay (``CustomSubstanceStore``).
         _ = CustomSubstanceStore.shared.productMeds
         // Its session recovery re-arms the Live Activity for the new journal.
         await AppLaunch.profileOpened(container: container)
