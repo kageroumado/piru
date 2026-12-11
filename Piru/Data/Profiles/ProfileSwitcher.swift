@@ -45,6 +45,15 @@ enum ProfileSwitcher {
         Task(name: "Leave linked profile") { await finish(container) }
     }
 
+    /// Leaves whichever linked profile is on screen for the owner's. A linked
+    /// profile shows only while the app is in front: what runs without the
+    /// screen (a shortcut, an automatic backup, a wake for sync) works in a
+    /// journal of this device's.
+    static func leaveLinkedProfile(directory: ProfileDirectory = .shared) {
+        guard let sharer = directory.activeLinkedPerson?.id else { return }
+        leaveLinkedProfile(sharer, directory: directory)
+    }
+
     /// Steps 1 to 3: the store opens and every singleton binds to it, before
     /// anything awaits. `nil` when `id` is active already or names no profile
     /// the app can show.

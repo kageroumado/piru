@@ -34,7 +34,7 @@ struct BackUpPiruIntent: AppIntent {
         // Whoever holds an unlocked phone with Piru locked has not typed
         // Piru's passcode. The refusal reads as the decoy journal's does.
         guard !AppLockStore.shared.lockIfDue() else { throw BackupManager.ManagerError.unavailable }
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
+        guard let container = DoseIntentLogger.ownJournal() else { throw DoseIntentLogger.Failure.storeUnavailable }
         let sealed = try await BackupManager.shared.sealedBackup(context: container.mainContext)
         let file = IntentFile(data: sealed, filename: BackupManager.backupFilename, type: .data)
         return .result(value: file)

@@ -11,11 +11,20 @@ import SwiftData
 /// same chip curation and notification bookkeeping as the tray's Log button.
 @MainActor
 enum DoseIntentLogger {
-    /// The app's container, set by `PiruApp.init` right after it opens the
-    /// store. An intent runs in the app process with no view hierarchy to pull
-    /// a context from; App Intents launch the app in the background first, so
-    /// the store is open before `perform()` runs.
-    static var modelContainer: ModelContainer?
+    /// The store of the journal on screen, set on every profile switch
+    /// (``StoreBinding``). An intent runs in the app process with no view
+    /// hierarchy to pull a context from; App Intents launch the app in the
+    /// background first, so the store is open before `perform()` runs.
+    static var boundContainer: ModelContainer?
+
+    /// The store an action reads and writes: the journal on screen, which is
+    /// one of this device's own. A linked profile on screen is left first
+    /// (``ProfileSwitcher/leaveLinkedProfile(directory:)``), so a shortcut
+    /// never logs into another person's journal.
+    static func ownJournal() -> ModelContainer? {
+        ProfileSwitcher.leaveLinkedProfile()
+        return boundContainer
+    }
 
     /// Whoever runs a shortcut may read and write the journal: the device is
     /// unlocked, and so is Piru. Siri answers queries and suggestions on the
@@ -80,7 +89,7 @@ enum DoseIntentLogger {
     /// compound, one per component for a combination product.
     static func log(_ request: Request) async throws -> [DoseEntry] {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let container = modelContainer else { throw Failure.storeUnavailable }
+        guard let container = ownJournal() else { throw Failure.storeUnavailable }
         return try await logAll(request, in: container.mainContext)
     }
 

@@ -97,7 +97,7 @@ extension NotificationPreferencesStore: StoreBound {
 #if !os(Android)
     extension DoseIntentLogger: StoreBound {
         static func bindStore(_ container: ModelContainer) {
-            modelContainer = container
+            boundContainer = container
         }
     }
 #endif

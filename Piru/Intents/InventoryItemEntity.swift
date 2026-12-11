@@ -52,7 +52,7 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [UUID]) async throws -> [InventoryItemEntity] {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let context = DoseIntentLogger.modelContainer?.mainContext else { return [] }
+        guard let context = DoseIntentLogger.ownJournal()?.mainContext else { return [] }
         let wanted = Set(identifiers)
         return InventoryRestocker.trackedItems(in: context)
             .filter { wanted.contains($0.id) }
@@ -63,7 +63,7 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
     func entities(matching string: String) async throws -> [InventoryItemEntity] {
         let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
         await SubstanceStore.shared.ensureAllLoaded()
-        guard !query.isEmpty, let context = DoseIntentLogger.modelContainer?.mainContext else { return [] }
+        guard !query.isEmpty, let context = DoseIntentLogger.ownJournal()?.mainContext else { return [] }
         return InventoryRestocker.trackedItems(in: context)
             .filter {
                 $0.displayTitle.localizedCaseInsensitiveContains(query)
@@ -76,7 +76,7 @@ nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
     @MainActor
     func suggestedEntities() async throws -> [InventoryItemEntity] {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let context = DoseIntentLogger.modelContainer?.mainContext else { return [] }
+        guard let context = DoseIntentLogger.ownJournal()?.mainContext else { return [] }
         return InventoryRestocker.trackedItems(in: context).map { InventoryItemEntity($0) }
     }
 }

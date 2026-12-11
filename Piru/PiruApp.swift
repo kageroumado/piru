@@ -254,6 +254,9 @@ struct PiruApp: App {
             )
         #endif
         Self.publishLegacyHandoff(backgrounding: true)
+        // The owner's journal is the one backed up, and the one every
+        // shortcut and wake finds bound while the app is out of sight.
+        ProfileSwitcher.leaveLinkedProfile(directory: profiles)
         // A journal never opened has nothing to back up.
         guard let container = profiles.openedActiveContainer else { return }
         // Hold a background-execution assertion across the await so

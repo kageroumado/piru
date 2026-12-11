@@ -163,7 +163,7 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
         await SubstanceStore.shared.ensureAllLoaded()
         // Checked again after the wait, and the container read only now:
         // Piru can lock, or switch to another journal, while the catalog loads.
-        guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.modelContainer else { return [] }
+        guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.ownJournal() else { return [] }
         let context = container.mainContext
         let customs = CustomSubstanceStore.shared.all
         var seen: Set<String> = []
