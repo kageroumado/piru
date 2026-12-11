@@ -214,6 +214,7 @@ private struct DataBackupToolCard: View {
             .foregroundStyle(Theme.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .ownRecordsOnly()
         .task {
             let manager = BackupManager.shared
             lastBackup = manager.autoICloudEnabled ? manager.lastBackupDate : nil
@@ -290,6 +291,7 @@ private struct MyMedsToolCard: View {
             await SubstanceStore.shared.ensureAllLoaded()
             warmed = true
         }
+        .ownRecordsOnly()
     }
 
     /// The first scheduled med due after today and its day ("Memantine,

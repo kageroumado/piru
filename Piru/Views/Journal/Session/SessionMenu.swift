@@ -22,7 +22,6 @@ struct SessionMenu: View {
     let onToggleLiveActivity: () -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.appNavigator) private var navigator
     @Environment(\.sessionEditingService) private var editing
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
@@ -30,36 +29,16 @@ struct SessionMenu: View {
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
 
     var body: some View {
+        // In a linked profile the sharer's session is read only (``JournalEditor``), and the Live
+        // Activity is the owner's.
+        let editable = session.isEditableHere
+        let linked = directory.activeLinkedPerson != nil
         Menu {
-            Button {
-                onRename()
-            } label: {
-                Label(session.title == nil ? "Add Title" : "Rename", systemImage: "pencil")
-            }
-            Button {
-                onAddNote()
-            } label: {
-                Label("Add Note", systemImage: "quote.opening")
-            }
-            Button {
-                onEditSummary()
-            } label: {
-                Label(session.note == nil ? "Add Summary" : "Edit Summary", systemImage: "text.alignleft")
-            }
-            if hasOngoingDose || session.checkInIntervalMinutes != nil {
-                checkInMenu
-            }
-            if directory.hasMultipleProfiles {
-                Button {
-                    navigator.present(.addPeople(sessionID: session.id))
-                } label: {
-                    Label("Add People…", systemImage: "person.2")
-                }
-            }
-            Button {
-                navigator.present(.shareSession(sessionID: session.id))
-            } label: {
-                Label("Share With…", systemImage: "person.2.badge.plus")
+            if editable {
+                SessionEditMenuItems(
+                    session: session, hasOngoingDose: hasOngoingDose, onRename: onRename, onAddNote: onAddNote,
+                    onEditSummary: onEditSummary,
+                )
             }
             if hasCurves {
                 Divider()
@@ -74,7 +53,7 @@ struct SessionMenu: View {
                 Toggle(isOn: $stackRedoses) {
                     Label("Combine Repeated Entries", systemImage: "chart.line.uptrend.xyaxis")
                 }
-                if isToday, hasOngoingDose {
+                if isToday, hasOngoingDose, !linked {
                     let isRunning = LiveActivityManager.shared.isLiveActivityRunning
                     Button {
                         onToggleLiveActivity()
@@ -86,7 +65,7 @@ struct SessionMenu: View {
                     }
                 }
             }
-            if let pivot = longestBreakPivot {
+            if let pivot = longestBreakPivot, session.isEditableThroughout {
                 Divider()
                 Button {
                     withAnimation { editing.split(at: pivot.dose, in: modelContext) }
@@ -97,7 +76,8 @@ struct SessionMenu: View {
                     )
                 }
             }
-            if let previous = fetchPreviousSession(), SessionService.canMerge(previous, session) {
+            if let previous = fetchPreviousSession(), SessionService.canMerge(previous, session),
+               previous.isEditableThroughout, session.isEditableThroughout {
                 Divider()
                 Button {
                     withAnimation { SessionService.merge(previous, into: session, in: modelContext) }
@@ -130,6 +110,71 @@ struct SessionMenu: View {
         }
         guard pivotIndex > 0, widest > SessionClustering.Constants.floor else { return nil }
         return (doses[pivotIndex], widest.durationHM)
+    }
+
+    /// The session immediately before this one in time — the target for "Merge with
+    /// previous". A bounded one-row fetch resolved when the menu opens, rather than a
+    /// whole-table `@Query` that would re-run the detail view's body on every change
+    /// to any session. `startDate < session.startDate` already excludes self.
+    private func fetchPreviousSession() -> Session? {
+        let cutoff = session.startDate
+        var descriptor = FetchDescriptor<Session>(
+            predicate: #Predicate { $0.startDate < cutoff },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)],
+        )
+        descriptor.fetchLimit = 1
+        return try? modelContext.fetch(descriptor).first
+    }
+}
+
+/// The ⋯ menu's rows that change the session: title, note, summary, check-ins and the people it
+/// is with. ``SessionMenu`` shows them only for a session this device may change
+/// (``JournalEditor``). A linked profile's check-ins, people and shares are the owner's to keep,
+/// so it offers title, note and summary alone.
+private struct SessionEditMenuItems: View {
+    let session: Session
+    let hasOngoingDose: Bool
+    let onRename: () -> Void
+    let onAddNote: () -> Void
+    let onEditSummary: () -> Void
+
+    @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        let linked = directory.activeLinkedPerson != nil
+        Button {
+            onRename()
+        } label: {
+            Label(session.title == nil ? "Add Title" : "Rename", systemImage: "pencil")
+        }
+        Button {
+            onAddNote()
+        } label: {
+            Label("Add Note", systemImage: "quote.opening")
+        }
+        Button {
+            onEditSummary()
+        } label: {
+            Label(session.note == nil ? "Add Summary" : "Edit Summary", systemImage: "text.alignleft")
+        }
+        if !linked {
+            if hasOngoingDose || session.checkInIntervalMinutes != nil {
+                checkInMenu
+            }
+            if directory.hasMultipleProfiles {
+                Button {
+                    navigator.present(.addPeople(sessionID: session.id))
+                } label: {
+                    Label("Add People…", systemImage: "person.2")
+                }
+            }
+            Button {
+                navigator.present(.shareSession(sessionID: session.id))
+            } label: {
+                Label("Share With…", systemImage: "person.2.badge.plus")
+            }
+        }
     }
 
     /// Per-session check-in cadence: off, or one of the cadences. Changing it
@@ -168,19 +213,5 @@ struct SessionMenu: View {
                 }
             },
         )
-    }
-
-    /// The session immediately before this one in time — the target for "Merge with
-    /// previous". A bounded one-row fetch resolved when the menu opens, rather than a
-    /// whole-table `@Query` that would re-run the detail view's body on every change
-    /// to any session. `startDate < session.startDate` already excludes self.
-    private func fetchPreviousSession() -> Session? {
-        let cutoff = session.startDate
-        var descriptor = FetchDescriptor<Session>(
-            predicate: #Predicate { $0.startDate < cutoff },
-            sortBy: [SortDescriptor(\.startDate, order: .reverse)],
-        )
-        descriptor.fetchLimit = 1
-        return try? modelContext.fetch(descriptor).first
     }
 }

@@ -3,8 +3,9 @@ import SwiftData
 
 /// The viewer's side of linking, on the main actor: the paired people a link can reach, and the
 /// sharer's profile, whose store mirrors the sharer's journal while it is shared with the owner.
-/// A mirror is never the active profile, so nothing in it reaches the owner's curves,
-/// interactions, insights, widgets, Live Activity or notifications.
+/// A mirror becomes the active profile only when the owner switches to it; the owner's curves,
+/// interactions, insights, widgets, Live Activity and notifications read the owner's own journals
+/// while it is not. Emptying a mirror that is on screen switches to the owner first.
 @MainActor
 enum SyncLinkedMirror {
     /// The people the owner is paired with, each reached through one pairing: the one this device
@@ -82,6 +83,7 @@ enum SyncLinkedMirror {
     /// Empties the sharer's store before the mirror fills it: the sessions they shared one at a
     /// time come back with the rest of their journal.
     static func startMirror(_ link: SyncLinkedJournal, directory: ProfileDirectory = .shared) throws {
+        ProfileSwitcher.leaveLinkedProfile(link.sharer, directory: directory)
         guard let container = container(for: link, directory: directory) else { return }
         let context = ModelContext(container)
         try deleteJournalRecords(in: context)
@@ -96,6 +98,7 @@ enum SyncLinkedMirror {
     /// had logged nothing there.
     @discardableResult
     static func endMirror(_ link: SyncLinkedJournal, directory: ProfileDirectory = .shared) throws -> PiruProfile? {
+        ProfileSwitcher.leaveLinkedProfile(link.sharer, directory: directory)
         guard let source = directory.container(for: link.sharer, writable: true) else { return nil }
         let context = ModelContext(source)
         let keys = try journalKeys(in: context)

@@ -122,6 +122,7 @@ struct PushRouteView: View {
 
         case .dataStorage:
             DataStorageView()
+                .ownRecordsOnly()
 
         case let .drugClass(slug):
             DrugClassDetailView(slug: slug)
@@ -140,6 +141,7 @@ struct PushRouteView: View {
 
         case .myMeds:
             MyMedsHubView()
+                .ownRecordsOnly()
 
         case let .medDetail(identityKey, sortOrder):
             MedDetailRoute(identityKey: identityKey, sortOrder: sortOrder)
@@ -196,7 +198,7 @@ struct PushRouteView: View {
         case .benzoEquivalence: DiazepamReferenceView()
         case .opioidEquivalence: OpioidReferenceView()
         case .toleranceInfo: ToleranceExplainerView()
-        case .inventory: InventoryListView()
+        case .inventory: InventoryListView().ownRecordsOnly()
         case .steadyState: SteadyStateView()
         case .injectionLevels: InjectionLevelsView()
         case .drugClasses: DrugClassListView()

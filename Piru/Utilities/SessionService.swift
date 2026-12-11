@@ -70,7 +70,10 @@ enum SessionService {
             sortBy: [SortDescriptor(\.startDate, order: .reverse)],
         )
         descriptor.relationshipKeyPathsForPrefetching = [\.doses]
-        let sessions = (try? context.fetch(descriptor)) ?? []
+        // In a linked journal a dose joins only a session of the owner's own: joining the
+        // sharer's would rewrite its bounds, a change their devices refuse.
+        let editor = JournalEditor.of()
+        let sessions = ((try? context.fetch(descriptor)) ?? []).filter { editor.canEdit($0.id) }
 
         // Each session's doses (minus the entry being (re)assigned) and time
         // span, computed once in a single unsorted pass — min/max need no sort —
@@ -192,9 +195,11 @@ enum SessionService {
     /// Merge `source` entirely into `target`; every source dose is reassigned and
     /// the now-empty source session is deleted. The user's explicit say-so, so no
     /// heuristic re-evaluation beyond ``canMerge(_:_:)``, which the caller checks
-    /// before offering it. No-op if they're the same session.
+    /// before offering it. No-op if they're the same session, or when either
+    /// holds a row this device may not change (``JournalEditor``).
     static func merge(_ source: Session, into target: Session, in context: ModelContext) {
-        guard source.persistentModelID != target.persistentModelID else { return }
+        guard source.persistentModelID != target.persistentModelID, source.isEditableThroughout,
+              target.isEditableThroughout else { return }
         for dose in source.orderedDoses {
             dose.session = target
         }
@@ -205,9 +210,11 @@ enum SessionService {
 
     /// Split `session` so that `pivot` and every later dose move into a new
     /// session, returned. No-op (returns `nil`) if `pivot` is the first dose —
-    /// there'd be nothing left in the original.
+    /// there'd be nothing left in the original, or when the session holds a
+    /// row this device may not change (``JournalEditor``).
     @discardableResult
     static func split(_ session: Session, at pivot: DoseEntry, in context: ModelContext) -> Session? {
+        guard session.isEditableThroughout else { return nil }
         let doses = session.orderedDoses
         guard let index = doses.firstIndex(where: { $0 === pivot }), index > 0 else { return nil }
         let moving = Array(doses[index...])
@@ -223,10 +230,12 @@ enum SessionService {
     }
 
     /// Move a single `dose` to `target`. The source session is deleted if it
-    /// becomes empty, otherwise its `startDate` is refreshed.
+    /// becomes empty, otherwise its `startDate` is refreshed. No-op unless this
+    /// device may change the dose and both sessions (``JournalEditor``).
     static func move(_ dose: DoseEntry, to target: Session, in context: ModelContext) {
         let source = dose.session
-        guard source?.persistentModelID != target.persistentModelID else { return }
+        guard source?.persistentModelID != target.persistentModelID, dose.isEditableHere, target.isEditableHere,
+              source?.isEditableHere ?? true else { return }
         dose.session = target
         target.refreshDoseBounds()
         if let source {
@@ -245,7 +254,7 @@ enum SessionService {
     static func setTitle(_ title: String, for session: Session) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let value = trimmed.isEmpty ? nil : trimmed
-        guard session.title != value else { return }
+        guard session.title != value, session.isEditableHere else { return }
         session.title = value
         DoseLogService.shared.changed()
     }

@@ -57,8 +57,10 @@ final class SessionEditingService {
 
     /// Delete a dose, drop its pending reminders, and keep the live session /
     /// Live Activity snapshot in sync. Colors are fetched from the context so
-    /// the row doesn't have to thread a `@Query` array through.
+    /// the row doesn't have to thread a `@Query` array through. A dose this
+    /// device may not change (``JournalEditor``) stays.
     func delete(_ entry: DoseEntry, in context: ModelContext) {
+        guard entry.isEditableHere else { return }
         // Capture before delete — the entry is invalid afterwards.
         let id = entry.id
         let name = entry.substance
@@ -69,7 +71,9 @@ final class SessionEditingService {
         withAnimation {
             context.delete(entry)
         }
-        session?.refreshDoseBounds()
+        if session?.isEditableHere == true {
+            session?.refreshDoseBounds()
+        }
 
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         ActiveSessionManager.shared.removeDose(
@@ -87,16 +91,17 @@ final class SessionEditingService {
     /// and its pending reminders to the new time, then signal the change.
     /// Returns at once when the time stands.
     func retimed(_ entry: DoseEntry, from previous: Date, in context: ModelContext) {
-        guard previous != entry.timestamp else { return }
+        guard previous != entry.timestamp, entry.isEditableHere else { return }
         resync(entry, previousTimestamp: previous, substance: SubstanceLibrary.lookup(entry.substance), in: context)
     }
 
     /// Write `draft` onto `entry`, then re-sync everything that reads the dose
     /// outside SwiftData. `substance` is the entry's resolved record: it supplies
     /// the alias units, the by-volume capability and the PSID. Returns `false`,
-    /// writing nothing, for a draft that cannot commit.
+    /// writing nothing, for a draft that cannot commit or a dose this device may
+    /// not change (``JournalEditor``).
     func commit(_ draft: EntryDraft, to entry: DoseEntry, substance: Substance?, in context: ModelContext) -> Bool {
-        guard draft.canCommit else { return false }
+        guard draft.canCommit, entry.isEditableHere else { return false }
         let previousTimestamp = entry.timestamp
         let previousMeal = entry.meal
 

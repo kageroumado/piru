@@ -334,7 +334,7 @@ final class SyncCoordinator {
         } else {
             let fallback: URL? = await MainActor.run {
                 let directory = ProfileDirectory.shared
-                guard directory.offersSync, !StoreLaunchState.shared.sealedUntilUnlock,
+                guard directory.syncsOwnerJournal, !StoreLaunchState.shared.sealedUntilUnlock,
                       !StoreLaunchState.shared.storeUnavailable
                 else { return nil }
                 return directory.containerURL.appending(path: "Sync")

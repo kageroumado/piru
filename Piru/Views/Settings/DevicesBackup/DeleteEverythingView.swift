@@ -85,7 +85,7 @@ private struct SharingEndsSection: View {
 
     private var names: [String] {
         let status = SyncPeopleModel.shared.status
-        guard directory.offersSync, status.ownerDevices <= 1 else { return [] }
+        guard directory.showsSyncedOwnerJournal, status.ownerDevices <= 1 else { return [] }
         return Set(status.sharedWith).union(status.pending.keys).union(status.sharers)
             .compactMap { directory.person(id: $0)?.profile.name }
             .sorted()
@@ -135,12 +135,12 @@ private struct DeleteScopeRow: View {
 enum OtherDevices {
     /// Reads the device list, which only Your Devices loads otherwise.
     static func load() async {
-        guard ProfileDirectory.shared.offersSync, SyncCoordinator.isEnabled else { return }
+        guard ProfileDirectory.shared.showsSyncedOwnerJournal, SyncCoordinator.isEnabled else { return }
         await SyncDevicesModel.shared.load()
     }
 
     static var count: Int {
-        guard ProfileDirectory.shared.offersSync, SyncCoordinator.isEnabled else { return 0 }
+        guard ProfileDirectory.shared.showsSyncedOwnerJournal, SyncCoordinator.isEnabled else { return 0 }
         return max(SyncDevicesModel.shared.devices.count - 1, 0)
     }
 }

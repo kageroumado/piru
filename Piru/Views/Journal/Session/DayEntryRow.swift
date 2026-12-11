@@ -44,45 +44,56 @@ struct DayEntryRow: View, Equatable {
         }
         .buttonStyle(.plain)
         .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
+        // A sharer's dose in a linked profile carries no edit action (``JournalEditor``).
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) { editing.delete(entry, in: modelContext) } label: {
-                Label("Delete", systemImage: "trash")
+            if editable {
+                Button(role: .destructive) { editing.delete(entry, in: modelContext) } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
         .swipeActions(edge: .leading) {
-            Button {
-                editing.requestEdit(entry)
-                navigator.push(.entry(timestamp: entry.timestamp, id: entry.id))
-            } label: {
-                Label("Edit", systemImage: "pencil")
+            if editable {
+                Button {
+                    editing.requestEdit(entry)
+                    navigator.push(.entry(timestamp: entry.timestamp, id: entry.id))
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                .tint(.orange)
             }
-            .tint(.orange)
         }
         .contextMenu {
-            Button { editing.requestAdjustTime(entry) } label: {
-                Label("Adjust Time", systemImage: "clock")
-            }
-            Button { editing.requestRecolor(entry.substance) } label: {
-                Label("Change Color", systemImage: "paintbrush")
-            }
-            Button {
-                editing.requestEdit(entry)
-                navigator.push(.entry(timestamp: entry.timestamp, id: entry.id))
-            } label: {
-                Label("Edit", systemImage: "pencil")
-            }
-            if canSplit {
-                Button { editing.split(at: entry, in: modelContext) } label: {
-                    Label("Split Session Here", systemImage: "scissors")
+            if editable {
+                Button { editing.requestAdjustTime(entry) } label: {
+                    Label("Adjust Time", systemImage: "clock")
+                }
+                Button { editing.requestRecolor(entry.substance) } label: {
+                    Label("Change Color", systemImage: "paintbrush")
+                }
+                Button {
+                    editing.requestEdit(entry)
+                    navigator.push(.entry(timestamp: entry.timestamp, id: entry.id))
+                } label: {
+                    Label("Edit", systemImage: "pencil")
+                }
+                if canSplit {
+                    Button { editing.split(at: entry, in: modelContext) } label: {
+                        Label("Split Session Here", systemImage: "scissors")
+                    }
+                }
+                Button { editing.requestMove(entry) } label: {
+                    Label("Move to Session…", systemImage: "arrow.right.arrow.left")
+                }
+                Divider()
+                Button(role: .destructive) { editing.delete(entry, in: modelContext) } label: {
+                    Label("Delete", systemImage: "trash")
                 }
             }
-            Button { editing.requestMove(entry) } label: {
-                Label("Move to Session…", systemImage: "arrow.right.arrow.left")
-            }
-            Divider()
-            Button(role: .destructive) { editing.delete(entry, in: modelContext) } label: {
-                Label("Delete", systemImage: "trash")
-            }
         }
+    }
+
+    private var editable: Bool {
+        JournalEditor.of().canEdit(display.core.entryID)
     }
 }

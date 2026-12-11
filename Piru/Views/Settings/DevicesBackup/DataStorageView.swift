@@ -16,7 +16,7 @@ struct DataStorageView: View {
     var body: some View {
         List {
             SyncAccountOfferSection()
-            WhereSection(storage: storage, offersSync: directory.offersSync)
+            WhereSection(storage: storage, offersSync: directory.showsSyncedOwnerJournal)
             JournalFilesSection(model: model)
             ProtectionSection(model: model)
             DeleteEverythingRow(onDelete: { showingDelete = true })

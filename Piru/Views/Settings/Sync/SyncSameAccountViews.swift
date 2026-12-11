@@ -60,7 +60,7 @@ struct SyncAccountOfferSection: View {
     @State private var model = SyncDevicesModel.shared
 
     var body: some View {
-        if directory.offersSync, !isOn, model.accountDevices > 0 {
+        if directory.showsSyncedOwnerJournal, !isOn, model.accountDevices > 0 {
             Section {
                 Label {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {

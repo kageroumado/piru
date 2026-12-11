@@ -86,7 +86,7 @@ private struct IncomingShare: View {
                 } else if opened.sender == .new {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
-                        if directory.offersSync, !syncOn {
+                        if directory.showsSyncedOwnerJournal, !syncOn {
                             SwitchTurnsOnLine()
                         }
                     }

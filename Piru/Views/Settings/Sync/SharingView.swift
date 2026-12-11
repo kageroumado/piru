@@ -1,14 +1,5 @@
 import SwiftUI
 
-extension ProfileDirectory {
-    /// Whether the owner's journal can be shared with people and exchanged with the owner's
-    /// devices: in a build that syncs, on the owner's real journal only. Sync never runs for the
-    /// decoy or another profile.
-    var offersSync: Bool {
-        SyncCoordinator.isConfigured && lens == .real && activeProfile.isOwner
-    }
-}
-
 /// Settings ▸ Sharing: the people added from their own phones, what each sees of this journal and
 /// whether they share theirs. With nobody added it is the add screen; + adds someone after that.
 struct SharingView: View {
@@ -67,7 +58,7 @@ private struct SharingPeopleList: View {
         let people = directory.people
         let lookAlike = ShareSessionView.sharedNames(people)
         List {
-            if directory.offersSync, let merge = devices.accountMerge {
+            if directory.showsSyncedOwnerJournal, let merge = devices.accountMerge {
                 SyncAccountJournalSection(merge: merge, model: devices)
             }
             Section {
@@ -76,7 +67,7 @@ private struct SharingPeopleList: View {
                         PersonPageView(personID: person.id)
                     } label: {
                         SharingPersonRow(
-                            person: person, model: model, offersSync: directory.offersSync,
+                            person: person, model: model, offersSync: directory.showsSyncedOwnerJournal,
                             showsAddedDate: lookAlike.contains(person.id),
                         )
                     }
@@ -87,8 +78,8 @@ private struct SharingPeopleList: View {
                 OwnerNameSection()
             #endif
         }
-        .task(id: directory.offersSync) {
-            if directory.offersSync {
+        .task(id: directory.showsSyncedOwnerJournal) {
+            if directory.showsSyncedOwnerJournal {
                 await model.refreshWhileVisible()
             }
         }

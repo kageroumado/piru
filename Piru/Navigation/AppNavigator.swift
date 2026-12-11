@@ -114,6 +114,7 @@ final class AppNavigator {
     /// actions. `home` is the tab the route belongs to; where it actually
     /// lands depends on the user's bar (`TabRouting`).
     func open(_ route: PushRoute, home: AppTab) {
+        guard opens(route) else { return }
         switch TabRouting.target(for: route, home: home, visible: layout.layout.visible) {
         case let .pinned(tab):
             selectedTab = tab
@@ -133,6 +134,7 @@ final class AppNavigator {
     /// sheet is on top (`SheetRoute.supportsPushNavigation`), the route goes
     /// to *that sheet's* path — the visible stack — not the tab behind it.
     func push(_ route: PushRoute, in tab: TabID? = nil) {
+        guard opens(route) else { return }
         if tab == nil, let top = sheetStack.last, top.supportsPushNavigation {
             sheetPaths[sheetStack.count - 1, default: []].append(route)
             return
@@ -141,10 +143,17 @@ final class AppNavigator {
         paths[target, default: []].append(route)
     }
 
+    /// Whether `route` may open with the profile on screen: a linked profile opens nothing of the
+    /// owner's own records (``PushRoute/keepsOwnRecords``).
+    private func opens(_ route: PushRoute) -> Bool {
+        !(route.keepsOwnRecords && ProfileScope.linkedProfile != nil)
+    }
+
     /// Opens a route from a tab's root list: beside the list in a split tab, pushed otherwise.
     /// When the record beside the list is being edited, it waits for ``resolvePendingRecordChange(discard:)``.
     func openRecord(_ route: PushRoute, besideList: Bool) {
         guard besideList else { return push(route) }
+        guard opens(route) else { return }
         guard !isEditingRecord(in: selectedTab) else {
             pendingRecordChange = PendingRecordChange(tab: selectedTab, opening: route)
             return
@@ -311,7 +320,12 @@ final class AppNavigator {
         switch sheet {
         case .syncJoin, .syncAddDevice, .syncAccountMerge:
             // Never open sync sheets inside the Decoy journal or a secondary profile.
-            guard ProfileDirectory.shared.offersSync else { return }
+            guard ProfileDirectory.shared.showsSyncedOwnerJournal else { return }
+        case .dailyDoseLog, .dailyDoseSettings, .inventoryItemForm, .inventoryItemEdit, .spreadsheetImport,
+             .psyLogImport, .profileRestoreChoices, .checkInSchedule, .addPeople, .shareSession:
+            // Meds, inventory, imports, check-ins and a session's people are the owner's own
+            // journals' to keep: a linked profile mirrors someone else's.
+            guard ProfileScope.linkedProfile == nil else { return }
         default:
             break
         }

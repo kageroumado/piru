@@ -148,14 +148,16 @@ final class DoseLogService {
             Logger.doseLog.fault("Batch dose commit save failed for \(doses.count) dose(s): \(error)")
         }
         if fromThisScreen { dosesLogged += 1 }
+        // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
+        // live session, Live Activity, check-in, reminder or inventory of the owner's answers to
+        // it, whether it was picked with the For chip or is on screen as a linked profile.
+        let takesBookkeeping = Self.takesBookkeeping(ProfileScope.currentID)
         // The live session and its Live Activity are the journal on screen; a
         // dose logged for someone else stays in their store.
-        if ProfileScope.isActive {
+        if ProfileScope.isActive, takesBookkeeping {
             ActiveSessionManager.shared.addDoses(entries: doses, allColors: colors)
         }
-        // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
-        // check-in, reminder or inventory of the owner's answers to it.
-        guard Self.takesBookkeeping(ProfileScope.currentID) else {
+        guard takesBookkeeping else {
             changed()
             return
         }
@@ -252,6 +254,8 @@ final class DoseLogService {
         // The profile whose store this is, so work that runs after a switch
         // still schedules under that profile's notification identifiers.
         let profile = ProfileScope.currentID
+        // A linked mirror keeps no inventory, meds or reminders of its own (``takesBookkeeping(_:)``).
+        guard Self.takesBookkeeping(profile) else { return }
         if let index = pendingStores.firstIndex(where: { $0.context === context }) {
             pendingStores[index].substances.formUnion(substances)
         } else {

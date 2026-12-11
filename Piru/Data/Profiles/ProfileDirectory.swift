@@ -57,8 +57,9 @@ final class ProfileDirectory {
 
     /// People on other devices this one has paired with, in the journal that
     /// is showing. Their profiles hold what they share and draw like anyone's
-    /// on a shared session, but they are no journal here: the switcher, quick
-    /// log and inventory list ``profiles``.
+    /// on a shared session. One who shares their journal with the owner opens
+    /// as a linked profile (``linkedMirrors``, ``activeLinkedPerson``); the
+    /// rest are no journal here.
     var people: [PiruPerson] {
         let shown = profiles.first?.lens ?? .real
         return pairedPeople.filter { $0.profile.lens == shown }
@@ -181,8 +182,20 @@ final class ProfileDirectory {
 
     // MARK: - Reading
 
+    /// The profile on screen: a journal of this device's, or the linked
+    /// profile while one shows (``activeLinkedPerson``).
     var activeProfile: PiruProfile {
-        profiles.first { $0.id == activeProfileID } ?? owner
+        profiles.first { $0.id == activeProfileID } ?? activeLinkedPerson?.profile ?? owner
+    }
+
+    /// The paired person whose journal shows as the active profile: a linked
+    /// profile, opened with ``activate(_:)`` from ``linkedMirrors``. The
+    /// choice lives in this process alone, so a launch, the widgets, the
+    /// watch and the extensions keep the journal `profiles.json` names.
+    /// `nil` while a journal of this device's shows.
+    var activeLinkedPerson: PiruPerson? {
+        guard !profiles.contains(where: { $0.id == activeProfileID }) else { return nil }
+        return people.first { $0.id == activeProfileID }
     }
 
     /// Whose device this is, in the journal that is showing: the owner, or
@@ -495,17 +508,27 @@ final class ProfileDirectory {
     /// `nil` when `id` is already active or unknown, or the files can't be read
     /// yet. Binding the singletons and running the store's passes is
     /// ``ProfileSwitcher``'s.
+    ///
+    /// `id` is a journal of this device's, recorded in `profiles.json`, or a
+    /// linked profile (one of ``linkedMirrors``), which is recorded in this
+    /// process alone (``ProfileScope/linkedProfile``): `profiles.json` keeps
+    /// the journal it named.
     func activate(_ id: UUID) -> ModelContainer? {
         guard protectedData.isAvailable else { return nil }
         loadRegistryIfReadable()
         let id = canonical(id)
-        guard id != activeProfileID, let profile = profiles.first(where: { $0.id == id }) else { return nil }
+        guard id != activeProfileID else { return nil }
+        let linked = linkedMirrors.first { $0.id == id }
+        guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
         if let previous = openedActiveContainer {
             try? previous.mainContext.save()
             openContainers[OpenKey(id: activeProfileID, writable: true)] = previous
         }
         let container = writableContainer(for: profile)
-        ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)
+        if linked == nil {
+            ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)
+        }
+        ProfileScope.linkedProfile = linked
         openedActiveContainer = container
         activeProfileID = id
         return container
@@ -648,14 +671,22 @@ final class ProfileDirectory {
             )
             // A person belongs to the journal they were paired in.
             paired.profile.role = owner.role
-            paired.pairedAs = pairedAs ?? activeProfileID
+            paired.pairedAs = pairedAs ?? (activeLinkedPerson == nil ? activeProfileID : owner.id)
             if let shownAs { paired.setLocalName(shownAs) }
             person = paired
             next.append(person)
         }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        refreshLinkedScope()
         return person
+    }
+
+    /// Keeps ``ProfileScope/linkedProfile`` in step with the linked profile on screen after its
+    /// person record changed: notification titles and anything else that names it read it there.
+    private func refreshLinkedScope() {
+        guard let linked = activeLinkedPerson, ProfileScope.linkedProfile?.id == linked.id else { return }
+        ProfileScope.linkedProfile = linked.profile
     }
 
     /// Shows `id` under `name` on this device, whatever they call themselves;
@@ -670,18 +701,21 @@ final class ProfileDirectory {
         guard next[index] != pairedPeople[index] else { return }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        refreshLinkedScope()
     }
 
     /// Unpair someone and set aside what they shared, the way a deleted
     /// profile's store is set aside. Sync first stops sharing the owner's
     /// journal with them and leaves any journal they share, while they are
-    /// still paired.
+    /// still paired. Their linked profile must be switched away from first
+    /// (``ProfileSwitcher/leaveLinkedProfile(_:directory:)``).
     func removePerson(id: UUID) async throws {
         guard person(id: id) != nil else { throw DirectoryError.unknownProfile }
         if !owner.isDecoy {
             try await unpairing(id)
         }
         guard let person = person(id: id) else { return }
+        assert(id != activeProfileID, "Switch away from a linked profile before removing its person")
         for writable in [true, false] {
             if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
                 try? container.mainContext.save()

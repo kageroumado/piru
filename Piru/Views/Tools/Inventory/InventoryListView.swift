@@ -50,6 +50,7 @@ struct InventorySummaryCard: View {
             await SubstanceStore.shared.ensureAllLoaded()
             warmed = true
         }
+        .ownRecordsOnly()
     }
 }
 

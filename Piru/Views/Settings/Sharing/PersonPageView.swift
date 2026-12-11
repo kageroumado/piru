@@ -36,10 +36,10 @@ private struct PersonPageList: View {
         List {
             SharingPersonHero(person.profile, detail: detail)
             PersonNameSection(person: person)
-            if directory.offersSync, let merge = devices.accountMerge {
+            if directory.showsSyncedOwnerJournal, let merge = devices.accountMerge {
                 SyncAccountJournalSection(merge: merge, model: devices)
             }
-            if directory.offersSync {
+            if directory.showsSyncedOwnerJournal {
                 PersonSeesSection(person: person, model: model)
                 if model.sharesWithOwner(person.id) {
                     PersonSharesSection(person: person, model: model)
@@ -65,8 +65,8 @@ private struct PersonPageList: View {
         .themedPage()
         .navigationTitle(Text(verbatim: name))
         .inlineNavigationTitle()
-        .task(id: directory.offersSync) {
-            if directory.offersSync {
+        .task(id: directory.showsSyncedOwnerJournal) {
+            if directory.showsSyncedOwnerJournal {
                 await model.refreshWhileVisible()
             }
         }
@@ -180,6 +180,7 @@ private struct RemovePersonSection: View {
 
     private func remove() {
         removing = true
+        ProfileSwitcher.leaveLinkedProfile(person.id, directory: directory)
         Task(name: "Remove a person") {
             defer { removing = false }
             do {

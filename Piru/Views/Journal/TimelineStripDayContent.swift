@@ -135,6 +135,7 @@ struct TimelineStripDayContent: View {
                 mark: mark,
                 textWidth: TimelineNoteLane.textWidth(glyphX: x, bubbleLeft: bubbleLeft),
             ) {
+                guard JournalEditor.of().canEdit(mark.id) else { return }
                 navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
             }
             .offset(x: x, y: mark.y - TimelineNoteLane.glyphSize / 2)

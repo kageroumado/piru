@@ -1,0 +1,197 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Piru
+
+/// A linked profile: the profile of someone who shares their journal with the owner, on screen in
+/// place of the owner's. The choice lives in this process alone, sync keeps running over the
+/// owner's store, and only the rows the owner authored can change.
+@Suite("Profiles — a linked profile on screen", .serialized)
+@MainActor
+struct LinkedProfileTests {
+    private struct Fixture {
+        let directory: ProfileDirectory
+        let folder: URL
+        let defaults: UserDefaults
+        let link: SyncLinkedJournal
+    }
+
+    /// A directory with one paired person whose journal is shared with the owner. Every test
+    /// clears the shared state it sets with ``tearDown()``.
+    private func makeFixture() throws -> Fixture {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("linked-profile-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.linked-profile.\(UUID().uuidString)"))
+        let directory = ProfileDirectory(
+            directory: folder, defaults: defaults, identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+        ) { _, url in
+            StoreRecovery.openContainer(at: url).container
+        }
+        directory.openActiveStore()
+        let sam = ShareIdentity.make()
+        let person = try directory.savePerson(
+            personID: sam.personID, name: "Sam", avatar: .monogram(for: "Sam"), publicKey: sam.publicKey.rawRepresentation,
+            pairedAs: directory.owner.id,
+        )
+        let link = SyncLinkedJournal(
+            journal: UUID(), sharer: person.id, me: UUID(), sharerName: "Sam", sharerKey: sam.publicKey.rawRepresentation,
+        )
+        SyncLinkedSharers.record([link])
+        return Fixture(directory: directory, folder: folder, defaults: defaults, link: link)
+    }
+
+    private func tearDown() {
+        ProfileScope.linkedProfile = nil
+        SyncLinkedSharers.record([])
+    }
+
+    @Test
+    func `Activating a linked profile shows the sharer's journal and records it in this process alone`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let owner = directory.owner
+        #expect(directory.linkedMirrors.map(\.id) == [fixture.link.sharer])
+
+        #expect(directory.activate(fixture.link.sharer) != nil)
+        #expect(directory.activeProfileID == fixture.link.sharer)
+        #expect(directory.activeProfile.id == fixture.link.sharer)
+        #expect(directory.activeLinkedPerson?.id == fixture.link.sharer)
+        #expect(ProfileScope.linkedProfile?.id == fixture.link.sharer)
+        #expect(ProfileScope.currentID == fixture.link.sharer)
+        #expect(ProfileScope.$pinned.withValue(owner.id) { ProfileScope.currentID } == owner.id)
+
+        // profiles.json keeps the owner: a launch opens the owner's journal.
+        #expect(ProfileRegistry.activeProfileID(defaults: fixture.defaults, directory: fixture.folder) == owner.id)
+
+        #expect(directory.activate(owner.id) != nil)
+        #expect(directory.activeLinkedPerson == nil)
+        #expect(ProfileScope.linkedProfile == nil)
+        #expect(directory.activeProfile.id == owner.id)
+    }
+
+    @Test
+    func `Only a linked mirror activates among the paired people`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let other = try fixture.directory.savePerson(
+            personID: UUID(), name: "Ely", avatar: .monogram(for: "Ely"), publicKey: Data(repeating: 2, count: 32),
+            pairedAs: fixture.directory.owner.id,
+        )
+        #expect(fixture.directory.activate(other.id) == nil)
+        #expect(!ProfileSwitcher.isSwitchable(other.id, directory: fixture.directory))
+        #expect(ProfileSwitcher.isSwitchable(fixture.link.sharer, directory: fixture.directory))
+    }
+
+    @Test
+    func `Sync keeps running over the owner's store while a linked profile shows`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let ownerStore = directory.activeContainer
+        #expect(directory.syncsOwnerJournal == SyncCoordinator.isConfigured)
+        #expect(directory.showsSyncedOwnerJournal == SyncCoordinator.isConfigured)
+
+        let mirror = try #require(directory.activate(fixture.link.sharer))
+        #expect(directory.syncsOwnerJournal == SyncCoordinator.isConfigured)
+        #expect(!directory.showsSyncedOwnerJournal)
+        #expect(directory.linkedMirrors.map(\.id) == [fixture.link.sharer])
+        #expect(directory.syncContainer === ownerStore)
+        #expect(AppLaunch.syncedJournal(opened: mirror, directory: directory) === ownerStore)
+
+        // A local profile of the owner's takes no sync, as before.
+        let alice = try directory.addProfile(name: "Alice")
+        let aliceStore = try #require(directory.activate(alice.id))
+        #expect(!directory.syncsOwnerJournal)
+        #expect(!directory.showsSyncedOwnerJournal)
+        #expect(directory.linkedMirrors.isEmpty)
+        #expect(AppLaunch.syncedJournal(opened: aliceStore, directory: directory) === aliceStore)
+    }
+
+    @Test
+    func `In a linked journal only the rows the owner authored can change`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let link = fixture.link
+        let mine = SyncAuthorship.id(for: link.me)
+        let theirs = UUID()
+
+        let editor = JournalEditor.of(link.sharer)
+        #expect(editor == .authoredBy(link.me))
+        #expect(editor.canEdit(mine))
+        #expect(!editor.canEdit(theirs))
+        #expect(!editor.canEditAll([mine, theirs]))
+        #expect(JournalEditor.of(fixture.directory.owner.id) == .everything)
+
+        let mineEntry = DoseEntry(substance: "Mine", amount: 1)
+        mineEntry.id = mine
+        let theirEntry = DoseEntry(substance: "Sam's", amount: 1)
+        ProfileScope.$pinned.withValue(link.sharer) {
+            #expect(mineEntry.isEditableHere)
+            #expect(!theirEntry.isEditableHere)
+        }
+        #expect(theirEntry.isEditableHere)
+
+        // A linked profile on screen whose owner id is not known lets nothing change.
+        SyncLinkedSharers.record([])
+        ProfileScope.linkedProfile = fixture.directory.person(id: link.sharer)?.profile
+        #expect(JournalEditor.of(link.sharer) == .nothing)
+    }
+
+    @Test
+    func `A dose logged in a linked profile takes no bookkeeping`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        _ = try #require(fixture.directory.activate(fixture.link.sharer))
+        #expect(!DoseLogService.takesBookkeeping(ProfileScope.currentID))
+    }
+
+    @Test
+    func `Ending the mirror on screen switches to the owner first`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let owner = directory.owner
+        _ = try #require(directory.activate(fixture.link.sharer))
+
+        try SyncLinkedMirror.endMirror(fixture.link, directory: directory)
+        #expect(directory.activeProfileID == owner.id)
+        #expect(directory.activeLinkedPerson == nil)
+        #expect(ProfileScope.linkedProfile == nil)
+    }
+
+    @Test
+    func `Leaving another sharer's profile leaves the one on screen`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        _ = try #require(directory.activate(fixture.link.sharer))
+        ProfileSwitcher.leaveLinkedProfile(UUID(), directory: directory)
+        #expect(directory.activeProfileID == fixture.link.sharer)
+    }
+
+    /// Every pass a store takes as it opens, and whether it writes: a pass added without an
+    /// answer here fails, and a linked profile takes only the ones that write nothing.
+    @Test
+    func `A linked profile takes no open pass that writes`() {
+        let writes: [AppLaunch.OpenPass: Bool] = [
+            .duplicateEntryIDs: true,
+            .substanceColorRefresh: true,
+            .substanceColorMint: true,
+            .sessions: true,
+            .identityBackfills: true,
+            .sessionRecovery: true,
+            .inventory: true,
+            .medsFold: true,
+            .sync: false,
+            .medReminders: true,
+        ]
+        #expect(Set(writes.keys) == Set(AppLaunch.OpenPass.allCases))
+        for pass in AppLaunch.OpenPass.allCases {
+            #expect(pass.writesJournal == writes[pass], "\(pass)")
+        }
+        #expect(AppLaunch.openPasses(linkedProfile: true) == [.sync])
+        #expect(AppLaunch.openPasses(linkedProfile: false) == AppLaunch.OpenPass.allCases)
+        #expect(AppLaunch.OpenPass.store.allSatisfy(\.writesJournal))
+    }
+}

@@ -153,7 +153,7 @@ final class SyncPeopleModel {
     /// this journal exchanges nothing (the decoy, another profile).
     func personAdded() async -> Bool {
         let step = AddedPersonSwitch.step(
-            offersSync: ProfileDirectory.shared.offersSync, isOn: SyncCoordinator.isEnabled,
+            offersSync: ProfileDirectory.shared.syncsOwnerJournal, isOn: SyncCoordinator.isEnabled,
             turnedOffByHand: UserDefaults.standard.bool(forKey: SyncCoordinator.offWithDevicesKey),
         )
         if step == .turnOn {

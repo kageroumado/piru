@@ -14,21 +14,55 @@ import WidgetKit
 ///    new ``ProfileDirectory/activeProfileID``;
 /// 4. the store's launch passes run, then every other profile's reminders
 ///    are rolled forward so nobody's stop firing.
+///
+/// A linked profile (``ProfileDirectory/linkedMirrors``) is switched to the
+/// same way. Its store is the sharer's mirror, so the passes that write run
+/// for none of it (``AppLaunch/OpenPass``), and sync keeps running over the
+/// owner's journal.
 @MainActor
 enum ProfileSwitcher {
     static func switchTo(_ id: UUID, directory: ProfileDirectory = .shared) async {
         // A notification tap can arrive before the journal could be read; the
         // registry and the stores open with it.
         await directory.protectedData.waitUntilAvailable()
-        guard id != directory.activeProfileID, directory.profiles.contains(where: { $0.id == id }) else { return }
+        guard let container = open(id, directory: directory) else { return }
+        await finish(container)
+    }
+
+    /// Whether `id` names a profile the app can show: a journal of this
+    /// device's, or a linked profile.
+    static func isSwitchable(_ id: UUID, directory: ProfileDirectory = .shared) -> Bool {
+        let id = directory.canonical(id)
+        return directory.profiles.contains { $0.id == id } || directory.isLinkedMirror(id)
+    }
+
+    /// Leaves the linked profile `sharer` for the owner's, when it is the one
+    /// on screen: run before its mirror is emptied or its person removed. The
+    /// owner's store is bound before this returns; the passes follow.
+    static func leaveLinkedProfile(_ sharer: UUID, directory: ProfileDirectory = .shared) {
+        guard directory.activeLinkedPerson?.id == sharer,
+              let container = open(directory.owner.id, directory: directory) else { return }
+        Task(name: "Leave linked profile") { await finish(container) }
+    }
+
+    /// Steps 1 to 3: the store opens and every singleton binds to it, before
+    /// anything awaits. `nil` when `id` is active already or names no profile
+    /// the app can show.
+    private static func open(_ id: UUID, directory: ProfileDirectory) -> ModelContainer? {
+        guard id != directory.activeProfileID, isSwitchable(id, directory: directory) else { return nil }
         LiveActivityManager.shared.endForProfileSwitch()
         ActiveSessionManager.shared.clearSession()
-        guard let container = directory.activate(id) else { return }
+        guard let container = directory.activate(id) else { return nil }
         StoreBinding.bindAll(to: container)
         DoseLogService.shared.storeSwitched()
         AppNavigator.shared.dismissAll()
         AppNavigator.shared.resetAllPaths()
         WidgetCenter.shared.reloadAllTimelines()
+        return container
+    }
+
+    /// Step 4, for the store ``open(_:directory:)`` bound.
+    private static func finish(_ container: ModelContainer) async {
         await SubstanceStore.shared.ensureAllLoaded()
         // The mirrors the widgets read are this journal's from here on: the
         // display names were rewritten on bind, and the product-med map is
@@ -87,8 +121,9 @@ enum ProfileSwitcher {
         }
         guard canOpen(named, directory: directory) else { return }
         let profile = directory.canonical(named)
-        // A paired person's link opens in the journal that is open.
-        guard profile != directory.activeProfileID, directory.profiles.contains(where: { $0.id == profile }) else {
+        // A paired person's link opens in the journal that is open, unless they are a linked
+        // profile.
+        guard profile != directory.activeProfileID, isSwitchable(profile, directory: directory) else {
             route(url)
             return
         }

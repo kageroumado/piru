@@ -89,6 +89,7 @@ struct SubstanceDetailLayout: View {
             selectedSaltForm: selectedSaltForm,
             inventoryItems: inventoryItems,
         )
+        .ownRecordsOnly()
 
         // How Long It Stays — the benzodiazepine duration ladder, directly above
         // the pharmacology because it's the class differentiator a benzo reader

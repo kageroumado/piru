@@ -113,6 +113,7 @@ struct TimelineListDayContent: View {
             VStack(alignment: .leading, spacing: TimelineDayLayout.cardSpacing) {
                 ForEach(marks) { mark in
                     TimelineNoteMark(mark: mark, textWidth: .infinity) {
+                        guard JournalEditor.of().canEdit(mark.id) else { return }
                         navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
                     }
                 }

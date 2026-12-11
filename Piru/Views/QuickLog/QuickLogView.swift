@@ -306,12 +306,15 @@ struct QuickLogView: View {
                     // One standard Edit action, text-labeled per the HIG ("Edit"
                     // is the canonical hard-to-symbolize action) — one sheet for
                     // everything editable here: routines & prescriptions, the
-                    // favorites order, and the "Keep Order" toggle.
-                    ToolbarItem(placement: .platformTopBarTrailing) {
-                        Button("Edit") {
-                            showEditSheet = true
+                    // favorites order, and the "Keep Order" toggle. Those are the
+                    // owner's own journals' to keep, never a linked profile's.
+                    if ProfileScope.linkedProfile == nil {
+                        ToolbarItem(placement: .platformTopBarTrailing) {
+                            Button("Edit") {
+                                showEditSheet = true
+                            }
+                            .accessibilityLabel("Edit routines and favorites")
                         }
-                        .accessibilityLabel("Edit routines and favorites")
                     }
                     // The label scanner, split into its own glass group — point the
                     // camera at a medication box to stage its substance and strength.

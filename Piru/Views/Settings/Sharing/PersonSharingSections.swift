@@ -128,11 +128,21 @@ struct PersonSharesSection: View {
         let name = person.profile.name
         let isWorking = model.working.contains(person.id)
         Section {
-            NavigationLink {
-                LinkedJournalView(person: person)
-            } label: {
-                Label("\(name)'s Journal", systemImage: "book")
-            }
+            // Their journal is their linked profile, a switch away, or on Android, which keeps one
+            // journal, a page of its own.
+            #if os(Android)
+                NavigationLink {
+                    LinkedJournalView(person: person)
+                } label: {
+                    Label("\(name)'s Journal", systemImage: "book")
+                }
+            #else
+                Button {
+                    Task(name: "Open linked profile") { await ProfileSwitcher.switchTo(person.id) }
+                } label: {
+                    Label("\(name)'s Journal", systemImage: "book")
+                }
+            #endif
             Button(role: .destructive) {
                 leaving = true
             } label: {

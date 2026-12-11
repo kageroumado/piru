@@ -19,10 +19,9 @@ struct SharedSessionPeekView: View {
                 SharedSessionPeekContent(
                     profile: profile,
                     participant: participant,
-                    // A paired person's journal is on their own phone.
-                    onOpenJournal: directory.isPerson(profileID)
-                        ? nil
-                        : { openJournal(profile: profile, sessionID: participant.snapshot.sessionID) },
+                    onOpenJournal: opensJournal
+                        ? { openJournal(profile: profile, sessionID: participant.snapshot.sessionID) }
+                        : nil,
                     onRemove: { remove() },
                 )
             } else if loaded {
@@ -50,6 +49,18 @@ struct SharedSessionPeekView: View {
     }
 
     /// Switch to their profile and open their session there.
+    /// Whether the person's journal is one this device can switch to: a local profile, or, except
+    /// on Android, the linked profile of someone who shares theirs. Any other paired person's
+    /// journal is on their own phone.
+    private var opensJournal: Bool {
+        guard directory.isPerson(profileID) else { return true }
+        #if os(Android)
+            return false
+        #else
+            return directory.isLinkedMirror(profileID)
+        #endif
+    }
+
     private func openJournal(profile: PiruProfile, sessionID: UUID) {
         let snapshot = NavigatorSnapshot(selectedTab: .journal, paths: [.journal: [.session(id: sessionID)]])
         guard let url = DeepLink.encode(snapshot) else { return }

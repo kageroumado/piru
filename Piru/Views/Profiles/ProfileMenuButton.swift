@@ -2,8 +2,10 @@ import SwiftUI
 
 /// The active profile's avatar at the leading edge of every tab root once a
 /// second profile exists or someone shares their journal with the owner. Its
-/// menu lists the profiles, the active one checked; then the journals shared
-/// with the owner, each opening on a tap; then Manage Profiles.
+/// menu lists the profiles, the active one checked, the people whose journals
+/// are shared with the owner among them; then Manage Profiles. On Android, which
+/// keeps one journal, the shared journals follow the profiles, each opening on a
+/// tap.
 struct ProfileMenuButton: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -12,7 +14,7 @@ struct ProfileMenuButton: View {
         let active = directory.activeProfile
         Menu {
             Picker(selection: selection) {
-                ForEach(directory.profiles) { profile in
+                ForEach(choices) { profile in
                     Label {
                         Text(verbatim: profile.name)
                     } icon: {
@@ -24,27 +26,27 @@ struct ProfileMenuButton: View {
                 Text("Profiles")
             }
             .pickerStyle(.inline)
-            let shared = directory.linkedMirrors
-            if !shared.isEmpty {
-                Section {
-                    ForEach(shared) { sharer in
-                        Button {
-                            guard navigator.sheetStack.isEmpty else { return }
-                            navigator.present(.linkedJournal(sharer: sharer.id))
-                        } label: {
-                            Label {
-                                Text("\(sharer.name)'s Journal")
-                            } icon: {
-                                ProfileAvatarImage.image(for: sharer)
+            #if os(Android)
+                let shared = directory.linkedMirrors
+                if !shared.isEmpty {
+                    Section {
+                        ForEach(shared) { sharer in
+                            Button {
+                                guard navigator.sheetStack.isEmpty else { return }
+                                navigator.present(.linkedJournal(sharer: sharer.id))
+                            } label: {
+                                Label {
+                                    Text("\(sharer.name)'s Journal")
+                                } icon: {
+                                    ProfileAvatarImage.image(for: sharer)
+                                }
                             }
                         }
+                    } header: {
+                        Text("Shared with You")
                     }
-                } header: {
-                    Text("Shared with You")
                 }
-            }
-            // Android keeps one journal: the menu there lists what is shared with the owner.
-            #if !os(Android)
+            #else
                 Section {
                     Button("Manage Profiles…") {
                         guard navigator.sheetStack.isEmpty else { return }
@@ -58,6 +60,16 @@ struct ProfileMenuButton: View {
         .menuOrder(.fixed)
         .accessibilityLabel(Text("Profile: \(active.name)"))
         .accessibilityInputLabels([Text(verbatim: active.name), Text("Profile")])
+    }
+
+    /// The profiles the picker switches between: the owner's own, then, except on Android, the
+    /// linked profiles (``ProfileDirectory/linkedMirrors``).
+    private var choices: [PiruProfile] {
+        #if os(Android)
+            directory.profiles
+        #else
+            directory.profiles + directory.linkedMirrors
+        #endif
     }
 
     private var selection: Binding<UUID> {

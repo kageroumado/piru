@@ -38,7 +38,7 @@ struct AddSomeoneSections: View {
                 AddTogetherSections(
                     code: code, codeFailed: codeFailed, intake: intake,
                     // Adding someone turns the switch on; the screen says so while it is off.
-                    turnsSwitchOn: directory.offersSync && !syncOn,
+                    turnsSwitchOn: directory.showsSyncedOwnerJournal && !syncOn,
                 )
             case .apart:
                 AddApartSections(code: code, codeFailed: codeFailed, intake: intake)
@@ -227,7 +227,7 @@ struct SharingAddScreen: View {
                     OwnerNameSection()
                 }
             #endif
-            if directory.offersSync {
+            if directory.showsSyncedOwnerJournal {
                 Section {} footer: {
                     YourDevicesLinkLine()
                 }

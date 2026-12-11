@@ -14,7 +14,7 @@ struct ShareArrivedBanner: View {
             HStack(spacing: Spacing.md) {
                 Button {
                     SyncArrivedShares.acknowledge(person.id)
-                    navigator.present(.linkedJournal(sharer: person.id))
+                    open(person.id)
                 } label: {
                     HStack(spacing: Spacing.lg) {
                         ProfileAvatarView(person.profile, diameter: 28)
@@ -47,13 +47,23 @@ struct ShareArrivedBanner: View {
         }
     }
 
+    /// Opens the sharer's journal: their linked profile, or on Android, which keeps one journal,
+    /// a sheet of it.
+    private func open(_ sharer: UUID) {
+        #if os(Android)
+            navigator.present(.linkedJournal(sharer: sharer))
+        #else
+            Task(name: "Open linked profile") { await ProfileSwitcher.switchTo(sharer) }
+        #endif
+    }
+
     private enum Layout {
         static let closeTarget: CGFloat = 44
     }
 }
 
 /// The journal `sharer` shares with the owner, as the root of a sheet: where
-/// ``ShareArrivedBanner`` lands.
+/// ``ShareArrivedBanner`` lands on Android.
 struct LinkedJournalSheet: View {
     let sharer: UUID
     @Environment(\.profileDirectory) private var directory

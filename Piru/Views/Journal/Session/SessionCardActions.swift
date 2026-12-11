@@ -42,22 +42,27 @@ struct SessionCardContextMenu: View {
     @Environment(\.sessionEditingService) private var editing
 
     var body: some View {
-        Button {
-            actions.rename(session)
-        } label: {
-            Label(session.title == nil ? "Add Title…" : "Rename…", systemImage: "pencil")
-        }
-        if let pivot = SessionMenu.longestBreakPivot(in: session.orderedDoses) {
+        // A sharer's session in a linked profile is read, never changed (``JournalEditor``).
+        if session.isEditableHere {
             Button {
-                editing.split(at: pivot.dose, in: modelContext)
+                actions.rename(session)
             } label: {
-                Label("Split at Longest Break (\(pivot.gapText))", systemImage: "scissors")
+                Label(session.title == nil ? "Add Title…" : "Rename…", systemImage: "pencil")
             }
         }
-        Button {
-            actions.moveDoses(of: session)
-        } label: {
-            Label("Move Entries…", systemImage: "arrow.right.arrow.left")
+        if session.isEditableThroughout {
+            if let pivot = SessionMenu.longestBreakPivot(in: session.orderedDoses) {
+                Button {
+                    editing.split(at: pivot.dose, in: modelContext)
+                } label: {
+                    Label("Split at Longest Break (\(pivot.gapText))", systemImage: "scissors")
+                }
+            }
+            Button {
+                actions.moveDoses(of: session)
+            } label: {
+                Label("Move Entries…", systemImage: "arrow.right.arrow.left")
+            }
         }
         Button {
             actions.shareTarget = session

@@ -16,22 +16,28 @@ struct TimelineDoseMenu: View {
     @Environment(\.sessionEditingService) private var editing
 
     var body: some View {
-        Button {
-            editing.pendingEditEntryID = item.id
-            navigator.openRecord(.entry(timestamp: item.timestamp, id: item.id), besideList: opensRecordsBesideList)
-        } label: {
-            Label("Edit", systemImage: "pencil")
+        // A sharer's dose in a linked profile offers no edit (``JournalEditor``).
+        let editable = JournalEditor.of().canEdit(item.id)
+        if editable {
+            Button {
+                editing.pendingEditEntryID = item.id
+                navigator.openRecord(.entry(timestamp: item.timestamp, id: item.id), besideList: opensRecordsBesideList)
+            } label: {
+                Label("Edit", systemImage: "pencil")
+            }
         }
         Button {
             navigator.openRecord(.substance(name: item.substance), besideList: opensRecordsBesideList)
         } label: {
             Label("Substance Info", systemImage: "info.circle")
         }
-        Divider()
-        Button(role: .destructive) {
-            TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
-        } label: {
-            Label("Delete", systemImage: "trash")
+        if editable {
+            Divider()
+            Button(role: .destructive) {
+                TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
         }
     }
 }
@@ -47,11 +53,16 @@ enum TimelineDoseDeletion {
 }
 
 extension View {
-    /// On iOS, swipe-left-to-delete on a timeline dose bubble.
+    /// On iOS, swipe-left-to-delete on a timeline dose bubble this device may
+    /// change (``JournalEditor``).
     @ViewBuilder
     func timelineDoseSwipe(_ item: TimelineDayLayout.CardItem, bubbleWidth: CGFloat) -> some View {
         #if os(iOS)
-            modifier(TimelineDoseSwipeModifier(item: item, bubbleWidth: bubbleWidth))
+            if JournalEditor.of().canEdit(item.id) {
+                modifier(TimelineDoseSwipeModifier(item: item, bubbleWidth: bubbleWidth))
+            } else {
+                self
+            }
         #else
             self
         #endif

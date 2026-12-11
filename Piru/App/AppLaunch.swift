@@ -82,22 +82,101 @@ enum AppLaunch {
 
     /// A profile switch opened `container`: the passes a launch runs over a
     /// store, for this one, since it may never have been opened in this
-    /// process (or ever). Every pass is idempotent or gated per profile.
-    static func profileOpened(container: ModelContainer) async {
+    /// process (or ever). Every pass is idempotent or gated per profile. A
+    /// linked profile's store is the sharer's mirror, so it takes only the
+    /// passes ``openPasses(linkedProfile:)`` leaves it.
+    static func profileOpened(container: ModelContainer, directory: ProfileDirectory = .shared) async {
         BackupManager.shared.refreshDeviceBackupExclusion()
         PrivacyEffects.applySeal()
-        LaunchPassGate.run("duplicateEntryIDs", container: container) {
-            StoreRecovery.backfillDuplicateEntryIDs(container: container)
+        for pass in openPasses(linkedProfile: directory.activeLinkedPerson != nil) {
+            await run(pass, container: container)
         }
-        SubstanceColorStore.refreshDefaults(in: container.mainContext)
-        await LaunchPassGate.runAsync("substanceColorMint", container: container) {
-            await SubstanceColorStore.mintMissingRows(
-                container: container, defaults: SubstanceColorStore.backgroundDefaults,
-            )
+    }
+
+    /// What runs over a store as it opens, in order. Each pass is run by
+    /// ``run(_:container:)`` alone, so a linked profile skips every one that
+    /// writes.
+    enum OpenPass: CaseIterable {
+        /// Uniquify the duplicate entry ids an old lightweight migration left.
+        case duplicateEntryIDs
+        /// Bring the stored default substance colors in line with the catalog.
+        case substanceColorRefresh
+        /// Mint color rows for substances logged where there was no catalog.
+        case substanceColorMint
+        /// Backfill sessions, break up overlong ones, place legacy summaries.
+        case sessions
+        /// The PSID, curated-identity, repin and ester identity backfills.
+        case identityBackfills
+        /// Restore the active session and its Live Activity.
+        case sessionRecovery
+        /// Fold duplicate inventory items and replay stock.
+        case inventory
+        /// Fold the meds' routine layer into per-med fields.
+        case medsFold
+        /// Start sync over the owner's journal, or stop it.
+        case sync
+        /// Roll the med reminder horizon forward.
+        case medReminders
+
+        /// Whether the pass writes the store it runs over, or acts on the
+        /// journal on screen (a Live Activity, reminders): what a linked
+        /// profile, whose rows are the sharer's, must never take.
+        var writesJournal: Bool {
+            switch self {
+            case .duplicateEntryIDs, .substanceColorRefresh, .substanceColorMint, .sessions, .identityBackfills,
+                 .sessionRecovery, .inventory, .medsFold, .medReminders:
+                true
+            case .sync:
+                false
+            }
         }
-        runStorePasses(container: container)
-        await startSync(container: container)
-        await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+
+        /// The passes ``runStorePasses(container:)`` runs at launch, after the
+        /// color passes and before sync.
+        static let store: [OpenPass] = [.sessions, .identityBackfills, .sessionRecovery, .inventory, .medsFold]
+    }
+
+    /// The passes a store takes as it opens. A linked profile takes sync
+    /// alone, which runs over the owner's journal.
+    static func openPasses(linkedProfile: Bool) -> [OpenPass] {
+        linkedProfile ? OpenPass.allCases.filter { !$0.writesJournal } : OpenPass.allCases
+    }
+
+    private static func run(_ pass: OpenPass, container: ModelContainer) async {
+        switch pass {
+        case .duplicateEntryIDs:
+            LaunchPassGate.run("duplicateEntryIDs", container: container) {
+                StoreRecovery.backfillDuplicateEntryIDs(container: container)
+            }
+        case .substanceColorRefresh:
+            SubstanceColorStore.refreshDefaults(in: container.mainContext)
+        case .substanceColorMint:
+            await LaunchPassGate.runAsync("substanceColorMint", container: container) {
+                await SubstanceColorStore.mintMissingRows(
+                    container: container, defaults: SubstanceColorStore.backgroundDefaults,
+                )
+            }
+        case .sessions:
+            runSessionPasses(container: container)
+        case .identityBackfills:
+            runIdentityBackfills(container: container)
+        case .sessionRecovery:
+            // Restore the active session (accessory pill, Active Now card, Live
+            // Activity) after the process was killed, once sessions are populated.
+            ActiveSessionManager.shared.recoverSession(container: container)
+        case .inventory:
+            runInventoryPasses(container: container)
+        case .medsFold:
+            // Meds redesign cutover: fold the routine layer (time,
+            // remind, follow-up cadence) into per-med fields once.
+            // Runs before the reminder sync so folded state is what
+            // gets scheduled.
+            MedsMigrator.foldRoutinesIfNeeded(context: container.mainContext)
+        case .sync:
+            await startSync(container: container)
+        case .medReminders:
+            await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+        }
     }
 
     // MARK: - After the first frame
@@ -159,7 +238,7 @@ enum AppLaunch {
         // cold first-touch on its hot path.
         _ = SearchHistoryStore.shared.recent
 
-        runStorePasses(container: container)
+        await runStorePasses(container: container)
         // Sync starts before the waits below: the reminder pass can wait on notification
         // permission until onboarding is done.
         await startSync(container: container)
@@ -182,7 +261,13 @@ enum AppLaunch {
 
     /// The migrations, backfills and cache warm-ups over the journal, in the
     /// order they depend on each other. Needs the substance catalog warm.
-    private static func runStorePasses(container: ModelContainer) {
+    private static func runStorePasses(container: ModelContainer) async {
+        for pass in OpenPass.store {
+            await run(pass, container: container)
+        }
+    }
+
+    private static func runSessionPasses(container: ModelContainer) {
         // Backfill sessions for any pre-session-model history. Idempotent
         // and failure-isolated (only sets the optional relationship).
         SessionService.ensureSessionsPopulated(in: container.mainContext)
@@ -196,6 +281,9 @@ enum AppLaunch {
         LaunchPassGate.run("sessionNoteSummaries", container: container) {
             SessionNoteService.migrateLegacySummaries(in: container.mainContext)
         }
+    }
+
+    private static func runIdentityBackfills(container: ModelContainer) {
         // One-time: remap every logged dose onto its stable PSID identity
         // (substanceUID + displayNameSnapshot). Backup-first, additive,
         // never-drop, guarded once (see PSIDBackfillMigration). Runs
@@ -221,9 +309,9 @@ enum AppLaunch {
         LaunchPassGate.run("esterIdentityBackfill", container: container) {
             EsterIdentityBackfillMigration.runIfNeeded(container: container)
         }
-        // Restore the active session (accessory pill, Active Now card, Live
-        // Activity) after the process was killed, once sessions are populated.
-        ActiveSessionManager.shared.recoverSession(container: container)
+    }
+
+    private static func runInventoryPasses(container: ModelContainer) {
         // One-time: fold inventory items that share a substance
         // identity (two scanned boxes, an alias and its canonical
         // name) into one, before the recompute below replays the
@@ -241,11 +329,6 @@ enum AppLaunch {
         LaunchPassGate.run("inventoryRecompute", container: container) {
             InventoryService.recomputeAll(in: container.mainContext)
         }
-        // Meds redesign cutover: fold the routine layer (time,
-        // remind, follow-up cadence) into per-med fields once.
-        // Runs before the reminder sync so folded state is what
-        // gets scheduled.
-        MedsMigrator.foldRoutinesIfNeeded(context: container.mainContext)
     }
 
     #if DEBUG
@@ -313,15 +396,19 @@ enum AppLaunch {
             Task(name: "Open journal after unlock") { await PrivacyEffects.protectedDataBecameAvailable() }
             return
         }
+        // A linked profile's store is the sharer's mirror: no pass writes it.
+        let linked = ProfileDirectory.shared.activeLinkedPerson != nil
         // The gate shares its name with the launch pass, so the first
         // activation after a launch that already replayed the log is skipped,
         // and a later one replays only when the dose count or generation moved.
-        LaunchPassGate.run("inventoryRecompute", container: container) {
-            InventoryService.recomputeAll(in: container.mainContext)
+        if !linked {
+            LaunchPassGate.run("inventoryRecompute", container: container) {
+                InventoryService.recomputeAll(in: container.mainContext)
+            }
         }
         // SQLite made its sidecar files again while away; they get the flag.
         BackupManager.shared.refreshDeviceBackupExclusion()
-        if BackupManager.shared.pendingRestore == .waitingForKey {
+        if !linked, BackupManager.shared.pendingRestore == .waitingForKey {
             Task(name: "Retry restore after device restore") {
                 await BackupManager.shared.restoreAfterDeviceRestoreIfNeeded(container: container)
             }
@@ -338,7 +425,9 @@ enum AppLaunch {
         // asserts in DEBUG.
         Task(name: "Sync med reminders") {
             await SubstanceStore.shared.ensureAllLoaded()
-            await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+            if !linked {
+                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+            }
             await syncOtherProfilesReminders()
             PrivacyEffects.reconcileNotifications()
             ShareInbox.shared.openHeld()
@@ -348,9 +437,10 @@ enum AppLaunch {
 
     /// Roll every other profile's med reminders forward too, each in its own
     /// store and under its own identifiers, so a person's reminders keep
-    /// firing while someone else's journal is open.
+    /// firing while someone else's journal is open. The owner's roll forward
+    /// here too while a linked profile is on screen.
     static func syncOtherProfilesReminders(directory: ProfileDirectory = .shared) async {
-        guard directory.hasMultipleProfiles else { return }
+        guard directory.hasMultipleProfiles || directory.activeLinkedPerson != nil else { return }
         for profile in directory.profiles where profile.id != directory.activeProfileID {
             // A journal nobody has opened holds no meds; leave its file uncreated.
             guard FileManager.default.fileExists(atPath: directory.storeURL(for: profile).path),
@@ -395,26 +485,36 @@ enum AppLaunch {
             }
         #endif
         let directory = ProfileDirectory.shared
-        let eligible = !AppIdentity.isLegacy && directory.lens == .real && directory.activeProfile.isOwner
-        guard eligible else { return false }
+        guard !AppIdentity.isLegacy, directory.syncsOwnerJournal,
+              let journal = syncedJournal(opened: container, directory: directory), !journal.isLaunchFallback
+        else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
         return await DatabaseSuspension.withResumed {
             await SyncCoordinator.shared.runBackgroundPushPass(
-                container: container, eligible: eligible, stateDirectory: stateDirectory,
+                container: journal, eligible: true, stateDirectory: stateDirectory,
             )
         }
     }
 
-    /// Starts sync over the active journal when it is the owner's real journal, open, healthy
-    /// (never the empty in-memory launch fallback), and unsealed, and stops it otherwise.
-    private static func startSync(container: ModelContainer) async {
+    /// Starts sync over the owner's real journal while the owner's profile or a linked profile is
+    /// on screen and that journal is open, healthy (never the empty in-memory launch fallback),
+    /// and unsealed, and stops it otherwise. With a linked profile on screen `container` is the
+    /// sharer's mirror, and sync runs over the owner's store all the same.
+    static func startSync(container: ModelContainer, directory: ProfileDirectory = .shared) async {
         guard SyncCoordinator.isConfigured else { return }
-        let directory = ProfileDirectory.shared
-        let eligible = !AppIdentity.isLegacy && directory.lens == .real && directory.activeProfile.isOwner
+        let journal = syncedJournal(opened: container, directory: directory)
+        let eligible = !AppIdentity.isLegacy && directory.syncsOwnerJournal
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
-            && !container.isLaunchFallback
+            && journal.map { !$0.isLaunchFallback } ?? false
+        // Ineligible, the container only records the request: sync stops.
         await SyncCoordinator.shared.start(
-            container: container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
+            container: journal ?? container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
         )
+    }
+
+    /// The store sync runs over when `opened` is the store on screen: `opened` itself, or the
+    /// owner's while a linked profile shows. Never the mirror.
+    static func syncedJournal(opened: ModelContainer, directory: ProfileDirectory = .shared) -> ModelContainer? {
+        directory.activeLinkedPerson == nil ? opened : directory.syncContainer
     }
 }

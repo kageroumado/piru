@@ -50,11 +50,15 @@ struct QuickLogMacLayout: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel", action: close)
             }
-            ToolbarItem(placement: .primaryAction) {
-                Button("Edit") {
-                    showEditSheet = true
+            // Routines and favorites are the owner's own journals' to keep, never a linked
+            // profile's.
+            if ProfileScope.linkedProfile == nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") {
+                        showEditSheet = true
+                    }
+                    .accessibilityLabel("Edit routines and favorites")
                 }
-                .accessibilityLabel("Edit routines and favorites")
             }
         }
         .confirmationDialog("Discard Entries", isPresented: $confirmingDiscard) {

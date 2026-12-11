@@ -203,10 +203,11 @@ struct EntryDetailView: View {
                     .fontWeight(.semibold)
                     .disabled(!draft.canCommit)
             }
-        } else {
+        } else if entry.isEditableHere {
             // Two explicit trailing buttons in the same accent tint — "Edit"
             // (Apple's convention over a pencil glyph) and a separate ⋯ menu,
-            // split into their own glass groups by a ToolbarSpacer.
+            // split into their own glass groups by a ToolbarSpacer. A sharer's
+            // dose in a linked profile is read only (``JournalEditor``).
             ToolbarItem(placement: .platformTopBarTrailing) {
                 Button("Edit") { beginEditing() }
                     .tint(Theme.accent)
@@ -226,6 +227,7 @@ struct EntryDetailView: View {
     // MARK: - Actions
 
     private func beginEditing() {
+        guard entry.isEditableHere else { return }
         draft.begin(from: entry, hasByVolumeCapability: byVolumeCapability != nil)
         isEditing = true
     }
@@ -257,7 +259,8 @@ struct EntryDoseMenu: View {
 
     var body: some View {
         Menu {
-            if isSessionActive {
+            // The Live Activity is the owner's own journal's, never a linked profile's.
+            if isSessionActive, ProfileScope.linkedProfile == nil {
                 EntryLiveActivityButton(entry: entry, colors: colors)
             }
             Button(role: .destructive) {

@@ -190,7 +190,10 @@ struct SessionDetailView: View {
                             hasOngoingDose: ongoing,
                             vitals: model.sessionVitals,
                             noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
-                            onNoteTap: { id in navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id)) },
+                            onNoteTap: { id in
+                                guard JournalEditor.of().canEdit(id) else { return }
+                                navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id))
+                            },
                         )
                     }
 
@@ -216,7 +219,10 @@ struct SessionDetailView: View {
                         )
                     }
 
-                    if shouldOfferVitals(day.states) {
+                    // A linked profile's session is the sharer's: Health, check-ins and their
+                    // schedule are the owner's own journal's.
+                    let linked = ProfileScope.linkedProfile != nil
+                    if !linked, shouldOfferVitals(day.states) {
                         VitalsOfferBanner()
                     }
 
@@ -240,14 +246,14 @@ struct SessionDetailView: View {
 
                     // Check-ins after the doses and their totals: they are about
                     // what comes next, which matters less than what was taken.
-                    if CheckInScheduler.shouldOffer(session: session, hasOngoingDose: ongoing) {
+                    if !linked, CheckInScheduler.shouldOffer(session: session, hasOngoingDose: ongoing) {
                         CheckInOfferBanner(session: session)
                     }
 
                     // The schedule, once there is one — the offer above and this
                     // are mutually exclusive, since `shouldOffer` requires that
                     // the session runs none.
-                    if session.checkInIntervalMinutes != nil {
+                    if !linked, session.checkInIntervalMinutes != nil {
                         SessionCheckInSection(session: session)
                     }
 

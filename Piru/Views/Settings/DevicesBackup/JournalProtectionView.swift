@@ -13,7 +13,7 @@ struct JournalProtectionView: View {
                     title: "Strong encryption",
                     detail: "Encrypted with AES-256-GCM. Tampering is detected and refused.",
                 )
-                if directory.offersSync {
+                if directory.showsSyncedOwnerJournal {
                     HowItWorksRow(
                         icon: "laptopcomputer.and.iphone",
                         title: "Send & Receive Journal",

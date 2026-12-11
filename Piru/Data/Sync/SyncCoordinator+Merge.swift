@@ -47,9 +47,9 @@ extension SyncCoordinator {
         }
         return await MainActor.run {
             let directory = ProfileDirectory.shared
-            guard directory.offersSync, !StoreLaunchState.shared.sealedUntilUnlock,
+            guard directory.syncsOwnerJournal, !StoreLaunchState.shared.sealedUntilUnlock,
                   !StoreLaunchState.shared.storeUnavailable,
-                  let container = directory.container(for: directory.activeProfileID, writable: true),
+                  let container = directory.syncContainer,
                   !container.isLaunchFallback
             else { return nil }
             return container

@@ -114,7 +114,9 @@ private struct SubstanceNamesSection: View {
 
 // MARK: - Screens
 
-/// The pushed screens. Bare titles: each name says what is behind it.
+/// The pushed screens. Bare titles: each name says what is behind it. A linked profile keeps
+/// the ones about the app; the ones that edit the owner's own data are hidden there
+/// (`ownRecordsOnly()`).
 private struct ScreensSection: View {
     @Environment(\.profileDirectory) private var directory
 
@@ -124,7 +126,7 @@ private struct ScreensSection: View {
         #if os(Android)
             true
         #else
-            directory.offersSync
+            directory.showsSyncedOwnerJournal
         #endif
     }
 
@@ -151,6 +153,7 @@ private struct ScreensSection: View {
             } label: {
                 Label("Notifications", systemImage: "bell.badge")
             }
+            .ownRecordsOnly()
             NavigationLink {
                 JournalSettingsView()
             } label: {
@@ -161,11 +164,13 @@ private struct ScreensSection: View {
             } label: {
                 Label("Privacy", systemImage: "hand.raised")
             }
+            .ownRecordsOnly()
             NavigationLink {
                 DataStorageView()
             } label: {
                 Label("Devices & Backup", systemImage: "laptopcomputer.and.iphone")
             }
+            .ownRecordsOnly()
             NavigationLink {
                 TabsSettingsView()
             } label: {
@@ -176,6 +181,7 @@ private struct ScreensSection: View {
             } label: {
                 Label("Your Body", systemImage: "scalemass")
             }
+            .ownRecordsOnly()
             NavigationLink {
                 SourcePriorityView()
             } label: {

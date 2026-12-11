@@ -75,26 +75,35 @@ struct SessionNoteRow: View, Equatable {
             }
         }
         .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+        // A sharer's note in a linked profile is read only (``JournalEditor``).
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) {
-                withAnimation { SessionNoteService.delete(note) }
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if editable {
+                Button(role: .destructive) {
+                    withAnimation { SessionNoteService.delete(note) }
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
         .contextMenu {
-            Button {
-                navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
-            } label: {
-                Label("Edit Note", systemImage: "pencil")
-            }
-            Divider()
-            Button(role: .destructive) {
-                withAnimation { SessionNoteService.delete(note) }
-            } label: {
-                Label("Delete Note", systemImage: "trash")
+            if editable {
+                Button {
+                    navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
+                } label: {
+                    Label("Edit Note", systemImage: "pencil")
+                }
+                Divider()
+                Button(role: .destructive) {
+                    withAnimation { SessionNoteService.delete(note) }
+                } label: {
+                    Label("Delete Note", systemImage: "trash")
+                }
             }
         }
+    }
+
+    private var editable: Bool {
+        JournalEditor.of().canEdit(display.id)
     }
 
     /// The one link from the record to the interpretation, and it points that
@@ -175,7 +184,10 @@ struct SessionNoteRow: View, Equatable {
             .layoutPriority(1)
         }
         .contentShape(.rect)
-        .onTapGesture { navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id)) }
+        .onTapGesture {
+            guard editable else { return }
+            navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
+        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Edits the note"))

@@ -315,11 +315,32 @@ nonisolated enum ProfileRegistry {
 /// Everything keyed per profile goes through here: notification identifiers,
 /// the dose log's store generation, launch-pass tokens and caches. The owner's
 /// keys are unscoped, so an owner's existing identifiers and caches keep working.
+///
+/// While the app shows a linked profile (a paired person's journal, mirrored
+/// here), ``linkedProfile`` names it, and it is the active profile for the
+/// code running in the app's process. The app sets it on every switch; the
+/// widgets, the Live Activity and the other extensions never do, so they keep
+/// the journal `profiles.json` names.
 nonisolated enum ProfileScope {
     @TaskLocal static var pinned: UUID?
 
+    private static let linked = Mutex<PiruProfile?>(nil)
+
+    /// The linked profile the app shows, or `nil` while it shows a journal of
+    /// its own. Set by the app's profile switch alone.
+    static var linkedProfile: PiruProfile? {
+        get { linked.withLock { $0 } }
+        set { linked.withLock { $0 = newValue } }
+    }
+
+    /// The profile on screen: the linked profile while one shows, else the
+    /// one `profiles.json` records.
+    static var activeID: UUID {
+        linkedProfile?.id ?? ProfileRegistry.activeProfileID()
+    }
+
     static var currentID: UUID {
-        pinned ?? ProfileRegistry.activeProfileID()
+        pinned ?? activeID
     }
 
     static var isOwner: Bool {
@@ -329,11 +350,12 @@ nonisolated enum ProfileScope {
     /// Whether the code running now works in the journal on screen, as
     /// opposed to writing into someone else's (a dose logged for them).
     static var isActive: Bool {
-        pinned.map { $0 == ProfileRegistry.activeProfileID() } ?? true
+        pinned.map { $0 == activeID } ?? true
     }
 
     static var current: PiruProfile {
-        ProfileRegistry.profile(id: currentID) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
+        if let linkedProfile, linkedProfile.id == currentID { return linkedProfile }
+        return ProfileRegistry.profile(id: currentID) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
     }
 
     /// `key` for the owner; `key.<uuid>` for anyone else.

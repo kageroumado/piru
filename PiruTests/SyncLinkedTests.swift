@@ -1080,8 +1080,8 @@ struct SyncLinkedEndToEndTests {
     }
 }
 
-/// The 11-16 invariant: a journal shared with the owner is mirrored into the sharer's profile
-/// store, which is never the active journal. Every path that reads the owner's doses (curves,
+/// A journal shared with the owner is mirrored into the sharer's profile store, which is the
+/// active journal only while the owner switches to it (`LinkedProfileTests`). Every path that reads the owner's doses (curves,
 /// interactions, insights, widgets and the Live Activity through the dose log of the active
 /// store; check-ins, reminders and inventory through a logged batch's bookkeeping) is checked
 /// here against a dose in the mirror.
@@ -1102,7 +1102,7 @@ struct SyncLinkedMirrorTests {
     }
 
     @Test
-    func `A mirror is never the active journal, and the owner's dose log never holds its doses`() throws {
+    func `A paired person's store stays out of the profiles, and the owner's dose log never holds its doses`() throws {
         let (directory, link) = try pairedDirectory()
         let mirror = try #require(SyncLinkedMirror.container(for: link, directory: directory))
         mirror.mainContext.insert(DoseEntry(substance: "Sam's", amount: 1))
@@ -1111,6 +1111,7 @@ struct SyncLinkedMirrorTests {
         own.insert(DoseEntry(substance: "Kiri's", amount: 1))
         try own.save()
 
+        // Unshared, the person's store activates for nobody.
         #expect(directory.activate(link.sharer) == nil)
         #expect(!directory.profiles.map(\.id).contains(link.sharer))
         #expect(DoseLogEntries.shared.entries(in: own).map(\.substance) == ["Kiri's"])

@@ -27,7 +27,7 @@ struct WhatTheySeeView: View {
             if reach != .bothWays {
                 InviteBackSection(personID: person.id, name: name, scanned: scanned)
             }
-            if directory.offersSync {
+            if directory.showsSyncedOwnerJournal {
                 // A share waits for the answer to the card above.
                 if devices.accountMerge == nil {
                     ShareChoiceSection(personID: person.id, name: name, onDone: onDone)

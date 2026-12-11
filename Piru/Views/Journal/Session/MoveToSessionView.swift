@@ -30,9 +30,11 @@ struct MoveToSessionView: View {
     }
 
     /// Every session except the one the dose already belongs to — the valid
-    /// move targets, in the journal's reverse-chronological order.
+    /// move targets, in the journal's reverse-chronological order. In a linked
+    /// profile only the owner's own sessions take a dose (``JournalEditor``).
     private var targets: [Session] {
-        sessions.filter { $0.persistentModelID != currentSessionID }
+        let editor = JournalEditor.of()
+        return sessions.filter { $0.persistentModelID != currentSessionID && editor.canEdit($0.id) }
     }
 
     /// Whether the dose can join `session` keeping its current timestamp without

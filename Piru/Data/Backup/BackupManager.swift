@@ -424,8 +424,9 @@ final class BackupManager {
         // The sealed file from before the decoy journal showed stays as it
         // is: writing one now would replace it with the decoy. And a backup
         // of the launch's temporary store would replace the last backup of
-        // the real journal with an empty one.
-        guard reachesSealedBackups, !context.container.isLaunchFallback else { return }
+        // the real journal with an empty one, and one made while a linked
+        // profile shows would replace it with someone else's journal.
+        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, !context.container.isLaunchFallback else { return }
         let wantsLocal = keepsJournalOutOfDeviceBackups
         let wantsICloud = autoICloudEnabled && iCloudAvailable
         let bookmark = folderBookmark
@@ -1017,8 +1018,9 @@ final class BackupManager {
     /// The journal sealed as an automatic backup is, for the Back Up Piru
     /// shortcut to hand on: the same file the iCloud and folder copies are.
     /// Refused while the decoy journal shows (a copy of it would replace the
-    /// user's own backup wherever the shortcut saves it), while a journal
-    /// waits in the sealed backup, and over the launch's temporary store.
+    /// user's own backup wherever the shortcut saves it) or a linked profile
+    /// shows, while a journal waits in the sealed backup, and over the
+    /// launch's temporary store.
     func sealedBackup(context: ModelContext) async throws -> Data {
         // A shortcut can run before Piru has opened since a device restore:
         // look for a journal waiting in the sealed backup first, or the empty
@@ -1026,7 +1028,7 @@ final class BackupManager {
         if !lookedForWaitingJournal, !context.container.isLaunchFallback {
             await restoreAfterDeviceRestoreIfNeeded(container: context.container)
         }
-        guard reachesSealedBackups, pendingRestore == nil, !context.container.isLaunchFallback else {
+        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, pendingRestore == nil, !context.container.isLaunchFallback else {
             throw ManagerError.unavailable
         }
         try? context.save()
