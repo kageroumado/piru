@@ -987,6 +987,93 @@ struct SyncLinkedEndToEndTests {
         #expect(try Session.fetchAllForSync(in: kiriPhone.app).isEmpty)
     }
 
+    /// Add People for a linked profile: a session whose audience names Kiri reaches her phone under
+    /// Only Sessions with her, with nothing logged by her and no shared experience id. The audience
+    /// reaches Sam's Mac, which then reads the same set, and never a reader's device; `.everything`
+    /// is unchanged. Taking Kiri out stops what the session sends her, and deleting a session she
+    /// was added to reaches her.
+    @Test
+    func `A session the owner adds a linked person to is shared with them at once`() async throws {
+        let relay = FakeRelay()
+        let journal = UUID(), samPerson = UUID(), kiri = UUID(), alex = UUID()
+        let samPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let samMac = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let kiriPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        let alexPhone = try LinkedPhone(journal: journal, membership: SyncMembership(owner: samPerson), relay: relay)
+        var membership = SyncMembership(owner: samPerson)
+        membership.devices[samPhone.identity.device] = samPhone.identity.member(person: samPerson)
+        membership.devices[samMac.identity.device] = samMac.identity.member(person: samPerson)
+        membership.devices[kiriPhone.identity.device] = kiriPhone.identity.member(person: kiri)
+        membership.devices[alexPhone.identity.device] = alexPhone.identity.member(person: alex)
+        membership.writers = [kiri, alex]
+        membership.readers = [kiri: .sessions, alex: .everything]
+        for phone in [samPhone, samMac, kiriPhone, alexPhone] {
+            phone.use(membership)
+        }
+        try catchUp(samPhone, with: samMac, now: now - 1)
+
+        let context = samPhone.app
+        let alone = Session(startDate: .now, title: "Alone")
+        let together = Session(startDate: .now, title: "Together")
+        let later = Session(startDate: .now, title: "Later")
+        for session in [alone, together, later] {
+            context.insert(session)
+        }
+        let privateDose = DoseEntry(substance: "Private", amount: 1)
+        privateDose.session = alone
+        let sharedDose = DoseEntry(substance: "Shared", amount: 1)
+        sharedDose.session = together
+        context.insert(privateDose)
+        context.insert(sharedDose)
+        context.insert(SessionAudienceMember(person: kiri, session: together))
+        context.insert(SessionAudienceMember(person: kiri, session: later))
+        try context.save()
+        #expect(together.sharedExperienceID == nil)
+
+        try await samPhone.send(now: now)
+        for phone in [samMac, kiriPhone, alexPhone] {
+            try await phone.receive(now: now + 1)
+        }
+        #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
+        #expect(try Set(Session.fetchAllForSync(in: kiriPhone.app).compactMap(\.title)) == ["Together", "Later"])
+        #expect(try SessionAudienceMember.fetchAllForSync(in: kiriPhone.app).isEmpty)
+        #expect(try Set(Session.fetchAllForSync(in: alexPhone.app).compactMap(\.title)) == ["Alone", "Together", "Later"])
+        #expect(try SessionAudienceMember.fetchAllForSync(in: alexPhone.app).isEmpty)
+
+        // Sam's Mac holds the audience and reads the same set for Kiri as Sam's phone.
+        let macTogether = try #require(Session.fetchForSync([together.id], in: samMac.app).first)
+        #expect(macTogether.audiencePeople == [kiri])
+        #expect(try samMac.engine.sharedSessionRecords(for: kiri) == samPhone.engine.sharedSessionRecords(for: kiri))
+        #expect(try samMac.engine.readable(by: kiriPhone.identity.device)?.contains(together.syncKey) == true)
+
+        // A catch-up Kiri's phone opens carries no audience either.
+        try catchUp(kiriPhone, with: samPhone, now: now + 2)
+        #expect(try SessionAudienceMember.fetchAllForSync(in: kiriPhone.app).isEmpty)
+        #expect(try kiriPhone.doses().map(\.substance) == ["Shared"])
+
+        // Taken out: Sam's later edits to the session and its doses no longer reach Kiri.
+        together.removeFromAudience(kiri)
+        together.title = "Renamed"
+        let afterDose = DoseEntry(substance: "After", amount: 1)
+        afterDose.session = together
+        context.insert(afterDose)
+        try context.save()
+        #expect(try samPhone.engine.readable(by: kiriPhone.identity.device)?.contains(together.syncKey) == false)
+        try await samPhone.send(now: now + 3)
+        try await kiriPhone.receive(now: now + 4)
+        try await samMac.receive(now: now + 4)
+        #expect(try Session.fetchForSync([together.id], in: kiriPhone.app).first?.title == "Together")
+        #expect(try !kiriPhone.doses().contains { $0.substance == "After" })
+        #expect(try Session.fetchForSync([together.id], in: samMac.app).first?.audiencePeople.isEmpty == true)
+
+        // Deleting a session Kiri was added to takes it off her phone: its tombstone still routes to her.
+        context.delete(later)
+        try context.save()
+        try await samPhone.send(now: now + 5)
+        try await kiriPhone.receive(now: now + 6)
+        #expect(try Session.fetchForSync([later.id], in: kiriPhone.app).isEmpty)
+    }
+
     /// Readers see each other's entries: a dose Kiri logs into Sam's journal reaches Alex's phone
     /// in its catch-up with Sam's phone. Once sharing with Kiri stops, both Sam and Alex keep Kiri
     /// in `writers` with retired devices (production `SyncLinksRecord.part` behavior); a catch-up of

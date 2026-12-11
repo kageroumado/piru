@@ -431,8 +431,9 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// A read-only look at another profile's side of a shared experience,
     /// from the session screen's "With …" section.
     case sharedSessionPeek(experienceID: UUID, profileID: UUID)
-    /// Session menu ▸ Add People: link other profiles' sessions from the same
-    /// time into this session's shared experience.
+    /// Session menu ▸ Add People: link other local profiles' sessions from the
+    /// same time into this session's shared experience, and add linked
+    /// profiles to its audience.
     case addPeople(sessionID: UUID)
     /// Session menu ▸ Share With: seal this session to paired people as a
     /// file for the share sheet.

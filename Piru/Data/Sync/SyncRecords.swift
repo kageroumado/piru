@@ -174,6 +174,10 @@ nonisolated extension SyncField {
         optional(name, path, encode: SyncValue.date, decode: \.dateValue)
     }
 
+    static func uuid(_ name: String, _ path: ReferenceWritableKeyPath<Model, UUID> & Sendable) -> Self {
+        make(name, path, encode: SyncValue.uuid, decode: \.uuidValue)
+    }
+
     static func uuid(_ name: String, _ path: ReferenceWritableKeyPath<Model, UUID?> & Sendable) -> Self {
         optional(name, path, encode: SyncValue.uuid, decode: \.uuidValue)
     }

@@ -13,6 +13,7 @@ Shared/Models/PiruSchema.swift
 Shared/Models/QuickLogDose.swift
 Shared/Models/RoutineOccurrence.swift
 Shared/Models/Session.swift
+Shared/Models/SessionAudienceMember.swift
 Shared/Models/SessionNote.swift
 Shared/Models/SubstanceColor.swift
 Shared/Models/ToleranceState.swift

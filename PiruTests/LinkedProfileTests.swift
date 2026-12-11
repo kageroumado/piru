@@ -170,6 +170,63 @@ struct LinkedProfileTests {
         #expect(directory.activeProfileID == fixture.link.sharer)
     }
 
+    /// Add People adds a linked profile to the owner's session and takes them out, with no session
+    /// of theirs needed. A local profile is linked by its session instead, and a linked profile on
+    /// screen holds no audience.
+    @Test
+    func `Add People adds a linked profile to a session and takes them out`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let context = directory.activeContainer.mainContext
+        let session = Session(startDate: .now)
+        context.insert(session)
+        try context.save()
+        #expect(SessionAudience.linkedPeople(directory: directory).map(\.id) == (SyncCoordinator.isConfigured ? [sam] : []))
+
+        try SessionAudience.add(sam, to: session, directory: directory)
+        try SessionAudience.add(sam, to: session, directory: directory)
+        #expect(session.audiencePeople == [sam])
+        #expect(try context.fetch(FetchDescriptor<SessionAudienceMember>()).count == 1)
+
+        let alice = try directory.addProfile(name: "Alice")
+        try SessionAudience.add(alice.id, to: session, directory: directory)
+        #expect(session.audiencePeople == [sam])
+
+        try SessionAudience.remove(sam, from: session)
+        #expect(session.audiencePeople.isEmpty)
+        #expect(try context.fetch(FetchDescriptor<SessionAudienceMember>()).isEmpty)
+
+        _ = try #require(directory.activate(sam))
+        #expect(!SessionAudience.canHold(sam, directory: directory))
+    }
+
+    /// A dose logged For a linked profile during the owner's live session joins their session to it
+    /// as one shared experience and adds them to the live session's audience.
+    @Test
+    func `The For chip adds a linked profile to the live session's audience`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let context = directory.activeContainer.mainContext
+        let live = Session(startDate: .now)
+        context.insert(live)
+        try context.save()
+
+        let recipient = try #require(DoseRecipient.other(sam, directory: directory))
+        recipient.log([(entry: DoseEntry(substance: "Caffeine", amount: 100), substance: nil)], liveSession: live)
+
+        #expect(live.audiencePeople == [sam])
+        let experience = try #require(live.sharedExperienceID)
+        let theirs = try recipient.context.fetch(FetchDescriptor<Session>())
+        #expect(theirs.map(\.sharedExperienceID) == [experience])
+        let saved = try #require(ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>()).first)
+        #expect(saved.person == sam)
+        #expect(saved.session?.id == live.id)
+    }
+
     /// Every pass a store takes as it opens, and whether it writes: a pass added without an
     /// answer here fails, and a linked profile takes only the ones that write nothing.
     @Test

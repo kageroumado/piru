@@ -3,7 +3,8 @@ import SwiftData
 
 // The journal's records. Every stored attribute and to-one relationship of each model is listed
 // here; the coverage test in `SyncStoreTests` fails when a model gains one that is not. Inverse to-many
-// sides (`Session.doses`, `Session.notes`) follow from their to-one side and are not synced.
+// sides (`Session.doses`, `Session.notes`, `Session.audience`) follow from their to-one side and are
+// not synced.
 
 extension DoseEntry: SyncRecord {
     nonisolated static let syncType = "dose"
@@ -94,6 +95,7 @@ extension Session: SyncRecord {
     nonisolated var syncDependents: [SyncDependent] {
         (doses ?? []).map { SyncDependent(record: $0, field: "session") }
             + (notes ?? []).map { SyncDependent(record: $0, field: "session") }
+            + (audience ?? []).map { SyncDependent(record: $0, field: "session") }
     }
 
     nonisolated static func makeForSync(id: UUID) -> Session {
@@ -146,6 +148,40 @@ extension SessionNote: SyncRecord {
     }
 
     nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [SessionNote] {
+        try context.fetch(FetchDescriptor())
+    }
+}
+
+/// The owner's own: outside ``SyncMembership/linkedRecordTypes``, so it syncs between the owner's
+/// devices, a linked person's share never carries it, and their devices may not write it.
+extension SessionAudienceMember: SyncRecord {
+    nonisolated static let syncType = "sessionAudience"
+
+    nonisolated var syncID: UUID {
+        id
+    }
+
+    nonisolated static let syncFields: [SyncField<SessionAudienceMember>] = [
+        .uuid("person", \.person),
+    ]
+
+    nonisolated static let syncReferences: [SyncReference<SessionAudienceMember>] = [
+        SyncReference(name: "session", targetType: Session.syncType, read: { $0.session?.id }, write: { member, target in
+            guard target == nil || target is Session else { return false }
+            member.session = target as? Session
+            return true
+        }),
+    ]
+
+    nonisolated static func makeForSync(id: UUID) -> SessionAudienceMember {
+        SessionAudienceMember(id: id, person: UUID())
+    }
+
+    nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [SessionAudienceMember] {
+        try context.fetch(FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }))
+    }
+
+    nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [SessionAudienceMember] {
         try context.fetch(FetchDescriptor())
     }
 }

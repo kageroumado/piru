@@ -464,8 +464,8 @@ nonisolated extension SyncEngine {
     ///   (``SyncMembership/linkedRecordTypes``: doses, sessions, notes) and never owner-only models
     ///   such as inventory, meds, user profile, labs, or preferences.
     /// - A linked reader with `.sessions` scope reads only sessions shared *with that specific
-    ///   person* (via `sharedExperienceIDs`, or containing records bound to them), their doses and
-    ///   notes, and every journal record bound to that person.
+    ///   person* (their audience names them, or their experience id is in `sharedExperienceIDs`),
+    ///   their doses and notes, and every journal record bound to that person.
     /// - A retired or unknown device reads nothing.
     func readable(by peer: SyncDeviceID) throws -> Set<SyncRecordKey>? {
         guard let member = membership.devices[peer], !member.retired else { return [] }
@@ -508,19 +508,23 @@ nonisolated extension SyncEngine {
         return keys
     }
 
-    /// The sessions shared with `person` (matching an experience id in `sharedExperienceIDs(person)`)
-    /// with every dose and note in them, plus the sessions `person` opened. A session `person` opened
-    /// but the owner never shared carries only its own record here: the doses and notes `person`
-    /// wrote reach them through their bound ids, and the owner's entries in it stay private. When
-    /// `includeDeleted` is set, also includes tombstoned sessions/doses/notes whose winning ledger
-    /// digests match the shared sessions.
+    /// The sessions shared with `person` with every dose and note in them, plus the sessions
+    /// `person` opened. A session is shared with them when its audience names them
+    /// (``Session/audiencePeople``) or its experience id is one of `sharedExperienceIDs(person)`.
+    /// A session `person` opened but the owner never shared carries only its own record here: the
+    /// doses and notes `person` wrote reach them through their bound ids, and the owner's entries
+    /// in it stay private. When `includeDeleted` is set, also includes tombstoned
+    /// sessions/doses/notes whose winning ledger digests match the shared sessions: a deleted
+    /// session counts when its experience id was allowed, or when an audience row of its named
+    /// `person`. The audience rows themselves are never among the keys.
     func sharedSessionRecords(for person: UUID, includeDeleted: Bool = false) throws -> Set<SyncRecordKey> {
         let allowed = sharedExperienceIDs?(person) ?? []
         let sessions = try Session.fetchAllForSync(in: context)
         var matchedSessionIDs: Set<UUID> = []
         var keys: Set<SyncRecordKey> = []
         for session in sessions {
-            guard session.sharedExperienceID.map(allowed.contains) ?? false else {
+            let inExperience = session.sharedExperienceID.map(allowed.contains) ?? false
+            guard inExperience || session.audiencePeople.contains(person) else {
                 if SyncAuthorship.isBound(session.id, to: person) {
                     keys.insert(session.syncKey)
                 }
@@ -533,8 +537,15 @@ nonisolated extension SyncEngine {
         }
         guard includeDeleted else { return keys }
         let allowedDigests = Set(allowed.map { SyncValue.uuid($0).digest })
+        let personDigest = SyncValue.uuid(person).digest
+        let audienceSessionDigests = Set(replica.ledger.records.compactMap { key, entry -> UInt64? in
+            guard key.type == SessionAudienceMember.syncType, entry.fields["person"]?.digest == personDigest else { return nil }
+            return entry.fields["session"]?.digest
+        })
         for (key, entry) in replica.ledger.records where key.type == Session.syncType {
-            if let digest = entry.fields["sharedExperienceID"]?.digest, allowedDigests.contains(digest) {
+            let inExperience = entry.fields["sharedExperienceID"].map { allowedDigests.contains($0.digest) } ?? false
+            let inAudience = entry.isGone && audienceSessionDigests.contains(SyncValue.uuid(key.id).digest)
+            if inExperience || inAudience {
                 matchedSessionIDs.insert(key.id)
                 keys.insert(key)
             }

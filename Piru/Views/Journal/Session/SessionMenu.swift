@@ -162,7 +162,7 @@ private struct SessionEditMenuItems: View {
             if hasOngoingDose || session.checkInIntervalMinutes != nil {
                 checkInMenu
             }
-            if directory.hasMultipleProfiles {
+            if SessionAudience.offersAddPeople(directory: directory) {
                 Button {
                     navigator.present(.addPeople(sessionID: session.id))
                 } label: {

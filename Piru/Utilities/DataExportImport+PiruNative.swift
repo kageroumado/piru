@@ -162,6 +162,9 @@ nonisolated struct PiruSessionData: Codable {
     /// (``Session/sharedExperienceID``); absent for a session only this
     /// profile had, and in files written before profiles.
     var sharedExperienceID: UUID?
+    /// The linked people the session is shared with (``Session/audiencePeople``),
+    /// by pairing id; absent when it is shared with nobody.
+    var audience: [UUID]?
 }
 
 /// Wire shape of one ``SessionNote``. `kind` is the raw `SessionNote.Kind`;
@@ -415,6 +418,7 @@ extension DataExportImport {
                 checkInOffered: session.checkInOffered,
                 checkInFollowsDoses: session.checkInFollowsDoses,
                 sharedExperienceID: session.sharedExperienceID,
+                audience: session.audiencePeople.isEmpty ? nil : session.audiencePeople.sorted { $0.uuidString < $1.uuidString },
             )
         }
         let orphans = allEntries
@@ -611,6 +615,9 @@ extension DataExportImport {
             if sessionData.checkInOffered == true { session.checkInOffered = true }
             if session.sharedExperienceID == nil {
                 session.sharedExperienceID = sessionData.sharedExperienceID
+            }
+            for person in sessionData.audience ?? [] {
+                session.addToAudience(person)
             }
         }
 

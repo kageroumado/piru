@@ -107,6 +107,11 @@ final class Session {
     /// the same night out. `nil` for a session only this profile had.
     var sharedExperienceID: UUID?
 
+    /// The linked people the owner shared this session with (``SessionAudienceMember``).
+    /// Cascade: an audience has no meaning outside its session.
+    @Relationship(deleteRule: .cascade, inverse: \SessionAudienceMember.session)
+    var audience: [SessionAudienceMember]?
+
     init(id: UUID = UUID(), startDate: Date, title: String? = nil, note: String? = nil) {
         self.id = id
         self.startDate = startDate

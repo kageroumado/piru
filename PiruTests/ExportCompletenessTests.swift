@@ -50,6 +50,12 @@ private enum Fields {
         field("checkInOffered", \.checkInOffered),
         field("checkInFollowsDoses", \.checkInFollowsDoses),
         field("sharedExperienceID", \.sharedExperienceID),
+        field("audience") { $0.audiencePeople == $1.audiencePeople },
+    ]
+
+    static let sessionAudienceMember: [FieldCheck<SessionAudienceMember>] = [
+        field("person", \.person),
+        field("session") { $0.session?.id == $1.session?.id },
     ]
 
     static let sessionNote: [FieldCheck<SessionNote>] = [
@@ -170,6 +176,7 @@ private enum Fields {
             "DoseEntry": Set(doseEntry.map(\.name)),
             "Session": Set(session.map(\.name)),
             "SessionNote": Set(sessionNote.map(\.name)),
+            "SessionAudienceMember": Set(sessionAudienceMember.map(\.name)),
             "DailyDoseItem": Set(dailyDoseItem.map(\.name)),
             "FavoriteSubstance": Set(favorite.map(\.name)),
             "QuickLogDose": Set(quickLogDose.map(\.name)),
@@ -198,6 +205,7 @@ private enum ExportCoverage {
 
     static let derivedFields: [String: [String: String]] = [
         "Session": ["lastDoseDate": "refreshDoseBounds recomputes it from the restored doses"],
+        "SessionAudienceMember": ["id": "a fresh id on restore: the row travels as a person in its session's audience list"],
         "InventoryItem": [
             "currentQuantity": "InventoryService.recomputeAll rebuilds it from doses and manual events",
             "lowStockNotified": "transient alert latch, reset by the recompute",
@@ -502,6 +510,8 @@ struct ExportRoundTripTests {
         session.checkInFollowsDoses = true
         session.sharedExperienceID = UUID()
         context.insert(session)
+        context.insert(SessionAudienceMember(person: UUID(), session: session))
+        context.insert(SessionAudienceMember(person: UUID(), session: session))
 
         let drink = DoseEntry(
             substance: "Alcohol", amount: 13, unit: "g", route: .insufflation, saltForm: "HCl", isomer: "d",
@@ -720,6 +730,9 @@ struct ExportRoundTripTests {
         try compare(DoseEntry.self, Fields.doseEntry, source: source, target: target) { $0.id.uuidString }
         try compare(Session.self, Fields.session, source: source, target: target) { $0.id.uuidString }
         try compare(SessionNote.self, Fields.sessionNote, source: source, target: target) { $0.id.uuidString }
+        try compare(SessionAudienceMember.self, Fields.sessionAudienceMember, source: source, target: target) {
+            "\($0.session?.id.uuidString ?? "none")/\($0.person.uuidString)"
+        }
         try compare(DailyDoseItem.self, Fields.dailyDoseItem, source: source, target: target) { $0.substance }
         try compare(FavoriteSubstance.self, Fields.favorite, source: source, target: target) { $0.substance }
         try compare(QuickLogDose.self, Fields.quickLogDose, source: source, target: target) { $0.key }
@@ -760,6 +773,7 @@ struct ExportRoundTripTests {
         try expectNonDefault(Fields.doseEntry, rows: context.fetch(FetchDescriptor()), default: DoseEntry(substance: "", amount: 0, timestamp: .distantPast))
         try expectNonDefault(Fields.session, rows: context.fetch(FetchDescriptor()), default: Session(startDate: .distantPast))
         try expectNonDefault(Fields.sessionNote, rows: context.fetch(FetchDescriptor()), default: SessionNote(timestamp: .distantPast))
+        try expectNonDefault(Fields.sessionAudienceMember, rows: context.fetch(FetchDescriptor()), default: SessionAudienceMember(person: UUID()))
         try expectNonDefault(Fields.dailyDoseItem, rows: context.fetch(FetchDescriptor()), default: DailyDoseItem(substance: "", amount: 0))
         try expectNonDefault(Fields.favorite, rows: context.fetch(FetchDescriptor()), default: FavoriteSubstance(substance: ""))
         try expectNonDefault(

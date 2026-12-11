@@ -1,9 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// Session menu ▸ Add People: the other profiles, each linkable by the session
-/// they logged around the same time. Someone with no such session gets a plain
-/// line saying so, and nothing else.
+/// Session menu ▸ Add People: every profile but the one on screen. A local profile is linked by
+/// the session it logged around the same time, and someone with no such session gets a plain line
+/// saying so. A linked profile is added to the session or taken out of it directly
+/// (``SessionAudience``), whether or not they logged anything, and their row says what they see of
+/// the journal, since adding them shares nothing by itself.
 struct AddPeopleView: View {
     let sessionID: UUID
 
@@ -12,23 +14,42 @@ struct AddPeopleView: View {
     @State private var model = AddPeopleModel()
 
     var body: some View {
+        let locals = directory.profiles.filter { $0.id != directory.activeProfileID }
+        let linked = SessionAudience.linkedPeople(directory: directory)
         List {
-            Section {
-                ForEach(directory.profiles.filter { $0.id != directory.activeProfileID }) { profile in
-                    AddPersonRow(
-                        profile: profile,
-                        state: model.states[profile.id] ?? .unknown,
-                        onAdd: { model.add(profile.id, sessionID: sessionID, context: modelContext) },
-                    )
+            if !locals.isEmpty {
+                Section {
+                    ForEach(locals) { profile in
+                        AddPersonRow(
+                            profile: profile,
+                            state: model.states[profile.id] ?? .unknown,
+                            onAdd: { model.add(profile.id, sessionID: sessionID, context: modelContext) },
+                        )
+                    }
+                } footer: {
+                    Text("Links the session each person logged around the same time.")
                 }
-            } footer: {
-                Text("Links the session each person logged around the same time.")
+            }
+            if !linked.isEmpty {
+                Section {
+                    ForEach(linked) { person in
+                        AddLinkedPersonRow(
+                            profile: person.profile,
+                            isAdded: model.audience.contains(person.id),
+                            sees: SyncPeopleModel.shared.sees(person.id),
+                            onToggle: { model.toggle(person.id, sessionID: sessionID, context: modelContext) },
+                        )
+                    }
+                }
             }
         }
         .insetGroupedListStyle()
         .navigationTitle(Text("Add People"))
         .inlineNavigationTitle()
-        .task { model.load(sessionID: sessionID, context: modelContext) }
+        .task {
+            model.load(sessionID: sessionID, context: modelContext)
+            if !linked.isEmpty { await SyncPeopleModel.shared.load() }
+        }
         .alert(
             "Couldn't Add",
             isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } }),
@@ -50,11 +71,16 @@ final class AddPeopleModel {
         case noOverlap
     }
 
+    /// Local profiles, by id.
     var states: [UUID: PersonState] = [:]
+    /// The linked profiles the session is shared with.
+    private(set) var audience: Set<UUID> = []
     var error: String?
 
     func load(sessionID: UUID, context: ModelContext) {
-        guard let experience = session(sessionID, in: context)?.sharedExperienceID else { return }
+        guard let session = session(sessionID, in: context) else { return }
+        audience = session.audiencePeople
+        guard let experience = session.sharedExperienceID else { return }
         for profile in ProfileDirectory.shared.profiles where SharedExperienceLinker.isLinked(profile.id, to: experience) {
             states[profile.id] = .inSession
         }
@@ -70,6 +96,21 @@ final class AddPeopleModel {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    /// Adds the linked profile `person` to the session, or takes them out when they are in it.
+    func toggle(_ person: UUID, sessionID: UUID, context: ModelContext) {
+        guard let session = session(sessionID, in: context) else { return }
+        do {
+            if session.audiencePeople.contains(person) {
+                try SessionAudience.remove(person, from: session)
+            } else {
+                try SessionAudience.add(person, to: session)
+            }
+        } catch {
+            self.error = error.localizedDescription
+        }
+        audience = session.audiencePeople
     }
 
     private func session(_ id: UUID, in context: ModelContext) -> Session? {
@@ -101,14 +142,57 @@ private struct AddPersonRow: View {
                 }
                 Spacer(minLength: Spacing.md)
                 if state == .inSession {
-                    Text("In this session")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
+                    InSessionLabel()
                 }
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(state == .inSession ? .isSelected : [])
+    }
+}
+
+/// A linked profile: a tap adds them to the session or takes them out. The line under the name is
+/// what the owner shares with them, chosen on their page in Sharing.
+private struct AddLinkedPersonRow: View {
+    let profile: PiruProfile
+    let isAdded: Bool
+    let sees: SyncShareScope?
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: Spacing.lg) {
+                ProfileAvatarView(profile, diameter: 30)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: profile.name)
+                        .foregroundStyle(.primary)
+                    Group {
+                        switch sees {
+                        case .everything: Text("Sees everything")
+                        case .sessions: Text("Sees sessions with them")
+                        case nil: Text("Sees nothing of your journal")
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryLabel)
+                }
+                Spacer(minLength: Spacing.md)
+                if isAdded {
+                    InSessionLabel()
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isAdded ? .isSelected : [])
+    }
+}
+
+private struct InSessionLabel: View {
+    var body: some View {
+        Text("In this session")
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
     }
 }

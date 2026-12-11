@@ -10,6 +10,7 @@ nonisolated struct SyncStore {
         Session.self,
         DoseEntry.self,
         SessionNote.self,
+        SessionAudienceMember.self,
         DailyDoseItem.self,
         DoseRoutine.self,
         RoutineOccurrence.self,

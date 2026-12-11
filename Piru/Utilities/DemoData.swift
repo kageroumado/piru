@@ -189,6 +189,7 @@ import SwiftData
         static func wipeUserData(context: ModelContext) {
             try? context.delete(model: DoseEntry.self)
             try? context.delete(model: SessionNote.self)
+            try? context.delete(model: SessionAudienceMember.self)
             try? context.delete(model: Session.self)
             try? context.delete(model: SubstanceColor.self)
             try? context.delete(model: FavoriteSubstance.self)

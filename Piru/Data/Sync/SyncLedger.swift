@@ -285,6 +285,7 @@ nonisolated extension SyncLedger {
         "session": ["sharedExperienceID"],
         "dose": ["session"],
         "sessionNote": ["session"],
+        "sessionAudience": ["session", "person"],
     ]
 
     private mutating func markDeleted(_ key: SyncRecordKey, at stamp: HybridTimestamp) {

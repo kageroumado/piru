@@ -16,6 +16,9 @@ struct DoseRecipient {
     /// The recipient's own recent doses, which their dose notifications weigh.
     let recentEntries: [DoseEntry]
     let isActive: Bool
+    /// The profiles the recipient is one of, which say whether a linked profile joins the live
+    /// session's audience.
+    var directory: ProfileDirectory = .shared
 
     /// How far back another profile's doses are read, as the quick log reads
     /// the active profile's (``QuickLogContentModel/recentEntriesSpan``).
@@ -44,6 +47,7 @@ struct DoseRecipient {
             colors: (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? [],
             recentEntries: recentDoses(in: context),
             isActive: false,
+            directory: directory,
         )
     }
 
@@ -66,7 +70,9 @@ struct DoseRecipient {
 
     /// Logs `batch` into this journal. For someone else, the sessions their
     /// doses join or open are linked to `liveSession` (the active profile's
-    /// running session, if any) as one shared experience.
+    /// running session, if any) as one shared experience, and a linked profile
+    /// joins the live session's audience (``SessionAudience``), so the session
+    /// is shared with them under Only Sessions with them by either route.
     func log(
         _ batch: [(entry: DoseEntry, substance: Substance?)],
         liveSession: Session?,
@@ -89,8 +95,11 @@ struct DoseRecipient {
         }
         guard !isActive else { return commit() }
         ProfileScope.$pinned.withValue(profileID, operation: commit)
-        // The link set on the live session lives in the active store, which the
-        // commit above did not save.
+        if let liveSession, SessionAudience.canHold(profileID, directory: directory) {
+            liveSession.addToAudience(profileID)
+        }
+        // The link and the audience set on the live session live in the active
+        // store, which the commit above did not save.
         try? liveSession?.modelContext?.save()
     }
 }
