@@ -5817,7 +5817,124 @@
         }
       }
     },
+    "%@ is in Profiles already." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya está en Perfiles."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ya está en Perfiles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est déjà dans Profils."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님은 이미 프로필에 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ já está em Perfis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ уже в разделе «Профили»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zaten Profiller’de."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已在“个人资料”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已在「個人檔案」中。"
+          }
+        }
+      }
+    },
+    "%@ is in Profiles now. No device was added." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ahora está en Perfiles. No se agregó ningún dispositivo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ahora está en Perfiles. No se agregó ningún dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est maintenant dans Profils. Aucun appareil n’a été ajouté."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 %@님이 프로필에 있습니다. 추가된 기기는 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ agora está em Perfis. Nenhum dispositivo foi adicionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ теперь в разделе «Профили». Ни одно устройство не добавлено."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ artık Profiller’de. Hiçbir cihaz eklenmedi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”现已在“个人资料”中。没有添加任何设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」現已在「個人檔案」中。沒有加入任何裝置。"
+          }
+        }
+      }
+    },
     "%@ is in Sharing already." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5992,6 +6109,7 @@
       }
     },
     "%@ is under Sharing now. No device was added." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -6049,7 +6167,66 @@
         }
       }
     },
+    "%@ isn't in Profiles yet. Adding this adds them, so you can share back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’est pas encore dans Profils. L’ajouter ici l’y ajoute, pour que tu puisses partager en retour."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님은 아직 프로필에 없습니다. 이 항목을 추가하면 프로필에도 추가되어 나도 공유할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ainda não está em Perfis. Isto adiciona a pessoa, para você poder compartilhar de volta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ещё не в разделе «Профили». Это приглашение добавит туда этого человека, и ты сможешь делиться в ответ."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ henüz Profiller’de değil. Bunu eklemek onu da ekler, böylece sen de paylaşabilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”还不在“个人资料”中。添加后，你也能向对方共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」還不在「個人檔案」中。加入後，你也能分享給對方。"
+          }
+        }
+      }
+    },
     "%@ isn't in Sharing yet. Adding this adds them, so you can share back." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -6698,6 +6875,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 模型估計活躍至約 %@"
+          }
+        }
+      }
+    },
+    "%@ needs your invite to add you back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita tu invitación para añadirte."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ necesita tu invitación para añadirte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a besoin de ton invitation pour t’ajouter."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@님이 나를 추가하려면 내 초대가 필요해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ precisa do seu convite para adicionar você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы добавить тебя, %@ нужно твоё приглашение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seni eklemek için davetine ihtiyaç duyuyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”需要你的邀请才能添加你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」需要你的邀請才能加入你。"
           }
         }
       }
@@ -32093,6 +32328,7 @@
       }
     },
     "Add someone to share with" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -37029,6 +37265,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在鴉片類之上疊加酒精、苯二氮平類或其他中樞抑制藥，會提高呼吸停止的風險。"
+          }
+        }
+      }
+    },
+    "alcohol.strength" : {
+      "comment" : "Alcohol drink: percentage of alcohol by volume",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strength"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degré d’alcool"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浓度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
           }
         }
       }
@@ -42686,6 +42988,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這兩部裝置都是你的嗎？"
+          }
+        }
+      }
+    },
+    "Are you sure you want to remove this entry?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres eliminar este registro?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres eliminar este registro?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voulez-vous vraiment supprimer cette entrée ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 항목을 삭제하시겠습니까?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem certeza de que deseja remover este registro?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы уверены, что хотите удалить эту запись?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kaydı kaldırmak istediğinizden emin misiniz?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定要删除此条目吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定要刪除此條目嗎？"
           }
         }
       }
@@ -84676,6 +85036,7 @@
       }
     },
     "Each of you chooses what the other sees." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -84734,6 +85095,7 @@
       }
     },
     "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -110296,6 +110658,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隱藏類別"
+          }
+        }
+      }
+    },
+    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées masquées restent enregistrées, et la recherche, les exports et le reste des Analyses les incluent toujours. Analyses ▸ Utilisation ne compte jamais les compléments ni les doses notées depuis un médicament silencieux, et laisse de côté les médicaments masqués ici. Activité les affiche toujours sous leur propre classe, et les doses d’un médicament silencieux sous Complément."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 기록도 그대로 남으며, 검색, 내보내기, 나머지 인사이트에는 계속 포함됩니다. 인사이트 ▸ 사용은 보충제와 조용한 약에서 기록한 복용량을 늘 집계에서 빼고, 여기서 숨긴 약도 뺍니다. 활성에서는 여전히 각자의 계열로 보여 주며, 조용한 약의 복용량은 보충제 아래에 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros ocultos continuam salvos, e a busca, as exportações e o restante das Análises ainda os incluem. Análises ▸ Uso nunca conta suplementos nem doses registradas de um medicamento Silencioso, e deixa de fora os medicamentos ocultos aqui. Atividade ainda os mostra na própria classe, e as doses de um medicamento Silencioso em Suplemento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрытые записи остаются записанными, а поиск, экспорт и остальная аналитика их по-прежнему включают. «Аналитика ▸ Использование» никогда не учитывает добавки и дозы тихих препаратов и не учитывает препараты, скрытые здесь. В разделе «Активность» они по-прежнему показаны по своим классам, а дозы тихих препаратов — в классе «Добавка»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli kayıtlar silinmez. Arama, Analizler ve dışa aktarımlar bunları içermeye devam eder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。"
           }
         }
       }
@@ -147094,6 +147514,238 @@
         }
       }
     },
+    "New Profile on This iPad" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este iPad"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este iPad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau profil sur cet iPad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPad에 새 프로필"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo perfil neste iPad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый профиль на этом iPad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPad’de yeni profil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 iPad 上新建个人资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這部 iPad 上新增個人檔案"
+          }
+        }
+      }
+    },
+    "New Profile on This iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este iPhone"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau profil sur cet iPhone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에 새 프로필"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo perfil neste iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый профиль на этом iPhone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone’da yeni profil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 iPhone 上新建个人资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這支 iPhone 上新增個人檔案"
+          }
+        }
+      }
+    },
+    "New Profile on This Mac" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en esta Mac"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau profil sur ce Mac"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에 새 프로필"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo perfil neste Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый профиль на этом Mac"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac’te yeni profil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上新建个人资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這部 Mac 上新增個人檔案"
+          }
+        }
+      }
+    },
+    "New Profile on This Phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este teléfono"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil en este teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau profil sur ce téléphone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 폰에 새 프로필"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo perfil neste celular"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый профиль на этом телефоне"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefonda yeni profil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这部手机上新建个人资料"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這支手機上新增個人檔案"
+          }
+        }
+      }
+    },
     "New Session" : {
       "localizations" : {
         "es" : {
@@ -161373,6 +162025,64 @@
         }
       }
     },
+    "Only in Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement dans ton journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 저널에서만"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só no seu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в твоём журнале"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca senin günlüğünde"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你的日记中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你的日記中"
+          }
+        }
+      }
+    },
     "Only Sessions with %@" : {
       "localizations" : {
         "es" : {
@@ -163226,6 +163936,7 @@
       }
     },
     "Opens Sharing" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -187142,6 +187853,64 @@
         }
       }
     },
+    "Remove Entry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar registro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’entrée"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 삭제"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover registro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить запись"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydı kaldır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除条目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除條目"
+          }
+        }
+      }
+    },
     "Remove Existing Backup" : {
       "localizations" : {
         "es" : {
@@ -198919,6 +199688,64 @@
         }
       }
     },
+    "Sees nothing of your journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ve nada de tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ve nada de tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne voit rien de ton journal"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 저널을 볼 수 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não vê nada do seu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не видит твой журнал"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğünden hiçbir şey görmez"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看不到你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看不到你的日記"
+          }
+        }
+      }
+    },
     "Sees sessions with them" : {
       "localizations" : {
         "es" : {
@@ -202811,6 +203638,7 @@
       }
     },
     "Setting up another device of yours? %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -203155,6 +203983,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "嚴重"
+          }
+        }
+      }
+    },
+    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chute sévère de la tension artérielle. Les deux relâchent les vaisseaux sanguins par la même voie du monoxyde d’azote, ce qui peut provoquer un malaise ou priver le cœur d’oxygène. La notice du sildénafil exclut les nitrates et les nitrites sous toutes leurs formes, poppers compris."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈압이 심하게 떨어집니다. 둘 다 같은 산화질소 경로로 혈관을 이완시켜 실신하거나 심장에 산소가 부족해질 수 있습니다. 실데나필 허가사항은 팝퍼스를 포함해 어떤 형태의 질산염·아질산염과도 함께 쓰지 못하게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda grave da pressão arterial. Os dois relaxam os vasos sanguíneos pela mesma via do óxido nítrico, o que pode causar desmaio ou deixar o coração sem oxigênio. A bula da sildenafila exclui nitratos e nitritos em qualquer forma, poppers incluídos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резкое падение давления. Оба расширяют сосуды через один и тот же путь оксида азота, что может вызвать обморок или кислородное голодание сердца. Инструкция силденафила запрещает нитраты и нитриты в любой форме, включая попперсы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的說明書禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。"
           }
         }
       }
@@ -205188,6 +206074,7 @@
       }
     },
     "Shared with You" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -212339,6 +213226,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "了解你的人比你想像的更能提供幫助。你不必解釋一切。只是聽到熟悉的聲音就有幫助。"
+          }
+        }
+      }
+    },
+    "Someone with Their Own Device" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien con su propio dispositivo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien con su propio dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un avec son propre appareil"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자기 기기가 있는 사람"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguém com o próprio dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Человек со своим устройством"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi cihazı olan biri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有自己设备的人"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有自己裝置的人"
           }
         }
       }
@@ -226193,6 +227138,64 @@
         }
       }
     },
+    "That key doesn't open this backup." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre esta copia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa clave no abre esta copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette clé n’ouvre pas cette sauvegarde."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 키는 이 백업을 열지 못합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa chave não abre este backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ключ не открывает эту резервную копию."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu anahtar bu yedeği açmıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这把密钥打不开这份备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這把金鑰打不開這份備份。"
+          }
+        }
+      }
+    },
     "That passcode is taken. Pick another." : {
       "localizations" : {
         "es" : {
@@ -231794,6 +232797,64 @@
         }
       }
     },
+    "Their Own Devices" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sus propios dispositivos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En sus propios dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur leurs propres appareils"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각자의 기기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos próprios dispositivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На своих устройствах"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi cihazlarında"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在各自的设备上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在各自的裝置上"
+          }
+        }
+      }
+    },
     "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -232871,6 +233932,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此備份已加密。請輸入建立它時使用的密碼短語。"
+          }
+        }
+      }
+    },
+    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde s’ouvre avec la clé de sauvegarde de l’appareil qui l’a faite : les 64 caractères que cet appareil affiche sous Afficher la clé de sauvegarde."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 백업은 백업을 만든 기기의 백업 키로 열립니다. 그 기기에서 백업 키 보기를 눌렀을 때 나오는 64자입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este backup abre com a chave do backup do dispositivo que o fez: os 64 caracteres que esse dispositivo mostra em Mostrar chave do backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта резервная копия открывается ключом резервной копии устройства, которое её сделало: 64 символа, которые это устройство показывает под «Показать ключ резервной копии»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yedek, onu oluşturan cihazın yedek anahtarıyla açılır: o cihazın “Yedek anahtarını göster” altında gösterdiği 64 karakter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份备份要用制作它的那台设备的备份密钥才能打开：也就是那台设备在“显示备份密钥”中显示的 64 个字符。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這份備份要用製作它的那部裝置的備份金鑰才能打開：也就是那部裝置在「顯示備份金鑰」中顯示的 64 個字元。"
           }
         }
       }
@@ -263128,1058 +264247,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "μ-鴉片受體（MOR）完全促效劑"
-          }
-        }
-      }
-    },
-    "alcohol.strength" : {
-      "comment" : "Alcohol drink: percentage of alcohol by volume",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Strength"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concentración"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concentración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Degré d’alcool"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "함량"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concentração"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Крепость"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güç"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浓度"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "濃度"
-          }
-        }
-      }
-    },
-    "Are you sure you want to remove this entry?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Seguro que quieres eliminar este registro?"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Seguro que quieres eliminar este registro?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voulez-vous vraiment supprimer cette entrée ?"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 항목을 삭제하시겠습니까?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tem certeza de que deseja remover este registro?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вы уверены, что хотите удалить эту запись?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu kaydı kaldırmak istediğinizden emin misiniz?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确定要删除此条目吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定要刪除此條目嗎？"
-          }
-        }
-      }
-    },
-    "Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los registros ocultos se conservan, y la búsqueda, las exportaciones y el resto de Tendencias los siguen incluyendo. Tendencias ▸ Uso nunca cuenta los suplementos ni las dosis de medicamentos silenciosos, y deja fuera los fármacos ocultos aquí. Actividad los sigue mostrando bajo su propia clase, y las dosis de medicamentos silenciosos, bajo Suplemento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les entrées masquées restent enregistrées, et la recherche, les exports et le reste des Analyses les incluent toujours. Analyses ▸ Utilisation ne compte jamais les compléments ni les doses notées depuis un médicament silencieux, et laisse de côté les médicaments masqués ici. Activité les affiche toujours sous leur propre classe, et les doses d’un médicament silencieux sous Complément."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "숨긴 기록도 그대로 남으며, 검색, 내보내기, 나머지 인사이트에는 계속 포함됩니다. 인사이트 ▸ 사용은 보충제와 조용한 약에서 기록한 복용량을 늘 집계에서 빼고, 여기서 숨긴 약도 뺍니다. 활성에서는 여전히 각자의 계열로 보여 주며, 조용한 약의 복용량은 보충제 아래에 보여 줍니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os registros ocultos continuam salvos, e a busca, as exportações e o restante das Análises ainda os incluem. Análises ▸ Uso nunca conta suplementos nem doses registradas de um medicamento Silencioso, e deixa de fora os medicamentos ocultos aqui. Atividade ainda os mostra na própria classe, e as doses de um medicamento Silencioso em Suplemento."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Скрытые записи остаются записанными, а поиск, экспорт и остальная аналитика их по-прежнему включают. «Аналитика ▸ Использование» никогда не учитывает добавки и дозы тихих препаратов и не учитывает препараты, скрытые здесь. В разделе «Активность» они по-прежнему показаны по своим классам, а дозы тихих препаратов — в классе «Добавка»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gizli kayıtlar silinmez. Arama, Analizler ve dışa aktarımlar bunları içermeye devam eder."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐藏的记录仍会保留，搜索、导出和洞察的其他部分依然包含它们。“洞察 ▸ 使用”从不计入膳食补充剂和记为静默用药的剂量，也不计入这里隐藏的药品；“活动”中仍按各自类别显示它们，记为静默用药的剂量显示在“膳食补充剂”下。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隱藏的記錄仍會保留，搜尋、匯出和洞察的其他部分依然包含它們。「洞察 ▸ 使用」從不計入膳食補充劑和記為靜默用藥的劑量，也不計入這裡隱藏的藥品；「活動」中仍按各自類別顯示它們，記為靜默用藥的劑量顯示在「膳食補充劑」下。"
-          }
-        }
-      }
-    },
-    "Remove Entry" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar registro"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar registro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer l’entrée"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기록 삭제"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover registro"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удалить запись"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydı kaldır"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除条目"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除條目"
-          }
-        }
-      }
-    },
-    "That key doesn't open this backup." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esa clave no abre esta copia."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esa clave no abre esta copia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette clé n’ouvre pas cette sauvegarde."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그 키는 이 백업을 열지 못합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essa chave não abre este backup."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот ключ не открывает эту резервную копию."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu anahtar bu yedeği açmıyor."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这把密钥打不开这份备份。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這把金鑰打不開這份備份。"
-          }
-        }
-      }
-    },
-    "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta copia se abre con la clave de la copia del dispositivo que la hizo: los 64 caracteres que ese dispositivo muestra en Mostrar la clave de la copia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette sauvegarde s’ouvre avec la clé de sauvegarde de l’appareil qui l’a faite : les 64 caractères que cet appareil affiche sous Afficher la clé de sauvegarde."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 백업은 백업을 만든 기기의 백업 키로 열립니다. 그 기기에서 백업 키 보기를 눌렀을 때 나오는 64자입니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este backup abre com a chave do backup do dispositivo que o fez: os 64 caracteres que esse dispositivo mostra em Mostrar chave do backup."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Эта резервная копия открывается ключом резервной копии устройства, которое её сделало: 64 символа, которые это устройство показывает под «Показать ключ резервной копии»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu yedek, onu oluşturan cihazın yedek anahtarıyla açılır: o cihazın “Yedek anahtarını göster” altında gösterdiği 64 karakter."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这份备份要用制作它的那台设备的备份密钥才能打开：也就是那台设备在“显示备份密钥”中显示的 64 个字符。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這份備份要用製作它的那部裝置的備份金鑰才能打開：也就是那部裝置在「顯示備份金鑰」中顯示的 64 個字元。"
-          }
-        }
-      }
-    },
-    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chute sévère de la tension artérielle. Les deux relâchent les vaisseaux sanguins par la même voie du monoxyde d’azote, ce qui peut provoquer un malaise ou priver le cœur d’oxygène. La notice du sildénafil exclut les nitrates et les nitrites sous toutes leurs formes, poppers compris."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "혈압이 심하게 떨어집니다. 둘 다 같은 산화질소 경로로 혈관을 이완시켜 실신하거나 심장에 산소가 부족해질 수 있습니다. 실데나필 허가사항은 팝퍼스를 포함해 어떤 형태의 질산염·아질산염과도 함께 쓰지 못하게 합니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queda grave da pressão arterial. Os dois relaxam os vasos sanguíneos pela mesma via do óxido nítrico, o que pode causar desmaio ou deixar o coração sem oxigênio. A bula da sildenafila exclui nitratos e nitritos em qualquer forma, poppers incluídos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Резкое падение давления. Оба расширяют сосуды через один и тот же путь оксида азота, что может вызвать обморок или кислородное голодание сердца. Инструкция силденафила запрещает нитраты и нитриты в любой форме, включая попперсы."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的說明書禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。"
-          }
-        }
-      }
-    },
-    "New Profile on This iPhone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este iPhone"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este iPhone"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil sur cet iPhone"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPhone에 새 프로필"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo perfil neste iPhone"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый профиль на этом iPhone"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu iPhone’da yeni profil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 iPhone 上新建个人资料"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在這支 iPhone 上新增個人檔案"
-          }
-        }
-      }
-    },
-    "New Profile on This iPad" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este iPad"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este iPad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil sur cet iPad"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 iPad에 새 프로필"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo perfil neste iPad"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый профиль на этом iPad"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu iPad’de yeni profil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 iPad 上新建个人资料"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在這部 iPad 上新增個人檔案"
-          }
-        }
-      }
-    },
-    "New Profile on This Mac" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en esta Mac"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este Mac"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil sur ce Mac"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 Mac에 새 프로필"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo perfil neste Mac"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый профиль на этом Mac"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Mac’te yeni profil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这台 Mac 上新建个人资料"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在這部 Mac 上新增個人檔案"
-          }
-        }
-      }
-    },
-    "New Profile on This Phone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este teléfono"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo perfil en este teléfono"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau profil sur ce téléphone"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 폰에 새 프로필"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Novo perfil neste celular"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый профиль на этом телефоне"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu telefonda yeni profil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在这部手机上新建个人资料"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在這支手機上新增個人檔案"
-          }
-        }
-      }
-    },
-    "Someone with Their Own Device" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alguien con su propio dispositivo"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alguien con su propio dispositivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quelqu’un avec son propre appareil"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자기 기기가 있는 사람"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alguém com o próprio dispositivo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Человек со своим устройством"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi cihazı olan biri"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有自己设备的人"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有自己裝置的人"
-          }
-        }
-      }
-    },
-    "Their Own Devices" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En sus propios dispositivos"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En sus propios dispositivos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur leurs propres appareils"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "각자의 기기"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nos próprios dispositivos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На своих устройствах"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi cihazlarında"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在各自的设备上"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在各自的裝置上"
-          }
-        }
-      }
-    },
-    "%@ is in Profiles already." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ya está en Perfiles."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ya está en Perfiles."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ est déjà dans Profils."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@님은 이미 프로필에 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ já está em Perfis."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ уже в разделе «Профили»."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ zaten Profiller’de."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”已在“个人资料”中。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」已在「個人檔案」中。"
-          }
-        }
-      }
-    },
-    "%@ is in Profiles now. No device was added." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ahora está en Perfiles. No se agregó ningún dispositivo."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ahora está en Perfiles. No se agregó ningún dispositivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ est maintenant dans Profils. Aucun appareil n’a été ajouté."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 %@님이 프로필에 있습니다. 추가된 기기는 없습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ agora está em Perfis. Nenhum dispositivo foi adicionado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ теперь в разделе «Профили». Ни одно устройство не добавлено."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ artık Profiller’de. Hiçbir cihaz eklenmedi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”现已在“个人资料”中。没有添加任何设备。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」現已在「個人檔案」中。沒有加入任何裝置。"
-          }
-        }
-      }
-    },
-    "%@ isn't in Profiles yet. Adding this adds them, so you can share back." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún no está en Perfiles. Al agregar esto, también se agrega esa persona, para que puedas compartir con ella."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ n’est pas encore dans Profils. L’ajouter ici l’y ajoute, pour que tu puisses partager en retour."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@님은 아직 프로필에 없습니다. 이 항목을 추가하면 프로필에도 추가되어 나도 공유할 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ainda não está em Perfis. Isto adiciona a pessoa, para você poder compartilhar de volta."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ещё не в разделе «Профили». Это приглашение добавит туда этого человека, и ты сможешь делиться в ответ."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ henüz Profiller’de değil. Bunu eklemek onu da ekler, böylece sen de paylaşabilirsin."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”还不在“个人资料”中。添加后，你也能向对方共享。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」還不在「個人檔案」中。加入後，你也能分享給對方。"
-          }
-        }
-      }
-    },
-    "Sees nothing of your journal" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ve nada de tu diario"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ve nada de tu diario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne voit rien de ton journal"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 저널을 볼 수 없음"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não vê nada do seu diário"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не видит твой журнал"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlüğünden hiçbir şey görmez"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "看不到你的日记"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "看不到你的日記"
-          }
-        }
-      }
-    },
-    "Only in Your Journal" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en tu diario"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en tu diario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uniquement dans ton journal"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 저널에서만"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só no seu diário"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только в твоём журнале"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnızca senin günlüğünde"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅在你的日记中"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅在你的日記中"
           }
         }
       }

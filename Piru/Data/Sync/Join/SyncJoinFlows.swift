@@ -215,7 +215,7 @@ final class SyncDevicesModel {
     /// seconds while open, so each field is set only when its value changed: an `@Observable`
     /// set notifies its readers even when the value is equal.
     func load() async {
-        let coordinator = SyncCoordinator.shared
+        let coordinator = await SyncCoordinator.shared
         var unreadable = await coordinator.membershipUnreadable
         let accountMerge = await coordinator.accountMerge
         let mergeUndo = SyncMergeUndoStore.current()

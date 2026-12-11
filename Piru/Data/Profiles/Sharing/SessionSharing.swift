@@ -362,6 +362,22 @@ enum ShareReceiver {
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
     ) throws -> PiruPerson {
+        let person = try file(
+            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory, identities: identities,
+        )
+        // The mailboxes shared with them are derived from the identity of the profile paired as,
+        // which someone who opened an invite link has not made an invite from yet.
+        if let pairedAs = person.pairedAs {
+            _ = try? identities.identity(for: pairedAs)
+        }
+        return person
+    }
+
+    /// Files the person `code` names, or the one already filed for it.
+    private static func file(
+        _ code: PairingCode, replacingKey: Bool, scanned: Bool, localName: String?,
+        directory: ProfileDirectory, identities: ShareIdentityStore,
+    ) throws -> PiruPerson {
         let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
         guard !own else { throw SessionSharingError.ownCode }
         let shownTo = scanned ? code.shownTo.flatMap { id in
@@ -375,15 +391,9 @@ enum ShareReceiver {
             )
         }
         let known = directory.person(id: code.personID)
-        let person = try directory.savePerson(
+        return try directory.savePerson(
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
-        // The mailboxes shared with them are derived from the identity of the profile paired as,
-        // which someone who opened an invite link has not made an invite from yet.
-        if let pairedAs = person.pairedAs {
-            _ = try? identities.identity(for: pairedAs)
-        }
-        return person
     }
 }

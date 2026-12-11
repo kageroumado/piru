@@ -1402,6 +1402,18 @@
         }
       }
     },
+    "alcohol.strength" : {
+      "comment" : "Alcohol drink: percentage of alcohol by volume",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
     "All taken" : {
       "localizations" : {
         "es" : {
@@ -9261,6 +9273,7 @@
       }
     },
     "Strength" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
