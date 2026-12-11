@@ -205,8 +205,7 @@ private struct SettingsScreenView: View {
 
     var body: some View {
         switch screen {
-        case .sharing: SharingView()
-        case .profiles:
+        case .sharing, .profiles:
             #if os(Android)
                 SharingView()
             #else
