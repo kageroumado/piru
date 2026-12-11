@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 #if !os(Android)
     import CoreGraphics
     import ImageIO
