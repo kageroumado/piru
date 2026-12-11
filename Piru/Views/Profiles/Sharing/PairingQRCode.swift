@@ -71,7 +71,7 @@ struct ShareNameSection: View {
 #if os(Android)
     /// Your Name on Android, where Settings has no Profiles screen to change it on: the name
     /// people see on your invite and on what you share.
-    struct OwnerNameSection: View {
+    struct YourNameSection: View {
         @Environment(\.profileDirectory) private var directory
         @State private var name = ""
         @FocusState private var focused: Bool

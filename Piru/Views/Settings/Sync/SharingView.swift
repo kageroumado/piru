@@ -83,7 +83,7 @@ import SwiftUI
                     }
                 }
                 .listRowBackground(CardBackground())
-                OwnerNameSection()
+                YourNameSection()
             }
             .task(id: directory.showsSyncedOwnerJournal) {
                 introductions.load()

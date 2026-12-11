@@ -155,16 +155,6 @@ nonisolated struct AndroidMeasurementFormat {
     }
 }
 
-extension LocalizedStringResource {
-    /// `init(_:defaultValue:comment:)` with the default given as a string: the bridge's own takes
-    /// an `AndroidStringInterpolation`, which no string literal makes.
-    init(_ key: StaticString, defaultValue: String, comment: StaticString? = nil) {
-        var value = AndroidStringInterpolation(literalCapacity: defaultValue.utf8.count, interpolationCount: 0)
-        value.appendLiteral(defaultValue)
-        self.init(key, defaultValue: value, comment: comment)
-    }
-}
-
 nonisolated extension Measurement where UnitType: Dimension {
     func formatted(_ format: AndroidMeasurementFormat) -> String {
         "\(value.formatted(format.numberStyle)) \(unit.symbol)"

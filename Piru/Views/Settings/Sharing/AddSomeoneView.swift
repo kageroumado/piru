@@ -228,7 +228,7 @@ private struct AddApartSections: View {
                 .listRowBackground(Color.clear)
                 AddSomeoneSections(intake: intake)
                 if !ShareNameSection.isNeeded(directory.activeProfile) {
-                    OwnerNameSection()
+                    YourNameSection()
                 }
                 if directory.showsSyncedOwnerJournal {
                     Section {} footer: {
