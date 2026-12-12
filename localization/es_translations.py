@@ -4019,7 +4019,7 @@ ES = {
     "Log an Injection": "Registrar una inyección",
     "Piru is on the App Store": "Piru ya está en la App Store",
     "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.": "Es la misma app con el mismo diario. Instálala desde la App Store y sustituirá a esta, con todo lo que has registrado.",
-    "TestFlight still gets new versions first, so stay if you like trying them.": "TestFlight sigue recibiendo las versiones nuevas primero, así que quédate si te gusta probarlas.",
+    "From now on, updates come mainly through the App Store.": "A partir de ahora, las actualizaciones llegan sobre todo por la App Store.",
     "Open App Store": "Abrir la App Store",
     "Stay on TestFlight": "Quedarme en TestFlight",
     "Your TestFlight skins stayed behind": "Tus temas de TestFlight se quedaron atrás",

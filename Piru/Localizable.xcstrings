@@ -103500,6 +103500,64 @@
         }
       }
     },
+    "From now on, updates come mainly through the App Store." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las actualizaciones llegan sobre todo por la App Store."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, las actualizaciones llegan sobre todo por la App Store."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, les mises à jour arrivent surtout par l’App Store."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 업데이트는 주로 App Store로 제공됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De agora em diante, as atualizações chegam principalmente pela App Store."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь обновления выходят в основном через App Store."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra güncellemeler çoğunlukla App Store’dan gelecek."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今后的更新主要通过 App Store 发布。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後的更新主要透過 App Store 發布。"
+          }
+        }
+      }
+    },
     "From the name" : {
       "localizations" : {
         "es" : {
@@ -226501,6 +226559,7 @@
       }
     },
     "TestFlight still gets new versions first, so stay if you like trying them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

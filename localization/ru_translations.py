@@ -2832,7 +2832,7 @@ RU = {
     "Nothing was charged. You can try again.": "Ничего не списано. Можешь попробовать снова.",
     "Piru is on the App Store": "Piru в App Store",
     "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.": "Это то же приложение с тем же журналом. Установи его из App Store, и оно заменит это, сохранив все твои записи.",
-    "TestFlight still gets new versions first, so stay if you like trying them.": "TestFlight по-прежнему получает новые версии первым, так что оставайся, если нравится пробовать.",
+    "From now on, updates come mainly through the App Store.": "Теперь обновления выходят в основном через App Store.",
     "Open App Store": "Открыть App Store",
     "Stay on TestFlight": "Остаться в TestFlight",
     "Your TestFlight skins stayed behind": "Твои темы из TestFlight остались позади",

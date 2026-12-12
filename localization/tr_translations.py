@@ -3560,7 +3560,7 @@ TR: dict[str, str] = {
     "Terms of Use": "Kullanım koşulları",
     "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.": "TestFlight sürümlerinde artık ücretli temalar yok, bu yüzden Piru burada kendi görünümüne döndü. App Store sürümünde tüm temalar var ve geçiş yaptığında günlüğün de seninle gelir.",
     "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.": "TestFlight sürümlerinde artık ücretli temalar yok. App Store sürümünde tüm temalar var ve geçiş yaptığında günlüğün de seninle gelir.",
-    "TestFlight still gets new versions first, so stay if you like trying them.": "Yeni sürümler hâlâ önce TestFlight’a geliyor, denemeyi seviyorsan kal.",
+    "From now on, updates come mainly through the App Store.": "Bundan sonra güncellemeler çoğunlukla App Store’dan gelecek.",
     "Testosterone": "Testosteron",
     "Testosterone (suppression)": "Testosteron (baskılanma)",
     "Testosterone aromatizes to estradiol, so E2 often rises on T. The conversion is person-specific, so Piru plots your measured points rather than modeling it.": "Testosteron östradiole aromatize olur, bu yüzden T kullanırken E2 sıkça yükselir. Dönüşüm kişiye özgüdür; bu nedenle Piru modellemek yerine ölçtüğün noktaları çizer.",

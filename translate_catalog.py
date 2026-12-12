@@ -6027,9 +6027,9 @@ T = {
         "同一个 App，同一本日记。从 App Store 安装后会替换掉这个版本，你记录的一切都会保留。",
         "同一個 App，同一本日記。從 App Store 安裝後會取代這個版本，你記錄的一切都會保留。",
     ),
-    "TestFlight still gets new versions first, so stay if you like trying them.": (
-        "TestFlight 仍会最先收到新版本，喜欢抢先试用的话就留下吧。",
-        "TestFlight 仍會最先收到新版本，喜歡搶先試用的話就留下吧。",
+    "From now on, updates come mainly through the App Store.": (
+        "今后的更新主要通过 App Store 发布。",
+        "今後的更新主要透過 App Store 發布。",
     ),
     "Open App Store": (
         "打开 App Store",
@@ -11725,7 +11725,7 @@ if __name__ == "__main__":
         "Nothing was charged. You can try again.",
         "Piru is on the App Store",
         "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.",
-        "TestFlight still gets new versions first, so stay if you like trying them.",
+        "From now on, updates come mainly through the App Store.",
         "Open App Store",
         "Stay on TestFlight",
         "Your TestFlight skins stayed behind",

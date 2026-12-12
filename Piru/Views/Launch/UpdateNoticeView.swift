@@ -244,7 +244,7 @@ private struct AppStoreReleaseNoticeView: View {
                 if lostSkins {
                     Text("Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.")
                 }
-                Text("TestFlight still gets new versions first, so stay if you like trying them.")
+                Text("From now on, updates come mainly through the App Store.")
             }
         } actions: {
             GlassPillButton(title: "Open App Store") {

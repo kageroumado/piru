@@ -3444,7 +3444,7 @@ PT_BR: dict[str, str] = {
     "Terms of Use": "Termos de uso",
     "TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.": "As versões do TestFlight não têm mais temas pagos, então aqui o Piru volta ao visual dele. A versão da App Store tem todos os temas, e seu diário vai com você quando trocar.",
     "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.": "As versões do TestFlight não têm mais temas pagos. A versão da App Store tem todos os temas, e seu diário vai com você quando trocar.",
-    "TestFlight still gets new versions first, so stay if you like trying them.": "O TestFlight continua recebendo as versões novas primeiro, então fique se você gosta de testá-las.",
+    "From now on, updates come mainly through the App Store.": "De agora em diante, as atualizações chegam principalmente pela App Store.",
     "Testosterone": "Testosterona",
     "Testosterone (suppression)": "Testosterona (supressão)",
     "Testosterone aromatizes to estradiol, so E2 often rises on T. The conversion is person-specific, so Piru plots your measured points rather than modeling it.": "A testosterona é aromatizada em estradiol, então o E2 costuma subir durante o uso de T. A conversão varia de pessoa para pessoa, por isso o Piru plota seus pontos medidos em vez de modelá-la.",

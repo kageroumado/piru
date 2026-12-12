@@ -4,7 +4,8 @@ import SwiftData
 /// Something a new build has to tell the people already using the app: a
 /// change that needs a decision, a migration, what's new. The App Store has no
 /// TestFlight-style "what to test" sheet and its release notes go unread, so
-/// the app says it itself — once, at launch, through ``LaunchSheetModifier``.
+/// the app says it itself — once, at launch, through ``LaunchSheetModifier``,
+/// or once a day for a notice that ``repeatsDaily``.
 ///
 /// To add one: a case, its ``introducedInBuild``, its ``isEligible(in:)`` rule,
 /// and a page in ``UpdateNoticeView``. Declaration order is priority.
@@ -13,8 +14,9 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     case journalArrived
     /// Substance colors follow class; existing colors can move or stay.
     case classColors
-    /// A TestFlight build: Piru is on the App Store, and TestFlight skins stay
-    /// in TestFlight.
+    /// A TestFlight build: Piru is on the App Store, updates come mainly
+    /// through it, and TestFlight skins stay in TestFlight. Shown every day the
+    /// app is opened until the person moves.
     case appStoreRelease
     /// An App Store install that replaced a TestFlight one, which left its
     /// skins behind.
@@ -46,16 +48,31 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Whether the notice comes back on the first open of each day for as long
+    /// as it is eligible, instead of once.
+    var repeatsDaily: Bool {
+        self == .appStoreRelease
+    }
+
     // MARK: - Bookkeeping
 
     private var seenKey: String { "updateNotice.\(rawValue).seen" }
+    private var lastSeenKey: String { "updateNotice.\(rawValue).lastSeen" }
 
+    /// Seen at all for a one-time notice; seen today for one that repeats daily.
     var hasBeenSeen: Bool {
-        UserDefaults.standard.bool(forKey: seenKey)
+        let defaults = UserDefaults.standard
+        guard repeatsDaily else { return defaults.bool(forKey: seenKey) }
+        guard let lastSeen = defaults.object(forKey: lastSeenKey) as? Date else { return false }
+        return Calendar.current.isDateInToday(lastSeen)
     }
 
     func markSeen() {
-        UserDefaults.standard.set(true, forKey: seenKey)
+        if repeatsDaily {
+            UserDefaults.standard.set(Date.now, forKey: lastSeenKey)
+        } else {
+            UserDefaults.standard.set(true, forKey: seenKey)
+        }
     }
 
     /// The first notice this install is owed, in declaration order.
@@ -66,6 +83,13 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
             let isNewToInstall = notice.introducedInBuild.map { firstBuild < $0 } ?? true
             return !notice.hasBeenSeen && isNewToInstall && notice.isEligible(in: context)
         }
+    }
+
+    /// The daily notice owed today, for an app brought back to the front
+    /// after the launch has had its turn.
+    @MainActor
+    static func nextDaily(in context: ModelContext) -> UpdateNotice? {
+        allCases.first { $0.repeatsDaily && !$0.hasBeenSeen && $0.isEligible(in: context) }
     }
 }
 
