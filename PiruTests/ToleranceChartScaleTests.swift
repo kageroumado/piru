@@ -207,16 +207,20 @@ struct ToleranceChartScaleTests {
     private static func row(
         _ receptorClass: ReceptorClasses.ReceptorClass, sAcute: Double, sAdaptive: Double, occupancy: Double = 0.6,
     ) -> ToleranceRow {
-        ToleranceRow(
-            snapshot: ClassTolerance(
-                receptorClass: receptorClass,
-                sAcute: sAcute, sAdaptive: sAdaptive, sDeep: 0, sSynthesis: 0,
-                chronicExposure: 0, representativeOccupancy: occupancy,
-                confidence: .medium, subTargets: [], contributors: [],
-                safetyShiftFactor: nil, safetyEndpointKind: nil,
-            ),
-            params: ReceptorClasses.parameters(for: receptorClass),
+        let snapshot = ClassTolerance(
+            receptorClass: receptorClass,
+            sAcute: sAcute, sAdaptive: sAdaptive, sDeep: 0, sSynthesis: 0,
+            chronicExposure: 0, representativeOccupancy: occupancy,
+            confidence: .medium, subTargets: [], contributors: [],
+            safetyShiftFactor: nil, safetyEndpointKind: nil,
         )
+        let params = ReceptorClasses.parameters(for: receptorClass)
+        let recovery = ToleranceStore.RecoveryForecast(
+            levels: [snapshot.severity * 100], stepMinutes: ToleranceStore.defaultTimestepMinutes,
+            tails: [.init(startMinutes: 0, layers: [(sAcute, params.tauAcuteMinutes), (sAdaptive, params.tauAdaptiveMinutes)])],
+            occupancy: occupancy, occupancyCap: receptorClass.gaugeOccupancyCap,
+        )
+        return ToleranceRow(forecast: .init(snapshot: snapshot, recovery: recovery, scheduled: nil))
     }
 
     @Test
@@ -246,7 +250,7 @@ struct ToleranceChartScaleTests {
     }
 
     @Test
-    func `The curve starts at the current level, ends at the window and never rises`() {
+    func `A cleared curve starts at the current level, ends at the window and never rises`() {
         let row = Self.row(.catecholamineStimulant, sAcute: 0.5, sAdaptive: 0.4)
         let points = row.recoveryCurve(overMinutes: 14 * 1_440)
         #expect(points.first?.day == 0)

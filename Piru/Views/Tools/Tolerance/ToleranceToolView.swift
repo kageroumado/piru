@@ -44,10 +44,9 @@ struct ToleranceToolView: View {
 
     var body: some View {
         let rows = rows
-        let plotted = rows.filter { $0.snapshot.severity > Self.minimumPlottedSeverity }
-        let projections = tolerance.projections
-        let frame = ToleranceChartFrame(rows: plotted, projections: projections)
-        let series = plotted.map { ToleranceRecoverySeries(row: $0, tier: tier, frame: frame, projection: projections[$0.id]) }
+        let plotted = rows.filter { $0.recoveryPeakPercent > Self.minimumPlottedSeverity * 100 }
+        let frame = ToleranceChartFrame(rows: plotted)
+        let series = plotted.map { ToleranceRecoverySeries(row: $0, tier: tier, frame: frame) }
         let nearBaseline = nearBaselineItems
         List {
             Group {
@@ -93,8 +92,7 @@ struct ToleranceToolView: View {
                         TolerancePerSubstanceSection(
                             groups: substanceGroups,
                             tier: tier,
-                            projections: tolerance.perSubstanceProjections,
-                            isReplayRunning: tolerance.perSubstanceStates.isEmpty && !tolerance.states.isEmpty,
+                            isReplayRunning: tolerance.perSubstanceForecasts.isEmpty && !tolerance.states.isEmpty,
                             expandedSubstances: $expandedSubstances,
                         )
                     }
@@ -118,8 +116,8 @@ struct ToleranceToolView: View {
         .task(id: "\(recomputeSignature)|\(medItemsSignature)") {
             let now = Date.now
             await tolerance.recompute(from: entries, now: now)
-            hasReplayed = true
             await tolerance.recomputeProjections(from: entries, scheduledMeds: scheduledMeds(now: now), now: now)
+            hasReplayed = true
         }
         // The per-substance "alone" replay is heavier still (one replay per substance), so it runs only
         // once the per-substance view is actually selected — the default per-mechanism view never pays.
@@ -225,9 +223,7 @@ struct ToleranceToolView: View {
     }
 
     private var allRows: [ToleranceRow] {
-        tolerance.states.values.map { snapshot in
-            ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass))
-        }
+        tolerance.forecasts.values.map { ToleranceRow(forecast: $0) }
     }
 
     /// The classes without a card that still read above zero, highest first, each as its name and level
@@ -258,9 +254,9 @@ struct ToleranceToolView: View {
             dosesByName[entry.substance, default: []].append(entry)
         }
 
-        return tolerance.perSubstanceStates.compactMap { name, classStates -> ToleranceSubstanceGroup? in
+        return tolerance.perSubstanceForecasts.compactMap { name, forecasts -> ToleranceSubstanceGroup? in
             let doses = dosesByName[name] ?? []
-            let classes = classStates.values.sorted { $0.severity > $1.severity }
+            let classes = forecasts.values.sorted { $0.snapshot.severity > $1.snapshot.severity }
             guard !doses.isEmpty, !classes.isEmpty else { return nil }
             return ToleranceSubstanceGroup(
                 name: name,

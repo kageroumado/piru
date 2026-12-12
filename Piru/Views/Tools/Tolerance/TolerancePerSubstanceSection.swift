@@ -8,7 +8,7 @@ struct ToleranceSubstanceGroup: Identifiable {
     let displayName: String
     let doses: [DoseEntry]
     /// The mechanism classes this substance contributes to, sorted by severity (worst first).
-    let classes: [ClassTolerance]
+    let classes: [ToleranceStore.Forecast]
 
     var id: String {
         name
@@ -16,7 +16,7 @@ struct ToleranceSubstanceGroup: Identifiable {
 
     /// The substance's worst mechanism — drives the leading dot's color and the list ordering.
     var topSeverity: Double {
-        classes.first?.severity ?? 0
+        classes.first?.snapshot.severity ?? 0
     }
 }
 
@@ -25,8 +25,6 @@ struct ToleranceSubstanceGroup: Identifiable {
 struct TolerancePerSubstanceSection: View {
     let groups: [ToleranceSubstanceGroup]
     let tier: UserProfile
-    /// Forward projections for scheduled meds, keyed by substance name → class.
-    let projections: [String: [ReceptorClasses.ReceptorClass: ToleranceStore.ToleranceProjection]]
     /// The per-substance replay is still running (first entry into this view).
     let isReplayRunning: Bool
     @Binding var expandedSubstances: Set<String>
@@ -42,7 +40,6 @@ struct TolerancePerSubstanceSection: View {
                 Section {
                     ToleranceSubstanceCard(
                         group: group, tier: tier,
-                        projections: projections[group.name] ?? [:],
                         expandedSubstances: $expandedSubstances,
                     )
                 }
@@ -64,8 +61,6 @@ struct TolerancePerSubstanceSection: View {
 struct ToleranceSubstanceCard: View {
     let group: ToleranceSubstanceGroup
     let tier: UserProfile
-    /// This substance's forward projections, keyed by class — present when it is a scheduled med.
-    let projections: [ReceptorClasses.ReceptorClass: ToleranceStore.ToleranceProjection]
     @Binding var expandedSubstances: Set<String>
 
     /// Most doses shown when a card is expanded — enough to see the recent pattern without a
@@ -73,7 +68,7 @@ struct ToleranceSubstanceCard: View {
     private static let expandedDoseLimit = 20
 
     var body: some View {
-        let topColor = group.classes.first?.receptorClass.familyColor ?? .secondary
+        let topColor = group.classes.first?.id.familyColor ?? .secondary
         let expanded = expandedSubstances.contains(group.name)
         let total = group.doses.count
         let cap = min(total, Self.expandedDoseLimit)
@@ -88,11 +83,10 @@ struct ToleranceSubstanceCard: View {
 
             // Every mechanism this substance drives, each with its own level and family-colored bar.
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                ForEach(group.classes) { snapshot in
+                ForEach(group.classes) { forecast in
                     ToleranceMechanismRow(
-                        row: ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: snapshot.receptorClass)),
-                        name: toleranceClassName(snapshot.receptorClass, tier: tier),
-                        projection: projections[snapshot.receptorClass],
+                        row: ToleranceRow(forecast: forecast),
+                        name: toleranceClassName(forecast.id, tier: tier),
                     )
                 }
             }
@@ -145,7 +139,7 @@ struct ToleranceMechanismRow: View {
     let row: ToleranceRow
     let name: LocalizedStringResource
     /// This substance's forward projection for the class, when it is a scheduled med.
-    var projection: ToleranceStore.ToleranceProjection?
+    private var projection: ToleranceStore.ToleranceProjection? { row.forecast.scheduled }
 
     private var severity: Double {
         min(1, max(0, row.snapshot.severity))

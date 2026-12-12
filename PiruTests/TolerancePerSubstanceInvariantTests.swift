@@ -3,11 +3,8 @@ import SwiftData
 import Testing
 @testable import Piru
 
-/// A substance's "alone" reading in the By-substance view is a *part* of the class it belongs to, so it
-/// must never read above the whole (the diazepam-28%-over-GABA-24% bug). The fix puts each alone
-/// snapshot on its class's shared gauge — the class reference occupancy, with each ln-shift layer capped
-/// at the class's own — so the part sits at or below the whole at `now`, everywhere along the recovery
-/// curve, and in its near-baseline date.
+/// Each substance uses the class gauge. Check its starting value, the full forecast
+/// and the near-baseline date through the same rows the tool displays.
 @MainActor
 @Suite("Tolerance — a substance alone never exceeds its class")
 struct TolerancePerSubstanceInvariantTests {
@@ -18,23 +15,13 @@ struct TolerancePerSubstanceInvariantTests {
     /// Sample offsets (minutes from now) across the chart window — now, and each round tick to 8 weeks.
     static let tickMinutes: [Double] = [0, 360, 1_440, 3 * 1_440, 7 * 1_440, 14 * 1_440, 28 * 1_440, 56 * 1_440]
 
-    /// The engine's per-substance rescaling, reproduced: the alone replay put onto the joint class gauge.
-    private func rescaledAlone(
-        sub: [ToleranceStore.SimDose], all: [ToleranceStore.SimDose], params: [String: PharmacologyParameters],
-        now: Date,
-    ) -> (alone: [ReceptorClasses.ReceptorClass: ClassTolerance], joint: [ReceptorClasses.ReceptorClass: ClassTolerance]) {
-        let joint = ToleranceStore.simulate(doses: all, params: params, now: now, weightKg: Self.weightKg)
-        let alone = ToleranceStore.simulate(doses: sub, params: params, now: now, weightKg: Self.weightKg)
-        return (alone.mapValues { joint[$0.receptorClass].map($0.rescaledToClass) ?? $0 }, joint)
-    }
-
     private func expectPartLeqWhole(
-        aloneCT: ClassTolerance, jointCT: ClassTolerance, label: String,
+        part: ToleranceStore.Forecast, joint: ToleranceStore.Forecast, label: String,
     ) {
         let eps = 0.02
-        let aloneRow = ToleranceRow(snapshot: aloneCT, params: ReceptorClasses.parameters(for: aloneCT.receptorClass))
-        let jointRow = ToleranceRow(snapshot: jointCT, params: ReceptorClasses.parameters(for: jointCT.receptorClass))
-        #expect(aloneCT.severity <= jointCT.severity + eps / 100, "\(label): alone severity > class at now")
+        let aloneRow = ToleranceRow(forecast: part)
+        let jointRow = ToleranceRow(forecast: joint)
+        #expect(part.snapshot.severity <= joint.snapshot.severity + eps / 100, "\(label): alone severity > class at now")
         for minutes in Self.tickMinutes {
             let alone = aloneRow.tolerancePercent(afterMinutes: minutes)
             let whole = jointRow.tolerancePercent(afterMinutes: minutes)
@@ -48,19 +35,44 @@ struct TolerancePerSubstanceInvariantTests {
     }
 
     @Test
-    func `Diazepam alone never reads above the GABA class it shares with alprazolam`() throws {
+    func `Diazepam alone never reads above the GABA class it shares with alprazolam`() async throws {
         let params = ["Diazepam": Cal.diazepam(referenceDoseMg: 30), "Alprazolam": Cal.alprazolam(referenceDoseMg: 1)]
         let diazepam = Cal.dailyDoses("Diazepam", mg: 10, days: 20)
         let alprazolam = Cal.dailyDoses("Alprazolam", mg: 1, days: 6, endingHoursBeforeNow: 5 * 24)
-        let all = diazepam + alprazolam
-
-        for (name, doses) in [("Diazepam", diazepam), ("Alprazolam", alprazolam)] {
-            let (alone, joint) = rescaledAlone(sub: doses, all: all, params: params, now: Self.now)
-            for (cls, aloneCT) in alone {
-                let jointCT = try #require(joint[cls])
-                expectPartLeqWhole(aloneCT: aloneCT, jointCT: jointCT, label: name)
+        let forecasts = await ToleranceStore.projections(
+            past: diazepam + alprazolam, future: [], params: params, now: Self.now, weightKg: Self.weightKg,
+        )
+        let whole = try #require(forecasts.joint[.gaba])
+        let target = ToleranceRow.nearBaselineSeverity
+        let wholeBaseline = try #require(whole.recovery.minutes(toTolerance: target))
+        for name in ["Diazepam", "Alprazolam"] {
+            let part = try #require(forecasts.perSubstance[name]?[.gaba])
+            expectPartLeqWhole(part: part, joint: whole, label: name)
+            let partBaseline = try #require(part.recovery.minutes(toTolerance: target))
+            if partBaseline > 0 {
+                #expect(abs(part.recovery.percent(afterMinutes: partBaseline) - target * 100) < 0.01)
+            } else {
+                #expect(part.recovery.peakPercent <= target * 100)
             }
+            #expect(partBaseline <= wholeBaseline, "\(name) reaches near baseline later than its class")
         }
+    }
+
+    @Test
+    func `The class can limit recovery after both trails have switched to analytic decay`() throws {
+        let part = ToleranceStore.RecoveryForecast(
+            levels: [50], stepMinutes: 30,
+            tails: [.init(startMinutes: 0, layers: [(log(2.0), 240)])], occupancy: 0, occupancyCap: nil,
+        )
+        let whole = ToleranceStore.RecoveryForecast(
+            levels: [50, 50], stepMinutes: 30,
+            tails: [.init(startMinutes: 30, layers: [(log(2.0), 60)])], occupancy: 0, occupancyCap: nil,
+        )
+        let bounded = part.capped(by: whole)
+        #expect(bounded.percent(afterMinutes: 30) == part.percent(afterMinutes: 30))
+        let crossing = try #require(whole.minutes(toTolerance: 0.1))
+        #expect(bounded.minutes(toTolerance: 0.1) == crossing)
+        #expect(abs(bounded.percent(afterMinutes: crossing) - 10) < 0.01)
     }
 
     @Test
@@ -79,8 +91,8 @@ struct TolerancePerSubstanceInvariantTests {
         let projected = await ToleranceStore.projections(
             past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg,
         )
-        let whole = try #require(projected.joint[.muOpioid])
-        let part = try #require(projected.perSubstance["Full"]?[.muOpioid])
+        let whole = try #require(projected.joint[.muOpioid]?.scheduled)
+        let part = try #require(projected.perSubstance["Full"]?[.muOpioid]?.scheduled)
         #expect(part.points.count == whole.points.count)
         for (alone, joint) in zip(part.points, whole.points) {
             #expect(alone.minutesFromNow == joint.minutesFromNow)
@@ -108,12 +120,13 @@ struct TolerancePerSubstanceInvariantTests {
         store.configure(container: container)
         await store.recompute(from: entries, now: noon)
         await store.recomputePerSubstance(from: entries, now: noon)
+        await store.recomputeProjections(from: entries, scheduledMeds: [], now: noon)
         #expect(!store.perSubstanceStates.isEmpty, "the per-substance replay produced nothing to check")
-
         for (name, aloneStates) in store.perSubstanceStates {
-            for (cls, aloneCT) in aloneStates {
-                let jointCT = try #require(store.states[cls], "\(name) drives \(cls) but it is absent from the joint snapshot")
-                expectPartLeqWhole(aloneCT: aloneCT, jointCT: jointCT, label: "\(name)/\(cls)")
+            for cls in aloneStates.keys {
+                let part = try #require(store.perSubstanceForecasts[name]?[cls])
+                let joint = try #require(store.forecasts[cls])
+                expectPartLeqWhole(part: part, joint: joint, label: "\(name)/\(cls)")
             }
         }
     }
