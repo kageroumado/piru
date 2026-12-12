@@ -5,7 +5,7 @@ import SwiftUI
 struct ToleranceRecoverySeries: Identifiable {
     let row: ToleranceRow
     let name: LocalizedStringResource
-    /// The "no further doses" decay curve — drawn solid when nothing is scheduled, thin and dashed
+    /// The "no further doses" recovery curve — drawn solid when nothing is scheduled, thin and dashed
     /// beneath the projection when a scheduled med feeds this class.
     let points: [ToleranceChartPoint]
     /// The curve with the scheduled med's future doses kept coming, when one feeds this class. Drawn as
@@ -30,7 +30,7 @@ struct ToleranceRecoverySeries: Identifiable {
     }
 
     /// The level the line reads `day` days from now — the projected curve when a scheduled med feeds
-    /// this class (so the scrub readout follows the solid line), otherwise the decay curve.
+    /// this class (so the scrub readout follows the solid line), otherwise the recovery curve.
     func percent(atDay day: Double) -> Double {
         guard let projected = projectedPoints, let first = projected.first, let last = projected.last else {
             return row.tolerancePercent(afterMinutes: max(0, day) * 1_440)
@@ -46,12 +46,12 @@ struct ToleranceRecoverySeries: Identifiable {
         return last.percent
     }
 
-    init(row: ToleranceRow, tier: UserProfile, frame: ToleranceChartFrame, projection: ToleranceStore.ToleranceProjection?) {
+    init(row: ToleranceRow, tier: UserProfile, frame: ToleranceChartFrame) {
         self.row = row
         name = toleranceClassName(row.snapshot.receptorClass, tier: tier)
         let window = frame.time.endDays * 1_440
         points = row.recoveryCurve(overMinutes: window)
-        if let projection {
+        if let projection = row.forecast.scheduled {
             projectedPoints = projection.points
                 .filter { $0.minutesFromNow <= window + 1 }
                 .enumerated()
@@ -72,19 +72,20 @@ struct ToleranceChartFrame: Equatable {
     let time: ToleranceChartScale.TimeAxis
     let value: ToleranceChartScale.ValueAxis
 
-    init(rows: [ToleranceRow], projections: [ReceptorClasses.ReceptorClass: ToleranceStore.ToleranceProjection] = [:]) {
+    init(rows: [ToleranceRow]) {
         // A projected class reaches its settle point (or the horizon, when it does not settle) so the
         // settling is on screen; the peak of each projected curve also lifts the value axis.
-        let settleMinutes = rows.compactMap { projections[$0.id] }
+        let projections = rows.compactMap(\.forecast.scheduled)
+        let settleMinutes = projections
             .map { $0.settleMinutes ?? ToleranceStore.projectionHorizonMinutes }
         let span = ToleranceChartScale.spanMinutes(
             nearBaselineMinutes: rows.map(\.minutesToNearBaseline), fadeMinutes: rows.map(\.fadeMinutes),
             settleMinutes: settleMinutes,
         )
         time = ToleranceChartScale.timeAxis(spanDays: span / 1_440)
-        let decayPeak = rows.map { $0.snapshot.severity * 100 }.max() ?? 0
-        let projectedPeak = rows.compactMap { projections[$0.id]?.points.map(\.percent).max() }.max() ?? 0
-        value = ToleranceChartScale.valueAxis(peakPercent: max(decayPeak, projectedPeak))
+        let recoveryPeak = rows.map(\.recoveryPeakPercent).max() ?? 0
+        let projectedPeak = projections.compactMap { $0.points.map(\.percent).max() }.max() ?? 0
+        value = ToleranceChartScale.valueAxis(peakPercent: max(recoveryPeak, projectedPeak))
     }
 }
 

@@ -1,12 +1,13 @@
 import Foundation
 import SwiftUI
 
-/// One mechanism class's tolerance snapshot paired with its ``ReceptorClasses/Parameters``, plus the
-/// pure per-row derivations the cards and charts read (bands, recovery curve, ledes, safety notes). All
-/// math here is a pure function of the snapshot + parameters, so the card/chart views stay thin.
+/// The display rules for a class. Both the chart and the date use the same forecast.
 struct ToleranceRow: Identifiable {
-    let snapshot: ClassTolerance
-    let params: ReceptorClasses.Parameters
+    let forecast: ToleranceStore.Forecast
+
+    var snapshot: ClassTolerance { forecast.snapshot }
+    var params: ReceptorClasses.Parameters { ReceptorClasses.parameters(for: id) }
+    var recoveryPeakPercent: Double { forecast.recovery.peakPercent }
 
     var id: ReceptorClasses.ReceptorClass {
         snapshot.receptorClass
@@ -25,11 +26,11 @@ struct ToleranceRow: Identifiable {
     /// Lowest level the near-baseline list names: one that prints as at least 1%.
     static let minimumListedSeverity = 0.005
 
-    /// A class earns a card when its level is above near baseline, or when it is safety-critical and has
+    /// A class earns a card when its forecast peaks above near baseline, or when it is safety-critical and has
     /// a note to carry (the adrenergic rebound hosts, a chronically used GABAergic), so a
     /// discontinuation warning always has a card to sit on.
     var earnsCard: Bool {
-        snapshot.severity > Self.minimumCardSeverity || (isSafetyCritical && !safetyNotes().isEmpty)
+        recoveryPeakPercent > Self.minimumCardSeverity * 100 || (isSafetyCritical && !safetyNotes().isEmpty)
     }
 
     /// Classes pinned to the top of the flat list — the reset-overdose, dependence-kindling, and
@@ -78,22 +79,11 @@ struct ToleranceRow: Identifiable {
 
     // MARK: - Recovery curve / windows
 
-    /// The class's tolerance `minutes` from now with no further dosing, as a percentage: every layer
-    /// decays on its own time constant and the shift is read through the same saturating
-    /// ``PDModel/responseFraction`` and mechanism-aware cap as the gauge, so a curve, a readout and the
-    /// bar can never disagree.
     func tolerancePercent(afterMinutes minutes: Double) -> Double {
-        let shift = ToleranceRecovery.shiftFactor(layers: recoveryLayers(), afterMinutes: max(0, minutes))
-        let tolerance = 1 - PDModel.responseFraction(
-            shiftFactor: shift, representativeOccupancy: snapshot.representativeOccupancy,
-            occupancyCap: snapshot.receptorClass.gaugeOccupancyCap,
-        )
-        return max(0, min(100, tolerance * 100))
+        forecast.recovery.percent(afterMinutes: minutes)
     }
 
-    /// The curve from the **current** tolerance (t = 0) down toward 0 across `[0, window]`. Samples sit
-    /// closer together near now, where the acute layer drops within hours, so a weeks-long window still
-    /// draws that first fall as a curve.
+    /// Sample more densely near now to capture rapid changes even on long windows.
     func recoveryCurve(overMinutes window: Double, sampleCount: Int = 48) -> [ToleranceChartPoint] {
         let span = max(window, 1)
         return (0 ..< sampleCount).map { index in
@@ -106,43 +96,20 @@ struct ToleranceRow: Identifiable {
     /// Time for tolerance to fade to ~5% if dosing stops now, in minutes, capped at 180 days: the span a
     /// chart takes when every plotted class already reads near baseline.
     var fadeMinutes: Double {
-        let minutes = recoveryMinutes(toTolerance: 0.05) ?? 0
+        let minutes = forecast.recovery.minutes(toTolerance: 0.05) ?? 0
         return min(max(minutes, 0), 180 * 1_440)
     }
 
     /// Minutes until the class reads near baseline (``nearBaselineSeverity``) with no further dosing:
-    /// `0` when it already does, `nil` when the model places no such point inside its five-year forecast.
+    /// `0` when the entire curve stays at or below it, `nil` when the model places no such point inside its five-year forecast.
     var minutesToNearBaseline: Double? {
-        guard let minutes = recoveryMinutes(toTolerance: Self.nearBaselineSeverity),
+        guard let minutes = forecast.recovery.minutes(toTolerance: Self.nearBaselineSeverity),
               minutes < Self.forecastHorizonMinutes else { return nil }
         return minutes
     }
 
     /// The reach of ``PDModel/shiftDecayMinutes(layers:toShift:)``'s search: five years of minutes.
     private static let forecastHorizonMinutes: Double = 2_628_000
-
-    /// Minutes for **tolerance** to decay to `target` (∈ [0,1]) if dosing stops now. Tolerance is
-    /// `1 − responseFraction`, so the target response fraction is `1 − target`; inverting the saturating
-    /// gauge (with the class's mechanism-aware cap, exactly as ``PDModel/responseFraction``) gives the
-    /// shift `S` at which that response is reached, then all four layers decay on their own time-constants
-    /// to it. The cap must match the curve/bar or the axis span and the plotted line would disagree.
-    func recoveryMinutes(toTolerance target: Double, shiftScale: Double = 1) -> Double? {
-        ToleranceRecovery.minutes(
-            toTolerance: target, layers: recoveryLayers(shiftScale: shiftScale),
-            occupancy: snapshot.representativeOccupancy,
-            occupancyCap: snapshot.receptorClass.gaugeOccupancyCap,
-        )
-    }
-
-    /// The four recovery layers in fast → slow order, each ln-shift scaled by `shiftScale`.
-    private func recoveryLayers(shiftScale: Double = 1) -> [ToleranceRecovery.Layer] {
-        [
-            (s: snapshot.sAcute * shiftScale, tau: params.tauAcuteMinutes),
-            (s: snapshot.sAdaptive * shiftScale, tau: params.tauAdaptiveMinutes),
-            (s: snapshot.sDeep * shiftScale, tau: params.tauDeepMinutes),
-            (s: snapshot.sSynthesis * shiftScale, tau: params.tauSynthesisMinutes),
-        ]
-    }
 
     // MARK: - Safety notes
 

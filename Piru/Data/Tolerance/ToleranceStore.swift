@@ -259,16 +259,12 @@ final class ToleranceStore {
     /// projection seeds from them only when they were replayed from the log it projects.
     @ObservationIgnored private var perSubstanceLogKey: String?
 
-    /// Per-class **forward projection** of the tolerance curve when a scheduled My Meds item feeds the
-    /// class: the trajectory with its future doses kept coming across the chart window, instead of the
-    /// default "nothing more is logged" decay. Keyed by mechanism class; a class with no scheduled
-    /// contributor has no entry (its card stays the decay-only curve). Populated lazily by
-    /// ``recomputeProjections(from:scheduledMeds:now:)`` while the tool is shown; off-main.
-    private(set) var projections: [ReceptorClasses.ReceptorClass: ToleranceProjection] = [:]
-    /// Per-substance forward projections, keyed by logged substance name → its scheduled classes, for the
-    /// By-substance view. Only a substance that is itself a scheduled med appears.
-    private(set) var perSubstanceProjections: [String: [ReceptorClasses.ReceptorClass: ToleranceProjection]] = [:]
-    /// The log, weight, hour and schedule behind ``projections`` and behind ``perSubstanceProjections``.
+    /// Published together so a view cannot pair a new snapshot with an older curve.
+    /// Per-substance results are only requested when that detail mode is selected.
+    private(set) var forecasts: Forecasts = [:]
+    private(set) var perSubstanceForecasts: [String: Forecasts] = [:]
+
+    /// The dose log, weight, hour and schedule used for each set of forecasts.
     @ObservationIgnored private var projectionSignature: String?
     @ObservationIgnored private var perSubstanceProjectionSignature: String?
 
@@ -609,42 +605,6 @@ final class ToleranceStore {
         return taken
     }
 
-    /// One sampled point of a projected curve: minutes from `now`, and the modeled level (percent,
-    /// 0–100) at that point with the schedule's future doses included.
-    nonisolated struct ProjectionPoint: Sendable, Hashable {
-        let minutesFromNow: Double
-        let percent: Double
-    }
-
-    /// A class's forward projection under its My Meds schedule.
-    nonisolated struct ToleranceProjection: Sendable {
-        /// What the projected curve does by the end of the window.
-        enum Outcome: Sendable, Equatable {
-            /// It holds steady near `percent` from `atMinutes` on, over several schedule cycles.
-            case settles(percent: Double, atMinutes: Double)
-            /// It has not settled, and climbs at the end of the window.
-            case rising
-            /// It has not settled, and comes down at the end of the window.
-            case falling
-        }
-
-        /// The projected curve from `now` across ``projectionHorizonMinutes``, with the scheduled doses
-        /// kept coming. The chart clips it to its own window.
-        let points: [ProjectionPoint]
-        let outcome: Outcome
-
-        /// The level the curve settles near (percent), when it settles inside the window.
-        var settlesPercent: Double? {
-            if case let .settles(percent, _) = outcome { percent } else { nil }
-        }
-
-        /// Minutes from `now` by which the curve has settled, when it does — the chart span reaches this
-        /// so the settling is on screen.
-        var settleMinutes: Double? {
-            if case let .settles(_, minutes) = outcome { minutes } else { nil }
-        }
-    }
-
     /// The horizon the projection is computed over (8 weeks) — the longest span a chart frame takes, so
     /// a frame always has points to draw after clipping to its own, shorter window.
     nonisolated static let projectionHorizonMinutes = 56.0 * 1_440
@@ -672,8 +632,8 @@ final class ToleranceStore {
     }
 
     /// Replay each class's tolerance forward with its scheduled My Meds doses kept coming, so a daily
-    /// medication's curve settles instead of decaying to baseline. Signature-gated on the dose log,
-    /// weight, hour and the schedule (editing a My Meds item refreshes it), off-main.
+    /// medication's curve can settle without dropping to baseline. Also forecast recovery for
+    /// already-logged exposure, even without a schedule. Signature-gated and computed off-main.
     ///
     /// Seeds from ``states`` and ``perSubstanceStates``, each only once it was replayed from this same
     /// dose log: call after ``recompute(from:now:)`` and, for the By-substance projections, after
@@ -692,7 +652,7 @@ final class ToleranceStore {
 
         let future = Self.futureDoses(scheduledMeds, from: now, horizonMinutes: Self.projectionHorizonMinutes)
         var computed: Projections = ([:], [:])
-        if !future.isEmpty {
+        if !states.isEmpty {
             let doses = snapshots.map(\.replayDose)
             let params = await parameters(for: doses, alsoResolving: future.map(\.substance))
             computed = await Self.computeProjectionsOffMain(
@@ -703,11 +663,15 @@ final class ToleranceStore {
         }
         // A newer log's replay may have landed during the awaits; its own projection call follows.
         guard !Task.isCancelled, stateLogKey == logKey else { return }
-        projections = computed.joint
+        forecasts = computed.joint
         projectionSignature = signature
         if needsPerSubstance, perSubstanceLogKey == logKey {
-            perSubstanceProjections = computed.perSubstance
+            perSubstanceForecasts = computed.perSubstance
             perSubstanceProjectionSignature = signature
+        } else if perSubstanceProjectionSignature != signature {
+            // The joint replay can finish before the new per-substance seeds arrive.
+            perSubstanceForecasts = [:]
+            perSubstanceProjectionSignature = nil
         }
     }
 
@@ -769,11 +733,8 @@ final class ToleranceStore {
         return out
     }
 
-    /// The joint projections by class, and the By-substance ones by substance and class.
-    typealias Projections = (
-        joint: [ReceptorClasses.ReceptorClass: ToleranceProjection],
-        perSubstance: [String: [ReceptorClasses.ReceptorClass: ToleranceProjection]],
-    )
+    typealias Projections = (joint: Forecasts, perSubstance: [String: Forecasts])
+    private typealias ScheduledTrails = [ReceptorClasses.ReceptorClass: ProjectedTrail]
 
     private nonisolated static func computeProjectionsOffMain(
         doses: [SimDose], future: [SimDose], cycleDays: [String: Int], params: [String: PharmacologyParameters],
@@ -786,26 +747,26 @@ final class ToleranceStore {
                 past: doses, future: future, cycleDays: cycleDays, params: params,
                 now: now, weightKg: weightKg, snapshot: jointSnapshot,
             )
-            // By-substance: a scheduled med projected with only its own doses + its own future doses,
-            // seeded from its alone snapshot (already rescaled onto the class gauge).
-            var perSubstance: [String: [ReceptorClasses.ReceptorClass: ToleranceProjection]] = [:]
+            let joint = makeForecasts(
+                past: doses, params: params, now: now, weightKg: weightKg, snapshot: jointSnapshot, scheduled: jointTrails,
+            )
+            guard !perSubstanceSnapshot.isEmpty else { return (joint, [:]) }
+
             let futureBySubstance = Dictionary(grouping: future, by: \.substance)
             let pastBySubstance = Dictionary(grouping: doses, by: \.substance)
-            for (name, subFuture) in futureBySubstance {
-                guard let aloneSnapshot = perSubstanceSnapshot[name] else { continue }
-                let trails = projectTrails(
-                    past: pastBySubstance[name] ?? [], future: subFuture, cycleDays: cycleDays, params: params,
-                    now: now, weightKg: weightKg, snapshot: aloneSnapshot,
+            var perSubstance: [String: Forecasts] = [:]
+            for (name, seed) in perSubstanceSnapshot {
+                let past = pastBySubstance[name] ?? []
+                let scheduled = projectTrails(
+                    past: past, future: futureBySubstance[name] ?? [], cycleDays: cycleDays, params: params,
+                    now: now, weightKg: weightKg, snapshot: seed,
                 )
-                // A part never reads above its class, so each point is held at or under the class's
-                // projection at the same minute; the two are integrated on one grid.
-                let capped = trails.reduce(into: [ReceptorClasses.ReceptorClass: ToleranceProjection]()) { out, pair in
-                    let trail = jointTrails[pair.key].map(pair.value.capped(by:)) ?? pair.value
-                    out[pair.key] = makeProjection(trail)
-                }
-                if !capped.isEmpty { perSubstance[name] = capped }
+                perSubstance[name] = makeForecasts(
+                    past: past, params: params, now: now, weightKg: weightKg, snapshot: seed,
+                    scheduled: scheduled, limits: (joint, jointTrails),
+                )
             }
-            return (jointTrails.mapValues(makeProjection), perSubstance)
+            return (joint, perSubstance)
         }
     }
 
@@ -838,11 +799,12 @@ final class ToleranceStore {
 
     /// Build the per-class forward trail for every class that both (1) has a current snapshot to seed
     /// from and (2) a *future* scheduled dose contributes to. Classes with only past doses are not
-    /// projected — their card keeps the decay-only curve.
+    /// given a scheduled projection — their card uses the separate no-new-dose curve.
     private nonisolated static func projectTrails(
         past: [SimDose], future: [SimDose], cycleDays: [String: Int], params: [String: PharmacologyParameters],
         now: Date, weightKg: Double, snapshot: [ReceptorClasses.ReceptorClass: ClassTolerance],
-    ) -> [ReceptorClasses.ReceptorClass: ProjectedTrail] {
+    ) -> ScheduledTrails {
+        guard !future.isEmpty else { return [:] }
         let horizon = projectionHorizonMinutes
         guard let prepared = buildClassWork(
             doses: past + future, params: params, now: now, weightKg: weightKg,
@@ -852,19 +814,59 @@ final class ToleranceStore {
         var out: [ReceptorClasses.ReceptorClass: ProjectedTrail] = [:]
         for work in prepared.work {
             guard let seed = snapshot[work.receptorClass] else { continue }
-            // A future dose lands past `totalMinutes`; without one this class is pure decay, not a projection.
+            // Only a class with a future contributor earns a scheduled line.
             guard work.contributors.contains(where: { $0.onset > prepared.totalMinutes }) else { continue }
             let params = ReceptorClasses.parameters(for: work.receptorClass)
-            let levels = forwardToleranceTrail(
+            let trail = forwardToleranceTrail(
                 work: work, params: params, seed: seed, totalMinutes: prepared.totalMinutes,
                 horizonMinutes: horizon, step: defaultTimestepMinutes,
                 representativeOccupancy: seed.representativeOccupancy,
                 occupancyCap: work.receptorClass.gaugeOccupancyCap,
             )
             let cycle = work.contributorSubstances.compactMap { cycleDays[$0] }.reduce(1, leastCommonCycle)
-            out[work.receptorClass] = ProjectedTrail(levels: levels, cycleDays: cycle)
+            out[work.receptorClass] = ProjectedTrail(levels: trail.levels, cycleDays: cycle)
         }
         return out
+    }
+
+    /// Build a recovery curve for every seed, starting its analytic tail immediately
+    /// when nothing is active. Both scenarios use the class gauge. Bound contributions
+    /// before deriving peaks, crossings, scheduled outcomes or display points.
+    private nonisolated static func makeForecasts(
+        past: [SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
+        snapshot: [ReceptorClasses.ReceptorClass: ClassTolerance], scheduled: ScheduledTrails,
+        limits: (classes: Forecasts, scheduled: ScheduledTrails)? = nil,
+    ) -> Forecasts {
+        guard !snapshot.isEmpty, let prepared = buildClassWork(
+            doses: past, params: params, now: now, weightKg: weightKg, lookbackDays: defaultLookbackDays,
+        ) else { return [:] }
+
+        let step = defaultTimestepMinutes
+        var forecasts: Forecasts = [:]
+        for work in prepared.work {
+            let cls = work.receptorClass
+            guard let seed = snapshot[cls], let expiry = work.contributors.map(\.expiry).max() else { continue }
+            let untilCleared = Swift.max(0, expiry - prepared.totalMinutes)
+            let duration = Swift.min(projectionHorizonMinutes, ceil(untilCleared / step) * step)
+            let trail = forwardToleranceTrail(
+                work: work, params: ReceptorClasses.parameters(for: cls), seed: seed,
+                totalMinutes: prepared.totalMinutes, horizonMinutes: duration, step: step,
+                representativeOccupancy: seed.representativeOccupancy, occupancyCap: cls.gaugeOccupancyCap,
+            )
+            var recovery = RecoveryForecast(
+                levels: trail.levels, stepMinutes: step,
+                tails: duration >= untilCleared ? [.init(startMinutes: duration, layers: trail.layers)] : [],
+                occupancy: seed.representativeOccupancy, occupancyCap: cls.gaugeOccupancyCap,
+            )
+            var projection = scheduled[cls]
+            if let limits {
+                guard let whole = limits.classes[cls] else { continue }
+                recovery = recovery.capped(by: whole.recovery)
+                if let bound = limits.scheduled[cls] { projection = projection?.capped(by: bound) }
+            }
+            forecasts[cls] = Forecast(snapshot: seed, recovery: recovery, scheduled: projection.map(makeProjection))
+        }
+        return forecasts
     }
 
     /// Testable seam: the per-class projection from a past log plus future doses, seeded from the past
@@ -894,32 +896,24 @@ final class ToleranceStore {
         )
     }
 
-    /// Integrate one class's gauge forward from `now` (seeded from its current snapshot) across the
-    /// horizon, with the class's past tails **and** future scheduled contributors driving occupancy,
-    /// returning the level after every step. The per-cell dynamics mirror
-    /// ``integrateTarget(contributors:modulators:params:totalMinutes:step:regularityFactor:)`` for the
-    /// four primary ln-shift layers (the gauge reads these; the safety/effect endpoints do not change
-    /// it); seeding at `totalMinutes` makes the first level equal the snapshot level, so the projected
-    /// line meets the "now" dot. Bounded to the horizon, so no active-window optimization is needed.
+    /// Continue from the snapshot and record the gauge at each step. The schedule
+    /// and recovery scenarios differ only in their contributors and how far they run.
     private nonisolated static func forwardToleranceTrail(
         work: ClassWork, params: ReceptorClasses.Parameters, seed: ClassTolerance,
         totalMinutes: Double, horizonMinutes: Double, step: Double,
         representativeOccupancy: Double, occupancyCap: Double?,
-    ) -> [Double] {
-        var sAcute = seed.sAcute
-        var sAdaptive = seed.sAdaptive
-        var sDeep = seed.sDeep
-        var sSynthesis = seed.sSynthesis
-        var chronicExposure = seed.chronicExposure
-        let regularityFactor = work.regularityFactor
-        let contributors = work.contributors.filter { $0.expiry >= totalMinutes }.sorted { $0.onset < $1.onset }
-        let modulators = work.modulators.filter { $0.expiry >= totalMinutes }.sorted { $0.onset < $1.onset }
+    ) -> (levels: [Double], layers: [ToleranceRecovery.Layer]) {
+        var gauge = GaugeIntegrator(
+            contributors: work.contributors.filter { $0.expiry >= totalMinutes },
+            modulators: work.modulators.filter { $0.expiry >= totalMinutes },
+            params: params, regularityFactor: work.regularityFactor, seed: seed,
+        )
         let end = totalMinutes + horizonMinutes
 
         var levels: [Double] = []
         levels.reserveCapacity(Int((horizonMinutes / step).rounded(.up)) + 1)
         func record() {
-            let shift = Foundation.exp(sAcute + sAdaptive + sDeep + sSynthesis)
+            let shift = Foundation.exp(gauge.sAcute + gauge.sAdaptive + gauge.sDeep + gauge.sSynthesis)
             let response = PDModel.responseFraction(
                 shiftFactor: shift, representativeOccupancy: representativeOccupancy, occupancyCap: occupancyCap,
             )
@@ -931,67 +925,11 @@ final class ToleranceStore {
         while t < end {
             let cellLength = Swift.min(step, end - t)
             if cellLength <= 0 { break }
-            let midpoint = t + cellLength / 2
-
-            var sumRatio = 0.0
-            var sumEffRatio = 0.0
-            var maxEscalation = 0.0
-            var anySynthesisSuppressor = false
-            for contributor in contributors where contributor.onset <= midpoint && contributor.expiry >= midpoint {
-                if contributor.escalation > maxEscalation { maxEscalation = contributor.escalation }
-                if contributor.suppressesSynthesis { anySynthesisSuppressor = true }
-                let concentration = contributor.concentrationNanomolar(afterMinutes: midpoint - contributor.onset)
-                if concentration > 0, contributor.halfMaxNanomolar > 0 {
-                    let ratio = concentration / contributor.halfMaxNanomolar
-                    sumRatio += ratio
-                    sumEffRatio += contributor.intrinsicEfficacy * ratio
-                }
-            }
-            let occupancy = sumRatio / (1 + sumRatio)
-            let efficacyDrive = sumRatio > 0 ? sumEffRatio / sumRatio : 1
-
-            var modulation = 1.0
-            for modulator in modulators where modulator.onset <= midpoint && modulator.expiry >= midpoint {
-                let freeConcentration = modulator.concentrationNanomolar(afterMinutes: midpoint - modulator.onset)
-                if freeConcentration > 0 {
-                    let presence = freeConcentration / (modulator.halfMaxNanomolar + freeConcentration)
-                    modulation *= (1 - (1 - modulator.muFactor) * presence)
-                }
-            }
-
-            chronicExposure = PDModel.stepShift(
-                current: chronicExposure, shiftMax: 1, occupancy: occupancy, drive: 1,
-                dtMinutes: cellLength, tauMinutes: ReceptorClasses.tauChronicExposureMinutes,
-            )
-            sAcute = PDModel.stepShift(
-                current: sAcute, shiftMax: params.acuteShiftMax, occupancy: occupancy, drive: 1,
-                dtMinutes: cellLength, tauMinutes: params.tauAcuteMinutes,
-            )
-            let magnitude = PDModel.smoothstepGate(
-                maxEscalation, threshold: ReceptorClasses.deepMagnitudeThreshold, width: ReceptorClasses.deepMagnitudeWidth,
-            )
-            let chronicity = PDModel.smoothstepGate(
-                chronicExposure, threshold: ReceptorClasses.deepChronicityThreshold, width: ReceptorClasses.deepChronicityWidth,
-            )
-            sAdaptive = PDModel.stepShift(
-                current: sAdaptive, shiftMax: params.adaptiveShiftMax, occupancy: occupancy,
-                drive: modulation * efficacyDrive * regularityFactor, dtMinutes: cellLength,
-                tauMinutes: params.tauAdaptiveMinutes,
-            )
-            sDeep = PDModel.stepShift(
-                current: sDeep, shiftMax: params.deepShiftMax, occupancy: occupancy,
-                drive: magnitude * chronicity, dtMinutes: cellLength, tauMinutes: params.tauDeepMinutes,
-            )
-            sSynthesis = PDModel.stepShift(
-                current: sSynthesis, shiftMax: params.synthesisShiftMax, occupancy: occupancy,
-                drive: (anySynthesisSuppressor ? 1 : 0) * efficacyDrive, dtMinutes: cellLength,
-                tauMinutes: params.tauSynthesisMinutes,
-            )
-
+            gauge.advance(midpoint: t + cellLength / 2, cellLength: cellLength)
             t += cellLength
             record()
         }
-        return levels
+        return (levels, gauge.layers)
     }
 
     /// What a projected curve does by the end of the window, read from whole schedule cycles counted back
@@ -2107,10 +2045,175 @@ final class ToleranceStore {
         return Swift.max(tmax * 1.5, dtTail)
     }
 
-    /// Integrate one class's three right-shift layers (`sAcute`/`sAdaptive`/`sDeep`) over
-    /// `[0, totalMinutes]`, fine-stepping only inside the contributors' merged active windows and
-    /// crossing idle gaps with the exact closed-form layer decay (see
-    /// ``simulate(doses:params:now:weightKg:timestepMinutes:lookbackDays:)``).
+    /// One active-window cursor and one update rule for both historical replay and
+    /// forward forecasts. Only replay also consumes the safety and effect inputs.
+    private nonisolated struct GaugeIntegrator {
+        let contributors: [Contributor]
+        private let modulators: [ModulatorContributor]
+        private let params: ReceptorClasses.Parameters
+        private let regularityFactor: Double
+        private var activeContributors: [Contributor] = []
+        private var activeModulators: [ModulatorContributor] = []
+        private var nextContributor = 0
+        private var nextModulator = 0
+
+        private(set) var sAcute: Double
+        private(set) var sAdaptive: Double
+        private(set) var sDeep: Double
+        private(set) var sSynthesis: Double
+        private(set) var chronicExposure: Double
+
+        init(
+            contributors: [Contributor], modulators: [ModulatorContributor],
+            params: ReceptorClasses.Parameters, regularityFactor: Double, seed: ClassTolerance? = nil,
+        ) {
+            self.contributors = contributors.sorted { $0.onset < $1.onset }
+            self.modulators = modulators.sorted { $0.onset < $1.onset }
+            self.params = params
+            self.regularityFactor = regularityFactor
+            sAcute = seed?.sAcute ?? 0
+            sAdaptive = seed?.sAdaptive ?? 0
+            sDeep = seed?.sDeep ?? 0
+            sSynthesis = seed?.sSynthesis ?? 0
+            chronicExposure = seed?.chronicExposure ?? 0
+        }
+
+        var layers: [ToleranceRecovery.Layer] {
+            [
+                (sAcute, params.tauAcuteMinutes), (sAdaptive, params.tauAdaptiveMinutes),
+                (sDeep, params.tauDeepMinutes), (sSynthesis, params.tauSynthesisMinutes),
+            ]
+        }
+
+        mutating func recover(_ minutes: Double) {
+            sAcute *= exp(-minutes / params.tauAcuteMinutes)
+            sAdaptive *= exp(-minutes / params.tauAdaptiveMinutes)
+            sDeep *= exp(-minutes / params.tauDeepMinutes)
+            sSynthesis *= exp(-minutes / params.tauSynthesisMinutes)
+            chronicExposure *= exp(-minutes / ReceptorClasses.tauChronicExposureMinutes)
+        }
+
+        @discardableResult
+        mutating func advance(midpoint: Double, cellLength: Double) -> (occupancy: Double, modulation: Double) {
+            while nextContributor < contributors.count, contributors[nextContributor].onset <= midpoint {
+                activeContributors.append(contributors[nextContributor]); nextContributor += 1
+            }
+            while nextModulator < modulators.count, modulators[nextModulator].onset <= midpoint {
+                activeModulators.append(modulators[nextModulator]); nextModulator += 1
+            }
+
+            // Combined occupancy via **Gaddum competitive summation** (§4): `Σ(Cᵢ/Kᵢ)/(1 + Σ(Cᵢ/Kᵢ))`,
+            // the correct form for several ligands competing at one shared target. It reduces exactly
+            // to `C/(C+K)` for a single ligand (so single-substance behavior is unchanged) but does
+            // not over-count co-occupancy the way the probabilistic union `1 − ∏(1 − Oᵢ)` did (two
+            // half-sat ligands → 0.667, not 0.75). Accumulated inline while compacting expired
+            // contributors in place — no per-cell allocation (the hot path over a dense log). The
+            // peak escalation among the *currently-active* contributors drives the deep gate.
+            var sumRatio = 0.0
+            // Σ efficacyᵢ·(Cᵢ/Kᵢ) — the numerator of the occupancy-weighted intrinsic efficacy that
+            // scales the adaptive/synthesis drive (§5c).
+            var sumEffRatio = 0.0
+            var maxEscalation = 0.0
+            // Whether any currently-active contributor suppresses serotonin synthesis (§3.4) —
+            // the slow synthesis pool's drive (OR over survivors).
+            var anySynthesisSuppressor = false
+            var writeIndex = 0
+            for readIndex in activeContributors.indices {
+                let contributor = activeContributors[readIndex]
+                if contributor.expiry < midpoint { continue }
+                if writeIndex != readIndex { activeContributors[writeIndex] = contributor }
+                writeIndex += 1
+                if contributor.escalation > maxEscalation { maxEscalation = contributor.escalation }
+                if contributor.suppressesSynthesis { anySynthesisSuppressor = true }
+                let concentration = contributor.concentrationNanomolar(afterMinutes: midpoint - contributor.onset)
+                if concentration > 0, contributor.halfMaxNanomolar > 0 {
+                    let ratio = concentration / contributor.halfMaxNanomolar
+                    sumRatio += ratio
+                    sumEffRatio += contributor.intrinsicEfficacy * ratio
+                }
+            }
+            if writeIndex < activeContributors.count {
+                activeContributors.removeLast(activeContributors.count - writeIndex)
+            }
+            let occupancy = sumRatio / (1 + sumRatio)
+            // Occupancy-weighted intrinsic efficacy of the currently-bound contributors (§5c): full
+            // agonists (efficacy 1) leave the drive unchanged and every single-full-agonist golden is
+            // untouched; a partial-agonist-dominated class (mitragynine at μ) entrenches less. `1`
+            // when nothing is bound this cell (no drive accrues then anyway).
+            let efficacyDrive = sumRatio > 0 ? sumEffRatio / sumRatio : 1
+
+            // μ(t): tolerance-modulation factor driving the adaptive layer only,
+            // same inline-compaction pattern.
+            var modulation = 1.0
+            if !activeModulators.isEmpty {
+                var modWriteIndex = 0
+                for readIndex in activeModulators.indices {
+                    let modulator = activeModulators[readIndex]
+                    if modulator.expiry < midpoint { continue }
+                    if modWriteIndex != readIndex { activeModulators[modWriteIndex] = modulator }
+                    modWriteIndex += 1
+                    let freeConcentration = modulator.concentrationNanomolar(afterMinutes: midpoint - modulator.onset)
+                    if freeConcentration > 0 {
+                        let presence = freeConcentration / (modulator.halfMaxNanomolar + freeConcentration)
+                        modulation *= (1 - (1 - modulator.muFactor) * presence)
+                    }
+                }
+                if modWriteIndex < activeModulators.count {
+                    activeModulators.removeLast(activeModulators.count - modWriteIndex)
+                }
+            }
+
+            // Chronicity duty-cycle accumulator (§2): a leaky integrator toward the current occupancy
+            // (shiftMax 1, drive 1, τ≈21 d) — it sits near the time-averaged occupancy, so many
+            // doses/day → high, once-daily therapeutic → ~0.1–0.2, occasional → ~0.
+            chronicExposure = PDModel.stepShift(
+                current: chronicExposure, shiftMax: 1, occupancy: occupancy, drive: 1,
+                dtMinutes: cellLength, tauMinutes: ReceptorClasses.tauChronicExposureMinutes,
+            )
+
+            // Advance the ln-shift layers. The **deep** layer's drive is the product of two
+            // smoothsteps (§2): how *heavy* dosing is (magnitude, on the dose-relative escalation) ×
+            // how *sustained* it is (chronicity, on `chronicExposure`). Neither alone suffices — a
+            // heavy one-off binge or a therapeutic daily dose both stay dark; deep entrenches only
+            // under sustained heavy use. Magnitude keys on escalation because saturating occupancy
+            // makes therapeutic and heavy dosing look identical at the receptor.
+            sAcute = PDModel.stepShift(
+                current: sAcute, shiftMax: params.acuteShiftMax, occupancy: occupancy,
+                drive: 1, dtMinutes: cellLength, tauMinutes: params.tauAcuteMinutes,
+            )
+            let magnitude = PDModel.smoothstepGate(
+                maxEscalation, threshold: ReceptorClasses.deepMagnitudeThreshold, width: ReceptorClasses.deepMagnitudeWidth,
+            )
+            let chronicity = PDModel.smoothstepGate(
+                chronicExposure, threshold: ReceptorClasses.deepChronicityThreshold, width: ReceptorClasses.deepChronicityWidth,
+            )
+            let gate = magnitude * chronicity
+            // The adaptive layer's gain also carries the schedule-regularity factor (experimental,
+            // low-confidence): the same exposure on a regular cadence anticipates more than erratic
+            // dosing. `1` for perfectly regular (and for < 3 doses), ≤ 1 for erratic — never boosts.
+            sAdaptive = PDModel.stepShift(
+                current: sAdaptive, shiftMax: params.adaptiveShiftMax, occupancy: occupancy,
+                drive: modulation * efficacyDrive * regularityFactor, dtMinutes: cellLength,
+                tauMinutes: params.tauAdaptiveMinutes,
+            )
+            sDeep = PDModel.stepShift(
+                current: sDeep, shiftMax: params.deepShiftMax, occupancy: occupancy,
+                drive: gate, dtMinutes: cellLength, tauMinutes: params.tauDeepMinutes,
+            )
+            // The slow synthesis pool (§3.4): same occupancy, driven only while a
+            // synthesis-suppressing contributor is active — so MDMA-type entactogens build this
+            // weeks-τ pool while the cathinone releasers (drive 0) never do. Inert for every class
+            // whose `synthesisShiftMax` is 0 (no shift accrues regardless of the drive).
+            sSynthesis = PDModel.stepShift(
+                current: sSynthesis, shiftMax: params.synthesisShiftMax, occupancy: occupancy,
+                drive: (anySynthesisSuppressor ? 1 : 0) * efficacyDrive, dtMinutes: cellLength,
+                tauMinutes: params.tauSynthesisMinutes,
+            )
+            return (occupancy, modulation)
+        }
+    }
+
+    /// Step only within the merged exposure windows and cross idle gaps analytically.
     private nonisolated static func integrateTarget(
         contributors rawContributors: [Contributor],
         modulators rawModulators: [ModulatorContributor],
@@ -2119,16 +2222,9 @@ final class ToleranceStore {
         step: Double,
         regularityFactor: Double = 1,
     ) -> (sAcute: Double, sAdaptive: Double, sDeep: Double, sSynthesis: Double, sAcuteSafety: Double, sAdaptiveSafety: Double, chronicExposure: Double, effectShifts: [ReceptorClasses.EffectAxis: Double]) {
-        var sAcute = 0.0
-        var sAdaptive = 0.0
-        var sDeep = 0.0
-        // The slow serotonin-synthesis pool — gated per-cell on whether any currently-active
-        // contributor is a synthesis suppressor (MDMA-type), so the SERT class recovers over weeks for
-        // entactogens but only days for the cathinones. `0` for every class with `synthesisShiftMax 0`.
-        var sSynthesis = 0.0
-        // The chronicity duty-cycle accumulator (§2) — the leaky time-averaged occupancy that gates the
-        // deep layer. Reaches months of history via the 1-year replay window (see `defaultLookbackDays`).
-        var chronicExposure = 0.0
+        var gauge = GaugeIntegrator(
+            contributors: rawContributors, modulators: rawModulators, params: params, regularityFactor: regularityFactor,
+        )
         // The differential safety endpoint's two parallel ln-shift layers — acute + adaptive
         // only, no deep, no escalation gate; driven by the same occupancy. Left at 0 when the class has
         // no endpoint (the result then `exp`s to a neutral `1`).
@@ -2144,17 +2240,14 @@ final class ToleranceStore {
             return Dictionary(uniqueKeysWithValues: effectEndpoints.indices.map { (effectEndpoints[$0].axis, exp(sEffect[$0])) })
         }
         guard totalMinutes > 0, step > 0, !rawContributors.isEmpty else {
-            return (sAcute, sAdaptive, sDeep, sSynthesis, sAcuteSafety, sAdaptiveSafety, chronicExposure, effectShifts())
+            return (gauge.sAcute, gauge.sAdaptive, gauge.sDeep, gauge.sSynthesis, sAcuteSafety, sAdaptiveSafety, gauge.chronicExposure, effectShifts())
         }
-
-        let contributors = rawContributors.sorted { $0.onset < $1.onset }
-        let modulators = rawModulators.sorted { $0.onset < $1.onset }
 
         // Merge contributor windows into the disjoint intervals where *some* contributor is active
         // (occupancy ≥ ε). Outside them occupancy is 0, so every layer decays toward 0 analytically —
         // no need to walk the grid.
         var merged: [(lo: Double, hi: Double)] = []
-        for c in contributors {
+        for c in gauge.contributors {
             if var last = merged.last, c.onset <= last.hi {
                 last.hi = Swift.max(last.hi, c.expiry)
                 merged[merged.count - 1] = last
@@ -2164,7 +2257,7 @@ final class ToleranceStore {
         }
 
         let lastCell = Int((totalMinutes / step).rounded(.up)) - 1
-        guard lastCell >= 0 else { return (sAcute, sAdaptive, sDeep, sSynthesis, sAcuteSafety, sAdaptiveSafety, chronicExposure, effectShifts()) }
+        guard lastCell >= 0 else { return (gauge.sAcute, gauge.sAdaptive, gauge.sDeep, gauge.sSynthesis, sAcuteSafety, sAdaptiveSafety, gauge.chronicExposure, effectShifts()) }
 
         /// Closed-form recovery over an idle span of `minutes` (occupancy ≡ 0): each ln-shift layer
         /// decays toward 0 (with no active contributor the escalation gate is closed anyway, so deep
@@ -2173,11 +2266,7 @@ final class ToleranceStore {
         /// the analgesic adaptive (τ 10 d vs 20 d), the source of the reset-after-break overdose gap.
         func recover(_ minutes: Double) {
             guard minutes > 0 else { return }
-            sAcute *= exp(-minutes / params.tauAcuteMinutes)
-            sAdaptive *= exp(-minutes / params.tauAdaptiveMinutes)
-            sDeep *= exp(-minutes / params.tauDeepMinutes)
-            sSynthesis *= exp(-minutes / params.tauSynthesisMinutes)
-            chronicExposure *= exp(-minutes / ReceptorClasses.tauChronicExposureMinutes)
+            gauge.recover(minutes)
             if let safetyEndpoint {
                 sAcuteSafety *= exp(-minutes / safetyEndpoint.tauAcuteMinutes)
                 sAdaptiveSafety *= exp(-minutes / safetyEndpoint.tauAdaptiveMinutes)
@@ -2187,10 +2276,6 @@ final class ToleranceStore {
             }
         }
 
-        var activeContributors: [Contributor] = []
-        var activeModulators: [ModulatorContributor] = []
-        var nextContributor = 0
-        var nextModulator = 0
         var lastSteppedCell = -1 // index of the last grid cell that was fine-stepped
 
         for interval in merged {
@@ -2210,120 +2295,7 @@ final class ToleranceStore {
                 if cellLength <= 0 { break }
                 let midpoint = cellStart + cellLength / 2
 
-                while nextContributor < contributors.count, contributors[nextContributor].onset <= midpoint {
-                    activeContributors.append(contributors[nextContributor]); nextContributor += 1
-                }
-                while nextModulator < modulators.count, modulators[nextModulator].onset <= midpoint {
-                    activeModulators.append(modulators[nextModulator]); nextModulator += 1
-                }
-
-                // Combined occupancy via **Gaddum competitive summation** (§4): `Σ(Cᵢ/Kᵢ)/(1 + Σ(Cᵢ/Kᵢ))`,
-                // the correct form for several ligands competing at one shared target. It reduces exactly
-                // to `C/(C+K)` for a single ligand (so single-substance behavior is unchanged) but does
-                // not over-count co-occupancy the way the probabilistic union `1 − ∏(1 − Oᵢ)` did (two
-                // half-sat ligands → 0.667, not 0.75). Accumulated inline while compacting expired
-                // contributors in place — no per-cell allocation (the hot path over a dense log). The
-                // peak escalation among the *currently-active* contributors drives the deep gate.
-                var sumRatio = 0.0
-                // Σ efficacyᵢ·(Cᵢ/Kᵢ) — the numerator of the occupancy-weighted intrinsic efficacy that
-                // scales the adaptive/synthesis drive (§5c).
-                var sumEffRatio = 0.0
-                var maxEscalation = 0.0
-                // Whether any currently-active contributor suppresses serotonin synthesis (§3.4) —
-                // the slow synthesis pool's drive (OR over survivors).
-                var anySynthesisSuppressor = false
-                var writeIndex = 0
-                for readIndex in activeContributors.indices {
-                    let contributor = activeContributors[readIndex]
-                    if contributor.expiry < midpoint { continue }
-                    if writeIndex != readIndex { activeContributors[writeIndex] = contributor }
-                    writeIndex += 1
-                    if contributor.escalation > maxEscalation { maxEscalation = contributor.escalation }
-                    if contributor.suppressesSynthesis { anySynthesisSuppressor = true }
-                    let concentration = contributor.concentrationNanomolar(afterMinutes: midpoint - contributor.onset)
-                    if concentration > 0 {
-                        let ratio = concentration / contributor.halfMaxNanomolar
-                        sumRatio += ratio
-                        sumEffRatio += contributor.intrinsicEfficacy * ratio
-                    }
-                }
-                if writeIndex < activeContributors.count {
-                    activeContributors.removeLast(activeContributors.count - writeIndex)
-                }
-                let occupancy = sumRatio / (1 + sumRatio)
-                // Occupancy-weighted intrinsic efficacy of the currently-bound contributors (§5c): full
-                // agonists (efficacy 1) leave the drive unchanged and every single-full-agonist golden is
-                // untouched; a partial-agonist-dominated class (mitragynine at μ) entrenches less. `1`
-                // when nothing is bound this cell (no drive accrues then anyway).
-                let efficacyDrive = sumRatio > 0 ? sumEffRatio / sumRatio : 1
-
-                // μ(t): tolerance-modulation factor driving the adaptive layer only,
-                // same inline-compaction pattern.
-                var modulation = 1.0
-                if !activeModulators.isEmpty {
-                    var modWriteIndex = 0
-                    for readIndex in activeModulators.indices {
-                        let modulator = activeModulators[readIndex]
-                        if modulator.expiry < midpoint { continue }
-                        if modWriteIndex != readIndex { activeModulators[modWriteIndex] = modulator }
-                        modWriteIndex += 1
-                        let freeConcentration = modulator.concentrationNanomolar(afterMinutes: midpoint - modulator.onset)
-                        if freeConcentration > 0 {
-                            let presence = freeConcentration / (modulator.halfMaxNanomolar + freeConcentration)
-                            modulation *= (1 - (1 - modulator.muFactor) * presence)
-                        }
-                    }
-                    if modWriteIndex < activeModulators.count {
-                        activeModulators.removeLast(activeModulators.count - modWriteIndex)
-                    }
-                }
-
-                // Chronicity duty-cycle accumulator (§2): a leaky integrator toward the current occupancy
-                // (shiftMax 1, drive 1, τ≈21 d) — it sits near the time-averaged occupancy, so many
-                // doses/day → high, once-daily therapeutic → ~0.1–0.2, occasional → ~0.
-                chronicExposure = PDModel.stepShift(
-                    current: chronicExposure, shiftMax: 1, occupancy: occupancy, drive: 1,
-                    dtMinutes: cellLength, tauMinutes: ReceptorClasses.tauChronicExposureMinutes,
-                )
-
-                // Advance the ln-shift layers. The **deep** layer's drive is the product of two
-                // smoothsteps (§2): how *heavy* dosing is (magnitude, on the dose-relative escalation) ×
-                // how *sustained* it is (chronicity, on `chronicExposure`). Neither alone suffices — a
-                // heavy one-off binge or a therapeutic daily dose both stay dark; deep entrenches only
-                // under sustained heavy use. Magnitude keys on escalation because saturating occupancy
-                // makes therapeutic and heavy dosing look identical at the receptor.
-                sAcute = PDModel.stepShift(
-                    current: sAcute, shiftMax: params.acuteShiftMax, occupancy: occupancy,
-                    drive: 1, dtMinutes: cellLength, tauMinutes: params.tauAcuteMinutes,
-                )
-                let magnitude = PDModel.smoothstepGate(
-                    maxEscalation, threshold: ReceptorClasses.deepMagnitudeThreshold, width: ReceptorClasses.deepMagnitudeWidth,
-                )
-                let chronicity = PDModel.smoothstepGate(
-                    chronicExposure, threshold: ReceptorClasses.deepChronicityThreshold, width: ReceptorClasses.deepChronicityWidth,
-                )
-                let gate = magnitude * chronicity
-                // The adaptive layer's gain also carries the schedule-regularity factor (experimental,
-                // low-confidence): the same exposure on a regular cadence anticipates more than erratic
-                // dosing. `1` for perfectly regular (and for < 3 doses), ≤ 1 for erratic — never boosts.
-                sAdaptive = PDModel.stepShift(
-                    current: sAdaptive, shiftMax: params.adaptiveShiftMax, occupancy: occupancy,
-                    drive: modulation * efficacyDrive * regularityFactor, dtMinutes: cellLength,
-                    tauMinutes: params.tauAdaptiveMinutes,
-                )
-                sDeep = PDModel.stepShift(
-                    current: sDeep, shiftMax: params.deepShiftMax, occupancy: occupancy,
-                    drive: gate, dtMinutes: cellLength, tauMinutes: params.tauDeepMinutes,
-                )
-                // The slow synthesis pool (§3.4): same occupancy, driven only while a
-                // synthesis-suppressing contributor is active — so MDMA-type entactogens build this
-                // weeks-τ pool while the cathinone releasers (drive 0) never do. Inert for every class
-                // whose `synthesisShiftMax` is 0 (no shift accrues regardless of the drive).
-                sSynthesis = PDModel.stepShift(
-                    current: sSynthesis, shiftMax: params.synthesisShiftMax, occupancy: occupancy,
-                    drive: (anySynthesisSuppressor ? 1 : 0) * efficacyDrive, dtMinutes: cellLength,
-                    tauMinutes: params.tauSynthesisMinutes,
-                )
+                let (occupancy, modulation) = gauge.advance(midpoint: midpoint, cellLength: cellLength)
 
                 // The differential safety endpoint's two parallel layers — same occupancy,
                 // its own kinetics, no deep and no escalation gate. The acute layer is `drive: 1`; the
@@ -2354,7 +2326,7 @@ final class ToleranceStore {
 
         // Final idle tail from the last fine-stepped cell to `now` (covers a partial last cell exactly).
         recover(totalMinutes - Double(lastSteppedCell + 1) * step)
-        return (sAcute, sAdaptive, sDeep, sSynthesis, sAcuteSafety, sAdaptiveSafety, chronicExposure, effectShifts())
+        return (gauge.sAcute, gauge.sAdaptive, gauge.sDeep, gauge.sSynthesis, sAcuteSafety, sAdaptiveSafety, gauge.chronicExposure, effectShifts())
     }
 
     // MARK: - Persistence (cache)

@@ -28,19 +28,18 @@ struct ToleranceScheduledProjectionTests {
     // MARK: - 1. A daily med settles rather than decaying
 
     @Test
-    func `A daily scheduled med settles well above where the no-dose curve decays`() throws {
+    func `A daily scheduled med settles well above where the no-dose curve decays`() async throws {
         let params = Self.stimulantParams()
         let past = Cal.dailyDoses("Stim", mg: 20, days: 120, relativeTo: Self.now)
         let future = ToleranceStore.futureDoses([Self.med(frequency: .daily)], from: Self.now, horizonMinutes: Self.horizon)
 
-        let projection = try #require(
-            ToleranceStore.projection(past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant],
+        let forecasts = await ToleranceStore.projections(
+            past: past, future: future, params: params, now: Self.now, weightKg: Self.weightKg,
         )
+        let forecast = try #require(forecasts.joint[.catecholamineStimulant])
+        let projection = try #require(forecast.scheduled)
         let projectedEnd = try #require(projection.points.last).percent
-
-        let snapshot = try #require(ToleranceStore.simulate(doses: past, params: params, now: Self.now, weightKg: Self.weightKg)[.catecholamineStimulant])
-        let decayRow = ToleranceRow(snapshot: snapshot, params: ReceptorClasses.parameters(for: .catecholamineStimulant))
-        let decayEnd = decayRow.tolerancePercent(afterMinutes: Self.horizon)
+        let decayEnd = forecast.recovery.percent(afterMinutes: Self.horizon)
 
         #expect(decayEnd < ToleranceRow.nearBaselineSeverity * 100 + 3, "with no further doses the curve is near baseline by the horizon")
         #expect(projectedEnd > decayEnd + 10, "the schedule keeps tolerance up; it does not fall to baseline")
@@ -67,6 +66,62 @@ struct ToleranceScheduledProjectionTests {
         let past = Cal.dailyDoses("Stim", mg: 20, days: 120, relativeTo: Self.now)
         let projection = ToleranceStore.projection(past: past, future: [], params: params, now: Self.now, weightKg: Self.weightKg)
         #expect(projection.isEmpty)
+    }
+
+    @Test
+    func `No-new-dose forecast matches a later replay while cannabinoid exposure lingers`() async throws {
+        let name = "Synthetic CB1 agonist"
+        let params = [name: PharmacologyParameters(
+            molarMassGramsPerMole: 314, vdLPerKg: 3.4,
+            bioavailabilityFraction: 0.35, bioavailabilityConfidence: .high,
+            doseScale: 1, doseScaleConfidence: .high, halfLifeMinutes: 1800,
+            vdConfidence: .high, referenceDoseMg: 30, suppressesSerotoninSynthesis: false,
+            targets: [.init(target: "CB1", action: .partialAgonist, halfMaxNanomolar: 10, kind: .ki, confidence: .high)],
+            tmaxMinutes: 30, tmaxConfidence: .high, intrinsicEfficacy: 0.6,
+        )]
+        let now = Self.now
+        let past = [ToleranceStore.SimDose(substance: name, amountMg: 20, timestamp: now.addingTimeInterval(-3600))]
+        let results = await ToleranceStore.projections(
+            past: past, future: [], params: params, now: now, weightKg: Self.weightKg,
+        )
+        let result = try #require(results.joint[.cannabinoidCB1])
+        #expect(result.scheduled == nil)
+        let forecast = result.recovery
+
+        let start = forecast.percent(afterMinutes: 0)
+        #expect(forecast.peakPercent > start + 1)
+        let offsetsHours: [Double] = [0, 12, 24, 48, 192, 1080]
+        for hours in offsetsHours {
+            let offsetMinutes = hours * 60
+            let laterDate = now.addingTimeInterval(hours * 3600)
+            let snapshot = ToleranceStore.simulate(doses: past, params: params, now: laterDate, weightKg: Self.weightKg)
+            let later = try #require(snapshot[.cannabinoidCB1])
+            let forecastPercent = forecast.percent(afterMinutes: offsetMinutes)
+            let replayPercent = later.severity * 100
+            #expect(abs(forecastPercent - replayPercent) < 0.2)
+        }
+        // The synthetic fixture is intentionally light; choose a target between its current value
+        // and its peak. The separate fixture below checks the 10% baseline crossing explicitly.
+        let targetPercent = (start + forecast.peakPercent) / 2
+        let crossing = try #require(forecast.minutes(toTolerance: targetPercent / 100))
+        #expect(crossing > 0)
+        #expect(abs(forecast.percent(afterMinutes: crossing) - targetPercent) < 0.01)
+        let expired = await ToleranceStore.projections(
+            past: past, future: [], params: params, now: now.addingTimeInterval(100 * 86400), weightKg: Self.weightKg,
+        )
+        let cleared = try #require(expired.joint[.cannabinoidCB1])
+        #expect(cleared.recovery.replayMinutes == 0)
+        #expect(abs(cleared.recovery.percent(afterMinutes: 0) - cleared.snapshot.severity * 100) < 1e-9)
+    }
+
+    @Test
+    func `Near baseline uses the final descending crossing`() throws {
+        let forecast = ToleranceStore.RecoveryForecast(
+            levels: [8, 14, 9, 12, 6], stepMinutes: 30, tails: [], occupancy: 0.1, occupancyCap: nil,
+        )
+        let crossing = try #require(forecast.minutes(toTolerance: 0.1))
+        #expect(abs(crossing - 100) < 1e-8)
+        #expect(abs(forecast.percent(afterMinutes: crossing) - 10) < 1e-8)
     }
 
     // MARK: - 3. Every-other-day projects on the right days
@@ -295,15 +350,16 @@ struct ToleranceScheduledProjectionTests {
         await store.recompute(from: before, now: noon)
         await store.recomputePerSubstance(from: before, now: noon)
         await store.recomputeProjections(from: before, scheduledMeds: meds, now: noon)
-        #expect(store.perSubstanceProjections["Methylphenidate"] != nil)
-        #expect(store.perSubstanceProjections["Clonazepam"] == nil, "not logged yet, so it has no alone snapshot")
+        #expect(store.perSubstanceForecasts["Methylphenidate"]?[.catecholamineStimulant]?.scheduled != nil)
+        #expect(store.perSubstanceForecasts["Clonazepam"]?[.gaba]?.scheduled == nil, "not logged yet, so it has no alone snapshot")
 
         // The log changes; the mechanism task projects before the By-substance replay has caught up.
         await store.recompute(from: after, now: noon)
         await store.recomputeProjections(from: after, scheduledMeds: meds, now: noon)
+        #expect(store.perSubstanceForecasts.isEmpty, "the old log's curves must not appear alongside the new class")
         await store.recomputePerSubstance(from: after, now: noon)
         await store.recomputeProjections(from: after, scheduledMeds: meds, now: noon)
-        #expect(store.perSubstanceProjections["Clonazepam"] != nil, "the By-substance projection was left on the previous log")
+        #expect(store.perSubstanceForecasts["Clonazepam"]?[.gaba]?.scheduled != nil, "the By-substance projection was left on the previous log")
     }
 
     @Test
@@ -318,10 +374,10 @@ struct ToleranceScheduledProjectionTests {
 
         let store = ToleranceStore()
         await store.recomputeProjections(from: entries, scheduledMeds: meds, now: noon)
-        #expect(store.projections.isEmpty, "nothing to seed from yet")
+        #expect(store.forecasts.isEmpty, "nothing to seed from yet")
         await store.recompute(from: entries, now: noon)
         await store.recomputeProjections(from: entries, scheduledMeds: meds, now: noon)
-        #expect(!store.projections.isEmpty)
+        #expect(store.forecasts[.catecholamineStimulant]?.scheduled != nil)
     }
 
     // MARK: - 9. One pharmacology read per log
@@ -339,7 +395,7 @@ struct ToleranceScheduledProjectionTests {
         let store = ToleranceStore()
         await store.recompute(from: entries, now: noon)
         await store.recomputeProjections(from: entries, scheduledMeds: meds, now: noon)
-        #expect(!store.projections.isEmpty)
+        #expect(store.forecasts[.catecholamineStimulant]?.scheduled != nil)
         #expect(store.parameterReadCount == 1)
     }
 
