@@ -66,6 +66,7 @@ private struct JournalRoot: View {
 
     /// Runs from Application.onCreate, before any view or model reads the time zone.
     /* SKIP @bridge */ public func onInit() {
+        CrashedTabRecovery.run()
         AndroidPlatform.adoptDeviceTimeZone()
         UNUserNotificationCenter.current().delegate = AndroidNotificationDelegate.shared
         PortableDataLog.install { category, message in
@@ -117,6 +118,36 @@ private struct JournalRoot: View {
     /* SKIP @bridge */ public func onLowMemory() {}
 }
 
+/// After a crash, Piru opens on the first stock tab in the bar instead of the pinned screen it
+/// last showed: a screen that crashes as it is drawn would otherwise end every launch, and the
+/// user could never reach Settings ▸ Tabs to take it out. Runs before the navigator first reads
+/// its saved selection.
+nonisolated enum CrashedTabRecovery {
+    /// Set as a process starts and cleared once its launch passes finish, which is after the
+    /// first frame. Still set at the next start means that launch died early. Android 9 and 10
+    /// report no exit reasons, so this marker is the only crash signal there.
+    private static let unsettledKey = "CrashedTabRecovery.launchUnsettled"
+
+    static func run(defaults: UserDefaults = .standard) {
+        let previousLaunchDied = defaults.bool(forKey: unsettledKey)
+        defaults.set(true, forKey: unsettledKey)
+        guard let key = defaults.string(forKey: AppNavigator.selectedTabKey),
+              case .pinned? = TabID(storageKey: key),
+              previousLaunchDied || AndroidDiagnostics.hasUnseenProblem else { return }
+        let layout = defaults.stringArray(forKey: TabLayoutStore.layoutKey)
+            .map { TabLayout(storageKeys: $0).normalized() } ?? .default
+        let stock = layout.visible.first { tab in
+            if case .stock = tab { true } else { false }
+        }
+        guard let stock else { return }
+        defaults.set(stock.storageKey, forKey: AppNavigator.selectedTabKey)
+    }
+
+    static func launchSettled(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: unsettledKey)
+    }
+}
+
 @MainActor
 enum PiruAndroidLaunch {
     /// Set once the launch passes have run; lifecycle callbacks wait for it.
@@ -136,6 +167,7 @@ enum PiruAndroidLaunch {
             AppUpdateCheck.shared.startLaunchCheck()
             await AppLaunch.finishLaunching(container: container)
             finishedLaunching = true
+            CrashedTabRecovery.launchSettled()
         }
         launch = task
         await task.value

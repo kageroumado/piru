@@ -56,8 +56,7 @@ final class AppNavigator {
     @ObservationIgnored
     private let storage: UserDefaults
 
-    @ObservationIgnored
-    private static let selectedTabKey = "AppNavigator.selectedTab"
+    nonisolated static let selectedTabKey = "AppNavigator.selectedTab"
 
     /// The user's tab bar — what a "land me here" request resolves against.
     @ObservationIgnored

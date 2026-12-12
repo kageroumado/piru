@@ -1,5 +1,5 @@
 {
-  "originHash" : "9a4a16beba562edec667ac6e3c6969a8347d465c46f40152a0b7aaa38c3ce7b6",
+  "originHash" : "08e5d937249fd8aca117f28704ec9fedec0ebb6a6bf35586263e2930bf5a1ebb",
   "pins" : [
     {
       "identity" : "elfkit",
@@ -96,7 +96,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-ui.git",
       "state" : {
-        "revision" : "1ae3203fd0d2ccacd97f138ef657bc3462b4c489",
+        "revision" : "2bcc4de6f477339c68c3a9673c8ad6e1407dc3af",
         "version" : "1.66.4"
       }
     },
