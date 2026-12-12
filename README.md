@@ -19,6 +19,7 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 - Official collaboration with [dose.wiki](https://dose.wiki/about), with its substance data available in the app.
 - Inspect the sources behind each substance field and choose their priority.
 - Keep the journal on your device, with exports and encrypted backups.
+- Sync it between your devices or share it with someone, end-to-end encrypted and with no account.
 
 <details>
 <summary>Full feature list</summary>
@@ -26,18 +27,24 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 - Doses, tablet strengths, daily routines, and reminders.
 - Timestamped session notes with mood, intensity, and effects.
 - Offline substance reference, source comparison, and custom substances.
-- Interaction checks and estimated drug-level curves.
+- Interaction checks, estimated drug-level curves, and effect estimates.
 - Medication calendar, supply tracking, and usage history.
+- Sync between your devices and sharing with people you choose, through an [open-source relay](https://github.com/kageroumado/piru-relay) that cannot read your journal.
+- App Lock, a decoy journal, and several profiles on one device.
 - Record exports, session reports, and encrypted backups.
 - Apple Health heart rate and blood pressure on iPhone, with permission.
 - Apple Watch logging, Digital Crown dose entry, and complications.
-- iPhone, Android, and Mac apps; [Android feature scope](android/README.md#scope).
+- Shortcuts and Siri actions, and `piru://` links.
+- English, Simplified and Traditional Chinese, Spanish, Korean, French, Brazilian Portuguese, Russian, and Turkish.
+- iPhone, iPad, Android, and Mac apps; [Android feature scope](android/README.md#scope).
 
 </details>
 
 ## Automation
 
-Two actions in the Shortcuts app and Siri, for any automation that already knows what was taken. **Log Dose** saves straight to the journal and answers with the entry's id. **Start Dose Log** opens the quick log with the dose staged, and nothing is saved until you tap Log. Both take a substance (a brand like *Concerta* stays on the dose as its product), and optionally an amount, unit, route, time, meal, notes and tags.
+Piru adds eight actions to the Shortcuts app and Siri: Log Dose, Start Dose Log, Add Session Note, Restock Inventory, Restock All Inventory, Open Screen, Back Up Piru, and Switch Journal.
+
+Two of them are for an automation that already knows what was taken. **Log Dose** saves straight to the journal and answers with the entry's id. **Start Dose Log** opens the quick log with the dose staged, and nothing is saved until you tap Log. Both take a substance (a brand like *Concerta* stays on the dose as its product), and optionally an amount, unit, route, time, meal, notes and tags.
 
 The same prefill works as a URL from any app, always for review:
 
@@ -51,7 +58,7 @@ piru://quicklog?substance=Concerta&amount=27&unit=mg&route=oral&time=2026-10-18T
 
 - iOS/watchOS/macOS 26+; Android 9+ on 64-bit ARM. Mac supports Apple silicon and Intel. Apple Watch comes with the iPhone app.
 - Android updates: add this repository to [Obtainium](https://github.com/ImranR98/Obtainium), filtering releases by `android-`.
-- [Website](https://kagerou.glass/piru/) · [Bug reports](BUG-REPORTS.md) · [Contributing](CONTRIBUTING.md) · [简体中文](README.zh-Hans.md).
+- [Website](https://kagerou.glass/piru/) · [Bug reports](BUG-REPORTS.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Sync relay](https://github.com/kageroumado/piru-relay) · [简体中文](README.zh-Hans.md).
 
 <details>
 <summary>Credits and data sources</summary>
