@@ -240,10 +240,12 @@ private struct SyncServerChoiceRow: View {
                     Image(systemName: "checkmark")
                         .fontWeight(.semibold)
                         .foregroundStyle(Theme.accent)
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(.rect)
         }
+        .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -256,6 +258,7 @@ private struct SyncServerAddressSection: View {
             TextField(text: $model.address, prompt: Text(verbatim: "relay.example.org")) {
                 Text("Address")
             }
+            .accessibilityLabel(Text("Address"))
             .neverAutocapitalize()
             .autocorrectionDisabled()
             #if os(iOS)
