@@ -102,6 +102,15 @@ enum ProfileSwitcher {
             await switchTo(directory.owner.id, directory: directory)
         }
         try directory.deleteProfile(id: id)
+        await forgetDeletedJournal(id)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// What this device keeps for deleted journal `id` outside its store: its
+    /// sharing identity, its place in shared inventory, and its notifications,
+    /// pending and delivered. A deleted profile and the decoy journal both go
+    /// through here.
+    static func forgetDeletedJournal(_ id: UUID) async {
         ShareIdentityStore.shared.forget(profileID: id)
         await SharedInventory.shared.profileDeleted(id)
         let prefix = "piru.notif.\(ProfileScope.notificationNamespace(for: id))"
@@ -110,7 +119,6 @@ enum ProfileSwitcher {
         center.removePendingNotificationRequests(withIdentifiers: pending)
         let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
         center.removeDeliveredNotifications(withIdentifiers: delivered)
-        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Removes person `id` (``ProfileDirectory/removePerson(id:)``), leaving their linked

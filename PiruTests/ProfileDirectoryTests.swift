@@ -79,11 +79,18 @@ struct ProfileDirectoryTests {
         container.mainContext.insert(DoseEntry(substance: "Methylphenidate", amount: 10))
         try container.mainContext.save()
         #expect(FileManager.default.fileExists(atPath: directory.storeURL(for: alice).path))
+        // Where SwiftData keeps the store's external-storage values.
+        let support = ProfileDirectory.externalStorageFolder(ofStore: alice.storeFileName)
+        try FileManager.default.createDirectory(
+            at: dir.appendingPathComponent(support).appendingPathComponent("_EXTERNAL_DATA"),
+            withIntermediateDirectories: true,
+        )
 
         try directory.deleteProfile(id: alice.id)
         #expect(directory.profile(id: alice.id) == nil)
         let left = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         #expect(!left.contains { $0.hasPrefix(alice.storeFileName) })
+        #expect(!left.contains(support))
         #expect(left.contains(StoreRecovery.storeName))
         #expect(throws: ProfileDirectory.DirectoryError.self) { try directory.deleteProfile(id: directory.owner.id) }
     }
@@ -135,10 +142,24 @@ struct ProfileDirectoryTests {
         for name in setAside + [recoveryCopy] {
             try Data("journal".utf8).write(to: fixture.folder.appendingPathComponent(name))
         }
+        // The external-storage folders those stores left under their own names
+        // go with them; a live store's stays.
+        let orphaned = setAside.filter { $0.hasSuffix(".profiledelete-1764000000") }
+            .map { ProfileDirectory.externalStorageFolder(ofStore: String($0.dropLast(".profiledelete-1764000000".count))) }
+        let live = ProfileDirectory.externalStorageFolder(ofStore: alice.storeFileName)
+        for folder in orphaned + [live] {
+            try FileManager.default.createDirectory(
+                at: fixture.folder.appendingPathComponent(folder).appendingPathComponent("_EXTERNAL_DATA"),
+                withIntermediateDirectories: true,
+            )
+        }
 
         _ = fixture.relaunched()
         let left = try FileManager.default.contentsOfDirectory(atPath: fixture.folder.path)
         #expect(!left.contains { setAside.contains($0) })
+        #expect(orphaned.count == 2)
+        #expect(!left.contains { orphaned.contains($0) })
+        #expect(left.contains(live))
         #expect(left.contains(recoveryCopy))
         #expect(left.contains(alice.storeFileName))
         #expect(left.contains(StoreRecovery.storeName))

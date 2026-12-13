@@ -73,6 +73,8 @@ final class DecoyFixture {
     var clock = Date(timeIntervalSince1970: 1_795_000_000)
     /// How many times a journal ended every Live Activity.
     var endedLiveActivities = 0
+    /// The journals a journal forgot once it deleted them.
+    var forgottenJournals: [UUID] = []
 
     init() throws {
         lens = try LensFixture()
@@ -84,6 +86,7 @@ final class DecoyFixture {
             directory: directory ?? lens.directory, vault: vault, defaults: lens.defaults,
             switchTo: { id, directory in _ = directory.activate(id) },
             endLiveActivities: { [unowned self] in endedLiveActivities += 1 },
+            forgetJournal: { [unowned self] in forgottenJournals.append($0) },
             now: { [unowned self] in clock },
         )
     }
@@ -322,7 +325,8 @@ struct DecoyJournalTests {
         try await journal.setPasscode("000000")
         #expect(journal.usesPasscode)
         #expect(await fixture.vault.match("000000") == .decoy)
-        let store = try directory.storeURL(for: #require(directory.decoyProfile))
+        let decoy = try #require(directory.decoyProfile)
+        let store = directory.storeURL(for: decoy)
 
         // The decoy never offers the switch: turning off from it does nothing.
         await journal.show()
@@ -335,6 +339,7 @@ struct DecoyJournalTests {
         #expect(!journal.usesPasscode)
         #expect(directory.decoyProfile == nil)
         #expect(!FileManager.default.fileExists(atPath: store.path))
+        #expect(fixture.forgottenJournals == [decoy.id])
         #expect(await fixture.vault.match("000000") == .none)
         #expect(await fixture.vault.match("111111") == .passcode)
         #expect(!fixture.journal().isEnabled)

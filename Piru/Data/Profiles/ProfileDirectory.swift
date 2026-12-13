@@ -201,11 +201,26 @@ final class ProfileDirectory {
 
     /// Deletes the stores of deleted profiles and unpaired people that a
     /// build which moved them aside left in the folder
-    /// (`<store>.profiledelete-<time>`). They are told by that name alone,
-    /// never by which stores the registry lists: a registry that failed to
-    /// decode reads as the owner alone.
+    /// (`<store>.profiledelete-<time>`), with the external-storage folder each
+    /// left under its old name while no store of that name is back. They are
+    /// told by that name alone, never by which stores the registry lists: a
+    /// registry that failed to decode reads as the owner alone.
     private static func deleteSetAsideStores(in directory: URL) {
-        deleteFiles(in: directory) { $0.contains(".store.profiledelete-") }
+        let marker = ".profiledelete-"
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        let stores = Set(names.compactMap { name -> String? in
+            guard let range = name.range(of: ".store\(marker)") else { return nil }
+            return String(name[..<range.lowerBound]) + ".store"
+        })
+        let orphanedSupport = Set(stores.filter { !names.contains($0) }.map(externalStorageFolder(ofStore:)))
+        deleteFiles(in: directory) { $0.contains(".store\(marker)") || orphanedSupport.contains($0) }
+    }
+
+    /// The folder SwiftData keeps a store's `.externalStorage` values in, beside
+    /// the store: `.<name>_SUPPORT` for `<name>.store`.
+    nonisolated static func externalStorageFolder(ofStore storeName: String) -> String {
+        let stem = storeName.hasSuffix(".store") ? String(storeName.dropLast(".store".count)) : storeName
+        return ".\(stem)_SUPPORT"
     }
 
     /// Delete every file in `directory` whose name `matches`.
@@ -386,7 +401,9 @@ final class ProfileDirectory {
 
     /// Remove the decoy journal and everything in its lens, with their
     /// stores. The user's own journal must be showing.
-    func removeDecoyJournal() throws {
+    /// Returns the ids of the journals it deleted.
+    @discardableResult
+    func removeDecoyJournal() throws -> [UUID] {
         precondition(lens == .real, "Show the real journal before removing the decoy")
         let decoys = registry.filter(\.isDecoy) + pairedPeople.map(\.profile).filter(\.isDecoy)
         let people = pairedPeople.filter { !$0.profile.isDecoy }
@@ -401,6 +418,7 @@ final class ProfileDirectory {
                 WatchJournalBinding.forget(decoy.id, in: directory, defaults: defaults)
             }
         #endif
+        return decoys.map(\.id)
     }
 
     // MARK: - Opening stores
@@ -618,15 +636,17 @@ final class ProfileDirectory {
 
     /// Let go of `profile`'s store and delete what this device keeps for its
     /// journal: the store and whatever sits beside it under its name, its
-    /// `-wal` and `-shm` among them, and the keys kept under its id. A
-    /// journal the user deleted is never moved aside: nothing lists such a
-    /// copy, so nothing would ever remove it.
+    /// `-wal` and `-shm` among them, the folder its external-storage values
+    /// are kept in, and the keys kept under its id. A journal the user
+    /// deleted is never moved aside: nothing lists such a copy, so nothing
+    /// would ever remove it.
     private func deleteJournal(of profile: PiruProfile) {
         for writable in [true, false] {
             openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
         }
         let store = storeURL(for: profile).lastPathComponent
-        Self.deleteFiles(in: directory) { $0.hasPrefix(store) }
+        let support = Self.externalStorageFolder(ofStore: store)
+        Self.deleteFiles(in: directory) { $0.hasPrefix(store) || $0 == support }
         for domain in [defaults, UserDefaults.standard] {
             ProfileScope.removeKeys(for: profile.id, from: domain)
         }
