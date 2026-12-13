@@ -21,7 +21,7 @@ struct SyncServerChoiceTests {
             members = SyncMembershipStore(stateDirectory: folder.appending(path: "Sync"))
         }
 
-        deinit {
+        isolated deinit {
             defaults.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: folder)
         }
