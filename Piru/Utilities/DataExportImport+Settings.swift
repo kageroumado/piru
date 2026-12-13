@@ -331,14 +331,16 @@ extension DataExportImport {
         return table.map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
     }
 
-    /// Whether a merge of `table` would leave `sources` different: it is taken
-    /// only over an untouched table (``applySettings(_:mode:to:)``), and each
-    /// source the file does not name keeps its own rank and state
+    /// Whether importing `table` could leave `sources` different. A merge takes
+    /// it only over an untouched table and a replace over any table
+    /// (``applySettings(_:mode:to:)``), so `mayReplace` counts a file the
+    /// Merge or Replace question will be asked about. Each source the file
+    /// does not name keeps its own rank and state
     /// (``SubstanceStore/restoreSourcePreferences(_:)``).
     static func sourcePriority(
-        of sources: SubstanceStore = .shared, changedBy table: [SubstanceStore.SourcePreference],
+        of sources: SubstanceStore = .shared, changedBy table: [SubstanceStore.SourcePreference], mayReplace: Bool = false,
     ) -> Bool {
-        guard sources.sourcePreferencesAreDefault() else { return false }
+        guard mayReplace || sources.sourcePreferencesAreDefault() else { return false }
         let current = sources.sourcePreferences()
         let named = Dictionary(table.map { ($0.slug, $0) }, uniquingKeysWith: { _, last in last })
         return current.map { named[$0.slug] ?? $0 } != current

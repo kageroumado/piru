@@ -86,7 +86,9 @@ enum BackupFileImport {
             let overrides = LibraryOverrides(
                 data: data, people: people,
                 substances: DataExportImport.librarySubstances(personalizedBy: customs),
-                changesSourcePriority: DataExportImport.sourcePriority(changedBy: table),
+                changesSourcePriority: DataExportImport.sourcePriority(
+                    changedBy: table, mayReplace: asksStrategy(for: data, context: context),
+                ),
             )
             guard overrides.substances.isEmpty, !overrides.changesSourcePriority else { return .overridesLibrary(overrides) }
             return await importPlain(data, people: people, context: context)
