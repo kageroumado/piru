@@ -4611,6 +4611,31 @@ ES = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Tu diario, perfiles, medicamentos, inventario y atajos del Registro rápido",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Están llegando los registros de tus otros dispositivos. Para deshacerlo, abre Tus dispositivos.",
     "Your preferences, without the journal.": "Tus preferencias, sin el diario.",
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "Server": "Servidor",
+    "Your Own": "El tuyo",
+    "Not Set": "Sin configurar",
+    "Address": "Dirección",
+    "Checking…": "Comprobando…",
+    "Another Server": "Otro servidor",
+    "Server: %@": "Servidor: %@",
+    "This device's server address was lost. Enter it again, or choose Piru.": "La dirección del servidor de este dispositivo se perdió. Escríbela de nuevo o elige Piru.",
+    "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.": "El servidor pasa tu diario entre tus dispositivos y a las personas con las que compartes. Tu diario se cifra antes de salir de este dispositivo, y ningún servidor puede leerlo.",
+    "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.": "Conectado a %@. En tu propio servidor, los cambios llegan cuando abres Piru. Tus otros dispositivos necesitan el mismo servidor.",
+    "The name of a server that runs Piru's relay, like relay.example.org.": "El nombre de un servidor que ejecuta el relé de Piru, como relay.example.org.",
+    "To change the server, turn off Send & Receive Journal first. Your entries stay.": "Para cambiar de servidor, primero desactiva “Enviar y recibir el diario”. Tus registros se quedan.",
+    "To change the server, stop sharing with %@ first. Sharing works between people on the same server.": "Para cambiar de servidor, primero deja de compartir con %@. Compartir funciona entre personas que usan el mismo servidor.",
+    "Use the server's name. Piru can't check the certificate of an IP address.": "Usa el nombre del servidor. Piru no puede comprobar el certificado de una dirección IP.",
+    "Enter the server's name, like relay.example.org.": "Escribe el nombre del servidor, como relay.example.org.",
+    "Nothing answered at %@. Check the address and that the server is running.": "Nada respondió en %@. Revisa la dirección y que el servidor esté funcionando.",
+    "%@ has a certificate this device doesn't trust.": "%@ tiene un certificado en el que este dispositivo no confía.",
+    "%@ is not a Piru server.": "%@ no es un servidor de Piru.",
+    "The server at %@ is too old for this version of Piru. Update it, then connect again.": "El servidor en %@ es demasiado antiguo para esta versión de Piru. Actualízalo y vuelve a conectar.",
+    "The server at %@ is set up under another address.": "El servidor en %@ está configurado con otra dirección.",
+    "The server wasn't changed. Try again.": "El servidor no se cambió. Inténtalo de nuevo.",
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor %@. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This invite is from someone who uses another server. Sharing works between people on the same server.": "Esta invitación es de alguien que usa otro servidor. Compartir funciona entre personas que usan el mismo servidor.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -4646,4 +4671,7 @@ ES_ES = {
     "New Profile on This Mac": "Nuevo perfil en este Mac",
     "This Mac": "Este Mac",
     "This Mac only": "Solo este Mac",
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor %@. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor.",
 }

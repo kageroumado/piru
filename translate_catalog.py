@@ -10561,6 +10561,79 @@ T = {
         "你的偏好设置，不含日记。",
         "你的偏好設定，不含日記。",
     ),
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "Server": ("服务器", "伺服器"),
+    "Your Own": ("你自己的", "你自己的"),
+    "Not Set": ("未设置", "未設定"),
+    "Address": ("地址", "位址"),
+    "Checking…": ("正在检查…", "正在檢查…"),
+    "Another Server": ("另一台服务器", "另一台伺服器"),
+    "Server: %@": ("服务器：%@", "伺服器：%@"),
+    "This device's server address was lost. Enter it again, or choose Piru.": (
+        "此设备的服务器地址已丢失。请重新输入，或选择 Piru。",
+        "此裝置的伺服器位址已遺失。請重新輸入，或選擇 Piru。",
+    ),
+    "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.": (
+        "服务器在你的设备之间传递你的日记，并把它传给你共享的对象。日记在离开此设备前就已加密，任何服务器都无法读取。",
+        "伺服器在你的裝置之間傳遞你的日記，並把它傳給你分享的對象。日記在離開此裝置前就已加密，任何伺服器都無法讀取。",
+    ),
+    "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.": (
+        "已连接到 %@。使用你自己的服务器时，更改会在你打开 Piru 时送达。你的其他设备需要使用同一台服务器。",
+        "已連線到 %@。使用你自己的伺服器時，更改會在你打開 Piru 時送達。你的其他裝置需要使用同一台伺服器。",
+    ),
+    "The name of a server that runs Piru's relay, like relay.example.org.": (
+        "运行 Piru 中继程序的服务器的名称，例如 relay.example.org。",
+        "執行 Piru 中繼程式的伺服器的名稱，例如 relay.example.org。",
+    ),
+    "To change the server, turn off Send & Receive Journal first. Your entries stay.": (
+        "要更换服务器，请先关闭“收发日记”。你的记录会保留。",
+        "要更換伺服器，請先關閉「收發日記」。你的記錄會保留。",
+    ),
+    "To change the server, stop sharing with %@ first. Sharing works between people on the same server.": (
+        "要更换服务器，请先停止与 %@ 共享。共享只能在使用同一台服务器的人之间进行。",
+        "要更換伺服器，請先停止與 %@ 分享。共享只能在使用同一台伺服器的人之間進行。",
+    ),
+    "Use the server's name. Piru can't check the certificate of an IP address.": (
+        "请使用服务器的名称。Piru 无法验证 IP 地址的证书。",
+        "請使用伺服器的名稱。Piru 無法驗證 IP 位址的憑證。",
+    ),
+    "Enter the server's name, like relay.example.org.": (
+        "请输入服务器的名称，例如 relay.example.org。",
+        "請輸入伺服器的名稱，例如 relay.example.org。",
+    ),
+    "Nothing answered at %@. Check the address and that the server is running.": (
+        "%@ 没有响应。请检查地址，并确认服务器正在运行。",
+        "%@ 沒有回應。請檢查位址，並確認伺服器正在執行。",
+    ),
+    "%@ has a certificate this device doesn't trust.": (
+        "%@ 的证书不受此设备信任。",
+        "%@ 的憑證不受此裝置信任。",
+    ),
+    "%@ is not a Piru server.": ("%@ 不是 Piru 服务器。", "%@ 不是 Piru 伺服器。"),
+    "The server at %@ is too old for this version of Piru. Update it, then connect again.": (
+        "%@ 上的服务器版本太旧，无法配合当前版本的 Piru 使用。请先更新它，然后重新连接。",
+        "%@ 上的伺服器版本太舊，無法搭配目前版本的 Piru 使用。請先更新它，然後重新連線。",
+    ),
+    "The server at %@ is set up under another address.": (
+        "%@ 上的服务器是按另一个地址设置的。",
+        "%@ 上的伺服器是以另一個位址設定的。",
+    ),
+    "The server wasn't changed. Try again.": (
+        "服务器未更换。请重试。",
+        "伺服器未更換。請再試一次。",
+    ),
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": (
+        "这个代码来自一台使用 Piru 服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。",
+        "這個代碼來自一部使用 Piru 伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。",
+    ),
+    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": (
+        "这个代码来自一台使用服务器 %@ 的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。",
+        "這個代碼來自一部使用伺服器 %@ 的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。",
+    ),
+    "This invite is from someone who uses another server. Sharing works between people on the same server.": (
+        "这份邀请来自使用另一台服务器的人。共享只能在使用同一台服务器的人之间进行。",
+        "這份邀請來自使用另一台伺服器的人。共享只能在使用同一台伺服器的人之間進行。",
+    ),
 }
 
 # Widget translations
@@ -13072,6 +13145,35 @@ if __name__ == "__main__":
             "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.",
             "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.",
             "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.",
+        }
+    )
+    # Devices & Backup ▸ Server.
+    NEW_KEYS.update(
+        {
+            "Server",
+            "Your Own",
+            "Not Set",
+            "Address",
+            "Checking…",
+            "Another Server",
+            "Server: %@",
+            "This device's server address was lost. Enter it again, or choose Piru.",
+            "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.",
+            "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.",
+            "The name of a server that runs Piru's relay, like relay.example.org.",
+            "To change the server, turn off Send & Receive Journal first. Your entries stay.",
+            "To change the server, stop sharing with %@ first. Sharing works between people on the same server.",
+            "Use the server's name. Piru can't check the certificate of an IP address.",
+            "Enter the server's name, like relay.example.org.",
+            "Nothing answered at %@. Check the address and that the server is running.",
+            "%@ has a certificate this device doesn't trust.",
+            "%@ is not a Piru server.",
+            "The server at %@ is too old for this version of Piru. Update it, then connect again.",
+            "The server at %@ is set up under another address.",
+            "The server wasn't changed. Try again.",
+            "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.",
+            "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.",
+            "This invite is from someone who uses another server. Sharing works between people on the same server.",
         }
     )
     print("--- Piru main app catalog ---")
