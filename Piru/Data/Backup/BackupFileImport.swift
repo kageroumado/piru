@@ -44,8 +44,9 @@ enum BackupFileImport {
         /// A Piru export picked while the journal holds entries: nothing is
         /// imported until the caller has asked whether it merges or replaces.
         case asksStrategy(Data)
-        /// A plain file that would personalize library substances: nothing is
-        /// imported until the user has agreed to it (``importAgreed(_:context:)``).
+        /// A plain file that would personalize library substances or change the
+        /// source priority: nothing is imported until the user has agreed to it
+        /// (``importAgreed(_:context:)``).
         case overridesLibrary(LibraryOverrides)
         /// A PsychonautWiki file naming other people: nothing is imported until
         /// the people sheet says whose journal each person's doses go into.

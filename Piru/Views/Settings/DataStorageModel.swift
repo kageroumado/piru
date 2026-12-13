@@ -105,7 +105,8 @@ final class DataStorageModel {
         case spreadsheet(URL)
         /// An encrypted backup this device can't open by itself: its passphrase or key first.
         case locked(BackupFileImport.LockedBackup)
-        /// A plain file that would personalize library substances: the user agrees to it first.
+        /// A plain file that would personalize library substances or change the source priority:
+        /// the user agrees to it first.
         case overridesLibrary(BackupFileImport.LibraryOverrides)
         /// A backup to restore: the merge-or-replace choice comes next.
         case asksStrategy
@@ -122,7 +123,8 @@ final class DataStorageModel {
         return await finishImport(BackupFileImport.importPicked(result, context: context))
     }
 
-    /// Imports a file the user agreed may personalize library substances.
+    /// Imports a file the user agreed may personalize library substances or change the source
+    /// priority.
     func importAgreed(_ overrides: BackupFileImport.LibraryOverrides, context: ModelContext) async -> ImportStep {
         await finishImport(BackupFileImport.importAgreed(overrides, context: context))
     }

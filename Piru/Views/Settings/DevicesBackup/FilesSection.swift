@@ -17,8 +17,8 @@ struct JournalFilesSection: View {
     @State private var showingExportPassphrase = false
     /// A picked encrypted backup, until its passphrase opens it.
     @State private var lockedBackup: BackupFileImport.LockedBackup?
-    /// A picked plain file that would personalize library substances, until
-    /// the user agrees to it.
+    /// A picked plain file that would personalize library substances or change
+    /// the source priority, until the user agrees to it.
     @State private var libraryOverrides: BackupFileImport.LibraryOverrides?
     /// Merge-or-replace, once the payload to restore is known.
     @State private var showingStrategyDialog = false
