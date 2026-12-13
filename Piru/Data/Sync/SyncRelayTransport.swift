@@ -427,18 +427,20 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     }
 
     /// Sends `request` and reads its answer, at most `limit` bytes of it: a longer one ends the
-    /// load and fails as ``SyncRelayError/badAnswer``.
+    /// load and fails as ``SyncRelayError/badAnswer``. A redirect is refused whatever session
+    /// carries the request. The read runs off the caller's actor.
+    @concurrent
     static func answer(
         to request: URLRequest, in session: URLSession, limit: Int,
     ) async throws -> (Data, HTTPURLResponse) {
         #if canImport(FoundationNetworking)
             // This Foundation has no streamed read, so the whole body arrives before it is
             // measured; the session's resource timeout bounds what a relay can make it hold.
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await session.data(for: request, delegate: RelayRedirectRefusal())
             guard let http = response as? HTTPURLResponse, data.count <= limit else { throw SyncRelayError.badAnswer }
             return (data, http)
         #else
-            let (bytes, response) = try await session.bytes(for: request)
+            let (bytes, response) = try await session.bytes(for: request, delegate: RelayRedirectRefusal())
             guard let http = response as? HTTPURLResponse, http.expectedContentLength <= Int64(limit) else {
                 bytes.task.cancel()
                 throw SyncRelayError.badAnswer

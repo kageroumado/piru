@@ -80,6 +80,9 @@ struct SyncRelayClockTests {
         let own = SyncRelayClockOffset(maxMagnitude: SyncRelayClockOffset.ownMagnitude)
         #expect(own.learn(server: 1_000_000 + 86400, local: 1_000_000) == 600)
         #expect(own.learn(server: 1_000_000 - 86400, local: 1_000_000) == -600)
+        // A time no clock shows moves it no further, whatever the arithmetic would say.
+        #expect(own.learn(server: .min, local: 1_000_000) == -600)
+        #expect(own.learn(server: .max, local: -1_000_000) == 600)
         // Each relay keeps its own, so one relay's time never dates requests to another.
         let first = try #require(RelayHost(canonicalizing: "relay-\(UUID().uuidString.lowercased()).test"))
         let second = try #require(RelayHost(canonicalizing: "relay-\(UUID().uuidString.lowercased()).test"))

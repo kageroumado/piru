@@ -7,7 +7,7 @@ import Foundation
 /// The name always comes from the address this device dials. What a relay says about itself
 /// (`GET /v1/health`) is written by the relay, and a request signed for a name taken from there
 /// would be a signature made out to another relay.
-nonisolated struct RelayHost: Hashable, Sendable, Codable, CustomStringConvertible {
+nonisolated struct RelayHost: Hashable, Sendable, CustomStringConvertible {
     /// Lower case, no trailing dot, and no port when it is 443.
     let name: String
 

@@ -286,8 +286,9 @@ extension SyncJoinProblem {
         case .accountQuestion: "Choose first whether this device's journal merges with the one on your Apple Account."
         case .otherServer(.piru):
             "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server."
-        case let .otherServer(.own(host)):
-            "This code is from a device that uses the server \(host.name). To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server."
+        // The address a link names is never shown: the person reads it on their other device.
+        case .otherServer(.own):
+            "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code."
         case let .removedBefore(name):
             "\(name) was removed from your devices earlier. On \(name), open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code."
         }

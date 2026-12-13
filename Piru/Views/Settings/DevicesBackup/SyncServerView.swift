@@ -23,6 +23,13 @@ struct SyncServerView: View {
         .navigationTitle("Server")
         .inlineNavigationTitle()
         .task { await model.load() }
+        .confirmationDialog(
+            "Change the server?", isPresented: $model.isConfirming, titleVisibility: .visible, presenting: model.confirming,
+        ) { pending in
+            Button("Change Server", role: .destructive) { model.confirm(pending.choice) }
+        } message: { _ in
+            Text("This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.")
+        }
         .sheet(item: $model.passcode, onDismiss: { model.passcodeClosed() }, content: { _ in
             PasscodeSetupView(purpose: .confirm) { _ in model.passcodeConfirmed() }
         })
@@ -56,13 +63,15 @@ struct SyncServerLink: View {
 
 @Observable
 final class SyncServerModel {
-    private(set) var kept = SyncServerChoice.kept()
+    private(set) var kept: SyncServerChoice.Kept
     private(set) var block: SyncCoordinator.ServerChangeBlock?
     /// Which of the two choices is marked: the saved one until the person taps the other.
     private(set) var picksOwn: Bool
     var address: String
     private(set) var isWorking = false
     private(set) var problem: Problem?
+    /// The change the person is asked to confirm.
+    private(set) var confirming: Pending?
     /// The change the passcode sheet is asked for, while App Lock is on.
     var passcode: Pending?
     @ObservationIgnored private var confirmed: SyncServerChoice?
@@ -82,6 +91,7 @@ final class SyncServerModel {
 
     init() {
         let kept = SyncServerChoice.kept()
+        self.kept = kept
         picksOwn = kept != .choice(.piru)
         address = if case let .choice(.own(host)) = kept { host.name } else { "" }
     }
@@ -135,7 +145,28 @@ final class SyncServerModel {
         }
     }
 
+    /// A change is one step from happening: the person confirms it, since the device leaves
+    /// its journal. With the address lost there is no journal to leave and nothing to confirm.
     private func begin(_ choice: SyncServerChoice) {
+        if kept == .lost {
+            confirm(choice)
+        } else {
+            confirming = Pending(choice: choice)
+        }
+    }
+
+    var isConfirming: Bool {
+        get { confirming != nil }
+        set {
+            guard !newValue, confirming != nil else { return }
+            confirming = nil
+            picksOwn = kept != .choice(.piru)
+        }
+    }
+
+    /// The person confirmed the change: App Lock's passcode comes first when it is on.
+    func confirm(_ choice: SyncServerChoice) {
+        confirming = nil
         if AppLockStore.shared.isEnabled {
             passcode = Pending(choice: choice)
         } else {

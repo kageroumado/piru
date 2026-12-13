@@ -33,17 +33,19 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
         stored = min(max(kept, -maxMagnitude), maxMagnitude)
     }
 
-    private static let defaultsPrefix = "sync.relay.clockOffset"
+    private static let defaultsKey = "sync.relay.clockOffset"
     private static let keptLock = NSLock()
     private nonisolated(unsafe) static var kept: [RelayHost: SyncRelayClockOffset] = [:]
 
-    /// The offset this install keeps for `host` across launches, one instance per relay.
+    /// The offset this install keeps for `host`, one instance per relay. Piru's is kept across
+    /// launches; another relay's lasts until the app quits, so its address is written to no
+    /// defaults, which a device backup carries.
     static func kept(for host: RelayHost) -> SyncRelayClockOffset {
         keptLock.withLock {
             if let offset = kept[host] { return offset }
             let offset = host == .piru
-                ? SyncRelayClockOffset(defaultsKey: defaultsPrefix, maxMagnitude: piruMagnitude)
-                : SyncRelayClockOffset(defaultsKey: "\(defaultsPrefix).\(host.name)", maxMagnitude: ownMagnitude)
+                ? SyncRelayClockOffset(defaultsKey: defaultsKey, maxMagnitude: piruMagnitude)
+                : SyncRelayClockOffset(maxMagnitude: ownMagnitude)
             kept[host] = offset
             return offset
         }
@@ -53,7 +55,9 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
     static func forget(_ host: RelayHost) {
         keptLock.withLock {
             kept[host] = nil
-            UserDefaults.standard.removeObject(forKey: host == .piru ? defaultsPrefix : "\(defaultsPrefix).\(host.name)")
+            if host == .piru {
+                UserDefaults.standard.removeObject(forKey: defaultsKey)
+            }
         }
     }
 
@@ -65,7 +69,9 @@ final nonisolated class SyncRelayClockOffset: @unchecked Sendable {
     /// answers the offset kept.
     @discardableResult
     func learn(server: Int64, local: Int64) -> Int64 {
-        let offset = min(max(server - local, -maxMagnitude), maxMagnitude)
+        // `server` is whatever the relay sent: the difference is taken without overflow.
+        let (difference, overflowed) = server.subtractingReportingOverflow(local)
+        let offset = overflowed ? (server < local ? -maxMagnitude : maxMagnitude) : min(max(difference, -maxMagnitude), maxMagnitude)
         lock.withLock {
             stored = offset
             if let defaultsKey {

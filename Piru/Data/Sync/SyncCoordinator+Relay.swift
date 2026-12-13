@@ -130,7 +130,7 @@ extension SyncCoordinator {
     // MARK: Changing the server
 
     /// Why the server cannot change yet.
-    enum ServerChangeBlock: Equatable, Sendable {
+    nonisolated enum ServerChangeBlock: Equatable, Sendable {
         /// Send & Receive Journal is on.
         case syncOn
         /// The owner shares with these people.
@@ -139,14 +139,21 @@ extension SyncCoordinator {
 
     /// What stands in the way of a server change, or `nil` from a clean state: sync off on this
     /// device and nobody shared with. A change moves no journal and no pairing, so there must
-    /// be none to move.
+    /// be none to move. People are counted from the profiles on this device as well as from
+    /// the pairings it can read, so a pairing whose key does not read still counts. Nothing
+    /// stands in the way while the address is lost: naming it again changes no server.
     func serverChangeBlock() async -> ServerChangeBlock? {
+        guard SyncServerChoice.inUse != nil else { return nil }
         if Self.isEnabled { return .syncOn }
-        let people = await MainActor.run { SyncLinkedMirror.pairedPeers().map(\.name) }
+        let people = await MainActor.run {
+            var names = ProfileDirectory.shared.people.map(\.profile.name)
+            names += SyncLinkedMirror.pairedPeers().map(\.name).filter { !names.contains($0) }
+            return names
+        }
         return people.isEmpty ? nil : .people(people)
     }
 
-    enum ServerChangeError: Error {
+    nonisolated enum ServerChangeError: Error {
         case blocked(ServerChangeBlock)
         /// No launch has named the journal's store yet, or another reset is running.
         case notReady
@@ -157,22 +164,29 @@ extension SyncCoordinator {
     /// server stays, and takes a new device identity, so the two servers' operators hold no key
     /// in common for this device. The journal's entries stay. The device then founds a journal
     /// alone on the new server the next time sync is turned on.
+    ///
+    /// With the address lost (``SyncServerChoice/Kept/lost``) there is no server to leave:
+    /// `choice` is saved and sync picks up where the switch stands.
     func changeServer(to choice: SyncServerChoice) async throws {
-        if let block = await serverChangeBlock() { throw ServerChangeError.blocked(block) }
-        let old = SyncServerChoice.inUse
-        guard old != choice else {
+        guard let old = SyncServerChoice.inUse else {
             SyncServerChoice.save(choice)
+            await resume()
             return
         }
+        if let block = await serverChangeBlock() { throw ServerChangeError.blocked(block) }
+        guard old != choice else { return SyncServerChoice.save(choice) }
         guard try await resetSync(leavingAccount: true, restarting: false) else { throw ServerChangeError.notReady }
         _ = try SyncIdentity.load(renew: true)
-        if let old { SyncRelayClockOffset.forget(old.host) }
+        SyncRelayClockOffset.forget(old.host)
         Self.clearRelayDefaults()
         SyncPushRegistration.shared.forget()
         SyncServerChoice.save(choice)
+        // Someone who said hello on the old server is reached through it and no other.
+        await MainActor.run { SyncIntroductionsModel.shared.load() }
     }
 
-    /// Clears the device-local relay journal and owner defaults during Delete Everything.
+    /// Clears the relay journal and owner ids this device keeps in its defaults: the next
+    /// journal it founds takes new ones.
     nonisolated static func clearRelayDefaults() {
         UserDefaults.standard.removeObject(forKey: relayJournalKey)
         UserDefaults.standard.removeObject(forKey: relayOwnerKey)

@@ -103,8 +103,8 @@ final class SyncCoordinator {
     /// it, so both are out.
     nonisolated static let removedMutuallyKey = "sync.removedMutually"
 
-    /// Whether this build syncs at all, read without hopping to ``DatabaseActor``: a release build
-    /// links nowhere, and its lifecycle hooks skip sync entirely.
+    /// Whether this build syncs at all, read without hopping to ``DatabaseActor``. It says
+    /// nothing of whether a relay is known right now (``relayURL``).
     nonisolated static var isConfigured: Bool {
         folder != nil || relayShips
     }

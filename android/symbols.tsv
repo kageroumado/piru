@@ -265,6 +265,7 @@ ruler.fill	straighten	1
 scalemass	scale	0
 scissors	content_cut	0
 scope	my_location	0
+server.rack	dns	0
 shield.fill	shield	1
 shield.lefthalf.filled	security	0
 shippingbox	package_2	0

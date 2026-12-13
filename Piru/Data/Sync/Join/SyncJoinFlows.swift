@@ -938,7 +938,12 @@ final class SyncJoinModel {
         let read = scanned?.code == code ? scanned : parsedInvite
         // A code for a device on another server stops here, before any request: a link never
         // sends this device to a server, and the two devices would not meet on this one.
-        if let theirs = read?.server, let mine = SyncServerChoice.inUse, theirs != mine {
+        guard let mine = SyncServerChoice.inUse else {
+            activeCode = nil
+            phase = .stopped(.unavailable)
+            return
+        }
+        if let theirs = read?.server, theirs != mine {
             activeCode = nil
             phase = .stopped(.otherServer(theirs))
             return

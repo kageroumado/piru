@@ -77,7 +77,7 @@ final class InviteIntake {
         self.introduced = introduced
         // Sharing runs through one server: an invite from another is added nowhere, and nothing
         // of it but this fact reaches the screen. A hello that arrived came over this server.
-        if !introduced, directory.syncsOwnerJournal, let mine = SyncServerChoice.inUse, !code.isOn(mine) {
+        if !introduced, directory.syncsOwnerJournal, SyncServerChoice.inUse.map(code.isOn) != true {
             notice = .otherServer
             return
         }

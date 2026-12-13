@@ -27,7 +27,10 @@ nonisolated struct PairingCode: Hashable, Sendable {
 
     /// The first 8 bytes of SHA-256 over `"glass.kagerou.piru.pair.server.v1\n"` and the
     /// server's address, or `nil` for Piru's server.
-    static func serverMark(_ server: SyncServerChoice) -> Data? {
+    ///
+    /// With the server's address lost (`nil`) the mark is empty, which matches no server.
+    static func serverMark(_ server: SyncServerChoice?) -> Data? {
+        guard let server else { return Data() }
         guard case let .own(host) = server else { return nil }
         return Data(SHA256.hash(data: Data("glass.kagerou.piru.pair.server.v1\n\(host.name)".utf8)).prefix(8))
     }
@@ -56,7 +59,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
 
     init(
         identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil, hello: String? = nil,
-        server: SyncServerChoice = .piru,
+        server: SyncServerChoice? = .piru,
     ) {
         self.init(
             personID: identity.personID,

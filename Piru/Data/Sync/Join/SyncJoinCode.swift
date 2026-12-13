@@ -653,7 +653,10 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
         guard let code = SyncJoinCode(parsing: input) else { return nil }
         let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines))
             .flatMap { $0.scheme == DeepLink.scheme ? $0 : nil }
-        guard let url else { return self.init(code: code, secret: nil, source: source) }
+        guard let url else {
+            self.init(code: code, secret: nil, source: source)
+            return
+        }
         let relay = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
             .first { $0.name == Self.serverItem }?.value
         switch Self.namedServer(relay) {

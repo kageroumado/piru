@@ -82,6 +82,9 @@ struct SyncServerChoiceTests {
         #expect(Self.problem("relay.example.org:0") == .malformed)
         #expect(Self.problem("192.168.1.1") == .ipAddress)
         #expect(Self.problem("10.0.0.2:8787") == .ipAddress)
+        #expect(Self.problem("0x7f000001") == .ipAddress)
+        #expect(Self.problem("192.168.1.0x1") == .ipAddress)
+        #expect(Self.problem("2130706433") == .ipAddress)
         #expect(Self.problem("[::1]") == .malformed)
     }
 
@@ -116,9 +119,11 @@ struct SyncServerChoiceTests {
         #expect(scratch.bind() == own)
         // The settings file is gone; the journal's record stands.
         scratch.settings.removeObject(forKey: SyncServerChoice.settingKey)
+        scratch.defaults.removeObject(forKey: SyncServerChoice.ownMarkKey)
         #expect(scratch.kept == .choice(own))
         #expect(scratch.bind() == own)
         #expect(SyncServerChoice.setting(settings: scratch.settings, defaults: scratch.defaults) == .choice(own))
+        #expect(scratch.defaults.bool(forKey: SyncServerChoice.ownMarkKey))
     }
 
     @Test
@@ -195,10 +200,14 @@ struct SyncServerChoiceTests {
         // Piru's server adds nothing to the link, so every earlier build's code reads as Piru's.
         let piru = code(on: .piru)
         #expect(piru.server == nil && piru.isOn(.piru) && !piru.isOn(own))
+        // With this device's address lost, its code matches no server.
+        #expect(PairingCode.serverMark(nil) == Data())
+        #expect(throws: SyncPersonLink.LinkError.noServer) { try SyncPersonLink.helloKey(of: identity, on: nil) }
         #expect(piru.appURL.query?.contains("r=") == false)
         // A mark that does not read still says "another server".
+        let mark = try #require(mine.server)
         let mangled = try #require(URL(string: mine.appURL.absoluteString.replacingOccurrences(
-            of: "r=" + #require(mine.server).base64URLEncoded, with: "r=AAAA",
+            of: "r=" + mark.base64URLEncoded, with: "r=AAAA",
         )))
         let read = try #require(PairingCode(url: mangled))
         #expect(!read.isOn(.piru) && !read.isOn(own))
@@ -229,9 +238,13 @@ struct SyncServerChoiceTests {
         for relay in ["192.168.1.1", "Relay.Example.org", "relay.example.org/x", "a b", ""] {
             var components = try #require(URLComponents(url: invite.url, resolvingAgainstBaseURL: false))
             components.queryItems = (components.queryItems ?? []) + [URLQueryItem(name: "relay", value: relay)]
-            let read = try #require(SyncJoinInvite(parsing: #require(components.url).absoluteString))
+            let link = try #require(components.url)
+            let read = try #require(SyncJoinInvite(parsing: link.absoluteString))
             #expect(read.code == invite.code)
             #expect(read.secret == nil && read.server == nil, "\(relay)")
+            // The route keeps the link's own words, so the screen never reads it as Piru's server.
+            #expect(DeepLink.decode(link)?.sheet == .syncJoin(code: invite.code.text, secret: nil, relay: relay))
+            #expect(SyncJoinInvite.namedServer(relay) == .unreadable)
         }
     }
 
@@ -247,9 +260,10 @@ struct SyncServerChoiceTests {
 
     // MARK: The check before saving
 
-    private static func check(_ status: Int = 200, _ body: String) async throws -> (Result<Void, SyncServerCheck.Failure>, RelayHost) {
+    private static func check(_ body: String, status: Int = 200) async throws -> (Result<Void, SyncServerCheck.Failure>, RelayHost) {
         let base = RelayStub.register { _ in (status, Data(body.utf8), [:]) }
-        let host = try #require(RelayHost(canonicalizing: #require(base.host())))
+        let name = try #require(base.host())
+        let host = try #require(RelayHost(canonicalizing: name))
         return await (SyncServerCheck.check(host, session: RelayStub.session()), host)
     }
 
@@ -267,7 +281,7 @@ struct SyncServerChoiceTests {
         #expect(Self.failure(v1Only) == .tooOld)
         let (page, _) = try await Self.check("<html>hello</html>")
         #expect(Self.failure(page) == .notPiru)
-        let (missing, _) = try await Self.check(404, "{}")
+        let (missing, _) = try await Self.check("{}", status: 404)
         #expect(Self.failure(missing) == .notPiru)
         let (long, _) = try await Self.check(String(repeating: " ", count: 2048) + #"{"version":1}"#)
         #expect(Self.failure(long) == .notPiru)

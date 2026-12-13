@@ -36,8 +36,9 @@ import Foundation
 /// - `piru://profiles` → present `.profiles` (Settings ▸ Profiles)
 /// - `piru://skins` → present `.skins`
 /// - `piru://help` → present `.help`
-/// - `piru://sync-join?code=<n word word word>#k=<secret>` → present `.syncJoin` with the
-///   code filled in and the scan secret kept (the QR code Connect with a Code shows)
+/// - `piru://sync-join?code=<n word word word>[&relay=<host>]#k=<secret>` → present `.syncJoin`
+///   with the code filled in, the scan secret kept and the server the code is for (the QR code
+///   Connect with a Code shows)
 ///
 /// **Entry-flow sheets** (select journal, then present):
 /// - `piru://day` → present `.sessionDetail`
@@ -194,7 +195,7 @@ nonisolated enum DeepLink {
             // screen, empty, so the person can type it.
             let invite = SyncJoinInvite(parsing: url.absoluteString)
             return DeepLinkOutcome(sheet: .syncJoin(
-                code: invite?.code.text, secret: invite?.secret, relay: invite?.server.flatMap { $0.isOwn ? $0.host.name : nil },
+                code: invite?.code.text, secret: invite?.secret, relay: invite.flatMap { _ in query[SyncJoinInvite.serverItem] },
             ))
 
         case "day":

@@ -98,6 +98,8 @@ nonisolated enum SyncPersonLink {
         case malformed
         case wrongSender
         case tooLarge
+        /// This device's server address is lost, so no mailbox can be named.
+        case noServer
     }
 
     /// What a mailbox key's derivation ends with on `server`: nothing on Piru's, and a line
@@ -116,8 +118,9 @@ nonisolated enum SyncPersonLink {
     /// both use.
     static func mailboxKey(
         to recipient: UUID, identity: ShareIdentity, peerKey: Curve25519.KeyAgreement.PublicKey,
-        on server: SyncServerChoice = SyncServerChoice.inUse ?? .piru,
+        on server: SyncServerChoice? = SyncServerChoice.inUse,
     ) throws -> Curve25519.Signing.PrivateKey {
+        guard let server else { throw LinkError.noServer }
         let secret = try identity.privateKey.sharedSecretFromKeyAgreement(with: peerKey)
         var info = mailboxInfo
         withUnsafeBytes(of: recipient.uuid) { info.append(contentsOf: $0) }
@@ -137,8 +140,9 @@ nonisolated enum SyncPersonLink {
     /// holder derives it, so only they read the mailbox; its id travels in their invite
     /// (``PairingCode/hello``), and anyone holding the invite can send there.
     static func helloKey(
-        of identity: ShareIdentity, on server: SyncServerChoice = SyncServerChoice.inUse ?? .piru,
+        of identity: ShareIdentity, on server: SyncServerChoice? = SyncServerChoice.inUse,
     ) throws -> Curve25519.Signing.PrivateKey {
+        guard let server else { throw LinkError.noServer }
         var info = helloMailboxInfo
         withUnsafeBytes(of: identity.personID.uuid) { info.append(contentsOf: $0) }
         info.append(serverInfo(server))

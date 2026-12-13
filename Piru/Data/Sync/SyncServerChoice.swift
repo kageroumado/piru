@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+    import FoundationNetworking
+#endif
 
 /// The relay that carries this device's journal to its other devices and to the people it shares
 /// with: Piru's, or one the person runs.
@@ -72,8 +75,10 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
             text = components.port.map { "\(host):\($0)" } ?? host
         }
         guard let host = RelayHost(canonicalizing: text) else { return .failure(.malformed) }
+        // No top-level domain starts with a digit, and every spelling of an IPv4 address
+        // (`192.168.1.1`, `0x7f000001`, `192.168.1.0x1`) ends in a label that does.
         let name = host.name.split(separator: ":").first ?? ""
-        if let last = name.split(separator: ".").last, last.utf8.allSatisfy({ (0x30 ... 0x39).contains($0) }) {
+        if let first = name.split(separator: ".").last?.utf8.first, (0x30 ... 0x39).contains(first) {
             return .failure(.ipAddress)
         }
         return .success(Self(host))
@@ -108,6 +113,8 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
 
     /// The setting alone, whatever a journal recorded.
     static func setting(settings: DeviceOnlyDefaults = .shared, defaults: UserDefaults = .standard) -> Kept {
+        // Before the first unlock the settings file reads as empty: that is "not known", never Piru's.
+        guard settings.isReadable else { return .lost }
         if let name = settings.string(forKey: settingKey) {
             guard let host = RelayHost(canonicalizing: name), host.name == name else { return .lost }
             return .choice(Self(host))
@@ -142,7 +149,8 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
         guard case let .choice(choice) = kept(settings: settings, defaults: defaults, members: members) else { return nil }
         if members.server == nil {
             try? members.record(server: choice)
-        } else if setting(settings: settings, defaults: defaults) != .choice(choice) {
+        } else if setting(settings: settings, defaults: defaults) != .choice(choice)
+            || defaults.bool(forKey: ownMarkKey) != choice.isOwn {
             save(choice, settings: settings, defaults: defaults)
         }
         return choice

@@ -101,12 +101,12 @@ nonisolated enum SyncSameAccount {
     static var storage: any SecretStorage {
         #if os(Android)
             // Android's stand-in Keychain keeps items on the device; Block Store is not wired up.
-            NoSecretStorage()
+            return NoSecretStorage()
         #else
             switch SyncServerChoice.inUse {
-            case .piru: SynchronizableKeychainStorage(service: service, account: "journal")
-            case let .own(host): SynchronizableKeychainStorage(service: service, account: host.name)
-            case nil: NoSecretStorage()
+            case .piru: return SynchronizableKeychainStorage(service: service, account: "journal")
+            case let .own(host): return SynchronizableKeychainStorage(service: service, account: host.name)
+            case nil: return NoSecretStorage()
             }
         #endif
     }
