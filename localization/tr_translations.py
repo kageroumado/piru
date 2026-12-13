@@ -4506,4 +4506,11 @@ TR: dict[str, str] = {
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Diğer cihazlarının kayıtları geliyor. Geri almak için Cihazların bölümünü aç.",
     "Your preferences, without the journal.": "Tercihlerin, günlük hariç.",
     "alcohol.strength": "Güç",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Arkadaşlarının durumuna bak",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "Paylaşılan bir seansta, her kişinin nasıl olduğuna bakman için, kaydettiklerinin dönüm noktalarında gelen bir hatırlatıcı. Durum kontrolleri ve Sessiz saatler ayarları geçerlidir.",
+    "Check on %@": "Durum kontrolü: %@",
+    "You are in a session together. A moment to see how they are doing.": "Aynı seanstasınız. Nasıl olduklarına bakmak için bir an.",
+    "Next reminder at %@.": "Sonraki hatırlatıcı: %@.",
+    "No reminders left for this session.": "Bu seans için hatırlatıcı kalmadı.",
 }

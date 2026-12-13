@@ -235,9 +235,14 @@ struct SessionDetailView: View {
                         sessionID: session.id, isRecentDay: isRecentDay,
                     )
 
-                    // Who else was here: their doses and curves, never in yours.
+                    // Who else was here: their doses and curves, never in your
+                    // entries, totals or interactions.
                     if let experienceID = session.sharedExperienceID {
                         SharedSessionSection(experienceID: experienceID, participants: model.sharedParticipants)
+                        // Reminders about them are the owner's own journal's, like its check-ins.
+                        if !directory.showsLinkedProfile, let participants = model.sharedParticipants, !participants.isEmpty {
+                            FriendCheckInSection(participants: participants)
+                        }
                     }
 
                     // In Your Body — per-substance session totals merged with the

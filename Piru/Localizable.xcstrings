@@ -57847,6 +57847,122 @@
         }
       }
     },
+    "Check on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta por %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta por %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point d’étape avec %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상태 확인: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнай, как дела: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum kontrolü: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认%@的状态"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認%@的狀態"
+          }
+        }
+      }
+    },
+    "Check on Friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver cómo están tus amigos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver cómo están tus amigos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre des nouvelles des amis"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 상태 확인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver como estão os amigos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминать о друзьях"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarının durumuna bak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认朋友状态"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認朋友狀態"
+          }
+        }
+      }
+    },
     "Check that %@ shows these three words." : {
       "localizations" : {
         "es" : {
@@ -117175,6 +117291,64 @@
         }
       }
     },
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una sesión compartida, un recordatorio para ver cómo está cada persona, en los puntos de inflexión de lo que registró. Se aplican Seguimientos y Horas de silencio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una sesión compartida, un recordatorio para ver cómo está cada persona, en los puntos de inflexión de lo que registró. Se aplican Seguimientos y Horas de silencio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans une session partagée, un rappel pour voir comment va chaque personne, aux moments charnières de ce qu’elle a noté. Les points d’étape et les heures de silence s’appliquent."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유된 세션에서 각 사람이 기록한 내용의 전환점마다 그 사람이 어떻게 지내는지 살펴보라는 알림입니다. 체크인과 방해 금지 시간이 적용됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em uma sessão compartilhada, um lembrete para ver como cada pessoa está, nos momentos de virada do que ela registrou. Check-ins e Horário de silêncio se aplicam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В общей сессии это напоминание узнать, как дела у каждого, в поворотных точках записанного этим человеком. Настройки «Отметки» и «Тихие часы» действуют."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan bir seansta, her kişinin nasıl olduğuna bakman için, kaydettiklerinin dönüm noktalarında gelen bir hatırlatıcı. Durum kontrolleri ve Sessiz saatler ayarları geçerlidir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在共享场次中，在每个人所记录内容的转折点提醒你看看对方的状态。“状态确认提醒”和“勿扰时段”同样适用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在共享場次中，在每個人所記錄內容的轉折點提醒你看看對方的狀態。「狀態確認提醒」和「勿擾時段」同樣適用。"
+          }
+        }
+      }
+    },
     "In Device Backup" : {
       "localizations" : {
         "es" : {
@@ -148503,6 +148677,64 @@
         }
       }
     },
+    "Next reminder at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo recordatorio: %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo recordatorio: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochain rappel à %@."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 알림: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo lembrete: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующее напоминание в %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki hatırlatıcı: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次提醒时间：%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次提醒時間：%@。"
+          }
+        }
+      }
+    },
     "Next step" : {
       "localizations" : {
         "es" : {
@@ -152115,6 +152347,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置上沒有可還原的副本。"
+          }
+        }
+      }
+    },
+    "No reminders left for this session." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No quedan recordatorios para esta sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No quedan recordatorios para esta sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus aucun rappel pour cette session."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 세션에 남은 알림이 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há mais lembretes para esta sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминаний для этой сессии больше нет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu seans için hatırlatıcı kalmadı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此场次没有后续提醒了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此場次沒有後續提醒了。"
           }
         }
       }
@@ -258375,6 +258665,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已經在與名為「%@」的人分享"
+          }
+        }
+      }
+    },
+    "You are in a session together. A moment to see how they are doing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Están juntos en una sesión. Un momento para ver cómo les va."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Están juntos en una sesión. Un momento para ver cómo les va."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 세션 중입니다. 다들 어떻게 지내는지 살펴볼 때입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vocês estão juntos em uma sessão. Um momento para ver como cada um está."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы в одной сессии. Момент, чтобы узнать, как у них дела."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı seanstasınız. Nasıl olduklarına bakmak için bir an."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你们正在同一个场次中。花一点时间看看他们的状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你們正在同一個場次中。花一點時間看看他們的狀態。"
           }
         }
       }

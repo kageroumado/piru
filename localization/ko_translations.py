@@ -4622,4 +4622,11 @@ KO = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "저널, 프로필, 약, 재고, 빠른 기록 단축어",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "다른 기기의 기록을 가져오는 중입니다. 취소하려면 내 기기를 여세요.",
     "Your preferences, without the journal.": "저널을 제외한 환경설정.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "친구 상태 확인",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "공유된 세션에서 각 사람이 기록한 내용의 전환점마다 그 사람이 어떻게 지내는지 살펴보라는 알림입니다. 체크인과 방해 금지 시간이 적용됩니다.",
+    "Check on %@": "상태 확인: %@",
+    "You are in a session together. A moment to see how they are doing.": "함께 세션 중입니다. 다들 어떻게 지내는지 살펴볼 때입니다.",
+    "Next reminder at %@.": "다음 알림: %@.",
+    "No reminders left for this session.": "이 세션에 남은 알림이 없습니다.",
 }

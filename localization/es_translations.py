@@ -4615,6 +4615,13 @@ ES = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Tu diario, perfiles, medicamentos, inventario y atajos del Registro rápido",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Están llegando los registros de tus otros dispositivos. Para deshacerlo, abre Tus dispositivos.",
     "Your preferences, without the journal.": "Tus preferencias, sin el diario.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Ver cómo están tus amigos",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "En una sesión compartida, un recordatorio para ver cómo está cada persona, en los puntos de inflexión de lo que registró. Se aplican Seguimientos y Horas de silencio.",
+    "Check on %@": "Pregunta por %@",
+    "You are in a session together. A moment to see how they are doing.": "Están juntos en una sesión. Un momento para ver cómo les va.",
+    "Next reminder at %@.": "Próximo recordatorio: %@.",
+    "No reminders left for this session.": "No quedan recordatorios para esta sesión.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

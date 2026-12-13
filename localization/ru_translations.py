@@ -4560,6 +4560,13 @@ RU = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Твой журнал, профили, препараты, запасы и ярлыки быстрой записи",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Записи с других твоих устройств переносятся сюда. Чтобы отменить, открой «Твои устройства».",
     "Your preferences, without the journal.": "Твои параметры, без журнала.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Напоминать о друзьях",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "В общей сессии это напоминание узнать, как дела у каждого, в поворотных точках записанного этим человеком. Настройки «Отметки» и «Тихие часы» действуют.",
+    "Check on %@": "Узнай, как дела: %@",
+    "You are in a session together. A moment to see how they are doing.": "Вы в одной сессии. Момент, чтобы узнать, как у них дела.",
+    "Next reminder at %@.": "Следующее напоминание в %@.",
+    "No reminders left for this session.": "Напоминаний для этой сессии больше нет.",
 }
 
 

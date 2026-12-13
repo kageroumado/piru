@@ -11,6 +11,8 @@ struct NotificationSettingsView: View {
     @AppStorage("liveActivityEnabled") private var autoLiveActivity = false
     @AppStorage(CheckInScheduler.everySessionKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
     private var checkInEverySession = false
+    @AppStorage(FriendCheckInScheduler.enabledKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
+    private var checkOnFriends = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var rowsDisabled: Bool {
@@ -27,6 +29,7 @@ struct NotificationSettingsView: View {
                 globalSection
 
                 checkInSection
+                friendCheckInSection
 
                 alertsSection
 
@@ -82,6 +85,23 @@ struct NotificationSettingsView: View {
             }
         } footer: {
             Text("A session starts its check-ins as soon as you log a dose with a course to report on. The times follow what you took and move when you take more. Change or stop them from the session's menu.")
+        }
+    }
+
+    private var friendCheckInSection: some View {
+        Section {
+            Toggle(isOn: $checkOnFriends) {
+                Label("Check on Friends", systemImage: "person.2.wave.2")
+            }
+            .tint(Theme.accent)
+            .onChange(of: checkOnFriends) { _, isOn in
+                Task {
+                    if isOn { await requestPermission() }
+                    await FriendCheckInScheduler.sync()
+                }
+            }
+        } footer: {
+            Text("In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.")
         }
     }
 

@@ -4584,4 +4584,11 @@ FR: dict[str, str] = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Ton journal, tes profils, médicaments, stock et raccourcis de saisie rapide",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Les entrées de tes autres appareils arrivent. Pour annuler, ouvre Tes appareils.",
     "Your preferences, without the journal.": "Tes préférences, sans le journal.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Prendre des nouvelles des amis",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "Dans une session partagée, un rappel pour voir comment va chaque personne, aux moments charnières de ce qu’elle a noté. Les points d’étape et les heures de silence s’appliquent.",
+    "Check on %@": "Point d’étape avec %@",
+    "You are in a session together. A moment to see how they are doing.": "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun.",
+    "Next reminder at %@.": "Prochain rappel à %@.",
+    "No reminders left for this session.": "Plus aucun rappel pour cette session.",
 }

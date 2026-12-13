@@ -379,6 +379,9 @@ final class NotificationPreferencesStore {
     // MARK: - Pending-queue reconciliation
 
     private func reconcilePending(for type: NotificationType, enabled: Bool) {
+        // Friend reminders are check-ins: off clears them (and stops a sync still
+        // adding), on brings back what the shared sessions ask for.
+        if type == .checkIn { FriendCheckInScheduler.enabledChanged() }
         if enabled {
             // Only the repeating type has anything to re-arm; everything else
             // schedules off future dose/stock events.

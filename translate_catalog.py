@@ -10571,6 +10571,19 @@ T = {
         "你的偏好设置，不含日记。",
         "你的偏好設定，不含日記。",
     ),
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": ("确认朋友状态", "確認朋友狀態"),
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": (
+        "在共享场次中，在每个人所记录内容的转折点提醒你看看对方的状态。“状态确认提醒”和“勿扰时段”同样适用。",
+        "在共享場次中，在每個人所記錄內容的轉折點提醒你看看對方的狀態。「狀態確認提醒」和「勿擾時段」同樣適用。",
+    ),
+    "Check on %@": ("确认%@的状态", "確認%@的狀態"),
+    "You are in a session together. A moment to see how they are doing.": (
+        "你们正在同一个场次中。花一点时间看看他们的状态。",
+        "你們正在同一個場次中。花一點時間看看他們的狀態。",
+    ),
+    "Next reminder at %@.": ("下次提醒时间：%@。", "下次提醒時間：%@。"),
+    "No reminders left for this session.": ("此场次没有后续提醒了。", "此場次沒有後續提醒了。"),
 }
 
 # Widget translations
@@ -13089,6 +13102,16 @@ if __name__ == "__main__":
             "Import This File?",
             "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.",
             "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Check on Friends",
+            "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.",
+            "Check on %@",
+            "You are in a session together. A moment to see how they are doing.",
+            "Next reminder at %@.",
+            "No reminders left for this session.",
         }
     )
     print("--- Piru main app catalog ---")
