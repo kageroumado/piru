@@ -38,7 +38,7 @@ struct SyncRelayClockTests {
 
         #expect(try await transport.inbox(after: nil, wait: 0).isEmpty)
         #expect(relay.clockRefusals == 1)
-        #expect(abs(transport.clockOffset.seconds - 600) <= 30)
+        #expect(abs((transport.clockOffset?.seconds ?? -1) - 600) <= 30)
 
         #expect(try await transport.inbox(after: nil, wait: 0).isEmpty)
         #expect(relay.clockRefusals == 1)
@@ -67,15 +67,29 @@ struct SyncRelayClockTests {
         let transport = try transport(identity(), base: base)
         await #expect(throws: SyncRelayError.refused(status: 401)) { try await transport.deleteMailbox() }
         #expect(RelayStub.requests(for: base).count == 1)
-        #expect(transport.clockOffset.seconds == 0)
+        #expect((transport.clockOffset?.seconds ?? -1) == 0)
     }
 
     @Test
-    func `An offset past a day is clamped to one`() {
+    func `An offset past a day is clamped to one`() throws {
         let offset = SyncRelayClockOffset()
         #expect(offset.learn(server: 1_000_000 + 3 * 86400, local: 1_000_000) == 86400)
         #expect(offset.learn(server: 1_000_000 - 3 * 86400, local: 1_000_000) == -86400)
         #expect(offset.seconds == -86400)
+        // A relay other than Piru's moves this device's signed time by ten minutes at most.
+        let own = SyncRelayClockOffset(maxMagnitude: SyncRelayClockOffset.ownMagnitude)
+        #expect(own.learn(server: 1_000_000 + 86400, local: 1_000_000) == 600)
+        #expect(own.learn(server: 1_000_000 - 86400, local: 1_000_000) == -600)
+        // Each relay keeps its own, so one relay's time never dates requests to another.
+        let first = try #require(RelayHost(canonicalizing: "relay-\(UUID().uuidString.lowercased()).test"))
+        let second = try #require(RelayHost(canonicalizing: "relay-\(UUID().uuidString.lowercased()).test"))
+        SyncRelayClockOffset.kept(for: first).learn(server: 1_000_300, local: 1_000_000)
+        #expect(SyncRelayClockOffset.kept(for: first).seconds == 300)
+        #expect(SyncRelayClockOffset.kept(for: second).seconds == 0)
+        #expect(SyncRelayClockOffset.kept(for: first).maxMagnitude == SyncRelayClockOffset.ownMagnitude)
+        #expect(SyncRelayClockOffset.kept(for: .piru).maxMagnitude == SyncRelayClockOffset.piruMagnitude)
+        SyncRelayClockOffset.forget(first)
+        #expect(SyncRelayClockOffset.kept(for: first).seconds == 0)
     }
 
     // MARK: Long-poll refusals

@@ -25,7 +25,7 @@ nonisolated enum SyncRelayError: Error, Equatable {
     case refused(status: Int)
     /// The request never got an answer (`URLError.Code` raw value).
     case network(code: Int)
-    /// An answer this build cannot read.
+    /// An answer this build cannot read, or one larger than its endpoint ever sends.
     case badAnswer
     /// A recipient the membership holds no keys for.
     case unknownRecipient
@@ -80,7 +80,21 @@ nonisolated extension SyncRelayError: CustomStringConvertible {
 ///
 /// Every request is signed afresh, retries included, since the relay refuses a nonce twice.
 nonisolated struct SyncRelayTransport: SyncTransport {
-    static let defaultBaseURL = URL(string: "https://relay.kagerou.glass")!
+    static let defaultBaseURL = RelayHost.piru.url
+
+    /// The most this device reads of one answer, by endpoint. A relay is whoever runs it, so an
+    /// answer is cut off at what the protocol's own limits allow it to be: an inbox page is at
+    /// most 64 items and 4 MiB of blobs, which is under 6 MiB as base64 in JSON; a join slot
+    /// holds 8 messages of 16 KiB; everything else is a few hundred bytes.
+    enum AnswerLimit {
+        static let inbox = 8 << 20
+        static let joinSlot = 512 << 10
+        static let other = 64 << 10
+        static let inboxItems = 64
+        static let joinMessages = 8
+        /// The longest wait a `Retry-After` is taken to ask for.
+        static let retryAfter = 300
+    }
 
     /// How transient failures are retried: `attempts` tries in all, waiting `delay`, then twice
     /// that, and so on, capped at `maxDelay`. A `Retry-After` answer sets the wait; one past
@@ -110,8 +124,9 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// Seconds an inbox read waits for something to arrive when the mailbox is empty, 0…25.
     var wait = 0
     var clock: @Sendable () -> Date = { Date() }
-    /// The relay's clock minus this device's, added to every signed time.
-    var clockOffset = SyncRelayClockOffset.shared
+    /// The relay's clock minus this device's, added to every signed time. `nil` is the offset
+    /// this install keeps for the relay at ``base``.
+    var clockOffset: SyncRelayClockOffset?
     /// Items this device cannot open yet; the running sync passes the set kept in its state.
     var held = SyncRelayHeldItems()
     /// Retired devices of the people this journal is shared with whose `membership` records are
@@ -132,7 +147,9 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 45
-        return URLSession(configuration: configuration)
+        // The longest a whole request may take, however slowly its answer trickles in.
+        configuration.timeoutIntervalForResource = 300
+        return URLSession(configuration: configuration, delegate: RelayRedirectRefusal(), delegateQueue: nil)
     }
 
     // MARK: SyncTransport
@@ -260,8 +277,10 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         if let after {
             target += "&after=" + (after.addingPercentEncoding(withAllowedCharacters: Self.queryValue) ?? "")
         }
-        let answer = try await request("GET", target, timeout: TimeInterval(wait + 20))
-        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        let answer = try await request("GET", target, timeout: TimeInterval(wait + 20), limit: AnswerLimit.inbox)
+        guard let inbox = try? JSONDecoder().decode(InboxAnswer.self, from: answer),
+              inbox.items.count <= AnswerLimit.inboxItems, inbox.items.allSatisfy(\.isWellFormed)
+        else { throw SyncRelayError.badAnswer }
         return inbox.items
     }
 
@@ -341,12 +360,20 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     /// ``clockOffset`` from it and is re-signed and sent once more, outside the retry count; a
     /// second `"clock"` answer fails as ``SyncRelayError/refused(status:)``. A 503 without
     /// `Retry-After` waits ``defaultRetryAfter``.
+    ///
+    /// The request is signed for the relay at ``base`` and no other (``RelayHost``), a redirect
+    /// is an answer and is never followed (``RelayRedirectRefusal``), and at most `limit` bytes
+    /// of the answer are read.
     @discardableResult
     func request(
         _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, once: Bool = false,
+        limit: Int = AnswerLimit.other,
     ) async throws -> Data {
         let signer = RelayRequestSigner(key: identity.signingKey)
-        guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
+        guard let host = RelayHost(base: base), let url = URL(string: target, relativeTo: base)?.absoluteURL else {
+            throw SyncRelayError.badAnswer
+        }
+        let clockOffset = clockOffset ?? .kept(for: host)
         var attempt = 1
         var delay = retry.delay
         var clockRetried = false
@@ -355,7 +382,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             request.httpMethod = method
             let time = Int64(clock().timeIntervalSince1970) + clockOffset.seconds
             let headers = try signer.headers(
-                method: method, target: target, body: body, time: time, nonce: RelayRequestSigner.freshNonce(),
+                method: method, target: target, host: host, body: body, time: time, nonce: RelayRequestSigner.freshNonce(),
             )
             for (name, value) in headers {
                 request.setValue(value, forHTTPHeaderField: name)
@@ -367,8 +394,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             let failure: SyncRelayError
             var retryAfter: Duration?
             do {
-                let (data, response) = try await session.data(for: request)
-                guard let http = response as? HTTPURLResponse else { throw SyncRelayError.badAnswer }
+                let (data, http) = try await Self.answer(to: request, in: session, limit: limit)
                 if (200 ..< 300).contains(http.statusCode) { return data }
                 if http.statusCode == 401, !clockRetried, Self.isClockRefusal(data),
                    let server = http.value(forHTTPHeaderField: "Piru-Server-Time").flatMap(Int64.init) {
@@ -376,7 +402,8 @@ nonisolated struct SyncRelayTransport: SyncTransport {
                     clockOffset.learn(server: server, local: Int64(clock().timeIntervalSince1970))
                     continue
                 }
-                retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init).map { .seconds($0) }
+                retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
+                    .map { .seconds(min(max($0, 0), AnswerLimit.retryAfter)) }
                 if http.statusCode == 503, retryAfter == nil { retryAfter = Self.defaultRetryAfter }
                 failure = Self.error(status: http.statusCode, retryAfter: retryAfter)
             } catch let error as SyncRelayError {
@@ -397,6 +424,36 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             attempt += 1
             delay = min(delay * 2, retry.maxDelay)
         }
+    }
+
+    /// Sends `request` and reads its answer, at most `limit` bytes of it: a longer one ends the
+    /// load and fails as ``SyncRelayError/badAnswer``.
+    private static func answer(
+        to request: URLRequest, in session: URLSession, limit: Int,
+    ) async throws -> (Data, HTTPURLResponse) {
+        #if canImport(FoundationNetworking)
+            // This Foundation has no streamed read, so the whole body arrives before it is
+            // measured; the session's resource timeout bounds what a relay can make it hold.
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse, data.count <= limit else { throw SyncRelayError.badAnswer }
+            return (data, http)
+        #else
+            let (bytes, response) = try await session.bytes(for: request)
+            guard let http = response as? HTTPURLResponse, http.expectedContentLength <= Int64(limit) else {
+                bytes.task.cancel()
+                throw SyncRelayError.badAnswer
+            }
+            var body: [UInt8] = []
+            body.reserveCapacity(min(limit, max(0, Int(http.expectedContentLength))))
+            for try await byte in bytes {
+                guard body.count < limit else {
+                    bytes.task.cancel()
+                    throw SyncRelayError.badAnswer
+                }
+                body.append(byte)
+            }
+            return (Data(body), http)
+        #endif
     }
 
     /// The wait a 503 asks for when it names none.
@@ -433,6 +490,23 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         let id: String
         let blob: String
         let from: String
+
+        /// Whether the id and the sender have the shapes a relay gives them: the id goes back to
+        /// the relay in a query and into this device's sync state, and the sender is compared
+        /// with mailbox ids.
+        var isWellFormed: Bool {
+            (1 ... 64).contains(id.utf8.count) && id.utf8.allSatisfy(Self.isIDByte)
+                && from.utf8.count == 43 && from.utf8.allSatisfy(Self.isIDByte)
+        }
+
+        /// A character of base64url text.
+        private static func isIDByte(_ byte: UInt8) -> Bool {
+            switch byte {
+            case UInt8(ascii: "0") ... UInt8(ascii: "9"), UInt8(ascii: "A") ... UInt8(ascii: "Z"),
+                 UInt8(ascii: "a") ... UInt8(ascii: "z"), UInt8(ascii: "-"), UInt8(ascii: "_"): true
+            default: false
+            }
+        }
     }
 
     private struct InboxAnswer: Decodable {
@@ -451,5 +525,16 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         let platform: String
         let token: String
         let sandbox: Bool
+    }
+}
+
+/// Answers every redirect with "no": the 3xx stands as the relay's answer, and the request, with
+/// its signature and this device's address, goes to no host the relay names.
+final nonisolated class RelayRedirectRefusal: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _: URLSession, task _: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse, newRequest _: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void,
+    ) {
+        completionHandler(nil)
     }
 }
