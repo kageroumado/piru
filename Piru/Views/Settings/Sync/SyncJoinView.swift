@@ -180,6 +180,10 @@ private struct SyncJoinEntrySection: View {
                     .foregroundStyle(.red)
             } else {
                 Text("On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
+                // A typed code finds a device only on this device's own server.
+                if case let .own(host) = SyncServerChoice.inUse {
+                    Text("Server: \(host.name)")
+                }
             }
         }
         .listRowBackground(CardBackground())

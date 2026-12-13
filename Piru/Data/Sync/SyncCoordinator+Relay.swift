@@ -14,8 +14,8 @@ extension SyncCoordinator {
     /// ships sync: the switch appears in onboarding and Your Devices.
     nonisolated static let relayShips = true
 
-    /// The relay this build talks to, or `nil` while it links through no relay.
-    nonisolated static var relayURL: URL? {
+    /// The relay a debug launch names with `-piruRelayURL`, which outranks the person's choice.
+    nonisolated static var relayOverride: URL? {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if let index = arguments.firstIndex(of: "-piruRelayURL"), arguments.indices.contains(index + 1),
@@ -23,7 +23,14 @@ extension SyncCoordinator {
                 return url
             }
         #endif
-        return relayShips ? SyncRelayTransport.defaultBaseURL : nil
+        return nil
+    }
+
+    /// The relay this device talks to (``SyncServerChoice``), or `nil` while it links through
+    /// none: this build ships no sync, or the address of the person's own server is lost.
+    nonisolated static var relayURL: URL? {
+        if let relayOverride { return relayOverride }
+        return relayShips ? SyncServerChoice.inUse?.url : nil
     }
 
     private nonisolated static let relayJournalKey = "sync.relay.journal"
@@ -118,6 +125,51 @@ extension SyncCoordinator {
         } catch {
             log.error("Mailbox not deleted: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    // MARK: Changing the server
+
+    /// Why the server cannot change yet.
+    enum ServerChangeBlock: Equatable, Sendable {
+        /// Send & Receive Journal is on.
+        case syncOn
+        /// The owner shares with these people.
+        case people([String])
+    }
+
+    /// What stands in the way of a server change, or `nil` from a clean state: sync off on this
+    /// device and nobody shared with. A change moves no journal and no pairing, so there must
+    /// be none to move.
+    func serverChangeBlock() async -> ServerChangeBlock? {
+        if Self.isEnabled { return .syncOn }
+        let people = await MainActor.run { SyncLinkedMirror.pairedPeers().map(\.name) }
+        return people.isEmpty ? nil : .people(people)
+    }
+
+    enum ServerChangeError: Error {
+        case blocked(ServerChangeBlock)
+        /// No launch has named the journal's store yet, or another reset is running.
+        case notReady
+    }
+
+    /// Moves this device to `choice` from a clean state (``serverChangeBlock()``). It runs the
+    /// Remove This Device reset, so no membership, sync state, invite or mailbox of the old
+    /// server stays, and takes a new device identity, so the two servers' operators hold no key
+    /// in common for this device. The journal's entries stay. The device then founds a journal
+    /// alone on the new server the next time sync is turned on.
+    func changeServer(to choice: SyncServerChoice) async throws {
+        if let block = await serverChangeBlock() { throw ServerChangeError.blocked(block) }
+        let old = SyncServerChoice.inUse
+        guard old != choice else {
+            SyncServerChoice.save(choice)
+            return
+        }
+        guard try await resetSync(leavingAccount: true, restarting: false) else { throw ServerChangeError.notReady }
+        _ = try SyncIdentity.load(renew: true)
+        if let old { SyncRelayClockOffset.forget(old.host) }
+        Self.clearRelayDefaults()
+        SyncPushRegistration.shared.forget()
+        SyncServerChoice.save(choice)
     }
 
     /// Clears the device-local relay journal and owner defaults during Delete Everything.

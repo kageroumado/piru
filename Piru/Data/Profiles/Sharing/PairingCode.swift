@@ -19,21 +19,45 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// add, with no code going back. `nil` in a code from a profile that exchanges nothing, or
     /// from an app that predates the field.
     let hello: String?
+    /// The server this person shares through, as ``serverMark(_:)`` gives it: `nil` for Piru's,
+    /// and in a code from an app that predates the field. A link is passed around, and a home
+    /// server's address is not for everyone who sees it; a mark is enough to tell the same server
+    /// from another.
+    let server: Data?
+
+    /// The first 8 bytes of SHA-256 over `"glass.kagerou.piru.pair.server.v1\n"` and the
+    /// server's address, or `nil` for Piru's server.
+    static func serverMark(_ server: SyncServerChoice) -> Data? {
+        guard case let .own(host) = server else { return nil }
+        return Data(SHA256.hash(data: Data("glass.kagerou.piru.pair.server.v1\n\(host.name)".utf8)).prefix(8))
+    }
+
+    /// Whether this person shares through `server`, the only server a hello to them is sent on.
+    func isOn(_ server: SyncServerChoice) -> Bool {
+        self.server == Self.serverMark(server)
+    }
 
     private static let host = "pair"
     private static let webHost = "kagerou.glass"
     private static let webPath = "/piru/pair"
 
-    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil, hello: String? = nil) {
+    init(
+        personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil, hello: String? = nil,
+        server: Data? = nil,
+    ) {
         self.personID = personID
         self.publicKey = publicKey
         self.name = name
         self.avatar = avatar
         self.shownTo = shownTo
         self.hello = hello
+        self.server = server
     }
 
-    init(identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil, hello: String? = nil) {
+    init(
+        identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil, hello: String? = nil,
+        server: SyncServerChoice = .piru,
+    ) {
         self.init(
             personID: identity.personID,
             publicKey: identity.publicKey.rawRepresentation,
@@ -41,6 +65,7 @@ nonisolated struct PairingCode: Hashable, Sendable {
             avatar: profile.avatar.withPhoto(nil),
             shownTo: shownTo,
             hello: hello,
+            server: Self.serverMark(server),
         )
     }
 
@@ -83,6 +108,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
         }
         if let hello {
             items.append(URLQueryItem(name: "h", value: hello))
+        }
+        if let server {
+            items.append(URLQueryItem(name: "r", value: server.base64URLEncoded))
         }
         var fields = URLComponents()
         fields.queryItems = items
@@ -133,6 +161,8 @@ nonisolated struct PairingCode: Hashable, Sendable {
             personID: id, publicKey: key, name: name, avatar: avatar,
             shownTo: value("p").flatMap(UUID.init(uuidString:)),
             hello: value("h").flatMap { Self.isMailbox($0) ? $0 : nil },
+            // An item that is no mark still says "a server other than Piru's": it matches none.
+            server: value("r").map { Data(base64URLEncoded: $0).flatMap { $0.count == 8 ? $0 : nil } ?? Data() },
         )
     }
 

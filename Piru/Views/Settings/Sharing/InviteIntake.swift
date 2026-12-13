@@ -35,12 +35,15 @@ final class InviteIntake {
         case notFound(InviteImportMiss)
         /// The invite is from someone added already, with the same key.
         case alreadyAdded(name: String)
+        /// The invite is from someone who shares through another server. Nothing was added.
+        case otherServer
         case failed(String)
 
         var id: String {
             switch self {
             case let .notFound(miss): "notFound-\(miss)"
             case let .alreadyAdded(name): "already-\(name)"
+            case .otherServer: "otherServer"
             case let .failed(message): "failed-\(message)"
             }
         }
@@ -72,6 +75,12 @@ final class InviteIntake {
         directory: ProfileDirectory = .shared,
     ) {
         self.introduced = introduced
+        // Sharing runs through one server: an invite from another is added nowhere, and nothing
+        // of it but this fact reaches the screen. A hello that arrived came over this server.
+        if !introduced, directory.syncsOwnerJournal, let mine = SyncServerChoice.inUse, !code.isOn(mine) {
+            notice = .otherServer
+            return
+        }
         switch ShareReceiver.prompt(for: code, directory: directory) {
         case .new where asksFirst:
             step = .confirm(code, scanned: scanned)

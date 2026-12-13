@@ -192,6 +192,7 @@ extension InviteIntake.Notice {
         switch self {
         case .notFound: Text("No Invite Found")
         case .alreadyAdded: Text("Added Already")
+        case .otherServer: Text("Another Server")
         case .failed: Text("Couldn't Add")
         }
     }
@@ -205,6 +206,8 @@ extension InviteIntake.Notice {
             #else
                 Text("\(name) is in Profiles already.")
             #endif
+        case .otherServer:
+            Text("This invite is from someone who uses another server. Sharing works between people on the same server.")
         case let .failed(message): Text(verbatim: message)
         }
     }

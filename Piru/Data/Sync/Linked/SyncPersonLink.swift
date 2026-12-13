@@ -100,14 +100,28 @@ nonisolated enum SyncPersonLink {
         case tooLarge
     }
 
+    /// What a mailbox key's derivation ends with on `server`: nothing on Piru's, and a line
+    /// feed and the server's address on any other. A person's hello and pairing mailboxes so
+    /// have different ids on every server, and two servers' operators cannot match one person
+    /// by them.
+    static func serverInfo(_ server: SyncServerChoice) -> Data {
+        switch server {
+        case .piru: Data()
+        case let .own(host): Data("\n\(host.name)".utf8)
+        }
+    }
+
     /// The key whose mailbox holds messages to `recipient` from the person `identity` is paired
-    /// with as `peerKey`, or the other way round: both sides derive the same key.
+    /// with as `peerKey`, or the other way round: both sides derive the same key, on the server
+    /// both use.
     static func mailboxKey(
         to recipient: UUID, identity: ShareIdentity, peerKey: Curve25519.KeyAgreement.PublicKey,
+        on server: SyncServerChoice = SyncServerChoice.inUse ?? .piru,
     ) throws -> Curve25519.Signing.PrivateKey {
         let secret = try identity.privateKey.sharedSecretFromKeyAgreement(with: peerKey)
         var info = mailboxInfo
         withUnsafeBytes(of: recipient.uuid) { info.append(contentsOf: $0) }
+        info.append(serverInfo(server))
         let seed = secret.hkdfDerivedSymmetricKey(using: SHA256.self, salt: Data(), sharedInfo: info, outputByteCount: 32)
         return try seed.withUnsafeBytes { try Curve25519.Signing.PrivateKey(rawRepresentation: Data($0)) }
     }
@@ -122,9 +136,12 @@ nonisolated enum SyncPersonLink {
     /// info: "glass.kagerou.piru.sync.hello.mailbox.v1\n" ‖ person id)`. Only the identity's
     /// holder derives it, so only they read the mailbox; its id travels in their invite
     /// (``PairingCode/hello``), and anyone holding the invite can send there.
-    static func helloKey(of identity: ShareIdentity) throws -> Curve25519.Signing.PrivateKey {
+    static func helloKey(
+        of identity: ShareIdentity, on server: SyncServerChoice = SyncServerChoice.inUse ?? .piru,
+    ) throws -> Curve25519.Signing.PrivateKey {
         var info = helloMailboxInfo
         withUnsafeBytes(of: identity.personID.uuid) { info.append(contentsOf: $0) }
+        info.append(serverInfo(server))
         let seed = HKDF<SHA256>.deriveKey(
             inputKeyMaterial: SymmetricKey(data: identity.privateKey.rawRepresentation), info: info, outputByteCount: 32,
         )

@@ -597,11 +597,20 @@ nonisolated enum SyncJoinCheck {
 /// and stays on the two devices: the slot comes from the code alone, and the slot carries only
 /// proofs keyed by the secret (``SyncJoinScanProof``) and holdings sealed under a key it is mixed
 /// into (``SyncJoinHoldingsSeal``).
+///
+/// A device on a server other than Piru's names it in the link, `&relay=relay.example.org`. The
+/// device that reads the link compares it with its own server and never dials the one named: a
+/// code for another server ends as ``SyncJoinProblem/otherServer(_:)`` before any request.
 nonisolated struct SyncJoinInvite: Hashable, Sendable {
     let code: SyncJoinCode
     /// ``SyncJoinScanProof/secretLength`` bytes, or `nil` for a typed code.
     let secret: Data?
     let source: Source
+    /// The server the device that made the invite uses: Piru's for a link that names none, and
+    /// `nil` for a typed code, which says nothing about it.
+    let server: SyncServerChoice?
+
+    static let serverItem = "relay"
 
     /// Where an invite reached this device. Only the in-app camera reading the other device's
     /// screen shows that the person is standing at that device; an opened link may have been sent
@@ -612,15 +621,30 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
         case link
     }
 
-    init(code: SyncJoinCode, secret: Data?, source: Source = .link) {
+    init(code: SyncJoinCode, secret: Data?, source: Source = .link, server: SyncServerChoice? = nil) {
         self.code = code
         self.source = source
         self.secret = secret.flatMap { $0.count == SyncJoinScanProof.secretLength ? $0 : nil }
+        self.server = server
     }
 
-    /// A fresh code and secret from the system's secure random source.
-    static func random() -> Self {
-        Self(code: .random(), secret: SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) })
+    /// A fresh code and secret from the system's secure random source, for a device on `server`.
+    static func random(on server: SyncServerChoice? = SyncServerChoice.inUse) -> Self {
+        Self(code: .random(), secret: SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) }, server: server)
+    }
+
+    /// The server a link's `relay` item names: Piru's when the link has none.
+    enum NamedServer: Equatable {
+        case server(SyncServerChoice)
+        /// The item is there and is no address.
+        case unreadable
+    }
+
+    /// The server named by a `relay` item's value, `nil` for a link without the item.
+    static func namedServer(_ value: String?) -> NamedServer {
+        guard let value else { return .server(.piru) }
+        guard case let .success(choice) = SyncServerChoice.parse(value), choice.host.name == value else { return .unreadable }
+        return .server(choice)
     }
 
     /// A typed code, or a scanned link with its secret. A link whose fragment holds anything but
@@ -628,8 +652,17 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
     init?(parsing input: String, source: Source = .link) {
         guard let code = SyncJoinCode(parsing: input) else { return nil }
         let url = URL(string: input.trimmingCharacters(in: .whitespacesAndNewlines))
-        let fragment = url.flatMap { $0.scheme == DeepLink.scheme ? $0.fragment : nil }
-        self.init(code: code, secret: fragment.flatMap(Self.secret(inFragment:)), source: source)
+            .flatMap { $0.scheme == DeepLink.scheme ? $0 : nil }
+        guard let url else { return self.init(code: code, secret: nil, source: source) }
+        let relay = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == Self.serverItem }?.value
+        switch Self.namedServer(relay) {
+        case let .server(server):
+            self.init(code: code, secret: url.fragment.flatMap(Self.secret(inFragment:)), source: source, server: server)
+        case .unreadable:
+            // A link that names a server this build cannot read counts as its code alone.
+            self.init(code: code, secret: nil, source: source)
+        }
     }
 
     private static func secret(inFragment fragment: String) -> Data? {
@@ -639,12 +672,16 @@ nonisolated struct SyncJoinInvite: Hashable, Sendable {
         return secret
     }
 
-    /// The code's link, with the secret in its fragment when there is one: what the QR code holds.
+    /// The code's link, with the secret in its fragment when there is one and the server when
+    /// it is the person's own: what the QR code holds.
     var url: URL {
-        guard let secret, var components = URLComponents(url: code.url, resolvingAgainstBaseURL: false) else {
-            return code.url
+        guard var components = URLComponents(url: code.url, resolvingAgainstBaseURL: false) else { return code.url }
+        if case let .own(host) = server {
+            components.queryItems = (components.queryItems ?? []) + [URLQueryItem(name: Self.serverItem, value: host.name)]
         }
-        components.fragment = "k=" + secret.base64URLEncoded
+        if let secret {
+            components.fragment = "k=" + secret.base64URLEncoded
+        }
         return components.url ?? code.url
     }
 }

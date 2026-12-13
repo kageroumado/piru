@@ -452,7 +452,8 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case syncAccountMerge
     /// Connect with a Code, opening on the side that takes a code. `code` and `secret` come from
     /// a scanned or tapped `piru://sync-join` link (``SyncJoinInvite``).
-    case syncJoin(code: String? = nil, secret: Data? = nil)
+    /// `relay` is the server the link names (``SyncJoinInvite/server``), absent for Piru's.
+    case syncJoin(code: String? = nil, secret: Data? = nil, relay: String? = nil)
     /// Entry detail sheet. Carries the entry's stable `id` with `timestamp`
     /// as the resolution fallback (see `PushRoute` — same compatibility
     /// contract for pre-V4 payloads and id-less `piru://entry/<ts>` URLs).

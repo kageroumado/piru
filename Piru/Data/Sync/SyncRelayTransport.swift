@@ -428,7 +428,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
 
     /// Sends `request` and reads its answer, at most `limit` bytes of it: a longer one ends the
     /// load and fails as ``SyncRelayError/badAnswer``.
-    private static func answer(
+    static func answer(
         to request: URLRequest, in session: URLSession, limit: Int,
     ) async throws -> (Data, HTTPURLResponse) {
         #if canImport(FoundationNetworking)

@@ -93,15 +93,25 @@ nonisolated struct SyncAccountJournal: Codable, Sendable {
 /// the key, sends the record to the journal's devices sealed from the key's courier, and waits:
 /// each device that merges the admission sends it a welcome, and catch-up runs as after a code.
 nonisolated enum SyncSameAccount {
-    /// The item every device of the account shares: synchronizable, readable after first unlock.
-    static let storage: any SecretStorage = {
+    /// The item every device of the account on one server shares: synchronizable, readable after
+    /// first unlock. Each server has its own item, named by the server's address, and a device
+    /// reads only the item of the server it uses: a journal on one server is never offered to,
+    /// joined from or written over by a device on another. Piru's server keeps the name
+    /// `journal`.
+    static var storage: any SecretStorage {
         #if os(Android)
             // Android's stand-in Keychain keeps items on the device; Block Store is not wired up.
             NoSecretStorage()
         #else
-            SynchronizableKeychainStorage(service: "glass.kagerou.piru.sync-account", account: "journal")
+            switch SyncServerChoice.inUse {
+            case .piru: SynchronizableKeychainStorage(service: service, account: "journal")
+            case let .own(host): SynchronizableKeychainStorage(service: service, account: host.name)
+            case nil: NoSecretStorage()
+            }
         #endif
-    }()
+    }
+
+    private static let service = "glass.kagerou.piru.sync-account"
 
     /// The account's journal when its key still admits: the item decodes, its record resolves,
     /// and the key is one of the record's current admission keys.

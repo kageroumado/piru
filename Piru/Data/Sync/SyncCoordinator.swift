@@ -106,7 +106,7 @@ final class SyncCoordinator {
     /// Whether this build syncs at all, read without hopping to ``DatabaseActor``: a release build
     /// links nowhere, and its lifecycle hooks skip sync entirely.
     nonisolated static var isConfigured: Bool {
-        folder != nil || relayURL != nil
+        folder != nil || relayShips
     }
 
     static var now: Int64 {
@@ -452,6 +452,8 @@ final class SyncCoordinator {
         do {
             applyPendingReplacement(stateDirectory: stateDirectory)
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
+            // The journal keeps the server it first ran on; with the address lost, nothing runs.
+            guard Self.folder != nil || Self.relayOverride != nil || SyncServerChoice.bind(to: members) != nil else { return nil }
             SyncLinkedSharers.record(members.linkedJournals)
             guard let journal = try members.joinedJournal ?? Self.linkedJournal() else { return nil }
             let state = try SyncStateStore(

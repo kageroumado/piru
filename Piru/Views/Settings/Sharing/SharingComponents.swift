@@ -66,8 +66,11 @@ extension PairingCode {
         let linked = directory.showsLinkedProfile
         let identity = try ShareIdentityStore.shared.identity(for: linked ? directory.owner.id : directory.activeProfileID)
         let hello = directory.syncsOwnerJournal ? try? SyncPersonLink.helloMailbox(of: identity) : nil
+        // A profile that exchanges nothing through a relay names no server either.
+        let server = directory.syncsOwnerJournal ? SyncServerChoice.inUse ?? .piru : .piru
         return PairingCode(
             identity: identity, profile: linked ? directory.owner : directory.activeProfile, shownTo: shownTo, hello: hello,
+            server: server,
         )
     }
 }
