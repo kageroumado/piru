@@ -4250,6 +4250,10 @@ FR: dict[str, str] = {
     "Everything Piru stores in the app on this device.": "Tout ce que Piru stocke dans l’app sur cet appareil.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Crée une sauvegarde chiffrée de ton journal, avec la même clé que ta sauvegarde iCloud, pour que le raccourci l’enregistre où tu veux.",
     "Unlock your iPhone to back up Piru.": "Déverrouille ton iPhone pour sauvegarder Piru.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "Importer ce fichier\u00a0?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "Ce fichier fournit un nom, des doses, une durée ou une demi-vie propres pour %@. Piru les affichera à la place de ceux de la bibliothèque.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "Ce fichier définit sa propre priorité des sources. Les doses, durées, classes et interactions que Piru affiche peuvent changer avec elle.",
     "Unavailable": "Indisponible",
     # Effect Engine v2: Sleep Horizon, uncertainty bands, tolerance & updated story
     "Sleep Horizon": "Horizon de sommeil",

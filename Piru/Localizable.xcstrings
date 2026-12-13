@@ -116885,6 +116885,64 @@
         }
       }
     },
+    "Import This File?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Importar este archivo?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Importar este archivo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer ce fichier ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일을 가져올까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar este arquivo?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать этот файл?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya içe aktarılsın mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入此文件？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入此檔案？"
+          }
+        }
+      }
+    },
     "Import…" : {
       "localizations" : {
         "es" : {
@@ -236342,6 +236400,64 @@
         }
       }
     },
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo trae su propio nombre, dosis, duración o vida media para %@. Piru los mostrará en lugar de los de la biblioteca."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo trae su propio nombre, dosis, duración o vida media para %@. Piru los mostrará en lugar de los de la biblioteca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier fournit un nom, des doses, une durée ou une demi-vie propres pour %@. Piru les affichera à la place de ceux de la bibliothèque."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 %@의 이름, 복용량, 지속 시간 또는 반감기가 따로 들어 있습니다. Piru는 라이브러리 값 대신 이 값을 표시합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo traz nome, doses, duração ou meia-vida próprios para %@. O Piru vai mostrar esses dados no lugar dos da biblioteca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле для %@ есть свои название, дозы, длительность или период полувыведения. Piru будет показывать их вместо данных библиотеки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosyada %@ için kendi adı, dozları, süresi veya yarı ömrü var. Piru bunları kütüphanedekilerin yerine gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个文件为 %@ 带有自己的名称、剂量、持续时间或半衰期。Piru 会显示它们，而不是物质库中的数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個檔案為 %@ 帶有自己的名稱、劑量、持續時間或半衰期。Piru 會顯示它們，而不是物質庫中的數值。"
+          }
+        }
+      }
+    },
     "This file has no columns Piru can read. Export the sheet as CSV, with one dose per row." : {
       "localizations" : {
         "es" : {
@@ -236686,6 +236802,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個檔案不是 Piru 能讀取的文字。請將試算表匯出為 CSV 後重試。"
+          }
+        }
+      }
+    },
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo trae su propia prioridad de fuentes. Las dosis, duraciones, clases e interacciones que muestra Piru pueden cambiar con ella."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo trae su propia prioridad de fuentes. Las dosis, duraciones, clases e interacciones que muestra Piru pueden cambiar con ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier définit sa propre priorité des sources. Les doses, durées, classes et interactions que Piru affiche peuvent changer avec elle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 자체 출처 우선순위가 들어 있습니다. Piru가 표시하는 복용량, 지속 시간, 계열, 상호작용이 이에 따라 달라질 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo traz sua própria prioridade das fontes. As doses, durações, classes e interações que o Piru mostra podem mudar com ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле задан свой приоритет источников. Дозы, длительность, классы и взаимодействия, которые показывает Piru, могут измениться вместе с ним."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya kendi kaynak önceliğini belirliyor. Piru’nun gösterdiği dozlar, süreler, sınıflar ve etkileşimler buna göre değişebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个文件带有自己的来源优先级。Piru 显示的剂量、持续时间、类别和相互作用可能随之改变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個檔案帶有自己的來源優先順序。Piru 顯示的劑量、持續時間、類別和相互作用可能隨之改變。"
           }
         }
       }

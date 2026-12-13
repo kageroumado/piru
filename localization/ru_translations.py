@@ -4135,6 +4135,10 @@ RU = {
     "Back Up Piru": "Back Up Piru",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Создаёт зашифрованную резервную копию твоего журнала, запечатанную тем же ключом, что и твоя резервная копия iCloud, чтобы шорткат сохранил её туда, куда ты выберешь.",
     "Unlock your iPhone to back up Piru.": "Разблокируй iPhone, чтобы сделать резервную копию Piru.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "Импортировать этот файл?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "В этом файле для %@ есть свои название, дозы, длительность или период полувыведения. Piru будет показывать их вместо данных библиотеки.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "В этом файле задан свой приоритет источников. Дозы, длительность, классы и взаимодействия, которые показывает Piru, могут измениться вместе с ним.",
     "On My iPhone": "На моём iPhone",
     "On My iPad": "На моём iPad",
     "Device Backups Carry": "Резервные копии устройства содержат",

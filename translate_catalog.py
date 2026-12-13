@@ -9249,6 +9249,16 @@ T = {
         "请解锁 iPhone 以备份 Piru。",
         "請解鎖 iPhone 以備份 Piru。",
     ),
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": ("导入此文件？", "匯入此檔案？"),
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": (
+        "这个文件为 %@ 带有自己的名称、剂量、持续时间或半衰期。Piru 会显示它们，而不是物质库中的数值。",
+        "這個檔案為 %@ 帶有自己的名稱、劑量、持續時間或半衰期。Piru 會顯示它們，而不是物質庫中的數值。",
+    ),
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": (
+        "这个文件带有自己的来源优先级。Piru 显示的剂量、持续时间、类别和相互作用可能随之改变。",
+        "這個檔案帶有自己的來源優先順序。Piru 顯示的劑量、持續時間、類別和相互作用可能隨之改變。",
+    ),
     "On My iPhone": ("我的 iPhone", "我的 iPhone"),
     "On My iPad": ("我的 iPad", "我的 iPad"),
     # What device backups carry: the journal, the encrypted backup, or nothing
@@ -13072,6 +13082,13 @@ if __name__ == "__main__":
             "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.",
             "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.",
             "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Import This File?",
+            "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.",
+            "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.",
         }
     )
     print("--- Piru main app catalog ---")

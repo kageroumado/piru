@@ -4220,6 +4220,10 @@ PT_BR: dict[str, str] = {
     "Back Up Piru": "Fazer backup do Piru",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Gera um backup criptografado do seu diário, com a mesma chave do seu backup no iCloud, para o atalho salvar onde você quiser.",
     "Unlock your iPhone to back up Piru.": "Desbloqueie o iPhone para fazer backup do Piru.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "Importar este arquivo?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "Este arquivo traz nome, doses, duração ou meia-vida próprios para %@. O Piru vai mostrar esses dados no lugar dos da biblioteca.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "Este arquivo traz sua própria prioridade das fontes. As doses, durações, classes e interações que o Piru mostra podem mudar com ela.",
     "On My iPhone": "No Meu iPhone",
     "On My iPad": "No Meu iPad",
     "Device Backups Carry": "Os backups do dispositivo incluem",

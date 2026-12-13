@@ -3838,6 +3838,10 @@ TR: dict[str, str] = {
     "Unlock %@ · %@": "Kilidi aç: %@ · %@",
     "Unlock to Open Your Journal": "Günlüğünü açmak için kilidi aç",
     "Unlock your iPhone to back up Piru.": "Piru’yu yedeklemek için iPhone’unun kilidini aç.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "Bu dosya içe aktarılsın mı?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "Bu dosyada %@ için kendi adı, dozları, süresi veya yarı ömrü var. Piru bunları kütüphanedekilerin yerine gösterir.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "Bu dosya kendi kaynak önceliğini belirliyor. Piru’nun gösterdiği dozlar, süreler, sınıflar ve etkileşimler buna göre değişebilir.",
     "Unmistakable effect and duration; ordinary activity possible but disinclined.": "Etki ve süre açıkça belli; olağan etkinlikler mümkün ama istek az.",
     "Unnamed": "Adsız",
     "Unpair": "Eşleşmeyi kaldır",

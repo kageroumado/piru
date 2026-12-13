@@ -4288,6 +4288,10 @@ KO = {
     "Everything Piru stores in the app on this device.": "Piru가 이 기기의 앱에 저장하는 모든 것.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "일지의 암호화 백업을 iCloud 백업과 같은 키로 만들어, 단축어가 원하는 곳에 저장할 수 있게 합니다.",
     "Unlock your iPhone to back up Piru.": "Piru를 백업하려면 iPhone 잠금을 해제하세요.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "이 파일을 가져올까요?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "이 파일에는 %@의 이름, 복용량, 지속 시간 또는 반감기가 따로 들어 있습니다. Piru는 라이브러리 값 대신 이 값을 표시합니다.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "이 파일에는 자체 출처 우선순위가 들어 있습니다. Piru가 표시하는 복용량, 지속 시간, 계열, 상호작용이 이에 따라 달라질 수 있습니다.",
     "Unavailable": "사용할 수 없음",
     # Effect Engine v2: Sleep Horizon, uncertainty bands, tolerance & updated story
     "Sleep Horizon": "예상 취침 시각",

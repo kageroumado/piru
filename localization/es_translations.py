@@ -4281,6 +4281,10 @@ ES = {
     "Everything Piru stores in the app on this device.": "Todo lo que Piru guarda en la app en este dispositivo.",
     "Makes an encrypted backup of your journal, sealed with the same key as your iCloud backup, for the shortcut to save wherever you choose.": "Crea una copia cifrada de tu diario, con la misma clave que tu copia de iCloud, para que el atajo la guarde donde quieras.",
     "Unlock your iPhone to back up Piru.": "Desbloquea tu iPhone para hacer la copia de Piru.",
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": "¿Importar este archivo?",
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": "Este archivo trae su propio nombre, dosis, duración o vida media para %@. Piru los mostrará en lugar de los de la biblioteca.",
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": "Este archivo trae su propia prioridad de fuentes. Las dosis, duraciones, clases e interacciones que muestra Piru pueden cambiar con ella.",
     "Unavailable": "No disponible",
     # Effect Engine v2: Sleep Horizon, uncertainty bands, tolerance & updated story
     "Sleep Horizon": "Horizonte de sueño",
