@@ -4524,4 +4524,7 @@ TR: dict[str, str] = {
     "Until %@": "Bitiş: %@",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%@ ile paylaşım şu tarihte kendiliğinden biter: %@. Paylaşımı bu cihaz, o andan sonra Piru’nun ilk açık olduğu anda bitirir.",
     "Someone added for a set time leaves this session by itself when the time is up.": "Belirli bir süre için eklenen kişi, süre dolunca bu seanstan kendiliğinden çıkar.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Herkesi grafikte göster",
+    "Shows or hides their curves on the graph": "Eğrilerini grafikte gösterir veya gizler",
 }

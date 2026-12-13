@@ -4602,4 +4602,7 @@ FR: dict[str, str] = {
     "Until %@": "Jusqu’au %@",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Le partage avec %@ prend fin de lui-même le %@. C’est cet appareil qui y met fin, à la prochaine ouverture de Piru après cela.",
     "Someone added for a set time leaves this session by itself when the time is up.": "Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Afficher tout le monde sur le graphique",
+    "Shows or hides their curves on the graph": "Affiche ou masque ses courbes sur le graphique",
 }

@@ -4578,6 +4578,9 @@ RU = {
     "Until %@": "До %@",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Общий доступ с %@ закроется сам %@. Его закроет это устройство, когда Piru в следующий раз будет открыт после этого.",
     "Someone added for a set time leaves this session by itself when the time is up.": "Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Показывать всех на графике",
+    "Shows or hides their curves on the graph": "Показывает или скрывает кривые этого человека на графике",
 }
 
 

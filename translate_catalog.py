@@ -10601,6 +10601,12 @@ T = {
         "限时加入的成员会在时间到后自行离开此场次。",
         "限時加入的成員會在時間到後自行離開此場次。",
     ),
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": ("在图表上显示所有人", "在圖表上顯示所有人"),
+    "Shows or hides their curves on the graph": (
+        "在图表上显示或隐藏对方的曲线",
+        "在圖表上顯示或隱藏對方的曲線",
+    ),
 }
 
 # Widget translations
@@ -13143,6 +13149,12 @@ if __name__ == "__main__":
             "Until %@",
             "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.",
             "Someone added for a set time leaves this session by itself when the time is up.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Show Everyone on Graph",
+            "Shows or hides their curves on the graph",
         }
     )
     print("--- Piru main app catalog ---")

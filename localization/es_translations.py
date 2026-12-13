@@ -4633,6 +4633,9 @@ ES = {
     "Until %@": "Hasta el %@",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Compartir con %@ termina por sí solo el %@. Este dispositivo lo termina la próxima vez que Piru esté abierto después de ese momento.",
     "Someone added for a set time leaves this session by itself when the time is up.": "Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Mostrar a todos en el gráfico",
+    "Shows or hides their curves on the graph": "Muestra u oculta sus curvas en el gráfico",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

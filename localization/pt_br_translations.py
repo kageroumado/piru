@@ -4598,4 +4598,7 @@ PT_BR: dict[str, str] = {
     "Until %@": "Até %@",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "O compartilhamento com %@ termina sozinho em %@. Este dispositivo o encerra na próxima vez que o Piru estiver aberto depois disso.",
     "Someone added for a set time leaves this session by itself when the time is up.": "Quem foi adicionado por um tempo definido sai desta sessão sozinho quando o tempo acaba.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Mostrar todos no gráfico",
+    "Shows or hides their curves on the graph": "Mostra ou oculta as curvas dessa pessoa no gráfico",
 }

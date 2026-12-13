@@ -91,6 +91,7 @@ enum ExportedSettings {
         .init(key: LaneModeDefaults.enabledKey, domain: .appGroup, kind: .bool),
         .init(key: LaneModeDefaults.thresholdKey, domain: .appGroup, kind: .int),
         .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
+        .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
         .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]

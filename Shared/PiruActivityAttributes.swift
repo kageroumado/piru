@@ -37,7 +37,7 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
     /// logged, or the catalog's display title). For showing only — a title is
     /// not a name the catalog resolves ("K" is a user's relabel of Ketamine and
     /// also an alias Clonazepam lists), so every lookup reads ``canonicalName``.
-    let substanceName: String
+    private(set) var substanceName: String
     /// The library's canonical name for the substance, the key for every lookup,
     /// color and relabel. Equals ``substanceName`` for a substance the catalog
     /// does not know.
@@ -47,7 +47,19 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
 
     /// ``canonicalName`` when it differs from the title, else `nil` — encoded
     /// only then, to keep the Live Activity inside ActivityKit's 4 KB budget.
-    private let canonical: String?
+    private var canonical: String?
+
+    /// The same dose under `title` as its whole name: its title, and the name
+    /// every grouping reads. For a dose somebody else took, drawn beside the
+    /// owner's ("Alice · 2C-B"): it must never stack with, share a lane with or
+    /// pool clearance with the owner's dose of the same substance, which a
+    /// shared canonical name would let it do.
+    func titled(_ title: String) -> Self {
+        var copy = self
+        copy.substanceName = title
+        copy.canonical = nil
+        return copy
+    }
     let tint: P3Color
     let doseTimestamp: Date
     let amount: Double

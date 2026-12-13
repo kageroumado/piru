@@ -4640,4 +4640,7 @@ KO = {
     "Until %@": "%@까지",
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%@님과의 공유는 %@에 자동으로 끝납니다. 그 이후 Piru가 다음에 열려 있을 때 이 기기가 공유를 끝냅니다.",
     "Someone added for a set time leaves this session by itself when the time is up.": "정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "그래프에 모두 표시",
+    "Shows or hides their curves on the graph": "그래프에서 이 사람의 곡선을 표시하거나 숨깁니다",
 }
