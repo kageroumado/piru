@@ -5351,6 +5351,64 @@
         }
       }
     },
+    "%@ has a certificate this device doesn't trust." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene un certificado en el que este dispositivo no confía."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tiene un certificado en el que este dispositivo no confía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a un certificat auquel cet appareil ne fait pas confiance."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 %@의 인증서를 신뢰하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tem um certificado em que este dispositivo não confia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У %@ сертификат, которому это устройство не доверяет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz %@ sunucusunun sertifikasına güvenmiyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的证书不受此设备信任。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的憑證不受此裝置信任。"
+          }
+        }
+      }
+    },
     "%@ has no session around this time." : {
       "localizations" : {
         "es" : {
@@ -6046,6 +6104,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 記錄於另一天。請在本場所在的當天選擇一個時間，使其保持在同一天內。"
+          }
+        }
+      }
+    },
+    "%@ is not a Piru server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no es un servidor de Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no es un servidor de Piru."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’est pas un serveur Piru."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) Piru 서버가 아닙니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não é um servidor do Piru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — не сервер Piru."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bir Piru sunucusu değil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是 Piru 服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不是 Piru 伺服器。"
           }
         }
       }
@@ -34944,6 +35060,64 @@
         }
       }
     },
+    "Address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereço"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адрес"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位址"
+          }
+        }
+      }
+    },
     "Adds “%@”." : {
       "localizations" : {
         "es" : {
@@ -41538,6 +41712,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "動物實驗"
+          }
+        }
+      }
+    },
+    "Another Server" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro servidor"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre serveur"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 서버"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другой сервер"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir sunucu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一台服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一台伺服器"
           }
         }
       }
@@ -57206,6 +57438,122 @@
         }
       }
     },
+    "Change Server" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de servidor"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de serveur"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 변경"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocar de servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить сервер"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuyu değiştir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更换服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更換伺服器"
+          }
+        }
+      }
+    },
+    "Change the server?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambiar de servidor?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambiar de servidor?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de serveur ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 바꿀까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocar de servidor?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить сервер?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu değiştirilsin mi?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更换服务器吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更換伺服器嗎？"
+          }
+        }
+      }
+    },
     "Change the setting, lose the bracing" : {
       "localizations" : {
         "es" : {
@@ -58593,6 +58941,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在檢查權限…"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인 중…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверка…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denetleniyor…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查…"
           }
         }
       }
@@ -67138,6 +67544,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已連線"
+          }
+        }
+      }
+    },
+    "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado a %@. En tu propio servidor, los cambios llegan cuando abres Piru. Tus otros dispositivos necesitan el mismo servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado a %@. En tu propio servidor, los cambios llegan cuando abres Piru. Tus otros dispositivos necesitan el mismo servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté à %@. Sur ton propre serveur, les modifications arrivent quand tu ouvres Piru. Tes autres appareils doivent utiliser le même serveur."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 연결되었습니다. 내 서버에서는 Piru를 열 때 변경 사항이 도착합니다. 내 다른 기기도 같은 서버를 써야 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado a %@. No seu próprio servidor, as alterações chegam quando você abre o Piru. Seus outros dispositivos precisam do mesmo servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключено к %@. На своём сервере изменения приходят, когда ты открываешь Piru. Другим твоим устройствам нужен тот же сервер."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sunucusuna bağlı. Kendi sunucunda değişiklikler Piru’yu açtığında gelir. Diğer cihazlarının da aynı sunucuyu kullanması gerekir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接到 %@。使用你自己的服务器时，更改会在你打开 Piru 时送达。你的其他设备需要使用同一台服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連線到 %@。使用你自己的伺服器時，更改會在你打開 Piru 時送達。你的其他裝置需要使用同一台伺服器。"
           }
         }
       }
@@ -92144,6 +92608,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入濃度。僅有體積並不構成劑量。"
+          }
+        }
+      }
+    },
+    "Enter the server's name, like relay.example.org." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre del servidor, como relay.example.org."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre del servidor, como relay.example.org."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis le nom du serveur, comme relay.example.org."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "relay.example.org처럼 서버의 이름을 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o nome do servidor, como relay.example.org."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи имя сервера, например relay.example.org."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunun adını gir; örneğin relay.example.org."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入服务器的名称，例如 relay.example.org。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入伺服器的名稱，例如 relay.example.org。"
           }
         }
       }
@@ -155256,6 +155778,64 @@
         }
       }
     },
+    "Not Set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin configurar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin configurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non défini"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정되지 않음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não definido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не задан"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlanmadı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未設定"
+          }
+        }
+      }
+    },
     "Not sorted" : {
       "localizations" : {
         "es" : {
@@ -156180,6 +156760,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前無活性物質"
+          }
+        }
+      }
+    },
+    "Nothing answered at %@. Check the address and that the server is running." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada respondió en %@. Revisa la dirección y que el servidor esté funcionando."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada respondió en %@. Revisa la dirección y que el servidor esté funcionando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a répondu à l’adresse %@. Vérifie l’adresse et que le serveur est en marche."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 응답이 없습니다. 주소가 맞는지, 서버가 실행 중인지 확인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada respondeu em %@. Confira o endereço e se o servidor está rodando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По адресу %@ никто не ответил. Проверь адрес и что сервер запущен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresinden yanıt gelmedi. Adresi ve sunucunun çalıştığını kontrol et."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 没有响应。请检查地址，并确认服务器正在运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 沒有回應。請檢查位址，並確認伺服器正在執行。"
           }
         }
       }
@@ -202768,6 +203406,122 @@
         }
       }
     },
+    "Server" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器"
+          }
+        }
+      }
+    },
+    "Server: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor: %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serveur : %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器：%@"
+          }
+        }
+      }
+    },
     "Servicios de Emergencia" : {
       "localizations" : {
         "es" : {
@@ -231170,6 +231924,64 @@
         }
       }
     },
+    "The name of a server that runs Piru's relay, like relay.example.org." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de un servidor que ejecuta el relé de Piru, como relay.example.org."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de un servidor que ejecuta el relé de Piru, como relay.example.org."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom d’un serveur qui fait tourner le relais de Piru, comme relay.example.org."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "relay.example.org처럼 Piru의 릴레이를 실행하는 서버의 이름입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nome de um servidor que roda o relay do Piru, como relay.example.org."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя сервера, на котором работает ретранслятор Piru, например relay.example.org."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’nun sunucu yazılımını çalıştıran bir sunucunun adı; örneğin relay.example.org."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 Piru 中继程序的服务器的名称，例如 relay.example.org。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "執行 Piru 中繼程式的伺服器的名稱，例如 relay.example.org。"
+          }
+        }
+      }
+    },
     "The new Piru app already has your journal. Open it there to keep logging." : {
       "localizations" : {
         "es" : {
@@ -232159,6 +232971,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在第 %lld 小時再服同樣一劑：多巴胺再高出 %@，感覺並不比第一次更好，沉重感是原來的 %@ 倍。"
+          }
+        }
+      }
+    },
+    "The server at %@ is set up under another address." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor en %@ está configurado con otra dirección."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor en %@ está configurado con otra dirección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur à l’adresse %@ est configuré sous une autre adresse."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 서버는 다른 주소로 설정되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor em %@ está configurado com outro endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер по адресу %@ настроен на другой адрес."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresindeki sunucu başka bir adres için kurulmuş."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上的服务器是按另一个地址设置的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上的伺服器是以另一個位址設定的。"
+          }
+        }
+      }
+    },
+    "The server at %@ is too old for this version of Piru. Update it, then connect again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor en %@ es demasiado antiguo para esta versión de Piru. Actualízalo y vuelve a conectar."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor en %@ es demasiado antiguo para esta versión de Piru. Actualízalo y vuelve a conectar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur à l’adresse %@ est trop ancien pour cette version de Piru. Mets-le à jour, puis reconnecte-toi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 서버는 이 버전의 Piru에 비해 너무 오래되었습니다. 서버를 업데이트한 뒤 다시 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor em %@ é antigo demais para esta versão do Piru. Atualize-o e conecte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер по адресу %@ слишком старый для этой версии Piru. Обнови его, затем подключись снова."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresindeki sunucu Piru’nun bu sürümü için çok eski. Sunucuyu güncelle, sonra yeniden bağlan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上的服务器版本太旧，无法配合当前版本的 Piru 使用。请先更新它，然后重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上的伺服器版本太舊，無法搭配目前版本的 Piru 使用。請先更新它，然後重新連線。"
+          }
+        }
+      }
+    },
+    "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor pasa tu diario entre tus dispositivos y a las personas con las que compartes. Tu diario se cifra antes de salir de este dispositivo, y ningún servidor puede leerlo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor pasa tu diario entre tus dispositivos y a las personas con las que compartes. Tu diario se cifra antes de salir de este dispositivo, y ningún servidor puede leerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur fait passer ton journal entre tes appareils et vers les personnes avec qui tu partages. Ton journal est chiffré avant de quitter cet appareil, et aucun serveur ne peut le lire."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버는 내 기기 사이에서, 그리고 공유한 사람에게 저널을 전달합니다. 저널은 이 기기를 떠나기 전에 암호화되므로 어떤 서버도 읽을 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor passa seu diário entre seus dispositivos e para as pessoas com quem você compartilha. Seu diário é criptografado antes de sair deste dispositivo, e nenhum servidor consegue lê-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер передаёт твой журнал между твоими устройствами и людям, с которыми ты делишься. Журнал шифруется до того, как покинет это устройство, и ни один сервер не может его прочитать."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu, günlüğünü cihazların arasında ve paylaştığın kişilere iletir. Günlüğün bu cihazdan çıkmadan önce şifrelenir ve hiçbir sunucu onu okuyamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器在你的设备之间传递你的日记，并把它传给你共享的对象。日记在离开此设备前就已加密，任何服务器都无法读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器在你的裝置之間傳遞你的日記，並把它傳給你分享的對象。日記在離開此裝置前就已加密，任何伺服器都無法讀取。"
+          }
+        }
+      }
+    },
+    "The server wasn't changed. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no se cambió. Inténtalo de nuevo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no se cambió. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur n’a pas été changé. Réessaie."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 바뀌지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não foi trocado. Tente de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не изменён. Попробуй ещё раз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu değiştirilmedi. Yeniden dene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器未更换。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器未更換。請再試一次。"
           }
         }
       }
@@ -234636,6 +235680,122 @@
         }
       }
     },
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code vient d’un appareil qui utilise son propre serveur. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur. L’autre appareil affiche son serveur sous le code."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자체 서버를 쓰는 기기의 코드입니다. 두 기기를 연결하려면 양쪽 모두 설정 ▸ 기기 및 백업 ▸ 서버에서 같은 서버를 선택하세요. 다른 기기는 코드 아래에 사용하는 서버를 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código é de um dispositivo que usa um servidor próprio. Para conectar os dois, escolha o mesmo servidor em ambos em Ajustes ▸ Dispositivos e backup ▸ Servidor. O outro dispositivo mostra o servidor dele abaixo do código."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код с устройства, которое использует свой сервер. Чтобы подключить их друг к другу, выбери на обоих один и тот же сервер в разделе Настройки ▸ Устройства и резервные копии ▸ Сервер. Другое устройство показывает свой сервер под кодом."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kod, kendi sunucusunu kullanan bir cihazdan. İkisini bağlamak için her ikisinde de Ayarlar ▸ Cihazlar ve yedekleme ▸ Sunucu bölümünden aynı sunucuyu seç. Diğer cihaz sunucusunu kodun altında gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个代码来自一台使用自己服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。另一台设备会在代码下方显示它的服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個代碼來自一部使用自己伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。另一部裝置會在代碼下方顯示它的伺服器。"
+          }
+        }
+      }
+    },
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code vient d’un appareil qui utilise le serveur de Piru. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru의 서버를 쓰는 기기의 코드입니다. 두 기기를 연결하려면 양쪽 모두 설정 ▸ 기기 및 백업 ▸ 서버에서 같은 서버를 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código é de um dispositivo que usa o servidor do Piru. Para conectar os dois, escolha o mesmo servidor em ambos em Ajustes ▸ Dispositivos e backup ▸ Servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код с устройства, которое использует сервер Piru. Чтобы подключить их друг к другу, выбери на обоих один и тот же сервер в разделе Настройки ▸ Устройства и резервные копии ▸ Сервер."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kod, Piru’nun sunucusunu kullanan bir cihazdan. İkisini bağlamak için her ikisinde de Ayarlar ▸ Cihazlar ve yedekleme ▸ Sunucu bölümünden aynı sunucuyu seç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个代码来自一台使用 Piru 服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個代碼來自一部使用 Piru 伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。"
+          }
+        }
+      }
+    },
     "This code is from a different phone. Pair only if %@ is with you and you scanned it from their phone, then compare check codes." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -235612,6 +236772,64 @@
         }
       }
     },
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo sale del diario que comparte con tus otros dispositivos. Sus registros se quedan. Para volver a conectarlo, elige el mismo servidor en ellos y usa un código."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo sale del diario que comparte con tus otros dispositivos. Sus registros se quedan. Para volver a conectarlo, elige el mismo servidor en ellos y usa un código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil quitte le journal qu’il partage avec tes autres appareils. Ses entrées restent. Pour le reconnecter, choisis le même serveur sur eux et utilise un code."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 내 다른 기기와 함께 쓰는 저널에서 빠집니다. 이 기기의 기록은 그대로 남습니다. 다시 연결하려면 다른 기기에서 같은 서버를 선택하고 코드를 사용하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo sai do diário que compartilha com seus outros dispositivos. Os registros dele continuam. Para conectá-lo de novo, escolha o mesmo servidor neles e use um código."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство покинет журнал, общий с другими твоими устройствами. Его записи останутся. Чтобы подключить его снова, выбери на них тот же сервер и используй код."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz, diğer cihazlarınla paylaştığı günlükten ayrılır. Kayıtları kalır. Yeniden bağlamak için onlarda da aynı sunucuyu seç ve bir kod kullan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备将离开它与你其他设备共用的日记。它的记录会保留。要重新连接它，请在其他设备上选择同一台服务器，然后使用代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置將離開它與你其他裝置共用的日記。它的記錄會保留。要重新連線，請在其他裝置上選擇同一台伺服器，然後使用代碼。"
+          }
+        }
+      }
+    },
     "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -236222,6 +237440,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法刪除本裝置自己的個人檔案。"
+          }
+        }
+      }
+    },
+    "This device's server address was lost. Enter it again, or choose Piru." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección del servidor de este dispositivo se perdió. Escríbela de nuevo o elige Piru."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección del servidor de este dispositivo se perdió. Escríbela de nuevo o elige Piru."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse du serveur de cet appareil a été perdue. Saisis-la à nouveau, ou choisis Piru."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 서버 주소가 사라졌습니다. 다시 입력하거나 Piru를 선택하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O endereço do servidor deste dispositivo se perdeu. Digite de novo ou escolha Piru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адрес сервера на этом устройстве потерян. Введи его снова или выбери Piru."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın sunucu adresi kayboldu. Yeniden gir ya da Piru’yu seç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的服务器地址已丢失。请重新输入，或选择 Piru。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的伺服器位址已遺失。請重新輸入，或選擇 Piru。"
           }
         }
       }
@@ -237035,6 +238311,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這份邀請來自另一支手機。只有在這位「%@」親自給你的情況下才加入。"
+          }
+        }
+      }
+    },
+    "This invite is from someone who uses another server. Sharing works between people on the same server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación es de alguien que usa otro servidor. Compartir funciona entre personas que usan el mismo servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación es de alguien que usa otro servidor. Compartir funciona entre personas que usan el mismo servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette invitation vient de quelqu’un qui utilise un autre serveur. Le partage fonctionne entre personnes sur le même serveur."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 서버를 쓰는 사람의 초대입니다. 공유는 같은 서버를 쓰는 사람들 사이에서 이루어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este convite é de alguém que usa outro servidor. O compartilhamento funciona entre pessoas no mesmo servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это приглашение от человека, который использует другой сервер. Общий доступ работает между людьми на одном сервере."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu davet başka bir sunucu kullanan birinden. Paylaşım, aynı sunucudaki kişiler arasında çalışır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这份邀请来自使用另一台服务器的人。共享只能在使用同一台服务器的人之间进行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這份邀請來自使用另一台伺服器的人。共享只能在使用同一台伺服器的人之間進行。"
           }
         }
       }
@@ -240879,6 +242213,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要加入其他裝置，請使用「用代碼連線」。"
+          }
+        }
+      }
+    },
+    "To change the server, stop sharing with %@ first. Sharing works between people on the same server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de servidor, primero deja de compartir con %@. Compartir funciona entre personas que usan el mismo servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de servidor, primero deja de compartir con %@. Compartir funciona entre personas que usan el mismo servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour changer de serveur, arrête d’abord le partage avec %@. Le partage fonctionne entre personnes sur le même serveur."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 바꾸려면 먼저 %@님과 공유를 중단하세요. 공유는 같은 서버를 쓰는 사람들 사이에서 이루어집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para trocar de servidor, pare antes de compartilhar com %@. O compartilhamento funciona entre pessoas no mesmo servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сменить сервер, сначала закрой доступ для %@. Общий доступ работает между людьми на одном сервере."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuyu değiştirmek için önce şu kişilerle paylaşımı durdur: %@. Paylaşım, aynı sunucudaki kişiler arasında çalışır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更换服务器，请先停止与 %@ 共享。共享只能在使用同一台服务器的人之间进行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更換伺服器，請先停止與 %@ 分享。共享只能在使用同一台伺服器的人之間進行。"
+          }
+        }
+      }
+    },
+    "To change the server, turn off Send & Receive Journal first. Your entries stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de servidor, primero desactiva “Enviar y recibir el diario”. Tus registros se quedan."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cambiar de servidor, primero desactiva “Enviar y recibir el diario”. Tus registros se quedan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour changer de serveur, désactive d’abord Envoyer et recevoir le journal. Tes entrées restent."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 바꾸려면 먼저 저널 주고받기를 끄세요. 기록은 그대로 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para trocar de servidor, desative antes Enviar e receber diário. Seus registros continuam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы сменить сервер, сначала выключи «Обмен журналом». Твои записи останутся."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuyu değiştirmek için önce Günlüğü gönder ve al’ı kapat. Kayıtların kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更换服务器，请先关闭“收发日记”。你的记录会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要更換伺服器，請先關閉「收發日記」。你的記錄會保留。"
           }
         }
       }
@@ -249931,6 +251381,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用備份中的"
+          }
+        }
+      }
+    },
+    "Use the server's name. Piru can't check the certificate of an IP address." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el nombre del servidor. Piru no puede comprobar el certificado de una dirección IP."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el nombre del servidor. Piru no puede comprobar el certificado de una dirección IP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise le nom du serveur. Piru ne peut pas vérifier le certificat d’une adresse IP."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버의 이름을 사용하세요. Piru는 IP 주소의 인증서를 확인할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o nome do servidor. O Piru não consegue verificar o certificado de um endereço IP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажи имя сервера. Piru не может проверить сертификат IP-адреса."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunun adını kullan. Piru bir IP adresinin sertifikasını denetleyemez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请使用服务器的名称。Piru 无法验证 IP 地址的证书。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請使用伺服器的名稱。Piru 無法驗證 IP 位址的憑證。"
           }
         }
       }
@@ -262852,6 +264360,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你其他裝置上的記錄正在傳過來。如要還原，請打開「你的裝置」。"
+          }
+        }
+      }
+    },
+    "Your Own" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tuyo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tuyo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tien"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 서버"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi sunucun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的"
           }
         }
       }

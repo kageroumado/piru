@@ -275,6 +275,11 @@ struct SyncRelayTransportTests {
         }
     }
 
+    /// The relay name a request to `address` is signed for.
+    private static func hostName(of address: String) -> String? {
+        URL(string: address).flatMap(RelayHost.init(base:))?.name
+    }
+
     @Test
     func `A relay's name has one spelling, the same under every locale`() throws {
         let cases = try Self.fixture().canonical_host
@@ -286,11 +291,11 @@ struct SyncRelayTransportTests {
             #expect(RelayHost(canonicalizing: rejected) == nil, "\(rejected)")
         }
         // The name signed for is the address dialed, with its port over plain http.
-        #expect(try RelayHost(base: #require(URL(string: "https://Relay.Example.org:443/v1/health")))?.name == "relay.example.org")
-        #expect(try RelayHost(base: #require(URL(string: "https://relay.example.org:8443")))?.name == "relay.example.org:8443")
-        #expect(try RelayHost(base: #require(URL(string: "http://relay.lan")))?.name == "relay.lan:80")
-        #expect(try RelayHost(base: #require(URL(string: "ftp://relay.example.org"))) == nil)
-        #expect(try RelayHost(base: #require(URL(string: "https://[::1]:8787"))) == nil)
+        #expect(Self.hostName(of: "https://Relay.Example.org:443/v1/health") == "relay.example.org")
+        #expect(Self.hostName(of: "https://relay.example.org:8443") == "relay.example.org:8443")
+        #expect(Self.hostName(of: "http://relay.lan") == "relay.lan:80")
+        #expect(Self.hostName(of: "ftp://relay.example.org") == nil)
+        #expect(Self.hostName(of: "https://[::1]:8787") == nil)
         #expect(RelayHost(base: SyncRelayTransport.defaultBaseURL) == .piru)
         #expect(RelayHost.piru.url == URL(string: "https://relay.kagerou.glass"))
     }
@@ -362,8 +367,9 @@ struct SyncRelayTransportTests {
     func `A redirect is never followed`() async throws {
         let delegate = SyncRelayTransport.sharedSession.delegate
         #expect(delegate is RelayRedirectRefusal)
+        let asked = try #require(URL(string: "https://relay.example.org/v1/inbox"))
         let answer = try #require(HTTPURLResponse(
-            url: #require(URL(string: "https://relay.example.org/v1/inbox")), statusCode: 307, httpVersion: nil,
+            url: asked, statusCode: 307, httpVersion: nil,
             headerFields: ["Location": "https://elsewhere.example/v1/inbox"],
         ))
         let followed: URLRequest? = await withCheckedContinuation { continuation in
