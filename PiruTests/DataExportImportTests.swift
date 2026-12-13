@@ -356,7 +356,7 @@ struct DataExportImportRoundTripTests {
         let psyLogData = try DataExportImport.exportJSON(format: .psyLog, context: context)
         let psyLogJSON = try #require(try? JSONSerialization.jsonObject(with: psyLogData) as? [String: Any])
         #expect(psyLogJSON["experiences"] != nil)
-        #expect(psyLogJSON["exportSource"] as? String == "iOS Journal 15.0")
+        #expect(psyLogJSON["exportSource"] as? String == "iOS Journal 18.2")
     }
 
     // MARK: Custom substances — release-blocker overlay path
@@ -445,13 +445,22 @@ struct DataExportImportRoundTripTests {
         let data = try DataExportImport.exportJSON(format: .psyLog, context: context, customStore: store)
 
         let raw = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let customs = try #require(raw["customSubstances"] as? [[String: Any]])
-        #expect(customs.count == 1)
-        let custom = try #require(customs.first)
-        #expect(Set(custom.keys) == ["name", "units", "description"])
-        #expect(custom["name"] as? String == "ZZ Garden Blend")
-        #expect(custom["units"] as? String == "g")
-        #expect(custom["description"] as? String == "from the allotment")
+        // PW 18 reads a `customSubstances` key as legacy: a custom substance is
+        // a custom unit, and its doses name it by id.
+        #expect(raw["customSubstances"] == nil)
+        let units = try #require(raw["customUnits"] as? [[String: Any]])
+        #expect(units.count == 1)
+        let unit = try #require(units.first)
+        #expect(unit["name"] as? String == "ZZ Garden Blend")
+        #expect(unit["unit"] as? String == "g")
+        #expect(unit["note"] as? String == "from the allotment")
+        #expect(unit["primaryTagID"] is NSNull)
+        let unitID = try #require(unit["id"] as? Int)
+        let experiences = try #require(raw["experiences"] as? [[String: Any]])
+        let ingestions = experiences.flatMap { ($0["ingestions"] as? [[String: Any]]) ?? [] }
+        let blend = try #require(ingestions.first { $0["customUnitId"] as? Int == unitID })
+        #expect(blend["substanceName"] is NSNull)
+        #expect(ingestions.contains { $0["substanceName"] as? String == "Caffeine" && $0["customUnitId"] is NSNull })
 
         let freshStore = try makeIsolatedCustomStore()
         let freshContext = try ModelContext(makeTestContainer())
@@ -760,22 +769,29 @@ struct DataExportImportLocationTests {
             timestamp: Date(timeIntervalSince1970: 1_700_000_000),
             locationName: "Festival Grounds", latitude: 51.5, longitude: -0.12,
         ))
+        context.insert(SubstanceColor(substance: "MDMA", tint: .neutral, usesDefault: true))
         try context.save()
 
         let data = try DataExportImport.exportJSON(format: .psyLog, context: context)
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        // PsychonautWiki gate: the file must carry exportSource and no Piru-only
-        // top-level keys, or PW rejects it as "legacy".
-        #expect(json["exportSource"] as? String == "iOS Journal 15.0")
+        // PsychonautWiki 18 gate: a file without its 18.x shape reads as
+        // "Legacy Data Is Not Compatible".
+        #expect(json["exportSource"] as? String == "iOS Journal 18.2")
+        #expect((json["tags"] as? [Any])?.isEmpty == true)
         #expect(json["customSubstances"] == nil)
         #expect(json["dailyDoseItems"] == nil)
         let experiences = try #require(json["experiences"] as? [[String: Any]])
         let location = try #require(experiences.first?["location"] as? [String: Any])
         #expect(location["name"] as? String == "Festival Grounds")
         #expect(location["latitude"] as? Double == 51.5)
-        // Each ingestion carries the modern isHiddenInTimeline flag.
+        // Each ingestion carries PW 18's timeline and confirmation flags.
         let ingestions = try #require(experiences.first?["ingestions"] as? [[String: Any]])
         #expect(ingestions.first?["isHiddenInTimeline"] as? Bool == false)
+        #expect(ingestions.first?["isUnconfirmed"] as? Bool == false)
+        let companion = try #require((json["substanceCompanions"] as? [[String: Any]])?.first)
+        #expect(companion["substanceName"] as? String == "MDMA")
+        #expect((companion["tags"] as? [Any])?.isEmpty == true)
+        #expect(companion["isHiddenInTimeline"] as? Bool == false)
     }
 
     @Test

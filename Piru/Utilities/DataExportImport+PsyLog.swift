@@ -3,7 +3,9 @@ import SwiftData
 
 // MARK: - PsyLog Color Mapping
 
-private enum PsyLogColorMap {
+enum PsyLogColorMap {
+    /// PsychonautWiki's `SubstanceColor` palette, by raw value. PW decodes a
+    /// color strictly, so one name outside its enum makes it reject the file.
     static let nameToHex: [String: String] = [
         "BLUE": "007AFF",
         "PURPLE": "AF52DE",
@@ -20,11 +22,8 @@ private enum PsyLogColorMap {
         "DEEP_PINK": "FF1493",
         "MAGENTA": "E91E63",
         "FUCHSIA": "CA1F7B",
-        "CRIMSON": "D32F2F",
         "FIRE_ENGINE_RED": "CE2029",
         "MAROON": "800000",
-        "BURGUNDY": "800020",
-        "SCARLET": "FF2400",
         "CINNABAR": "E34234",
         "BYZANTIUM": "702963",
         "JAZZBERRY_JAM": "A50B5E",
@@ -109,9 +108,11 @@ private extension RouteOfAdministration {
 nonisolated struct PsyLogFile: Codable {
     var experiences: [PsyLogExperience]
     var substanceCompanions: [PsyLogCompanion]
+    /// PsychonautWiki 18's custom substances, which its doses name by `id`.
     var customUnits: [PsyLogCustomUnit]
-    /// PsychonautWiki's custom substances: the names its catalog lacks, which
-    /// it would otherwise read as catalog substances.
+    /// Custom substances as PsychonautWiki 17 and earlier wrote them: the names
+    /// its catalog lacks, which it would otherwise read as catalog substances.
+    /// Read only: PW 18 reads a file carrying this key as legacy.
     var customSubstances: [PsyLogCustomSubstance]
     /// The richer custom substance objects older Piru PsyLog exports wrote in
     /// the same key. Read only.
@@ -125,24 +126,24 @@ nonisolated struct PsyLogFile: Codable {
         case customSubstances
         case dailyDoseItems
         case exportSource
+        case tags
     }
 
-    /// Stamped on export so PsychonautWiki recognizes the file as the modern
-    /// format. PW's importer rejects files with no `exportSource` as "legacy".
-    /// Verified: a file carrying this key (and none of Piru's own top-level
-    /// keys) imports cleanly into the current PsychonautWiki Journal app.
-    static let exportSourceValue = "iOS Journal 15.0"
+    /// Stamped on export with the PsychonautWiki Journal version whose file
+    /// shape this encoder writes. PW 18 reads a file shaped like its 15.x
+    /// exports as "Legacy Data Is Not Compatible".
+    static let exportSourceValue = "iOS Journal 18.2"
 
     init(
         experiences: [PsyLogExperience],
         companions: [PsyLogCompanion],
         dailyDoseItems: [PsyLogDailyDoseItem] = [],
-        customSubstances: [PsyLogCustomSubstance] = [],
+        customUnits: [PsyLogCustomUnit] = [],
     ) {
         self.experiences = experiences
         self.substanceCompanions = companions
-        self.customUnits = []
-        self.customSubstances = customSubstances
+        self.customUnits = customUnits
+        self.customSubstances = []
         self.piruCustomSubstances = []
         self.dailyDoseItems = dailyDoseItems
     }
@@ -168,9 +169,9 @@ nonisolated struct PsyLogFile: Codable {
         }
     }
 
-    /// Encodes the **exact** PsychonautWiki modern shape — `exportSource`,
-    /// `experiences`, `substanceCompanions`, `customUnits`, and
-    /// `customSubstances` when there are any — and nothing else. Piru-only data
+    /// Encodes the **exact** PsychonautWiki 18 shape — `exportSource`,
+    /// `experiences`, `substanceCompanions`, `customUnits` and an empty `tags`
+    /// — and nothing else. Piru-only data
     /// (a custom substance's category, durations and doses, daily-dose items,
     /// per-dose location) is deliberately omitted; full-fidelity round-trips
     /// use the Piru-native format instead. This keeps the file importable by
@@ -180,10 +181,8 @@ nonisolated struct PsyLogFile: Codable {
         try c.encode(Self.exportSourceValue, forKey: .exportSource)
         try c.encode(experiences, forKey: .experiences)
         try c.encode(substanceCompanions, forKey: .substanceCompanions)
-        try c.encode([PsyLogCustomUnit](), forKey: .customUnits)
-        if !customSubstances.isEmpty {
-            try c.encode(customSubstances, forKey: .customSubstances)
-        }
+        try c.encode(customUnits, forKey: .customUnits)
+        try c.encode([String](), forKey: .tags)
     }
 }
 
@@ -228,7 +227,7 @@ nonisolated struct PsyLogLocation: Codable {
 
 /// PsychonautWiki's timed note (`TimedNoteCodable`): a free-text note pinned to a
 /// moment inside an experience. `color` is one of PW's named substance colors and
-/// `isPartOfTimeline` whether PW draws it on its graph; Piru writes `blue` and
+/// `isPartOfTimeline` whether PW draws it on its graph; Piru writes `BLUE` and
 /// `true` and reads neither back.
 nonisolated struct PsyLogTimedNote: Codable {
     var creationDate: Int64
@@ -241,7 +240,7 @@ nonisolated struct PsyLogTimedNote: Codable {
         self.time = time
         self.note = note
         self.creationDate = creationDate ?? time
-        color = "blue"
+        color = "BLUE"
         isPartOfTimeline = true
     }
 
@@ -258,7 +257,7 @@ nonisolated struct PsyLogTimedNote: Codable {
         time = try c.decode(Int64.self, forKey: .time)
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         creationDate = try c.decodeIfPresent(Int64.self, forKey: .creationDate) ?? time
-        color = try c.decodeIfPresent(String.self, forKey: .color) ?? "blue"
+        color = try c.decodeIfPresent(String.self, forKey: .color) ?? "BLUE"
         isPartOfTimeline = try c.decodeIfPresent(Bool.self, forKey: .isPartOfTimeline) ?? true
     }
 }
@@ -369,10 +368,12 @@ nonisolated struct PsyLogIngestion: Codable {
         case endTime
         case location
         case isHiddenInTimeline
+        case isUnconfirmed
     }
 
     init(
-        substanceName: String,
+        substanceName: String?,
+        customUnitId: Int? = nil,
         dose: Double?,
         time: Int64,
         route: String,
@@ -384,7 +385,7 @@ nonisolated struct PsyLogIngestion: Codable {
         location: PsyLogLocation? = nil,
     ) {
         self.substanceName = substanceName
-        self.customUnitId = nil
+        self.customUnitId = customUnitId
         self.dose = dose
         self.time = time
         self.administrationRoute = route
@@ -416,7 +417,11 @@ nonisolated struct PsyLogIngestion: Codable {
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encodeNil(forKey: .customUnitId)
+        if let customUnitId {
+            try c.encode(customUnitId, forKey: .customUnitId)
+        } else {
+            try c.encodeNil(forKey: .customUnitId)
+        }
         try c.encode(time, forKey: .creationDate)
         if let consumerName {
             try c.encode(consumerName, forKey: .consumerName)
@@ -437,16 +442,44 @@ nonisolated struct PsyLogIngestion: Codable {
         try c.encode(administrationRoute, forKey: .administrationRoute)
         try c.encode(notes, forKey: .notes)
         try c.encode(units, forKey: .units)
-        // PsychonautWiki's modern ingestions always carry this flag; include it
-        // so the file matches their shape exactly. Per-dose location is NOT
-        // emitted here — PsyLog keeps location at the experience level only.
+        // PsychonautWiki 18 writes both flags on every ingestion. Per-dose
+        // location stays out: PsyLog keeps location at the experience level.
         try c.encode(false, forKey: .isHiddenInTimeline)
+        try c.encode(false, forKey: .isUnconfirmed)
     }
 }
 
 nonisolated struct PsyLogCompanion: Codable {
     var color: String
     var substanceName: String
+
+    private enum CodingKeys: String, CodingKey {
+        case color
+        case substanceName
+        case tags
+        case isHiddenInTimeline
+    }
+
+    init(color: String, substanceName: String) {
+        self.color = color
+        self.substanceName = substanceName
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        color = try c.decode(String.self, forKey: .color)
+        substanceName = try c.decode(String.self, forKey: .substanceName)
+    }
+
+    /// PsychonautWiki 18's companion shape: its tags and timeline flag are
+    /// written empty and visible.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode([String](), forKey: .tags)
+        try c.encode(false, forKey: .isHiddenInTimeline)
+        try c.encode(substanceName, forKey: .substanceName)
+        try c.encode(color, forKey: .color)
+    }
 }
 
 nonisolated struct PsyLogDailyDoseItem: Codable {
@@ -457,23 +490,55 @@ nonisolated struct PsyLogDailyDoseItem: Codable {
     var sortOrder: Int
 }
 
+/// PsychonautWiki's custom unit. From PW 18 it is how PW stores a custom
+/// substance: doses name it by `id` and leave `substanceName` null. In PW 17
+/// and earlier it was a unit for a catalog substance, named in
+/// ``substanceName``.
 nonisolated struct PsyLogCustomUnit: Codable {
     var id: Int
     var name: String
     var unit: String
     var color: String?
+    var note: String
+    /// The catalog substance a PW 17 unit measured; `nil` for a PW 18 custom
+    /// substance.
+    var substanceName: String?
+    /// A PW 18 unit made of catalog substances (a pill of so much MDMA) is a
+    /// product, never a custom substance.
+    var hasDoseComponents: Bool
+    var creationDate: Int64
 
     private enum CodingKeys: String, CodingKey {
         case id
         case name
         case unit
-        case color
-        case isArchived
-        case doseComponents
         case unitPlural
+        case color
         case note
+        case substanceName
         case creationDate
+        case tags
+        case primaryTagID
+        case halfToleranceInDays
+        case zeroToleranceInDays
         case roaInfos
+        case doseComponents
+        case isArchived
+        case isHiddenInTimeline
+        case areTimelinesOfSubcomponentsShown
+        case areTolerancesOfSubcomponentsShown
+    }
+
+    /// A custom substance in PW 18's shape.
+    init(id: Int, name: String, unit: String, color: String, note: String, creationDate: Int64) {
+        self.id = id
+        self.name = name
+        self.unit = unit
+        self.color = color
+        self.note = note
+        self.substanceName = nil
+        self.hasDoseComponents = false
+        self.creationDate = creationDate
     }
 
     init(from decoder: Decoder) throws {
@@ -482,13 +547,44 @@ nonisolated struct PsyLogCustomUnit: Codable {
         name = try c.decode(String.self, forKey: .name)
         unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? "mg"
         color = try c.decodeIfPresent(String.self, forKey: .color)
+        note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
+        substanceName = try? c.decodeIfPresent(String.self, forKey: .substanceName)
+        hasDoseComponents = ((try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0) > 0
+        creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? 0
     }
 
+    /// Every key PW 18 writes, with `null` where Piru has no value: PW reads
+    /// both a null and an absent tag, tolerance or plural.
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)
         try c.encode(unit, forKey: .unit)
+        try c.encodeNil(forKey: .unitPlural)
+        try c.encode(color ?? "BLUE", forKey: .color)
+        try c.encode(note, forKey: .note)
+        try c.encode(creationDate, forKey: .creationDate)
+        try c.encode([String](), forKey: .tags)
+        try c.encodeNil(forKey: .primaryTagID)
+        try c.encodeNil(forKey: .halfToleranceInDays)
+        try c.encodeNil(forKey: .zeroToleranceInDays)
+        try c.encode([String](), forKey: .roaInfos)
+        try c.encode([String](), forKey: .doseComponents)
+        try c.encode(false, forKey: .isArchived)
+        try c.encode(false, forKey: .isHiddenInTimeline)
+        try c.encode(false, forKey: .areTimelinesOfSubcomponentsShown)
+        try c.encode(false, forKey: .areTolerancesOfSubcomponentsShown)
+    }
+
+    /// A stable id for a custom substance, so re-exporting the same journal
+    /// names it the same way: FNV-1a over the lowercased name, kept negative
+    /// like the ids PW gives its own.
+    static func id(forName name: String) -> Int {
+        var hash: UInt32 = 2_166_136_261
+        for byte in name.lowercased().utf8 {
+            hash = (hash ^ UInt32(byte)) &* 16_777_619
+        }
+        return -Int(hash & 0x7FFF_FFFF) - 1
     }
 }
 
@@ -539,22 +635,34 @@ extension DataExportImport {
     /// holding everyone's doses, titled by the first of them that has a title.
     ///
     /// Every custom substance a dose names, and the library lacks, goes into
-    /// `customSubstances`, so PsychonautWiki keeps it custom.
+    /// `customUnits` with its color, and its doses name it by id: PW 18's
+    /// shape for a custom substance.
     @MainActor
     static func makePsyLogFile(people: [PsyLogPerson]) throws -> PsyLogFile {
         var groups: [PsyLogExportGroup] = []
         var sharedGroups: [UUID: Int] = [:]
         var companions: [PsyLogCompanion] = []
         var companionNames: Set<String> = []
-        var customSubstances: [PsyLogCustomSubstance] = []
-        var customNames: Set<String> = []
+        var customUnits: [PsyLogCustomUnit] = []
+        var customUnitIDs: [String: Int] = [:]
+        var usedIDs: Set<Int> = []
         for person in people {
             let personGroups = try psyLogGroups(for: person)
-            let dosed = Set(personGroups.lazy.flatMap(\.group.doses).map { $0.entry.substance.lowercased() })
-            for custom in person.customSubstances where dosed.contains(custom.name.lowercased())
+            let dosed = personGroups.lazy.flatMap(\.group.doses).map(\.entry)
+            let dosedNames = Set(dosed.map { $0.substance.lowercased() })
+            for custom in person.customSubstances where dosedNames.contains(custom.name.lowercased())
                 && SubstanceStore.shared.timelineRow(custom.name) == nil
-                && customNames.insert(custom.name.lowercased()).inserted {
-                customSubstances.append(PsyLogCustomSubstance(name: custom.name, units: custom.unit, description: custom.notes))
+                && customUnitIDs[custom.name.lowercased()] == nil {
+                var id = PsyLogCustomUnit.id(forName: custom.name)
+                while !usedIDs.insert(id).inserted {
+                    id = id == Int(Int32.min) ? -1 : id - 1
+                }
+                customUnitIDs[custom.name.lowercased()] = id
+                let firstDose = dosed.filter { $0.substance.lowercased() == custom.name.lowercased() }.map(\.timestamp).min()
+                customUnits.append(PsyLogCustomUnit(
+                    id: id, name: custom.name, unit: custom.unit, color: "BLUE", note: custom.notes,
+                    creationDate: (firstDose ?? Date(timeIntervalSince1970: 0)).msSince1970,
+                ))
             }
             for group in personGroups {
                 if people.count > 1, let shared = group.shared {
@@ -566,9 +674,21 @@ extension DataExportImport {
                 }
                 groups.append(group.group)
             }
+        }
+        // After every person's custom units are known, so a name one person
+        // has custom never also goes out as another's companion.
+        for person in people {
             for color in try person.context.fetch(FetchDescriptor<SubstanceColor>())
                 where companionNames.insert(color.substance.lowercased()).inserted {
-                companions.append(PsyLogCompanion(color: PsyLogColorMap.name(nearest: color.tint), substanceName: color.substance))
+                let name = PsyLogColorMap.name(nearest: color.tint)
+                // A custom substance carries its color on its unit; PW lists
+                // only catalog substances as companions.
+                if let id = customUnitIDs[color.substance.lowercased()],
+                   let index = customUnits.firstIndex(where: { $0.id == id }) {
+                    customUnits[index].color = name
+                    continue
+                }
+                companions.append(PsyLogCompanion(color: name, substanceName: color.substance))
             }
         }
         groups.sort { $0.start < $1.start }
@@ -577,9 +697,13 @@ extension DataExportImport {
         titleFormatter.dateFormat = "d MMM yyyy"
         titleFormatter.locale = Locale(identifier: "en_US")
         return PsyLogFile(
-            experiences: groups.map { psyLogExperience(for: $0, title: $0.title ?? titleFormatter.string(from: $0.start)) },
+            experiences: groups.map {
+                psyLogExperience(
+                    for: $0, title: $0.title ?? titleFormatter.string(from: $0.start), customUnitIDs: customUnitIDs,
+                )
+            },
             companions: companions,
-            customSubstances: customSubstances,
+            customUnits: customUnits,
         )
     }
 
@@ -615,7 +739,11 @@ extension DataExportImport {
     }
 
     @MainActor
-    private static func psyLogExperience(for group: PsyLogExportGroup, title: String) -> PsyLogExperience {
+    private static func psyLogExperience(
+        for group: PsyLogExportGroup,
+        title: String,
+        customUnitIDs: [String: Int],
+    ) -> PsyLogExperience {
         let doses = group.doses.sorted { $0.entry.timestamp < $1.entry.timestamp }
         let ingestions = doses.map { dose -> PsyLogIngestion in
             let entry = dose.entry
@@ -624,8 +752,10 @@ extension DataExportImport {
                 let tagStr = entry.tags.map { "#\($0)" }.joined(separator: " ")
                 noteText = noteText.isEmpty ? tagStr : "\(noteText) \(tagStr)"
             }
+            let customUnitId = customUnitIDs[entry.substance.lowercased()]
             return PsyLogIngestion(
-                substanceName: entry.substance,
+                substanceName: customUnitId == nil ? entry.substance : nil,
+                customUnitId: customUnitId,
                 // PW's own shape for a dose taken without knowing how much.
                 dose: entry.isUnknownDose ? nil : entry.amount,
                 time: entry.timestamp.msSince1970,
@@ -740,10 +870,15 @@ extension DataExportImport {
         let file = try JSONDecoder().decode(PsyLogFile.self, from: data)
         let routing = routing ?? .ownerOnly()
         importCustomSubstances(file.piruCustomSubstances, into: customStore)
-        importPsyLogCustomSubstances(file.customSubstances, routeFrom: file.experiences, into: customStore)
-
-        // Build custom unit lookup: id -> custom unit
+        // Custom unit lookup: id -> custom unit
         let customUnitMap = Dictionary(file.customUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        // PW 18 custom substances are the units that measure no catalog
+        // substance and are made of none.
+        let pw18Customs = file.customUnits.filter { $0.substanceName == nil && !$0.hasDoseComponents }
+            .map { PsyLogCustomSubstance(name: $0.name, units: $0.unit, description: $0.note) }
+        importPsyLogCustomSubstances(
+            file.customSubstances + pw18Customs, routeFrom: file.experiences, customUnits: customUnitMap, into: customStore,
+        )
 
         // Dedup dose entries against what each store already holds (and within
         // this import) so a merge restore — or re-importing the same file —
@@ -816,12 +951,14 @@ extension DataExportImport {
     private static func importPsyLogCustomSubstances(
         _ list: [PsyLogCustomSubstance],
         routeFrom experiences: [PsyLogExperience],
+        customUnits: [Int: PsyLogCustomUnit],
         into customStore: CustomSubstanceStore,
     ) {
         guard !list.isEmpty else { return }
         var routes: [String: RouteOfAdministration] = [:]
         for ingestion in experiences.lazy.flatMap(\.ingestions) {
-            guard let name = ingestion.substanceName?.lowercased(), routes[name] == nil else { continue }
+            let named = ingestion.substanceName ?? ingestion.customUnitId.flatMap { customUnits[$0]?.name }
+            guard let name = named?.lowercased(), routes[name] == nil else { continue }
             routes[name] = RouteOfAdministration.from(string: ingestion.administrationRoute)
         }
         for custom in list {

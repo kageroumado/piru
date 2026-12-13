@@ -293,7 +293,7 @@ struct SessionNoteExportTests {
         #expect(timed.count == 1)
         #expect(timed.first?["time"] as? Int64 == start.addingTimeInterval(1_200).msSince1970)
         #expect(timed.first?["note"] as? String == "[++] warm")
-        #expect(timed.first?["color"] as? String == "blue")
+        #expect(timed.first?["color"] as? String == "BLUE")
         #expect(timed.first?["isPartOfTimeline"] as? Bool == true)
 
         try DataExportImport.deleteAll(context: context)
