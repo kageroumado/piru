@@ -4567,6 +4567,17 @@ RU = {
     "You are in a session together. A moment to see how they are doing.": "Вы в одной сессии. Момент, чтобы узнать, как у них дела.",
     "Next reminder at %@.": "Следующее напоминание в %@.",
     "No reminders left for this session.": "Напоминаний для этой сессии больше нет.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Срок синхронизации",
+    "Until Turned Off": "До отключения",
+    "6 Hours": "6 часов",
+    "12 Hours": "12 часов",
+    "1 Day": "1 день",
+    "3 Days": "3 дня",
+    "1 Week": "1 неделя",
+    "Until %@": "До %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Общий доступ с %@ закроется сам %@. Его закроет это устройство, когда Piru в следующий раз будет открыт после этого.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает.",
 }
 
 

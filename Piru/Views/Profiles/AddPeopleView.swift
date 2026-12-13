@@ -37,9 +37,13 @@ struct AddPeopleView: View {
                             profile: person.profile,
                             isAdded: model.audience.contains(person.id),
                             sees: SyncPeopleModel.shared.sees(person.id),
+                            until: ShareLimitStore.shared.sessionEnd(session: sessionID, person: person.id),
                             onToggle: { model.toggle(person.id, sessionID: sessionID, context: modelContext) },
                         )
                     }
+                    ShareDurationMenu(value: Text(model.duration.title)) { model.duration = $0 }
+                } footer: {
+                    Text("Someone added for a set time leaves this session by itself when the time is up.")
                 }
             }
         }
@@ -75,6 +79,8 @@ final class AddPeopleModel {
     var states: [UUID: PersonState] = [:]
     /// The linked profiles the session is shared with.
     private(set) var audience: Set<UUID> = []
+    /// Synchronize For: how long the next linked person added stays in the session.
+    var duration = ShareDuration.untilOff
     var error: String?
 
     /// The Couldn't Add alert is up; dismissing it clears ``error``.
@@ -110,8 +116,13 @@ final class AddPeopleModel {
         do {
             if session.audiencePeople.contains(person) {
                 try SessionAudience.remove(person, from: session)
+                ShareLimitStore.shared.setSessionEnd(nil, session: sessionID, person: person)
             } else {
                 try SessionAudience.add(person, to: session)
+                if session.audiencePeople.contains(person) {
+                    ShareLimitStore.shared.setSessionEnd(duration.end(from: .now), session: sessionID, person: person)
+                    ShareLimitSweeper.refresh()
+                }
             }
         } catch {
             self.error = error.localizedDescription
@@ -164,6 +175,8 @@ private struct AddLinkedPersonRow: View {
     let profile: PiruProfile
     let isAdded: Bool
     let sees: SyncShareScope?
+    /// When they leave the session by themselves; `nil` when they stay until taken out.
+    let until: Date?
     let onToggle: () -> Void
 
     var body: some View {
@@ -185,7 +198,14 @@ private struct AddLinkedPersonRow: View {
                 }
                 Spacer(minLength: Spacing.md)
                 if isAdded {
-                    InSessionLabel()
+                    VStack(alignment: .trailing, spacing: Spacing.xxs) {
+                        InSessionLabel()
+                        if let until {
+                            ShareDurationMenu.value(end: until)
+                                .font(.caption)
+                                .foregroundStyle(Theme.tertiaryLabel)
+                        }
+                    }
                 }
             }
             .contentShape(.rect)

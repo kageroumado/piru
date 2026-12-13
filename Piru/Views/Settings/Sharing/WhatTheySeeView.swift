@@ -121,6 +121,7 @@ private struct ShareChoiceSection: View {
     let onDone: () -> Void
     @State private var model = SyncPeopleModel.shared
     @State private var choosing: SyncShareScope?
+    @State private var duration = ShareDuration.untilOff
 
     private var isWorking: Bool {
         model.working.contains(personID)
@@ -141,6 +142,7 @@ private struct ShareChoiceSection: View {
                 title: "Not Now", detail: "You still get what \(name) shares with you.",
                 isAccented: false, isWorking: false, action: onDone,
             )
+            ShareDurationMenu(value: Text(duration.title)) { duration = $0 }
         } header: {
             Text("Let \(name) See Your Journal?")
         } footer: {
@@ -156,6 +158,8 @@ private struct ShareChoiceSection: View {
         choosing = scope
         Task(name: "Share my journal") {
             if await model.share(with: personID, scope: scope) {
+                ShareLimitStore.shared.setJournalEnd(duration.end(from: .now), for: personID)
+                ShareLimitSweeper.refresh()
                 onDone()
             }
         }

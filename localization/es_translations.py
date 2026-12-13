@@ -4622,6 +4622,17 @@ ES = {
     "You are in a session together. A moment to see how they are doing.": "Están juntos en una sesión. Un momento para ver cómo les va.",
     "Next reminder at %@.": "Próximo recordatorio: %@.",
     "No reminders left for this session.": "No quedan recordatorios para esta sesión.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Sincronizar durante",
+    "Until Turned Off": "Hasta desactivarlo",
+    "6 Hours": "6 horas",
+    "12 Hours": "12 horas",
+    "1 Day": "1 día",
+    "3 Days": "3 días",
+    "1 Week": "1 semana",
+    "Until %@": "Hasta el %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Compartir con %@ termina por sí solo el %@. Este dispositivo lo termina la próxima vez que Piru esté abierto después de ese momento.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

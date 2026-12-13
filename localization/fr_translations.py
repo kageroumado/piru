@@ -4591,4 +4591,15 @@ FR: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun.",
     "Next reminder at %@.": "Prochain rappel à %@.",
     "No reminders left for this session.": "Plus aucun rappel pour cette session.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Synchroniser pendant",
+    "Until Turned Off": "Jusqu’à désactivation",
+    "6 Hours": "6 heures",
+    "12 Hours": "12 heures",
+    "1 Day": "1 jour",
+    "3 Days": "3 jours",
+    "1 Week": "1 semaine",
+    "Until %@": "Jusqu’au %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Le partage avec %@ prend fin de lui-même le %@. C’est cet appareil qui y met fin, à la prochaine ouverture de Piru après cela.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé.",
 }

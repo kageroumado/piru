@@ -4629,4 +4629,15 @@ KO = {
     "You are in a session together. A moment to see how they are doing.": "함께 세션 중입니다. 다들 어떻게 지내는지 살펴볼 때입니다.",
     "Next reminder at %@.": "다음 알림: %@.",
     "No reminders left for this session.": "이 세션에 남은 알림이 없습니다.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "동기화 기간",
+    "Until Turned Off": "끌 때까지",
+    "6 Hours": "6시간",
+    "12 Hours": "12시간",
+    "1 Day": "1일",
+    "3 Days": "3일",
+    "1 Week": "1주",
+    "Until %@": "%@까지",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%@님과의 공유는 %@에 자동으로 끝납니다. 그 이후 Piru가 다음에 열려 있을 때 이 기기가 공유를 끝냅니다.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다.",
 }

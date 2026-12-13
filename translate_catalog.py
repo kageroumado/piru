@@ -10584,6 +10584,23 @@ T = {
     ),
     "Next reminder at %@.": ("下次提醒时间：%@。", "下次提醒時間：%@。"),
     "No reminders left for this session.": ("此场次没有后续提醒了。", "此場次沒有後續提醒了。"),
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": ("同步时长", "同步時長"),
+    "Until Turned Off": ("直到关闭", "直到關閉"),
+    "6 Hours": ("6 小时", "6 小時"),
+    "12 Hours": ("12 小时", "12 小時"),
+    "1 Day": ("1 天", "1 天"),
+    "3 Days": ("3 天", "3 天"),
+    "1 Week": ("1 周", "1 週"),
+    "Until %@": ("直到 %@", "直到 %@"),
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": (
+        "与“%@”的共享将于 %@ 自行结束。届时由本设备在下次打开 Piru 时结束共享。",
+        "與「%@」的共享將於 %@ 自行結束。屆時由本裝置在下次打開 Piru 時結束共享。",
+    ),
+    "Someone added for a set time leaves this session by itself when the time is up.": (
+        "限时加入的成员会在时间到后自行离开此场次。",
+        "限時加入的成員會在時間到後自行離開此場次。",
+    ),
 }
 
 # Widget translations
@@ -13112,6 +13129,20 @@ if __name__ == "__main__":
             "You are in a session together. A moment to see how they are doing.",
             "Next reminder at %@.",
             "No reminders left for this session.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Synchronize For",
+            "Until Turned Off",
+            "6 Hours",
+            "12 Hours",
+            "1 Day",
+            "3 Days",
+            "1 Week",
+            "Until %@",
+            "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.",
+            "Someone added for a set time leaves this session by itself when the time is up.",
         }
     )
     print("--- Piru main app catalog ---")

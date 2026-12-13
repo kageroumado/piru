@@ -420,6 +420,8 @@ enum AppLaunch {
         }
         // Reminders to check on the people in a shared session follow every journal from here on.
         FriendCheckInScheduler.follow()
+        // Shares set to end by themselves whose time passed while away end now.
+        ShareLimitSweeper.refresh()
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before

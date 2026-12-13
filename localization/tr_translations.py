@@ -4513,4 +4513,15 @@ TR: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "Aynı seanstasınız. Nasıl olduklarına bakmak için bir an.",
     "Next reminder at %@.": "Sonraki hatırlatıcı: %@.",
     "No reminders left for this session.": "Bu seans için hatırlatıcı kalmadı.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Eşzamanlama süresi",
+    "Until Turned Off": "Kapatılana kadar",
+    "6 Hours": "6 saat",
+    "12 Hours": "12 saat",
+    "1 Day": "1 gün",
+    "3 Days": "3 gün",
+    "1 Week": "1 hafta",
+    "Until %@": "Bitiş: %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%@ ile paylaşım şu tarihte kendiliğinden biter: %@. Paylaşımı bu cihaz, o andan sonra Piru’nun ilk açık olduğu anda bitirir.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Belirli bir süre için eklenen kişi, süre dolunca bu seanstan kendiliğinden çıkar.",
 }
