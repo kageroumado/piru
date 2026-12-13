@@ -4525,6 +4525,9 @@ TR: dict[str, str] = {
     "The server at %@ is set up under another address.": "%@ adresindeki sunucu başka bir adres için kurulmuş.",
     "The server wasn't changed. Try again.": "Sunucu değiştirilmedi. Yeniden dene.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Bu kod, Piru’nun sunucusunu kullanan bir cihazdan. İkisini bağlamak için her ikisinde de Ayarlar ▸ Cihazlar ve yedekleme ▸ Sunucu bölümünden aynı sunucuyu seç.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Bu kod, %@ sunucusunu kullanan bir cihazdan. İkisini bağlamak için her ikisinde de Ayarlar ▸ Cihazlar ve yedekleme ▸ Sunucu bölümünden aynı sunucuyu seç.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Bu kod, kendi sunucusunu kullanan bir cihazdan. İkisini bağlamak için her ikisinde de Ayarlar ▸ Cihazlar ve yedekleme ▸ Sunucu bölümünden aynı sunucuyu seç. Diğer cihaz sunucusunu kodun altında gösterir.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "Bu davet başka bir sunucu kullanan birinden. Paylaşım, aynı sunucudaki kişiler arasında çalışır.",
+    "Change the server?": "Sunucu değiştirilsin mi?",
+    "Change Server": "Sunucuyu değiştir",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Bu cihaz, diğer cihazlarınla paylaştığı günlükten ayrılır. Kayıtları kalır. Yeniden bağlamak için onlarda da aynı sunucuyu seç ve bir kod kullan.",
 }

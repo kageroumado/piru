@@ -4641,6 +4641,9 @@ KO = {
     "The server at %@ is set up under another address.": "%@의 서버는 다른 주소로 설정되어 있습니다.",
     "The server wasn't changed. Try again.": "서버가 바뀌지 않았습니다. 다시 시도하세요.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Piru의 서버를 쓰는 기기의 코드입니다. 두 기기를 연결하려면 양쪽 모두 설정 ▸ 기기 및 백업 ▸ 서버에서 같은 서버를 선택하세요.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "%@ 서버를 쓰는 기기의 코드입니다. 두 기기를 연결하려면 양쪽 모두 설정 ▸ 기기 및 백업 ▸ 서버에서 같은 서버를 선택하세요.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "자체 서버를 쓰는 기기의 코드입니다. 두 기기를 연결하려면 양쪽 모두 설정 ▸ 기기 및 백업 ▸ 서버에서 같은 서버를 선택하세요. 다른 기기는 코드 아래에 사용하는 서버를 보여 줍니다.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "다른 서버를 쓰는 사람의 초대입니다. 공유는 같은 서버를 쓰는 사람들 사이에서 이루어집니다.",
+    "Change the server?": "서버를 바꿀까요?",
+    "Change Server": "서버 변경",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "이 기기는 내 다른 기기와 함께 쓰는 저널에서 빠집니다. 이 기기의 기록은 그대로 남습니다. 다시 연결하려면 다른 기기에서 같은 서버를 선택하고 코드를 사용하세요.",
 }

@@ -4603,6 +4603,9 @@ FR: dict[str, str] = {
     "The server at %@ is set up under another address.": "Le serveur à l’adresse %@ est configuré sous une autre adresse.",
     "The server wasn't changed. Try again.": "Le serveur n’a pas été changé. Réessaie.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Ce code vient d’un appareil qui utilise le serveur de Piru. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Ce code vient d’un appareil qui utilise le serveur %@. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Ce code vient d’un appareil qui utilise son propre serveur. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur. L’autre appareil affiche son serveur sous le code.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "Cette invitation vient de quelqu’un qui utilise un autre serveur. Le partage fonctionne entre personnes sur le même serveur.",
+    "Change the server?": "Changer de serveur\u00a0?",
+    "Change Server": "Changer de serveur",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Cet appareil quitte le journal qu’il partage avec tes autres appareils. Ses entrées restent. Pour le reconnecter, choisis le même serveur sur eux et utilise un code.",
 }

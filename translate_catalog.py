@@ -10626,13 +10626,19 @@ T = {
         "这个代码来自一台使用 Piru 服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。",
         "這個代碼來自一部使用 Piru 伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。",
     ),
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": (
-        "这个代码来自一台使用服务器 %@ 的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。",
-        "這個代碼來自一部使用伺服器 %@ 的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": (
+        "这个代码来自一台使用自己服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。另一台设备会在代码下方显示它的服务器。",
+        "這個代碼來自一部使用自己伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。另一部裝置會在代碼下方顯示它的伺服器。",
     ),
     "This invite is from someone who uses another server. Sharing works between people on the same server.": (
         "这份邀请来自使用另一台服务器的人。共享只能在使用同一台服务器的人之间进行。",
         "這份邀請來自使用另一台伺服器的人。共享只能在使用同一台伺服器的人之間進行。",
+    ),
+    "Change the server?": ("要更换服务器吗？", "要更換伺服器嗎？"),
+    "Change Server": ("更换服务器", "更換伺服器"),
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": (
+        "此设备将离开它与你其他设备共用的日记。它的记录会保留。要重新连接它，请在其他设备上选择同一台服务器，然后使用代码。",
+        "此裝置將離開它與你其他裝置共用的日記。它的記錄會保留。要重新連線，請在其他裝置上選擇同一台伺服器，然後使用代碼。",
     ),
 }
 
@@ -13172,8 +13178,11 @@ if __name__ == "__main__":
             "The server at %@ is set up under another address.",
             "The server wasn't changed. Try again.",
             "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.",
-            "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.",
+            "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.",
             "This invite is from someone who uses another server. Sharing works between people on the same server.",
+            "Change the server?",
+            "Change Server",
+            "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.",
         }
     )
     print("--- Piru main app catalog ---")

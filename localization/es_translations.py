@@ -4634,8 +4634,11 @@ ES = {
     "The server at %@ is set up under another address.": "El servidor en %@ está configurado con otra dirección.",
     "The server wasn't changed. Try again.": "El servidor no se cambió. Inténtalo de nuevo.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor %@. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "Esta invitación es de alguien que usa otro servidor. Compartir funciona entre personas que usan el mismo servidor.",
+    "Change the server?": "¿Cambiar de servidor?",
+    "Change Server": "Cambiar de servidor",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Este dispositivo sale del diario que comparte con tus otros dispositivos. Sus registros se quedan. Para volver a conectarlo, elige el mismo servidor en ellos y usa un código.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -4673,5 +4676,5 @@ ES_ES = {
     "This Mac only": "Solo este Mac",
     # Devices & Backup ▸ Server: Piru's server or your own
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor %@. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código.",
 }

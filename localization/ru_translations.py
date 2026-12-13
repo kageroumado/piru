@@ -4579,8 +4579,11 @@ RU = {
     "The server at %@ is set up under another address.": "Сервер по адресу %@ настроен на другой адрес.",
     "The server wasn't changed. Try again.": "Сервер не изменён. Попробуй ещё раз.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Этот код с устройства, которое использует сервер Piru. Чтобы подключить их друг к другу, выбери на обоих один и тот же сервер в разделе Настройки ▸ Устройства и резервные копии ▸ Сервер.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Этот код с устройства, которое использует сервер %@. Чтобы подключить их друг к другу, выбери на обоих один и тот же сервер в разделе Настройки ▸ Устройства и резервные копии ▸ Сервер.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Этот код с устройства, которое использует свой сервер. Чтобы подключить их друг к другу, выбери на обоих один и тот же сервер в разделе Настройки ▸ Устройства и резервные копии ▸ Сервер. Другое устройство показывает свой сервер под кодом.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "Это приглашение от человека, который использует другой сервер. Общий доступ работает между людьми на одном сервере.",
+    "Change the server?": "Сменить сервер?",
+    "Change Server": "Сменить сервер",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Это устройство покинет журнал, общий с другими твоими устройствами. Его записи останутся. Чтобы подключить его снова, выбери на них тот же сервер и используй код.",
 }
 
 

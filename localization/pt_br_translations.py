@@ -4599,6 +4599,9 @@ PT_BR: dict[str, str] = {
     "The server at %@ is set up under another address.": "O servidor em %@ está configurado com outro endereço.",
     "The server wasn't changed. Try again.": "O servidor não foi trocado. Tente de novo.",
     "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código é de um dispositivo que usa o servidor do Piru. Para conectar os dois, escolha o mesmo servidor em ambos em Ajustes ▸ Dispositivos e backup ▸ Servidor.",
-    "This code is from a device that uses the server %@. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código é de um dispositivo que usa o servidor %@. Para conectar os dois, escolha o mesmo servidor em ambos em Ajustes ▸ Dispositivos e backup ▸ Servidor.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Este código é de um dispositivo que usa um servidor próprio. Para conectar os dois, escolha o mesmo servidor em ambos em Ajustes ▸ Dispositivos e backup ▸ Servidor. O outro dispositivo mostra o servidor dele abaixo do código.",
     "This invite is from someone who uses another server. Sharing works between people on the same server.": "Este convite é de alguém que usa outro servidor. O compartilhamento funciona entre pessoas no mesmo servidor.",
+    "Change the server?": "Trocar de servidor?",
+    "Change Server": "Trocar de servidor",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Este dispositivo sai do diário que compartilha com seus outros dispositivos. Os registros dele continuam. Para conectá-lo de novo, escolha o mesmo servidor neles e use um código.",
 }
