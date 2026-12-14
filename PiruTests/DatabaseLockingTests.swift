@@ -97,4 +97,43 @@ struct DatabaseLockingTests {
         #expect(!stillResumed)
         #expect(!DatabaseSuspension.isSuspended)
     }
+
+    @Test
+    func `A return to the foreground during background work leaves writes working`() async throws {
+        let tempDir = try makeTempDir(named: "piru-suspension-return")
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        var config = Configuration()
+        config.journalMode = .wal
+        config.observesSuspensionNotifications = true
+        let queue = try DatabaseQueue(path: tempDir.appendingPathComponent("sync.sqlite").path, configuration: config)
+        defer { try? queue.close() }
+        try await queue.write { db in try db.execute(sql: "CREATE TABLE t(x INTEGER)") }
+
+        // The pre-background pass is still running when the app comes back.
+        DatabaseSuspension.suspend()
+        defer { DatabaseSuspension.resume() }
+        await DatabaseSuspension.withResumed { DatabaseSuspension.resume() }
+
+        #expect(!DatabaseSuspension.isSuspended)
+        try await queue.write { db in try db.execute(sql: "INSERT INTO t VALUES (1)") }
+    }
+
+    @Test
+    func `The databases suspend when the last background work ends, and only in the background`() {
+        var state = DatabaseSuspension.State()
+        #expect(!state.isSuspended)
+        state.inBackground = true
+        #expect(state.isSuspended)
+        state.held += 1 // a push-woken pass
+        state.held += 1 // the pre-background pass, overlapping it
+        #expect(!state.isSuspended)
+        state.held -= 1
+        #expect(!state.isSuspended)
+        state.held -= 1
+        #expect(state.isSuspended)
+        state.held += 1
+        state.inBackground = false
+        state.held -= 1
+        #expect(!state.isSuspended)
+    }
 }

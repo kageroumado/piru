@@ -21,15 +21,16 @@ import Synchronization
 /// SQLite never locks them at all (see `SubstanceStore.immutableSQLiteURI(for:)`).
 ///
 /// Background execution that reads or writes a suspended connection wraps
-/// itself in ``withResumed(_:)`` — the BGTask refresh of the Live Activity does —
-/// so the work runs unsuspended and the connection is back to suspended before
-/// the task completes and the process is parked.
+/// itself in ``withResumed(_:)`` — the BGTask refresh of the Live Activity, the
+/// pre-background sync pass and the push-woken pass do — so the work runs
+/// unsuspended and the connection is suspended again once the last such work
+/// ends with the app still in the background.
 nonisolated enum DatabaseSuspension {
-    private static let state = Mutex(false)
+    private static let state = Mutex(State())
 
-    /// Whether the last posted notification was a suspend.
+    /// Whether the databases are suspended now.
     static var isSuspended: Bool {
-        state.withLock { $0 }
+        state.withLock { $0.isSuspended }
     }
 
     /// Observe the app's background/foreground transitions. Call once at launch.
@@ -45,38 +46,52 @@ nonisolated enum DatabaseSuspension {
         #endif
     }
 
-    /// Release and refuse database locks until ``resume()``.
+    /// The app went to the background: release and refuse database locks, unless background
+    /// work inside ``withResumed(_:)`` is running, in which case its end suspends them.
     static func suspend() {
-        let changed = state.withLock { suspended -> Bool in
-            guard !suspended else { return false }
-            suspended = true
-            return true
-        }
-        guard changed else { return }
-        NotificationCenter.default.post(name: Database.suspendNotification, object: nil)
-        Logger.databaseSuspension.debug("Databases suspended")
+        update { $0.inBackground = true }
     }
 
-    /// Allow database locks again.
+    /// The app is coming back to the foreground: allow database locks again.
     static func resume() {
-        let changed = state.withLock { suspended -> Bool in
-            guard suspended else { return false }
-            suspended = false
-            return true
-        }
-        guard changed else { return }
-        NotificationCenter.default.post(name: Database.resumeNotification, object: nil)
-        Logger.databaseSuspension.debug("Databases resumed")
+        update { $0.inBackground = false }
     }
 
-    /// Run background work with the databases resumed, then restore the prior
-    /// state. A BGTask handler that lands while the app is suspended in the
-    /// background reads through this so its queries run instead of throwing, and
-    /// the locks are released again before the task reports completion.
+    /// Run background work with the databases resumed. When it ends they are suspended again
+    /// only if the app is still in the background and no other such work runs: a pass that
+    /// outlives the app's return to the foreground leaves them resumed.
     static func withResumed<T>(_ body: () async throws -> T) async rethrows -> T {
-        let wasSuspended = isSuspended
-        if wasSuspended { resume() }
-        defer { if wasSuspended { suspend() } }
+        update { $0.held += 1 }
+        defer { update { $0.held -= 1 } }
         return try await body()
+    }
+
+    /// Changes the state and posts GRDB's notification when that moves the suspension. The
+    /// post happens under the lock, so two threads' transitions reach GRDB in the order they
+    /// took effect; GRDB's observers only set a flag and interrupt, and never call back here.
+    private static func update(_ change: (inout State) -> Void) {
+        state.withLock { state in
+            let before = state.isSuspended
+            change(&state)
+            let after = state.isSuspended
+            guard after != before else { return }
+            if after {
+                NotificationCenter.default.post(name: Database.suspendNotification, object: nil)
+                Logger.databaseSuspension.debug("Databases suspended")
+            } else {
+                NotificationCenter.default.post(name: Database.resumeNotification, object: nil)
+                Logger.databaseSuspension.debug("Databases resumed")
+            }
+        }
+    }
+
+    /// Suspended exactly while the app is in the background and no ``withResumed(_:)`` work runs.
+    nonisolated struct State {
+        var inBackground = false
+        var held = 0
+
+        var isSuspended: Bool {
+            inBackground && held == 0
+        }
     }
 }
