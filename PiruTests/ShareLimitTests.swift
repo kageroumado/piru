@@ -135,4 +135,32 @@ struct ShareLimitTests {
         #expect(!leftAfterWorking)
         #expect(store.next == nil)
     }
+
+    /// The end time passed while Piru was closed: the first sweep runs before sync has started,
+    /// when the share status cannot be read yet. It must wait, never read that as stopped.
+    @Test
+    func `A share keeps its time while the status cannot be read yet`() async {
+        struct NotRunning: Error {}
+        let person = UUID()
+        var stopped: [UUID] = []
+        let ended = await ShareLimitSweeper.stopSharing(person, status: { throw NotRunning() }) { stopped.append($0); return true }
+        #expect(!ended)
+        #expect(stopped.isEmpty)
+    }
+
+    @Test
+    func `A share is stopped only while the status still shows it`() async {
+        let person = UUID()
+        var stopped: [UUID] = []
+        let shared = SyncLinkedStatus(shares: [person: SyncLinksRecord.Share(scope: .everything, since: 1)])
+        #expect(await ShareLimitSweeper.stopSharing(person, status: { shared }) { stopped.append($0); return true })
+        #expect(stopped == [person])
+
+        let stoppedByHand = SyncLinkedStatus(shares: [person: SyncLinksRecord.Share(scope: nil, since: 2)])
+        #expect(await ShareLimitSweeper.stopSharing(person, status: { stoppedByHand }) { stopped.append($0); return false })
+        #expect(await ShareLimitSweeper.stopSharing(person, status: { nil }) { stopped.append($0); return false })
+        #expect(stopped == [person])
+
+        #expect(await !(ShareLimitSweeper.stopSharing(person, status: { shared }) { _ in false }))
+    }
 }

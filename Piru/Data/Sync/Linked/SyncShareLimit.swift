@@ -174,6 +174,25 @@ enum ShareLimitSweeper {
         return left
     }
 
+    /// Ends the share with `person` through `stop`, once `status` has been read. Before sync has
+    /// started this launch, as when Piru opens after the end time passed, the read throws: the share
+    /// keeps its time for the next sweep rather than counting as stopped by hand. A status that
+    /// shows nothing shared with them means it was stopped by hand, here or on another device.
+    static func stopSharing(
+        _ person: UUID,
+        status: () async throws -> SyncLinkedStatus?,
+        stop: (UUID) async -> Bool,
+    ) async -> Bool {
+        let read: SyncLinkedStatus?
+        do {
+            read = try await status()
+        } catch {
+            return false
+        }
+        guard read?.sees(person) != nil else { return true }
+        return await stop(person)
+    }
+
     /// The app came forward, or a time was set: end what is due, then wait for
     /// the next end time.
     static func refresh(store: ShareLimitStore = .shared) {
@@ -205,12 +224,12 @@ extension ShareLimitSweeper.Actions {
                 // Unpaired since: removing them already stopped the share.
                 guard ProfileDirectory.shared.person(id: person) != nil else { return true }
                 guard ProfileDirectory.shared.syncsOwnerJournal else { return false }
-                let model = SyncPeopleModel.shared
-                await model.load()
-                // Stopped by hand, here or on another of the owner's devices.
-                guard model.sees(person) != nil else { return true }
-                await model.stopSharing(with: person)
-                return model.failures[person] == nil && model.sees(person) == nil
+                return await ShareLimitSweeper.stopSharing(person, status: { try await SyncCoordinator.shared.linkedStatus() }) { person in
+                    let model = SyncPeopleModel.shared
+                    await model.load()
+                    await model.stopSharing(with: person)
+                    return model.failures[person] == nil && model.sees(person) == nil
+                }
             },
             removeFromSession: { sessionID, person in
                 let directory = ProfileDirectory.shared
