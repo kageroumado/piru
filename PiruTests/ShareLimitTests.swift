@@ -163,4 +163,14 @@ struct ShareLimitTests {
 
         #expect(await !(ShareLimitSweeper.stopSharing(person, status: { shared }) { _ in false }))
     }
+
+    @Test
+    func `An invite nobody answered yet is withdrawn when its time runs out`() async {
+        let person = UUID()
+        var stopped: [UUID] = []
+        let invite = SyncPendingInvite(id: UUID(), journal: UUID(), share: "s", scope: .everything, sentAt: 0)
+        let pending = SyncLinkedStatus(pending: [person: invite])
+        #expect(await ShareLimitSweeper.stopSharing(person, status: { pending }) { stopped.append($0); return true })
+        #expect(stopped == [person])
+    }
 }

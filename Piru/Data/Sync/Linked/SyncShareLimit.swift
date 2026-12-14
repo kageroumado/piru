@@ -178,6 +178,11 @@ enum ShareLimitSweeper {
     /// started this launch, as when Piru opens after the end time passed, the read throws: the share
     /// keeps its time for the next sweep rather than counting as stopped by hand. A status that
     /// shows nothing shared with them means it was stopped by hand, here or on another device.
+    ///
+    /// A time ends whatever share is in force when it passes, including one the owner stopped
+    /// and made again on another device since. Never skip the stop by the share's signer or
+    /// signing time: taking an invite's answer re-signs the share on whichever device takes it,
+    /// so either test also matches an ordinary accept, and that share would run on with no end.
     static func stopSharing(
         _ person: UUID,
         status: () async throws -> SyncLinkedStatus?,
