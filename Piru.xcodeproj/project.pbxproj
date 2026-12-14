@@ -452,6 +452,7 @@
 				"es-ES",
 				fr,
 				ko,
+				ja,
 				"pt-BR",
 				ru,
 				tr,

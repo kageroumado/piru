@@ -11,11 +11,14 @@ import os
 /// languages whose substance *text* resolves as English — the bundled DB carries
 /// no prose in them — so only their substance titles differ (see
 /// ``LocalizedSubstanceName``).
+/// Japanese also resolves database prose as English. The pharmacology card
+/// translates known mechanism text after source resolution.
 /// Every text resolver gates on ``isChinese``, never on `!= .en`.
 nonisolated enum ContentLanguage: String {
     case en
     case es
     case fr
+    case ja
     case ko
     case ptBR = "pt-BR"
     case ru
@@ -33,16 +36,16 @@ nonisolated enum ContentLanguage: String {
 
     /// Whether a reader of this UI language can read every letter of `text`:
     /// Latin, and the Greek of chemical prefixes ("β-keto-amphetamine"), in every
-    /// language; Han ideographs only in Chinese, Hangul only in Korean. Digits,
-    /// punctuation and other non-letters belong to every script. Cyrillic and
-    /// kana, and Han for a Korean or Latin reader, belong to no UI language the
-    /// app ships.
+    /// language; Han ideographs in Chinese and Japanese, kana in Japanese, and
+    /// Hangul in Korean. Digits, punctuation and other non-letters belong to
+    /// every script.
     func writesScript(of text: String) -> Bool {
         text.unicodeScalars.allSatisfy { scalar in
             !scalar.properties.isAlphabetic
                 || Self.isLatinOrGreek(scalar)
-                || (isChinese && scalar.properties.isIdeographic)
+                || ((isChinese || self == .ja) && scalar.properties.isIdeographic)
                 || (isKorean && Self.isHangul(scalar))
+                || (self == .ja && KanaQuery.isKana(scalar))
         }
     }
 
@@ -94,6 +97,8 @@ nonisolated enum ContentLanguage: String {
             self = .es
         } else if id.hasPrefix("fr") {
             self = .fr
+        } else if id == "ja" || id.hasPrefix("ja-") || id.hasPrefix("ja_") {
+            self = .ja
         } else if id.hasPrefix("ko") {
             self = .ko
         } else if id.hasPrefix("pt") {

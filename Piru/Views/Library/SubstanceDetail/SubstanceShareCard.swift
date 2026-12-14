@@ -492,7 +492,7 @@ struct SubstanceShareCard: View {
             if let monoamineProfile, monoamineProfile.leanPosition != nil {
                 leanBarHero(monoamineProfile)
             } else {
-                Text(mechanism.summary)
+                Text(mechanism.displaySummary)
                     .font(.piru(.headline, weight: .semibold))
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -502,7 +502,7 @@ struct SubstanceShareCard: View {
                 bindingTable(mechanism).frame(maxWidth: .infinity, alignment: .leading)
                 // A short, localized "what this drug is" blurb beside the receptor
                 // table, rather than repeating the mechanism label in the chip above.
-                Text(descriptionBlurb ?? mechanism.summary)
+                Text(descriptionBlurb ?? mechanism.displaySummary)
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.62))
                     .lineSpacing(1.5)

@@ -120,6 +120,21 @@ struct MechanismOfAction: Codable {
     /// `nil` when the text is from the category floor (already localized via xcstrings).
     var summaryLanguage: String?
 
+    var displaySummary: String {
+        localizedMechanismText(summary)
+    }
+
+    var displayDescription: String {
+        localizedMechanismText(description)
+    }
+
+    private func localizedMechanismText(_ text: String) -> String {
+        guard ContentLanguage.current == .ja, !text.isEmpty else { return text }
+        // The complete resolved source text is the key, so an edited
+        // or differently sourced claim falls back to its own wording.
+        return Bundle.main.localizedString(forKey: text, value: text, table: "MechanismOfAction")
+    }
+
     private enum CodingKeys: String, CodingKey {
         case summary
         case description

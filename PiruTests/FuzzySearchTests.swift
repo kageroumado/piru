@@ -58,6 +58,17 @@ struct FuzzySearchTests {
         #expect(ranked.map(\.substance.name) == ["ibuprofen"])
     }
 
+    @Test(arguments: ["ジアゼパム", "じあぜぱむ", "ｼﾞｱｾﾞﾊﾟﾑ", "じあぜ", "あぜ"])
+    func `Japanese title searches accept hiragana and either width of katakana`(query: String) {
+        let substance = Substance(name: "Diazepam", aliases: [], category: .depressant, defaultRoute: .oral, routes: [], effects: [])
+        let alias = "ジアゼパム"
+        let ranked = SubstanceStore.rankedSearch(
+            query, nameIndex: ["diazepam": 1], aliasIndex: [alias: 1], aliasDisplayIndex: [alias: alias],
+            idToSubstance: [1: substance], limit: 5,
+        )
+        #expect(ranked.map(\.substance.name) == ["Diazepam"])
+    }
+
     @Test
     func `Ranked search orders each tier by length then name`() {
         let names = ["methylphenidate", "methadone", "meth", "methamphetamine", "dimethyltryptamine", "trimethoprim", "methylone"]

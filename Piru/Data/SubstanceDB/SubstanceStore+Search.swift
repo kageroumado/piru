@@ -124,6 +124,7 @@ extension SubstanceStore {
     ) -> [SubstanceMatch] {
         let q = searchKey(query)
         guard !q.isEmpty else { return [] }
+        let kanaAlternatives = KanaQuery.alternatives(for: q)
         let nameIndex = personal.names.isEmpty
             ? catalogNames
             : catalogNames.merging(personal.names) { catalog, _ in catalog }
@@ -132,9 +133,13 @@ extension SubstanceStore {
             : catalogSubstances.merging(personal.substances) { catalog, _ in catalog }
         let hangulStem = HangulQuery.stem(of: q)
         func startsWithQuery(_ key: String) -> Bool {
-            if key.hasPrefix(q) { return true }
+            if key.hasPrefix(q) || kanaAlternatives.contains(where: key.hasPrefix) { return true }
             guard let hangulStem else { return false }
             return HangulQuery.jamo(of: key)?.starts(with: hangulStem) ?? false
+        }
+
+        func containsQuery(_ key: String) -> Bool {
+            key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) })
         }
 
         var exactIDs: [Int64] = []
@@ -157,10 +162,15 @@ extension SubstanceStore {
             if (key.count, key) < (existing.count, existing) { aliasHits[id] = key }
         }
 
-        if let id = nameIndex[q] {
-            exactIDs.append(id); seen.insert(id)
-        } else if let id = aliasIndex[q] {
-            exactIDs.append(id); seen.insert(id); noteAlias(q, id)
+        for key in [q] + kanaAlternatives {
+            if let id = nameIndex[key] {
+                exactIDs.append(id); seen.insert(id)
+                break
+            }
+            if let id = aliasIndex[key] {
+                exactIDs.append(id); seen.insert(id); noteAlias(key, id)
+                break
+            }
         }
         func byKey(_ lhs: (key: String, id: Int64), _ rhs: (key: String, id: Int64)) -> Bool {
             (lhs.key.count, lhs.key) < (rhs.key.count, rhs.key)
@@ -168,7 +178,7 @@ extension SubstanceStore {
         var namePrefix: [(key: String, id: Int64)] = []
         var nameContains: [(key: String, id: Int64)] = []
         for (key, id) in nameIndex where !seen.contains(id) {
-            if startsWithQuery(key) { namePrefix.append((key, id)) } else if key.contains(q) { nameContains.append((key, id)) }
+            if startsWithQuery(key) { namePrefix.append((key, id)) } else if containsQuery(key) { nameContains.append((key, id)) }
         }
         for hit in namePrefix.sorted(by: byKey) where seen.insert(hit.id).inserted {
             prefixIDs.append(hit.id)
@@ -186,7 +196,7 @@ extension SubstanceStore {
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && $0.key.contains(q) }
+        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
@@ -249,6 +259,30 @@ extension SubstanceStore {
             swap(&prev, &curr)
         }
         return prev[b.count] <= cap ? prev[b.count] : nil
+    }
+}
+
+/// Search the text as typed first, then try its full-width hiragana and
+/// katakana equivalents. Keep voicing marks, so タ and ダ stay distinct.
+nonisolated enum KanaQuery {
+    static func alternatives(for query: String) -> [String] {
+        guard query.unicodeScalars.contains(where: isKana) else { return [] }
+        let fullWidth = query.precomposedStringWithCompatibilityMapping
+        let hiragana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: true)
+        let katakana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: false)
+        var seen: Set = [query]
+        return [fullWidth, hiragana, katakana].compactMap(\.self).filter { seen.insert($0).inserted }
+    }
+
+    static func isKana(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x3040 ... 0x30FF, // Hiragana and Katakana
+             0x31F0 ... 0x31FF, // Katakana Phonetic Extensions
+             0xFF66 ... 0xFF9F: // Halfwidth Katakana
+            true
+        default:
+            false
+        }
     }
 }
 
