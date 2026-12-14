@@ -22,6 +22,8 @@ struct SessionTimelineSection: View {
     var people: [SharedTimelinePerson] = []
     /// Whether the owner has a curve or marker of their own to switch.
     var ownHasCurves = true
+    /// Whether the owner has a curve of their own, not only markers.
+    var ownDrawsCurve = true
     /// Someone else's curve is among `states`.
     var drawsOthers = false
     var hiddenLanes: Binding<Set<SharedTimelineMix.Lane>> = .constant([])
@@ -74,7 +76,7 @@ struct SessionTimelineSection: View {
             .listRowSeparator(.hidden)
             .popoverTip(GraphGestureTip())
             if !people.isEmpty {
-                SharedTimelineLegend(people: people, ownHasCurves: ownHasCurves, hidden: hiddenLanes)
+                SharedTimelineLegend(people: people, ownHasCurves: ownHasCurves, ownDrawsCurve: ownDrawsCurve, hidden: hiddenLanes)
             }
         }
         // The screen's 16pt section gap plus the row's own 8pt bottom margin

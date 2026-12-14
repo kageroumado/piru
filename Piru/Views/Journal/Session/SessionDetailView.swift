@@ -213,6 +213,7 @@ struct SessionDetailView: View {
                             },
                             people: people,
                             ownHasCurves: ownHasCurves,
+                            ownDrawsCurve: !day.states.isEmpty,
                             drawsOthers: mix.drawsOthers,
                             hiddenLanes: $hiddenLanes,
                         )

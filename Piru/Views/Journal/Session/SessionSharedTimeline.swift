@@ -54,18 +54,19 @@ enum SharedTimelineMix {
     }
 
     /// The owner's curves and markers with each person's in `people` after
-    /// them, leaving out every lane in `hidden`. A `hidden` that would leave
-    /// nobody (the people it was chosen among have changed, or the graph went
-    /// back to the owner alone) hides nothing. The lane counts follow the
+    /// them, leaving out every lane in `hidden`. The graph is drawn only around
+    /// a curve, so a `hidden` that would leave no curve (the people it was
+    /// chosen among have changed, or the graph went back to the owner alone)
+    /// hides nothing. The lane counts follow the
     /// renderer's own split, as ``SessionResolveModel`` counts them for the
     /// owner alone: a marker lane exists only for a name with no curve.
     static func mix(
         ownStates: [ActiveSubstanceState], ownMarkers: [DoseMarker],
         people: [SharedTimelinePerson], hidden: Set<Lane>,
     ) -> Mix {
-        let ownHasCurves = !ownStates.isEmpty || !ownMarkers.isEmpty
-        let leavesSomeone = (ownHasCurves && !hidden.contains(.own)) || people.contains { !hidden.contains(.person($0.id)) }
-        let hidden = leavesSomeone ? hidden : []
+        let leavesCurve = (!ownStates.isEmpty && !hidden.contains(.own))
+            || people.contains { !$0.states.isEmpty && !hidden.contains(.person($0.id)) }
+        let hidden = leavesCurve ? hidden : []
         let shown = people.filter { !hidden.contains(.person($0.id)) }
         let showsOwn = !hidden.contains(.own)
         let states = (showsOwn ? ownStates : []) + shown.flatMap(\.states)
@@ -79,15 +80,16 @@ enum SharedTimelineMix {
         )
     }
 
-    /// `hidden` after a tap on `lane`'s chip, among the `lanes` that have
-    /// something to draw. The last one still showing stays on: a graph of
-    /// nobody is an empty axis.
-    static func toggling(_ lane: Lane, in hidden: Set<Lane>, lanes: [Lane]) -> Set<Lane> {
+    /// `hidden` after a tap on `lane`'s chip. `curveLanes` are the lanes that
+    /// draw a curve: the last of them still showing stays on, since without a
+    /// curve the graph and its chips are gone. A lane of markers alone switches
+    /// freely while a curve stays.
+    static func toggling(_ lane: Lane, in hidden: Set<Lane>, curveLanes: [Lane]) -> Set<Lane> {
         var next = hidden
         if next.contains(lane) {
             next.remove(lane)
         } else {
-            guard lanes.contains(where: { $0 != lane && !next.contains($0) }) else { return hidden }
+            guard curveLanes.contains(where: { $0 != lane && !next.contains($0) }) else { return hidden }
             next.insert(lane)
         }
         return next
@@ -102,6 +104,8 @@ struct SharedTimelineLegend: View {
     let people: [SharedTimelinePerson]
     /// Whether the owner has anything of their own on the graph.
     let ownHasCurves: Bool
+    /// Whether the owner has a curve of their own, not only markers.
+    let ownDrawsCurve: Bool
     @Binding var hidden: Set<SharedTimelineMix.Lane>
 
     @Environment(\.profileDirectory) private var directory
@@ -133,8 +137,9 @@ struct SharedTimelineLegend: View {
     }
 
     private func toggle(_ lane: SharedTimelineMix.Lane) {
-        let lanes = (ownHasCurves ? [SharedTimelineMix.Lane.own] : []) + people.map { .person($0.id) }
-        let next = SharedTimelineMix.toggling(lane, in: hidden, lanes: lanes)
+        let curveLanes = (ownDrawsCurve ? [SharedTimelineMix.Lane.own] : [])
+            + people.filter { !$0.states.isEmpty }.map { .person($0.id) }
+        let next = SharedTimelineMix.toggling(lane, in: hidden, curveLanes: curveLanes)
         withAnimation(.smooth(duration: 0.25)) { hidden = next }
     }
 }

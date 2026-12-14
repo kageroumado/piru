@@ -91,9 +91,24 @@ struct SharedTimelineMixTests {
     func `The last person still showing cannot be switched off`() {
         let alice = UUID()
         let lanes: [SharedTimelineMix.Lane] = [.own, .person(alice)]
-        let hiddenOwn = SharedTimelineMix.toggling(.own, in: [], lanes: lanes)
+        let hiddenOwn = SharedTimelineMix.toggling(.own, in: [], curveLanes: lanes)
         #expect(hiddenOwn == [.own])
-        #expect(SharedTimelineMix.toggling(.person(alice), in: hiddenOwn, lanes: lanes) == hiddenOwn)
-        #expect(SharedTimelineMix.toggling(.own, in: hiddenOwn, lanes: lanes).isEmpty)
+        #expect(SharedTimelineMix.toggling(.person(alice), in: hiddenOwn, curveLanes: lanes) == hiddenOwn)
+        #expect(SharedTimelineMix.toggling(.own, in: hiddenOwn, curveLanes: lanes).isEmpty)
+    }
+
+    /// The owner has only markers, and the one person with curves is switched off: the graph
+    /// would have no curve, so it and its chips would vanish with no way back.
+    @Test
+    func `The last curve stays on when everything else is markers`() {
+        let alice = person("Alice", states: ["2C-B"])
+        let hiddenAlice = SharedTimelineMix.toggling(.person(alice.id), in: [], curveLanes: [.person(alice.id)])
+        #expect(hiddenAlice.isEmpty)
+
+        let mix = SharedTimelineMix.mix(ownStates: [], ownMarkers: [marker("Vitamin")], people: [alice], hidden: [.person(alice.id)])
+        #expect(mix.states.map(\.substanceName) == ["Alice · 2C-B"])
+
+        let ownMarkersOff = SharedTimelineMix.toggling(.own, in: [], curveLanes: [.person(alice.id)])
+        #expect(ownMarkersOff == [.own])
     }
 }
