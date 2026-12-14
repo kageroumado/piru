@@ -14,9 +14,14 @@ enum SessionAudience {
         directory.showsSyncedOwnerJournal ? directory.people : []
     }
 
-    /// Whether the session menu offers Add People: another local profile, or a linked one.
-    static func offersAddPeople(directory: ProfileDirectory = .shared) -> Bool {
-        directory.hasMultipleProfiles || !linkedPeople(directory: directory).isEmpty
+    /// Whether the session menu offers Add People: another local profile, or a linked person who
+    /// does not already read the whole journal. Someone `sees` names as reading everything gets
+    /// every session already, so adding them would change nothing.
+    static func offersAddPeople(
+        directory: ProfileDirectory = .shared,
+        sees: (UUID) -> SyncShareScope? = { SyncPeopleModel.shared.sees($0) },
+    ) -> Bool {
+        directory.hasMultipleProfiles || linkedPeople(directory: directory).contains { sees($0.id) != .everything }
     }
 
     /// Whether `person` can be in the audience of a session on screen: a paired person, with the

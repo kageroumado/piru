@@ -328,6 +328,26 @@ struct LinkedProfileTests {
         #expect(!SessionAudience.canHold(sam, directory: directory))
     }
 
+    /// Add People is offered only while someone can still be added: a linked person who already
+    /// reads the whole journal gets every session, and a second local profile brings it back.
+    @Test
+    func `Add People hides when every linked person already sees everything`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        guard SyncCoordinator.isConfigured else {
+            #expect(!SessionAudience.offersAddPeople(directory: directory, sees: { _ in nil }))
+            return
+        }
+        #expect(SessionAudience.offersAddPeople(directory: directory, sees: { _ in nil }))
+        #expect(SessionAudience.offersAddPeople(directory: directory, sees: { _ in .sessions }))
+        #expect(!SessionAudience.offersAddPeople(directory: directory, sees: { $0 == sam ? .everything : nil }))
+
+        _ = try directory.addProfile(name: "Alice")
+        #expect(SessionAudience.offersAddPeople(directory: directory, sees: { _ in .everything }))
+    }
+
     /// A dose logged For a linked profile during the owner's live session joins their session to it
     /// as one shared experience and adds them to the live session's audience.
     @Test

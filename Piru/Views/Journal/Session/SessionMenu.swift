@@ -90,6 +90,11 @@ struct SessionMenu: View {
         }
         .accessibilityLabel(Text("Session options"))
         .accessibilityInputLabels([Text("Session options"), Text("Options"), Text("More")])
+        // Add People hides when every linked person already reads the whole journal, which only
+        // the share status says.
+        .task {
+            if !SessionAudience.linkedPeople(directory: directory).isEmpty { await SyncPeopleModel.shared.load() }
+        }
     }
 
     /// The dose immediately after the widest interior gap in `doses` (ascending
@@ -128,7 +133,7 @@ struct SessionMenu: View {
 }
 
 /// The ⋯ menu's rows that change the session: title, note, summary, check-ins and the people it
-/// is with. ``SessionMenu`` shows them only for a session this device may change
+/// is with. Sending the session to paired people is in the share sheet (``SessionShareSheet``). ``SessionMenu`` shows them only for a session this device may change
 /// (``JournalEditor``). A linked profile's check-ins, people and shares are the owner's to keep,
 /// so it offers title, note and summary alone.
 private struct SessionEditMenuItems: View {
@@ -168,11 +173,6 @@ private struct SessionEditMenuItems: View {
                 } label: {
                     Label("Add People…", systemImage: "person.2")
                 }
-            }
-            Button {
-                navigator.present(.shareSession(sessionID: session.id))
-            } label: {
-                Label("Share With…", systemImage: "person.2.badge.plus")
             }
         }
     }

@@ -42,6 +42,8 @@ struct SessionDetailView: View {
     private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
     /// Presents the consolidated "Share Session" sheet (image / PDF / Markdown).
     @State private var showShareSession = false
+    /// The share sheet's Share With was tapped: the people picker opens once that sheet is gone.
+    @State private var sendsToPeopleAfterShare = false
 
     /// Opt-in: overlay Apple Health heart rate / blood pressure on the session.
     /// Stored in the app-group suite so it's consistent app-wide. Drives the vitals
@@ -364,7 +366,11 @@ struct SessionDetailView: View {
                 MoveToSessionView(dose: entry)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showShareSession) {
+            .sheet(isPresented: $showShareSession, onDismiss: {
+                guard sendsToPeopleAfterShare else { return }
+                sendsToPeopleAfterShare = false
+                navigator.present(.shareSession(sessionID: session.id))
+            }) {
                 SessionShareSheet(
                     title: session.title ?? "",
                     dateText: SessionDateTitle.full(date),
@@ -373,6 +379,11 @@ struct SessionDetailView: View {
                     stackRedoses: stackRedoses,
                     doseHR: model.doseHR,
                     session: session,
+                    // The owner's own session alone, as the session menu's editing rows are.
+                    onSendToPeople: directory.showsLinkedProfile || !directory.canEditShown(session.id) ? nil : {
+                        sendsToPeopleAfterShare = true
+                        showShareSession = false
+                    },
                 )
             }
             .sheet(item: $editing.recolorRequest) { request in

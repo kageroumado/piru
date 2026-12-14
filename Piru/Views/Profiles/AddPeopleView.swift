@@ -159,7 +159,8 @@ private struct AddPersonRow: View {
 }
 
 /// A linked profile: a tap adds them to the session or takes them out. The line under the name is
-/// what the owner shares with them, chosen on their page in Sharing.
+/// what the owner shares with them, chosen on their page in Sharing. Someone who reads the whole
+/// journal gets every session already, so their row shows them in it and takes no tap.
 private struct AddLinkedPersonRow: View {
     let profile: PiruProfile
     let isAdded: Bool
@@ -167,31 +168,40 @@ private struct AddLinkedPersonRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        Button(action: onToggle) {
-            HStack(spacing: Spacing.lg) {
-                ProfileAvatarView(profile, diameter: 30)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: profile.name)
-                        .foregroundStyle(.primary)
-                    Group {
-                        switch sees {
-                        case .everything: Text("Sees everything")
-                        case .sessions: Text("Sees sessions with them")
-                        case nil: Text("Sees nothing of your journal")
-                        }
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
-                }
-                Spacer(minLength: Spacing.md)
-                if isAdded {
-                    InSessionLabel()
-                }
+        if sees == .everything {
+            content(included: true)
+                .accessibilityElement(children: .combine)
+        } else {
+            Button(action: onToggle) {
+                content(included: isAdded)
             }
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isAdded ? .isSelected : [])
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isAdded ? .isSelected : [])
+    }
+
+    private func content(included: Bool) -> some View {
+        HStack(spacing: Spacing.lg) {
+            ProfileAvatarView(profile, diameter: 30)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: profile.name)
+                    .foregroundStyle(.primary)
+                Group {
+                    switch sees {
+                    case .everything: Text("Sees everything")
+                    case .sessions: Text("Sees sessions with them")
+                    case nil: Text("Sees nothing of your journal")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryLabel)
+            }
+            Spacer(minLength: Spacing.md)
+            if included {
+                InSessionLabel()
+            }
+        }
+        .contentShape(.rect)
     }
 }
 

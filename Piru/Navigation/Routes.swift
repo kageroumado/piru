@@ -435,7 +435,7 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// same time into this session's shared experience, and add linked
     /// profiles to its audience.
     case addPeople(sessionID: UUID)
-    /// Session menu ▸ Share With: seal this session to paired people as a
+    /// Share Session ▸ Share With: seal this session to paired people as a
     /// file for the share sheet.
     case shareSession(sessionID: UUID)
     /// Add Someone: this side's invite and the ways to take theirs. `shownTo` is someone added

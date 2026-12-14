@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Session menu ▸ Share With: choose paired people, then send the sealed file
+/// Share Session ▸ Share With: choose paired people, then send the sealed file
 /// through the share sheet (AirDrop, Messages, any app).
 struct ShareSessionView: View {
     let sessionID: UUID

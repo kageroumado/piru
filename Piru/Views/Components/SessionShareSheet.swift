@@ -26,6 +26,10 @@ struct SessionShareSheet: View {
     /// The session itself, for the trip report (its notes). Nil from hosts that
     /// have only entries (Help / Settings).
     var session: Session?
+    /// Sends the session to paired people as a sealed file (``ShareSessionView``). The host
+    /// closes this sheet and presents that one; nil hides the card, for hosts with no session
+    /// of the owner's to send.
+    var onSendToPeople: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -56,6 +60,9 @@ struct SessionShareSheet: View {
                         pdfCard
                         markdownCard
                     }
+                }
+                if let onSendToPeople {
+                    peopleCard(onSendToPeople)
                 }
                 if tripReport != nil {
                     tripReportCard
@@ -158,6 +165,23 @@ struct SessionShareSheet: View {
                 }
             }
         }
+    }
+
+    /// The sealed file for paired people: nothing to preview, so a title row and one action.
+    private func peopleCard(_ send: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: "person.2").font(.subheadline).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Piru Session").sectionLabel()
+                    Text("Encrypted end to end").captionSecondary()
+                }
+                Spacer(minLength: 0)
+            }
+            actionButton("Share With…", icon: "person.2.badge.plus", prominent: true, action: send)
+        }
+        .padding(14)
+        .background { cardShape.fill(.thickMaterial) }
     }
 
     // MARK: Card scaffold
