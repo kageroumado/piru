@@ -199,6 +199,9 @@ enum ShareLimitSweeper {
         timer?.cancel()
         guard store.next != nil else { return }
         timer = Task(name: "End time-limited shares") {
+            // A share that cannot be ended can stay that way (a journal that cannot sync here):
+            // said once per run, retried quietly.
+            var reported = false
             while !Task.isCancelled, let next = store.next {
                 let wait = next.timeIntervalSinceNow
                 if wait > 0 {
@@ -206,7 +209,10 @@ enum ShareLimitSweeper {
                     guard !Task.isCancelled else { return }
                 }
                 if await sweep(store: store) {
-                    log.error("A time-limited share could not be ended; trying again")
+                    if !reported {
+                        log.error("A time-limited share could not be ended; trying again every minute")
+                        reported = true
+                    }
                     try? await Task.sleep(for: .seconds(retryDelay))
                 }
             }

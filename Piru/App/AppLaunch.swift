@@ -242,6 +242,9 @@ enum AppLaunch {
         // Sync starts before the waits below: the reminder pass can wait on notification
         // permission until onboarding is done.
         await startSync(container: container)
+        // A share whose end passed while Piru was closed: the sweep from coming forward ran
+        // before sync could read it, so sweep again now that it can.
+        ShareLimitSweeper.refresh()
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
