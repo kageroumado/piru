@@ -161,11 +161,13 @@ enum AppSources {
     /// hides the real defect (a missing slug) behind something that looks like it
     /// worked. No link is the honest outcome.
     static func freeodwikiURL(slug: String?) -> URL? {
-        guard let slug, !slug.isEmpty,
-              let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-        else { return nil }
+        guard let slug, !slug.isEmpty else { return nil }
         // MkDocs renders each page as `药物/<title>.html` (not a directory URL).
-        return URL(string: "https://freeodwiki.org/药物/\(encoded).html")
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "freeodwiki.org"
+        components.path = "/药物/\(slug).html"
+        return components.url
     }
 
     /// Deep link to a dose.wiki substance page. Its slugs are lowercase-

@@ -109,6 +109,17 @@ struct AppSourcesTests {
     }
 
     @Test
+    func `FreeOD Wiki link encodes the Chinese path and slug once`() throws {
+        let url = try #require(AppSources.freeodwikiURL(slug: "测试 名称"))
+        #expect(
+            url.absoluteString
+                == "https://freeodwiki.org/%E8%8D%AF%E7%89%A9/%E6%B5%8B%E8%AF%95%20%E5%90%8D%E7%A7%B0.html",
+        )
+        #expect(AppSources.freeodwikiURL(slug: nil) == nil)
+        #expect(AppSources.freeodwikiURL(slug: "") == nil)
+    }
+
+    @Test
     func `PsychonautWiki and TripSit links use each source's own page name`() {
         // Piru's name often differs from the source's ("3-Fluoromethcathinone"
         // is TripSit's "3-fmc"), so building from it lands on a missing page.
