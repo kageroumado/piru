@@ -133,8 +133,8 @@ struct SessionMenu: View {
 }
 
 /// The ⋯ menu's rows that change the session: title, note, summary, check-ins and the people it
-/// is with. Sending the session to paired people is in the share sheet (``SessionShareSheet``). ``SessionMenu`` shows them only for a session this device may change
-/// (``JournalEditor``). A linked profile's check-ins, people and shares are the owner's to keep,
+/// is with; sending it to paired people is in the share sheet (``SessionShareSheet``).
+/// ``SessionMenu`` shows them only for a session this device may change (``JournalEditor``). A linked profile's check-ins, people and shares are the owner's to keep,
 /// so it offers title, note and summary alone.
 private struct SessionEditMenuItems: View {
     let session: Session

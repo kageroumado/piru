@@ -379,8 +379,7 @@ struct SessionDetailView: View {
                     stackRedoses: stackRedoses,
                     doseHR: model.doseHR,
                     session: session,
-                    // The owner's own session alone, as the session menu's editing rows are.
-                    onSendToPeople: directory.showsLinkedProfile || !directory.canEditShown(session.id) ? nil : {
+                    onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
                         sendsToPeopleAfterShare = true
                         showShareSession = false
                     },

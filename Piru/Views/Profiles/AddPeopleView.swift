@@ -171,6 +171,7 @@ private struct AddLinkedPersonRow: View {
         if sees == .everything {
             content(included: true)
                 .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isSelected)
         } else {
             Button(action: onToggle) {
                 content(included: isAdded)

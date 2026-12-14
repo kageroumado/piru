@@ -9,10 +9,11 @@ import UniformTypeIdentifiers
 #endif
 
 /// The consolidated "Share Session" surface: one custom sheet reached from the
-/// session screen's share button (and Help / Settings). Offers three artifacts —
+/// session screen's share button, a session card's Share Report and Help. Offers
 /// a session **Image** (always), a current-state **PDF**, and current-state
 /// **Markdown** (both only while a session is active) — each with a rasterized
-/// preview plus quick Copy and full Share.
+/// preview plus quick Copy and full Share — the trip report when the session has
+/// notes, and the sealed file for paired people when the host can send one.
 struct SessionShareSheet: View {
     let title: String
     let dateText: String
@@ -24,7 +25,7 @@ struct SessionShareSheet: View {
     /// session screen, and an empty map simply renders rows without chips.
     var doseHR: [UUID: DoseHRResponse] = [:]
     /// The session itself, for the trip report (its notes). Nil from hosts that
-    /// have only entries (Help / Settings).
+    /// have only entries (Help).
     var session: Session?
     /// Sends the session to paired people as a sealed file (``ShareSessionView``). The host
     /// closes this sheet and presents that one; nil hides the card, for hosts with no session
