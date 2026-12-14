@@ -85,6 +85,8 @@ enum AllDataDeletion {
         await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared
         if directory.lens == .real, directory.activeProfile.isOwner {
+            // The shares end with the journal; a time left behind would end a later one.
+            ShareLimitStore.shared.clear()
             await SyncCoordinator.shared.wipeForDeleteEverything(
                 stateDirectory: directory.containerURL.appending(path: "Sync"),
             )

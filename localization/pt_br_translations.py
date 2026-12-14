@@ -4580,4 +4580,25 @@ PT_BR: dict[str, str] = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Seu diário, perfis, medicamentos, estoque e atalhos do Registro rápido",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Os registros dos seus outros dispositivos estão chegando. Para desfazer, abra Seus dispositivos.",
     "Your preferences, without the journal.": "Suas preferências, sem o diário.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Ver como estão os amigos",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "Em uma sessão compartilhada, um lembrete para ver como cada pessoa está, nos momentos de virada do que ela registrou. Check-ins e Horário de silêncio se aplicam.",
+    "Check on %@": "Check-in com %@",
+    "You are in a session together. A moment to see how they are doing.": "Vocês estão juntos em uma sessão. Um momento para ver como cada um está.",
+    "Next reminder at %@.": "Próximo lembrete: %@.",
+    "No reminders left for this session.": "Não há mais lembretes para esta sessão.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Sincronizar por",
+    "Until Turned Off": "Até desativar",
+    "6 Hours": "6 horas",
+    "12 Hours": "12 horas",
+    "1 Day": "1 dia",
+    "3 Days": "3 dias",
+    "1 Week": "1 semana",
+    "Until %@": "Até %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "O compartilhamento com %@ termina sozinho em %@. Este dispositivo o encerra na próxima vez que o Piru estiver aberto depois disso.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Quem foi adicionado por um tempo definido sai desta sessão sozinho quando o tempo acaba.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Mostrar todos no gráfico",
+    "Shows or hides their curves on the graph": "Mostra ou oculta as curvas dessa pessoa no gráfico",
 }

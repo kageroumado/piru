@@ -4622,4 +4622,25 @@ KO = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "저널, 프로필, 약, 재고, 빠른 기록 단축어",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "다른 기기의 기록을 가져오는 중입니다. 취소하려면 내 기기를 여세요.",
     "Your preferences, without the journal.": "저널을 제외한 환경설정.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "친구 상태 확인",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "공유된 세션에서 각 사람이 기록한 내용의 전환점마다 그 사람이 어떻게 지내는지 살펴보라는 알림입니다. 체크인과 방해 금지 시간이 적용됩니다.",
+    "Check on %@": "상태 확인: %@",
+    "You are in a session together. A moment to see how they are doing.": "함께 세션 중입니다. 다들 어떻게 지내는지 살펴볼 때입니다.",
+    "Next reminder at %@.": "다음 알림: %@.",
+    "No reminders left for this session.": "이 세션에 남은 알림이 없습니다.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "동기화 기간",
+    "Until Turned Off": "끌 때까지",
+    "6 Hours": "6시간",
+    "12 Hours": "12시간",
+    "1 Day": "1일",
+    "3 Days": "3일",
+    "1 Week": "1주",
+    "Until %@": "%@까지",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%@님과의 공유는 %@에 자동으로 끝납니다. 그 이후 Piru가 다음에 열려 있을 때 이 기기가 공유를 끝냅니다.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "그래프에 모두 표시",
+    "Shows or hides their curves on the graph": "그래프에서 이 사람의 곡선을 표시하거나 숨깁니다",
 }

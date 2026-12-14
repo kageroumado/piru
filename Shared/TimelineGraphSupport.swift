@@ -110,6 +110,10 @@ enum SessionGraphDefaults {
     static let suite = AppIdentity.appGroup
     static let enlargedKey = "sessionGraphEnlarged"
     static let enlargedDefault = false
+    /// Session menu ▸ Show Everyone on Graph: a shared session's graph draws
+    /// the other people's curves beside the owner's.
+    static let everyoneKey = "sessionGraphEveryone"
+    static let everyoneDefault = false
 }
 
 /// A session note placed on the graph's time axis. `shulgin` (0…4) feeds the

@@ -86,6 +86,64 @@ private struct SharedParticipantRow: View {
     }
 }
 
+/// Check on Friends, under a shared session's people: the switch Settings ›
+/// Notifications also shows (``FriendCheckInScheduler``), and what it means for
+/// this session, the next reminder or that none is left.
+struct FriendCheckInSection: View {
+    let participants: [SharedParticipant]
+
+    @Environment(\.profileDirectory) private var directory
+    @AppStorage(FriendCheckInScheduler.enabledKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
+    private var isOn = false
+    @State private var next: Date?
+    @State private var isMuted = false
+
+    private var friends: [FriendCheckInScheduler.Friend] {
+        participants.compactMap { participant in
+            directory.profile(id: participant.id).map { .init(name: $0.name, states: participant.personStates) }
+        }
+    }
+
+    private struct NextKey: Hashable {
+        let friends: [FriendCheckInScheduler.Friend]
+        let isOn: Bool
+    }
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $isOn) {
+                Label("Check on Friends", systemImage: "person.2.wave.2")
+            }
+            .tint(Theme.accent)
+            .onChange(of: isOn) { _, on in
+                Task(name: "Friend check-ins switch") {
+                    if on { _ = await DoseNotificationManager.requestAuthorization() }
+                    await FriendCheckInScheduler.sync()
+                }
+            }
+        } footer: {
+            footer
+        }
+        .task(id: NextKey(friends: friends, isOn: isOn)) {
+            await SubstanceStore.shared.ensureAllLoaded()
+            next = isOn ? FriendCheckInScheduler.moments(for: friends).first?.date : nil
+            isMuted = CheckInScheduler.isMutedByPreferences
+        }
+    }
+
+    private var footer: Text {
+        if !isOn {
+            Text("In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.")
+        } else if isMuted {
+            Text("Check-in notifications are off in Settings, so none of these will arrive.")
+        } else if let next {
+            Text("Next reminder at \(next.formatted(date: .omitted, time: .shortened)).")
+        } else {
+            Text("No reminders left for this session.")
+        }
+    }
+}
+
 /// The top of a shared session's screen: who else was there, before the
 /// timeline, so the night reads as shared on the first screen. It opens that
 /// person's side of the night, or a menu of people when there are several.

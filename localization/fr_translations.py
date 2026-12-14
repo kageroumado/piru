@@ -4584,4 +4584,25 @@ FR: dict[str, str] = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Ton journal, tes profils, médicaments, stock et raccourcis de saisie rapide",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Les entrées de tes autres appareils arrivent. Pour annuler, ouvre Tes appareils.",
     "Your preferences, without the journal.": "Tes préférences, sans le journal.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Prendre des nouvelles des amis",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "Dans une session partagée, un rappel pour voir comment va chaque personne, aux moments charnières de ce qu’elle a noté. Les points d’étape et les heures de silence s’appliquent.",
+    "Check on %@": "Point d’étape avec %@",
+    "You are in a session together. A moment to see how they are doing.": "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun.",
+    "Next reminder at %@.": "Prochain rappel à %@.",
+    "No reminders left for this session.": "Plus aucun rappel pour cette session.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Synchroniser pendant",
+    "Until Turned Off": "Jusqu’à désactivation",
+    "6 Hours": "6 heures",
+    "12 Hours": "12 heures",
+    "1 Day": "1 jour",
+    "3 Days": "3 jours",
+    "1 Week": "1 semaine",
+    "Until %@": "Jusqu’au %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Le partage avec %@ prend fin de lui-même le %@. C’est cet appareil qui y met fin, à la prochaine ouverture de Piru après cela.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Afficher tout le monde sur le graphique",
+    "Shows or hides their curves on the graph": "Affiche ou masque ses courbes sur le graphique",
 }

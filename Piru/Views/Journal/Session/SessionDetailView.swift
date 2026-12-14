@@ -40,6 +40,12 @@ struct SessionDetailView: View {
     /// Journal settings.
     @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
     private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
+    /// Session menu ▸ Show Everyone on Graph: the other people in a shared
+    /// session draw on this graph beside the owner, each under their name.
+    @AppStorage(SessionGraphDefaults.everyoneKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
+    private var graphShowsEveryone = SessionGraphDefaults.everyoneDefault
+    /// The people switched off on the graph while it shows everyone.
+    @State private var hiddenLanes: Set<SharedTimelineMix.Lane> = []
     /// Presents the consolidated "Share Session" sheet (image / PDF / Markdown).
     @State private var showShareSession = false
     /// The share sheet's Share With was tapped: the people picker opens once that sheet is gone.
@@ -183,13 +189,20 @@ struct SessionDetailView: View {
                     // Timeline graph — only when at least one dose draws a curve.
                     // A day of nothing but markers (long-acting meds, duration-less
                     // doses) would render an empty axis, so we drop the whole
-                    // section and let the entry list speak for itself.
-                    if !day.states.isEmpty {
+                    // section and let the entry list speak for itself. Showing
+                    // everyone adds the other people's curves, and a session whose
+                    // only curves are theirs draws for them.
+                    let people = graphShowsEveryone ? model.sharedTimeline : []
+                    let ownHasCurves = !day.states.isEmpty || !day.markers.isEmpty
+                    let mix = SharedTimelineMix.mix(
+                        ownStates: day.states, ownMarkers: day.markers, people: people, hidden: hiddenLanes,
+                    )
+                    if !mix.states.isEmpty {
                         SessionTimelineSection(
-                            states: day.states,
-                            markers: day.markers,
-                            curveLaneCount: day.curveLaneCount,
-                            markerLaneCount: day.markerLaneCount,
+                            states: mix.states,
+                            markers: mix.markers,
+                            curveLaneCount: mix.curveLaneCount,
+                            markerLaneCount: mix.markerLaneCount,
                             timelineEnlarged: $timelineEnlarged,
                             hasOngoingDose: ongoing,
                             vitals: model.sessionVitals,
@@ -198,6 +211,10 @@ struct SessionDetailView: View {
                                 guard directory.canEditShown(id) else { return }
                                 navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id))
                             },
+                            people: people,
+                            ownHasCurves: ownHasCurves,
+                            drawsOthers: mix.drawsOthers,
+                            hiddenLanes: $hiddenLanes,
                         )
                     }
 
@@ -237,9 +254,14 @@ struct SessionDetailView: View {
                         sessionID: session.id, isRecentDay: isRecentDay,
                     )
 
-                    // Who else was here: their doses and curves, never in yours.
+                    // Who else was here: their doses and curves, never in your
+                    // entries, totals or interactions.
                     if let experienceID = session.sharedExperienceID {
                         SharedSessionSection(experienceID: experienceID, participants: model.sharedParticipants)
+                        // Reminders about them are the owner's own journal's, like its check-ins.
+                        if !directory.showsLinkedProfile, let participants = model.sharedParticipants, !participants.isEmpty {
+                            FriendCheckInSection(participants: participants)
+                        }
                     }
 
                     // In Your Body — per-substance session totals merged with the
@@ -333,6 +355,7 @@ struct SessionDetailView: View {
                     SessionMenu(
                         session: session,
                         hasCurves: !day.states.isEmpty,
+                        hasSharedCurves: model.sharedTimeline.contains { !$0.states.isEmpty },
                         isToday: isToday,
                         hasOngoingDose: ongoing,
                         longestBreakPivot: SessionMenu.longestBreakPivot(in: entries),

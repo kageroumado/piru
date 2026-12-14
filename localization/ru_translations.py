@@ -4560,6 +4560,27 @@ RU = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Твой журнал, профили, препараты, запасы и ярлыки быстрой записи",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Записи с других твоих устройств переносятся сюда. Чтобы отменить, открой «Твои устройства».",
     "Your preferences, without the journal.": "Твои параметры, без журнала.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Напоминать о друзьях",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "В общей сессии это напоминание узнать, как дела у каждого, в поворотных точках записанного этим человеком. Настройки «Отметки» и «Тихие часы» действуют.",
+    "Check on %@": "Узнай, как дела: %@",
+    "You are in a session together. A moment to see how they are doing.": "Вы в одной сессии. Момент, чтобы узнать, как у них дела.",
+    "Next reminder at %@.": "Следующее напоминание в %@.",
+    "No reminders left for this session.": "Напоминаний для этой сессии больше нет.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Срок синхронизации",
+    "Until Turned Off": "До отключения",
+    "6 Hours": "6 часов",
+    "12 Hours": "12 часов",
+    "1 Day": "1 день",
+    "3 Days": "3 дня",
+    "1 Week": "1 неделя",
+    "Until %@": "До %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Общий доступ с %@ закроется сам %@. Его закроет это устройство, когда Piru в следующий раз будет открыт после этого.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Показывать всех на графике",
+    "Shows or hides their curves on the graph": "Показывает или скрывает кривые этого человека на графике",
 }
 
 

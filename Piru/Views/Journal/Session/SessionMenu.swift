@@ -10,6 +10,9 @@ struct SessionMenu: View {
     let session: Session
     /// Whether the timeline drew at least one curve — gates the graph controls.
     let hasCurves: Bool
+    /// Whether someone else in the shared session logged a dose that draws a
+    /// curve: gates Show Everyone on Graph.
+    var hasSharedCurves = false
     let isToday: Bool
     let hasOngoingDose: Bool
     /// The dose immediately after the session's widest interior gap, with a
@@ -27,6 +30,8 @@ struct SessionMenu: View {
     @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
     private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(SessionGraphDefaults.everyoneKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
+    private var graphShowsEveryone = SessionGraphDefaults.everyoneDefault
 
     var body: some View {
         // In a linked profile the sharer's session is read only (``JournalEditor``), and the Live
@@ -40,8 +45,14 @@ struct SessionMenu: View {
                     onEditSummary: onEditSummary,
                 )
             }
-            if hasCurves {
+            if hasSharedCurves {
                 Divider()
+                Toggle(isOn: $graphShowsEveryone.animation(.spring(response: 0.4, dampingFraction: 0.84))) {
+                    Label("Show Everyone on Graph", systemImage: "person.2")
+                }
+            }
+            if hasCurves {
+                if !hasSharedCurves { Divider() }
                 Button {
                     withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) { timelineEnlarged.toggle() }
                 } label: {
