@@ -26,22 +26,29 @@ nonisolated struct RelayRequestSigner: Sendable {
         Data(SHA256.hash(data: publicKey)).base64URLEncoded
     }
 
-    /// The exact bytes the signature covers.
-    static func signingString(method: String, target: String, time: Int64, nonce: String, body: Data) -> Data {
+    /// Custom relays use auth v2, which inserts the intended host before the body hash.
+    /// The built-in relay retains its existing auth v1 contract.
+    static func signingString(method: String, target: String, time: Int64, nonce: String, body: Data, host: String? = nil) -> Data {
         let bodyHash = SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
+        if let host {
+            let lines = ["glass.kagerou.piru.relay.auth.v2", method, target, String(time), nonce, host, bodyHash]
+            return Data(lines.joined(separator: "\n").utf8)
+        }
         return Data([context, method, target, String(time), nonce, bodyHash].joined(separator: "\n").utf8)
     }
 
-    /// The four authentication headers for one request. `target` is the path with its query.
-    func headers(method: String, target: String, body: Data, time: Int64, nonce: Data) throws -> [String: String] {
+    /// The authentication headers for one request. `target` is the path with its query.
+    func headers(method: String, target: String, body: Data, time: Int64, nonce: Data, host: String? = nil) throws -> [String: String] {
         let nonceText = nonce.base64URLEncoded
-        let signed = Self.signingString(method: method, target: target, time: time, nonce: nonceText, body: body)
-        return try [
+        let signed = Self.signingString(method: method, target: target, time: time, nonce: nonceText, body: body, host: host)
+        var fields = try [
             "Piru-Key": key.publicKey.rawRepresentation.base64URLEncoded,
             "Piru-Time": String(time),
             "Piru-Nonce": nonceText,
             "Piru-Signature": key.signature(for: signed).base64URLEncoded,
         ]
+        fields["Piru-Host"] = host
+        return fields
     }
 
     /// 16 random bytes for `Piru-Nonce`.

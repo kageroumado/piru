@@ -45,6 +45,7 @@ struct YourDevicesView: View {
                 }
                 if model.accountMerge == nil {
                     SyncConnectSection(isOn: isOn)
+                    SyncRelaySection(locked: isOn || model.isBusy)
                 }
             }
         }
@@ -305,6 +306,70 @@ struct YourDevicesLink: View {
         .task {
             await model.load()
             await model.loadAccount()
+        }
+    }
+}
+
+/// Configure this device only. Changing the destination never turns sync on.
+private struct SyncRelaySection: View {
+    let locked: Bool
+    @AppStorage(SyncRelayEndpoint.key) private var saved: String?
+    @State private var draft = ""
+    @State private var checking = false
+    @State private var verified: SyncRelayEndpoint?
+    @State private var failed = false
+
+    private var endpoint: SyncRelayEndpoint? {
+        SyncRelayEndpoint(draft)
+    }
+
+    var body: some View {
+        Section {
+            Text(verbatim: saved ?? SyncRelayTransport.defaultBaseURL.absoluteString)
+            if !locked {
+                TextField("Relay URL", text: $draft)
+                    .autocorrectionDisabled()
+                    .disabled(checking)
+                    .onChange(of: draft) { _, _ in
+                        verified = nil
+                        failed = false
+                    }
+                Button("Test Connection") {
+                    guard let target = endpoint else { return }
+                    checking = true
+                    failed = false
+                    verified = nil
+                    Task(name: "Check relay health") {
+                        let ok = await target.check()
+                        checking = false
+                        guard endpoint == target else { return }
+                        failed = !ok
+                        if ok { verified = target }
+                    }
+                }
+                .disabled(checking || endpoint == nil)
+                if checking { ProgressView() }
+                if failed { Text("Relay unavailable or incompatible.") }
+                if let verified, verified == endpoint {
+                    Button("Use This Relay") {
+                        guard !SyncCoordinator.isEnabled, !locked else { return }
+                        saved = verified.url == SyncRelayTransport.defaultBaseURL ? nil : verified.url.absoluteString
+                        draft = ""
+                    }
+                }
+                if saved != nil {
+                    Button("Use Default Relay") {
+                        guard !SyncCoordinator.isEnabled, !locked else { return }
+                        saved = nil
+                        draft = ""
+                    }
+                    .disabled(checking)
+                }
+            }
+        } header: {
+            Text("Sync Relay")
+        } footer: {
+            Text("Let all devices catch up, then turn off sync on each. Set the same trusted HTTPS address on every device before turning sync back on. Custom relays see delivery metadata. Open Piru to receive changes.")
         }
     }
 }
