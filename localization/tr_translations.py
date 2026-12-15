@@ -4532,4 +4532,9 @@ TR: dict[str, str] = {
     "What they logged around this time shows on the session's graph.": "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür.",
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür. Belirli bir süre için eklenen kişi, süre dolunca bu seanstan kendiliğinden çıkar.",
     "Is your current session with %@?": "Şu anki seansın %@ ile mi?",
+    # Sharing: who a session is with, from the log sheet
+    "With": "Kiminle",
+    "Who's With You": "Seninle kim var",
+    "Ask About Sessions Together": "Birlikte seansları sor",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Biri şu anki seansınla aynı saatlerde kayıt girdiğinde, ikiniz de yer girdiyseniz yakınlarda olduğunda, Günlük birlikte olup olmadığınızı sorar.",
 }

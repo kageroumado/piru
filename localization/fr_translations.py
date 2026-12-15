@@ -4610,4 +4610,9 @@ FR: dict[str, str] = {
     "What they logged around this time shows on the session's graph.": "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session.",
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session. Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé.",
     "Is your current session with %@?": "Ta session en cours est-elle avec %@ ?",
+    # Sharing: who a session is with, from the log sheet
+    "With": "Avec",
+    "Who's With You": "Qui est avec toi",
+    "Ask About Sessions Together": "Demander pour les sessions ensemble",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Quand quelqu’un a noté quelque chose vers l’heure de ta session en cours, et tout près si vous avez tous deux noté un lieu, le Journal demande si vous étiez ensemble.",
 }

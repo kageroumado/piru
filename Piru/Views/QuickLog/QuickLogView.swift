@@ -528,6 +528,7 @@ struct QuickLogView: View {
         let recentEntries = Array(allEntries)
         let colors = Array(substanceColors)
         let recipientID = tray.takeRecipient()
+        let together = tray.takeTogether()
 
         // The success haptic + dismiss fire *first*, on this runloop, so the
         // sheet starts sliding away immediately. (Haptic played directly
@@ -580,6 +581,7 @@ struct QuickLogView: View {
             recipient.log(
                 batch,
                 liveSession: liveSession,
+                together: recipient.isActive ? together : [],
                 beforeSave: {
                     // Curated-list maintenance is a site-specific immediate bit
                     // (it records the chips the user actually tapped), kept

@@ -44154,6 +44154,58 @@
         }
       }
     },
+    "Ask About Sessions Together" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar por sesiones juntos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander pour les sessions ensemble"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께한 세션인지 묻기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar sobre sessões juntos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашивать о совместных сессиях"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birlikte seansları sor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "询问是否一起的场次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詢問是否一起的場次"
+          }
+        }
+      }
+    },
     "Ask Again" : {
       "localizations" : {
         "es" : {
@@ -256574,6 +256626,58 @@
         }
       }
     },
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando alguien registró algo en torno a la hora de tu sesión actual, y cerca si ambos registraron un lugar, el Diario pregunta si estaban juntos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand quelqu’un a noté quelque chose vers l’heure de ta session en cours, et tout près si vous avez tous deux noté un lieu, le Journal demande si vous étiez ensemble."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "누군가 지금 세션과 비슷한 시간에 기록했고, 둘 다 장소를 기록했다면 가까운 곳일 때, 저널이 함께였는지 물어봅니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando alguém registrou algo perto do horário da sua sessão atual, e por perto se vocês dois registraram um lugar, o Diário pergunta se vocês estavam juntos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда кто-то сделал запись примерно в то же время, что и твоя текущая сессия, и неподалёку, если вы оба указали место, Журнал спрашивает, были ли вы вместе."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biri şu anki seansınla aynı saatlerde kayıt girdiğinde, ikiniz de yer girdiyseniz yakınlarda olduğunda, Günlük birlikte olup olmadığınızı sorar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有人在你当前场次的同一时间前后记录，且你们都记录了地点时地点相近，日记就会问你们是否在一起。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有人在你目前場次的同一時間前後記錄，且你們都記錄了地點時地點相近，日記就會問你們是否在一起。"
+          }
+        }
+      }
+    },
     "When you stop, that push-back is briefly left unopposed, which is why withdrawal or a comedown often feels like the mirror of the drug's effects (a stimulant's flatness, an opioid's aches)." : {
       "localizations" : {
         "es" : {
@@ -257390,6 +257494,58 @@
         }
       }
     },
+    "Who's With You" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién está contigo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui est avec toi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 있는 사람"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem está com você"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кто с тобой"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seninle kim var"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谁和你在一起"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誰和你在一起"
+          }
+        }
+      }
+    },
     "Why effects fade and how receptors recover" : {
       "localizations" : {
         "es" : {
@@ -258201,6 +258357,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "亢奮"
+          }
+        }
+      }
+    },
+    "With" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С кем"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiminle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和"
           }
         }
       }

@@ -111,9 +111,10 @@ enum SessionGraphDefaults {
     static let enlargedKey = "sessionGraphEnlarged"
     static let enlargedDefault = false
     /// Session menu ▸ Show Everyone on Graph: a shared session's graph draws
-    /// the other people's curves beside the owner's.
+    /// the other people's curves beside the owner's. On until turned off: the
+    /// graph is what marking someone in a session is for.
     static let everyoneKey = "sessionGraphEveryone"
-    static let everyoneDefault = false
+    static let everyoneDefault = true
 }
 
 /// A session note placed on the graph's time axis. `shulgin` (0…4) feeds the

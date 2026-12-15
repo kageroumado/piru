@@ -4648,4 +4648,9 @@ KO = {
     "What they logged around this time shows on the session's graph.": "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다.",
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다. 정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다.",
     "Is your current session with %@?": "지금 세션은 %@님과 함께인가요?",
+    # Sharing: who a session is with, from the log sheet
+    "With": "함께",
+    "Who's With You": "함께 있는 사람",
+    "Ask About Sessions Together": "함께한 세션인지 묻기",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "누군가 지금 세션과 비슷한 시간에 기록했고, 둘 다 장소를 기록했다면 가까운 곳일 때, 저널이 함께였는지 물어봅니다.",
 }

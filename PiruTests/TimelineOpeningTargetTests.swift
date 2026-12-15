@@ -7,7 +7,10 @@ import Testing
 @Suite("TimelineOpeningTarget")
 @MainActor
 struct TimelineOpeningTargetTests {
-    private func slice(day: Int, nowY: CGFloat?, height: CGFloat, showsAxis: Bool = true) -> TimelineDayLayout {
+    private func slice(
+        day: Int, nowY: CGFloat?, height: CGFloat, showsAxis: Bool = true,
+        envelopes: [TimelineDayLayout.SessionEnvelope] = [],
+    ) -> TimelineDayLayout {
         TimelineDayLayout(
             date: Date(timeIntervalSince1970: TimeInterval(day) * 86_400),
             isToday: nowY != nil,
@@ -16,7 +19,7 @@ struct TimelineOpeningTargetTests {
             breakAbove: 0,
             fadesAxisBelow: false,
             cardGroups: [],
-            envelopes: [],
+            envelopes: envelopes,
             series: [],
             doseDots: [],
             connectors: [],
@@ -95,5 +98,24 @@ struct TimelineOpeningTargetTests {
         let days = [slice(day: 2, nowY: 590, height: 600)]
         let target = try #require(TimelineOpeningTarget.resolve(days, viewportHeight: 900))
         #expect((0 ... 1).contains(target.anchor.y))
+    }
+
+    @Test
+    func `The cut moves above a session envelope it would run through`() throws {
+        // Ideal cut: 1,640 − 0.3 × 418 ≈ 1,515, inside an envelope from 1,480 to 1,700.
+        let envelope = TimelineDayLayout.SessionEnvelope(id: UUID(), yStart: 1_480, yEnd: 1_700, hiddenDoseCount: 0)
+        let days = [slice(day: 2, nowY: 1_640, height: 2_200, envelopes: [envelope])]
+        let split = try #require(TimelineOpeningTarget.split(days, viewportHeight: 418))
+        #expect(split.y < 1_480)
+        #expect(split.y >= 1_480 - 10)
+    }
+
+    @Test
+    func `An envelope too far above Now keeps the cut where Now opens on screen`() throws {
+        // Clearing this envelope would put the cut ~1,200 points above Now, past the screen.
+        let envelope = TimelineDayLayout.SessionEnvelope(id: UUID(), yStart: 400, yEnd: 1_700, hiddenDoseCount: 0)
+        let days = [slice(day: 2, nowY: 1_640, height: 2_200, envelopes: [envelope])]
+        let split = try #require(TimelineOpeningTarget.split(days, viewportHeight: 418))
+        #expect(abs((1_640 - split.y) - 418 * TimelineOpeningTarget.screenFraction) < 1)
     }
 }

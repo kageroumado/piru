@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import Observation
 import SwiftData
@@ -17,23 +18,61 @@ enum TogetherQuestion {
     /// nobody: no live session, nobody sharing a journal with the owner logged around then, or
     /// everyone who did is marked, already in its shared experience, or was answered No.
     static func ask(in context: ModelContext, directory: ProfileDirectory = .shared) -> Ask? {
-        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy else { return nil }
+        guard isEnabled(), directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy else { return nil }
         return ask(about: ActiveSessionManager.shared.liveSession(in: context), directory: directory, declined: declined())
     }
 
     /// The first person to ask about for `live`, the owner's live session.
-    static func ask(about live: Session?, directory: ProfileDirectory, declined: Set<String>) -> Ask? {
-        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, let live else { return nil }
+    static func ask(
+        about live: Session?, directory: ProfileDirectory, declined: Set<String>, defaults: UserDefaults = .standard,
+    ) -> Ask? {
+        guard isEnabled(defaults), directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, let live else { return nil }
         let marked = live.audiencePeople
         for person in directory.people where directory.isLinkedMirror(person.id) && !marked.contains(person.id) {
             guard !declined.contains(key(session: live.id, person: person.id)),
                   let theirs = SessionAudience.theirSession(person.id, around: live, directory: directory)
             else { continue }
             if let experience = live.sharedExperienceID, theirs.sharedExperienceID == experience { continue }
+            if wereApart(live, theirs) { continue }
             return Ask(sessionID: live.id, person: person)
         }
         return nil
     }
+
+    /// The farthest two logged places may be apart and still be one night together, in meters.
+    static let nearby: Double = 2000
+
+    /// Whether the places logged in the two sessions say the people were apart: both logged a
+    /// place, and no two of them are within ``nearby``. With no place on either side, the time
+    /// alone decides.
+    static func wereApart(_ session: Session, _ other: Session) -> Bool {
+        let mine = places(in: session)
+        let theirs = places(in: other)
+        guard !mine.isEmpty, !theirs.isEmpty else { return false }
+        return !mine.contains { place in theirs.contains { meters(from: place, to: $0) <= nearby } }
+    }
+
+    private static func places(in session: Session) -> [CLLocationCoordinate2D] {
+        (session.doses ?? []).compactMap(\.coordinate)
+    }
+
+    /// The great-circle distance between two places, in meters (haversine). Android has the
+    /// coordinate type and none of CoreLocation's distance.
+    static func meters(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> Double {
+        let radius = 6_371_000.0
+        let lat1 = a.latitude * .pi / 180, lat2 = b.latitude * .pi / 180
+        let dLat = lat2 - lat1, dLon = (b.longitude - a.longitude) * .pi / 180
+        let h = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * radius * asin(min(1, sqrt(h)))
+    }
+
+    /// Whether the Journal asks at all: Settings › Sharing › Ask About Sessions Together.
+    static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: enabledKey) as? Bool ?? true
+    }
+
+    /// The defaults key of ``isEnabled(_:)``.
+    static let enabledKey = "togetherQuestionEnabled"
 
     /// Yes: marks the person in the session.
     static func accept(_ ask: Ask, in context: ModelContext, directory: ProfileDirectory = .shared) throws {

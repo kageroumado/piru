@@ -4674,4 +4674,9 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
         "Журнал остаётся одинаковым на этом устройстве и ещё на %lld твоих устройствах.",
         "Журнал остаётся одинаковым на этом устройстве и ещё на %lld твоих устройствах.",
     ),
+    # Sharing: who a session is with, from the log sheet
+    "With": "С кем",
+    "Who's With You": "Кто с тобой",
+    "Ask About Sessions Together": "Спрашивать о совместных сессиях",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Когда кто-то сделал запись примерно в то же время, что и твоя текущая сессия, и неподалёку, если вы оба указали место, Журнал спрашивает, были ли вы вместе.",
 }

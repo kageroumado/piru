@@ -98,6 +98,7 @@ enum ExportedSettings {
 
     static let standard: [ExportedSetting] = [
         .init(key: SkinGridLayout.storageKey, domain: .standard, kind: .string),
+        .init(key: TogetherQuestion.enabledKey, domain: .standard, kind: .bool),
         .init(key: "injLevelsPersonalMultiplier", domain: .standard, kind: .double),
         .init(key: "injLevelsAutoCalibrate", domain: .standard, kind: .bool),
         .init(key: "injLevelsFitRates", domain: .standard, kind: .bool),

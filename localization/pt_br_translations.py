@@ -4606,4 +4606,9 @@ PT_BR: dict[str, str] = {
     "What they logged around this time shows on the session's graph.": "O que essa pessoa registrou por volta desse horário aparece no gráfico da sessão.",
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "O que essa pessoa registrou por volta desse horário aparece no gráfico da sessão. Quem foi adicionado por um tempo definido sai desta sessão sozinho quando o tempo acaba.",
     "Is your current session with %@?": "Sua sessão atual é com %@?",
+    # Sharing: who a session is with, from the log sheet
+    "With": "Com",
+    "Who's With You": "Quem está com você",
+    "Ask About Sessions Together": "Perguntar sobre sessões juntos",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Quando alguém registrou algo perto do horário da sua sessão atual, e por perto se vocês dois registraram um lugar, o Diário pergunta se vocês estavam juntos.",
 }

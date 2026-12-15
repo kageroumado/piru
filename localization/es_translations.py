@@ -4676,4 +4676,9 @@ ES_ES = {
     "New Profile on This Mac": "Nuevo perfil en este Mac",
     "This Mac": "Este Mac",
     "This Mac only": "Solo este Mac",
+    # Sharing: who a session is with, from the log sheet
+    "With": "Con",
+    "Who's With You": "Quién está contigo",
+    "Ask About Sessions Together": "Preguntar por sesiones juntos",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Cuando alguien registró algo en torno a la hora de tu sesión actual, y cerca si ambos registraron un lugar, el Diario pregunta si estaban juntos.",
 }

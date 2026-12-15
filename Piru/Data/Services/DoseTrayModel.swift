@@ -58,6 +58,12 @@ final class DoseTrayModel {
     /// one (the For chip); `nil` logs into the active profile's journal. Lasts
     /// one log: ``takeRecipient()`` clears it at commit.
     var recipientID: UUID?
+    /// The linked people picked with the With chip, marked as with the owner in the session this
+    /// log's doses join (``SessionAudience``). Lasts one log: ``takeTogether()`` clears it at commit.
+    var together: Set<UUID> = []
+    /// The people already marked in the live session, which a log at ``time`` joins: the With chip
+    /// shows them checked, and a log that opens a session of its own marks them there too.
+    var inSession: Set<UUID> = []
     /// Every staged dose the user has opened inline — multiple can stay
     /// expanded at once, so a complex stack can be composed in one pass.
     var expandedItemIDs: Set<UUID> = []
@@ -91,6 +97,13 @@ final class DoseTrayModel {
     func takeRecipient() -> UUID? {
         defer { recipientID = nil }
         return recipientID
+    }
+
+    /// The people to mark in the session: the ones picked and the ones the chip showed as already
+    /// in it. Handed to the commit and cleared with it.
+    func takeTogether() -> Set<UUID> {
+        defer { together = [] }
+        return together.union(inSession)
     }
 
     /// Re-sync the stored ``isEmpty`` after a count change, notifying only on a

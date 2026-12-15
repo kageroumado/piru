@@ -471,11 +471,34 @@ nonisolated struct TimelineOpeningTarget: Equatable {
     /// Where to cut the slice holding Now into two rows, in slice coordinates:
     /// ``screenFraction`` of a screen above Now, so opening at the lower row's
     /// top lands Now there. `nil` when the strip opens at its top.
+    ///
+    /// The cut moves up into the gap above a session envelope or a stack of bubbles it would run
+    /// through: each row draws its own copy of what it cuts, and glass and material cut in two
+    /// render as two halves that differ. It stays put when that gap is more than
+    /// ``furthestCut`` of a screen above Now, which would open with Now off the screen.
     static func split(_ days: [TimelineDayLayout], viewportHeight: CGFloat) -> (id: Date, y: CGFloat)? {
         guard let (index, nowY) = now(in: days, viewportHeight: viewportHeight) else { return nil }
-        let y = (nowY - screenFraction * viewportHeight).rounded()
+        let ideal = (nowY - screenFraction * viewportHeight).rounded()
+        guard ideal > 0 else { return nil }
+        let clear = clearOfBubbles(ideal, in: days[index])
+        let y = clear > 0 && nowY - clear <= furthestCut * viewportHeight ? clear : ideal
         guard y > 0 else { return nil }
         return (days[index].id, y)
+    }
+
+    /// How far above Now a cut may move to clear the bubbles, as a fraction of the screen.
+    static let furthestCut: CGFloat = 0.7
+    /// Room kept between a cut and the bubbles beside it, for their shadows.
+    private static let cutMargin: CGFloat = 8
+
+    /// `y`, or the top of the nearest gap above it when it falls on an envelope or a stack of bubbles.
+    private static func clearOfBubbles(_ y: CGFloat, in day: TimelineDayLayout) -> CGFloat {
+        let spans = day.envelopes.map { ($0.yStart, $0.yEnd) } + day.cardGroups.map { ($0.topY, $0.bottomY) }
+        var cut = y
+        while let span = spans.first(where: { $0.0 - cutMargin < cut && cut < $0.1 + cutMargin }) {
+            cut = (span.0 - cutMargin).rounded(.down)
+        }
+        return cut
     }
 
     /// The slice holding Now and Now's height in it, when Now sits further

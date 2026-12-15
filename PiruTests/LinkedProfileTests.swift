@@ -506,6 +506,66 @@ struct LinkedProfileTests {
         #expect(TogetherQuestion.ask(about: live, directory: directory, declined: []) == nil)
     }
 
+    @Test
+    func `The With chip marks a linked profile in the session the doses join`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let context = directory.activeContainer.mainContext
+        let recipient = DoseRecipient(
+            profileID: directory.owner.id, context: context, colors: [], recentEntries: [], isActive: true, directory: directory,
+        )
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        recipient.log([(entry: entry, substance: nil)], liveSession: nil, together: [sam])
+
+        let session = try #require(entry.session)
+        #expect(session.audiencePeople == [sam])
+        #expect(session.sharedExperienceID != nil)
+        let saved = try ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>())
+        #expect(saved.map(\.person) == [sam])
+    }
+
+    @Test
+    func `The Journal leaves out someone who logged a place far from the live session's`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -30, directory: directory)
+        let theirs = try theirSession(sam, minutes: -20, directory: directory)
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+
+        // Paris and, 1 km away, still Paris; then Lyon.
+        live.doses?.first?.latitude = 48.8566
+        live.doses?.first?.longitude = 2.3522
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+        theirs.doses?.first?.latitude = 48.8656
+        theirs.doses?.first?.longitude = 2.3522
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+        theirs.doses?.first?.latitude = 45.7640
+        theirs.doses?.first?.longitude = 4.8357
+        #expect(TogetherQuestion.wereApart(live, theirs))
+    }
+
+    @Test
+    func `The Journal asks nothing once the question is switched off`() throws {
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.together.\(UUID().uuidString)"))
+        #expect(TogetherQuestion.isEnabled(defaults))
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -30, directory: directory)
+        try theirSession(sam, minutes: -20, directory: directory)
+        if SyncCoordinator.isConfigured {
+            #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) != nil)
+        }
+        defaults.set(false, forKey: TogetherQuestion.enabledKey)
+        #expect(!TogetherQuestion.isEnabled(defaults))
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) == nil)
+    }
+
     /// Every pass a store takes as it opens, and whether it writes: a pass added without an
     /// answer here fails, and a linked profile takes only the ones that write nothing.
     @Test
