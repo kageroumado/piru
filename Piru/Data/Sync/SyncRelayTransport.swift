@@ -132,7 +132,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 45
-        return URLSession(configuration: configuration)
+        return URLSession(configuration: configuration, delegate: SyncRelayRedirectPolicy(), delegateQueue: nil)
     }
 
     // MARK: SyncTransport
@@ -345,6 +345,13 @@ nonisolated struct SyncRelayTransport: SyncTransport {
     func request(
         _ method: String, _ target: String, body: Data = Data(), timeout: TimeInterval = 30, once: Bool = false,
     ) async throws -> Data {
+        let host: String?
+        if base.scheme == "https", base != Self.defaultBaseURL {
+            guard let endpoint = SyncRelayEndpoint(base.absoluteString) else { throw SyncRelayError.badAnswer }
+            host = endpoint.authority
+        } else {
+            host = nil
+        }
         let signer = RelayRequestSigner(key: identity.signingKey)
         guard let url = URL(string: target, relativeTo: base)?.absoluteURL else { throw SyncRelayError.badAnswer }
         var attempt = 1
@@ -355,7 +362,7 @@ nonisolated struct SyncRelayTransport: SyncTransport {
             request.httpMethod = method
             let time = Int64(clock().timeIntervalSince1970) + clockOffset.seconds
             let headers = try signer.headers(
-                method: method, target: target, body: body, time: time, nonce: RelayRequestSigner.freshNonce(),
+                method: method, target: target, body: body, time: time, nonce: RelayRequestSigner.freshNonce(), host: host,
             )
             for (name, value) in headers {
                 request.setValue(value, forHTTPHeaderField: name)

@@ -23,15 +23,21 @@ An issue in the sync relay's own code goes to
 
 ## What leaves the device
 
-Piru has no analytics and no crash reporting. The one server of ours it talks to is the sync relay, and
-only once you turn on sync or open Add Someone. The rest of this list is Apple's or GitHub's services and
-copies you asked for.
+Piru has no analytics and no crash reporting. By default sync uses `relay.kagerou.glass`. Under
+Settings → Devices & Backup → Your Devices you can select a trusted HTTPS relay on each device.
+Test Connection sends an unsigned GET to `/v1/health` on the address you enter, even with sync off.
+The test checks compatibility, not the operator's identity or retention policy. The operator sees
+your network address, delivery metadata and the pairing information listed below. Journal contents
+stay encrypted. Changing servers does not move pending messages. Sync all devices first, turn sync
+off everywhere, select the same relay on all devices and re-enable sync. People you share with also
+need the same relay. Custom servers must support host-bound auth v2. They receive no push token,
+so open the app to pick up pending changes.
 
 | What | When | Where it goes |
 |---|---|---|
 | Journal changes, your profile name and photo | Sync or sharing is on | Sealed on the device, through the relay, to the devices you chose. The relay cannot read them; what it can see is in [its README](https://github.com/kageroumado/piru-relay#what-the-relay-sees) |
 | A new device's name, platform and public keys, and the journal's id | While you add a device with a code | The relay, which can read them and deletes them after 10 minutes |
-| A push token | Sync is on, on an Apple device | The relay, so Apple can wake the app when a change arrives |
+| A push token | Sync is on, on an Apple device using the default relay | The relay, so Apple can wake the app when a change arrives |
 | The journal's id, its list of devices and the key that lets your other Apple devices join | From when sync is first on, until Remove This Device or Delete Everything | iCloud Keychain, which carries it to devices on your Apple Account |
 | An encrypted backup file | You turned one of Piru's backups on | iCloud Drive, a folder you picked, or the device's own backup |
 | The key to those backups, unless you chose a passphrase | You turned one of Piru's backups on, on an Apple device | iCloud Keychain |

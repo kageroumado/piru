@@ -23,7 +23,7 @@ extension SyncCoordinator {
                 return url
             }
         #endif
-        return relayShips ? SyncRelayTransport.defaultBaseURL : nil
+        return relayShips ? SyncRelayEndpoint.selected(in: .standard) : nil
     }
 
     private nonisolated static let relayJournalKey = "sync.relay.journal"

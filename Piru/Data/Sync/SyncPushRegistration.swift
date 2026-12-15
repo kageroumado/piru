@@ -34,6 +34,8 @@ final class SyncPushRegistration {
     /// it is under way. Answers whether it sent.
     @discardableResult
     func register(over relay: SyncRelayTransport) async throws -> Bool {
+        // Only the built-in service has the credentials for this app's push topic.
+        guard relay.base.scheme != "https" || relay.base == SyncRelayTransport.defaultBaseURL else { return false }
         guard let token else { return false }
         let mailbox = relay.mailbox
         let wanted = (mailbox: mailbox, token: token)

@@ -177,6 +177,13 @@ T = {
     "On %lld devices": ("已在 %lld 台设备上", "已在 %lld 台裝置上"),
     "On this device only": ("仅在本设备上", "僅在本裝置上"),
     "Synced %@": ("%@同步", "%@同步"),
+    "Sync Relay": ("同步中继", "同步中繼"),
+    "Relay URL": ("中继网址", "中繼網址"),
+    "Test Connection": ("测试连接", "測試連線"),
+    "Relay unavailable or incompatible.": ("中继不可用或不兼容。", "中繼無法使用或不相容。"),
+    "Use This Relay": ("使用此中继", "使用此中繼"),
+    "Use Default Relay": ("使用默认中继", "使用預設中繼"),
+    "Let all devices catch up, then turn off sync on each. Set the same trusted HTTPS address on every device before turning sync back on. Custom relays see delivery metadata. Open Piru to receive changes.": ("等所有设备同步完成后，逐一关闭同步。在所有设备上设置相同的可信 HTTPS 地址，再开启同步。自定义中继可查看传输元数据。打开 Piru 以接收更改。", "等所有裝置同步完成後，逐一關閉同步。在所有裝置上設定相同的可信 HTTPS 位址，再開啟同步。自訂中繼可查看傳輸中繼資料。開啟 Piru 以接收變更。"),
     "Your Devices": ("你的设备", "你的裝置"),
     "Only your devices have this journal.": (
         "只有你的设备有这本日记。",
@@ -13155,6 +13162,17 @@ if __name__ == "__main__":
         {
             "Show Everyone on Graph",
             "Shows or hides their curves on the graph",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Sync Relay",
+            "Relay URL",
+            "Test Connection",
+            "Relay unavailable or incompatible.",
+            "Use This Relay",
+            "Use Default Relay",
+            "Let all devices catch up, then turn off sync on each. Set the same trusted HTTPS address on every device before turning sync back on. Custom relays see delivery metadata. Open Piru to receive changes.",
         }
     )
     print("--- Piru main app catalog ---")
