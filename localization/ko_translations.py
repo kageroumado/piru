@@ -4643,4 +4643,9 @@ KO = {
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": "그래프에 모두 표시",
     "Shows or hides their curves on the graph": "그래프에서 이 사람의 곡선을 표시하거나 숨깁니다",
+    "Yes": "예",
+    "No": "아니요",
+    "What they logged around this time shows on the session's graph.": "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다. 정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다.",
+    "Is your current session with %@?": "지금 세션은 %@님과 함께인가요?",
 }

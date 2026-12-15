@@ -4605,4 +4605,9 @@ FR: dict[str, str] = {
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": "Afficher tout le monde sur le graphique",
     "Shows or hides their curves on the graph": "Affiche ou masque ses courbes sur le graphique",
+    "Yes": "Oui",
+    "No": "Non",
+    "What they logged around this time shows on the session's graph.": "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session. Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé.",
+    "Is your current session with %@?": "Ta session en cours est-elle avec %@ ?",
 }

@@ -121477,6 +121477,64 @@
         }
       }
     },
+    "Is your current session with %@?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tu sesión actual es con %@?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tu sesión actual es con %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta session en cours est-elle avec %@ ?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 세션은 %@님과 함께인가요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua sessão atual é com %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая сессия — с %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anki seansın %@ ile mi?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你当前的场次是和%@一起吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前的場次是和%@一起嗎？"
+          }
+        }
+      }
+    },
     "Isomer" : {
       "localizations" : {
         "es" : {
@@ -149905,6 +149963,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NMDA 受體"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아니요"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "否"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "否"
           }
         }
       }
@@ -214219,6 +214335,7 @@
       }
     },
     "Someone added for a set time leaves this session by itself when the time is up." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -255469,6 +255586,122 @@
         }
       }
     },
+    "What they logged around this time shows on the session's graph." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que registró por esas horas se muestra en el gráfico de la sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que registró por esas horas se muestra en el gráfico de la sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que essa pessoa registrou por volta desse horário aparece no gráfico da sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что этот человек записал в это время, показывается на графике сессии."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方在这段时间前后记录的内容会显示在此场次的图表上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。"
+          }
+        }
+      }
+    },
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session. Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사람이 이 시간대에 기록한 내용이 세션 그래프에 표시됩니다. 정해진 시간 동안 추가된 사람은 시간이 지나면 이 세션에서 자동으로 나갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que essa pessoa registrou por volta desse horário aparece no gráfico da sessão. Quem foi adicionado por um tempo definido sai desta sessão sozinho quando o tempo acaba."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что этот человек записал в это время, показывается на графике сессии. Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür. Belirli bir süre için eklenen kişi, süre dolunca bu seanstan kendiliğinden çıkar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方在这段时间前后记录的内容会显示在此场次的图表上。限时加入的成员会在时间到后自行离开此场次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。限時加入的成員會在時間到後自行離開此場次。"
+          }
+        }
+      }
+    },
     "What this number does not include" : {
       "localizations" : {
         "es" : {
@@ -258606,6 +258839,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在細節消失前記下任何有意義的內容。"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是"
           }
         }
       }

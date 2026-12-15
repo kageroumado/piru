@@ -1,11 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// Session menu ▸ Add People: every profile but the one on screen. A local profile is linked by
-/// the session it logged around the same time, and someone with no such session gets a plain line
-/// saying so. A linked profile is added to the session or taken out of it directly
+/// Session menu ▸ Add People: the people the owner was with. A local profile is linked by the
+/// session it logged around the same time, and someone with no such session gets a plain line
+/// saying so. A linked profile is marked in the session or taken out of it directly
 /// (``SessionAudience``), whether or not they logged anything, and their row says what they see of
-/// the journal, since adding them shares nothing by itself.
+/// the journal, since marking them shares nothing by itself.
 struct AddPeopleView: View {
     let sessionID: UUID
 
@@ -31,19 +31,29 @@ struct AddPeopleView: View {
                 }
             }
             if !linked.isEmpty {
+                // A set time is for someone who sees only the sessions they are in: the time takes
+                // them out, and the session with them. Nothing is shared with the others by a mark.
+                let timed = linked.contains { SyncPeopleModel.shared.sees($0.id) == .sessions }
                 Section {
                     ForEach(linked) { person in
+                        let sees = SyncPeopleModel.shared.sees(person.id)
                         AddLinkedPersonRow(
                             profile: person.profile,
                             isAdded: model.audience.contains(person.id),
-                            sees: SyncPeopleModel.shared.sees(person.id),
+                            sees: sees,
                             until: ShareLimitStore.shared.sessionEnd(session: sessionID, person: person.id),
-                            onToggle: { model.toggle(person.id, sessionID: sessionID, context: modelContext) },
+                            onToggle: { model.toggle(person.id, timed: sees == .sessions, sessionID: sessionID, context: modelContext) },
                         )
                     }
-                    ShareDurationMenu(value: Text(model.duration.title)) { model.duration = $0 }
+                    if timed {
+                        ShareDurationMenu(value: Text(model.duration.title)) { model.duration = $0 }
+                    }
                 } footer: {
-                    Text("Someone added for a set time leaves this session by itself when the time is up.")
+                    if timed {
+                        Text("What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.")
+                    } else {
+                        Text("What they logged around this time shows on the session's graph.")
+                    }
                 }
             }
         }
@@ -110,16 +120,17 @@ final class AddPeopleModel {
         }
     }
 
-    /// Adds the linked profile `person` to the session, or takes them out when they are in it.
-    func toggle(_ person: UUID, sessionID: UUID, context: ModelContext) {
+    /// Marks the linked profile `person` in the session, or takes them out when they are in it.
+    /// `timed` adds them for ``duration``.
+    func toggle(_ person: UUID, timed: Bool, sessionID: UUID, context: ModelContext) {
         guard let session = session(sessionID, in: context) else { return }
         do {
             if session.audiencePeople.contains(person) {
-                try SessionAudience.remove(person, from: session)
+                try SessionAudience.remove(person, from: session, directory: ProfileDirectory.shared)
                 ShareLimitStore.shared.setSessionEnd(nil, session: sessionID, person: person)
             } else {
                 try SessionAudience.add(person, to: session)
-                if session.audiencePeople.contains(person) {
+                if timed, session.audiencePeople.contains(person) {
                     ShareLimitStore.shared.setSessionEnd(duration.end(from: .now), session: sessionID, person: person)
                     ShareLimitSweeper.refresh()
                 }
@@ -169,9 +180,8 @@ private struct AddPersonRow: View {
     }
 }
 
-/// A linked profile: a tap adds them to the session or takes them out. The line under the name is
-/// what the owner shares with them, chosen on their page in Sharing. Someone who reads the whole
-/// journal gets every session already, so their row shows them in it and takes no tap.
+/// A linked profile: a tap marks them in the session or takes them out. The line under the name is
+/// what the owner shares with them, chosen on their page in Sharing.
 private struct AddLinkedPersonRow: View {
     let profile: PiruProfile
     let isAdded: Bool
@@ -181,17 +191,11 @@ private struct AddLinkedPersonRow: View {
     let onToggle: () -> Void
 
     var body: some View {
-        if sees == .everything {
-            content(included: true)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isSelected)
-        } else {
-            Button(action: onToggle) {
-                content(included: isAdded)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isAdded ? .isSelected : [])
+        Button(action: onToggle) {
+            content(included: isAdded)
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isAdded ? .isSelected : [])
     }
 
     private func content(included: Bool) -> some View {
@@ -214,7 +218,7 @@ private struct AddLinkedPersonRow: View {
             if included {
                 VStack(alignment: .trailing, spacing: Spacing.xxs) {
                     InSessionLabel()
-                    if let until, sees != .everything {
+                    if let until, sees == .sessions {
                         ShareDurationMenu.value(end: until)
                             .font(.caption)
                             .foregroundStyle(Theme.tertiaryLabel)

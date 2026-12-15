@@ -4527,4 +4527,9 @@ TR: dict[str, str] = {
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": "Herkesi grafikte göster",
     "Shows or hides their curves on the graph": "Eğrilerini grafikte gösterir veya gizler",
+    "Yes": "Evet",
+    "No": "Hayır",
+    "What they logged around this time shows on the session's graph.": "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Bu kişinin o saatlerde kaydettikleri seansın grafiğinde görünür. Belirli bir süre için eklenen kişi, süre dolunca bu seanstan kendiliğinden çıkar.",
+    "Is your current session with %@?": "Şu anki seansın %@ ile mi?",
 }

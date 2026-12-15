@@ -4636,6 +4636,11 @@ ES = {
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": "Mostrar a todos en el gráfico",
     "Shows or hides their curves on the graph": "Muestra u oculta sus curvas en el gráfico",
+    "Is your current session with %@?": "¿Tu sesión actual es con %@?",
+    "Yes": "Sí",
+    "No": "No",
+    "What they logged around this time shows on the session's graph.": "Lo que registró por esas horas se muestra en el gráfico de la sesión.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

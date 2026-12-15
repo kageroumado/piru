@@ -10601,6 +10601,21 @@ T = {
         "限时加入的成员会在时间到后自行离开此场次。",
         "限時加入的成員會在時間到後自行離開此場次。",
     ),
+    # Sharing: who a session was with
+    "Is your current session with %@?": (
+        "你当前的场次是和%@一起吗？",
+        "你目前的場次是和%@一起嗎？",
+    ),
+    "Yes": ("是", "是"),
+    "No": ("否", "否"),
+    "What they logged around this time shows on the session's graph.": (
+        "对方在这段时间前后记录的内容会显示在此场次的图表上。",
+        "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。",
+    ),
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": (
+        "对方在这段时间前后记录的内容会显示在此场次的图表上。限时加入的成员会在时间到后自行离开此场次。",
+        "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。限時加入的成員會在時間到後自行離開此場次。",
+    ),
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": ("在图表上显示所有人", "在圖表上顯示所有人"),
     "Shows or hides their curves on the graph": (
@@ -13155,6 +13170,15 @@ if __name__ == "__main__":
         {
             "Show Everyone on Graph",
             "Shows or hides their curves on the graph",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Is your current session with %@?",
+            "Yes",
+            "No",
+            "What they logged around this time shows on the session's graph.",
+            "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.",
         }
     )
     print("--- Piru main app catalog ---")

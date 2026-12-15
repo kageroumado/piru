@@ -130,8 +130,55 @@ nonisolated enum SharedExperienceReader {
             predicate: #Predicate { $0.sharedExperienceID == target },
             sortBy: [SortDescriptor(\.startDate)],
         )
-        guard let sessions = try? context.fetch(descriptor), let first = sessions.first else { return nil }
+        guard let sessions = try? context.fetch(descriptor), !sessions.isEmpty else { return nil }
+        return snapshot(of: sessions, profileID: profileID, context: context)
+    }
 
+    /// `profileID`'s session in `container` that overlaps `window`, for someone the owner marked
+    /// as with them in a session (``Session/audiencePeople``) whose own session carries no shared
+    /// experience of the owner's. `nil` when they logged nothing around that time.
+    @DatabaseActor
+    static func session(
+        overlapping window: DateInterval,
+        reach: ExperienceReach,
+        profileID: UUID,
+        in container: ModelContainer,
+    ) -> SharedSessionSnapshot? {
+        let context = ModelContext(container)
+        let earliest = window.start.addingTimeInterval(-reach.tolerance - reach.horizon)
+        let latest = window.end.addingTimeInterval(reach.tolerance)
+        let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.startDate >= earliest && $0.startDate <= latest })
+        let candidates = ((try? context.fetch(descriptor)) ?? []).filter { !($0.doses ?? []).isEmpty }
+        let windows = candidates.map(ExperienceReach.window(of:))
+        guard let index = reach.closest(to: window, in: windows) else { return nil }
+        return snapshot(of: [candidates[index]], profileID: profileID, context: context)
+    }
+
+    /// The time each of `container`'s sessions with a dose covers, among those starting from
+    /// `range`'s start (less ``ExperienceReach/horizon``) to its end.
+    @DatabaseActor
+    static func sessionWindows(in container: ModelContainer, around range: DateInterval, reach: ExperienceReach) -> [DateInterval] {
+        let context = ModelContext(container)
+        let earliest = range.start.addingTimeInterval(-reach.tolerance - reach.horizon)
+        let latest = range.end.addingTimeInterval(reach.tolerance)
+        let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.startDate >= earliest && $0.startDate <= latest })
+        return ((try? context.fetch(descriptor)) ?? []).filter { !($0.doses ?? []).isEmpty }.map(ExperienceReach.window(of:))
+    }
+
+    /// The active profile's side of `experienceID`: the time its sessions carrying it cover and
+    /// the people it marked as with them, or `nil` when no session of theirs carries it.
+    @DatabaseActor
+    static func ownSide(experienceID: UUID, in container: ModelContainer) -> (window: DateInterval, people: Set<UUID>)? {
+        let context = ModelContext(container)
+        let target: UUID? = experienceID
+        let sessions = (try? context.fetch(FetchDescriptor<Session>(predicate: #Predicate { $0.sharedExperienceID == target }))) ?? []
+        let windows = sessions.map(ExperienceReach.window(of:))
+        guard let start = windows.map(\.start).min(), let end = windows.map(\.end).max() else { return nil }
+        return (DateInterval(start: start, end: end), sessions.reduce(into: Set()) { $0.formUnion($1.audiencePeople) })
+    }
+
+    private static func snapshot(of sessions: [Session], profileID: UUID, context: ModelContext) -> SharedSessionSnapshot {
+        let first = sessions[0]
         let entries = sessions.flatMap { $0.doses ?? [] }.sorted { $0.timestamp < $1.timestamp }
         let names = Set(entries.map { $0.substance.lowercased() })
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
@@ -160,24 +207,54 @@ nonisolated enum SharedExperienceReader {
         )
     }
 
-    /// One linked session in a store: its id, its experience, and whether it
-    /// holds a dose.
+    /// One linked session in a store: its id, its experience, whether it holds a dose, the time it
+    /// covers, and the people marked as with them in it.
     struct LinkedSession: Hashable, Sendable {
         let sessionID: UUID
         let experienceID: UUID
         let hasDoses: Bool
+        let window: DateInterval
+        let people: Set<UUID>
     }
 
-    /// Every session in `container` that is part of a shared experience.
+    /// Every session in `container` that is part of a shared experience, with the people marked in
+    /// each when `withPeople` (only the active profile's marks are read).
     @DatabaseActor
-    static func linkedSessions(in container: ModelContainer) -> [LinkedSession] {
+    static func linkedSessions(in container: ModelContainer, withPeople: Bool = false) -> [LinkedSession] {
         let context = ModelContext(container)
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.sharedExperienceID != nil })
         let sessions = (try? context.fetch(descriptor)) ?? []
         return sessions.compactMap { session in
             session.sharedExperienceID.map {
-                LinkedSession(sessionID: session.id, experienceID: $0, hasDoses: !(session.doses ?? []).isEmpty)
+                LinkedSession(
+                    sessionID: session.id, experienceID: $0, hasDoses: !(session.doses ?? []).isEmpty,
+                    window: ExperienceReach.window(of: session), people: withPeople ? session.audiencePeople : [],
+                )
             }
         }
+    }
+}
+
+/// How far apart two people's sessions may be and still be one night, as plain values the
+/// readers off the main actor take.
+nonisolated struct ExperienceReach: Hashable, Sendable {
+    /// The gap the clustering always joins doses across.
+    let tolerance: TimeInterval
+    /// The longest a session spans, so older starts are never fetched.
+    let horizon: TimeInterval
+
+    /// The time a session covers: its first dose to its last.
+    static func window(of session: Session) -> DateInterval {
+        let end = max(session.lastDoseDate ?? session.startDate, session.startDate)
+        return DateInterval(start: session.startDate, end: end)
+    }
+
+    /// The index of the candidate within ``tolerance`` of `window` that started closest to it;
+    /// `nil` when none is near enough.
+    func closest(to window: DateInterval, in candidates: [DateInterval]) -> Int? {
+        let reach = DateInterval(start: window.start.addingTimeInterval(-tolerance), end: window.end.addingTimeInterval(tolerance))
+        return candidates.indices
+            .filter { reach.intersects(candidates[$0]) }
+            .min { abs(candidates[$0].start.timeIntervalSince(window.start)) < abs(candidates[$1].start.timeIntervalSince(window.start)) }
     }
 }

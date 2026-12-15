@@ -4581,6 +4581,11 @@ RU = {
     # Sharing: everyone on the session graph
     "Show Everyone on Graph": "Показывать всех на графике",
     "Shows or hides their curves on the graph": "Показывает или скрывает кривые этого человека на графике",
+    "Is your current session with %@?": "Текущая сессия — с %@?",
+    "Yes": "Да",
+    "No": "Нет",
+    "What they logged around this time shows on the session's graph.": "То, что этот человек записал в это время, показывается на графике сессии.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "То, что этот человек записал в это время, показывается на графике сессии. Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает.",
 }
 
 
