@@ -31,6 +31,9 @@ extension DoseNotificationManager {
         let work = Task {
             if let container = modelContainer {
                 await DatabaseSuspension.withResumed {
+                    // A launch into the background runs no launch passes, so the catalog the
+                    // reminders resolve names against is still cold here.
+                    await SubstanceStore.shared.ensureAllLoaded()
                     await syncMedRemindersIfNeeded(container: container)
                     await pendingReplacement?.value
                 }

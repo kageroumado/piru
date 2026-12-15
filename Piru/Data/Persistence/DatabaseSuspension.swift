@@ -43,7 +43,38 @@ nonisolated enum DatabaseSuspension {
             center.addObserver(
                 forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil,
             ) { _ in resume() }
+            // A launch that ``launchedInBackground()`` read as a background one and that
+            // turns out to be the user's: active is always the foreground.
+            center.addObserver(
+                forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil,
+            ) { _ in resume() }
         #endif
+    }
+
+    #if canImport(UIKit) && !os(watchOS)
+        /// Whether this run began in the background (a push or a background task woke the app).
+        /// Such a launch posts no `didEnterBackground`, so this also marks the databases as
+        /// backgrounded. Read once the scene exists: `applicationState` reads `.background` too
+        /// early in a scene app's launch.
+        @MainActor
+        static func launchedInBackground() -> Bool {
+            guard UIApplication.shared.applicationState == .background else { return false }
+            Logger.databaseSuspension.info("Launched in the background: databases suspended outside background work")
+            suspend()
+            return true
+        }
+    #endif
+
+    /// Brings a connection opened just now in line with the suspension. GRDB starts every
+    /// connection unsuspended and follows only the notifications posted after it opens, so one
+    /// opened in the background outside ``withResumed(_:)`` would otherwise take locks into
+    /// suspension. Call right after opening a connection that observes suspension; posting
+    /// again leaves the ones already suspended as they are.
+    static func adoptCurrentState() {
+        state.withLock { state in
+            guard state.isSuspended else { return }
+            NotificationCenter.default.post(name: Database.suspendNotification, object: nil)
+        }
     }
 
     /// The app went to the background: release and refuse database locks, unless background

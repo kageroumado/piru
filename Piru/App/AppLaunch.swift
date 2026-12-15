@@ -497,7 +497,10 @@ enum AppLaunch {
         else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
         return await DatabaseSuspension.withResumed {
-            await SyncCoordinator.shared.runBackgroundPushPass(
+            // A launch into the background runs no launch passes, and a merge resolves substances
+            // (the active session's recovery among them) against the catalog.
+            await SubstanceStore.shared.ensureAllLoaded()
+            return await SyncCoordinator.shared.runBackgroundPushPass(
                 container: journal, eligible: true, stateDirectory: stateDirectory,
             )
         }

@@ -105,6 +105,17 @@ struct PiruApp: App {
         #endif
     }
 
+    #if os(iOS)
+        /// Returns once the app is active: at once if it is.
+        private static func untilActive() async {
+            let activations = NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification)
+            guard UIApplication.shared.applicationState != .active else { return }
+            for await _ in activations {
+                return
+            }
+        }
+    #endif
+
     /// Everything that reads what the app keeps on disk, run once it can be
     /// read: the language and skin choices, the legacy handoff, the journal
     /// store and every store-backed singleton, and the skin purchases.
@@ -175,6 +186,16 @@ struct PiruApp: App {
                 .statusBarHidden(ScreenshotTour.wantsWallpapers)
                 #endif
                 .task {
+                    #if os(iOS)
+                        // A push or background task woke the app: its own handler does that
+                        // work with background time to cover it. The launch passes write the
+                        // journal and sync files with none, and a write still running when iOS
+                        // suspends the app is a 0xdead10cc kill, so they wait for the user.
+                        if DatabaseSuspension.launchedInBackground() {
+                            await Self.untilActive()
+                            guard !Task.isCancelled else { return }
+                        }
+                    #endif
                     await ProtectedData.shared.waitUntilAvailable()
                     guard !AppIdentity.isLegacy, let container = profiles.openedActiveContainer else { return }
                     WidgetCenter.shared.reloadAllTimelines()

@@ -118,6 +118,28 @@ struct DatabaseLockingTests {
         try await queue.write { db in try db.execute(sql: "INSERT INTO t VALUES (1)") }
     }
 
+    /// GRDB starts a connection unsuspended: one opened in the background (the sync state store a
+    /// launch's sync start opens) takes the suspension on adopting it, or writes into suspension.
+    @Test
+    func `A connection opened while suspended is suspended too`() throws {
+        let tempDir = try makeTempDir(named: "piru-suspension-open")
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        var config = Configuration()
+        config.journalMode = .wal
+        config.observesSuspensionNotifications = true
+        DatabaseSuspension.suspend()
+        defer { DatabaseSuspension.resume() }
+        let queue = try DatabaseQueue(path: tempDir.appendingPathComponent("late.sqlite").path, configuration: config)
+        defer { try? queue.close() }
+
+        DatabaseSuspension.adoptCurrentState()
+        #expect(throws: DatabaseError.self) {
+            try queue.write { db in try db.execute(sql: "CREATE TABLE t(x INTEGER)") }
+        }
+        DatabaseSuspension.resume()
+        try queue.write { db in try db.execute(sql: "CREATE TABLE t(x INTEGER)") }
+    }
+
     @Test
     func `The databases suspend when the last background work ends, and only in the background`() {
         var state = DatabaseSuspension.State()
