@@ -528,7 +528,11 @@ struct QuickLogView: View {
         let recentEntries = Array(allEntries)
         let colors = Array(substanceColors)
         let recipientID = tray.takeRecipient()
-        let together = tray.takeTogether()
+        // Who is in the live session now, not when the sheet opened: a session can end while it is open.
+        tray.inSession = TrayCompanions.inSession(at: tray.time, context: context)
+        // The With chip shows only while the doses go into the journal on screen (no recipient);
+        // picks made before For named someone else were hidden, even if that journal can't be opened.
+        let together = recipientID == nil ? tray.takeTogether() : []
 
         // The success haptic + dismiss fire *first*, on this runloop, so the
         // sheet starts sliding away immediately. (Haptic played directly

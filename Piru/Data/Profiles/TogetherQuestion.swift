@@ -52,8 +52,13 @@ enum TogetherQuestion {
         return !mine.contains { place in theirs.contains { meters(from: place, to: $0) <= nearby } }
     }
 
+    /// The session's logged places. An out-of-range coordinate, and 0,0, which an import writes
+    /// for a missing place, are left out: either would read as far from everything.
     private static func places(in session: Session) -> [CLLocationCoordinate2D] {
-        (session.doses ?? []).compactMap(\.coordinate)
+        (session.doses ?? []).compactMap(\.coordinate).filter { place in
+            (-90 ... 90).contains(place.latitude) && (-180 ... 180).contains(place.longitude)
+                && !(place.latitude == 0 && place.longitude == 0)
+        }
     }
 
     /// The great-circle distance between two places, in meters (haversine). Android has the
@@ -66,7 +71,7 @@ enum TogetherQuestion {
         return 2 * radius * asin(min(1, sqrt(h)))
     }
 
-    /// Whether the Journal asks at all: Settings › Sharing › Ask About Sessions Together.
+    /// Whether the Journal asks at all: the Ask About Sessions Together switch in Settings › Profiles.
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: enabledKey) as? Bool ?? true
     }
@@ -100,6 +105,16 @@ enum TogetherQuestion {
         var keys = (defaults.stringArray(forKey: Keys.declined) ?? []).filter { $0 != declined }
         keys.append(declined)
         defaults.set(Array(keys.suffix(Keys.kept)), forKey: Keys.declined)
+    }
+
+    /// Answers of No about `old` hold for `new` too: the later half of a split session, which
+    /// takes the live session's place and would otherwise be asked about afresh.
+    static func carryAnswers(from old: UUID, to new: UUID, defaults: UserDefaults = .standard) {
+        let prefix = "\(old.uuidString)|"
+        for answer in declined(defaults: defaults) where answer.hasPrefix(prefix) {
+            guard let person = UUID(uuidString: String(answer.dropFirst(prefix.count))) else { continue }
+            decline(session: new, person: person, defaults: defaults)
+        }
     }
 
     /// The answers of No this device keeps.

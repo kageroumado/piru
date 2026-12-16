@@ -238,8 +238,24 @@ enum SessionService {
         for dose in moving {
             dose.session = newSession
         }
+        // Both halves were spent with the same people: the later half, often the live one, stays
+        // shared with them, in a shared experience of its own for its graph to find theirs by.
+        let people = session.audiencePeople
+        for person in people {
+            newSession.addToAudience(person)
+        }
+        if !people.isEmpty {
+            newSession.sharedExperienceID = UUID()
+            TogetherQuestion.carryAnswers(from: session.id, to: newSession.id)
+        }
         session.refreshDoseBounds()
         newSession.refreshDoseBounds()
+        if !people.isEmpty {
+            // The shared index reads committed rows: saved before it re-reads, or it caches the
+            // new half without its people until the next change.
+            try? context.save()
+            SharedExperienceStore.shared.invalidate()
+        }
         DoseLogService.shared.changed()
         return newSession
     }
