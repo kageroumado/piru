@@ -10360,7 +10360,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@"
+            "value" : "%1$@、%2$@"
           }
         },
         "ko" : {
@@ -70122,7 +70122,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "効き始め"
+            "value" : "上昇期"
           }
         },
         "ko" : {
@@ -96664,7 +96664,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "経時的な効果：効き始めに上昇し、ピークで横ばいになり、その後低下します。"
+            "value" : "時間とともに変わる効果：上昇期に高まり、ピークで横ばいになり、その後低下します。"
           }
         },
         "ko" : {

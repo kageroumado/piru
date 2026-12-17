@@ -39,7 +39,8 @@ yours and someone else's are being contrasted.
 | Log, logged | 記録する, 記録済み | ログイン |
 | Route | 摂取経路 | 投与経路 |
 | Oral | 経口 | |
-| Onset, come-up | 効き始め | 効果発現, 立ち上がり |
+| Onset | 効き始め | 効果発現 |
+| Come-up | 上昇期 | 立ち上がり |
 | Peak | ピーク | |
 | Offset | 切れ始め | 消退 |
 | Afterglow | 余韻 | 残効 |
