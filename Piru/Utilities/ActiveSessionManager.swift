@@ -1,6 +1,11 @@
 import Foundation
 import SwiftData
 
+private enum Limits {
+    /// How many sessions ``ActiveSessionManager/currentSession(in:)`` reads at a time.
+    static let sessionPage = 8
+}
+
 /// Tracks which substances are currently active (being metabolized),
 /// independent of whether the iOS Live Activity widget is running.
 ///
@@ -67,8 +72,8 @@ final class ActiveSessionManager {
     /// The session "open the current session" means — the accessory pill, the
     /// `piru://day` link, the Mac sidebar's session row and the Add Note
     /// shortcut all resolve through here: the live session, else the latest one
-    /// that has started. A session planned for later never qualifies, however
-    /// late its start.
+    /// that has started and holds a dose. A session planned for later never
+    /// qualifies, however late its start.
     func currentSession(in context: ModelContext) -> Session? {
         if let live = liveSession(in: context) { return live }
         let now = Date.now
@@ -76,8 +81,14 @@ final class ActiveSessionManager {
             predicate: #Predicate { $0.startDate <= now },
             sortBy: [SortDescriptor(\.startDate, order: .reverse)],
         )
-        descriptor.fetchLimit = 1
-        return try? context.fetch(descriptor).first
+        // A session whose doses were all deleted stays as a row, so the latest sessions are read
+        // a page at a time until one holds a dose.
+        descriptor.fetchLimit = Limits.sessionPage
+        while let page = try? context.fetch(descriptor), !page.isEmpty {
+            if let session = page.first(where: { !$0.orderedDoses.isEmpty }) { return session }
+            descriptor.fetchOffset = (descriptor.fetchOffset ?? 0) + page.count
+        }
+        return nil
     }
 
     /// Active substance states for UI display (e.g. session accessory view).

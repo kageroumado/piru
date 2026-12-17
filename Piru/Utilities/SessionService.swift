@@ -218,8 +218,18 @@ enum SessionService {
         }
         // The merged session is shared with the people the target was: taking the source's
         // audience too would show them the target's entries, which nobody chose to share.
+        // The merged session keeps asking when either half did: the target's schedule, else the source's.
+        if target.checkInIntervalMinutes == nil, source.checkInIntervalMinutes != nil {
+            target.checkInIntervalMinutes = source.checkInIntervalMinutes
+            target.checkInOffsetMinutes = source.checkInOffsetMinutes
+            target.checkInFollowsDoses = source.checkInFollowsDoses
+        }
+        endCheckIns(of: source)
         context.delete(source)
         target.refreshDoseBounds()
+        if target.checkInIntervalMinutes != nil {
+            CheckInScheduler.sync(session: target)
+        }
         DoseLogService.shared.changed()
     }
 
@@ -260,6 +270,15 @@ enum SessionService {
         return newSession
     }
 
+    /// Stop a session's check-ins and remove the ones pending. For a session that is about to
+    /// be deleted or holds no dose: nothing in the journal shows it, so its prompts could be
+    /// turned off from nowhere but Settings.
+    static func endCheckIns(of session: Session) {
+        guard session.checkInIntervalMinutes != nil else { return }
+        session.checkInIntervalMinutes = nil
+        CheckInScheduler.sync(session: session)
+    }
+
     /// Move a single `dose` to `target`. The source session is deleted if it
     /// becomes empty, otherwise its `startDate` is refreshed. No-op unless this
     /// device may change the dose and both sessions (``JournalEditor``).
@@ -271,6 +290,7 @@ enum SessionService {
         target.refreshDoseBounds()
         if let source {
             if (source.doses ?? []).isEmpty {
+                endCheckIns(of: source)
                 context.delete(source)
             } else {
                 source.refreshDoseBounds()

@@ -188,7 +188,20 @@ open class MainActivity: AppCompatActivity {
         super.onRestart()
     }
 
-    override fun onSaveInstanceState(outState: android.os.Bundle): Unit = super.onSaveInstanceState(outState)
+    override fun onSaveInstanceState(outState: android.os.Bundle) {
+        super.onSaveInstanceState(outState)
+        // Compose state stays out of the saved instance: the root's is dropped in `setContent`,
+        // and each sheet is a dialog whose own registry holds every list row scrolled past. A
+        // long list in a sheet puts more in the bundle than a binder transaction carries, and
+        // the system ends the process when the activity stops (TransactionTooLargeException).
+        val registry = outState.getBundle(SAVED_STATE_REGISTRY_KEY) ?: return
+        for (key in registry.keySet().toList()) {
+            if (key.startsWith(COMPOSE_STATE_PREFIX)) {
+                registry.remove(key)
+            }
+        }
+        outState.putBundle(SAVED_STATE_REGISTRY_KEY, registry)
+    }
 
     override fun onRestoreInstanceState(bundle: android.os.Bundle) {
         // Usually you restore your state in onCreate(). It is possible to restore it in onRestoreInstanceState() as well, but not very common. (onRestoreInstanceState() is called after onStart(), whereas onCreate() is called before onStart().
@@ -202,6 +215,10 @@ open class MainActivity: AppCompatActivity {
     }
 
     companion object {
+        /// Where androidx.savedstate keeps its registry in an activity's saved instance.
+        private const val SAVED_STATE_REGISTRY_KEY = "androidx.lifecycle.BundlableSavedStateRegistry.key"
+        /// Compose's saved state for a window: "SaveableStateRegistry:<view id>", or ":Dialog:<id>" for a sheet.
+        private const val COMPOSE_STATE_PREFIX = "SaveableStateRegistry:"
     }
 }
 
