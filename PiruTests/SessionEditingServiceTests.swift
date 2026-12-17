@@ -88,6 +88,29 @@ struct SessionEditingServiceTests {
         #expect(DoseLogService.shared.revision == before + 1)
     }
 
+    @Test
+    func `Deleting a session's last dose ends its check-ins`() throws {
+        let store = try makeStore()
+        let (session, doses) = try session(in: store.context, dosesAt: [0])
+        session.checkInIntervalMinutes = CheckInScheduler.Cadence.everyHour.storedMinutes
+
+        SessionEditingService.shared.delete(doses[0], in: store.context)
+
+        #expect(session.checkInIntervalMinutes == nil)
+    }
+
+    @Test
+    func `Deleting one of a session's doses keeps its check-ins`() throws {
+        let store = try makeStore()
+        let (session, doses) = try session(in: store.context, dosesAt: [0, 2])
+        let hourly = CheckInScheduler.Cadence.everyHour.storedMinutes
+        session.checkInIntervalMinutes = hourly
+
+        SessionEditingService.shared.delete(doses[1], in: store.context)
+
+        #expect(session.checkInIntervalMinutes == hourly)
+    }
+
     // MARK: - Retime
 
     @Test

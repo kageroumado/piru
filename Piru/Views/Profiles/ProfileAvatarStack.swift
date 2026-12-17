@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Overlapping avatars for the people in a shared session: up to three, then
@@ -54,6 +55,7 @@ extension View {
 
 private struct SharedSessionIndexRefresh: ViewModifier {
     @Environment(\.profileDirectory) private var directory
+    @Environment(\.modelContext) private var modelContext
 
     func body(content: Content) -> some View {
         content.task(id: TaskKey(
@@ -61,7 +63,15 @@ private struct SharedSessionIndexRefresh: ViewModifier {
             active: directory.activeProfileID,
             profiles: directory.everyone.map(\.id),
         )) {
+            TogetherQuestion.Current.shared.refresh(in: modelContext, directory: directory)
             await SharedExperienceStore.shared.refreshIndex()
+        }
+        .task(id: directory.activeProfileID) {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled else { return }
+                TogetherQuestion.Current.shared.refresh(in: modelContext, directory: directory)
+            }
         }
     }
 

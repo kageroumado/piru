@@ -242,6 +242,9 @@ enum AppLaunch {
         // Sync starts before the waits below: the reminder pass can wait on notification
         // permission until onboarding is done.
         await startSync(container: container)
+        // A share whose end passed while Piru was closed: the sweep from coming forward ran
+        // before sync could read it, so sweep again now that it can.
+        ShareLimitSweeper.refresh()
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
@@ -274,6 +277,9 @@ enum AppLaunch {
         // One-time: break up sessions spanning a day or more into the
         // sessions their rest gaps make.
         SessionService.repairOverlongSessions(in: container.mainContext)
+        // Sessions someone was marked in before marking gave them a shared
+        // experience: without one, the other person's session never shows.
+        SessionAudience.giveMarkedSessionsExperiences(in: container.mainContext)
         // Give every pre-notes summary its place on the session
         // timeline (additive; idempotent). Gated: its walk over every
         // session with a summary only finds new work after a restore
@@ -418,6 +424,10 @@ enum AppLaunch {
         if SyncCoordinator.isConfigured {
             Task(name: "Sync on return") { await SyncCoordinator.shared.resume() }
         }
+        // Reminders to check on the people in a shared session follow every journal from here on.
+        FriendCheckInScheduler.follow()
+        // Shares set to end by themselves whose time passed while away end now.
+        ShareLimitSweeper.refresh()
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
@@ -490,7 +500,10 @@ enum AppLaunch {
         else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
         return await DatabaseSuspension.withResumed {
-            await SyncCoordinator.shared.runBackgroundPushPass(
+            // A launch into the background runs no launch passes, and a merge resolves substances
+            // (the active session's recovery among them) against the catalog.
+            await SubstanceStore.shared.ensureAllLoaded()
+            return await SyncCoordinator.shared.runBackgroundPushPass(
                 container: journal, eligible: true, stateDirectory: stateDirectory,
             )
         }

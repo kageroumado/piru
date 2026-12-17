@@ -76,6 +76,7 @@ enum ExportedSettings {
         .init(key: "stackRedoses", domain: .appGroup, kind: .bool),
         .init(key: "showSessionVitals", domain: .appGroup, kind: .bool),
         .init(key: CheckInScheduler.everySessionKey, domain: .appGroup, kind: .bool),
+        .init(key: FriendCheckInScheduler.enabledKey, domain: .appGroup, kind: .bool),
         .init(key: "timelineZoom", domain: .appGroup, kind: .double),
         .init(key: "timelineCompression", domain: .appGroup, kind: .bool),
         .init(key: "timelinePKCurves", domain: .appGroup, kind: .bool),
@@ -90,12 +91,14 @@ enum ExportedSettings {
         .init(key: LaneModeDefaults.enabledKey, domain: .appGroup, kind: .bool),
         .init(key: LaneModeDefaults.thresholdKey, domain: .appGroup, kind: .int),
         .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
+        .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
         .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]
 
     static let standard: [ExportedSetting] = [
         .init(key: SkinGridLayout.storageKey, domain: .standard, kind: .string),
+        .init(key: TogetherQuestion.enabledKey, domain: .standard, kind: .bool),
         .init(key: "injLevelsPersonalMultiplier", domain: .standard, kind: .double),
         .init(key: "injLevelsAutoCalibrate", domain: .standard, kind: .bool),
         .init(key: "injLevelsFitRates", domain: .standard, kind: .bool),

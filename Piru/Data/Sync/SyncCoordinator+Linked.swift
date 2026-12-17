@@ -29,6 +29,11 @@ nonisolated struct SyncLinkedStatus: Equatable, Sendable {
     var sharers: Set<UUID> {
         Set(linked.map(\.sharer))
     }
+
+    /// What `person` sees of the owner's journal, counting an invite they have not received yet.
+    func sees(_ person: UUID) -> SyncShareScope? {
+        shares[person]?.scope ?? pending[person]?.scope
+    }
 }
 
 /// Linked people (relay protocol, "Linked people"): sharing the owner's journal with a paired

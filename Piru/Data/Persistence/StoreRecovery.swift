@@ -551,14 +551,23 @@ nonisolated enum StoreRecovery {
             let config = probeConfiguration(at: url, allowsSave: allowsSave)
             let container = try ModelContainer(for: Schema(PiruSchema.models), configurations: config)
             let context = ModelContext(container)
-            return userDataModels.reduce(0) { $0 + rowCount(of: $1, in: context) }
+            var total = 0
+            for model in userDataModels {
+                guard let count = rowCount(of: model, in: context) else { return nil }
+                total += count
+            }
+            return total
         } catch {
             return nil
         }
     }
 
-    private static func rowCount<Model: PersistentModel>(of _: Model.Type, in context: ModelContext) -> Int {
-        (try? context.fetchCount(FetchDescriptor<Model>())) ?? 0
+    /// A table's row count, or `nil` when the store failed underneath the read. Core Data answers
+    /// a count that hit an I/O error with `NSNotFound` rather than throwing, and summing that
+    /// overflowed and crashed recovery.
+    private static func rowCount<Model: PersistentModel>(of _: Model.Type, in context: ModelContext) -> Int? {
+        let count = (try? context.fetchCount(FetchDescriptor<Model>())) ?? 0
+        return count == NSNotFound || count < 0 ? nil : count
     }
 
     private static func anyFileExists(at storeURL: URL) -> Bool {

@@ -480,6 +480,7 @@ final class SubstanceStore {
         self.userPrefsDB = Self.openUserPrefs(at: userPrefsDBURL, configuration: prefsConfig)
 
         seedUserPrefsIfNeeded()
+        DatabaseSuspension.adoptCurrentState()
         reloadSourceOrder()
         buildIndexes()
         Logger.substanceStore.info("SubstanceStore opened: \(self.allNames.count) substances, \(self.enabledSourceOrder.count) enabled sources")

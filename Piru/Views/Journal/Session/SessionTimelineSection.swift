@@ -17,6 +17,16 @@ struct SessionTimelineSection: View {
     /// The session's notes on the axis; rated ones add the Shulgin lane.
     var noteMarkers: [NoteMarker] = []
     var onNoteTap: ((UUID) -> Void)?
+    /// The other people drawn on the graph when it shows everyone, for the
+    /// chips under it; empty when it shows the owner alone.
+    var people: [SharedTimelinePerson] = []
+    /// Whether the owner has a curve or marker of their own to switch.
+    var ownHasCurves = true
+    /// Whether the owner has a curve of their own, not only markers.
+    var ownDrawsCurve = true
+    /// Someone else's curve is among `states`.
+    var drawsOthers = false
+    var hiddenLanes: Binding<Set<SharedTimelineMix.Lane>> = .constant([])
 
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
     @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeEnabled = LaneModeDefaults.enabledDefault
@@ -48,7 +58,9 @@ struct SessionTimelineSection: View {
                     vitalsBandEnlarged: timelineEnlarged,
                     focusAroundNow: hasOngoingDose,
                     chartFrame: true,
-                    showsMilestones: CurveMilestonePolicy.allows(states),
+                    // No milestone marks beside someone else's curve: a glyph names a
+                    // phase, never whose, and two people's land on the same minutes.
+                    showsMilestones: !drawsOthers && CurveMilestonePolicy.allows(states),
                     synchronous: true,
                 )
             }
@@ -63,6 +75,9 @@ struct SessionTimelineSection: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .popoverTip(GraphGestureTip())
+            if !people.isEmpty {
+                SharedTimelineLegend(people: people, ownHasCurves: ownHasCurves, ownDrawsCurve: ownDrawsCurve, hidden: hiddenLanes)
+            }
         }
         // The screen's 16pt section gap plus the row's own 8pt bottom margin
         // reads as a hole below a fill-less chart; tighten the gap to compensate.

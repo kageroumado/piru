@@ -146,6 +146,9 @@ struct LockedOpeningIntentTests {
         // The code typed opens a journal with a session: the note opens on it.
         let session = Session(startDate: .now.addingTimeInterval(-3_600))
         after.mainContext.insert(session)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: session.startDate)
+        after.mainContext.insert(dose)
+        dose.session = session
         try after.mainContext.save()
         journal = after
         #expect(await lock.submit("111111") == .accepted)

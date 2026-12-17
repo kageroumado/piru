@@ -257,6 +257,22 @@ struct ActiveSessionRecoveryTests {
     }
 
     @Test
+    func `A session whose doses were all deleted is never the current one`() throws {
+        ActiveSessionManager.shared.clearSession()
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let past = session(at: -20 * 3_600, in: context)
+        let emptied = session(at: -2 * 3_600, in: context)
+        try context.save()
+        for dose in emptied.doses ?? [] {
+            context.delete(dose)
+        }
+        try context.save()
+
+        #expect(ActiveSessionManager.shared.currentSession(in: context)?.id == past.id)
+    }
+
+    @Test
     func `A session planned for later never outranks the live one`() throws {
         ActiveSessionManager.shared.clearSession()
         let container = try makeContainer()

@@ -14,6 +14,9 @@ final class SessionCardActionModel {
     /// A session's only dose — goes straight to the move picker.
     var moveDose: DoseEntry?
     var shareTarget: Session?
+    /// The share sheet's Share With was tapped for this session: the people picker opens once
+    /// that sheet is gone.
+    var sendTarget: UUID?
 
     func rename(_ session: Session) {
         renameDraft = session.title ?? ""
@@ -85,6 +88,9 @@ private struct SessionCardActionsModifier: ViewModifier {
     @Bindable var model: SessionCardActionModel
     let colors: [SubstanceColor]
 
+    @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
+
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
 
     private var renameIsPresented: Binding<Bool> {
@@ -109,13 +115,21 @@ private struct SessionCardActionsModifier: ViewModifier {
                 MoveDosesSheet(session: session)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(item: $model.shareTarget) { session in
+            .sheet(item: $model.shareTarget, onDismiss: {
+                guard let id = model.sendTarget else { return }
+                model.sendTarget = nil
+                navigator.present(.shareSession(sessionID: id))
+            }) { session in
                 SessionShareSheet(
                     title: session.title ?? "",
                     dateText: SessionDateTitle.full(session.startDate),
                     entries: session.orderedDoses,
                     colors: colors,
                     stackRedoses: stackRedoses,
+                    onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
+                        model.sendTarget = session.id
+                        model.shareTarget = nil
+                    },
                 )
             }
     }

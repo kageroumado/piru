@@ -26,6 +26,9 @@ struct ProfilesSettingsView: View {
             if !people.isEmpty || !waiting.isEmpty {
                 PeopleSection(people: people, waiting: waiting)
             }
+            if !people.isEmpty {
+                AskTogetherSection()
+            }
         }
         .themedPage()
         .navigationTitle("Profiles")

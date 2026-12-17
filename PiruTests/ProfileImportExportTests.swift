@@ -427,8 +427,20 @@ struct LogForTests {
         let existing = UUID()
         let theirs = Session(startDate: .now)
         theirs.sharedExperienceID = existing
-        SharedExperienceLink.link([theirs], to: live)
+        SharedExperienceLink.link([theirs], to: live, adopting: true)
         #expect(live.sharedExperienceID == existing)
+        #expect(theirs.sharedExperienceID == existing)
+    }
+
+    @Test
+    func `Linking to a linked person's session never takes their shared experience`() {
+        let live = Session(startDate: .now)
+        let existing = UUID()
+        let theirs = Session(startDate: .now)
+        theirs.sharedExperienceID = existing
+        SharedExperienceLink.link([theirs], to: live, adopting: false)
+        #expect(live.sharedExperienceID != nil)
+        #expect(live.sharedExperienceID != existing)
         #expect(theirs.sharedExperienceID == existing)
     }
 }

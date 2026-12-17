@@ -22,7 +22,12 @@ struct ProfileRoot<Content: View>: View {
                 .id(ProfileRootIdentity(profile: directory.activeProfileID, storeEpoch: directory.storeEpoch))
                 .modelContainer(container)
         } else {
-            JournalLockedView()
+            // In the skin's appearance: iOS keeps a snapshot of this screen for the app switcher
+            // when a push wakes Piru on a locked phone, and a light one shows under a dark skin.
+            SkinnedRoot {
+                JournalLockedView()
+                    .skinBackdrop()
+            }
         }
     }
 }

@@ -139,7 +139,7 @@ final class SyncPeopleModel {
 
     /// What `person` sees of the owner's journal, counting an invite they have not received yet.
     func sees(_ person: UUID) -> SyncShareScope? {
-        scope(of: person) ?? status.pending[person]?.scope
+        status.sees(person)
     }
 
     /// The people the owner's journal is shared with now, by pairing id.

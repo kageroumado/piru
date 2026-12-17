@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 #if os(Android)
@@ -83,6 +84,9 @@ import SwiftUI
                     }
                 }
                 .listRowBackground(CardBackground())
+                if directory.showsSyncedOwnerJournal, !people.isEmpty {
+                    AskTogetherSection()
+                }
                 YourNameSection()
             }
             .task(id: directory.showsSyncedOwnerJournal) {
@@ -94,3 +98,19 @@ import SwiftUI
         }
     }
 #endif
+
+/// Whether the Journal asks "Is your current session with…?" when someone logged around then.
+struct AskTogetherSection: View {
+    @AppStorage(TogetherQuestion.enabledKey) private var asks = true
+    @Environment(\.modelContext) private var modelContext
+
+    var body: some View {
+        Section {
+            Toggle("Ask About Sessions Together", isOn: $asks)
+                .onChange(of: asks) { TogetherQuestion.Current.shared.refresh(in: modelContext) }
+        } footer: {
+            Text("When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.")
+        }
+        .listRowBackground(CardBackground())
+    }
+}

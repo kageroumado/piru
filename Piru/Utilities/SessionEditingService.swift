@@ -71,8 +71,9 @@ final class SessionEditingService {
         withAnimation {
             context.delete(entry)
         }
-        if session?.isEditableHere == true {
-            session?.refreshDoseBounds()
+        if let session, session.isEditableHere {
+            session.refreshDoseBounds()
+            Self.settleCheckIns(of: session)
         }
 
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
@@ -84,6 +85,16 @@ final class SessionEditingService {
         )
         DoseLogService.shared.changed()
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
+    }
+
+    /// Bring a session's check-ins to its doses after one was deleted: a session
+    /// left with no dose stops asking, and any other asks from its new last dose.
+    private static func settleCheckIns(of session: Session) {
+        if session.orderedDoses.isEmpty {
+            SessionService.endCheckIns(of: session)
+        } else if session.checkInIntervalMinutes != nil {
+            CheckInScheduler.sync(session: session)
+        }
     }
 
     /// `entry`'s timestamp moved from `previous`: settle its session (see

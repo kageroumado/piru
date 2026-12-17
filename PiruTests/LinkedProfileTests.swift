@@ -320,7 +320,7 @@ struct LinkedProfileTests {
         try SessionAudience.add(alice.id, to: session, directory: directory)
         #expect(session.audiencePeople == [sam])
 
-        try SessionAudience.remove(sam, from: session)
+        try SessionAudience.remove(sam, from: session, directory: directory)
         #expect(session.audiencePeople.isEmpty)
         #expect(try context.fetch(FetchDescriptor<SessionAudienceMember>()).isEmpty)
 
@@ -328,8 +328,23 @@ struct LinkedProfileTests {
         #expect(!SessionAudience.canHold(sam, directory: directory))
     }
 
+    /// Add People is offered with a linked person, whatever they see of the journal.
+    @Test
+    func `Add People is offered for a linked person who sees everything`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        guard SyncCoordinator.isConfigured else {
+            #expect(!SessionAudience.offersAddPeople(directory: directory))
+            return
+        }
+        // Someone who sees the whole journal is still offered: adding marks who the owner was with.
+        #expect(SessionAudience.offersAddPeople(directory: directory))
+    }
+
     /// A dose logged For a linked profile during the owner's live session joins their session to it
-    /// as one shared experience and adds them to the live session's audience.
+    /// as one shared experience and adds them to the live session's audience. Taking them out takes
+    /// the owner's experience out of their journal, so the session stops reaching them.
     @Test
     func `The For chip adds a linked profile to the live session's audience`() throws {
         let fixture = try makeFixture()
@@ -351,6 +366,517 @@ struct LinkedProfileTests {
         let saved = try #require(ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>()).first)
         #expect(saved.person == sam)
         #expect(saved.session?.id == live.id)
+
+        try SessionAudience.remove(sam, from: live, directory: directory)
+        #expect(live.sharedExperienceID == nil)
+        let after = try #require(directory.container(for: sam, writable: false)).mainContext
+        let theirsAfter = try after.fetch(FetchDescriptor<Session>()).compactMap(\.sharedExperienceID)
+        #expect(theirsAfter.count == 1)
+        #expect(!theirsAfter.contains(experience))
+    }
+
+    /// A session of `person`'s in their journal: one dose, `minutes` from now.
+    @discardableResult
+    private func theirSession(
+        _ person: UUID, minutes: Double, experience: UUID? = nil, directory: ProfileDirectory,
+    ) throws -> Session {
+        let container = try #require(directory.container(for: person, writable: true))
+        let context = container.mainContext
+        let when = Date.now.addingTimeInterval(minutes * 60)
+        let session = Session(startDate: when)
+        session.sharedExperienceID = experience
+        context.insert(session)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100, timestamp: when)
+        context.insert(dose)
+        dose.session = session
+        session.refreshDoseBounds()
+        try ProfileScope.$pinned.withValue(person) { try context.save() }
+        return session
+    }
+
+    /// The owner's session with one dose, `minutes` from now.
+    private func ownSession(minutes: Double, directory: ProfileDirectory) throws -> Session {
+        let context = directory.activeContainer.mainContext
+        let when = Date.now.addingTimeInterval(minutes * 60)
+        let session = Session(startDate: when)
+        context.insert(session)
+        let dose = DoseEntry(substance: "Caffeine", amount: 100, timestamp: when)
+        context.insert(dose)
+        dose.session = session
+        session.refreshDoseBounds()
+        try context.save()
+        return session
+    }
+
+    /// Marking someone the owner was with shows the session they logged around then on the graph
+    /// and the Journal row, with nothing written to their journal; taking them out ends it.
+    @Test
+    func `Marking a linked profile shows their session from that time`() async throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let mine = try ownSession(minutes: -60, directory: directory)
+        let theirs = try theirSession(sam, minutes: -50, directory: directory)
+        try theirSession(sam, minutes: -60 * 30, directory: directory)
+
+        try SessionAudience.add(sam, to: mine, directory: directory)
+        let experience = try #require(mine.sharedExperienceID)
+        #expect(theirs.sharedExperienceID == nil)
+
+        let store = SharedExperienceStore(directory: directory)
+        let participants = await store.participants(for: experience)
+        #expect(participants.map(\.id) == [sam])
+        #expect(participants.first?.snapshot.sessionID == theirs.id)
+        await store.refreshIndex()
+        #expect(store.participantsBySession == [mine.id: [sam]])
+
+        try SessionAudience.remove(sam, from: mine, directory: directory)
+        #expect(mine.sharedExperienceID == nil)
+        store.invalidate()
+        await store.refreshIndex()
+        #expect(store.participantsBySession.isEmpty)
+    }
+
+    /// A session someone was marked in before marking gave it a shared experience gets one at
+    /// launch, so the other person's session shows on it; an unmarked session gets none.
+    @Test
+    func `A marked session without a shared experience gets one at launch`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let marked = try ownSession(minutes: -120, directory: directory)
+        let alone = try ownSession(minutes: -60 * 30, directory: directory)
+        marked.addToAudience(fixture.link.sharer)
+        try directory.activeContainer.mainContext.save()
+        #expect(marked.sharedExperienceID == nil)
+
+        SessionAudience.giveMarkedSessionsExperiences(in: directory.activeContainer.mainContext)
+        #expect(marked.sharedExperienceID != nil)
+        #expect(alone.sharedExperienceID == nil)
+    }
+
+    /// Someone who marked the owner first carries a shared experience on their session. Marking them
+    /// back never takes their id, which would send the session to whoever else's journal carries
+    /// it, and they still show by time.
+    @Test
+    func `Marking a linked profile never takes the experience their session carries`() async throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let theirID = UUID()
+        let mine = try ownSession(minutes: -60, directory: directory)
+        let theirs = try theirSession(sam, minutes: -40, experience: theirID, directory: directory)
+
+        try SessionAudience.add(sam, to: mine, directory: directory)
+        let experience = try #require(mine.sharedExperienceID)
+        #expect(experience != theirID)
+        #expect(await SharedExperienceStore(directory: directory).participants(for: experience).map(\.id) == [sam])
+
+        try SessionAudience.remove(sam, from: mine, directory: directory)
+        #expect(mine.sharedExperienceID == nil)
+        #expect(theirs.sharedExperienceID == theirID)
+        #expect(TogetherQuestion.declined().contains(TogetherQuestion.key(session: mine.id, person: sam)))
+    }
+
+    /// The Journal asks whether the live session is with someone who logged around then, until it
+    /// is answered: Yes marks them, No keeps it from coming back for that session.
+    @Test
+    func `The Journal asks about someone who logged around the live session`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -30, directory: directory)
+        guard SyncCoordinator.isConfigured else {
+            #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+            return
+        }
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+
+        try theirSession(sam, minutes: -20, directory: directory)
+        let ask = try #require(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults))
+        #expect(ask.sessionID == live.id && ask.person.id == sam)
+        let no: Set = [TogetherQuestion.key(session: live.id, person: sam)]
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: no, defaults: fixture.defaults) == nil)
+
+        try TogetherQuestion.accept(ask, in: directory.activeContainer.mainContext, directory: directory)
+        #expect(live.audiencePeople == [sam])
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+    }
+
+    @Test
+    func `The With chip marks a linked profile in the session the doses join`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let context = directory.activeContainer.mainContext
+        let recipient = DoseRecipient(
+            profileID: directory.owner.id, context: context, colors: [], recentEntries: [], isActive: true, directory: directory,
+        )
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        recipient.log([(entry: entry, substance: nil)], liveSession: nil, together: [sam])
+
+        let session = try #require(entry.session)
+        #expect(session.audiencePeople == [sam])
+        #expect(session.sharedExperienceID != nil)
+        let saved = try ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>())
+        #expect(saved.map(\.person) == [sam])
+    }
+
+    @Test
+    func `The Journal leaves out someone who logged a place far from the live session's`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -30, directory: directory)
+        let theirs = try theirSession(sam, minutes: -20, directory: directory)
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+
+        // Paris and, 1 km away, still Paris; then Lyon.
+        live.doses?.first?.latitude = 48.8566
+        live.doses?.first?.longitude = 2.3522
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+        theirs.doses?.first?.latitude = 48.8656
+        theirs.doses?.first?.longitude = 2.3522
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+        theirs.doses?.first?.latitude = 45.7640
+        theirs.doses?.first?.longitude = 4.8357
+        #expect(TogetherQuestion.wereApart(live, theirs))
+    }
+
+    @Test
+    func `The Journal asks nothing once the question is switched off`() throws {
+        let suite = "piru.tests.together.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(TogetherQuestion.isEnabled(defaults))
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -30, directory: directory)
+        try theirSession(sam, minutes: -20, directory: directory)
+        if SyncCoordinator.isConfigured {
+            #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) != nil)
+        }
+        defaults.set(false, forKey: TogetherQuestion.enabledKey)
+        #expect(!TogetherQuestion.isEnabled(defaults))
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) == nil)
+    }
+
+    /// A second paired person beside the fixture's.
+    private func pairAnother(_ name: String, directory: ProfileDirectory) throws -> UUID {
+        let identity = ShareIdentity.make()
+        return try directory.savePerson(
+            personID: identity.personID, name: name, avatar: .monogram(for: name),
+            publicKey: identity.publicKey.rawRepresentation, pairedAs: directory.owner.id,
+        ).id
+    }
+
+    private func recipient(_ directory: ProfileDirectory) -> DoseRecipient {
+        DoseRecipient(
+            profileID: directory.owner.id, context: directory.activeContainer.mainContext, colors: [], recentEntries: [],
+            isActive: true, directory: directory,
+        )
+    }
+
+    /// A log whose doses fall in two sessions, one from yesterday, marks the people in both.
+    @Test
+    func `The With chip marks every session a log spans`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let now = DoseEntry(substance: "Caffeine", amount: 100)
+        let yesterday = DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now.addingTimeInterval(-30 * 3600))
+        recipient(directory).log([(entry: now, substance: nil), (entry: yesterday, substance: nil)], liveSession: nil, together: [sam])
+
+        let sessions = try [#require(now.session), #require(yesterday.session)]
+        #expect(sessions[0].id != sessions[1].id)
+        for session in sessions {
+            #expect(session.audiencePeople == [sam])
+            #expect(session.sharedExperienceID != nil)
+        }
+    }
+
+    /// A dose that joins a session already in a shared experience leaves the session its id:
+    /// changing it would take the session out of what the other person's graph found it by.
+    @Test
+    func `The With chip keeps the shared experience a session already has`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let experience = UUID()
+        let live = try ownSession(minutes: -20, directory: directory)
+        live.sharedExperienceID = experience
+        try directory.activeContainer.mainContext.save()
+
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        recipient(directory).log([(entry: entry, substance: nil)], liveSession: live, together: [sam])
+
+        #expect(entry.session?.id == live.id)
+        #expect(live.sharedExperienceID == experience)
+        #expect(live.audiencePeople == [sam])
+    }
+
+    /// Someone this device holds no pairing with is never marked, and the session gets no shared
+    /// experience for them.
+    @Test
+    func `The With chip marks nobody who is not paired`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        recipient(directory).log([(entry: entry, substance: nil)], liveSession: nil, together: [UUID()])
+
+        let session = try #require(entry.session)
+        #expect(session.audiencePeople.isEmpty)
+        #expect(session.sharedExperienceID == nil)
+        let saved = try ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>())
+        #expect(saved.isEmpty)
+    }
+
+    /// Picking someone already in the session writes no second row for them.
+    @Test
+    func `The With chip marks someone already in the session once`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let live = try ownSession(minutes: -20, directory: directory)
+        try SessionAudience.add(sam, to: live, directory: directory)
+
+        let entry = DoseEntry(substance: "Caffeine", amount: 100)
+        recipient(directory).log([(entry: entry, substance: nil)], liveSession: live, together: [sam])
+
+        let saved = try ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>())
+        #expect(saved.map(\.person) == [sam])
+    }
+
+    @Test
+    func `The Journal asks nothing without a live session`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        try theirSession(fixture.link.sharer, minutes: -20, directory: fixture.directory)
+        #expect(TogetherQuestion.ask(about: nil, directory: fixture.directory, declined: [], defaults: fixture.defaults) == nil)
+    }
+
+    /// Their session already carries the live session's shared experience (the For chip logged it
+    /// for them): they are in it, so there is nothing to ask.
+    @Test
+    func `The Journal leaves out someone already in the live session's experience`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let experience = UUID()
+        let live = try ownSession(minutes: -30, directory: directory)
+        live.sharedExperienceID = experience
+        try directory.activeContainer.mainContext.save()
+        let theirs = try theirSession(sam, minutes: -20, experience: experience, directory: directory)
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+
+        guard SyncCoordinator.isConfigured else { return }
+        theirs.sharedExperienceID = UUID()
+        try ProfileScope.$pinned.withValue(sam) { try theirs.modelContext?.save() }
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults)?.person.id == sam)
+    }
+
+    /// Someone who logged the day before is not asked about: only a session around the live one's
+    /// time counts.
+    @Test
+    func `The Journal leaves out someone who logged a day apart`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let live = try ownSession(minutes: -30, directory: directory)
+        try theirSession(fixture.link.sharer, minutes: -60 * 26, directory: directory)
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+    }
+
+    /// A place on one side only says nothing about being apart, and one near pair among several
+    /// places is enough to be together.
+    @Test
+    func `Places decide apart only when no pair of them is near`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let live = try ownSession(minutes: -30, directory: directory)
+        let theirs = try theirSession(fixture.link.sharer, minutes: -20, directory: directory)
+
+        live.doses?.first?.latitude = 48.8566
+        live.doses?.first?.longitude = 2.3522
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+
+        // A place with half a coordinate is no place.
+        theirs.doses?.first?.latitude = 45.7640
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+        theirs.doses?.first?.longitude = 4.8357
+        #expect(TogetherQuestion.wereApart(live, theirs))
+
+        // They logged once in Lyon and once beside the owner.
+        let beside = DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now.addingTimeInterval(-10 * 60))
+        beside.latitude = 48.8600
+        beside.longitude = 2.3500
+        theirs.modelContext?.insert(beside)
+        beside.session = theirs
+        #expect(!TogetherQuestion.wereApart(live, theirs))
+    }
+
+    /// Taking out one of two people leaves the session in its shared experience; taking out the
+    /// last ends it, and No is recorded for each.
+    @Test
+    func `Taking out one of two people keeps the session's experience`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let ely = try pairAnother("Ely", directory: directory)
+        let mine = try ownSession(minutes: -60, directory: directory)
+        try SessionAudience.add(sam, to: mine, directory: directory)
+        try SessionAudience.add(ely, to: mine, directory: directory)
+        let experience = try #require(mine.sharedExperienceID)
+
+        try SessionAudience.remove(sam, from: mine, directory: directory)
+        #expect(mine.audiencePeople == [ely])
+        #expect(mine.sharedExperienceID == experience)
+
+        try SessionAudience.remove(ely, from: mine, directory: directory)
+        #expect(mine.audiencePeople.isEmpty)
+        #expect(mine.sharedExperienceID == nil)
+        let declined = TogetherQuestion.declined()
+        #expect(declined.contains(TogetherQuestion.key(session: mine.id, person: sam)))
+        #expect(declined.contains(TogetherQuestion.key(session: mine.id, person: ely)))
+    }
+
+    /// The launch pass gives an id once; the next launch leaves it, so the other person's graph
+    /// keeps finding the session.
+    @Test
+    func `The launch pass keeps the experience it gave`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let context = fixture.directory.activeContainer.mainContext
+        let marked = try ownSession(minutes: -120, directory: fixture.directory)
+        marked.addToAudience(fixture.link.sharer)
+        try context.save()
+
+        SessionAudience.giveMarkedSessionsExperiences(in: context)
+        let given = try #require(marked.sharedExperienceID)
+        SessionAudience.giveMarkedSessionsExperiences(in: context)
+        #expect(marked.sharedExperienceID == given)
+    }
+
+    /// Splitting a session someone is marked in keeps them in both halves; the later half, often
+    /// the live one, gets a shared experience of its own.
+    @Test
+    func `Splitting a marked session keeps the people in both halves`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let context = directory.activeContainer.mainContext
+        let session = try ownSession(minutes: -120, directory: directory)
+        let later = DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now.addingTimeInterval(-30 * 60))
+        context.insert(later)
+        later.session = session
+        session.refreshDoseBounds()
+        try SessionAudience.add(sam, to: session, directory: directory)
+        let experience = try #require(session.sharedExperienceID)
+
+        let half = try #require(SessionService.split(session, at: later, in: context))
+        try context.save()
+        #expect(session.audiencePeople == [sam])
+        #expect(half.audiencePeople == [sam])
+        #expect(session.sharedExperienceID == experience)
+        #expect(half.sharedExperienceID != nil && half.sharedExperienceID != experience)
+    }
+
+    @Test
+    func `Splitting an unmarked session marks nobody`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let context = fixture.directory.activeContainer.mainContext
+        let session = try ownSession(minutes: -120, directory: fixture.directory)
+        let later = DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now.addingTimeInterval(-30 * 60))
+        context.insert(later)
+        later.session = session
+        session.refreshDoseBounds()
+
+        let half = try #require(SessionService.split(session, at: later, in: context))
+        #expect(half.audiencePeople.isEmpty)
+        #expect(half.sharedExperienceID == nil)
+    }
+
+    /// Someone paired whose journal is not shared with the owner has no session to match: the
+    /// Journal never asks about them.
+    @Test
+    func `The Journal asks only about people who share their journal`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        _ = try pairAnother("Ely", directory: directory)
+        let live = try ownSession(minutes: -30, directory: directory)
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults) == nil)
+    }
+
+    /// An answer of No about one person moves the question to the next.
+    @Test
+    func `The Journal moves on to the next person after No`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = fixture.link.sharer
+        let ely = try pairAnother("Ely", directory: directory)
+        SyncLinkedSharers.record([
+            fixture.link,
+            SyncLinkedJournal(journal: UUID(), sharer: ely, me: UUID(), sharerName: "Ely", sharerKey: Data(repeating: 1, count: 32)),
+        ])
+        let live = try ownSession(minutes: -30, directory: directory)
+        try theirSession(sam, minutes: -20, directory: directory)
+        try theirSession(ely, minutes: -25, directory: directory)
+        guard SyncCoordinator.isConfigured else { return }
+
+        let first = try #require(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: fixture.defaults))
+        let no: Set = [TogetherQuestion.key(session: live.id, person: first.person.id)]
+        let second = try #require(TogetherQuestion.ask(about: live, directory: directory, declined: no, defaults: fixture.defaults))
+        #expect(Set([first.person.id, second.person.id]) == [sam, ely])
+        let both = no.union([TogetherQuestion.key(session: live.id, person: second.person.id)])
+        #expect(TogetherQuestion.ask(about: live, directory: directory, declined: both, defaults: fixture.defaults) == nil)
+    }
+
+    /// 0,0 and out-of-range coordinates are no place: a session holding only those is judged by
+    /// time, never as far from everything.
+    @Test
+    func `A place of 0,0 or out of range says nothing about being apart`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let live = try ownSession(minutes: -30, directory: directory)
+        let theirs = try theirSession(fixture.link.sharer, minutes: -20, directory: directory)
+        live.doses?.first?.latitude = 48.8566
+        live.doses?.first?.longitude = 2.3522
+
+        for (latitude, longitude) in [(0.0, 0.0), (91.0, 2.0), (48.0, 200.0), (Double.nan, 2.0)] {
+            theirs.doses?.first?.latitude = latitude
+            theirs.doses?.first?.longitude = longitude
+            #expect(!TogetherQuestion.wereApart(live, theirs), "\(latitude), \(longitude)")
+        }
+    }
+
+    /// Yes after the session is gone (deleted, or merged away) writes nothing and throws nothing.
+    @Test
+    func `Yes writes nothing for a session that is gone`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let sam = try #require(directory.person(id: fixture.link.sharer))
+        try TogetherQuestion.accept(.init(sessionID: UUID(), person: sam), in: directory.activeContainer.mainContext, directory: directory)
+        #expect(try ModelContext(directory.activeContainer).fetch(FetchDescriptor<SessionAudienceMember>()).isEmpty)
     }
 
     /// Every pass a store takes as it opens, and whether it writes: a pass added without an

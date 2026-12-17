@@ -80,6 +80,7 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
         } else {
             queue = try DatabaseQueue(configuration: configuration)
         }
+        DatabaseSuspension.adoptCurrentState()
         try Self.migrator.migrate(queue)
     }
 

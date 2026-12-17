@@ -1,10 +1,16 @@
 import SwiftData
 import SwiftUI
 
-/// Session menu ▸ Share With: choose paired people, then send the sealed file
+/// Share Session ▸ Share With: choose paired people, then send the sealed file
 /// through the share sheet (AirDrop, Messages, any app).
 struct ShareSessionView: View {
     let sessionID: UUID
+
+    /// Whether the share sheet offers sending session `id`: the owner's own session, which this
+    /// device may change, with someone paired to send it to.
+    static func isOffered(for id: UUID, directory: ProfileDirectory) -> Bool {
+        !directory.showsLinkedProfile && directory.canEditShown(id) && !directory.people.isEmpty
+    }
 
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator

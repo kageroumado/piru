@@ -269,6 +269,14 @@
                 ScanFixtures.tourFixture = "concerta"
                 stage.push(.tool(.identify), in: .tools)
             },
+            // The shared night with Show Everyone on Graph on: Alice's and Bob's
+            // curves beside the owner's, and the chips that switch each person.
+            // `pipeline/screenshots.py --persona sharedNight`.
+            Screen(name: "shared-everyone", persona: "sharedNight") { stage in
+                guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
+                stage.setShared(SessionGraphDefaults.everyoneKey, true)
+                stage.push(.session(id: id), in: .journal)
+            },
         ]
 
         /// Every chart surface, in each state a reviewer must see: each range,

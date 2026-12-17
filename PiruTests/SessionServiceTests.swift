@@ -290,6 +290,45 @@ struct SessionServiceTests {
     }
 
     @Test
+    func `Merge keeps the source's check-in schedule when the target has none`() throws {
+        let context = try makeContext()
+        // Days back, so no check-in of either session is still ahead to schedule.
+        let a = insert(context, hoursFromNow: -200)
+        SessionService.assignSession(for: a, in: context)
+        let b = insert(context, hoursFromNow: -160)
+        SessionService.assignSession(for: b, in: context)
+        let target = try #require(a.session)
+        let source = try #require(b.session)
+        source.checkInIntervalMinutes = CheckInScheduler.Cadence.custom.storedMinutes
+        source.checkInOffsetMinutes = [30, 90]
+
+        SessionService.merge(source, into: target, in: context)
+
+        #expect(target.checkInIntervalMinutes == CheckInScheduler.Cadence.custom.storedMinutes)
+        #expect(target.checkInOffsetMinutes == [30, 90])
+    }
+
+    @Test
+    func `Moving a session's only dose away ends that session's check-ins`() throws {
+        let context = try makeContext()
+        let a = insert(context, hoursFromNow: -200)
+        SessionService.assignSession(for: a, in: context)
+        let b = insert(context, hoursFromNow: -160)
+        SessionService.assignSession(for: b, in: context)
+        let target = try #require(a.session)
+        let source = try #require(b.session)
+        let hourly = CheckInScheduler.Cadence.everyHour.storedMinutes
+        source.checkInIntervalMinutes = hourly
+        target.checkInIntervalMinutes = hourly
+
+        SessionService.move(b, to: target, in: context)
+
+        #expect(source.checkInIntervalMinutes == nil)
+        #expect(target.checkInIntervalMinutes == hourly)
+        #expect(try sessions(context).count == 1)
+    }
+
+    @Test
     func `Merge with previous preserves both sessions' timeline notes after saving`() throws {
         let context = try makeContext()
         let earlier = insert(context, hoursFromNow: 0)

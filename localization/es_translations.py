@@ -4615,6 +4615,32 @@ ES = {
     "Your journal, profiles, medications, inventory, and quick-log shortcuts": "Tu diario, perfiles, medicamentos, inventario y atajos del Registro rápido",
     "Your other devices' entries are coming over. To undo, open Your Devices.": "Están llegando los registros de tus otros dispositivos. Para deshacerlo, abre Tus dispositivos.",
     "Your preferences, without the journal.": "Tus preferencias, sin el diario.",
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": "Ver cómo están tus amigos",
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": "En una sesión compartida, un recordatorio para ver cómo está cada persona, en los puntos de inflexión de lo que registró. Se aplican Seguimientos y Horas de silencio.",
+    "Check on %@": "Pregunta por %@",
+    "You are in a session together. A moment to see how they are doing.": "Están juntos en una sesión. Un momento para ver cómo les va.",
+    "Next reminder at %@.": "Próximo recordatorio: %@.",
+    "No reminders left for this session.": "No quedan recordatorios para esta sesión.",
+    # Sharing: Synchronize For, a share that ends by itself
+    "Synchronize For": "Sincronizar durante",
+    "Until Turned Off": "Hasta desactivarlo",
+    "6 Hours": "6 horas",
+    "12 Hours": "12 horas",
+    "1 Day": "1 día",
+    "3 Days": "3 días",
+    "1 Week": "1 semana",
+    "Until %@": "Hasta el %@",
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "Compartir con %@ termina por sí solo el %@. Este dispositivo lo termina la próxima vez que Piru esté abierto después de ese momento.",
+    "Someone added for a set time leaves this session by itself when the time is up.": "Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": "Mostrar a todos en el gráfico",
+    "Shows or hides their curves on the graph": "Muestra u oculta sus curvas en el gráfico",
+    "Is your current session with %@?": "¿Tu sesión actual es con %@?",
+    "Yes": "Sí",
+    "No": "No",
+    "What they logged around this time shows on the session's graph.": "Lo que registró por esas horas se muestra en el gráfico de la sesión.",
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -4650,4 +4676,9 @@ ES_ES = {
     "New Profile on This Mac": "Nuevo perfil en este Mac",
     "This Mac": "Este Mac",
     "This Mac only": "Solo este Mac",
+    # Sharing: who a session is with, from the log sheet
+    "With": "Con",
+    "Who's With You": "Quién está contigo",
+    "Ask About Sessions Together": "Preguntar por sesiones juntos",
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Cuando alguien registró algo en torno a la hora de tu sesión actual, y cerca si ambos registraron un lugar, el Diario pregunta si estaban juntos.",
 }

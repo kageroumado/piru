@@ -8,6 +8,9 @@ struct PersonSeesSection: View {
     let model: SyncPeopleModel
     @State private var stopping = false
     @State private var choosing: Choice?
+    @State private var limits = ShareLimitStore.shared
+    /// Synchronize For, chosen before anything is shared: the share made next takes it.
+    @State private var pendingDuration = ShareDuration.untilOff
 
     enum Choice: Hashable {
         case share(SyncShareScope)
@@ -37,7 +40,10 @@ struct PersonSeesSection: View {
                 .confirmationDialog(Text("Stop sharing with \(name)?"), isPresented: $stopping, titleVisibility: .visible) {
                     Button("Stop Sharing", role: .destructive) {
                         choosing = .nothing
-                        Task(name: "Stop sharing my journal") { await model.stopSharing(with: person.id) }
+                        Task(name: "Stop sharing my journal") {
+                            await model.stopSharing(with: person.id)
+                            if model.sees(person.id) == nil { limits.setJournalEnd(nil, for: person.id) }
+                        }
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
@@ -51,10 +57,25 @@ struct PersonSeesSection: View {
                         )
                     }
                 }
+            ShareDurationMenu(
+                value: sees == nil ? Text(pendingDuration.title) : ShareDurationMenu.value(end: limits.journalEnd(for: person.id)),
+            ) { duration in
+                if sees == nil {
+                    pendingDuration = duration
+                } else {
+                    limits.setJournalEnd(duration.end(from: .now), for: person.id)
+                    ShareLimitSweeper.refresh()
+                }
+            }
         } header: {
             Text("\(name) Sees")
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                if sees != nil, let end = limits.journalEnd(for: person.id) {
+                    Text(
+                        "Sharing with \(name) ends by itself on \(end.formatted(date: .abbreviated, time: .shortened)). This device ends it, the next time Piru is open after that.",
+                    )
+                }
                 if sees != nil, let since = model.since(person.id) {
                     Text(
                         "Sharing since \(since.formatted(date: .abbreviated, time: .omitted)). \(name) can add entries to what you share.",
@@ -74,7 +95,14 @@ struct PersonSeesSection: View {
         case let .share(scope):
             guard scope != current else { return }
             choosing = choice
-            Task(name: "Change what they see") { await model.share(with: person.id, scope: scope) }
+            Task(name: "Change what they see") {
+                // A share that starts here takes the time chosen for it; changing what an
+                // existing share shows leaves its time as it is.
+                if await model.share(with: person.id, scope: scope), current == nil {
+                    limits.setJournalEnd(pendingDuration.end(from: .now), for: person.id)
+                    ShareLimitSweeper.refresh()
+                }
+            }
         case .nothing:
             guard current != nil else { return }
             stopping = true
