@@ -18238,7 +18238,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モデルで%lld%%が除外されました"
+            "value" : "モデル上で%lld%%が消失"
           }
         },
         "ko" : {
@@ -23683,6 +23683,12 @@
             "value" : "1 jour"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24190,6 +24196,12 @@
             "value" : "1 semaine"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1週間"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24570,6 +24582,12 @@
             "value" : "3 jours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24754,6 +24772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "6 heures"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6時間"
           }
         },
         "ko" : {
@@ -25389,6 +25413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "12 heures"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12時間"
           }
         },
         "ko" : {
@@ -27569,7 +27599,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リチウム自体の作用に加え、大量のセロトニン負荷が加わる。このグループにはトラマドールやフェンタニルが含まれる。セロトニン症候群は数時間以内に発症することがある。"
+            "value" : "リチウム自体の作用に加えて、大量のセロトニン負荷が加わる。リチウムの添付文書は、このグループとしてトラマドールとフェンタニルを挙げている。セロトニン症候群は数時間以内に始まることがある。"
           }
         },
         "ko" : {
@@ -31000,7 +31030,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルーについて"
+            "value" : "Piruについて"
           }
         },
         "ko" : {
@@ -35868,7 +35898,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まずは誰かを追加して。お互いの招待を一度ずつスキャンして。"
+            "value" : "まず誰かを追加してください：お互いの招待を一度ずつスキャンします。"
           }
         },
         "ko" : {
@@ -48584,6 +48614,12 @@
             "value" : "Demander pour les sessions ensemble"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒のセッションか確認する"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48645,7 +48681,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度聞いて"
+            "value" : "もう一度尋ねる"
           }
         },
         "ko" : {
@@ -50180,7 +50216,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "影響を受けやすい今のうちに、画面やドゥームスクロールは避けなさい。"
+            "value" : "影響を受けやすい今は、画面やドゥームスクロールを避けましょう。"
           }
         },
         "ko" : {
@@ -50436,7 +50472,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつでもバックアップして"
+            "value" : "いつでもバックアップできます"
           }
         },
         "ko" : {
@@ -50564,7 +50600,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップ・ピルー"
+            "value" : "Piruをバックアップ"
           }
         },
         "ko" : {
@@ -58223,7 +58259,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ゆっくり呼吸して：4秒吸って、4秒止めて、4秒吐いて。"
+            "value" : "ゆっくり呼吸してください：4秒で吸い、4秒止め、4秒で吐きます。"
           }
         },
         "ko" : {
@@ -58287,7 +58323,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ゆっくり呼吸して。4秒吸って、4秒止めて、4秒吐いて。"
+            "value" : "ゆっくり呼吸してください。4秒で吸い、4秒止め、4秒で吐きます。"
           }
         },
         "ko" : {
@@ -64065,6 +64101,12 @@
             "value" : "Point d’étape avec %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の様子を確認"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64121,6 +64163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prendre des nouvelles des amis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達の様子を確認"
           }
         },
         "ko" : {
@@ -70395,7 +70443,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一般的"
+            "value" : "標準"
           }
         },
         "ko" : {
@@ -87712,7 +87760,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一人にならないで。どこにいるか誰かに知らせて。"
+            "value" : "一人きりにならないでください。いる場所を誰かに伝えておきましょう。"
           }
         },
         "ko" : {
@@ -87840,7 +87888,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "突発的なひらめきで人生の重大な決断を下すな。1週間待て。"
+            "value" : "その場のひらめきで人生の大きな決断はしないでください。1週間待ちましょう。"
           }
         },
         "ko" : {
@@ -88738,7 +88786,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドーパミン・セロトニン・リーン"
+            "value" : "ドーパミン・セロトニン寄り"
           }
         },
         "ko" : {
@@ -91817,7 +91865,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を飲んで、何か栄養のあるものを食べなさい。"
+            "value" : "水を飲み、栄養のあるものを食べてください。"
           }
         },
         "ko" : {
@@ -91881,7 +91929,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を飲んで、何か食べて。"
+            "value" : "水を飲み、何か食べてください。"
           }
         },
         "ko" : {
@@ -92009,7 +92057,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を少しずつ飲んで。何か軽いものを食べて。"
+            "value" : "水を少しずつ飲んでください。軽いものを食べましょう。"
           }
         },
         "ko" : {
@@ -92201,7 +92249,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を飲んで。楽な格好で包まって。"
+            "value" : "水を飲んでください。楽なものにくるまりましょう。"
           }
         },
         "ko" : {
@@ -94760,7 +94808,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バランスの良いものを食べなさい。"
+            "value" : "バランスのよい食事をとってください。"
           }
         },
         "ko" : {
@@ -94952,7 +95000,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "塩分、タンパク質、炭水化物を含むものを食べて。"
+            "value" : "塩分、タンパク質、炭水化物を含むものを食べてください。"
           }
         },
         "ko" : {
@@ -101833,7 +101881,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルーパスコードを入力"
+            "value" : "Piruのパスコードを入力"
           }
         },
         "ko" : {
@@ -106142,7 +106190,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各バーは同じ尺度で描かれています。ピルーは、あなたが最も高い順位にあるソースを示しています。"
+            "value" : "各バーは同じ尺度で描かれています。Piruは、あなたが最も高い順位にあるソースを示しています。"
           }
         },
         "ko" : {
@@ -110636,7 +110684,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "気分が悪くなるのは、このクラスの記載済みの効果だ。症状が無害かどうかピルーには判断できないため、やはり注意が必要だ。"
+            "value" : "気分が悪くなるのは、このクラスの記載済みの効果だ。症状が無害かどうかPiruには判断できないため、やはり注意が必要だ。"
           }
         },
         "ko" : {
@@ -118206,7 +118254,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "時間に余裕を持って。"
+            "value" : "時間をかけてください。"
           }
         },
         "ko" : {
@@ -121487,7 +121535,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "強い"
+            "value" : "非常に強い"
           }
         },
         "ko" : {
@@ -121552,7 +121600,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重い"
+            "value" : "非常に強い"
           }
         },
         "ko" : {
@@ -123153,7 +123201,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ベンゾの累積投与量が多いと、記憶力や運動協調性が損なわれる。安全な場所に留まって。"
+            "value" : "ベンゾの累積投与量が多いと、記憶と運動の協調が損なわれます。安全な場所にいてください。"
           }
         },
         "ko" : {
@@ -129629,6 +129677,12 @@
             "value" : "Dans une session partagée, un rappel pour voir comment va chaque personne, aux moments charnières de ce qu’elle a noté. Les points d’étape et les heures de silence s’appliquent."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有セッションで、各自の記録の節目に、それぞれの様子を確認するリマインダーを出します。チェックインと静粛時間の設定が適用されます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133919,6 +133973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta session en cours est-elle avec %@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今のセッションは%@と一緒ですか？"
           }
         },
         "ko" : {
@@ -141385,7 +141445,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@にも招待状をスキャンしてもらって。"
+            "value" : "%@にもあなたの招待をスキャンしてもらってください。"
           }
         },
         "ko" : {
@@ -142097,7 +142157,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すぐに眠れなくても、横になっていなさい。"
+            "value" : "すぐに眠れなくても、横になってください。"
           }
         },
         "ko" : {
@@ -142418,7 +142478,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "光"
+            "value" : "弱め"
           }
         },
         "ko" : {
@@ -144018,7 +144078,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各人がほぼ同じタイミングでログインしたセッションを紐付けます。"
+            "value" : "各自がほぼ同じ時刻に記録したセッションを結び付けます。"
           }
         },
         "ko" : {
@@ -144210,7 +144270,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このクラスに記載。ピルーは、視界の変化の原因や、それがいつ終わるのかを判断できない。突然の視力喪失や眼痛がある場合は、至急の受診が必要。"
+            "value" : "このクラスに記載。Piruは、視界の変化の原因や、それがいつ終わるのかを判断できない。突然の視力喪失や眼痛がある場合は、至急の受診が必要。"
           }
         },
         "ko" : {
@@ -145108,7 +145168,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック・ピルー"
+            "value" : "Piruをロック"
           }
         },
         "ko" : {
@@ -146422,7 +146482,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数秒でログイン"
+            "value" : "数秒で記録"
           }
         },
         "ko" : {
@@ -146743,7 +146803,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ がログインしました。"
+            "value" : "%@を記録しました。"
           }
         },
         "ko" : {
@@ -146935,7 +146995,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログイン済みですが、モデルにこれらのデータがないため、除外されています: %@."
+            "value" : "記録済みですが、モデルにこれらのデータがないため、計算から外しています：%@。"
           }
         },
         "ko" : {
@@ -152589,7 +152649,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マージして、それからここに戻して"
+            "value" : "統合してから、ここでバックアップ"
           }
         },
         "ko" : {
@@ -159491,7 +159551,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最多ログイン"
+            "value" : "記録回数が最多"
           }
         },
         "ko" : {
@@ -162830,7 +162890,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "決して"
+            "value" : "しない"
           }
         },
         "ko" : {
@@ -164301,6 +164361,12 @@
             "value" : "Prochain rappel à %@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のリマインダーは%@です。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165331,6 +165397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いいえ"
           }
         },
         "ko" : {
@@ -168403,6 +168475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus aucun rappel pour cette session."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このセッションのリマインダーはもうありません。"
           }
         },
         "ko" : {
@@ -171671,7 +171749,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未ログイン: %1$@ %2$@"
+            "value" : "未記録：%1$@ %2$@"
           }
         },
         "ko" : {
@@ -180867,7 +180945,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オープン・ピルー"
+            "value" : "Piruを開く"
           }
         },
         "ko" : {
@@ -182532,7 +182610,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オピオイドはヒスタミンを放出するため、かゆみがよく報告されます。ピルーさんはそれをアレルギーによるものと区別できません。口や喉の腫れ、あるいは呼吸困難は緊急事態です。"
+            "value" : "オピオイドはヒスタミンを放出するため、かゆみがよく報告されます。Piruはそれをアレルギーによるものと区別できません。口や喉の腫れ、あるいは呼吸困難は緊急事態です。"
           }
         },
         "ko" : {
@@ -183940,7 +184018,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルーの外"
+            "value" : "Piruの外"
           }
         },
         "ko" : {
@@ -191327,7 +191405,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルー・バックアップ"
+            "value" : "Piruバックアップ"
           }
         },
         "ko" : {
@@ -191391,7 +191469,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルー・バックアップ"
+            "value" : "Piruバックアップ"
           }
         },
         "ko" : {
@@ -191905,7 +191983,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルー、予期せず閉鎖"
+            "value" : "Piruが予期せず終了しました"
           }
         },
         "ko" : {
@@ -193001,7 +193079,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルーは引っ越した"
+            "value" : "Piruは移転しました"
           }
         },
         "ko" : {
@@ -194215,7 +194293,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プラズマモデル（イメージ図）"
+            "value" : "血漿濃度モデル（イメージ）"
           }
         },
         "ko" : {
@@ -194926,7 +195004,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "薬の箱をどれでも指さして、中に何が入っているか見てみて。"
+            "value" : "薬の箱にカメラを向けると、中身が表示されます"
           }
         },
         "ko" : {
@@ -199858,7 +199936,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "足を床にぴったりつけて。足元の地面を感じて。"
+            "value" : "足の裏を床につけてください。足元の地面を感じましょう。"
           }
         },
         "ko" : {
@@ -200949,7 +201027,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再取り込みを阻害するのではなく、通常はノルアドレナリンを抑制するα₂自己受容体を遮断することで、ノルアドレナリンとセロトニンの放出を促進する。これに伴うH₁遮断作用により、鎮静および食欲抑制がもたらされる。"
+            "value" : "再取り込みを阻害するのではなく、通常は放出にブレーキをかけるα₂自己受容体を遮断することで、ノルアドレナリンとセロトニンの放出を高める。あわせて起こるH₁遮断が、鎮静と食欲増進の原因である。"
           }
         },
         "ko" : {
@@ -202175,7 +202253,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "見積書の読解"
+            "value" : "推定値の読み方"
           }
         },
         "ko" : {
@@ -211660,7 +211738,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休める時に休みなさい。"
+            "value" : "休めるときに休んでください。"
           }
         },
         "ko" : {
@@ -215890,7 +215968,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用に伴い効果が薄れ、数週間かけて元に戻る。MDMA系の使用は、セロトニンの供給量だけでなく受容体までも損なうため、回復がより緩やかになる。"
+            "value" : "使用に伴って低下し、数週間かけて戻る。MDMA系では受容体に加えてセロトニンの供給量も減るため、回復がより遅い。"
           }
         },
         "ko" : {
@@ -223451,7 +223529,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "セロトニン再取り込み酵素 (SERT)"
+            "value" : "セロトニン放出薬 (SERT)"
           }
         },
         "ko" : {
@@ -228763,6 +228841,12 @@
             "value" : "Le partage avec %@ prend fin de lui-même le %@. C’est cet appareil qui y met fin, à la prochaine ouverture de Piru après cela."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@との共有は%2$@に自動で終了します。その後、次にPiruを開いたときにこのデバイスが共有を終了します。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229846,6 +229930,12 @@
             "value" : "Afficher tout le monde sur le graphique"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全員をグラフに表示"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -230490,7 +230580,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "過去48時間以内にログインしたクラスのガイドを表示しています。上の項目をタップしてガイドの全文をご覧ください。"
+            "value" : "過去48時間に記録したクラスのガイドを表示しています。上をタップすると全文を表示します。"
           }
         },
         "ko" : {
@@ -231254,6 +231344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Affiche ou masque ses courbes sur le graphique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相手の曲線をグラフに表示または非表示にします"
           }
         },
         "ko" : {
@@ -240991,7 +241087,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静かで安全な場所にいなさい。"
+            "value" : "静かで安全な場所にいてください。"
           }
         },
         "ko" : {
@@ -243484,7 +243580,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "強い"
+            "value" : "強め"
           }
         },
         "ko" : {
@@ -246686,7 +246782,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ピルーを支援しよう"
+            "value" : "Piruを支援"
           }
         },
         "ko" : {
@@ -247489,6 +247585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchroniser pendant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期する期間"
           }
         },
         "ko" : {
@@ -248517,7 +248619,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一息ついて。"
+            "value" : "ひと息つきましょう。"
           }
         },
         "ko" : {
@@ -248581,7 +248683,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深呼吸して。"
+            "value" : "深呼吸しましょう。"
           }
         },
         "ko" : {
@@ -249477,7 +249579,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これを毎日飲んでる？数値が落ち着くまで様子を見てみて。"
+            "value" : "毎日服用していますか？濃度がどこで落ち着くかを確認できます"
           }
         },
         "ko" : {
@@ -250953,7 +251055,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TestFlightは今でも新バージョンが一番早く届くから、試してみたいならそのまま使い続けて。"
+            "value" : "TestFlightには引き続き新しいバージョンが先に届きます。試したい方はそのままお使いください。"
           }
         },
         "ko" : {
@@ -251658,7 +251760,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダメだった。もう一度やってみて。"
+            "value" : "うまくいきませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -252044,7 +252146,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "そのパスフレーズではバックアップが開かなかった。もう一度試して。"
+            "value" : "そのパスフレーズではバックアップを開けませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -252236,7 +252338,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "その数値は測定範囲の上限に近い値です。過熱、錯乱、または筋肉の硬直がある場合は、緊急の処置が必要です。"
+            "value" : "その合計量は、情報源が示す「非常に強い」範囲に入っています。体温の過度な上昇、錯乱、筋肉のこわばりがある場合は、救急の処置が必要です。"
           }
         },
         "ko" : {
@@ -255195,7 +255297,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このキーでピルーの暗号化されたバックアップが開けます。iCloudキーチェーンに保存されており、自身のコピーがあれば、iCloudキーチェーンが届かない場所でも開けることができます。"
+            "value" : "このキーでPiruの暗号化されたバックアップが開けます。iCloudキーチェーンに保存されており、自身のコピーがあれば、iCloudキーチェーンが届かない場所でも開けることができます。"
           }
         },
         "ko" : {
@@ -258098,7 +258200,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いの記録はこのデバイスから削除されました。ログインしたエントリは、新しいプロファイルに残ります。"
+            "value" : "相手の記録はこのデバイスから削除されます。あなたがその中に記録したエントリは、新しいプロファイルとして残ります。"
           }
         },
         "ko" : {
@@ -262903,7 +263005,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これは別のスマホだよ。新しい方には、見分けがつく名前をつけてあげて。"
+            "value" : "これは別のスマートフォンです。見分けのつく名前を新しい方に付けてください。"
           }
         },
         "ko" : {
@@ -263802,7 +263904,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この写真にピルーの招待状は写っていない。"
+            "value" : "この写真にはPiruの招待が写っていません。"
           }
         },
         "ko" : {
@@ -270532,7 +270634,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度挑戦して"
+            "value" : "もう一度試す"
           }
         },
         "ko" : {
@@ -272633,7 +272735,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在のモデルでは %1$@ が %2$@ になっています。"
+            "value" : "現在モデル上で%1$@未満：%2$@。"
           }
         },
         "ko" : {
@@ -274564,7 +274666,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不安全"
+            "value" : "安全でない"
           }
         },
         "ko" : {
@@ -274753,6 +274855,12 @@
             "value" : "Jusqu’au %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -274873,6 +274981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jusqu’à désactivation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにするまで"
           }
         },
         "ko" : {
@@ -280723,7 +280837,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この肌をまとって"
+            "value" : "このスキンを使用中"
           }
         },
         "ko" : {
@@ -280788,7 +280902,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この肌をまとって"
+            "value" : "このスキンを使用中"
           }
         },
         "ko" : {
@@ -281686,7 +281800,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "モデルの推定値は依然として有効である"
+            "value" : "モデル上でまだ作用していると推定されるもの"
           }
         },
         "ko" : {
@@ -281812,6 +281926,12 @@
             "value" : "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この時間の前後に相手が記録した内容が、セッションのグラフに表示されます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281868,6 +281988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce que cette personne a noté vers cette heure-là s’affiche sur le graphique de la session. Une personne ajoutée pour une durée définie quitte cette session d’elle-même une fois le temps écoulé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この時間の前後に相手が記録した内容が、セッションのグラフに表示されます。期間を決めて追加した人は、時間になるとこのセッションから自動で外れます。"
           }
         },
         "ko" : {
@@ -282884,6 +283010,12 @@
             "value" : "Quand quelqu’un a noté quelque chose vers l’heure de ta session en cours, et tout près si vous avez tous deux noté un lieu, le Journal demande si vous étiez ensemble."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今のセッションと同じ頃に誰かが記録していて、お互いに場所を記録している場合はその場所も近いとき、記録画面で一緒にいたかどうかを尋ねます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -283834,6 +283966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qui est avec toi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒にいる人"
           }
         },
         "ko" : {
@@ -284787,6 +284925,12 @@
             "value" : "Avec"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒に"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285488,7 +285632,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "詳細が薄れる前に、意味のあることは何でも書き留めておいて。"
+            "value" : "細部が薄れる前に、大切なことを書き留めておきましょう。"
           }
         },
         "ko" : {
@@ -285547,6 +285691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はい"
           }
         },
         "ko" : {
@@ -286438,6 +286588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じセッション中です。相手の様子を確認してみましょう。"
           }
         },
         "ko" : {
@@ -290315,7 +290471,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたの記録は、このデバイスにあるピルーの暗号化バックアップに入っています。パスフレーズで開くことができます。"
+            "value" : "あなたの記録は、このデバイスにあるPiruの暗号化バックアップに入っています。パスフレーズで開くことができます。"
           }
         },
         "ko" : {

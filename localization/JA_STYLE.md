@@ -28,6 +28,9 @@ instructions, explanations, and warnings.
 | Contraindications | 禁忌 |
 | Body load | 推定体内残存量 |
 | Drug interactions | 薬物相互作用 |
+| Log (verb), logged | 記録する, 記録済み |
+| Dose tiers: Threshold / Light / Common / Strong / Heavy | しきい値 / 弱め / 標準 / 強め / 非常に強い |
+| Piru | Piru (never ピルー) |
 
 - Use 服用 for taking medicine by mouth, 投与 for a clinical administration route
   or a quantity independent of route, and 摂取 where the context covers alcohol,
@@ -49,4 +52,10 @@ instructions, explanations, and warnings.
   string. Review each translation against the source, including the strength
   of the evidence. Update the key if the source text changes. A source with
   no matching translation displays its original text.
+- "Log" is always recording (記録), never signing in (ログイン).
+- Instructions, warnings and self-care steps take です・ます: 〜てください, 〜ましょう.
+  Never なさい, a bare command (待て, 〜するな) or a bare て-form; Piru assumes
+  competence and never talks down.
+- Short keys have no context. Before translating a one-word key, find where the app
+  shows it (`rg '"Light"' Piru Shared`): "Light" is a dose tier, not illumination.
 - Run `python3 translate_catalog.py` to regenerate the Apple string catalogs.
