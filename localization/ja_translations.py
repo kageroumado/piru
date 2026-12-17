@@ -2162,7 +2162,7 @@ JA: dict[str, str] = {
     "Levels vary a lot between people, so an uncalibrated curve is a starting point, not a reading. One blood test fits the height. Two on different days fit the shape too. Retest after any change in dose, ester, interval, or site.": "濃度には大きな個人差があります。補正前の曲線は出発点であり、実測値ではありません。採血が1回あれば曲線の高さを、別々の日に2回あれば曲線の形も補正できます。用量、エステル、間隔、注射部位を変えた場合は再測定してください。",
     "Levels vary a lot between people, so an uncalibrated curve is a starting point, not a reading. Retest after any change in dose, ester, interval, or site.": "濃度には大きな個人差があるため、補正前の曲線は出発点であり、実測値ではありません。用量、エステル、間隔、注射部位を変えた場合は再測定してください。",
     "Library": "ライブラリ",
-    "library.common": "一般的",
+    "library.common": "よく使われるもの",
     "License": "ライセンス",
     "licensed %@": "%@ライセンス",
     "Licenses": "ライセンス",

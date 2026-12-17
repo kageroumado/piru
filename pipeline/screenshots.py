@@ -84,6 +84,7 @@ LOCALES = {
     "zh-Hant": "zh_TW",
     "es": "es_ES",
     "ko": "ko_KR",
+    "ja": "ja_JP",
     "fr": "fr_FR",
     "pt-BR": "pt_BR",
     "ru": "ru_RU",
@@ -93,6 +94,7 @@ TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
 # Fixed so the Mac build never races the IDE's DerivedData; the internal disk
 # holds source only, so it goes on the build SSD when that is mounted.
 MAC_DERIVED_DATA = Path("/Volumes/Ugreen/Build/piru-mac")
+IOS_DERIVED_DATA = Path("/Volumes/Ugreen/Build/piru/DerivedData")
 MAC_WINDOW = "1280x820"
 # Device Hub's button for each `--pose`, and the display that pose lights:
 # `primary` is an iPhone Duo's outer screen, `primary-1` its inner one.
@@ -281,8 +283,15 @@ def quiet_keyboard(udid: str) -> None:
 # MARK: - Build
 
 
+def ios_derived_data_args() -> list[str]:
+    return ["-derivedDataPath", str(IOS_DERIVED_DATA)] if IOS_DERIVED_DATA.parent.is_dir() else []
+
+
 def derived_data_roots() -> list[Path]:
-    """Every DerivedData built from THIS checkout — worktrees build their own."""
+    """Where this checkout's Debug build lives: the build SSD's shared DerivedData when it
+    is mounted, else every default DerivedData built from this checkout."""
+    if IOS_DERIVED_DATA.parent.is_dir():
+        return [IOS_DERIVED_DATA]
     roots = []
     for candidate in sorted(Path.home().glob("Library/Developer/Xcode/DerivedData/Piru-*")):
         info = candidate / "info.plist"
@@ -305,6 +314,7 @@ def build_app(udid: str) -> None:
         "Debug",
         "-destination",
         f"platform=iOS Simulator,id={udid}",
+        *ios_derived_data_args(),
         "-quiet",
         "build",
         capture=False,
@@ -502,7 +512,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--locales",
         default="en,zh-Hans",
-        help="comma list of en, zh-Hans, zh-Hant, es, ko, fr, pt-BR, ru, tr",
+        help="comma list of en, zh-Hans, zh-Hant, es, ko, ja, fr, pt-BR, ru, tr",
     )
     parser.add_argument("--appearance", choices=["light", "dark", "both"], default="light")
     parser.add_argument(
