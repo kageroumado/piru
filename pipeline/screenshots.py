@@ -84,6 +84,7 @@ LOCALES = {
     "zh-Hant": "zh_TW",
     "es": "es_ES",
     "ko": "ko_KR",
+    "ja": "ja_JP",
     "fr": "fr_FR",
     "pt-BR": "pt_BR",
     "ru": "ru_RU",
@@ -528,7 +529,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--locales",
         default="en,zh-Hans",
-        help="comma list of en, zh-Hans, zh-Hant, es, ko, fr, pt-BR, ru, tr",
+        help="comma list of en, zh-Hans, zh-Hant, es, ko, ja, fr, pt-BR, ru, tr",
     )
     parser.add_argument("--appearance", choices=["light", "dark", "both"], default="light")
     parser.add_argument(

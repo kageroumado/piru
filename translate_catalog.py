@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, ja, fr, pt-BR, ru and tr translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py`, French in `localization/fr_translations.py`,
-Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
-`localization/ru_translations.py`, each applied to every catalog key it covers by
-the same pass. The Korean, French, Portuguese and Russian tables' registers and
-glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
-`RU_STYLE.md`.
+`localization/ko_translations.py`, Japanese in `localization/ja_translations.py`,
+French in `localization/fr_translations.py`, Brazilian Portuguese in
+`localization/pt_br_translations.py`, Russian in `localization/ru_translations.py`,
+and Turkish in `localization/tr_translations.py`. Each table applies to the
+catalog keys it covers. See the corresponding style guides in `localization/`.
 """
 
 import json
@@ -10843,7 +10842,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru", "tr")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "ja", "fr", "pt-BR", "ru", "tr")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -10933,6 +10932,9 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
+from ja_moa_translations import JA_MOA  # noqa: E402
+from ja_translations import JA  # noqa: E402
+
 try:
     from moa_translations import MOA_DESCRIPTIONS, MOA_SUMMARIES
 
@@ -10987,6 +10989,7 @@ EXTRA_LANGUAGES = {
     "es": ES,
     "es-ES": {**ES, **ES_ES},
     "ko": KO,
+    "ja": JA,
     "fr": FR,
     "pt-BR": PT_BR,
     "ru": {**RU, **RU_PLURALS},
@@ -13275,7 +13278,26 @@ if __name__ == "__main__":
     for a in added:
         print(f"  + {a!r}")
 
-    # Hand all three catalogs back to Xcode to re-collate every key into its
+    # DB text is read at runtime, so Xcode cannot extract these keys.
+    print()
+    print("--- Mechanism of action catalog ---")
+    mechanism_catalog = {
+        "sourceLanguage": "en",
+        "strings": {
+            source: {
+                "extractionState": "manual",
+                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+            }
+            for source, text in sorted(JA_MOA.items(), key=lambda pair: pair[0].casefold())
+        },
+        "version": "1.0",
+    }
+    (project_root / "Piru/MechanismOfAction.xcstrings").write_text(
+        serialize_catalog(mechanism_catalog), encoding="utf-8"
+    )
+    print(f"Japanese mechanism strings: {len(JA_MOA)}")
+
+    # Hand the catalogs back to Xcode to re-collate every key into its
     # canonical order, which stops the IDE from churning the file on the next
     # build. Runs last so the export captures the inserted keys. Skipped if
     # xcodebuild is unavailable (the Python serialization above is still valid,

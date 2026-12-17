@@ -27,6 +27,12 @@
             "value" : "%1$@ %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -68,6 +74,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ mL"
@@ -137,6 +149,12 @@
             "value" : "%@ mL · %@ %%"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL · %@%%"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %% vol."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% ABV"
           }
         },
         "ko" : {
@@ -253,6 +277,12 @@
             "value" : "%lld sur %lld prises"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld回服用"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisation de ^[%lld entrée](inflect: true)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録 %lld件を同期中"
           }
         },
         "ko" : {
@@ -393,6 +429,12 @@
             "value" : "≈ %@ g · ≈ %@ verres"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %@ g · 約 %@杯"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +501,12 @@
             "value" : "Degré d’alcool"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "度数"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -503,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quantité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "量"
           }
         },
         "ko" : {
@@ -563,6 +617,12 @@
             "value" : "Bière"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビール"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -619,6 +679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Par masse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質量で入力"
           }
         },
         "ko" : {
@@ -679,6 +745,12 @@
             "value" : "Par volume"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量で入力"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réduit la liste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストを折りたたむ"
           }
         },
         "ko" : {
@@ -795,6 +873,12 @@
             "value" : "Concentration"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -851,6 +935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diminuer le degré d’alcool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコール度数を下げる"
           }
         },
         "ko" : {
@@ -911,6 +1001,12 @@
             "value" : "Boisson"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲み物"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -967,6 +1063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Développe la liste"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストを展開します"
           }
         },
         "ko" : {
@@ -1027,6 +1129,12 @@
             "value" : "Favori"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute une substance aux favoris ou note une entrée sur ton iPhone pour la retrouver ici."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneで物質をお気に入りにするか記録すると、ここに表示されます。"
           }
         },
         "ko" : {
@@ -1143,6 +1257,12 @@
             "value" : "Augmenter le degré"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコール度数を上げる"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1199,6 +1319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
           }
         },
         "ko" : {
@@ -1259,6 +1385,12 @@
             "value" : "Noté"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録済み"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +1447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mes médicaments"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服用中の薬"
           }
         },
         "ko" : {
@@ -1375,6 +1513,12 @@
             "value" : "Aucune boisson prédéfinie"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲み物のプリセットはありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1431,6 +1575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de favoris"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りはまだありません"
           }
         },
         "ko" : {
@@ -1491,6 +1641,12 @@
             "value" : "Aucun médicament aujourd’hui"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の服薬予定はありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +1703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore prise"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未服用"
           }
         },
         "ko" : {
@@ -1607,6 +1769,12 @@
             "value" : "Pinte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パイント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1663,6 +1831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie rapide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クイック記録"
           }
         },
         "ko" : {
@@ -1723,6 +1897,12 @@
             "value" : "Enregistre cette entrée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を追加します"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1779,6 +1959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retire cette entrée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を削除します"
           }
         },
         "ko" : {
@@ -1839,6 +2025,12 @@
             "value" : "Shot"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2089,12 @@
             "value" : "Passée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +2151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passée pour aujourd’hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日はスキップ"
           }
         },
         "ko" : {
@@ -2014,6 +2218,12 @@
             "value" : "Dosage"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2070,6 +2280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compléments"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サプリメント"
           }
         },
         "ko" : {
@@ -2130,6 +2346,12 @@
             "value" : "Synchronisation avec l’iPhone"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneに同期中"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2186,6 +2408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout prendre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて服用"
           }
         },
         "ko" : {
@@ -2246,6 +2474,12 @@
             "value" : "Pris"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服用済み"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2304,6 +2538,12 @@
             "value" : "Volume"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2360,6 +2600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワイン"
           }
         },
         "ko" : {
