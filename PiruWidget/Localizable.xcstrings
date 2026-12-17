@@ -100,7 +100,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %@時"
+            "value" : "%@、%@"
           }
         },
         "ko" : {
@@ -370,7 +370,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、%@時点で%lldパーセント"
+            "value" : "%@、%@、%lldパーセント"
           }
         },
         "ko" : {
@@ -1435,7 +1435,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ちょうどよい"
+            "value" : "いつも通り"
           }
         },
         "ko" : {
@@ -1499,7 +1499,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "残効"
+            "value" : "余韻"
           }
         },
         "ko" : {
@@ -1571,7 +1571,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alcohol.strength"
+            "value" : "度数"
           }
         },
         "ko" : {
@@ -2085,7 +2085,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黒と紙の色、エフェクト一覧のシアン"
+            "value" : "黒、紙の白、効果一覧のシグナルシアン"
           }
         },
         "ko" : {
@@ -2600,7 +2600,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "立ち上がり"
+            "value" : "効き始め"
           }
         },
         "ko" : {
@@ -2664,7 +2664,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "立ち上がり中"
+            "value" : "効き始め中"
           }
         },
         "ko" : {
@@ -2857,7 +2857,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次の服薬予定までのカウントダウン。"
+            "value" : "次に予定されている服用までのカウントダウン。"
           }
         },
         "ko" : {
@@ -3693,7 +3693,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今が予定時刻"
+            "value" : "服用時刻です"
           }
         },
         "ko" : {
@@ -3757,7 +3757,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作用終了の目安 %@"
+            "value" : "効果終了の目安 %@"
           }
         },
         "ko" : {
@@ -4400,7 +4400,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空腹"
+            "value" : "空腹時"
           }
         },
         "ko" : {
@@ -5361,7 +5361,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "筋肉内"
+            "value" : "筋肉注射"
           }
         },
         "ko" : {
@@ -5425,7 +5425,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "静脈内"
+            "value" : "静脈注射"
           }
         },
         "ko" : {
@@ -5489,7 +5489,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫"
+            "value" : "残量"
           }
         },
         "ko" : {
@@ -6129,7 +6129,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左臀部（腹臀部）"
+            "value" : "左腰（中殿筋部）"
           }
         },
         "ko" : {
@@ -6257,7 +6257,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少ない"
+            "value" : "弱い"
           }
         },
         "ko" : {
@@ -6321,7 +6321,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつもより少ない"
+            "value" : "いつもより弱い"
           }
         },
         "ko" : {
@@ -6641,7 +6641,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日のサプリメントの残りを記録します。"
+            "value" : "今日まだ記録していないサプリメントを記録します。"
           }
         },
         "ko" : {
@@ -8180,7 +8180,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消退"
+            "value" : "切れ始め"
           }
         },
         "ko" : {
@@ -8244,7 +8244,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "効果発現"
+            "value" : "効き始め"
           }
         },
         "ko" : {
@@ -8436,7 +8436,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在庫切れ"
+            "value" : "残りなし"
           }
         },
         "ko" : {
@@ -8564,7 +8564,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "効果のピーク"
+            "value" : "ピーク"
           }
         },
         "ko" : {
@@ -8957,7 +8957,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記録を%lld件追加"
+            "value" : "%lld件を記録"
           }
         },
         "ko" : {
@@ -9277,7 +9277,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右臀部（腹臀部）"
+            "value" : "右腰（中殿筋部）"
           }
         },
         "ko" : {
@@ -10046,7 +10046,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "淡いピンク、鮮やかなピンク、液体ガラス"
+            "value" : "淡いピンク、鮮やかなピンク、Liquid Glass"
           }
         },
         "ko" : {
@@ -11074,7 +11074,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この曲線は高用量の範囲に達しています"
+            "value" : "この曲線は「非常に強い」用量の範囲に達しています"
           }
         },
         "ko" : {
@@ -11783,7 +11783,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作用が弱まっています"
+            "value" : "切れ始め"
           }
         },
         "ko" : {

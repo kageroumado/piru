@@ -504,7 +504,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "alcohol.strength"
+            "value" : "度数"
           }
         },
         "ko" : {
@@ -1068,7 +1068,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストを展開する"
+            "value" : "リストを展開します"
           }
         },
         "ko" : {
@@ -1516,7 +1516,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "飲み物の設定はありません"
+            "value" : "飲み物のプリセットはありません"
           }
         },
         "ko" : {

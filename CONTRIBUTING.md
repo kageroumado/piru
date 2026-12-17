@@ -75,8 +75,8 @@ The pre-commit hook runs `pipeline/build/validate_curated.py` over staged curate
 
 ## Localization
 
-Piru ships **English, Simplified Chinese, Traditional Chinese, Spanish, Korean, French, Brazilian
-Portuguese, Russian and Turkish**, plus **Japanese** on Apple platforms. **Every user-facing string must be localized**. A hardcoded `String` ships English to every
+Piru ships **English, Simplified Chinese, Traditional Chinese, Spanish, Japanese, Korean, French,
+Brazilian Portuguese, Russian and Turkish**. **Every user-facing string must be localized**. A hardcoded `String` ships English to every
 other language at runtime — for a safety warning, that's a real bug, not a nicety. Add the English `Text("…")`,
 then add the translations to `translate_catalog.py` and the tables in `localization/`, and run it; don't
 hand-edit `Localizable.xcstrings`. The full workflow is in [CLAUDE.md](CLAUDE.md).

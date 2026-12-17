@@ -35,7 +35,7 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 - Apple Health heart rate and blood pressure on iPhone, with permission.
 - Apple Watch logging, Digital Crown dose entry, and complications.
 - Shortcuts and Siri actions, and `piru://` links.
-- English, Simplified and Traditional Chinese, Spanish, Korean, French, Brazilian Portuguese, Russian, and Turkish. Japanese is available on Apple platforms.
+- English, Simplified and Traditional Chinese, Spanish, Japanese, Korean, French, Brazilian Portuguese, Russian, and Turkish.
 - iPhone, iPad, Android, and Mac apps; [Android feature scope](android/README.md#scope).
 
 </details>
