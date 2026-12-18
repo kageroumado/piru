@@ -82,8 +82,22 @@ final class QuickLogContentModel {
     /// Substances" on every open before the caches fill.
     private(set) var hasLoaded = false
 
+    private(set) var isJournalEmpty = false
+
     func markLoaded() {
         hasLoaded = true
+        refreshJournalEmptiness()
+    }
+
+    func refreshJournalEmptiness() {
+        let isEmpty = hasLoaded
+            && cachedCards.isEmpty
+            && cachedDailyGroups.isEmpty
+            && cachedFavoriteLibrarySubstances.isEmpty
+            && !CustomSubstanceStore.shared.all.contains(where: \.isCombination)
+        if isJournalEmpty != isEmpty {
+            isJournalEmpty = isEmpty
+        }
     }
 
     // MARK: Dock browse
@@ -207,6 +221,7 @@ final class QuickLogContentModel {
         // `makeDailyGroups` reads `cachedTodayEntries` (the "done" and "due"
         // checks), so it must rebuild after that's assigned above.
         cachedDailyGroups = makeDailyGroups(dailyDoseItems: dailyDoseItems)
+        refreshJournalEmptiness()
     }
 
     /// The title a card shows when it names more than the plain substance —
@@ -345,12 +360,14 @@ final class QuickLogContentModel {
             .filter { !cachedHistoryNames.contains($0.identityKey) }
             .compactMap { SubstanceLibrary.lookup($0.substance.lowercased()) }
             .uniqued(by: \.id)
+        refreshJournalEmptiness()
     }
 
     /// Rebuild only the routine-pill groups (the settings sheet edited a routine
     /// row or daily item, but history is unchanged).
     func rebuildDailyGroups(dailyDoseItems: [DailyDoseItem]) {
         cachedDailyGroups = makeDailyGroups(dailyDoseItems: dailyDoseItems)
+        refreshJournalEmptiness()
     }
 
     /// The group pills: one pill per derived time-of-day
