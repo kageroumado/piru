@@ -69,7 +69,7 @@ nonisolated extension SyncRelayError: CustomStringConvertible {
     }
 }
 
-/// Carries envelopes through the Piru relay (relay protocol v1, `Specs/sync-relay-protocol.md`).
+/// Carries envelopes through the Piru relay (relay protocol v1, `Specs/reference/sync-relay-protocol.md`).
 ///
 /// The transport seals: the engine hands it a signed payload and the devices it is for, and it
 /// seals one ``SyncSealedEnvelope`` per 32 recipients and sends it to their mailboxes. Incoming

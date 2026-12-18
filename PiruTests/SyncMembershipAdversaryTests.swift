@@ -602,7 +602,7 @@ nonisolated struct SyncMembershipAdversaryTests {
         }
     }
 
-    /// One history and its checks (the invariants in `Specs/sync-relay-protocol.md`, "Out of a
+    /// One history and its checks (the invariants in `Specs/reference/sync-relay-protocol.md`, "Out of a
     /// journal" and the accepted limit):
     /// 1. every honest removal of D stands;
     /// 2. D and every device or key it made end inactive, and D removes an honest device only

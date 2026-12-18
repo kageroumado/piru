@@ -8700,7 +8700,7 @@ T = {
     ),
     "common or more": ("中等或以上", "中等或以上"),
     "Shows today's meds": ("显示今天的药物", "顯示今天的藥物"),
-    # UI review fixes, 2026-11-23 (Specs/ui-review-2026-11-20).
+    # UI review fixes, 2026-11-23 (Specs/archive/ui-review-2026-11-20).
     "Entries recorded per day": ("每天添加的记录", "每天新增的記錄"),
     "substances": ("物质", "物質"),
     "per day": ("每日", "每日"),
