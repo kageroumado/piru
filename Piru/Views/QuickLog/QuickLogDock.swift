@@ -320,9 +320,21 @@ struct QuickLogDock: View {
             .task { await content.loadBrowseFamilies() }
     }
 
+    private var dockSearchBar: some View {
+        DockSearchBar(
+            searchText: $searchText,
+            searchActive: searchActive,
+            searchFocused: $searchFocused,
+            onCancel: cancelSearch,
+        )
+        .padding(.horizontal, Spacing.xxl)
+        .padding(.top, Spacing.xxl)
+        .padding(.bottom, Spacing.sm)
+    }
+
     private var dockLayout: some View {
         VStack(spacing: 0) {
-            // The search bar keeps one identity in every dock state, pinned to
+            // The search bar keeps one identity across detents, pinned to
             // the top a fixed 16pt below the grabber. Never center the bare pill
             // with a measured top padding: that reads the live sheet height,
             // which an orphaned keyboard (left by an app switch clobbering the
@@ -330,15 +342,7 @@ struct QuickLogDock: View {
             // the pill up and cropping it. The peek detent is sized
             // (``peekHeight``) so the pinned pill and the fixed ``bareFloat`` gap
             // below read as a floating bar.
-            DockSearchBar(
-                searchText: $searchText,
-                searchActive: searchActive,
-                searchFocused: $searchFocused,
-                onCancel: cancelSearch,
-            )
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.top, Spacing.xxl)
-            .padding(.bottom, Spacing.sm)
+            dockSearchBar
 
             ScrollView {
                 DockMiddleContent(

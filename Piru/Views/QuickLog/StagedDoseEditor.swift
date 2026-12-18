@@ -79,14 +79,13 @@ struct StagedDoseEditor: View {
 
             inputBlock
 
-            // Pills wrap onto further rows as they run out of width — nine of
-            // them can be live at once (drink, route, salt, ester, brand,
-            // isomer, approximate, note, grapefruit), and at accessibility sizes
-            // even two won't share a row without truncating each other.
+            // Pills wrap as needed, including at accessibility text sizes.
             FlowLayout(spacing: Spacing.md) {
-                if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
-                    drinkTypeChip
-                }
+                #if !os(Android) && !os(iOS)
+                    if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
+                        drinkTypeChip
+                    }
+                #endif
                 StagedDoseRouteMenu(item: $item, pillHeight: pillHeight, namespace: namespace)
                 if InjectionSite.applies(to: item.route) {
                     StagedDoseInjectionSiteMenu(
@@ -227,6 +226,11 @@ struct StagedDoseEditor: View {
             .labelsHidden()
 
             if byDrinkPreferred {
+                #if os(Android) || os(iOS)
+                    if !isSolution {
+                        drinkTypeChip
+                    }
+                #endif
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -262,9 +266,7 @@ struct StagedDoseEditor: View {
         }
     }
 
-    /// The drink-type chip in the Route·Note row: a native Menu — the same
-    /// affordance as the route pill beside it — listing the saved presets
-    /// (with strength/volume details) plus "Edit Drinks…" for the manager.
+    /// Saved drink presets and the shortcut to manage them.
     private var drinkTypeChip: some View {
         DrinkPresetMenu(
             substanceName: item.substanceName,
@@ -510,8 +512,13 @@ private struct DrinkPresetMenu: View {
         } label: {
             HStack(spacing: 5) {
                 if !currentEmoji.isEmpty { Text(currentEmoji) }
+                #if os(Android) || os(iOS)
+                    let drinkPlaceholder = String(localized: "Choose drink")
+                #else
+                    let drinkPlaceholder = String(localized: "Drink")
+                #endif
                 Text(currentName.isEmpty
-                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drink"))
+                    ? (isMassPerVolume ? String(localized: "Concentration") : drinkPlaceholder)
                     : currentName)
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
