@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Center the 811.2-unit pill at 54dp high on the 108dp adaptive canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512"
+        android:scaleX="0.6311637" android:scaleY="0.6311637">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M511.5 106.4C395.44 106.4 331 154.4 331 256.4V767.6C331 869.6 395.44 917.6 511.5 917.6C627.56 917.6 692 869.6 692 767.6V256.4C692 154.4 627.56 106.4 511.5 106.4Z M511.5 251.91C500.33 229.98 475.82 196.71 441.1 196.71C422.42 196.71 392.68 210.53 392.68 239.56C392.68 284.52 470.33 327.26 511.5 364.49C552.67 327.26 630.32 284.52 630.32 239.56C630.32 210.53 600.58 196.71 581.9 196.71C547.18 196.71 522.67 229.98 511.5 251.91Z M365 513V767.6C365 847 412 883.6 511.5 883.6C611 883.6 658 847 658 767.6V513Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M396 642.2A30 30 0 1 0 456 642.2A30 30 0 1 0 396 642.2Z M568 642.2A30 30 0 1 0 628 642.2A30 30 0 1 0 568 642.2Z M426.8 631.2A10.2 10.2 0 1 0 447.2 631.2A10.2 10.2 0 1 0 426.8 631.2Z M598.8 631.2A10.2 10.2 0 1 0 619.2 631.2A10.2 10.2 0 1 0 598.8 631.2Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="26"
+            android:strokeLineCap="round"
+            android:pathData="M477.04 690.07Q511.5 721.88 545.96 690.07" />
+    </group>
+</vector>
