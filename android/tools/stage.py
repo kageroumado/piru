@@ -195,8 +195,9 @@ def stage_launcher_icon(tree: Path):
     as adaptive layers: the icon.json gradient is the background, and the artwork layers
     composited in icon.json order are the foreground, scaled so the pill stays inside the
     72 dp every launcher mask shows. The rendered iOS icon cannot serve: its squircle rim
-    shows as a ring inside a round mask. No monochrome layer: without one Android shows the
-    icon itself. Needs rsvg-convert (librsvg)."""
+    shows as a ring inside a round mask. The monochrome layer is the template's
+    drawable/ic_launcher_monochrome: a launcher with themed icons on tints an icon that lacks
+    one into a pale blur of the color artwork. Needs rsvg-convert (librsvg)."""
     from PIL import Image
 
     bundle = REPO / "Piru/Piru.icon"
@@ -263,6 +264,7 @@ def stage_launcher_icon(tree: Path):
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '<background android:drawable="@mipmap/ic_launcher_background" />\n'
         '<foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+        '<monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
         "</adaptive-icon>\n"
     )
 
