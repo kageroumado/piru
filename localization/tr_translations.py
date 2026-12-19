@@ -4537,4 +4537,8 @@ TR: dict[str, str] = {
     "Who's With You": "Seninle kim var",
     "Ask About Sessions Together": "Birlikte seansları sor",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Biri şu anki seansınla aynı saatlerde kayıt girdiğinde, ikiniz de yer girdiyseniz yakınlarda olduğunda, Günlük birlikte olup olmadığınızı sorar.",
+    "Always Together": "Hep birlikte",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "Her kayıt, seans ve not. Aynı saatlerde %@ tarafından kaydedilen dozlar da seanslarında görünür.",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "%2$@ günlüğünü seninle paylaştığında, %1$@ tarafından kaydedilen dozlar seanslarında görünür.",
+    "Always together": "Hep birlikte",
 }

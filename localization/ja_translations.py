@@ -4604,4 +4604,8 @@ JA: dict[str, str] = {
     "With": "一緒に",
     "Yes": "はい",
     "You are in a session together. A moment to see how they are doing.": "同じセッション中です。相手の様子を確認するタイミングです。",
+    "Always Together": "いつも一緒",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "すべての記録、セッション、メモ。同じ時間帯の%@の用量もあなたのセッションに表示されます。",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "%2$@の記録が共有されると、%1$@の用量があなたのセッションに表示されます。",
+    "Always together": "いつも一緒",
 }

@@ -4653,4 +4653,8 @@ KO = {
     "Who's With You": "함께 있는 사람",
     "Ask About Sessions Together": "함께한 세션인지 묻기",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "누군가 지금 세션과 비슷한 시간에 기록했고, 둘 다 장소를 기록했다면 가까운 곳일 때, 저널이 함께였는지 물어봅니다.",
+    "Always Together": "항상 함께",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "모든 기록, 세션, 메모. 같은 시간대의 %@님 복용량도 내 세션에 표시됩니다.",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "%2$@님의 저널이 공유되면 %1$@님의 복용량이 내 세션에 표시됩니다.",
+    "Always together": "항상 함께",
 }

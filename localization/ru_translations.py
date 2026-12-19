@@ -4679,4 +4679,8 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
     "Who's With You": "Кто с тобой",
     "Ask About Sessions Together": "Спрашивать о совместных сессиях",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Когда кто-то сделал запись примерно в то же время, что и твоя текущая сессия, и неподалёку, если вы оба указали место, Журнал спрашивает, были ли вы вместе.",
+    "Always Together": "Всегда вместе",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "Все записи, сессии и заметки, а дозы %@ показываются в твоих сессиях за то же время.",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "Дозы %@ появятся в твоих сессиях, когда журнал %@ станет тебе доступен.",
+    "Always together": "Всегда вместе",
 }

@@ -10629,6 +10629,23 @@ T = {
         "在图表上显示或隐藏对方的曲线",
         "在圖表上顯示或隱藏對方的曲線",
     ),
+    # Sharing: Always Together
+    "Always Together": (
+        "始终在一起",
+        "始終在一起",
+    ),
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": (
+        "每条记录、每个场次和每条备注，且“%@”同一时间的剂量会显示在你的场次中。",
+        "每筆記錄、每個場次和每則備註，且「%@」同一時間的劑量會顯示在你的場次中。",
+    ),
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": (
+        "“%@”的日记共享给你后，“%@”的剂量就会显示在你的场次中。",
+        "「%@」的日記分享給你後，「%@」的劑量就會顯示在你的場次中。",
+    ),
+    "Always together": (
+        "始终在一起",
+        "始終在一起",
+    ),
 }
 
 # Widget translations
@@ -13181,6 +13198,14 @@ if __name__ == "__main__":
         {
             "Show Everyone on Graph",
             "Shows or hides their curves on the graph",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Always Together",
+            "Every entry, session, and note, and %@'s doses show in your sessions from the same time.",
+            "%@'s doses show in your sessions once %@'s journal is shared with you.",
+            "Always together",
         }
     )
     NEW_KEYS.update(

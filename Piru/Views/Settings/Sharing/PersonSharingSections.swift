@@ -1,18 +1,22 @@
 import SwiftUI
 
-/// <Name> Sees: Everything, Only Sessions with them, or Nothing, the current one checked. Choosing
-/// a share shares with it; choosing Nothing asks first, and the check stays where it was until the
-/// answer.
+/// <Name> Sees: Always Together, Everything, Only Sessions with them, or Nothing, the current one
+/// checked. Choosing a share shares with it; choosing Nothing asks first, and the check stays where
+/// it was until the answer. Always Together is a share of everything that also puts them in the
+/// owner's sessions (``AlwaysTogether``); leaving it for any other choice takes them out of the
+/// sessions it put them in.
 struct PersonSeesSection: View {
     let person: PiruPerson
     let model: SyncPeopleModel
     @State private var stopping = false
     @State private var choosing: Choice?
     @State private var limits = ShareLimitStore.shared
+    @State private var together = AlwaysTogetherStore.shared
     /// Synchronize For, chosen before anything is shared: the share made next takes it.
     @State private var pendingDuration = ShareDuration.untilOff
 
     enum Choice: Hashable {
+        case together
         case share(SyncShareScope)
         case nothing
     }
@@ -24,10 +28,16 @@ struct PersonSeesSection: View {
     var body: some View {
         let name = person.profile.name
         let sees = model.sees(person.id)
+        let isTogether = sees == .everything && together.contains(person.id)
         Section {
             PersonSeesRow(
+                title: "Always Together",
+                detail: "Every entry, session, and note, and \(name)'s doses show in your sessions from the same time.",
+                isChecked: isTogether, isWorking: isWorking && choosing == .together,
+            ) { choose(.together, current: sees) }
+            PersonSeesRow(
                 title: "Everything", detail: "Every entry, session, and note.",
-                isChecked: sees == .everything, isWorking: isWorking && choosing == .share(.everything),
+                isChecked: sees == .everything && !isTogether, isWorking: isWorking && choosing == .share(.everything),
             ) { choose(.share(.everything), current: sees) }
             PersonSeesRow(
                 title: "Only Sessions with \(name)", detail: "Just the sessions you add \(name) to.",
@@ -42,7 +52,10 @@ struct PersonSeesSection: View {
                         choosing = .nothing
                         Task(name: "Stop sharing my journal") {
                             await model.stopSharing(with: person.id)
-                            if model.sees(person.id) == nil { limits.setJournalEnd(nil, for: person.id) }
+                            if model.sees(person.id) == nil {
+                                limits.setJournalEnd(nil, for: person.id)
+                                AlwaysTogether.stop(person.id)
+                            }
                         }
                     }
                     Button("Cancel", role: .cancel) {}
@@ -76,6 +89,9 @@ struct PersonSeesSection: View {
                         "Sharing with \(name) ends by itself on \(end.formatted(date: .abbreviated, time: .shortened)). This device ends it, the next time Piru is open after that.",
                     )
                 }
+                if isTogether, !model.sharesWithOwner(person.id) {
+                    Text("\(name)'s doses show in your sessions once \(name)'s journal is shared with you.")
+                }
                 if sees != nil, let since = model.since(person.id) {
                     Text(
                         "Sharing since \(since.formatted(date: .abbreviated, time: .omitted)). \(name) can add entries to what you share.",
@@ -91,22 +107,41 @@ struct PersonSeesSection: View {
     }
 
     private func choose(_ choice: Choice, current: SyncShareScope?) {
+        let wasTogether = current == .everything && together.contains(person.id)
         switch choice {
-        case let .share(scope):
-            guard scope != current else { return }
+        case .together:
+            guard !wasTogether else { return }
             choosing = choice
+            Task(name: "Always together") {
+                guard await share(.everything, current: current) else { return }
+                AlwaysTogether.start(person.id)
+            }
+        case let .share(scope):
+            guard scope != current || wasTogether else { return }
+            choosing = choice
+            // Out of the sessions it put them in before a narrower share sends those sessions; a
+            // flag left from a share that ended elsewhere goes too.
+            AlwaysTogether.stop(person.id)
             Task(name: "Change what they see") {
-                // A share that starts here takes the time chosen for it; changing what an
-                // existing share shows leaves its time as it is.
-                if await model.share(with: person.id, scope: scope), current == nil {
-                    limits.setJournalEnd(pendingDuration.end(from: .now), for: person.id)
-                    ShareLimitSweeper.refresh()
-                }
+                _ = await share(scope, current: current)
             }
         case .nothing:
             guard current != nil else { return }
             stopping = true
         }
+    }
+
+    /// Shares `scope` with them unless it is already shared; `true` once it is. A share that
+    /// starts here takes the time chosen for it; changing what an existing share shows leaves its
+    /// time as it is.
+    private func share(_ scope: SyncShareScope, current: SyncShareScope?) async -> Bool {
+        guard scope != current else { return true }
+        guard await model.share(with: person.id, scope: scope) else { return false }
+        if current == nil {
+            limits.setJournalEnd(pendingDuration.end(from: .now), for: person.id)
+            ShareLimitSweeper.refresh()
+        }
+        return true
     }
 }
 

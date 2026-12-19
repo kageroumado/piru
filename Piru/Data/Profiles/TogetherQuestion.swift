@@ -28,7 +28,9 @@ enum TogetherQuestion {
     ) -> Ask? {
         guard isEnabled(defaults), directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, let live else { return nil }
         let marked = live.audiencePeople
-        for person in directory.people where directory.isLinkedMirror(person.id) && !marked.contains(person.id) {
+        // Someone Always Together is put in the session by the sweep, or was taken out of it by hand.
+        let together = AlwaysTogetherStore.shared
+        for person in directory.people where directory.isLinkedMirror(person.id) && !marked.contains(person.id) && !together.contains(person.id) {
             guard !declined.contains(key(session: live.id, person: person.id)),
                   let theirs = SessionAudience.theirSession(person.id, around: live, directory: directory)
             else { continue }
@@ -40,22 +42,29 @@ enum TogetherQuestion {
     }
 
     /// The farthest two logged places may be apart and still be one night together, in meters.
-    static let nearby: Double = 2000
+    nonisolated static let nearby: Double = 2000
 
     /// Whether the places logged in the two sessions say the people were apart: both logged a
     /// place, and no two of them are within ``nearby``. With no place on either side, the time
     /// alone decides.
     static func wereApart(_ session: Session, _ other: Session) -> Bool {
-        let mine = places(in: session)
-        let theirs = places(in: other)
+        wereApart(places(in: session), places(in: other))
+    }
+
+    /// Whether two sessions' logged places (``places(in:)``) say the people were apart.
+    nonisolated static func wereApart(_ mine: [CLLocationCoordinate2D], _ theirs: [CLLocationCoordinate2D]) -> Bool {
         guard !mine.isEmpty, !theirs.isEmpty else { return false }
         return !mine.contains { place in theirs.contains { meters(from: place, to: $0) <= nearby } }
     }
 
     /// The session's logged places. An out-of-range coordinate, and 0,0, which an import writes
-    /// for a missing place, are left out: either would read as far from everything.
-    private static func places(in session: Session) -> [CLLocationCoordinate2D] {
-        (session.doses ?? []).compactMap(\.coordinate).filter { place in
+    /// for a missing place, are left out: either would read as far from everything. Reads the
+    /// stored latitude and longitude, so a reader off the main actor can call it.
+    nonisolated static func places(in session: Session) -> [CLLocationCoordinate2D] {
+        (session.doses ?? []).compactMap { dose -> CLLocationCoordinate2D? in
+            guard let latitude = dose.latitude, let longitude = dose.longitude else { return nil }
+            return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        }.filter { place in
             (-90 ... 90).contains(place.latitude) && (-180 ... 180).contains(place.longitude)
                 && !(place.latitude == 0 && place.longitude == 0)
         }
@@ -63,7 +72,7 @@ enum TogetherQuestion {
 
     /// The great-circle distance between two places, in meters (haversine). Android has the
     /// coordinate type and none of CoreLocation's distance.
-    static func meters(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> Double {
+    nonisolated static func meters(from a: CLLocationCoordinate2D, to b: CLLocationCoordinate2D) -> Double {
         let radius = 6_371_000.0
         let lat1 = a.latitude * .pi / 180, lat2 = b.latitude * .pi / 180
         let dLat = lat2 - lat1, dLon = (b.longitude - a.longitude) * .pi / 180
@@ -89,7 +98,7 @@ enum TogetherQuestion {
     }
 
     /// The key an answer of No is kept under.
-    static func key(session: UUID, person: UUID) -> String {
+    nonisolated static func key(session: UUID, person: UUID) -> String {
         "\(session.uuidString)|\(person.uuidString)"
     }
 
