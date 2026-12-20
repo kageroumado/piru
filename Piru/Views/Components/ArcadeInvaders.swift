@@ -37,6 +37,10 @@ nonisolated enum ArcadeSprite {
         .laser: ["..X..", "..X..", "..X..", ".XXX."],
         .charm: [".X.X.", "XXXXX", ".XXX.", "..X.."],
         .shield: ["XXXXX", "X...X", ".X.X.", "..X.."],
+        // Kurage Rush's: a rocket, an arrow through, two moons round a core.
+        .missile: ["..X..", ".XXX.", ".XXX.", "X.X.X"],
+        .pierce: ["..X..", ".XXX.", "..X..", "..X.."],
+        .orbitals: ["X...X", ".XXX.", ".XXX.", "X...X"],
         // Hebi's own: a bolt, a ghost, a horseshoe magnet, an hourglass.
         .speed: ["..XX.", ".XX..", "..XX.", ".XX.."],
         .ghost: [".XXX.", "X.X.X", "XXXXX", "X.X.X"],
@@ -87,6 +91,8 @@ nonisolated enum ArcadeSprite {
     }
     static let mini: [Path] = miniRows.map { path($0, pixel: pixel) }
     static let mothership = path(mothershipRows, pixel: pixel)
+    /// A rocket pointing up, drawn turned to its heading.
+    static let rocket = path([".X.", "XXX", "XXX", "X.X"], pixel: 1.5)
 
     /// Invader footprint, for hits.
     static let invaderSize = CGSize(width: 16, height: 12)
@@ -141,6 +147,12 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     case loop
     /// Six seconds of a beam that pierces the whole column above the ship.
     case laser
+    /// Homing rockets beside the guns that burst over an area. Stacks to two.
+    case missile
+    /// Shots go through their first enemy (two at the second level).
+    case pierce
+    /// Orbs circling the ship that swat bullets and bump enemies. Two, then four.
+    case orbitals
     /// Ten seconds of the snake on your side. Rare, and it will not cycle.
     case charm
     // Hebi's four timed power-ups, each for as long as Hebi gave it. Its
@@ -151,12 +163,21 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     case ghost
     /// Falling capsules come to the ship from ``ArcadeRules/magnetReach``.
     case magnet
-    /// Everything that is not yours runs at two thirds of its pace.
+    /// Everything that is not yours runs slow (``ArcadeTuning/slowPace``).
+    /// Kurage Rush's Chrono is this capsule.
     case slow
 
     /// What a shot turns a capsule into, in order. Charm stays out of it: it
     /// is rare, and shooting your way to it would make it common.
-    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .bomb, .speed, .ghost, .magnet, .slow]
+    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .missile, .pierce, .orbitals, .bomb, .speed, .ghost, .magnet, .slow]
+
+    /// The ones a weapon slot holds (``ArcadeTuning/weaponSlots``).
+    var isWeapon: Bool {
+        switch self {
+        case .wide, .missile, .pierce, .orbitals, .laser: true
+        case .wingmen, .shield, .bomb, .loop, .charm, .speed, .ghost, .magnet, .slow: false
+        }
+    }
 
     /// Seconds a timed one lasts; `nil` for the ones that are kept or spent.
     var duration: Double? {
@@ -167,7 +188,7 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
         case .ghost: 6
         case .magnet: 8
         case .slow: 5
-        case .wide, .wingmen, .shield, .bomb, .loop: nil
+        case .wide, .wingmen, .shield, .bomb, .loop, .missile, .pierce, .orbitals: nil
         }
     }
 
@@ -175,7 +196,7 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     /// the fruit's magenta; Hebi's keep Hebi's colors, so they read as its.
     func shell(_ arcade: SkinArcade) -> Color {
         switch self {
-        case .wide, .wingmen, .shield, .bomb, .loop, .laser, .speed: arcade.pow
+        case .wide, .wingmen, .shield, .bomb, .loop, .laser, .speed, .missile, .pierce, .orbitals: arcade.pow
         case .charm: arcade.food
         case .ghost: arcade.wall.mix(with: arcade.star, by: 0.35)
         case .magnet: arcade.raider
@@ -188,8 +209,9 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
         return Self.cycle[(i + 1) % Self.cycle.count]
     }
 
-    static func random(_ rng: inout SeededRNG) -> ArcadePower {
-        rng.unit() < 0.08 ? .charm : cycle[Int(rng.next() % UInt64(cycle.count))]
+    /// `charm` is the chance of the rare heart.
+    static func random(_ rng: inout SeededRNG, charm: Double = 0.08) -> ArcadePower {
+        rng.unit() < charm ? .charm : cycle[Int(rng.next() % UInt64(cycle.count))]
     }
 }
 
@@ -222,8 +244,6 @@ nonisolated enum ArcadeRules {
     static let ripen = 0.8
     /// How far the magnet reaches for a capsule, and how fast one comes.
     static let magnetReach: CGFloat = 150, magnetPull: CGFloat = 260
-    /// What Slow-Mo leaves of everyone else's pace: Hebi's 1.5 times the wait.
-    static let slowPace = 1 / 1.5
     /// Hebi's Speed Boost, as the share of the wait between volleys.
     static let speedPace = 0.6
     /// The risk multiplier: what it gains a second while the snake hunts

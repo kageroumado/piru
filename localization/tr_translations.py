@@ -4543,4 +4543,11 @@ TR: dict[str, str] = {
     "A greedy snake!": "Açgözlü bir yılan!",
     "A shy snake": "Utangaç bir yılan",
     "A vengeful snake!": "Kinci bir yılan!",
+    "Missiles!": "Füzeler!",
+    "More missiles!": "Daha çok füze!",
+    "Piercing!": "Delici!",
+    "Deeper!": "Daha derin!",
+    "Orbitals!": "Uydular!",
+    "More orbitals!": "Daha çok uydu!",
+    "Plating held!": "Zırh dayandı!",
 }

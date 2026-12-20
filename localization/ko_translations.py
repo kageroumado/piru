@@ -4659,4 +4659,11 @@ KO = {
     "A greedy snake!": "욕심쟁이 뱀!",
     "A shy snake": "수줍은 뱀",
     "A vengeful snake!": "복수심 강한 뱀!",
+    "Missiles!": "미사일!",
+    "More missiles!": "미사일 추가!",
+    "Piercing!": "관통!",
+    "Deeper!": "더 깊이!",
+    "Orbitals!": "오비탈!",
+    "More orbitals!": "오비탈 추가!",
+    "Plating held!": "장갑이 버텼다!",
 }

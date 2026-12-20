@@ -6,7 +6,15 @@ import SwiftUI
 
 // MARK: - Parts
 
-nonisolated struct ArcadeShot: Sendable { var p: CGPoint; var vx: CGFloat }
+nonisolated struct ArcadeShot: Sendable {
+    var p: CGPoint
+    var vx: CGFloat
+    /// Enemies it can still pass through (Pierce).
+    var pierce = 0
+}
+
+/// The Missile power-up's rocket: it homes a little and bursts over an area.
+nonisolated struct ArcadeRocket: Sendable { var p: CGPoint; var v: CGVector; var age = 0.0 }
 nonisolated struct ArcadeBomb: Sendable {
     var p: CGPoint
     var v: CGVector
@@ -251,6 +259,10 @@ nonisolated struct ArcadeScene: Sendable {
     let raiders: [CGPoint]
     let pows: [ArcadePow]
     let shots: [ArcadeShot]
+    let rockets: [ArcadeRocket]
+    let missileLevel: Int
+    let pierceLevel: Int
+    let orbitals: [CGPoint]
     let bombs: [ArcadeBomb]
     let bursts: [ArcadeBurst]
     let boss: ArcadeBoss?
@@ -262,6 +274,7 @@ nonisolated struct ArcadeScene: Sendable {
     let rollStart: Double
     let invulnerableUntil: Double
     let laserUntil: Double
+    let laserSeconds: Double
     let wideLevel: Int
     /// Where each beam starts while the laser is on: the nose, then the wingmen.
     let beams: [CGPoint]
@@ -310,7 +323,15 @@ nonisolated struct ArcadeScene: Sendable {
             let swell: CGFloat = t - p.changedAt < 0.15 ? 1.25 : 1
             capsule(p.kind, at: at, swell: swell, in: &context)
         }
-        for s in shots { ArcadeDraw.shot(at: s.p, color: arcade.star, in: &context) }
+        for s in shots { ArcadeDraw.shot(at: s.p, color: s.pierce > 0 ? arcade.snake : arcade.star, in: &context) }
+        for r in rockets {
+            // A flickering flame behind it, then the body along its heading.
+            let speed = max(1, hypot(r.v.dx, r.v.dy))
+            let back = CGPoint(x: r.p.x - r.v.dx / speed * 6, y: r.p.y - r.v.dy / speed * 6)
+            let flame: CGFloat = sin(clock * 50 + r.age * 9) > 0 ? 3 : 2
+            context.fill(Path(ellipseIn: CGRect(x: back.x - flame, y: back.y - flame, width: flame * 2, height: flame * 2)), with: .color(arcade.pow))
+            ArcadeDraw.sprite(ArcadeSprite.rocket, at: r.p, color: arcade.raider, glow: false, rotation: .radians(atan2(r.v.dx, -r.v.dy)), in: &context)
+        }
         if let b = boss { drawBoss(b, in: &context, dark: dark) }
         // Orbs go down as three paths, however many there are: a furious
         // Bitjelly keeps hundreds in the air.
@@ -337,6 +358,11 @@ nonisolated struct ArcadeScene: Sendable {
             if sinceEgg < 0.3 {
                 context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(juice.opacity(0.28 * (1 - sinceEgg / 0.3))))
             }
+        }
+        if clock < slowUntil {
+            // Slowed time: the field goes a little cold, pulsing as it runs out.
+            let a = slowUntil - clock < 1.5 && Int(clock * 6) % 2 == 0 ? 0.04 : 0.09
+            context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(arcade.snake.opacity(a)))
         }
         if !idle { drawPowers(in: &context) }
         guard !isOver else { return }
@@ -549,15 +575,19 @@ nonisolated struct ArcadeScene: Sendable {
         let t = clock
         var held: [(ArcadePower, Double?, Int)] = []
         if wideLevel > 0 { held.append((.wide, nil, wideLevel)) }
+        if missileLevel > 0 { held.append((.missile, nil, missileLevel)) }
+        if pierceLevel > 0 { held.append((.pierce, nil, pierceLevel)) }
+        if !orbitals.isEmpty { held.append((.orbitals, nil, orbitals.count / 2)) }
         if !wingmen.isEmpty { held.append((.wingmen, nil, shields)) }
         if shield > 0 { held.append((.shield, nil, shield)) }
-        if t < laserUntil { held.append((.laser, (laserUntil - t) / 6, 0)) }
+        if t < laserUntil { held.append((.laser, (laserUntil - t) / laserSeconds, 0)) }
         if charmed { held.append((.charm, (charmedUntil - t) / 10, 0)) }
         for (power, until) in [(ArcadePower.speed, speedUntil), (.ghost, ghostUntil), (.magnet, magnetUntil), (.slow, slowUntil)] where t < until {
             held.append((power, (until - t) / (power.duration ?? 1), 0))
         }
         for (i, (power, left, pips)) in held.enumerated() {
-            let at = CGPoint(x: 26 + CGFloat(i) * 30, y: size.height - 46)
+            // Eight to a row, the second row above the first.
+            let at = CGPoint(x: 26 + CGFloat(i % 8) * 30, y: size.height - 46 - CGFloat(i / 8) * 28)
             capsule(power, at: at, in: &context)
             let below = at.y + 11
             if let left {
@@ -624,6 +654,13 @@ nonisolated struct ArcadeScene: Sendable {
             let core = CGRect(x: ship.x - 3, y: ship.y - 3, width: 6, height: 6)
             context.fill(Path(ellipseIn: core.insetBy(dx: -1.5, dy: -1.5)), with: .color(arcade.raider))
             context.fill(Path(ellipseIn: core), with: .color(arcade.star))
+        }
+        // Orbitals: little suns on their track.
+        for o in orbitals {
+            let r = CGRect(x: o.x - 4, y: o.y - 4, width: 8, height: 8)
+            context.fill(Path(ellipseIn: r.insetBy(dx: -1.5, dy: -1.5)), with: .color(ArcadeDraw.outline))
+            context.fill(Path(ellipseIn: r), with: .color(arcade.pow))
+            context.fill(Path(ellipseIn: r.insetBy(dx: 2.5, dy: 2.5)), with: .color(arcade.star))
         }
         // The bubble: a ring per layer.
         for k in 0 ..< shield {

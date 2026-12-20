@@ -4647,6 +4647,13 @@ ES = {
     "A greedy snake!": "¡Una serpiente glotona!",
     "A shy snake": "Una serpiente tímida",
     "A vengeful snake!": "¡Una serpiente vengativa!",
+    "Missiles!": "¡Misiles!",
+    "More missiles!": "¡Más misiles!",
+    "Piercing!": "¡Perforante!",
+    "Deeper!": "¡Más profundo!",
+    "Orbitals!": "¡Orbitales!",
+    "More orbitals!": "¡Más orbitales!",
+    "Plating held!": "¡El blindaje aguantó!",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

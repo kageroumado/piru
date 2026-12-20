@@ -48,7 +48,7 @@ final class ArcadeCabinet {
         else { return }
         guard let round = idle, round.size == windowSize,
               hypot(point.x - round.ship.x, point.y - round.ship.y) < 30 else { return }
-        round.takeOver()
+        round.takeOver(tuning: .rush)
         game = round
         idle = nil
         isPlaying = true
@@ -88,7 +88,7 @@ final class ArcadeCabinet {
                 Task {
                     try? await Task.sleep(for: .seconds(4))
                     guard !isPlaying, let round = self.idle else { return }
-                    round.takeOver()
+                    round.takeOver(tuning: .rush)
                     game = round
                     self.idle = nil
                     isPlaying = true

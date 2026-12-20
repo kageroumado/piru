@@ -4617,4 +4617,11 @@ PT_BR: dict[str, str] = {
     "A greedy snake!": "Uma cobra gulosa!",
     "A shy snake": "Uma cobra tímida",
     "A vengeful snake!": "Uma cobra vingativa!",
+    "Missiles!": "Mísseis!",
+    "More missiles!": "Mais mísseis!",
+    "Piercing!": "Perfurante!",
+    "Deeper!": "Mais fundo!",
+    "Orbitals!": "Orbitais!",
+    "More orbitals!": "Mais orbitais!",
+    "Plating held!": "A blindagem aguentou!",
 }

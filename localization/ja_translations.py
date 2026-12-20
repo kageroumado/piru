@@ -4610,4 +4610,11 @@ JA: dict[str, str] = {
     "A greedy snake!": "くいしんぼうなヘビ",
     "A shy snake": "はずかしがりなヘビ",
     "A vengeful snake!": "執念深いヘビ",
+    "Missiles!": "ミサイル",
+    "More missiles!": "ミサイル増量",
+    "Piercing!": "貫通",
+    "Deeper!": "さらに貫通",
+    "Orbitals!": "オービタル",
+    "More orbitals!": "オービタル増量",
+    "Plating held!": "装甲が耐えた",
 }

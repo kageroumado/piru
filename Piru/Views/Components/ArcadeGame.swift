@@ -33,6 +33,8 @@ final class ArcadeGame {
     private(set) var peakMultiplier = 1.0
     private(set) var lives = 3
     private(set) var loops = 3
+    /// The numbers this round is played by; set when you take over.
+    private(set) var tuning = ArcadeTuning.standard
     private var overAt: Double?
     var isOver: Bool { overAt != nil }
     var finished: Bool { overAt.map { clock - $0 > 2.6 } ?? false }
@@ -50,6 +52,21 @@ final class ArcadeGame {
     private var wingmen = 0
     /// A second Wingmen pickup shields them: each shield takes a hit first.
     private var shields = 0
+    /// 0 none, 1 a pair of rockets a second, 2 a pair every 0.6 s.
+    private var missileLevel = 0
+    private var missileCooldown = 0.0
+    private var rockets: [ArcadeRocket] = []
+    /// How many enemies each shot passes through.
+    private var pierceLevel = 0
+    /// 0 none, 1 two orbitals, 2 four.
+    private var orbitalLevel = 0
+    private var orbitalTick = 0.0
+    /// Hits that cost a life but leave your power-ups (Plating).
+    private(set) var plating = 0
+    /// Capsules caught, for the every-so-many life.
+    private var pickupCount = 0
+    /// Weapon power-ups held, oldest first (for `weaponSlots`).
+    private var weapons: [ArcadePower] = []
     /// The ship's own bubble, in layers: each takes a hit that would have
     /// cost a life, and the power-ups with it.
     private var shield = 0
@@ -157,15 +174,26 @@ final class ArcadeGame {
     /// The idle round becomes yours, from exactly where it was. `startWave`
     /// skips ahead to a wave, for a test or a recording, and `mood` names the
     /// snake's temperament rather than rolling it.
-    func takeOver(startWave: Int? = nil, mood: SnakeMood? = nil) {
+    func takeOver(tuning: ArcadeTuning = .standard, startWave: Int? = nil, mood: SnakeMood? = nil) {
         idle = false
+        self.tuning = tuning
         self.mood = mood ?? SnakeMood.allCases[Int(rng.next() % UInt64(SnakeMood.allCases.count))]
         startedAt = clock
         score = 0
         multiplier = 1
         peakMultiplier = 1
-        lives = 3
-        loops = 3
+        lives = tuning.lives
+        loops = tuning.loops
+        wideLevel = tuning.startWide
+        wingmen = tuning.startWingmen
+        shield = tuning.startShield
+        shields = shield > 0 || tuning.escortShielded ? wingmen : 0
+        missileLevel = tuning.startMissiles
+        pierceLevel = tuning.startPierce
+        orbitalLevel = tuning.startOrbitals
+        plating = tuning.plating
+        pickupCount = 0
+        weapons = [ArcadePower.wide, .missile, .pierce, .orbitals].filter { holds($0) }
         // What kind of snake this run has, said once.
         callout = self.mood == .plain ? nil : (self.mood.name, clock)
         aim = ship
@@ -202,13 +230,13 @@ final class ArcadeGame {
     func roll() {
         guard !isOver, clock - rollStart > 1.0 else { return }
         if !idle {
-            guard loops > 0 else { return }
-            loops -= 1
+            guard loops > 0 || tuning.endlessRolls else { return }
+            if !tuning.endlessRolls { loops -= 1 }
             PlatformHaptics.impact()
         }
         rollStart = clock
         // Rolling inside a bubble thickens it.
-        if shield > 0 { shield = min(3, shield + 1) }
+        if shield > 0 { shield = min(tuning.shieldMax, shield + 1) }
     }
 
     private var rolling: Bool { clock - rollStart < 1.0 }
@@ -239,8 +267,11 @@ final class ArcadeGame {
             multiplier = min(ArcadeRules.riskCap, multiplier + dt * ArcadeRules.riskRate * mood.riskRate)
             peakMultiplier = max(peakMultiplier, multiplier)
         }
-        // Slow-Mo: everyone else's clock runs slow. Yours, and your shots, do not.
-        let theirs = clock < slowUntil ? dt * ArcadeRules.slowPace : dt
+        // Slow-mo: everyone else's clock runs slow. Yours, and your shots, do
+        // not, and your laser's clock stands still meanwhile.
+        let slowed = clock < slowUntil
+        let theirs = slowed ? dt * tuning.slowPace : dt
+        if slowed, laserOn { laserUntil += dt }
         if idle { pilot(dt) } else { moveShip(dt) }
         fire(dt)
         moveFormation(theirs)
@@ -289,10 +320,11 @@ final class ArcadeGame {
     private var beamReach: CGFloat { CGFloat(wideLevel) * 8 }
 
     private func fire(_ dt: Double) {
+        launchRockets(dt)
         cooldown -= dt
         // Five-way from three guns is fifteen a volley: room for eight in the air.
         guard cooldown <= 0, !rolling, shots.count < 160 else { return }
-        cooldown = (idle ? 0.32 : 0.2) * (clock < speedUntil ? ArcadeRules.speedPace : 1)
+        cooldown = (idle ? 0.32 : tuning.fireInterval) * (clock < speedUntil ? ArcadeRules.speedPace : 1)
         // The laser replaces the guns while it lasts.
         guard !laserOn else { return }
         let spread: [CGFloat] = switch wideLevel {
@@ -301,7 +333,7 @@ final class ArcadeGame {
         default: [-200, -100, 0, 100, 200]
         }
         for gun in guns {
-            for vx in spread { shots.append(Shot(p: gun, vx: vx)) }
+            for vx in spread { shots.append(Shot(p: gun, vx: vx, pierce: pierceLevel)) }
         }
     }
 
@@ -312,6 +344,8 @@ final class ArcadeGame {
                 nextFormationAt = clock + 1.2
                 endWave()
                 wave += 1
+                // Plating is made good every third wave.
+                if !idle, (wave - 1) % 3 == 0 { plating = max(plating, tuning.plating) }
                 // The idle round loops the first four waves; Bitjelly waits for a player.
                 if idle, wave > 4 { wave = 1 }
             }
@@ -337,7 +371,7 @@ final class ArcadeGame {
             hurt()
             formation.origin.y = formationTop
         }
-        let rate = (0.5 + 0.12 * Double(wave)) * (hunting ? 1.8 : 1)
+        let rate = (0.5 + 0.12 * Double(wave)) * (hunting ? 1.8 : 1) * tuning.enemyFire
         let present = formation.presentIndices
         if rng.unit() < rate * dt, !present.isEmpty {
             let i = present[Int(rng.next() % UInt64(present.count))]
@@ -388,7 +422,7 @@ final class ArcadeGame {
 
     /// Points earned, at the snake's risk multiplier.
     private func gain(_ points: Int) {
-        score += Int((Double(points) * multiplier).rounded())
+        score += tuning.riskScoring ? Int((Double(points) * multiplier).rounded()) : points
     }
 
     private func float(_ text: String, at p: CGPoint, color: Color) {
@@ -398,7 +432,7 @@ final class ArcadeGame {
 
     /// Something shot down. Hebi's combo counts it, and sets what it is worth.
     private func award(_ points: Int, at p: CGPoint) {
-        guard !idle else { gain(points); return }
+        guard !idle, tuning.comboScoring else { gain(points); return }
         if combo.bump(at: clock) {
             float("×\(combo.multiplier.formatted(.number.precision(.fractionLength(0 ... 1))))", at: CGPoint(x: p.x, y: p.y - 14), color: arcade.pow)
             buzz(true)
@@ -418,7 +452,7 @@ final class ArcadeGame {
             }
             if clock - dying > 1.5 {
                 for dx in [-24.0, 24.0] {
-                    pows.append(Pow(p: CGPoint(x: b.p.x + dx, y: b.p.y), kind: ArcadePower.random(&rng), born: clock))
+                    pows.append(Pow(p: CGPoint(x: b.p.x + dx, y: b.p.y), kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
                 }
                 boss = nil
                 return
@@ -590,7 +624,7 @@ final class ArcadeGame {
             // own fire does not line the dive up in front of the gun.
             let committed = d.p.y > ship.y - 100
             let flank = committed ? ship : CGPoint(x: ship.x + (d.p.x < ship.x ? -20 : 20), y: ship.y)
-            let flying = ArcadeRules.steer(&d, toward: flank, slot: slot, bottom: size.height + 20, dt: dt, speed: hunting ? 1.25 : 1.1)
+            let flying = ArcadeRules.steer(&d, toward: flank, slot: slot, bottom: size.height + 20, dt: dt, speed: (hunting ? 1.25 : 1.1) * CGFloat(tuning.diveSpeed))
             if flying, d.dodges, !d.returning, d.age > 0.7, !committed {
                 dodge(&d.p, agility: d.alien.agility, dt: dt)
             }
@@ -668,8 +702,143 @@ final class ArcadeGame {
         }
     }
 
-    /// `theirs`: the step everyone else's fire takes, shorter under Slow-Mo.
+    // MARK: Orbitals
+
+    /// Where the orbitals are: evenly round the ship, turning. Inside the
+    /// bubble they swing wider.
+    private var orbitalSpots: [CGPoint] {
+        let n = orbitalLevel * 2
+        guard n > 0 else { return [] }
+        let r: CGFloat = shield > 0 ? 34 : 24
+        return (0 ..< n).map { k in
+            let a = clock * 3.2 + Double(k) / Double(n) * 2 * .pi
+            return CGPoint(x: ship.x + r * CGFloat(cos(a)), y: ship.y + r * CGFloat(sin(a)))
+        }
+    }
+
+    /// Orbitals swat any bullet they touch, and bump what they pass through
+    /// five times a second.
+    private func orbit(_ dt: Double) {
+        guard orbitalLevel > 0 else { return }
+        let spots = orbitalSpots
+        bombs.removeAll { b in
+            guard spots.contains(where: { near(b.p, $0, 7, 7) }) else { return false }
+            pop(b.p, arcade.pow)
+            return true
+        }
+        orbitalTick -= dt
+        guard orbitalTick <= 0 else { return }
+        orbitalTick = 0.2
+        for o in spots {
+            if let m = formation.presentIndices.first(where: { near(o, formation.center($0), 11, 10) }) { damageMember(m, at: o) }
+            if let d = divers.firstIndex(where: { near(o, $0.p, 11, 10) }) { damageDiver(d, at: o) }
+            if let j = brood.firstIndex(where: { $0.kind != .saucer && near(o, $0.p, $0.kind.reach.width + 2, $0.kind.reach.height + 2) }) { damageJelly(j, at: o) }
+        }
+    }
+
+    // MARK: Missiles
+
+    /// Every gun puts out a pair, one either side, on the missiles' own beat.
+    private func launchRockets(_ dt: Double) {
+        guard missileLevel > 0 else { return }
+        missileCooldown -= dt
+        guard missileCooldown <= 0, !rolling, rockets.count < 24 else { return }
+        missileCooldown = missileLevel == 1 ? 1.0 : 0.6
+        for gun in guns {
+            for side in [CGFloat(-1), 1] {
+                rockets.append(ArcadeRocket(p: CGPoint(x: gun.x + side * 8, y: gun.y + 6), v: CGVector(dx: side * 70, dy: -110)))
+            }
+        }
+    }
+
+    /// The nearest thing worth a rocket, above `p`.
+    private func rocketTarget(from p: CGPoint) -> CGPoint? {
+        var best: CGPoint?, bestDistance = CGFloat.infinity
+        func consider(_ q: CGPoint) {
+            guard q.y < p.y else { return }
+            let d = hypot(q.x - p.x, q.y - p.y)
+            if d < bestDistance { bestDistance = d; best = q }
+        }
+        for m in formation.presentIndices { consider(formation.center(m)) }
+        for d in divers where !d.returning { consider(d.p) }
+        for j in brood { consider(j.p) }
+        for r in rivals { consider(r.head) }
+        if let m = mothership { consider(m.p) }
+        if let r = raid { for k in 0 ..< 5 where r.alive[k] { consider(raiderPosition(r, k).0) } }
+        if let b = boss, b.dyingAt == nil { consider(b.p) }
+        return best
+    }
+
+    private func moveRockets(_ dt: Double) {
+        guard !rockets.isEmpty else { return }
+        for i in rockets.indices {
+            var r = rockets[i]
+            r.age += dt
+            // It turns toward its target at a capped rate, and speeds up.
+            let speed = min(380, hypot(r.v.dx, r.v.dy) + 520 * CGFloat(dt))
+            var heading = atan2(r.v.dy, r.v.dx)
+            if let t = rocketTarget(from: r.p) {
+                let want = atan2(t.y - r.p.y, t.x - r.p.x)
+                let turn = remainder(want - heading, 2 * .pi)
+                heading += max(-4.5 * CGFloat(dt), min(4.5 * CGFloat(dt), turn))
+            }
+            r.v = CGVector(dx: cos(heading) * speed, dy: sin(heading) * speed)
+            r.p.x += r.v.dx * CGFloat(dt)
+            r.p.y += r.v.dy * CGFloat(dt)
+            rockets[i] = r
+        }
+        rockets.removeAll { $0.age > 3 || $0.p.y < -20 || $0.p.x < -20 || $0.p.x > size.width + 20 }
+    }
+
+    /// Something a rocket would burst on, within `r` of `p`. A maze's wall
+    /// stops a rocket as it stops everything else that is fired.
+    private func somethingNear(_ p: CGPoint, _ r: CGFloat) -> Bool {
+        func close(_ q: CGPoint, _ reach: CGFloat) -> Bool { hypot(q.x - p.x, q.y - p.y) < reach }
+        if !wallKeys.isEmpty, wallKeys.contains(ArcadeMaze.key((Int(p.x / ArcadeSnake.cell), Int(p.y / ArcadeSnake.cell)))) { return true }
+        if bossHit(p) { return true }
+        if formation.presentIndices.contains(where: { close(formation.center($0), r) }) { return true }
+        if divers.contains(where: { close($0.p, r) }) || brood.contains(where: { close($0.p, r) }) { return true }
+        if rivals.contains(where: { close($0.head, r) }) { return true }
+        if let m = mothership, close(m.p, r + 8) { return true }
+        if let raid, (0 ..< 5).contains(where: { raid.alive[$0] && close(raiderPosition(raid, $0).0, r) }) { return true }
+        return false
+    }
+
+    /// A rocket bursts: one hit to everything in the blast, three to Bitjelly.
+    /// The fruit is left alone; bursting it stays your choice.
+    private func blast(at p: CGPoint) {
+        // Payload upgrades widen it; Pierce with missiles widens it again.
+        let reach = 36 * CGFloat(tuning.blastScale) * (pierceLevel > 0 ? 1.4 : 1)
+        func inside(_ q: CGPoint) -> Bool { hypot(q.x - p.x, q.y - p.y) < reach }
+        for (color, r, life) in [(arcade.pow, 18.0, 0.35), (arcade.raider, 34.0, 0.5)] {
+            bursts.append(Burst(p: p, age: 0, life: life, color: color, reach: r))
+        }
+        if bossHit(p, pad: reach) {
+            for _ in 0 ..< 3 { damageBoss(at: p) }
+        }
+        for m in formation.presentIndices where inside(formation.center(m)) {
+            damageMember(m, at: formation.center(m))
+        }
+        for d in divers.indices.reversed() where inside(divers[d].p) {
+            damageDiver(d, at: divers[d].p)
+        }
+        for j in brood.indices.reversed() where inside(brood[j].p) {
+            damageJelly(j, at: brood[j].p)
+        }
+        for i in rivals.indices.reversed() where inside(rivals[i].head) {
+            killRival(i)
+        }
+        if let m = mothership, hypot(m.p.x - p.x, m.p.y - p.y) < reach + 8 { damageMothership(at: m.p) }
+        if let r = raid {
+            for k in 0 ..< 5 where r.alive[k] && inside(raiderPosition(r, k).0) {
+                damageRaider(k)
+            }
+        }
+    }
+
+    /// `theirs`: the step everyone else's fire takes, shorter under Slow-mo.
     private func moveProjectiles(_ dt: Double, theirs: Double) {
+        moveRockets(dt)
         for i in shots.indices {
             shots[i].p.x += shots[i].vx * dt
             shots[i].p.y -= ArcadeRules.shotSpeed * dt
@@ -680,8 +849,8 @@ final class ArcadeGame {
                 let a = bombs[i].curl * theirs, v = bombs[i].v
                 bombs[i].v = CGVector(dx: v.dx * cos(a) - v.dy * sin(a), dy: v.dx * sin(a) + v.dy * cos(a))
             }
-            bombs[i].p.x += bombs[i].v.dx * theirs
-            bombs[i].p.y += bombs[i].v.dy * theirs
+            bombs[i].p.x += bombs[i].v.dx * theirs * tuning.bulletSpeed
+            bombs[i].p.y += bombs[i].v.dy * theirs * tuning.bulletSpeed
         }
         bombs.removeAll { $0.p.y > size.height + 10 || $0.p.y < -10 || $0.p.x < -10 || $0.p.x > size.width + 10 }
         let pulls = clock < magnetUntil
@@ -811,7 +980,7 @@ final class ArcadeGame {
         let base = max(0.13, 0.19 - 0.002 * Double(snakeSpeed)) * (deadline == nil ? 1 : 2.0 / 3)
         // And its mood sets the pace on top: a greedy one roams quicker, a shy
         // one hunts slower, a vengeful one faster.
-        let interval = hunting ? max(0.1, base - 0.05 * windUp) * mood.huntPace : base * mood.roamPace
+        let interval = (hunting ? max(0.1, base - 0.05 * windUp) * mood.huntPace : base * mood.roamPace) * tuning.snakePace
         while snakeClock >= interval {
             snakeClock -= interval
             let cell = ArcadeSnake.cell
@@ -951,7 +1120,7 @@ final class ArcadeGame {
         pop(p, arcade.star)
         if let next = b.drops.first, Double(b.hp) / Double(b.maxHP) <= next {
             b.drops.removeFirst()
-            pows.append(Pow(p: b.p, kind: ArcadePower.random(&rng), born: clock))
+            pows.append(Pow(p: b.p, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         }
         if b.hp <= 0 {
             b.dyingAt = clock
@@ -982,7 +1151,7 @@ final class ArcadeGame {
         gain(20)
         kill(gone.alien, at: gone.p, tint: gone.row)
         if boss != nil, rng.unit() < 0.25 {
-            pows.append(Pow(p: gone.p, kind: ArcadePower.random(&rng), born: clock))
+            pows.append(Pow(p: gone.p, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         }
     }
 
@@ -996,7 +1165,7 @@ final class ArcadeGame {
         bursts.append(Burst(p: gone.p, age: 0, life: 0.5, color: gone.kind == .pip ? BroodPalette.pink : BroodPalette.rim, reach: 20))
         // The two-hit ones pay: a lantern often, a saucer always.
         if gone.kind == .saucer || (gone.kind == .lantern && rng.unit() < 0.5) {
-            pows.append(Pow(p: gone.p, kind: ArcadePower.random(&rng), born: clock))
+            pows.append(Pow(p: gone.p, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         }
     }
 
@@ -1010,7 +1179,7 @@ final class ArcadeGame {
         for (color, reach, life) in [(arcade.pow, 22.0, 0.5), (arcade.star, 40.0, 0.7)] {
             bursts.append(Burst(p: m.p, age: 0, life: life, color: color, reach: reach))
         }
-        pows.append(Pow(p: m.p, kind: ArcadePower.random(&rng), born: clock))
+        pows.append(Pow(p: m.p, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         mothership = nil
         nextMothershipAt = clock + 16 + rng.unit() * 8
     }
@@ -1024,7 +1193,7 @@ final class ArcadeGame {
         // The whole raid down: a POW where the last one fell.
         if !r.alive.contains(true) {
             gain(500)
-            pows.append(Pow(p: p, kind: ArcadePower.random(&rng), born: clock))
+            pows.append(Pow(p: p, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         }
         raid = r
     }
@@ -1047,11 +1216,11 @@ final class ArcadeGame {
         hunting = true
         snake.food = nil
         let at = ArcadeSnake.center(f), fruit = snake.kind
-        let points = fruit.points + (fruit == .boss ? ArcadeFruit.bossBonus : 0)
+        let points = fruit.points + (fruit == .boss ? ArcadeFruit.bossBonus : 0) + tuning.fruitBonus
         gain(points)
         float("+\(points)", at: at, color: fruit.color(arcade))
         if fruit == .golden {
-            pows.append(Pow(p: at, kind: ArcadePower.random(&rng), born: clock))
+            pows.append(Pow(p: at, kind: ArcadePower.random(&rng, charm: tuning.charmChance), born: clock))
         }
         egg = (clock, at, fruit)
         // Four rings of pixels on staggered reaches and lives, so it reads as
@@ -1087,24 +1256,28 @@ final class ArcadeGame {
         idle || hunting || clock - foodAt < ArcadeRules.ripen ? nil : snake.food
     }
 
+    /// What a bullet hit: an enemy (a piercing shot goes on), something else
+    /// that stops it (a wall, Bitjelly, a capsule, the fruit), or nothing.
+    private enum Hit { case none, enemy, stop }
+
     /// One bullet, one target: the first thing it touches. A maze's wall
     /// stops it before anything behind.
-    private func strike(_ p: CGPoint) -> Bool {
+    private func strike(_ p: CGPoint) -> Hit {
         if !wallKeys.isEmpty || !rivals.isEmpty {
             // A shot covers more than a cell in one slow step, so where it
             // was half a step ago is tried too: it must not skip a wall.
             for back in [ArcadeRules.shotSpeed / 60, 0] {
                 let q = CGPoint(x: p.x, y: p.y + back)
-                if wallKeys.contains(ArcadeMaze.key((Int(q.x / ArcadeSnake.cell), Int(q.y / ArcadeSnake.cell)))) { return true }
-                if strikeRival(q) { return true }
+                if wallKeys.contains(ArcadeMaze.key((Int(q.x / ArcadeSnake.cell), Int(q.y / ArcadeSnake.cell)))) { return .stop }
+                if strikeRival(q) { return .stop }
             }
         }
-        if bossHit(p) { damageBoss(at: p); return true }
-        if let m = formation.presentIndices.first(where: { near(p, formation.center($0), 9, 8) }) { damageMember(m, at: p); return true }
-        if let d = divers.firstIndex(where: { near(p, $0.p, 10, 9) }) { damageDiver(d, at: p); return true }
-        if let j = brood.firstIndex(where: { near(p, $0.p, $0.kind.reach.width, $0.kind.reach.height) }) { damageJelly(j, at: p); return true }
-        if let m = mothership, near(p, m.p, 17, 8) { damageMothership(at: p); return true }
-        if let r = raid, let k = (0 ..< 5).first(where: { r.alive[$0] && near(p, raiderPosition(r, $0).0, 10, 8) }) { damageRaider(k); return true }
+        if bossHit(p) { damageBoss(at: p); return .stop }
+        if let m = formation.presentIndices.first(where: { near(p, formation.center($0), 9, 8) }) { damageMember(m, at: p); return .enemy }
+        if let d = divers.firstIndex(where: { near(p, $0.p, 10, 9) }) { damageDiver(d, at: p); return .enemy }
+        if let j = brood.firstIndex(where: { near(p, $0.p, $0.kind.reach.width, $0.kind.reach.height) }) { damageJelly(j, at: p); return .enemy }
+        if let m = mothership, near(p, m.p, 17, 8) { damageMothership(at: p); return .enemy }
+        if let r = raid, let k = (0 ..< 5).first(where: { r.alive[$0] && near(p, raiderPosition(r, $0).0, 10, 8) }) { damageRaider(k); return .enemy }
         // A shot turns a capsule into the next power-up, one step per quarter
         // second, so a stream of fire does not spin it past what you wanted.
         if let i = pows.firstIndex(where: { $0.kind != .charm && near(p, $0.p, 11, 8) }) {
@@ -1113,10 +1286,10 @@ final class ArcadeGame {
                 pows[i].changedAt = clock
                 pop(pows[i].p, arcade.pow)
             }
-            return true
+            return .stop
         }
-        if let f = fruitTarget, near(p, ArcadeSnake.center(f), 7, 7) { hitFruit(f); return true }
-        return false
+        if let f = fruitTarget, near(p, ArcadeSnake.center(f), 7, 7) { hitFruit(f); return .stop }
+        return .none
     }
 
     /// The laser's tick: everything under any beam, all at once. A target
@@ -1139,18 +1312,32 @@ final class ArcadeGame {
     }
 
     private func collide(_ dt: Double) {
+        if !rockets.isEmpty {
+            for i in rockets.indices.reversed() where somethingNear(rockets[i].p, 10) {
+                blast(at: rockets.remove(at: i).p)
+            }
+        }
         var spent = IndexSet()
-        for (i, s) in shots.enumerated() where strike(s.p) {
-            spent.insert(i)
+        for i in shots.indices {
+            switch strike(shots[i].p) {
+            case .none: break
+            case .enemy where shots[i].pierce > 0:
+                // Through it, and clear of it before the next frame's check.
+                shots[i].pierce -= 1
+                shots[i].p.y -= 16
+            case .enemy, .stop: spent.insert(i)
+            }
         }
         shots.remove(atOffsets: spent)
         if laserOn, !rolling {
             laserTick -= dt
             if laserTick <= 0 {
-                laserTick = 0.06
+                // Pierce sharpens the beam: it bites more often.
+                laserTick = pierceLevel > 0 ? 0.045 : 0.06
                 burnColumn()
             }
         }
+        orbit(dt)
 
         // The snake eats whatever invader its head runs into, and grows.
         let head = snake.head
@@ -1207,11 +1394,14 @@ final class ArcadeGame {
         bombs.remove(atOffsets: dead)
         collideShip()
 
-        if let i = pows.firstIndex(where: { near($0.p, ship, 22, 22) }) {
+        if let i = pows.firstIndex(where: { near($0.p, ship, tuning.pickupReach, tuning.pickupReach) }) {
             apply(pows[i].kind)
-            // Every POW is also a life: the rounds get frantic, and the
-            // pickup is the breather. Nine fit the HUD's row.
-            lives = min(9, lives + 1)
+            // A capsule is a breather: a life for every `lifeEvery` caught
+            // (every one, in the standard game), and always for the Heart.
+            pickupCount += 1
+            if pows[i].kind == .charm || pickupCount % max(1, tuning.lifeEvery) == 0 {
+                lives = min(max(tuning.maxLives, tuning.lives), lives + 1)
+            }
             pop(pows[i].p, arcade.pow, big: true)
             pop(ship, arcade.star, big: true)
             pows.remove(at: i)
@@ -1277,7 +1467,48 @@ final class ArcadeGame {
         buzz()
     }
 
+    /// Whether a weapon power-up is still doing anything.
+    private func holds(_ power: ArcadePower) -> Bool {
+        switch power {
+        case .wide: wideLevel > 0
+        case .missile: missileLevel > 0
+        case .pierce: pierceLevel > 0
+        case .orbitals: orbitalLevel > 0
+        case .laser: laserOn
+        default: false
+        }
+    }
+
+    /// Makes room for a weapon: with every slot full, the oldest goes.
+    private func take(_ power: ArcadePower) {
+        guard power.isWeapon else { return }
+        weapons.removeAll { !holds($0) || $0 == power }
+        if tuning.weaponSlots > 0, weapons.count >= tuning.weaponSlots {
+            switch weapons.removeFirst() {
+            case .wide: wideLevel = 0
+            case .missile: missileLevel = 0
+            case .pierce: pierceLevel = 0
+            case .orbitals: orbitalLevel = 0
+            case .laser: laserUntil = -1
+            default: break
+            }
+            bursts.append(Burst(p: ship, age: 0, life: 0.5, color: arcade.raider, reach: 26))
+        }
+        weapons.append(power)
+    }
+
+    /// A capsule of this kind, falling from above the ship.
+    func drop(_ power: ArcadePower) {
+        pows.append(Pow(p: CGPoint(x: min(size.width - 40, max(40, ship.x)), y: formationTop), kind: power, born: clock))
+    }
+
+    /// A power-up as if its capsule was caught, without the life and points.
+    func grant(_ power: ArcadePower) {
+        apply(power)
+    }
+
     private func apply(_ power: ArcadePower) {
+        take(power)
         switch power {
         case .wide:
             wideLevel = min(2, wideLevel + 1)
@@ -1289,20 +1520,29 @@ final class ArcadeGame {
                 callout = ("Shields!", clock)
             } else {
                 wingmen = 2
-                // Arriving inside your bubble, they are in it too.
-                if shield > 0 { shields = 2 }
+                // Arriving inside your bubble (or armored), they are shielded.
+                if shield > 0 || tuning.escortShielded { shields = 2 }
                 callout = ("Wingmen!", clock)
             }
         case .shield:
-            shield = min(3, shield + 1)
+            shield = min(tuning.shieldMax, shield + 1)
             // The bubble takes in whoever is flying with you.
             shields = max(shields, wingmen)
             callout = ("Shields!", clock)
         case .loop:
             loops = min(5, loops + 1)
             callout = ("Extra roll!", clock)
+        case .missile:
+            missileLevel = min(2, missileLevel + 1)
+            callout = (missileLevel == 2 ? "More missiles!" : "Missiles!", clock)
+        case .pierce:
+            pierceLevel = min(2, pierceLevel + 1)
+            callout = (pierceLevel == 2 ? "Deeper!" : "Piercing!", clock)
+        case .orbitals:
+            orbitalLevel = min(2, orbitalLevel + 1)
+            callout = (orbitalLevel == 2 ? "More orbitals!" : "Orbitals!", clock)
         case .laser:
-            laserUntil = max(laserUntil, clock) + 6
+            laserUntil = max(laserUntil, clock) + tuning.laserSeconds
             callout = ("Laser!", clock)
         case .speed:
             speedUntil = max(speedUntil, clock) + (power.duration ?? 0)
@@ -1362,22 +1602,35 @@ final class ArcadeGame {
         }
         invulnerableUntil = clock + 2
         pop(ship, arcade.star, big: true)
-        // The idle round cannot lose; it only blinks.
-        guard !idle else { return }
+        // The idle round cannot lose, and nor can the trainer's invincible
+        // ship; they only blink.
+        guard !idle, !tuning.invincible else { return }
         lives -= 1
         buzz()
-        // 1942's rule: a life lost takes the power-ups with it. Hebi's too,
-        // and the combo.
+        combo.drop()
+        if lives <= 0 {
+            overAt = clock
+            return
+        }
+        // Plating: the life goes, the power-ups stay.
+        if plating > 0 {
+            plating -= 1
+            callout = ("Plating held!", clock)
+            return
+        }
+        // 1942's rule: a life lost takes the power-ups with it. Hebi's too.
         wideLevel = 0
+        missileLevel = 0
+        pierceLevel = 0
+        orbitalLevel = 0
+        weapons = []
         wingmen = 0
         shields = 0
         laserUntil = -1
         speedUntil = -1
         magnetUntil = -1
         slowUntil = -1
-        combo.drop()
-        loops = 3
-        if lives <= 0 { overAt = clock }
+        loops = tuning.loops
     }
 
     // MARK: Drawing
@@ -1394,9 +1647,10 @@ final class ArcadeGame {
             } + divers.map { .init(alien: $0.alien, hp: $0.hp, tint: $0.row, frame: Int($0.age * 6) % 2, p: $0.p) },
             brood: brood, mothership: mothership,
             raiders: raid.map { r in (0 ..< 5).filter { r.alive[$0] }.map { raiderPosition(r, $0).0 } } ?? [],
-            pows: pows, shots: shots, bombs: bombs, bursts: bursts, boss: boss,
+            pows: pows, shots: shots, rockets: rockets, missileLevel: missileLevel, pierceLevel: pierceLevel, orbitals: orbitalSpots,
+            bombs: bombs, bursts: bursts, boss: boss,
             ship: ship, wingmen: wingmanSpots, shields: shields, shield: shield, rollStart: rollStart,
-            invulnerableUntil: invulnerableUntil, laserUntil: laserUntil, wideLevel: wideLevel, beams: guns, beamReach: beamReach,
+            invulnerableUntil: invulnerableUntil, laserUntil: laserUntil, laserSeconds: tuning.laserSeconds, wideLevel: wideLevel, beams: guns, beamReach: beamReach,
             speedUntil: speedUntil, ghostUntil: ghostUntil, magnetUntil: magnetUntil, slowUntil: slowUntil,
         )
     }

@@ -4621,4 +4621,11 @@ FR: dict[str, str] = {
     "A greedy snake!": "Un serpent glouton\u00a0!",
     "A shy snake": "Un serpent timide",
     "A vengeful snake!": "Un serpent rancunier\u00a0!",
+    "Missiles!": "Missiles\u00a0!",
+    "More missiles!": "Plus de missiles\u00a0!",
+    "Piercing!": "Perforant\u00a0!",
+    "Deeper!": "Plus profond\u00a0!",
+    "Orbitals!": "Orbitaux\u00a0!",
+    "More orbitals!": "Plus d’orbitaux\u00a0!",
+    "Plating held!": "Le blindage a tenu\u00a0!",
 }

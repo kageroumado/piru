@@ -4592,6 +4592,13 @@ RU = {
     "A greedy snake!": "Жадная змея!",
     "A shy snake": "Застенчивая змея",
     "A vengeful snake!": "Мстительная змея!",
+    "Missiles!": "Ракеты!",
+    "More missiles!": "Больше ракет!",
+    "Piercing!": "Пробивной!",
+    "Deeper!": "Ещё глубже!",
+    "Orbitals!": "Орбиталы!",
+    "More orbitals!": "Больше орбиталов!",
+    "Plating held!": "Броня выдержала!",
 }
 
 
