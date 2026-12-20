@@ -747,7 +747,7 @@ private struct ArcadePlayView: View {
             }
             .font(hudFont)
             .padding(.leading, game.bossOut ? 20 : 116)
-            .padding(.top, game.bossOut ? 100 : 8)
+            .padding(.top, game.bossOut ? 126 : 8)
             .accessibilityHidden(true)
             Spacer()
             // A pickup's word: pops in large, settles, fades.
