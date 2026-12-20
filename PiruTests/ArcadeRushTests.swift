@@ -286,7 +286,9 @@ struct ArcadeRushTests {
         var date = 1_000.0
         try game.burstFruit(#require(game.scene.food))
         run(game, from: &date, seconds: 60)
-        #expect(game.lives == 3)
+        // A capsule caught on the way may have added one.
+        #expect(game.lives >= 3)
+        #expect(game.lastHitBy != nil)
         #expect(!game.isOver)
     }
 
@@ -564,28 +566,49 @@ struct ArcadeRushTests {
         #expect(book.seed(boss: 1, wave: 6) == Spellbook.bitjelly(total: 5, clock: 9).seed(boss: 1, wave: 6) + 1)
     }
 
-    @Test
-    func `Taking a hit during a spell loses its bonus`() throws {
-        var tuning = ArcadeTuning.rush
-        tuning.bossHealth = 0.25
-        tuning.lives = 9
-        let game = try round(tuning: tuning)
-        game.skip(toWave: 6)
+    /// Plays a fight into Bitjelly's first spell and through it. `hit` lands
+    /// one bullet on the ship as the spell begins; after that nothing can
+    /// touch it. Returns the round as the spell ends.
+    private func firstSpell(hit: Bool) throws -> ArcadeGame {
+        let game = try fight(wave: 6)
         var date = 1_000.0
-        // Into the first spell, then stand in its fire.
         for _ in 0 ..< 60 * 120 where game.spellShow?.name == nil {
             date += 1.0 / 60
+            // A ghost all the way there: the plain card before it cannot spoil anything.
+            if game.scene.ghostUntil - game.scene.clock < 1 { game.grant(.ghost) }
             _ = game.advance(to: date)
         }
         #expect(game.spellShow?.name != nil)
-        let lives = game.lives
+        if hit {
+            // Let the ghost wear off, take one on the nose, and go back under it.
+            for _ in 0 ..< 60 * 8 where game.scene.ghostUntil > game.scene.clock {
+                date += 1.0 / 60
+                _ = game.advance(to: date)
+            }
+            game.volley([bullet(past: game, dx: 0)])
+            run(game, from: &date, seconds: 0.3)
+            #expect(game.lastHitBy != nil)
+        }
         for _ in 0 ..< 60 * 60 where game.spellShow?.name != nil {
             date += 1.0 / 60
+            if game.scene.ghostUntil - game.scene.clock < 1 { game.grant(.ghost) }
             _ = game.advance(to: date)
         }
-        if game.lives < lives || game.lastHitBy != nil {
-            #expect(game.spellsCaptured == 0)
-        }
+        return game
+    }
+
+    @Test
+    func `A spell beaten with no hit taken is captured for its bonus`() throws {
+        let game = try firstSpell(hit: false)
+        #expect(game.spellsCaptured == 1)
+        #expect(game.callout?.text.key == "Spell Card Bonus!")
+    }
+
+    @Test
+    func `Taking a hit during a spell loses its bonus`() throws {
+        let game = try firstSpell(hit: true)
+        #expect(game.spellsCaptured == 0)
+        #expect(game.callout?.text.key == "Bonus Failed")
     }
 
     @Test
@@ -630,6 +653,295 @@ struct ArcadeRushTests {
             }
         }
         #expect(!game.scene.snake.isEmpty)
+    }
+
+    // MARK: The step
+
+    @Test
+    func `A frame a hair long or short of a sixtieth takes exactly one tick`() throws {
+        let game = try round(tuning: safe())
+        var date = 1_000.0
+        let before = game.scene.clock
+        for k in 0 ..< 600 {
+            date += 1.0 / 60 + (k.isMultiple(of: 2) ? 0.0005 : -0.0005)
+            _ = game.advance(to: date)
+        }
+        #expect(abs(game.scene.clock - before - 600 * ArcadeGame.tick) < 1e-9)
+    }
+
+    @Test
+    func `A slow frame rate plays at the right speed, in whole ticks`() throws {
+        let game = try round(tuning: safe())
+        var date = 1_000.0
+        let before = game.scene.clock
+        for _ in 0 ..< 150 {
+            date += 1.0 / 15
+            _ = game.advance(to: date)
+        }
+        #expect(abs(game.scene.clock - before - 10) < 0.02)
+    }
+
+    @Test
+    func `The backdrop's round steps at the rate it is drawn at`() throws {
+        guard case let .arcade(arcade)? = Skin.hebi.decorations?.scene else { throw ArcadeRushTestError.noArcade }
+        let game = ArcadeGame(size: Self.field, arcade: arcade, time: 1_000, idle: true)
+        var clocks: Set<Double> = []
+        for k in 1 ... 120 { clocks.insert(game.advance(to: 1_000 + Double(k) / 60)) }
+        #expect(clocks.count == 60 || clocks.count == 61)
+    }
+
+    @Test
+    func `The same seed plays the same game at any frame rate`() throws {
+        guard case let .arcade(arcade)? = Skin.hebi.decorations?.scene else { throw ArcadeRushTestError.noArcade }
+        func play(frame: (Int) -> Double) -> [Int] {
+            var date = 5_000.0
+            let game = ArcadeGame(size: Self.field, arcade: arcade, time: date, idle: true, seed: 20_260_930)
+            game.takeOver(tuning: safe(.rush))
+            let began = game.scene.clock
+            var k = 0
+            // Up to the last moments at the given frame rate, then tick by
+            // tick, so both land on the same tick before they are compared.
+            while game.scene.clock - began < 59.5 {
+                date += frame(k)
+                k += 1
+                _ = game.advance(to: date)
+            }
+            while game.scene.clock - began < 60 - 1e-6 {
+                date += ArcadeGame.tick
+                _ = game.advance(to: date)
+            }
+            return [game.score, game.wave, game.grazes, game.scene.aliens.count, game.scene.bombs.count]
+        }
+        let steady = play { _ in 1.0 / 60 }
+        let jittery = play { k in [1.0 / 30, 1.0 / 90, 1.0 / 45, 1.0 / 60][k % 4] }
+        #expect(steady[0] > 0)
+        #expect(steady == jittery)
+    }
+
+    // MARK: Checkpoints, boosts, the second loop
+
+    @Test
+    func `A checkpoint rebuilds the run on its wave, with its powers`() throws {
+        let game = try round(mood: .shy, tuning: safe(.rush))
+        var date = 1_000.0
+        game.grant(.wide)
+        game.grant(.missile)
+        game.grant(.shield)
+        game.skip(toWave: 7)
+        run(game, from: &date, seconds: 3)
+        let saved = game.checkpoint
+        let back = try JSONDecoder().decode(ArcadeGame.Checkpoint.self, from: JSONEncoder().encode(saved))
+        #expect(back == saved)
+
+        guard case let .arcade(arcade)? = Skin.hebi.decorations?.scene else { throw ArcadeRushTestError.noArcade }
+        let fresh = ArcadeGame(size: Self.field, arcade: arcade, time: date, idle: true)
+        fresh.resume(from: back)
+        let now = fresh.checkpoint
+        #expect(now.score == saved.score && now.lives == saved.lives)
+        #expect(now.wide == 1 && now.missiles == 1 && now.shield >= 1)
+        #expect(now.tuning == saved.tuning && now.mood == .shy)
+        #expect(fresh.callout?.text.key == "Wave %lld")
+        run(fresh, from: &date, seconds: 3)
+        #expect(fresh.wave == saved.wave)
+    }
+
+    @Test
+    func `Every third wave cleared owes a boost in Kurage Rush, and taking one settles it`() throws {
+        let game = try round(tuning: safe(.rush))
+        var date = 1_000.0
+        game.skip(toWave: 3)
+        run(game, from: &date, seconds: 0.2)
+        #expect(!game.boostDue)
+        game.skip(toWave: 4)
+        run(game, from: &date, seconds: 0.2)
+        #expect(game.boostDue)
+        var rng = SeededRNG(seed: 9)
+        let offer = ArcadeBoost.offer(&rng)
+        #expect(Set(offer).count == 3)
+        ArcadeBoost.orbitals.apply(to: game)
+        #expect(!game.boostDue)
+        #expect(game.scene.orbitals.count == 2)
+        // The standard game offers none.
+        let standard = try round(tuning: safe())
+        standard.skip(toWave: 4)
+        run(standard, from: &date, seconds: 0.2)
+        #expect(!standard.boostDue)
+    }
+
+    @Test
+    func `Each boost does what it says`() throws {
+        for boost in ArcadeBoost.allCases {
+            let game = try round(tuning: safe(.rush))
+            let before = game.tuning, loops = game.loops
+            boost.apply(to: game)
+            switch boost {
+            case .plating: #expect(game.plating == 2)
+            case .shield: #expect(game.scene.shield == 1)
+            case .wide: #expect(game.scene.wideLevel == 1)
+            case .wingmen: #expect(game.scene.wingmen.count == 2)
+            case .missile: #expect(game.scene.missileLevel == 1)
+            case .pierce: #expect(game.scene.pierceLevel == 1)
+            case .orbitals: #expect(game.scene.orbitals.count == 2)
+            case .rolls: #expect(game.loops == loops + 2)
+            case .trigger: #expect(game.tuning.fireInterval < before.fireInterval)
+            case .laser: #expect(game.tuning.laserSeconds == before.laserSeconds + 3)
+            case .magnet: #expect(game.tuning.pickupReach > before.pickupReach)
+            case .snake: #expect(game.tuning.snakePace > before.snakePace)
+            }
+        }
+    }
+
+    @Test
+    func `The second loop is denser and faster`() throws {
+        let game = try round(tuning: .rush)
+        game.beginLoopTwo()
+        #expect(game.tuning.density > ArcadeTuning.rush.density)
+        #expect(game.tuning.bulletSpeed > ArcadeTuning.rush.bulletSpeed)
+        #expect(game.tuning.enemyFire > ArcadeTuning.rush.enemyFire)
+    }
+
+    // MARK: The profile
+
+    /// A profile on defaults of its own.
+    private func profile() throws -> (ArcadeProfile, UserDefaults) {
+        let name = "arcade-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return (ArcadeProfile(defaults: defaults), defaults)
+    }
+
+    @Test
+    func `A run's tuning is Kurage Rush's rules, the difficulty, then what the hangar has bought`() throws {
+        let (profile, _) = try profile()
+        #expect(profile.tuning() == .rush)
+        profile.difficulty = .hard
+        var hard = ArcadeTuning.rush
+        ArcadeDifficulty.hard.apply(to: &hard)
+        #expect(profile.tuning() == hard)
+        #expect(hard.enemyFire > 1 && hard.bossHealth > 1 && !hard.revenge)
+        var lunatic = ArcadeTuning.rush
+        ArcadeDifficulty.lunatic.apply(to: &lunatic)
+        #expect(lunatic.revenge)
+        var easy = ArcadeTuning.rush
+        ArcadeDifficulty.easy.apply(to: &easy)
+        #expect(easy.lives == 5 && easy.enemyFire < 1)
+        // Every difficulty keeps the Rush's own rules.
+        #expect(easy.schedule == .rush && lunatic.weaponSlots == 3)
+    }
+
+    @Test
+    func `Coins come from score and waves at the difficulty's rate, and buy upgrades level by level`() throws {
+        let (profile, defaults) = try profile()
+        #expect(profile.bank(score: 50_000, wave: 10, difficulty: .normal) == 550)
+        #expect(profile.bank(score: 50_000, wave: 10, difficulty: .lunatic) == 1_100)
+        #expect(profile.coins == 1_650)
+        #expect(profile.best(.normal) == 50_000 && profile.best(.hard) == 0)
+        #expect(profile.price(.trigger) == 250)
+        profile.buy(.trigger)
+        profile.buy(.trigger)
+        #expect(profile.level(.trigger) == 2 && profile.coins == 800)
+        // Not enough for the third level: nothing happens.
+        profile.buy(.trigger)
+        #expect(profile.level(.trigger) == 2 && profile.coins == 800)
+        profile.buy(.bubble)
+        #expect(profile.coins == 100)
+        let tuning = profile.tuning()
+        #expect(abs(tuning.fireInterval - 0.2 * 0.81) < 1e-9)
+        #expect(tuning.startShield == 1)
+        // It is all still there for the next launch.
+        let again = ArcadeProfile(defaults: defaults)
+        #expect(again.coins == 100 && again.level(.trigger) == 2 && again.best(.normal) == 50_000)
+        #expect(again.tuning() == tuning)
+    }
+
+    @Test
+    func `Every upgrade changes the tuning, and the safety ones stop at one level`() {
+        for upgrade in ArcadeUpgrade.allCases {
+            var tuning = ArcadeTuning.rush
+            upgrade.apply(level: 1, to: &tuning)
+            #expect(tuning != .rush, "\(upgrade)")
+            #expect(!upgrade.costs.isEmpty)
+            #expect(ArcadeSprite.pows[upgrade.sprite] != nil)
+        }
+        for upgrade in [ArcadeUpgrade.hull, .plating, .arsenal] { #expect(upgrade.costs.count == 1) }
+    }
+
+    @Test
+    func `The bullet assist slows what is fired at you, and the trainer's switches reach the round`() throws {
+        let (profile, _) = try profile()
+        profile.bullets = .lots
+        #expect(profile.tuning().bulletSpeed == 0.7)
+        var tuning = ArcadeTuning.rush
+        ArcadeTrainer().apply(to: &tuning)
+        #expect(tuning.invincible && tuning.endlessRolls && !tuning.boosts)
+        #expect(tuning.startWide == 2 && tuning.startWingmen == 2 && tuning.weaponSlots == 0)
+        let game = try round(tuning: tuning)
+        #expect(game.scene.wideLevel == 2 && game.scene.missileLevel == 2 && game.scene.orbitals.count == 2)
+    }
+
+    @Test
+    func `A run closed mid-way is kept, and the daily keeps its best for a fortnight`() throws {
+        let (profile, defaults) = try profile()
+        #expect(!profile.hasCheckpoint)
+        let game = try round(tuning: .rush)
+        game.skip(toWave: 5)
+        profile.checkpoint = game.checkpoint
+        #expect(ArcadeProfile(defaults: defaults).checkpoint == game.checkpoint)
+        profile.checkpoint = nil
+        #expect(!ArcadeProfile(defaults: defaults).hasCheckpoint)
+
+        for day in 1 ... 20 { profile.recordDaily(String(format: "2026-12-%02d", day), score: day * 100) }
+        #expect(profile.dailyBest("2026-12-20") == 2_000)
+        #expect(profile.dailyBest("2026-12-06") == 0)
+        profile.recordDaily("2026-12-20", score: 5)
+        #expect(profile.dailyBest("2026-12-20") == 2_000)
+    }
+
+    // MARK: The tutorial
+
+    @Test
+    func `The tutorial deals one lesson at a time into a round nothing else enters`() throws {
+        var tuning = ArcadeTuning.rush
+        tuning.invincible = true
+        tuning.endlessRolls = true
+        tuning.enemyFire = 0
+        tuning.scripted = true
+        let game = try round(tuning: tuning)
+        let tutorial = ArcadeTutorial()
+        var date = 1_000.0
+        func play(_ seconds: Double, moving: Bool = false) {
+            for k in 0 ..< Int(seconds * 60) {
+                date += 1.0 / 60
+                if moving { game.target = CGPoint(x: 195 + 150 * sin(Double(k) / 20), y: game.target.y) }
+                tutorial.update(game, clock: game.advance(to: date))
+            }
+        }
+        play(0.1)
+        #expect(tutorial.lesson == .fly)
+        #expect(game.scene.aliens.isEmpty)
+        play(6, moving: true)
+        #expect(tutorial.lesson == .shoot)
+        #expect(!game.scene.aliens.isEmpty)
+        game.clearField()
+        play(2)
+        #expect(tutorial.lesson == .roll)
+        game.roll()
+        play(2)
+        #expect(tutorial.lesson == .capsule)
+        play(9)
+        // The ship's own fire may have burst the fruit already, which counts.
+        #expect(tutorial.lesson == .fruit || tutorial.lesson == .heart)
+        if !game.hunting { try game.burstFruit(#require(game.scene.food)) }
+        play(2)
+        #expect(tutorial.lesson == .heart)
+        game.snakeCrashed(at: .zero)
+        play(2)
+        #expect(tutorial.lesson == .done)
+        play(6)
+        #expect(tutorial.finished)
+        // Scripted: no wave was dealt behind the lessons, and nothing raided.
+        #expect(game.wave == 1)
+        #expect(game.scene.raiders.isEmpty && game.scene.mothership == nil)
     }
 }
 

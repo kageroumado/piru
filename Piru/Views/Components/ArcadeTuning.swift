@@ -53,6 +53,12 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
     /// The trainer's switches: nothing costs a life, or rolls never run out.
     var invincible = false
     var endlessRolls = false
+    /// The tutorial drives the round itself: no waves dealt, no raids, no
+    /// mothership, no boosts. It deals what it teaches through the round's
+    /// tutorial hooks.
+    var scripted = false
+    /// A boost is offered every third wave (the trainer turns this off).
+    var boosts = false
 
     /// Every how many capsules one gives a life (the Heart always does), and
     /// the most lives you can hold.
@@ -83,6 +89,7 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
         t.weaponSlots = 3
         t.slowPace = 0.4
         t.schedule = .rush
+        t.boosts = true
         return t
     }()
 }

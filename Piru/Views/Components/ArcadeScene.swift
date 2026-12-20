@@ -97,7 +97,7 @@ nonisolated struct ArcadeBoss: Sendable {
 /// The snake's temperament, rolled for each run you play: how it roams, how
 /// it hunts, and what provoking it is worth. A vengeful one stays set on you
 /// through a crash.
-nonisolated enum SnakeMood: String, CaseIterable, Sendable {
+nonisolated enum SnakeMood: String, CaseIterable, Sendable, Codable {
     case plain
     case greedy
     case shy

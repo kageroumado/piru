@@ -131,6 +131,10 @@ final class ArcadeGame {
     var dragon: ArcadeDragon?
     /// Orochi, the last.
     var hydra: ArcadeHydra?
+    /// A boost is owed: set as every third wave is cleared, and waited on by
+    /// whoever shows the choice. The round keeps running until it is taken,
+    /// so the cabinet holds it meanwhile.
+    private(set) var boostDue = false
     /// The last boss fell on the schedule's final wave: the round's run is
     /// cleared (it goes on into a second loop if the player chooses).
     var cleared = false
@@ -197,12 +201,14 @@ final class ArcadeGame {
     /// keeps its mood, and its hunt, for when it comes back.
     var snakeAway: Bool { bossOut && !idle }
 
-    init(size: CGSize, arcade: SkinArcade, time: Double, idle: Bool) {
+    /// `seed` makes the round repeatable (the daily run); without one it is
+    /// seeded from the time.
+    init(size: CGSize, arcade: SkinArcade, time: Double, idle: Bool, seed: UInt64? = nil) {
         self.size = size
         self.arcade = arcade
         self.idle = idle
         lastDate = time
-        rng = SeededRNG(seed: UInt64(bitPattern: Int64(time * 1_000)))
+        rng = SeededRNG(seed: seed ?? UInt64(bitPattern: Int64(time * 1_000)))
         let start = CGPoint(x: size.width / 2, y: ArcadeRules.home(in: size))
         ship = start
         aim = start
@@ -241,6 +247,8 @@ final class ArcadeGame {
         plating = tuning.plating
         bombsHeld = tuning.bombs
         grazes = 0
+        tally = Tally()
+        boostDue = false
         cleared = false
         spellsCaptured = 0
         pendingHitAt = nil
@@ -280,6 +288,97 @@ final class ArcadeGame {
         nextFormationAt = nil
     }
 
+    // MARK: Checkpoints
+
+    /// Where a run stands as a wave begins: enough to rebuild it there if the
+    /// app is closed.
+    struct Checkpoint: Codable, Equatable {
+        var wave: Int
+        var score: Int
+        var lives: Int
+        var loops: Int
+        var bombs: Int
+        var plating: Int
+        var shield: Int
+        var wide: Int
+        var wingmen: Int
+        var missiles: Int
+        var pierce: Int
+        var orbitals: Int
+        var multiplier: Double
+        var grazes: Int
+        var cleared: Bool
+        var mood: SnakeMood
+        var tuning: ArcadeTuning
+    }
+
+    var checkpoint: Checkpoint {
+        Checkpoint(
+            wave: wave, score: score, lives: lives, loops: loops, bombs: bombsHeld, plating: plating, shield: shield,
+            wide: wideLevel, wingmen: wingmen, missiles: missileLevel, pierce: pierceLevel, orbitals: orbitalLevel,
+            multiplier: multiplier, grazes: grazes, cleared: cleared, mood: mood, tuning: tuning,
+        )
+    }
+
+    /// Takes over the round from a checkpoint: its numbers, its powers, and
+    /// its wave coming in next.
+    func resume(from c: Checkpoint) {
+        takeOver(tuning: c.tuning, mood: c.mood)
+        score = c.score
+        lives = c.lives
+        loops = c.loops
+        bombsHeld = c.bombs
+        plating = c.plating
+        shield = c.shield
+        wideLevel = c.wide
+        wingmen = c.wingmen
+        shields = c.shield > 0 ? c.wingmen : 0
+        missileLevel = c.missiles
+        pierceLevel = c.pierce
+        orbitalLevel = c.orbitals
+        multiplier = c.multiplier
+        peakMultiplier = c.multiplier
+        grazes = c.grazes
+        cleared = c.cleared
+        weapons = [ArcadePower.wide, .missile, .pierce, .orbitals].filter { holds($0) }
+        skip(toWave: c.wave)
+        callout = ("Wave \(c.wave)", clock)
+    }
+
+    // MARK: Tutorial
+
+    /// What the player has done this round, for the tutorial to watch.
+    struct Tally {
+        var rolls = 0
+        var fruits = 0
+        var pickups: [ArcadePower] = []
+        /// Points the ship has flown.
+        var travel: CGFloat = 0
+    }
+
+    private(set) var tally = Tally()
+    var formationCleared: Bool { formation.isCleared }
+    var capsulesFalling: Int { pows.count }
+
+    /// Nothing on the field but you and the snake.
+    func clearField() {
+        for i in formation.members.indices { formation.members[i].alive = false }
+        divers = []
+        bombs = []
+    }
+
+    /// A lesson passed: a sparkle round the ship.
+    func celebrate() {
+        bursts.append(Burst(p: ship, age: 0, life: 0.7, color: arcade.pow, reach: 36))
+        buzz(true)
+    }
+
+    /// Clears the field and deals the first formation.
+    func dealFormation() {
+        divers = []
+        formation = .wave(1, width: size.width, top: formationTop, rng: &rng)
+    }
+
     // MARK: Controls
 
     /// 1942's loop: a second or so of flying through everything. The pilot's
@@ -292,6 +391,7 @@ final class ArcadeGame {
             PlatformHaptics.impact()
         }
         rollStart = clock
+        tally.rolls += 1
         // Rolling inside a bubble thickens it.
         if shield > 0 { shield = min(tuning.shieldMax, shield + 1) }
     }
@@ -300,18 +400,39 @@ final class ArcadeGame {
 
     // MARK: Step
 
-    /// Steps the round up to `date` in slices of at most 1/30 s, so a slow
-    /// frame rate (Low Power Mode draws at 15) plays at the right speed, and
-    /// returns its clock. A gap after the app was away is capped, not replayed.
+    /// A player's round steps in fixed ticks of 1/60 s whatever the frame
+    /// rate, so the same seed and the same inputs play out the same way; the
+    /// backdrop's steps in ticks of 1/30 s, the rate it is drawn at.
+    static let tick = 1.0 / 60, idleTick = 1.0 / 30
+    /// Time owed that did not make a whole tick.
+    var pending = 0.0
+
+    /// Steps the round up to `date` in whole ticks, so a slow frame rate (Low
+    /// Power Mode draws at 15) plays at the right speed, and returns its
+    /// clock. A gap after the app was away is capped, not replayed.
+    ///
+    /// A frame that lands within a quarter tick of a whole number of ticks
+    /// takes exactly that many and owes nothing: a display's frames are a
+    /// hair long or short of a sixtieth, and a remainder carried between them
+    /// would make one frame take no step and the next take two.
     func advance(to date: Double) -> Double {
-        var left = min(0.25, max(0, date - lastDate))
+        pending += min(0.25, max(0, date - lastDate))
         lastDate = date
-        guard !isPaused else { return clock }
-        while left > 0 {
-            let dt = min(left, 1 / 30)
-            left -= dt
-            step(dt)
+        guard !isPaused else {
+            pending = 0
+            return clock
         }
+        let tick = idle ? Self.idleTick : Self.tick
+        let owed = pending / tick, whole = owed.rounded()
+        let steps: Int
+        if abs(owed - whole) < 0.25 {
+            steps = Int(whole)
+            pending = 0
+        } else {
+            steps = Int(owed)
+            pending -= Double(steps) * tick
+        }
+        for _ in 0 ..< steps { step(tick) }
         return clock
     }
 
@@ -345,6 +466,8 @@ final class ArcadeGame {
     }
 
     func moveShip(_ dt: Double) {
+        let was = ship
+        defer { tally.travel += hypot(ship.x - was.x, ship.y - was.y) }
         let k = min(1, dt * 18)
         let next = CGPoint(x: ship.x + (aim.x - ship.x) * k, y: ship.y + (aim.y - tractor - ship.y) * k)
         ship = walls.isEmpty ? next : slide(from: ship, to: next)
@@ -404,13 +527,16 @@ final class ArcadeGame {
 
     func moveFormation(_ dt: Double) {
         // Cleared only once the divers are down too; one still out comes home.
-        if formation.isCleared, !bossOut {
+        if formation.isCleared, !bossOut, !tuning.scripted {
             if nextFormationAt == nil {
                 nextFormationAt = clock + 1.2
                 endWave()
                 wave += 1
-                // Plating is made good every third wave.
-                if !idle, (wave - 1) % 3 == 0 { plating = max(plating, tuning.plating) }
+                // Every third wave: plating is made good, and a boost is owed.
+                if !idle, (wave - 1) % 3 == 0 {
+                    plating = max(plating, tuning.plating)
+                    boostDue = tuning.boosts
+                }
                 // The idle round loops the first four waves; the bosses wait for a player.
                 if idle, wave > 4 { wave = 1 }
             }
@@ -540,10 +666,10 @@ final class ArcadeGame {
             }
             nextDiveAt = clock + (hunting ? max(0.45, 1.2 - Double(wave) * 0.08) : max(1.2, 3.2 - Double(wave) * 0.25))
         }
-        if raid == nil, clock >= nextRaidAt {
+        if raid == nil, clock >= nextRaidAt, !tuning.scripted {
             raid = ArcadeRaid(start: clock, fromLeft: rng.unit() < 0.5)
         }
-        if wave >= 2, mothership == nil, clock >= nextMothershipAt {
+        if wave >= 2, mothership == nil, clock >= nextMothershipAt, !tuning.scripted {
             let fromLeft = rng.unit() < 0.5
             mothership = ArcadeMothership(p: CGPoint(x: fromLeft ? -24 : size.width + 24, y: formationTop - 18), vx: fromLeft ? 80 : -80)
         }
@@ -942,6 +1068,7 @@ final class ArcadeGame {
     /// The egg: the fruit is shot, and the snake turns on you. What it pays
     /// is Hebi's, by its kind, and a golden one leaves a capsule behind.
     func burstFruit(_ f: ArcadeSnake.Cell) {
+        tally.fruits += 1
         hunting = true
         snake.food = nil
         let at = ArcadeSnake.center(f), fruit = snake.kind
@@ -1167,6 +1294,7 @@ final class ArcadeGame {
         collideShip()
 
         if let i = pows.firstIndex(where: { near($0.p, ship, tuning.pickupReach, tuning.pickupReach) }) {
+            tally.pickups.append(pows[i].kind)
             apply(pows[i].kind)
             // A capsule is a breather: a life for every `lifeEvery` caught
             // (every one, in the standard game), and always for the Heart.
@@ -1276,6 +1404,27 @@ final class ArcadeGame {
     /// A power-up as if its capsule was caught, without the life and points.
     func grant(_ power: ArcadePower) {
         apply(power)
+        boostDue = false
+    }
+
+    func grantPlating(_ n: Int) {
+        plating += n
+        callout = ("Plating!", clock)
+        boostDue = false
+    }
+
+    /// Changes the numbers for the rest of the round.
+    func retune(_ change: (inout ArcadeTuning) -> Void) {
+        change(&tuning)
+        boostDue = false
+    }
+
+    /// Past the ending: everything denser and faster for the second loop.
+    func beginLoopTwo() {
+        tuning.density *= 1.25
+        tuning.bulletSpeed *= 1.1
+        tuning.enemyFire *= 1.2
+        callout = ("Loop 2!", clock)
     }
 
     func apply(_ power: ArcadePower) {
