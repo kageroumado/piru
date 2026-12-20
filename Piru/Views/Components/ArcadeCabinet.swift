@@ -23,6 +23,9 @@ final class ArcadeCabinet {
     @ObservationIgnored private var idle: ArcadeGame?
     /// The window the backdrops fill, measured at the root.
     @ObservationIgnored var windowSize: CGSize = .zero
+    #if DEBUG
+        @ObservationIgnored private var autoPlayed = false
+    #endif
 
     private let defaults: UserDefaults
     /// Backed up with the other settings (`ExportedSettings`).
@@ -77,6 +80,21 @@ final class ArcadeCabinet {
         }
         guard let idle else { return nil }
         _ = idle.advance(to: date)
+        #if DEBUG
+            // `-piruArcadePlay` takes the ship a few seconds after launch, for
+            // recording a round on a simulator, where nothing can tap it.
+            if !autoPlayed, ProcessInfo.processInfo.arguments.contains("-piruArcadePlay") {
+                autoPlayed = true
+                Task {
+                    try? await Task.sleep(for: .seconds(4))
+                    guard !isPlaying, let round = self.idle else { return }
+                    round.takeOver()
+                    game = round
+                    self.idle = nil
+                    isPlaying = true
+                }
+            }
+        #endif
         return idle.scene
     }
 
@@ -87,6 +105,12 @@ final class ArcadeCabinet {
         }
         game = nil
         isPlaying = false
+        #if DEBUG
+            if let pacing = ArcadePacing.shared {
+                print("ArcadePacing: \(pacing.line)")
+                pacing.reset()
+            }
+        #endif
     }
 }
 
@@ -138,31 +162,75 @@ private struct ArcadePlayView: View {
     /// Resolved once: the face lookup goes through UIKit and the HUD is
     /// rebuilt every frame.
     @State private var hudFont = ArcadePlayView.makeHUDFont()
+    #if canImport(UIKit)
+        /// The display's frames, at 60 a second: see ``ArcadeFrameClock``.
+        @State private var frames = ArcadeFrameClock()
+    #endif
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        #if canImport(UIKit)
+            if Self.usesTimeline {
+                timeline
+            } else {
+                // Reading the clock's date is what redraws this, once a frame.
+                frame(at: frames.date)
+                    .onAppear { frames.start() }
+                    .onDisappear { frames.stop() }
+            }
+        #else
+            timeline
+        #endif
+    }
+
+    /// The round on a `TimelineView`'s clock, where there is no display link
+    /// to ask. Its dates are not the display's frames: see ``ArcadeFrameClock``.
+    private var timeline: some View {
         // 60 Hz is the arcade's own rate; ProMotion's 120 doubles the work
         // and the round looks no different.
         TimelineView(.animation(minimumInterval: 1 / 60)) { timeline in
-            let clock = game.advance(to: timeline.date.timeIntervalSinceReferenceDate)
-            let scene = game.scene
-            let dark = colorScheme == .dark
-            ZStack {
-                skins.current.background.opacity(0.82)
-                    .ignoresSafeArea()
-                // The frame goes in as a value: a canvas that captured only the
-                // round, one reference that never changes, would look unchanged
-                // to SwiftUI and keep its last frame.
-                Canvas { context, _ in scene.draw(in: &context, dark: dark) }
-                    .ignoresSafeArea()
-                    .contentShape(Rectangle())
-                    .gesture(steering)
-                    .accessibilityHidden(true)
-                floats(clock: clock)
-                hud(clock: clock)
-                if game.finished {
-                    Color.clear.task { leave() }
-                }
+            frame(at: timeline.date.timeIntervalSinceReferenceDate)
+        }
+    }
+
+    /// `-piruArcadeTimeline` plays a DEBUG build's round on the `TimelineView`
+    /// clock on a phone too, to set the two clocks side by side.
+    private static let usesTimeline: Bool = {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains("-piruArcadeTimeline")
+        #else
+            false
+        #endif
+    }()
+
+    private func step(to date: Double) -> Double {
+        #if DEBUG
+            ArcadePacing.shared?.note(date: date)
+        #endif
+        return game.advance(to: date)
+    }
+
+    /// The round stepped to `date`, and drawn.
+    @ViewBuilder
+    private func frame(at date: Double) -> some View {
+        let clock = step(to: date)
+        let scene = game.scene
+        let dark = colorScheme == .dark
+        ZStack {
+            skins.current.background.opacity(0.82)
+                .ignoresSafeArea()
+            // The frame goes in as a value: a canvas that captured only the
+            // round, one reference that never changes, would look unchanged
+            // to SwiftUI and keep its last frame.
+            Canvas { context, _ in scene.draw(in: &context, dark: dark) }
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .gesture(steering)
+                .accessibilityHidden(true)
+            floats(clock: clock)
+            hud(clock: clock)
+            if game.finished {
+                Color.clear.task { leave() }
             }
         }
     }
@@ -254,6 +322,11 @@ private struct ArcadePlayView: View {
                     Text(verbatim: String(format: "%d:%02d", Int(left) / 60, Int(left) % 60))
                         .foregroundStyle(left < 10 ? arcade.raider : arcade.star)
                 }
+                #if DEBUG
+                    if let pacing = ArcadePacing.shared {
+                        Text(verbatim: pacing.line).foregroundStyle(arcade.star)
+                    }
+                #endif
                 Spacer(minLength: 0)
             }
             .font(hudFont)
@@ -307,3 +380,41 @@ private struct ArcadePlayView: View {
         #endif
     }
 }
+
+// MARK: - Pacing
+
+#if DEBUG
+    /// `-piruArcadePacing` counts how evenly a round's frames come and shows
+    /// it under the score: frames drawn, how many came more than 4 ms off a
+    /// sixtieth of a second after the one before, and the longest wait. The
+    /// round's end prints the same line.
+    @MainActor
+    final class ArcadePacing {
+        static let shared: ArcadePacing? = ProcessInfo.processInfo.arguments.contains("-piruArcadePacing") ? ArcadePacing() : nil
+
+        private var frames = 0, uneven = 0, worst = 0.0
+        private var lastDate = 0.0, lastAt = 0.0
+
+        func note(date: Double) {
+            // A second pass over the same frame is not a frame.
+            guard date != lastDate else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            if lastAt > 0 {
+                let wait = (now - lastAt) * 1_000
+                frames += 1
+                if abs(wait - 1_000.0 / 60) > 4 { uneven += 1 }
+                worst = max(worst, wait)
+            }
+            lastDate = date
+            lastAt = now
+        }
+
+        func reset() {
+            (frames, uneven, worst, lastAt) = (0, 0, 0, 0)
+        }
+
+        var line: String {
+            String(format: "%d frames, %d uneven, worst %.0f ms", frames, uneven, worst)
+        }
+    }
+#endif
