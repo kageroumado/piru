@@ -394,7 +394,10 @@ final class ArcadeProfile {
     }
 
     private let defaults: UserDefaults
-    nonisolated static let key = "arcadeProfile", checkpointKey = "arcadeCheckpoint"
+    /// Both stay on the device (`excludedSettingKeys` in the export tests says
+    /// why); the best score is what a backup carries.
+    nonisolated static let key = "arcadeProfile"
+    nonisolated static let checkpointKey = "arcadeCheckpoint"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

@@ -228,6 +228,8 @@ private let excludedSettingKeys: [String: String] = [
     "activeProfileID": "which profile is open on this device; a backup carries the profiles themselves",
     "appLanguage": "the app group mirror of AppleLanguages, for the extensions",
     "appLaunchCount": "launch counter",
+    "arcadeCheckpoint": "a Hebi arcade run cut off mid-way, to pick back up on this device",
+    "arcadeProfile": "the Hebi arcade's coins, hangar and difficulty; its best score is the part that travels (arcadeBestScore)",
     "AppleLanguages": "the app's language, which iOS owns and its per-app language page edits too",
     "AppNavigator.selectedTab": "navigation state",
     "backup.autoICloudEnabled": "this device's backup state",

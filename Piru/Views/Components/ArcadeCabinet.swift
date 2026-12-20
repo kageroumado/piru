@@ -746,7 +746,6 @@ private struct ArcadePlayView: View {
                 Spacer(minLength: 0)
             }
             .font(hudFont)
-            .lineLimit(1)
             .padding(.leading, game.bossOut ? 20 : 116)
             .padding(.top, game.bossOut ? 100 : 8)
             .accessibilityHidden(true)
