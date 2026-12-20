@@ -23,6 +23,9 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
     var diveSpeed = 1.0
     /// Seconds per snake step, as a multiple of the standard pace.
     var snakePace = 1.0
+    var bossHealth = 1.0
+    /// How thick bosses' patterns are: bullets per ring and spiral, as a multiple.
+    var density = 1.0
     /// What you take off with.
     var startWide = 0
     var startWingmen = 0
@@ -65,6 +68,8 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
     /// kills. With both on, a kill is paid at their product.
     var riskScoring = true
     var comboScoring = true
+    /// Which waves are whose: Hebi's own tens, or the Rush's sixes.
+    var schedule = ArcadeWave.Schedule.hebi
 
     static let standard = ArcadeTuning()
 
@@ -77,6 +82,7 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
         t.maxLives = 5
         t.weaponSlots = 3
         t.slowPace = 0.4
+        t.schedule = .rush
         return t
     }()
 }

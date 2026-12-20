@@ -115,22 +115,62 @@ nonisolated enum ArcadeWave: Sendable {
     case battle
     /// Clear it against the clock for what is left on it.
     case timeAttack
-    /// Bitjelly's.
+    /// A boss's: Bitjelly, the Abductor, Ryūjin and Orochi in turn.
     case boss
 
-    static func kind(of wave: Int) -> ArcadeWave {
-        switch wave % 10 {
-        case 0: .boss
-        case 3: .maze
-        case 6: .battle
-        case 8: .timeAttack
-        default: .classic
+    /// Which waves are whose.
+    enum Schedule: String, Sendable, Codable {
+        /// Hebi's own, in tens: Maze on 3, Battle on 6, Time Attack on 8, a
+        /// boss on 10.
+        case hebi
+        /// Kurage Rush's, in sixes: a boss every sixth wave, and Hebi's modes
+        /// between them, a classic wave between each: Maze on 3, Time Attack
+        /// on 5, and Battle on the wave after a boss.
+        case rush
+
+        var bossEvery: Int { self == .hebi ? 10 : 6 }
+        /// The last boss's wave: beating it clears the round.
+        var finalWave: Int { bossEvery * ArcadeBossKind.allCases.count }
+    }
+
+    static func kind(of wave: Int, on schedule: Schedule = .hebi) -> ArcadeWave {
+        switch schedule {
+        case .hebi:
+            switch wave % 10 {
+            case 0: .boss
+            case 3: .maze
+            case 6: .battle
+            case 8: .timeAttack
+            default: .classic
+            }
+        case .rush:
+            switch wave % 6 {
+            case 0: .boss
+            case 3: .maze
+            case 5: .timeAttack
+            case 1 where wave > 1: .battle
+            default: .classic
+            }
         }
     }
 
     /// A time attack's clock, and what each second left on it pays.
     static let limit = 45.0
     static let secondBonus = 200
+}
+
+/// Who comes on a boss wave, in turn. Orochi on the fourth ends the round's
+/// run (``ArcadeWave/Schedule/finalWave``); past it they come round again.
+nonisolated enum ArcadeBossKind: CaseIterable, Sendable {
+    case bitjelly
+    case abductor
+    case ryujin
+    case orochi
+
+    static func on(wave: Int, schedule: ArcadeWave.Schedule) -> ArcadeBossKind? {
+        guard wave > 0, wave % schedule.bossEvery == 0 else { return nil }
+        return allCases[(wave / schedule.bossEvery - 1) % allCases.count]
+    }
 }
 
 // MARK: - Maze

@@ -113,6 +113,15 @@ nonisolated enum ArcadeSprite {
     /// A rocket pointing up, drawn turned to its heading.
     static let rocket = path([".X.", "XXX", "XXX", "X.X"], pixel: 1.5)
 
+    /// A many-colored sprite: every letter but "." is a pixel of that letter's color.
+    static func art(_ rows: [String], pixel: CGFloat) -> PixelArt {
+        let letters = Set(rows.joined()).subtracting(["."])
+        let layers = letters.sorted().map { letter in
+            (letter, path(rows.map { String($0.map { $0 == letter ? "X" : "." }) }, pixel: pixel))
+        }
+        return PixelArt(all: path(rows.map { String($0.map { $0 == "." ? "." : "X" }) }, pixel: pixel), layers: layers)
+    }
+
     /// Invader footprint, for hits.
     static let invaderSize = CGSize(width: 16, height: 12)
 
@@ -129,7 +138,13 @@ nonisolated enum ArcadeSprite {
     }
 }
 
-/// Play mode's cast. The backdrop plays with `.plain` only.
+/// A sprite in several colors, a path per color letter.
+nonisolated struct PixelArt: Sendable {
+    let all: Path
+    let layers: [(Character, Path)]
+}
+
+/// Play mode's cast.
 nonisolated enum ArcadeAlien: Sendable {
     case plain
     case shielded
@@ -354,10 +369,8 @@ nonisolated enum ArcadeDraw {
     /// The dark edge round everything in play, so pink and purple still read
     /// against the pink sun. Invisible on the night sky, which is the point.
     static let outline = Color.black.opacity(0.7)
-    /// Furious Bitjelly's red: its hue goes on at the jelly's own lightness,
-    /// so the lights and shading stay, and `furyDepth` multiplies it deeper.
+    /// Fury's red, for glows, bursts and a furious boss's hull.
     static let fury = Color(.displayP3, red: 1, green: 0.18, blue: 0.14)
-    static let furyDepth = Color(.displayP3, red: 1, green: 0.55, blue: 0.55)
 
     static func invaderTint(_ arcade: SkinArcade, row: Int) -> Color {
         [arcade.invader, arcade.wall, arcade.border][row % 3]
@@ -375,6 +388,18 @@ nonisolated enum ArcadeDraw {
         // Stroked under the fill, so only the half outside the pixels shows.
         if outlined { context.stroke(placed, with: .color(outline), lineWidth: 2) }
         context.fill(placed, with: .color(color))
+    }
+
+    /// A many-colored sprite: one dark edge round all of it, then each
+    /// color's pixels. `palette` maps a sprite letter to its color.
+    static func pixelArt(_ art: PixelArt, at p: CGPoint, rotation: Angle = .zero, scale: CGFloat = 1, palette: [Character: Color], flash: Bool = false, in context: inout GraphicsContext) {
+        let t = CGAffineTransform(translationX: p.x, y: p.y).rotated(by: rotation.radians).scaledBy(x: scale, y: scale)
+        context.stroke(art.all.applying(t), with: .color(outline), lineWidth: 2)
+        for (letter, path) in art.layers {
+            guard let color = palette[letter] else { continue }
+            context.fill(path.applying(t), with: .color(color))
+        }
+        if flash { context.fill(art.all.applying(t), with: .color(.white.opacity(0.4))) }
     }
 
     static func ship(at p: CGPoint, arcade: SkinArcade, time: Double, glow: Bool, rotation: Angle = .zero, scale: CGFloat = 1, in context: inout GraphicsContext) {

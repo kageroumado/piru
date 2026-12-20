@@ -476,6 +476,161 @@ struct ArcadeRushTests {
         #expect(cast(8).isSuperset(of: [.sniper, .bomber, .spinner]))
         #expect(ArcadeAlien.bomber.hp == 2)
     }
+
+    // MARK: Bosses
+
+    @Test
+    func `Kurage Rush brings a boss every sixth wave, the four in turn, and Hebi's modes between them`() {
+        let rush = ArcadeWave.Schedule.rush
+        #expect((1 ... 24).compactMap { ArcadeBossKind.on(wave: $0, schedule: rush) } == [.bitjelly, .abductor, .ryujin, .orochi])
+        #expect(ArcadeBossKind.on(wave: 6, schedule: rush) == .bitjelly)
+        #expect(ArcadeBossKind.on(wave: 24, schedule: rush) == .orochi)
+        #expect(ArcadeBossKind.on(wave: 30, schedule: rush) == .bitjelly)
+        #expect(rush.finalWave == 24)
+        let kinds = (1 ... 12).map { ArcadeWave.kind(of: $0, on: rush) }
+        #expect(kinds == [.classic, .classic, .maze, .classic, .timeAttack, .boss, .battle, .classic, .maze, .classic, .timeAttack, .boss])
+        // Hebi's own tens are as they were, with the bosses taking turns on them.
+        #expect(ArcadeBossKind.on(wave: 10, schedule: .hebi) == .bitjelly)
+        #expect(ArcadeBossKind.on(wave: 20, schedule: .hebi) == .abductor)
+        #expect(ArcadeWave.Schedule.hebi.finalWave == 40)
+        #expect(ArcadeTuning.rush.schedule == .rush && ArcadeTuning.standard.schedule == .hebi)
+    }
+
+    /// A round on Kurage Rush's schedule at full power that cannot be lost,
+    /// against a boss at a quarter of its health, about to meet `wave`.
+    private func fight(wave: Int, health: Double = 0.25) throws -> ArcadeGame {
+        var tuning = safe(.rush)
+        tuning.bossHealth = health
+        tuning.weaponSlots = 0
+        let game = try round(tuning: tuning)
+        for power in [ArcadePower.wide, .wide, .wingmen, .missile, .missile, .pierce, .pierce] { game.grant(power) }
+        game.skip(toWave: wave)
+        return game
+    }
+
+    @Test(arguments: [(6, ArcadeBossKind.bitjelly), (12, .abductor), (18, .ryujin), (24, .orochi)])
+    func `Each boss comes on its wave, goes furious at full power, fights through five cards and can be beaten`(wave: Int, kind: ArcadeBossKind) throws {
+        let game = try fight(wave: wave)
+        var date = 1_000.0
+        var saw = false, sawFury = false, cards: Set<Double> = []
+        for _ in 0 ..< 720 {
+            run(game, from: &date, seconds: 0.5)
+            if game.bossOut {
+                saw = true
+                #expect(game.bossKind == kind)
+                sawFury = sawFury || game.bossFurious
+                if let show = game.spellShow { cards.insert(show.startedAt) }
+                // While a boss is up the snake is away.
+                #expect(game.scene.snake.isEmpty)
+            } else if saw {
+                break
+            }
+        }
+        #expect(saw)
+        #expect(sawFury, "five-way and both wingmen make it furious")
+        #expect(cards.count == 5)
+        #expect(!game.bossOut, "beaten within six minutes at a quarter of its health")
+        #expect(game.cleared == (kind == .orochi), "only the last boss clears the run")
+        #expect(game.scene.bombs.count <= ArcadeRules.bulletCap + 200)
+    }
+
+    @Test
+    func `A card holds against firepower for most of its time, so a fight is a fight`() throws {
+        let game = try fight(wave: 6, health: 1)
+        var date = 1_000.0
+        var began: Double?, ended: Double?
+        for _ in 0 ..< 60 * 400 {
+            date += 1.0 / 60
+            _ = game.advance(to: date)
+            if began == nil, game.bossOut { began = date }
+            if began != nil, !game.bossOut { ended = date; break }
+        }
+        let seconds = try #require(ended) - #require(began)
+        #expect(seconds > 90 && seconds < 260, "Bitjelly fell in \(Int(seconds)) s")
+    }
+
+    @Test
+    func `A spell beaten clean is captured; a hit or a bomb spoils it`() {
+        var book = Spellbook.bitjelly(total: 1_000, clock: 0)
+        #expect(!book.card.isSpell)
+        book.advance(at: 30)
+        #expect(book.card.isSpell && book.clean)
+        #expect(book.bonus == 6_000)
+        // Nothing breaks a card in under 55% of its time.
+        let hp = book.hp(book.index)
+        #expect(book.floor(of: hp, at: 30) == hp)
+        #expect(book.floor(of: hp, at: 30 + 0.55 * book.card.seconds) == 0)
+        #expect(book.timeLeft(at: 30 + book.card.seconds + 1) == 0)
+        #expect(book.seed(boss: 1, wave: 6) == Spellbook.bitjelly(total: 5, clock: 9).seed(boss: 1, wave: 6) + 1)
+    }
+
+    @Test
+    func `Taking a hit during a spell loses its bonus`() throws {
+        var tuning = ArcadeTuning.rush
+        tuning.bossHealth = 0.25
+        tuning.lives = 9
+        let game = try round(tuning: tuning)
+        game.skip(toWave: 6)
+        var date = 1_000.0
+        // Into the first spell, then stand in its fire.
+        for _ in 0 ..< 60 * 120 where game.spellShow?.name == nil {
+            date += 1.0 / 60
+            _ = game.advance(to: date)
+        }
+        #expect(game.spellShow?.name != nil)
+        let lives = game.lives
+        for _ in 0 ..< 60 * 60 where game.spellShow?.name != nil {
+            date += 1.0 / 60
+            _ = game.advance(to: date)
+        }
+        if game.lives < lives || game.lastHitBy != nil {
+            #expect(game.spellsCaptured == 0)
+        }
+    }
+
+    @Test
+    func `Orochi's most wounded heads are the ones cut off`() {
+        var hydra = ArcadeHydra(width: 390, top: 120, hp: 1_000, clock: 0)
+        hydra.necks[5].wounds = 9
+        hydra.necks[2].wounds = 4
+        hydra.necks[7].wounds = 1
+        let cut = hydra.sever(forCard: 1, clock: 1)
+        #expect(cut.count == 2)
+        #expect(Array(hydra.living) == [0, 1, 3, 4, 6, 7])
+        _ = hydra.sever(forCard: 4, clock: 2)
+        #expect(hydra.living.count == ArcadeHydra.heads[4])
+        #expect(hydra.living[1] == Array(hydra.living)[1])
+    }
+
+    @Test
+    func `Ryūjin is hurt only through his pearl`() {
+        var dragon = ArcadeDragon(width: 390, top: 120, hp: 1_000, clock: 0)
+        var rng = SeededRNG(seed: 1), bullets: [ArcadeBomb] = []
+        for k in 0 ..< 600 {
+            dragon.step(1.0 / 60, clock: Double(k) / 60, ship: CGPoint(x: 195, y: 600), size: CGSize(width: 390, height: 844), top: 120, density: 1, rng: &rng, into: &bullets)
+        }
+        #expect(dragon.body.count == ArcadeDragon.segments)
+        #expect(dragon.pearlHit(dragon.pearl))
+        #expect(dragon.bodyHit(dragon.body[10]))
+        #expect(!dragon.pearlHit(dragon.body[10]))
+        #expect(!bullets.isEmpty)
+    }
+
+    @Test
+    func `The backdrop's round never meets a boss`() throws {
+        guard case let .arcade(arcade)? = Skin.hebi.decorations?.scene else { throw ArcadeRushTestError.noArcade }
+        let game = ArcadeGame(size: Self.field, arcade: arcade, time: 1_000, idle: true)
+        var date = 1_000.0
+        for _ in 0 ..< 30 * 300 {
+            date += 1.0 / 30
+            _ = game.advance(to: date)
+            guard !game.bossOut, game.wave <= 4 else {
+                Issue.record("the idle round reached wave \(game.wave)")
+                return
+            }
+        }
+        #expect(!game.scene.snake.isEmpty)
+    }
 }
 
 private enum ArcadeRushTestError: Error { case noArcade }

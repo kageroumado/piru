@@ -233,6 +233,9 @@ private struct ArcadePlayView: View {
                 .accessibilityHidden(true)
             floats(clock: clock)
             hud(clock: clock)
+            if let spell = game.spellShow {
+                spellBanner(spell, clock: clock)
+            }
             if !game.isOver, !game.isPaused {
                 bombButton
             }
@@ -263,6 +266,41 @@ private struct ArcadePlayView: View {
                 }
             }
             .onEnded { _ in grab = nil }
+    }
+
+    /// The card in play, under the boss's health bar: its time on the left; on
+    /// the right, stars for the spells still to come and, for a spell, its
+    /// name, sliding in as it is declared.
+    private func spellBanner(_ spell: SpellShow, clock: Double) -> some View {
+        let arcade = game.arcade
+        return VStack {
+            HStack(alignment: .top) {
+                Text(verbatim: String(format: "%02d", Int(spell.timeLeft.rounded(.up))))
+                    .foregroundStyle(spell.timeLeft < 10 ? arcade.raider : arcade.star)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 5) {
+                    if spell.spellsAfter > 0 {
+                        Text(verbatim: String(repeating: "★", count: spell.spellsAfter)).foregroundStyle(arcade.pow)
+                    }
+                    if let name = spell.name {
+                        let u = min(1, (clock - spell.startedAt) / 0.4)
+                        Text(name)
+                            .foregroundStyle(arcade.star)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(arcade.raider.opacity(0.35), in: .rect(cornerRadius: 3))
+                            .offset(x: (1 - u) * 260)
+                            .opacity(u)
+                    }
+                }
+            }
+            .font(hudFont)
+            .padding(.horizontal, 20)
+            .padding(.top, 116)
+            Spacer()
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// The thumb's button, bottom right: the bomb, with how many you hold.

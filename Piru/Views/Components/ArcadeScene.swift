@@ -58,12 +58,15 @@ nonisolated struct ArcadeRaid: Sendable {
     }
 }
 
-/// Every tenth wave: Bitjelly, from rocuronium, the size of the formation.
+/// Bitjelly, from rocuronium, the size of the formation: the first boss in
+/// turn, fought in five cards (`Spellbook.bitjelly`).
 nonisolated struct ArcadeBoss: Sendable {
     var p: CGPoint
+    /// The current card's health.
     var hp: Int
-    let maxHP: Int
+    var maxHP: Int
     let start: Double
+    var book: Spellbook
     var beat = 0
     var aimedAt = 0.0
     var flash = 0.0
@@ -73,8 +76,15 @@ nonisolated struct ArcadeBoss: Sendable {
     /// You came with everything (Wide at five-way and both wingmen), so it
     /// goes red and fills the screen. Only while you still have it all.
     var furious = false
-    /// The health fractions still owed a POW, highest first.
-    var drops: [Double] = [0.75, 0.5, 0.25]
+
+    init(p: CGPoint, total: Int, start: Double, summonAt: Double) {
+        self.p = p
+        self.start = start
+        self.summonAt = summonAt
+        book = .bitjelly(total: total, clock: start)
+        hp = book.hp(0)
+        maxHP = hp
+    }
 
     static let scale: CGFloat = 2.2
     /// Bitjelly's own beat, so the rings go out on its contractions.
@@ -288,6 +298,11 @@ nonisolated struct ArcadeScene: Sendable {
     let bombs: [ArcadeBomb]
     let bursts: [ArcadeBurst]
     let boss: ArcadeBoss?
+    let ufo: ArcadeUFO?
+    let dragon: ArcadeDragon?
+    let hydra: ArcadeHydra?
+    /// A named spell card is in play: its circle behind the boss.
+    let spellActive: Bool
 
     let ship: CGPoint
     let wingmen: [CGPoint]
@@ -354,7 +369,22 @@ nonisolated struct ArcadeScene: Sendable {
             context.fill(Path(ellipseIn: CGRect(x: back.x - flame, y: back.y - flame, width: flame * 2, height: flame * 2)), with: .color(arcade.pow))
             ArcadeDraw.sprite(ArcadeSprite.rocket, at: r.p, color: arcade.raider, glow: false, rotation: .radians(atan2(r.v.dx, -r.v.dy)), in: &context)
         }
+        if spellActive, let at = boss.map({ CGPoint(x: $0.p.x, y: $0.p.y + 6) }) ?? ufo?.p ?? dragon?.pearl ?? hydra.map({ CGPoint(x: $0.body.x, y: $0.body.y + 70) }) {
+            drawSpellCircle(at: at, color: boss != nil ? arcade.snake : ufo != nil ? arcade.pow : dragon != nil ? arcade.border : arcade.invader, in: &context)
+        }
+        if let d = dragon {
+            d.draw(in: &context, arcade: arcade, clock: clock)
+            if d.dyingAt == nil { healthBar(hp: d.hp, of: d.maxHP, hot: d.hp * 2 < d.maxHP || d.furious, floor: d.book.floor(of: d.maxHP, at: clock), in: &context) }
+        }
+        if let h = hydra {
+            h.draw(in: &context, arcade: arcade, clock: clock)
+            if h.dyingAt == nil { healthBar(hp: h.hp, of: h.maxHP, hot: h.hp * 2 < h.maxHP || h.furious, floor: h.book.floor(of: h.maxHP, at: clock), in: &context) }
+        }
         if let b = boss { drawBoss(b, in: &context, dark: dark) }
+        if let u = ufo {
+            u.draw(in: &context, arcade: arcade, clock: clock, bottom: size.height)
+            if u.dyingAt == nil { healthBar(hp: u.hp, of: u.maxHP, hot: u.hp * 2 < u.maxHP || u.furious, floor: u.book.floor(of: u.maxHP, at: clock), in: &context) }
+        }
         drawBullets(in: &context)
         for b in bursts { ArcadeDraw.burst(at: b.p, age: b.age, life: b.life, color: b.color, reach: b.reach, in: &context) }
         if let egg, sinceEgg < 0.7 {
@@ -633,25 +663,35 @@ nonisolated struct ArcadeScene: Sendable {
         let fury = b.furious && b.dyingAt == nil
         // Furious, it shakes with it.
         let shake = fury ? CGSize(width: 1.5 * sin(clock * 53), height: 1.5 * cos(clock * 47)) : .zero
+        let light = fury ? ArcadeDraw.fury : arcade.snake
+        let center = CGPoint(x: b.p.x + shake.width, y: b.p.y + shake.height)
+        let fade = b.dyingAt.map { max(0, 1 - (clock - $0) / 1.5) } ?? 1
+        // Boss dressing round the jelly (her art stays as drawn): an aura that
+        // swells with her heartbeat, and a halo of light turning over her bell.
+        let beat = max(0, sin(t / ArcadeBoss.beatPeriod * 2 * .pi))
+        let aura = 105 + 12 * beat
+        context.fill(
+            Path(ellipseIn: CGRect(x: center.x - aura, y: center.y - aura * 0.85, width: aura * 2, height: aura * 1.7)),
+            with: .radialGradient(Gradient(colors: [light.opacity((0.2 + 0.12 * beat) * fade), light.opacity(0)]), center: center, startRadius: 0, endRadius: aura),
+        )
+        let haloY = center.y - 22 * s
+        context.stroke(Path(ellipseIn: CGRect(x: center.x - 40, y: haloY - 7, width: 80, height: 14)), with: .color(arcade.star.opacity(0.35 * fade)), lineWidth: 1.5)
+        for k in 0 ..< 10 {
+            let a = t * 1.2 + Double(k) / 10 * 2 * .pi
+            let q = CGPoint(x: center.x + 40 * CGFloat(cos(a)), y: haloY + 7 * CGFloat(sin(a)))
+            context.fill(Path(CGRect(x: q.x - 1.5, y: q.y - 1.5, width: 3, height: 3)), with: .color((k % 2 == 0 ? arcade.star : light).opacity((sin(a) > 0 ? 0.95 : 0.4) * fade)))
+        }
         context.drawLayer { layer in
-            layer.translateBy(x: b.p.x + shake.width, y: b.p.y + shake.height)
+            layer.translateBy(x: center.x, y: center.y)
             layer.scaleBy(x: s, y: s)
-            if let dying = b.dyingAt { layer.opacity = max(0, 1 - (clock - dying) / 1.5) }
-            JellySpecies.bitjelly.draw(in: &layer, time: t, motion: ArcadeBoss.motion, bell: arcade.snake, dark: dark, showFace: true)
-            guard fury else { return }
-            // Red all through, glow and all: the hue at its own lightness,
-            // deepened, then cut back to its shape by drawing it again as the
-            // mask, in a layer of its own so the mask goes on in one piece.
-            let cover = Path(CGRect(x: -44, y: -44, width: 88, height: 110))
-            layer.blendMode = .color
-            layer.fill(cover, with: .color(ArcadeDraw.fury))
-            layer.blendMode = .multiply
-            layer.fill(cover, with: .color(ArcadeDraw.furyDepth))
-            layer.blendMode = .destinationIn
-            layer.drawLayer { mask in
-                JellySpecies.bitjelly.draw(in: &mask, time: t, motion: ArcadeBoss.motion, bell: arcade.snake, dark: dark, showFace: true)
+            layer.opacity = fade
+            guard fury else {
+                JellySpecies.bitjelly.draw(in: &layer, time: t, motion: ArcadeBoss.motion, bell: arcade.snake, dark: dark, showFace: true)
+                return
             }
-            layer.blendMode = .normal
+            // Red, in a palette of her own rather than a tint over her, so
+            // her lights and tendrils keep their definition.
+            JellySpecies.drawFuriousBitjelly(in: &layer, time: t, motion: ArcadeBoss.motion, dark: dark)
             // And mad: eyes gone hot under brows that slant down to the middle.
             var eyes = Path(), brows = Path()
             for q in [4, 9] { eyes.addRect(JellySpecies.bitjellyCell(q, 4).union(JellySpecies.bitjellyCell(q, 5))) }
@@ -659,17 +699,65 @@ nonisolated struct ArcadeScene: Sendable {
             layer.fill(eyes, with: .color(arcade.pow))
             layer.fill(brows, with: .color(.black.opacity(0.85)))
         }
+        // Her brood's bubbles orbit her, and sparks drift down from her tendrils.
+        for k in 0 ..< 6 {
+            let a = t * 0.7 + Double(k) / 6 * 2 * .pi
+            let q = CGPoint(x: center.x + 92 * CGFloat(cos(a)), y: center.y + 10 + 34 * CGFloat(sin(a)))
+            let r: CGFloat = 3 + CGFloat(k % 3)
+            context.stroke(Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: r * 2, height: r * 2)), with: .color(arcade.star.opacity((sin(a) > 0 ? 0.8 : 0.35) * fade)), lineWidth: 1.2)
+            context.fill(Path(CGRect(x: q.x - r * 0.4, y: q.y - r * 0.5, width: 1.5, height: 1.5)), with: .color(arcade.star.opacity(0.9 * fade)))
+        }
+        for k in 0 ..< 12 {
+            let u = (t * 0.35 + Double(k) / 12).truncatingRemainder(dividingBy: 1)
+            let x = center.x + CGFloat(sin(Double(k) * 2.1)) * 42 + CGFloat(sin(t * 2 + Double(k))) * 5
+            let y = center.y + 14 * s + CGFloat(u) * 140
+            context.fill(Path(CGRect(x: x, y: y, width: 2, height: 2)), with: .color((k % 3 == 0 ? arcade.pow : light).opacity((1 - u) * 0.8 * fade)))
+        }
         // A hit flashes the bell white for a frame or two.
         if b.flash > 0 {
             let bell = CGRect(x: b.p.x - 27 * s, y: b.p.y - 20 * s, width: 54 * s, height: 36 * s)
             context.fill(Path(roundedRect: bell, cornerRadius: 12), with: .color(arcade.star.opacity(0.18)))
         }
         guard b.dyingAt == nil else { return }
-        // Its health, across the whole field, in tenths.
+        healthBar(hp: b.hp, of: b.maxHP, hot: b.hp * 2 < b.maxHP || b.furious, floor: b.book.floor(of: b.maxHP, at: clock), in: &context)
+    }
+
+    /// The magic circle behind a boss while it fights a spell card: the field
+    /// dims a little, and two rings of glyphs turn against each other.
+    private func drawSpellCircle(at c: CGPoint, color: Color, in context: inout GraphicsContext) {
+        context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(.black.opacity(0.18)))
+        for (r, turn, n) in [(CGFloat(92), clock * 0.6, 12), (CGFloat(64), -clock * 0.9, 8)] {
+            context.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)), with: .color(color.opacity(0.28)), lineWidth: 1.5)
+            context.stroke(Path(ellipseIn: CGRect(x: c.x - r + 6, y: c.y - r + 6, width: (r - 6) * 2, height: (r - 6) * 2)), with: .color(color.opacity(0.16)), lineWidth: 1)
+            var glyphs = Path()
+            for k in 0 ..< n {
+                let a = turn + Double(k) / Double(n) * 2 * .pi
+                let q = CGPoint(x: c.x + (r - 3) * CGFloat(cos(a)), y: c.y + (r - 3) * CGFloat(sin(a)))
+                glyphs.addRect(CGRect(x: -2, y: -2, width: 4, height: 4), transform: CGAffineTransform(translationX: q.x, y: q.y).rotated(by: a + .pi / 4))
+            }
+            context.fill(glyphs, with: .color(color.opacity(0.4)))
+        }
+        // A star through the inner ring.
+        var star = Path()
+        for k in 0 ..< 6 {
+            let a = -clock * 0.9 + Double(k * 2 % 5) / 5 * 2 * .pi
+            let q = CGPoint(x: c.x + 58 * CGFloat(cos(a)), y: c.y + 58 * CGFloat(sin(a)))
+            if k == 0 { star.move(to: q) } else { star.addLine(to: q) }
+        }
+        context.stroke(star, with: .color(color.opacity(0.2)), lineWidth: 1)
+    }
+
+    /// A boss's health, across the whole field, in tenths.
+    private func healthBar(hp: Int, of maxHP: Int, hot: Bool, floor: Int = 0, in context: inout GraphicsContext) {
         let bar = CGRect(x: 20, y: top - 26, width: size.width - 40, height: 9)
-        let left = CGFloat(b.hp) / CGFloat(b.maxHP)
+        let left = CGFloat(max(0, hp)) / CGFloat(maxHP)
         context.fill(Path(bar), with: .color(arcade.star.opacity(0.12)))
-        context.fill(Path(CGRect(x: bar.minX, y: bar.minY, width: bar.width * left, height: bar.height)), with: .color(b.hp * 2 < b.maxHP || b.furious ? arcade.raider : arcade.border))
+        context.fill(Path(CGRect(x: bar.minX, y: bar.minY, width: bar.width * left, height: bar.height)), with: .color(hot ? arcade.raider : arcade.border))
+        // The part the card's timer still holds: it can't be shot away yet.
+        let held = CGFloat(min(floor, hp)) / CGFloat(maxHP)
+        if held > 0 {
+            context.fill(Path(CGRect(x: bar.minX, y: bar.minY, width: bar.width * held, height: bar.height)), with: .color(.black.opacity(0.35)))
+        }
         var ticks = Path()
         for k in 1 ..< 10 {
             let x = bar.minX + bar.width * CGFloat(k) / 10
@@ -761,7 +849,7 @@ nonisolated struct ArcadeScene: Sendable {
         }
         ArcadeDraw.ship(at: ship, arcade: arcade, time: t, glow: dark && !idle, rotation: spin, scale: lift, in: &context)
         // Only the core can be hit: focus shows it, and so does a boss's fury.
-        if focused || boss?.furious == true {
+        if focused || boss?.furious == true || ufo?.furious == true {
             let core = CGRect(x: ship.x - 3, y: ship.y - 3, width: 6, height: 6)
             context.fill(Path(ellipseIn: core.insetBy(dx: -1.5, dy: -1.5)), with: .color(arcade.raider))
             context.fill(Path(ellipseIn: core), with: .color(arcade.star))
