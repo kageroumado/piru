@@ -98,6 +98,9 @@ final class ArcadeGame {
     private var snake: ArcadeSnake
     /// The fruit was shot: the snake hunts the ship and the invaders swarm.
     private(set) var hunting = false
+    /// This run's snake's temperament, rolled as you take the ship (the
+    /// backdrop's is plain).
+    private(set) var mood = SnakeMood.plain
     /// When and where the fruit went up: the blast, the flash, the shake,
     /// and the red running down the snake all time from it.
     private var egg: (at: Double, p: CGPoint, fruit: ArcadeFruit)?
@@ -147,9 +150,11 @@ final class ArcadeGame {
     }
 
     /// The idle round becomes yours, from exactly where it was. `startWave`
-    /// skips ahead to a wave, for a test or a recording.
-    func takeOver(startWave: Int? = nil) {
+    /// skips ahead to a wave, for a test or a recording, and `mood` names the
+    /// snake's temperament rather than rolling it.
+    func takeOver(startWave: Int? = nil, mood: SnakeMood? = nil) {
         idle = false
+        self.mood = mood ?? SnakeMood.allCases[Int(rng.next() % UInt64(SnakeMood.allCases.count))]
         startedAt = clock
         score = 0
         lives = 3
@@ -807,15 +812,27 @@ final class ArcadeGame {
                 snakeSpeed += 1
                 serveFood()
             case let .crashed(at):
-                // Boxed in: a burst where the head was, and a new snake drops
-                // in at the top, at its first pace.
-                snakeSpeed = 0
-                for (color, reach, life) in [(arcade.snake, 18.0, 0.5), (arcade.star, 32.0, 0.7)] {
-                    bursts.append(Burst(p: at, age: 0, life: life, color: color, reach: reach))
-                }
+                snakeCrashed(at: at)
             }
             stepRivals()
         }
+    }
+
+    /// Boxed in, by its own body, a maze's wall or a rival: a burst where the
+    /// head was, and a new snake drops in at the top, at its first pace, calm,
+    /// with a fruit of its own. It hunts you again only when you burst another.
+    func snakeCrashed(at: CGPoint) {
+        snakeSpeed = 0
+        for (color, reach, life) in [(arcade.snake, 18.0, 0.5), (arcade.star, 32.0, 0.7)] {
+            bursts.append(Burst(p: at, age: 0, life: life, color: color, reach: reach))
+        }
+        // A vengeful snake stays set on you; only a Heart calms it.
+        if hunting, mood != .vengeful {
+            hunting = false
+            egg = nil
+            callout = ("Calm again!", clock)
+        }
+        if snake.food == nil { serveFood() }
     }
 
     /// A battle's snakes take their step with the snake's. Each goes for the
@@ -1004,7 +1021,7 @@ final class ArcadeGame {
 
     /// The egg: the fruit is shot, and the snake turns on you. What it pays
     /// is Hebi's, by its kind, and a golden one leaves a capsule behind.
-    private func burstFruit(_ f: ArcadeSnake.Cell) {
+    func burstFruit(_ f: ArcadeSnake.Cell) {
         hunting = true
         snake.food = nil
         let at = ArcadeSnake.center(f), fruit = snake.kind

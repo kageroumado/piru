@@ -4653,4 +4653,6 @@ KO = {
     "Who's With You": "함께 있는 사람",
     "Ask About Sessions Together": "함께한 세션인지 묻기",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "누군가 지금 세션과 비슷한 시간에 기록했고, 둘 다 장소를 기록했다면 가까운 곳일 때, 저널이 함께였는지 물어봅니다.",
+    # Hebi Arcade: Kurage Rush's rules
+    "Calm again!": "다시 진정!",
 }

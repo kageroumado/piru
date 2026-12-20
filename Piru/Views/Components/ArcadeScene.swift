@@ -60,6 +60,15 @@ nonisolated struct ArcadeBoss: Sendable {
 
 // MARK: - Snake
 
+/// The snake's temperament, rolled for each run you play. A vengeful one stays
+/// set on you through a crash.
+nonisolated enum SnakeMood: String, CaseIterable, Sendable {
+    case plain
+    case greedy
+    case shy
+    case vengeful
+}
+
 /// The snake on its 12pt grid. It chases a goal with the three turns the real
 /// game allows and never reverses. It may roam the whole screen, so on an open
 /// field nothing but its own body can box it in: the screen's edge always

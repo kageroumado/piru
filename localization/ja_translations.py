@@ -4604,4 +4604,6 @@ JA: dict[str, str] = {
     "With": "一緒に",
     "Yes": "はい",
     "You are in a session together. A moment to see how they are doing.": "同じセッション中です。相手の様子を確認するタイミングです。",
+    # Hebi Arcade: Kurage Rush's rules
+    "Calm again!": "おとなしくなった",
 }

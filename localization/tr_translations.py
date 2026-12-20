@@ -4537,4 +4537,6 @@ TR: dict[str, str] = {
     "Who's With You": "Seninle kim var",
     "Ask About Sessions Together": "Birlikte seansları sor",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Biri şu anki seansınla aynı saatlerde kayıt girdiğinde, ikiniz de yer girdiyseniz yakınlarda olduğunda, Günlük birlikte olup olmadığınızı sorar.",
+    # Hebi Arcade: Kurage Rush's rules
+    "Calm again!": "Yine sakin!",
 }

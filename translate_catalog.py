@@ -492,6 +492,8 @@ T = {
     "Paused": ("已暂停", "已暫停"),
     "Pause the game": ("暂停游戏", "暫停遊戲"),
     "Resume the game": ("继续游戏", "繼續遊戲"),
+    # Hebi Arcade: Kurage Rush's rules
+    "Calm again!": ("又平静了！", "又平靜了！"),
     "Limitations": ("局限性", "局限性"),
     # Settings → substance names in the app language, or English
     "English Substance Names": ("英文物质名称", "英文物質名稱"),
@@ -11170,6 +11172,7 @@ if __name__ == "__main__":
         "Pause the game",
         "Glyph",
         "Resume the game",
+        "Calm again!",
         "Rename Tab",
         "Tab name",
         "Use Original Name",

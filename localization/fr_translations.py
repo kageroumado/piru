@@ -4615,4 +4615,6 @@ FR: dict[str, str] = {
     "Who's With You": "Qui est avec toi",
     "Ask About Sessions Together": "Demander pour les sessions ensemble",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Quand quelqu’un a noté quelque chose vers l’heure de ta session en cours, et tout près si vous avez tous deux noté un lieu, le Journal demande si vous étiez ensemble.",
+    # Hebi Arcade: Kurage Rush's rules
+    "Calm again!": "De nouveau calme\u00a0!",
 }
