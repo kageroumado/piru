@@ -530,10 +530,13 @@ private struct ArcadePlayView: View {
                     .gesture(ArcadeSecondFinger(tap: { game.roll() }, hold: { game.focused = $0 }))
                 #endif
                     .accessibilityHidden(true)
-                floats(game, clock: clock)
-                hud(game, clock: clock)
-                if let spell = game.spellShow {
-                    spellBanner(spell, arcade: game.arcade, clock: clock)
+                // Under a card the round is only a picture: its HUD steps aside.
+                if !held {
+                    floats(game, clock: clock)
+                    hud(game, clock: clock)
+                    if let spell = game.spellShow {
+                        spellBanner(spell, arcade: game.arcade, clock: clock)
+                    }
                 }
                 if let tutorial = cabinet.tutorial, !held {
                     ArcadeTutorialBanner(tutorial: tutorial, arcade: game.arcade, font: hudFont) { cabinet.newRun() }
@@ -685,21 +688,18 @@ private struct ArcadePlayView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Score").textCase(.uppercase).foregroundStyle(arcade.border)
                     Text(verbatim: String(format: "%06d", game.score)).foregroundStyle(arcade.star)
-                    // The snake's risk multiplier, red while it is still climbing.
-                    if game.multiplier > 1.05 {
-                        Text(verbatim: String(format: "×%.1f", game.multiplier)).foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
-                    }
-                    if game.grazes > 0 {
-                        Text("Graze \(game.grazes)").foregroundStyle(arcade.snake)
-                    }
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Best").textCase(.uppercase).foregroundStyle(arcade.border)
-                    Text(verbatim: String(format: "%06d", max(cabinet.best, game.score))).foregroundStyle(arcade.star)
+                // A trainer run, the tutorial and the daily set no best.
+                if !cabinet.training, !cabinet.daily {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Best").textCase(.uppercase).foregroundStyle(arcade.border)
+                        Text(verbatim: String(format: "%06d", max(cabinet.best, game.score))).foregroundStyle(arcade.star)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(cabinet.tutorial != nil ? "Lesson" : cabinet.training ? "Trainer" : cabinet.daily ? "Daily" : "Wave")
                         .textCase(.uppercase).foregroundStyle(arcade.border)
+                        .lineLimit(1).fixedSize()
                     Text(verbatim: "\(cabinet.tutorial.map { min($0.progress.0, $0.progress.1) } ?? game.wave)").foregroundStyle(arcade.star)
                 }
                 Spacer(minLength: 0)
@@ -718,12 +718,21 @@ private struct ArcadePlayView: View {
             .font(hudFont)
             .padding(.horizontal, 16)
             .padding(.top, 6)
-            // Hebi's two readouts, under the score: the combo while one is
-            // running, and a time attack's clock, red in its last ten seconds.
+            // The readouts, under the score: the snake's risk multiplier (red
+            // while it is still climbing), Hebi's combo while one is running,
+            // the grazes, and a time attack's clock, red in its last ten
+            // seconds. A boss's health bar and its card's banner take that
+            // line, so they sit below both while one is up.
             HStack(spacing: 14) {
+                if game.multiplier > 1.05 {
+                    Text(verbatim: String(format: "×%.1f", game.multiplier)).foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
+                }
                 if game.comboMultiplier > 1 {
                     Text(verbatim: "×\(game.comboMultiplier.formatted(.number.precision(.fractionLength(0 ... 1)))) · \(game.comboCount)")
                         .foregroundStyle(arcade.pow)
+                }
+                if game.grazes > 0 {
+                    Text("Graze \(game.grazes)").foregroundStyle(arcade.snake)
                 }
                 if let left = game.timeLeft {
                     Text(verbatim: String(format: "%d:%02d", Int(left) / 60, Int(left) % 60))
@@ -737,8 +746,9 @@ private struct ArcadePlayView: View {
                 Spacer(minLength: 0)
             }
             .font(hudFont)
-            .padding(.leading, 116)
-            .padding(.top, 8)
+            .lineLimit(1)
+            .padding(.leading, game.bossOut ? 20 : 116)
+            .padding(.top, game.bossOut ? 100 : 8)
             .accessibilityHidden(true)
             Spacer()
             // A pickup's word: pops in large, settles, fades.
