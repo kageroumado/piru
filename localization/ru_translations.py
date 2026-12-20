@@ -4588,6 +4588,10 @@ RU = {
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "То, что этот человек записал в это время, показывается на графике сессии. Тот, кто добавлен на заданное время, сам выходит из этой сессии, когда время истекает.",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "Снова спокойна!",
+    "A snake": "Змея",
+    "A greedy snake!": "Жадная змея!",
+    "A shy snake": "Застенчивая змея",
+    "A vengeful snake!": "Мстительная змея!",
 }
 
 

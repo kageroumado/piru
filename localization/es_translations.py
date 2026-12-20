@@ -4643,6 +4643,10 @@ ES = {
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "¡Calma otra vez!",
+    "A snake": "Una serpiente",
+    "A greedy snake!": "¡Una serpiente glotona!",
+    "A shy snake": "Una serpiente tímida",
+    "A vengeful snake!": "¡Una serpiente vengativa!",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

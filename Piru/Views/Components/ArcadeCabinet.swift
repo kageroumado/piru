@@ -296,6 +296,10 @@ private struct ArcadePlayView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Score").textCase(.uppercase).foregroundStyle(arcade.border)
                     Text(verbatim: String(format: "%06d", game.score)).foregroundStyle(arcade.star)
+                    // The snake's risk multiplier, red while it is still climbing.
+                    if game.multiplier > 1.05 {
+                        Text(verbatim: String(format: "×%.1f", game.multiplier)).foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Best").textCase(.uppercase).foregroundStyle(arcade.border)

@@ -4613,4 +4613,8 @@ PT_BR: dict[str, str] = {
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Quando alguém registrou algo perto do horário da sua sessão atual, e por perto se vocês dois registraram um lugar, o Diário pergunta se vocês estavam juntos.",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "Calma de novo!",
+    "A snake": "Uma cobra",
+    "A greedy snake!": "Uma cobra gulosa!",
+    "A shy snake": "Uma cobra tímida",
+    "A vengeful snake!": "Uma cobra vingativa!",
 }

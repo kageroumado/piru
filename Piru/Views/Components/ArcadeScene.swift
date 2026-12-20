@@ -60,13 +60,42 @@ nonisolated struct ArcadeBoss: Sendable {
 
 // MARK: - Snake
 
-/// The snake's temperament, rolled for each run you play. A vengeful one stays
-/// set on you through a crash.
+/// The snake's temperament, rolled for each run you play: how it roams, how
+/// it hunts, and what provoking it is worth. A vengeful one stays set on you
+/// through a crash.
 nonisolated enum SnakeMood: String, CaseIterable, Sendable {
     case plain
     case greedy
     case shy
     case vengeful
+
+    /// Step time, as a multiple, while roaming and while hunting.
+    var roamPace: Double { self == .greedy ? 0.8 : 1 }
+    var huntPace: Double {
+        switch self {
+        case .shy: 1.3
+        case .vengeful: 0.8
+        case .plain, .greedy: 1
+        }
+    }
+
+    /// How fast the risk multiplier climbs while it hunts, as a multiple.
+    var riskRate: Double {
+        switch self {
+        case .shy: 0.6
+        case .vengeful: 1.6
+        case .plain, .greedy: 1
+        }
+    }
+
+    var name: LocalizedStringResource {
+        switch self {
+        case .plain: "A snake"
+        case .greedy: "A greedy snake!"
+        case .shy: "A shy snake"
+        case .vengeful: "A vengeful snake!"
+        }
+    }
 }
 
 /// The snake on its 12pt grid. It chases a goal with the three turns the real
@@ -211,6 +240,7 @@ nonisolated struct ArcadeScene: Sendable {
     let foodAt: Double
     let egg: (at: Double, p: CGPoint, fruit: ArcadeFruit)?
     let charmedUntil: Double
+    let mood: SnakeMood
     /// A maze wave's walls and a battle's snakes; empty on every other wave.
     let walls: [ArcadeSnake.Cell]
     let rivals: [ArcadeRival]
@@ -333,8 +363,8 @@ nonisolated struct ArcadeScene: Sendable {
             case (false, true, _): arcade.invader.mix(with: .black, by: 0.3)
             case (true, false, true): arcade.raider
             case (false, false, true): arcade.raider.mix(with: .black, by: 0.25)
-            case (true, false, false): arcade.snake
-            case (false, false, false): arcade.snakeBody
+            case (true, false, false): moodHead
+            case (false, false, false): moodBody
             }
             if dark, idle, k < 12 {
                 context.fill(
@@ -385,6 +415,20 @@ nonisolated struct ArcadeScene: Sendable {
             context.stroke(ticks, with: .color(ArcadeDraw.outline), lineWidth: 3)
             context.stroke(ticks, with: .color(nextFruit.color(arcade).opacity(0.5 + 0.25 * sin(t * 4))), lineWidth: 1.5)
         }
+    }
+
+    /// The snake wears its temperament: cyan, gold, lavender or crimson.
+    private var moodHead: Color {
+        switch mood {
+        case .plain: arcade.snake
+        case .greedy: arcade.pow
+        case .shy: arcade.star.mix(with: arcade.wall, by: 0.35)
+        case .vengeful: arcade.raider.mix(with: .white, by: 0.15)
+        }
+    }
+
+    private var moodBody: Color {
+        mood == .plain ? arcade.snakeBody : moodHead.mix(with: .black, by: 0.3)
     }
 
     /// A maze's walls, in Hebi's wall violet: one path, lit along the top.

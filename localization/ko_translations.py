@@ -4655,4 +4655,8 @@ KO = {
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "누군가 지금 세션과 비슷한 시간에 기록했고, 둘 다 장소를 기록했다면 가까운 곳일 때, 저널이 함께였는지 물어봅니다.",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "다시 진정!",
+    "A snake": "뱀 한 마리",
+    "A greedy snake!": "욕심쟁이 뱀!",
+    "A shy snake": "수줍은 뱀",
+    "A vengeful snake!": "복수심 강한 뱀!",
 }

@@ -4606,4 +4606,8 @@ JA: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "同じセッション中です。相手の様子を確認するタイミングです。",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "おとなしくなった",
+    "A snake": "ヘビ",
+    "A greedy snake!": "くいしんぼうなヘビ",
+    "A shy snake": "はずかしがりなヘビ",
+    "A vengeful snake!": "執念深いヘビ",
 }

@@ -4539,4 +4539,8 @@ TR: dict[str, str] = {
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Biri şu anki seansınla aynı saatlerde kayıt girdiğinde, ikiniz de yer girdiyseniz yakınlarda olduğunda, Günlük birlikte olup olmadığınızı sorar.",
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": "Yine sakin!",
+    "A snake": "Bir yılan",
+    "A greedy snake!": "Açgözlü bir yılan!",
+    "A shy snake": "Utangaç bir yılan",
+    "A vengeful snake!": "Kinci bir yılan!",
 }

@@ -226,6 +226,9 @@ nonisolated enum ArcadeRules {
     static let slowPace = 1 / 1.5
     /// Hebi's Speed Boost, as the share of the wait between volleys.
     static let speedPace = 0.6
+    /// The risk multiplier: what it gains a second while the snake hunts
+    /// (before the snake's mood), and where it stops.
+    static let riskRate = 0.08, riskCap = 3.0
 
     /// Home height: just over the horizon, the floor's own line. The pilot
     /// drifts around it rather than riding it.

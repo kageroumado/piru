@@ -494,6 +494,10 @@ T = {
     "Resume the game": ("继续游戏", "繼續遊戲"),
     # Hebi Arcade: Kurage Rush's rules
     "Calm again!": ("又平静了！", "又平靜了！"),
+    "A snake": ("一条蛇", "一條蛇"),
+    "A greedy snake!": ("贪吃的蛇！", "貪吃的蛇！"),
+    "A shy snake": ("害羞的蛇", "害羞的蛇"),
+    "A vengeful snake!": ("记仇的蛇！", "記仇的蛇！"),
     "Limitations": ("局限性", "局限性"),
     # Settings → substance names in the app language, or English
     "English Substance Names": ("英文物质名称", "英文物質名稱"),
@@ -11172,6 +11176,10 @@ if __name__ == "__main__":
         "Pause the game",
         "Glyph",
         "Resume the game",
+        "A snake",
+        "A greedy snake!",
+        "A shy snake",
+        "A vengeful snake!",
         "Calm again!",
         "Rename Tab",
         "Tab name",
