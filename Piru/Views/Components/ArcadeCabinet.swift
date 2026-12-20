@@ -157,7 +157,7 @@ private struct ArcadePlayView: View {
     @State private var skins = SkinStore.shared
     /// Where the finger went down and where the ship was aiming then: the ship
     /// moves by the finger's travel, so it never hides under the finger.
-    @State private var grab: (touch: CGPoint, target: CGPoint)?
+    @State private var grab: (touch: CGPoint, target: CGPoint, gain: CGFloat)?
     @State private var lastDown = 0.0
     /// Resolved once: the face lookup goes through UIKit and the HUD is
     /// rebuilt every frame.
@@ -226,29 +226,76 @@ private struct ArcadePlayView: View {
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .gesture(steering)
+            #if canImport(UIKit)
+                // Another finger while one steers: a tap rolls, held it is focus.
+                .gesture(ArcadeSecondFinger(tap: { game.roll() }, hold: { game.focused = $0 }))
+            #endif
                 .accessibilityHidden(true)
             floats(clock: clock)
             hud(clock: clock)
+            if !game.isOver, !game.isPaused {
+                bombButton
+            }
             if game.finished {
                 Color.clear.task { leave() }
             }
         }
     }
 
+    /// The ship moves by the finger's travel from where it went down, so it
+    /// never hides under the finger. Focused, the same travel moves it half
+    /// as far; a change of focus mid-drag starts the travel over from there,
+    /// so the ship does not jump.
     private var steering: some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
             .onChanged { value in
+                let gain: CGFloat = game.focused ? 0.6 : 1.2
                 if grab == nil {
                     let now = Date.now.timeIntervalSinceReferenceDate
                     if now - lastDown < 0.3 { game.roll() }
                     lastDown = now
-                    grab = (value.startLocation, game.target)
+                }
+                if grab == nil || grab?.gain != gain {
+                    grab = (value.location, game.target, gain)
                 }
                 if let grab {
-                    game.target = CGPoint(x: grab.target.x + value.translation.width * 1.2, y: grab.target.y + value.translation.height * 1.2)
+                    game.target = CGPoint(x: grab.target.x + (value.location.x - grab.touch.x) * gain, y: grab.target.y + (value.location.y - grab.touch.y) * gain)
                 }
             }
             .onEnded { _ in grab = nil }
+    }
+
+    /// The thumb's button, bottom right: the bomb, with how many you hold.
+    /// It turns red in the moment a bomb would still cancel a hit.
+    private var bombButton: some View {
+        let arcade = game.arcade
+        let color = game.pendingHitAt != nil ? arcade.raider : arcade.border
+        return VStack {
+            Spacer()
+            HStack {
+                Spacer()
+                Button { game.useBomb() } label: {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 22, weight: .heavy))
+                        .foregroundStyle(color)
+                        .frame(width: 60, height: 60)
+                        .background(skins.current.background.opacity(0.7), in: Circle())
+                        .overlay(Circle().stroke(color, lineWidth: 2))
+                        .overlay(alignment: .topTrailing) {
+                            Text(verbatim: "\(game.bombsHeld)")
+                                .font(hudFont)
+                                .foregroundStyle(arcade.star)
+                                .padding(5)
+                                .background(arcade.border, in: Circle())
+                        }
+                }
+                .opacity(game.bombsHeld > 0 ? 1 : 0.35)
+                .accessibilityLabel(Text("Bomb"))
+                .accessibilityValue(Text(verbatim: "\(game.bombsHeld)"))
+            }
+            .padding(.trailing, 20)
+            .padding(.bottom, 84)
+        }
     }
 
     /// Points where they were earned, rising and fading: Hebi's floating text.
@@ -300,6 +347,9 @@ private struct ArcadePlayView: View {
                     if game.multiplier > 1.05 {
                         Text(verbatim: String(format: "×%.1f", game.multiplier)).foregroundStyle(game.hunting ? arcade.raider : arcade.snake)
                     }
+                    if game.grazes > 0 {
+                        Text("Graze \(game.grazes)").foregroundStyle(arcade.snake)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Best").textCase(.uppercase).foregroundStyle(arcade.border)
@@ -307,8 +357,14 @@ private struct ArcadePlayView: View {
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(verbatim: String(repeating: "▲", count: max(0, game.lives))).foregroundStyle(arcade.star)
-                    Text(verbatim: String(repeating: "◎", count: game.loops)).foregroundStyle(arcade.pow)
+                    Text(verbatim: game.tuning.invincible ? "∞" : String(repeating: "▲", count: max(0, game.lives))).foregroundStyle(arcade.star)
+                    Text(verbatim: game.tuning.endlessRolls ? "◎∞" : String(repeating: "◎", count: game.loops)).foregroundStyle(arcade.pow)
+                    if game.bombsHeld > 0 {
+                        Text(verbatim: String(repeating: "✦", count: game.bombsHeld)).foregroundStyle(arcade.border)
+                    }
+                    if game.plating > 0 {
+                        Text(verbatim: String(repeating: "◆", count: game.plating)).foregroundStyle(arcade.snake)
+                    }
                 }
                 .accessibilityHidden(true)
             }
@@ -366,12 +422,17 @@ private struct ArcadePlayView: View {
                 Spacer()
             } else if clock - game.startedAt < 3.5 {
                 let since = clock - game.startedAt
-                Text("Drag to fly, double-tap to roll")
-                    .font(hudFont)
-                    .foregroundStyle(arcade.star.opacity(since < 2.5 ? 0.9 : (3.5 - since) * 0.9))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 40)
+                VStack(spacing: 8) {
+                    Text("Drag to fly, double-tap to roll")
+                    #if canImport(UIKit)
+                        Text("Hold another finger to focus")
+                    #endif
+                }
+                .font(hudFont)
+                .foregroundStyle(arcade.star.opacity(since < 2.5 ? 0.9 : (3.5 - since) * 0.9))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 40)
             }
         }
     }

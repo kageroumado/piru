@@ -4654,6 +4654,23 @@ ES = {
     "Orbitals!": "¡Orbitales!",
     "More orbitals!": "¡Más orbitales!",
     "Plating held!": "¡El blindaje aguantó!",
+    "Graze bomb!": "¡Bomba por roces!",
+    "Bomb +1!": "¡Bomba +1!",
+    "Deathbomb!": "¡Bomba al límite!",
+    "Bomb": "Bomba",
+    "Graze %lld": "Roces %lld",
+    "Hold another finger to focus": "Mantén otro dedo para concentrarte",
+    "the invaders, landing": "los invasores, al aterrizar",
+    "a saucer's tractor beam": "el rayo tractor de un platillo",
+    "a diving invader": "un invasor en picada",
+    "one of Bitjelly's brood": "una cría de Bitjelly",
+    "a red raider": "un asaltante rojo",
+    "the snake": "la serpiente",
+    "a rival snake": "una serpiente rival",
+    "Bitjelly herself": "la mismísima Bitjelly",
+    "an invader's bomb": "la bomba de un invasor",
+    "Bitjelly's bullets": "las balas de Bitjelly",
+    "a stray bullet": "una bala perdida",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

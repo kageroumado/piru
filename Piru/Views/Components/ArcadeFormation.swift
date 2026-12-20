@@ -88,8 +88,18 @@ nonisolated struct ArcadeFormation {
             let front = slot.row == firstRow
             if wave >= 3, front || (wave >= 6 && slot.row == firstRow + 1 && rng.unit() < 0.5) {
                 alien = .shielded
-            } else if wave >= 2, rng.unit() < 0.2 {
-                alien = .splitter
+            } else {
+                // The newer cast joins as the waves climb.
+                let r = rng.unit()
+                if wave >= 8, r < 0.1 {
+                    alien = .spinner
+                } else if wave >= 6, r < 0.22 {
+                    alien = .bomber
+                } else if wave >= 4, r < 0.34 {
+                    alien = .sniper
+                } else if wave >= 2, r < (wave >= 4 ? 0.5 : 0.2) {
+                    alien = .splitter
+                }
             }
             let at = CGPoint(x: CGFloat(slot.col) * spacing.width + ArcadeSprite.invaderSize.width / 2, y: CGFloat(slot.row) * spacing.height)
             return Member(offset: at, squad: slot.squad, tint: slot.row % 3, alien: alien, hp: alien.hp)

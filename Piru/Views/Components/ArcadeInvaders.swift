@@ -66,6 +66,25 @@ nonisolated enum ArcadeSprite {
         [".X.X.", "XXXXX", "X.X.X", ".X.X."],
         [".X.X.", "XXXXX", "X.X.X", "X...X"],
     ]
+    /// A one-eyed alien that stays put and aims (its eye drawn separately).
+    static let sniperRows: [[String]] = [
+        ["..XXXX..", ".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", "X.X..X.X"],
+        ["..XXXX..", ".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", ".X.XX.X."],
+    ]
+    static let sniperEye = path(["..XX..", ".XXXX.", "..XX.."], pixel: pixel)
+    /// Bulky, two hits, and it lays spreads as it dives.
+    static let bomberRows: [[String]] = [
+        ["XX.XX.XX.X", "XXXXXXXXXX", "X.XXXXXX.X", "XXXXXXXXXX", ".XX....XX.", "XX......XX"],
+        ["X.XX.XX.XX", "XXXXXXXXXX", "X.XXXXXX.X", "XXXXXXXXXX", "..XX..XX..", ".XX....XX."],
+    ]
+    /// It turns as it flies, and dies in a ring of bullets.
+    static let spinnerRows: [[String]] = [
+        ["...XX...", ".X.XX.X.", "..XXXX..", "XXX..XXX", "..XXXX..", ".X.XX.X.", "...XX..."],
+        ["X..XX..X", "...XX...", ".XXXXXX.", "..X..X..", ".XXXXXX.", "...XX...", "X..XX..X"],
+    ]
+    static let sniper: [Path] = sniperRows.map { path($0, pixel: pixel) }
+    static let bomber: [Path] = bomberRows.map { path($0, pixel: pixel) }
+    static let spinner: [Path] = spinnerRows.map { path($0, pixel: pixel) }
     /// The bonus ship across the top: points, and always a POW.
     static let mothershipRows = [
         ".....XXXXXX.....", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", ".XX.XX.XX.XX.XX.",
@@ -116,8 +135,14 @@ nonisolated enum ArcadeAlien: Sendable {
     case shielded
     case splitter
     case mini
+    /// Stays in formation and aims kunai at you (from wave 4).
+    case sniper
+    /// Two hits; lays three-way spreads as it dives (from wave 6).
+    case bomber
+    /// Bursts into a ring of bullets when it dies (from wave 8).
+    case spinner
 
-    var hp: Int { self == .shielded ? 2 : 1 }
+    var hp: Int { self == .shielded || self == .bomber ? 2 : 1 }
     /// How hard it sidesteps a bullet on a dive: armor is slow, minis quick.
     var agility: CGFloat {
         switch self {
@@ -125,6 +150,9 @@ nonisolated enum ArcadeAlien: Sendable {
         case .shielded: 0.35
         case .splitter: 0.5
         case .mini: 0.8
+        case .sniper: 0.5
+        case .bomber: 0.3
+        case .spinner: 0.9
         }
     }
     var points: Int {
@@ -133,6 +161,9 @@ nonisolated enum ArcadeAlien: Sendable {
         case .shielded: 60
         case .splitter: 40
         case .mini: 25
+        case .sniper: 50
+        case .bomber: 70
+        case .spinner: 60
         }
     }
 }
@@ -246,6 +277,14 @@ nonisolated enum ArcadeRules {
     static let magnetReach: CGFloat = 150, magnetPull: CGFloat = 260
     /// Hebi's Speed Boost, as the share of the wait between volleys.
     static let speedPace = 0.6
+    /// A bullet this close to the ship without hitting it grazes, once, for
+    /// this much; every so many grazes is a bomb, up to the most you can hold.
+    static let grazeReach: CGFloat = 16
+    static let grazePoints = 10, grazesPerBomb = 100, bombCap = 6
+    /// The most enemy bullets in the air at once.
+    static let bulletCap = 700
+    /// How long after a hit a bomb still cancels it.
+    static let deathbombWindow = 0.2
     /// The risk multiplier: what it gains a second while the snake hunts
     /// (before the snake's mood), and where it stops.
     static let riskRate = 0.08, riskCap = 3.0

@@ -30,9 +30,13 @@ nonisolated struct ArcadeTuning: Sendable, Equatable, Codable {
     var startMissiles = 0
     var startPierce = 0
     var startOrbitals = 0
+    /// Every enemy fires a small spread as it dies (Lunatic).
+    var revenge = false
     /// Hits that cost a life but not your power-ups; refilled to this every
     /// third wave.
     var plating = 0
+    /// Bombs you start with, and are refilled to when a life is lost.
+    var bombs = 2
     /// Missile blasts, as a multiple of their reach.
     var blastScale = 1.0
     /// The most shield layers the bubble holds.

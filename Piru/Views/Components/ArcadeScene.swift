@@ -15,10 +15,26 @@ nonisolated struct ArcadeShot: Sendable {
 
 /// The Missile power-up's rocket: it homes a little and bursts over an area.
 nonisolated struct ArcadeRocket: Sendable { var p: CGPoint; var v: CGVector; var age = 0.0 }
+/// The shapes a danmaku bullet comes in.
+nonisolated enum BulletKind: Sendable {
+    case orb
+    case big
+    case rice
+    case kunai
+    case star
+}
+
 nonisolated struct ArcadeBomb: Sendable {
     var p: CGPoint
     var v: CGVector
     var orb = false
+    var kind = BulletKind.orb
+    /// Its color: an index into `ArcadeScene.bulletTints`.
+    var tint = 0
+    /// It has passed close by the ship once already (a graze counts once).
+    var grazed = false
+    /// Seconds it hangs where it appeared before it moves.
+    var wait = 0.0
     /// How fast its heading turns, in radians a second: furious Bitjelly's
     /// flowers curl.
     var curl = 0.0
@@ -263,6 +279,12 @@ nonisolated struct ArcadeScene: Sendable {
     let missileLevel: Int
     let pierceLevel: Int
     let orbitals: [CGPoint]
+    /// Focus is held: the hitbox shows.
+    let focused: Bool
+    let hurtAt: Double
+    /// When the last bomb went off, for its ring; and a hit waiting on a deathbomb.
+    let bombAt: Double
+    let pendingHit: Bool
     let bombs: [ArcadeBomb]
     let bursts: [ArcadeBurst]
     let boss: ArcadeBoss?
@@ -333,21 +355,7 @@ nonisolated struct ArcadeScene: Sendable {
             ArcadeDraw.sprite(ArcadeSprite.rocket, at: r.p, color: arcade.raider, glow: false, rotation: .radians(atan2(r.v.dx, -r.v.dy)), in: &context)
         }
         if let b = boss { drawBoss(b, in: &context, dark: dark) }
-        // Orbs go down as three paths, however many there are: a furious
-        // Bitjelly keeps hundreds in the air.
-        var edges = Path(), orbs = Path(), cores = Path()
-        for b in bombs {
-            if b.orb {
-                edges.addEllipse(in: CGRect(x: b.p.x - 4, y: b.p.y - 4, width: 8, height: 8))
-                orbs.addEllipse(in: CGRect(x: b.p.x - 3, y: b.p.y - 3, width: 6, height: 6))
-                cores.addRect(CGRect(x: b.p.x - 1, y: b.p.y - 1, width: 2, height: 2))
-            } else {
-                ArcadeDraw.bomb(at: b.p, color: arcade.raider, time: t, in: &context)
-            }
-        }
-        context.fill(edges, with: .color(ArcadeDraw.outline))
-        context.fill(orbs, with: .color(boss?.furious == true ? arcade.raider : arcade.border))
-        context.fill(cores, with: .color(arcade.star))
+        drawBullets(in: &context)
         for b in bursts { ArcadeDraw.burst(at: b.p, age: b.age, life: b.life, color: b.color, reach: b.reach, in: &context) }
         if let egg, sinceEgg < 0.7 {
             // A shockwave ring, and the screen going the fruit's color for a beat.
@@ -363,6 +371,26 @@ nonisolated struct ArcadeScene: Sendable {
             // Slowed time: the field goes a little cold, pulsing as it runs out.
             let a = slowUntil - clock < 1.5 && Int(clock * 6) % 2 == 0 ? 0.04 : 0.09
             context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(arcade.snake.opacity(a)))
+        }
+        if clock - hurtAt < 0.14 {
+            // Hit: the field flashes red for a moment.
+            context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(arcade.raider.opacity(0.28 * (1 - (clock - hurtAt) / 0.14))))
+        }
+        let sinceBomb = clock - bombAt
+        if sinceBomb < 1 {
+            // The bomb: a white flash, and a ring going out from the ship.
+            if sinceBomb < 0.15 {
+                context.fill(Path(CGRect(x: -20, y: -20, width: size.width + 40, height: size.height + 40)), with: .color(.white.opacity(0.35 * (1 - sinceBomb / 0.15))))
+            }
+            let r = CGFloat(sinceBomb) * max(size.width, size.height) * 1.1
+            for (k, color) in [arcade.pow, arcade.star, arcade.snake].enumerated() {
+                let rr = max(0, r - CGFloat(k) * 14)
+                context.stroke(Path(ellipseIn: CGRect(x: ship.x - rr, y: ship.y - rr, width: rr * 2, height: rr * 2)), with: .color(color.opacity(0.7 * (1 - sinceBomb))), lineWidth: 4 - CGFloat(k))
+            }
+        }
+        if pendingHit {
+            // Hit, with a moment to bomb: the ship flashes red.
+            context.fill(Path(ellipseIn: CGRect(x: ship.x - 14, y: ship.y - 14, width: 28, height: 28)), with: .color(arcade.raider.opacity(Int(clock * 30) % 2 == 0 ? 0.7 : 0.3)))
         }
         if !idle { drawPowers(in: &context) }
         guard !isOver else { return }
@@ -443,6 +471,81 @@ nonisolated struct ArcadeScene: Sendable {
         }
     }
 
+    /// Bullet colors, by `ArcadeBomb.tint`.
+    private var bulletTints: [Color] {
+        [arcade.border, arcade.snake, arcade.pow, arcade.raider, arcade.invader, arcade.star]
+    }
+
+    /// However many bullets there are, they go down as a handful of paths:
+    /// one dark edge for all of them, one body per color, one bright core.
+    private func drawBullets(in context: inout GraphicsContext) {
+        guard !bombs.isEmpty else { return }
+        var edges = Path(), cores = Path()
+        var bodies = [Path](repeating: Path(), count: 6)
+        for b in bombs {
+            guard b.orb else {
+                ArcadeDraw.bomb(at: b.p, color: arcade.raider, time: clock, in: &context)
+                continue
+            }
+            let x = b.p.x, y = b.p.y
+            let tint = b.tint % bodies.count
+            switch b.kind {
+            case .orb:
+                bodies[tint].addEllipse(in: CGRect(x: x - 3, y: y - 3, width: 6, height: 6))
+                edges.addEllipse(in: CGRect(x: x - 4, y: y - 4, width: 8, height: 8))
+                cores.addRect(CGRect(x: x - 1, y: y - 1, width: 2, height: 2))
+            case .big:
+                bodies[tint].addEllipse(in: CGRect(x: x - 7, y: y - 7, width: 14, height: 14))
+                edges.addEllipse(in: CGRect(x: x - 8.5, y: y - 8.5, width: 17, height: 17))
+                cores.addEllipse(in: CGRect(x: x - 3.5, y: y - 3.5, width: 7, height: 7))
+            case .rice:
+                let turn = CGAffineTransform(translationX: x, y: y).rotated(by: atan2(b.v.dy, b.v.dx))
+                bodies[tint].addEllipse(in: CGRect(x: -5, y: -2, width: 10, height: 4), transform: turn)
+                edges.addEllipse(in: CGRect(x: -6.5, y: -3.5, width: 13, height: 7), transform: turn)
+                cores.addRect(CGRect(x: -2, y: -0.75, width: 4, height: 1.5), transform: turn)
+            case .kunai:
+                let turn = CGAffineTransform(translationX: x, y: y).rotated(by: atan2(b.v.dy, b.v.dx))
+                bodies[tint].addPath(Self.kunai, transform: turn)
+                edges.addPath(Self.kunai, transform: turn.scaledBy(x: 1.35, y: 1.6))
+                cores.addRect(CGRect(x: -1, y: -0.6, width: 3.5, height: 1.2), transform: turn)
+            case .star:
+                let turn = CGAffineTransform(translationX: x, y: y).rotated(by: clock * 6 + Double(x) * 0.1)
+                bodies[tint].addPath(Self.star, transform: turn)
+                // Its outline is its own shape a size up, not a disc behind it.
+                edges.addPath(Self.star, transform: turn.scaledBy(x: 1.4, y: 1.4))
+                cores.addEllipse(in: CGRect(x: x - 1.2, y: y - 1.2, width: 2.4, height: 2.4))
+            }
+        }
+        context.fill(edges, with: .color(ArcadeDraw.outline))
+        for (k, body) in bodies.enumerated() where !body.isEmpty {
+            context.fill(body, with: .color(bulletTints[k]))
+        }
+        context.fill(cores, with: .color(arcade.star.opacity(0.9)))
+    }
+
+    /// A kunai pointing along +x, and a five-pointed star, both about the origin.
+    private static let kunai: Path = {
+        var k = Path()
+        k.move(to: CGPoint(x: 6, y: 0))
+        k.addLine(to: CGPoint(x: -2, y: 2.5))
+        k.addLine(to: CGPoint(x: -5, y: 0))
+        k.addLine(to: CGPoint(x: -2, y: -2.5))
+        k.closeSubpath()
+        return k
+    }()
+
+    private static let star: Path = {
+        var s = Path()
+        for k in 0 ..< 10 {
+            let r: CGFloat = k % 2 == 0 ? 5.5 : 2.3
+            let a = Double(k) / 10 * 2 * .pi
+            let q = CGPoint(x: r * CGFloat(cos(a)), y: r * CGFloat(sin(a)))
+            if k == 0 { s.move(to: q) } else { s.addLine(to: q) }
+        }
+        s.closeSubpath()
+        return s
+    }()
+
     /// The snake wears its temperament: cyan, gold, lavender or crimson.
     private var moodHead: Color {
         switch mood {
@@ -506,6 +609,14 @@ nonisolated struct ArcadeScene: Sendable {
             ArcadeDraw.sprite(halves.right, at: a.p, color: arcade.border, glow: false, in: &context)
         case .mini:
             ArcadeDraw.sprite(ArcadeSprite.mini[a.frame], at: a.p, color: a.tint == 0 ? arcade.invader : arcade.border, glow: false, in: &context)
+        case .sniper:
+            ArcadeDraw.sprite(ArcadeSprite.sniper[a.frame], at: a.p, color: arcade.pow, glow: false, in: &context)
+            // Its eye looks at you.
+            ArcadeDraw.sprite(ArcadeSprite.sniperEye, at: CGPoint(x: a.p.x + (ship.x > a.p.x ? 1 : -1), y: a.p.y), color: arcade.raider, glow: false, outlined: false, in: &context)
+        case .bomber:
+            ArcadeDraw.sprite(ArcadeSprite.bomber[a.frame], at: a.p, color: a.hp < a.alien.hp ? arcade.wall.mix(with: .black, by: 0.3) : arcade.wall, glow: false, in: &context)
+        case .spinner:
+            ArcadeDraw.sprite(ArcadeSprite.spinner[a.frame], at: a.p, color: arcade.snake, glow: false, rotation: .radians(clock * 3), in: &context)
         }
     }
 
@@ -649,8 +760,8 @@ nonisolated struct ArcadeScene: Sendable {
             }
         }
         ArcadeDraw.ship(at: ship, arcade: arcade, time: t, glow: dark && !idle, rotation: spin, scale: lift, in: &context)
-        // Against a furious Bitjelly only the core can be hit, so show it.
-        if boss?.furious == true {
+        // Only the core can be hit: focus shows it, and so does a boss's fury.
+        if focused || boss?.furious == true {
             let core = CGRect(x: ship.x - 3, y: ship.y - 3, width: 6, height: 6)
             context.fill(Path(ellipseIn: core.insetBy(dx: -1.5, dy: -1.5)), with: .color(arcade.raider))
             context.fill(Path(ellipseIn: core), with: .color(arcade.star))

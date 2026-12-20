@@ -4599,6 +4599,23 @@ RU = {
     "Orbitals!": "Орбиталы!",
     "More orbitals!": "Больше орбиталов!",
     "Plating held!": "Броня выдержала!",
+    "Graze bomb!": "Бомба за грейзы!",
+    "Bomb +1!": "Бомба +1!",
+    "Deathbomb!": "Бомба в последний миг!",
+    "Bomb": "Бомба",
+    "Graze %lld": "Грейз %lld",
+    "Hold another finger to focus": "Удерживай второй палец для фокуса",
+    "the invaders, landing": "высадка захватчиков",
+    "a saucer's tractor beam": "притягивающий луч тарелки",
+    "a diving invader": "пикирующий захватчик",
+    "one of Bitjelly's brood": "малёк Bitjelly",
+    "a red raider": "красный налётчик",
+    "the snake": "змея",
+    "a rival snake": "змея-соперница",
+    "Bitjelly herself": "сама Bitjelly",
+    "an invader's bomb": "бомба захватчика",
+    "Bitjelly's bullets": "пули Bitjelly",
+    "a stray bullet": "шальная пуля",
 }
 
 
