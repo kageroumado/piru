@@ -7,14 +7,15 @@ extension ArcadeGame {
 
     /// Where the orbitals are: evenly round the ship, turning. Inside the
     /// bubble they swing wider.
-    var orbitalSpots: [CGPoint] {
+    var orbitalSpots: ArcadeSpots {
+        var spots = ArcadeSpots()
         let n = orbitalLevel * 2
-        guard n > 0 else { return [] }
         let r: CGFloat = shield > 0 ? 34 : 24
-        return (0 ..< n).map { k in
+        for k in 0 ..< n {
             let a = clock * 3.2 + Double(k) / Double(n) * 2 * .pi
-            return CGPoint(x: ship.x + r * CGFloat(cos(a)), y: ship.y + r * CGFloat(sin(a)))
+            spots.append(CGPoint(x: ship.x + r * CGFloat(cos(a)), y: ship.y + r * CGFloat(sin(a))))
         }
+        return spots
     }
 
     /// Orbitals swat any bullet they touch, and bump what they pass through
@@ -31,7 +32,7 @@ extension ArcadeGame {
         guard orbitalTick <= 0 else { return }
         orbitalTick = 0.2
         for o in spots {
-            if let m = formation.presentIndices.first(where: { near(o, formation.center($0), 11, 10) }) { damageMember(m, at: o) }
+            if let m = formation.firstPresent(where: { near(o, formation.center($0), 11, 10) }) { damageMember(m, at: o) }
             if let d = divers.firstIndex(where: { near(o, $0.p, 11, 10) }) { damageDiver(d, at: o) }
             if let j = brood.firstIndex(where: { $0.kind != .saucer && near(o, $0.p, $0.kind.reach.width + 2, $0.kind.reach.height + 2) }) { damageJelly(j, at: o) }
         }
@@ -46,9 +47,8 @@ extension ArcadeGame {
         guard missileCooldown <= 0, !rolling, rockets.count < 24 else { return }
         missileCooldown = missileLevel == 1 ? 1.0 : 0.6
         for gun in guns {
-            for side in [CGFloat(-1), 1] {
-                rockets.append(ArcadeRocket(p: CGPoint(x: gun.x + side * 8, y: gun.y + 6), v: CGVector(dx: side * 70, dy: -110)))
-            }
+            rockets.append(ArcadeRocket(p: CGPoint(x: gun.x - 8, y: gun.y + 6), v: CGVector(dx: -70, dy: -110)))
+            rockets.append(ArcadeRocket(p: CGPoint(x: gun.x + 8, y: gun.y + 6), v: CGVector(dx: 70, dy: -110)))
         }
     }
 
@@ -60,7 +60,7 @@ extension ArcadeGame {
             let d = hypot(q.x - p.x, q.y - p.y)
             if d < bestDistance { bestDistance = d; best = q }
         }
-        for m in formation.presentIndices { consider(formation.center(m)) }
+        for m in formation.members.indices where formation.members[m].present { consider(formation.center(m)) }
         for d in divers where !d.returning { consider(d.p) }
         for j in brood { consider(j.p) }
         for r in rivals { consider(r.head) }
@@ -102,7 +102,7 @@ extension ArcadeGame {
         if bossHit(p) || ufo?.hits(p, pad: r) == true { return true }
         if let d = dragon, d.pearlHit(p, pad: r) || d.bodyHit(p, pad: r * 0.5) { return true }
         if let h = hydra, h.head(at: p, pad: r) != nil || h.bodyHit(p, pad: r * 0.5) { return true }
-        if formation.presentIndices.contains(where: { close(formation.center($0), r) }) { return true }
+        if formation.firstPresent(where: { close(formation.center($0), r) }) != nil { return true }
         if divers.contains(where: { close($0.p, r) }) || brood.contains(where: { close($0.p, r) }) { return true }
         if rivals.contains(where: { close($0.head, r) }) { return true }
         if let m = mothership, close(m.p, r + 8) { return true }

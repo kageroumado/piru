@@ -83,7 +83,7 @@ final class ArcadeGame {
     /// A hit that lands in this moment unless a bomb cancels it.
     private(set) var pendingHitAt: Double?
     /// What last hit the ship, for the game-over card, and when, for the flash.
-    private(set) var lastHitBy: LocalizedStringResource?
+    private(set) var lastHitBy: ArcadeCause?
     var hurtAt = -9.0
     var hitstopUntil = -1.0
     /// The ship's own bubble, in layers: each takes a hit that would have
@@ -438,7 +438,10 @@ final class ArcadeGame {
 
     func step(_ dt: Double) {
         clock += dt
-        bursts = bursts.compactMap { var b = $0; b.age += dt; return b.age < b.life ? b : nil }
+        if !bursts.isEmpty {
+            for i in bursts.indices { bursts[i].age += dt }
+            bursts.removeAll { $0.age >= $0.life }
+        }
         floats.removeAll { clock - $0.at > ArcadeFloat.life }
         // A hit holds everything for a beat, so it lands.
         guard !isOver, clock >= hitstopUntil else { return }
@@ -491,15 +494,21 @@ final class ArcadeGame {
         return walled(along) ? from : along
     }
 
-    var wingmanSpots: [CGPoint] {
+    var wingmanSpots: ArcadeSpots {
         let wide: CGFloat = focused ? 13 : 26
-        return Array([CGPoint(x: ship.x - wide, y: ship.y + 8), CGPoint(x: ship.x + wide, y: ship.y + 8)].prefix(wingmen))
+        var spots = ArcadeSpots()
+        if wingmen > 0 { spots.append(CGPoint(x: ship.x - wide, y: ship.y + 8)) }
+        if wingmen > 1 { spots.append(CGPoint(x: ship.x + wide, y: ship.y + 8)) }
+        return spots
     }
 
     /// Every muzzle in the flight: the nose, then each wingman's. Wingmen fly
     /// your gun, so whatever the ship fires, they fire too.
-    var guns: [CGPoint] {
-        [CGPoint(x: ship.x, y: ship.y - 10)] + wingmanSpots.map { CGPoint(x: $0.x, y: $0.y - 6) }
+    var guns: ArcadeSpots {
+        var spots = ArcadeSpots()
+        spots.append(CGPoint(x: ship.x, y: ship.y - 10))
+        for wing in wingmanSpots { spots.append(CGPoint(x: wing.x, y: wing.y - 6)) }
+        return spots
     }
 
     /// How much wider Wide makes the laser, on each side.
@@ -513,15 +522,13 @@ final class ArcadeGame {
         cooldown = (idle ? 0.32 : tuning.fireInterval) * (clock < speedUntil ? ArcadeRules.speedPace : 1)
         // The laser replaces the guns while it lasts.
         guard !laserOn else { return }
-        let spread: [CGFloat] = switch wideLevel {
-        case 0: [0]
-        case 1: [-120, 0, 120]
-        default: [-200, -100, 0, 100, 200]
-        }
-        // Focused, the spread closes up into a tight stream.
+        // One, three or five ways: 100 apart at five, 120 at three. Focused,
+        // the spread closes up into a tight stream.
+        let ways = min(wideLevel, 2)
+        let apart: CGFloat = wideLevel == 1 ? 120 : 100
         let narrow: CGFloat = focused ? 0.3 : 1
         for gun in guns {
-            for vx in spread { shots.append(Shot(p: gun, vx: vx * narrow, pierce: pierceLevel)) }
+            for way in -ways ... ways { shots.append(Shot(p: gun, vx: CGFloat(way) * apart * narrow, pierce: pierceLevel)) }
         }
     }
 
@@ -555,27 +562,26 @@ final class ArcadeGame {
         moveUFO(dt)
         moveDragon(dt)
         moveHydra(dt)
-        guard !formation.presentIndices.isEmpty else { return }
+        guard formation.hasPresent else { return }
         formation.step(dt, wave: wave, width: size.width, hurry: hunting ? 1.3 : 1)
         // Landed: it costs a life, and the formation goes back up.
         if let lowest = formation.lowestY, lowest > size.height - 90 {
-            hurt(by: "the invaders, landing")
+            hurt(by: .landing)
             formation.origin.y = formationTop
         }
         let rate = (0.5 + 0.12 * Double(wave)) * (hunting ? 1.8 : 1) * tuning.enemyFire
-        let present = formation.presentIndices
-        if rng.unit() < rate * dt, !present.isEmpty {
+        if rng.unit() < rate * dt {
+            let present = formation.presentIndices
             let i = present[Int(rng.next() % UInt64(present.count))]
             bombs.append(Bomb(p: formation.center(i), v: CGVector(dx: 0, dy: ArcadeRules.bombSpeed)))
         }
         // Snipers aim: now and then a pair of kunai straight at you.
         if !idle {
-            for i in present where formation.members[i].alien == .sniper && rng.unit() < 0.3 * dt * tuning.enemyFire {
+            for i in formation.members.indices where formation.members[i].present && formation.members[i].alien == .sniper && rng.unit() < 0.3 * dt * tuning.enemyFire {
                 let at = formation.center(i)
                 let aim = atan2(ship.y - at.y, ship.x - at.x)
-                for spread in [-0.05, 0.05] {
-                    bombs.append(Bomb(p: at, v: CGVector(dx: cos(aim + spread) * 200, dy: sin(aim + spread) * 200), orb: true, kind: .kunai, tint: 3))
-                }
+                bombs.append(Bomb(p: at, v: CGVector(dx: cos(aim - 0.05) * 200, dy: sin(aim - 0.05) * 200), orb: true, kind: .kunai, tint: 3))
+                bombs.append(Bomb(p: at, v: CGVector(dx: cos(aim + 0.05) * 200, dy: sin(aim + 0.05) * 200), orb: true, kind: .kunai, tint: 3))
             }
         }
     }
@@ -681,8 +687,11 @@ final class ArcadeGame {
 
     func moveEnemies(_ dt: Double) {
         let head = snake.head
-        divers = divers.compactMap { d in
-            var d = d
+        // Stepped where they stand, the ones still flying moved up to close
+        // the gaps: no second array.
+        var kept = 0
+        for i in divers.indices {
+            var d = divers[i]
             let slot = d.col >= 0 ? formation.center(d.col) : .zero
             // It comes in on a flank, beside the ship on the side it is already
             // on, and cuts in only once it is low, so holding still under your
@@ -695,15 +704,15 @@ final class ArcadeGame {
             }
             // A bomber lays spreads on its way down.
             if flying, !idle, d.alien == .bomber, !d.returning, d.age > 0.7, rng.unit() < 1.4 * dt * tuning.enemyFire {
-                for spread in [-0.35, 0.0, 0.35] {
-                    let a = Double.pi / 2 + spread
+                for way in -1 ... 1 {
+                    let a = Double.pi / 2 + Double(way) * 0.35
                     bombs.append(Bomb(p: d.p, v: CGVector(dx: cos(a) * 130, dy: sin(a) * 130), orb: true, kind: .rice, tint: 0))
                 }
             }
             if !flying {
                 formation.members[d.col].away = false
                 formation.members[d.col].hp = d.hp
-                return nil
+                continue
             }
             // Once the snake is hunting, the aliens give it a wide berth, so it
             // has to come for you through the swarm instead of eating it.
@@ -716,8 +725,11 @@ final class ArcadeGame {
                     d.p.y += dy / dist * push
                 }
             }
-            return d.returning && d.col < 0 ? nil : d
+            if d.returning, d.col < 0 { continue }
+            divers[kept] = d
+            kept += 1
         }
+        divers.removeLast(divers.count - kept)
         let hover = size.height * 0.46
         var lifted = false
         for i in brood.indices {
@@ -736,7 +748,7 @@ final class ArcadeGame {
                 tractor += 70 * dt
                 lifted = true
                 if near(ship, brood[i].p, 14, 12) {
-                    hurt(by: "a saucer's tractor beam")
+                    hurt(by: .tractorBeam)
                     brood[i].beamUntil = clock
                     tractor = 0
                 }
@@ -908,9 +920,10 @@ final class ArcadeGame {
     /// when each one sets off), they see a bullet late, and nothing dodges a
     /// whole spread, so a player holding still still wins most dives.
     func dodge(_ p: inout CGPoint, agility: CGFloat, dt: Double) {
-        let threat = shots
-            .filter { $0.p.y > p.y && $0.p.y - p.y < 70 && abs($0.p.x - p.x) < 14 }
-            .min { $0.p.y < $1.p.y }
+        var threat: Shot?
+        for s in shots where s.p.y > p.y && s.p.y - p.y < 70 && abs(s.p.x - p.x) < 14 {
+            if threat.map({ s.p.y < $0.p.y }) ?? true { threat = s }
+        }
         guard let threat else { return }
         let away: CGFloat = threat.p.x == p.x ? (p.x < size.width / 2 ? 1 : -1) : (p.x > threat.p.x ? 1 : -1)
         p.x = max(10, min(size.width - 10, p.x + away * 110 * agility * CGFloat(dt)))
@@ -918,8 +931,15 @@ final class ArcadeGame {
 
     /// Charmed, the snake goes for the nearest alien or jelly instead.
     func nearestPrey(to head: CGPoint) -> CGPoint? {
-        let candidates = formation.presentIndices.map { formation.center($0) } + divers.map(\.p) + brood.filter { $0.kind != .saucer }.map(\.p)
-        return candidates.min { hypot($0.x - head.x, $0.y - head.y) < hypot($1.x - head.x, $1.y - head.y) }
+        var nearest: CGPoint?, distance = CGFloat.infinity
+        func consider(_ p: CGPoint) {
+            let d = hypot(p.x - head.x, p.y - head.y)
+            if d < distance { distance = d; nearest = p }
+        }
+        for m in formation.members.indices where formation.members[m].present { consider(formation.center(m)) }
+        for d in divers { consider(d.p) }
+        for j in brood where j.kind != .saucer { consider(j.p) }
+        return nearest
     }
 
     // MARK: Collisions
@@ -1151,7 +1171,7 @@ final class ArcadeGame {
                 return .stop
             }
         }
-        if let m = formation.presentIndices.first(where: { near(p, formation.center($0), 9, 8) }) { damageMember(m, at: p); return .enemy }
+        if let m = formation.firstPresent(where: { near(p, formation.center($0), 9, 8) }) { damageMember(m, at: p); return .enemy }
         if let d = divers.firstIndex(where: { near(p, $0.p, 10, 9) }) { damageDiver(d, at: p); return .enemy }
         if let j = brood.firstIndex(where: { near(p, $0.p, $0.kind.reach.width, $0.kind.reach.height) }) { damageJelly(j, at: p); return .enemy }
         if let m = mothership, near(p, m.p, 17, 8) { damageMothership(at: p); return .enemy }
@@ -1190,7 +1210,7 @@ final class ArcadeGame {
             }
             if let lowest { damageHydra(head: lowest, at: h.necks[lowest].p) }
         }
-        for m in formation.presentIndices where inColumn(formation.center(m), 9) { damageMember(m, at: formation.center(m)) }
+        for m in formation.members.indices where formation.members[m].present && inColumn(formation.center(m), 9) { damageMember(m, at: formation.center(m)) }
         for d in divers.indices.reversed() where inColumn(divers[d].p, 10) { damageDiver(d, at: divers[d].p) }
         for j in brood.indices.reversed() where inColumn(brood[j].p, brood[j].kind.reach.width) { damageJelly(j, at: brood[j].p) }
         if let m = mothership, inColumn(m.p, 17) { damageMothership(at: m.p) }
@@ -1205,7 +1225,8 @@ final class ArcadeGame {
                 blast(at: rockets.remove(at: i).p)
             }
         }
-        var spent = IndexSet()
+        // Spent shots are closed over in place.
+        var flying = 0
         for i in shots.indices {
             switch strike(shots[i].p) {
             case .none: break
@@ -1213,10 +1234,12 @@ final class ArcadeGame {
                 // Through it, and clear of it before the next frame's check.
                 shots[i].pierce -= 1
                 shots[i].p.y -= 16
-            case .enemy, .stop: spent.insert(i)
+            case .enemy, .stop: continue
             }
+            if flying != i { shots[flying] = shots[i] }
+            flying += 1
         }
-        shots.remove(atOffsets: spent)
+        shots.removeLast(shots.count - flying)
         if laserOn, !rolling {
             laserTick -= dt
             if laserTick <= 0 {
@@ -1230,7 +1253,7 @@ final class ArcadeGame {
         // The snake eats whatever invader its head runs into, and grows
         // (not while it is away for a boss).
         let head = snakeAway ? CGPoint(x: -999, y: -999) : snake.head
-        for m in formation.presentIndices where near(head, formation.center(m), 12, 10) {
+        for m in formation.members.indices where formation.members[m].present && near(head, formation.center(m), 12, 10) {
             formation.members[m].alive = false
             if charmed { gain(formation.members[m].alien.points) }
             snake.growth += 2
@@ -1253,44 +1276,41 @@ final class ArcadeGame {
         // Touhou's rules for bullets: the ship is hit only at its core, the
         // wingmen are untouchable, and a bullet that passes close without
         // hitting grazes, once, for points.
-        var dead = IndexSet()
+        // Charmed, the snake is on your side all the way down: it swallows the
+        // fire it passes through. Bullets that are gone are closed over in place.
         let cell = ArcadeSnake.cell
+        let swallowing = charmed ? Set(snake.body.map { $0.x * 10_000 + $0.y }) : []
+        var live = 0
         for i in bombs.indices {
             let b = bombs[i]
             // A maze's walls are cover: nothing of theirs gets through either.
-            if !wallKeys.isEmpty, wallKeys.contains(ArcadeMaze.key((Int(b.p.x / cell), Int(b.p.y / cell)))) {
-                dead.insert(i)
-                continue
-            }
+            if !wallKeys.isEmpty, wallKeys.contains(ArcadeMaze.key((Int(b.p.x / cell), Int(b.p.y / cell)))) { continue }
+            if charmed, swallowing.contains(Int(b.p.x / cell) * 10_000 + Int(b.p.y / cell)) { continue }
             // A ghost is not there to hit, or to graze.
-            if ghost { continue }
-            // The big ones are as big as they look.
-            let hit: CGFloat = b.kind == .big ? 6 : 3.5
-            let dx = b.p.x - ship.x, dy = b.p.y - ship.y
-            if abs(dx) < hit, abs(dy) < hit {
-                dead.insert(i)
-                hurt(by: bulletCause(b))
-            } else if !b.grazed, !rolling, !idle, dx * dx + dy * dy < ArcadeRules.grazeReach * ArcadeRules.grazeReach {
-                bombs[i].grazed = true
-                grazes += 1
-                gain(ArcadeRules.grazePoints)
-                // Every hundred grazes, a bomb.
-                if grazes % ArcadeRules.grazesPerBomb == 0, bombsHeld < ArcadeRules.bombCap {
-                    bombsHeld += 1
-                    callout = ("Graze bomb!", clock)
+            if !ghost {
+                // The big ones are as big as they look.
+                let hit: CGFloat = b.kind == .big ? 6 : 3.5
+                let dx = b.p.x - ship.x, dy = b.p.y - ship.y
+                if abs(dx) < hit, abs(dy) < hit {
+                    hurt(by: bulletCause(b))
+                    continue
                 }
-                bursts.append(Burst(p: CGPoint(x: (b.p.x + ship.x) / 2, y: (b.p.y + ship.y) / 2), age: 0, life: 0.25, color: arcade.star, reach: 6))
+                if !b.grazed, !rolling, !idle, dx * dx + dy * dy < ArcadeRules.grazeReach * ArcadeRules.grazeReach {
+                    bombs[i].grazed = true
+                    grazes += 1
+                    gain(ArcadeRules.grazePoints)
+                    // Every hundred grazes, a bomb.
+                    if grazes % ArcadeRules.grazesPerBomb == 0, bombsHeld < ArcadeRules.bombCap {
+                        bombsHeld += 1
+                        callout = ("Graze bomb!", clock)
+                    }
+                    bursts.append(Burst(p: CGPoint(x: (b.p.x + ship.x) / 2, y: (b.p.y + ship.y) / 2), age: 0, life: 0.25, color: arcade.star, reach: 6))
+                }
             }
+            if live != i { bombs[live] = bombs[i] }
+            live += 1
         }
-        // Charmed, the snake is on your side all the way down: it swallows
-        // the fire it passes through.
-        if charmed {
-            let body = Set(snake.body.map { $0.x * 10_000 + $0.y })
-            for (i, b) in bombs.enumerated() where body.contains(Int(b.p.x / cell) * 10_000 + Int(b.p.y / cell)) {
-                dead.insert(i)
-            }
-        }
-        bombs.remove(atOffsets: dead)
+        bombs.removeLast(bombs.count - live)
         collideShip()
 
         if let i = pows.firstIndex(where: { near($0.p, ship, tuning.pickupReach, tuning.pickupReach) }) {
@@ -1322,37 +1342,37 @@ final class ArcadeGame {
             pop(divers[d].p, ArcadeDraw.invaderTint(arcade, row: divers[d].row))
             let gone = divers.remove(at: d)
             if gone.col >= 0 { formation.members[gone.col].alive = false }
-            hurt(by: "a diving invader")
+            hurt(by: .diver)
         }
         if let j = brood.firstIndex(where: { $0.kind != .saucer && near($0.p, ship, $0.kind.reach.width + 1, $0.kind.reach.height + 1) }) {
             pop(brood[j].p, BroodPalette.rim)
             brood.remove(at: j)
-            hurt(by: "one of Bitjelly's brood")
+            hurt(by: .brood)
         }
         if let r = raid, (0 ..< 5).contains(where: { r.alive[$0] && near(raiderPosition(r, $0).0, ship, 10, 8) }) {
-            hurt(by: "a red raider")
+            hurt(by: .raider)
         }
         if hunting, !charmed, !snakeAway, near(head, ship, 8, 8) {
-            hurt(by: "the snake")
+            hurt(by: .snake)
         }
         // A battle's snakes are in your way, all of each one: Hebi's rule.
         if rivals.contains(where: { $0.body.contains { near(ArcadeSnake.center($0), ship, 8, 8) } }) {
-            hurt(by: "a rival snake")
+            hurt(by: .rival)
         }
         if bossHit(ship, pad: -10) {
-            hurt(by: "Bitjelly herself")
+            hurt(by: .bitjelly)
         }
         if let u = ufo {
             // Its hull, and a burning curtain column.
-            if u.hits(ship, pad: -6) { hurt(by: "the Abductor's hull") }
-            if let c = u.curtain, c.firing(at: clock), ship.y > u.p.y, c.columns.contains(where: { abs($0 - ship.x) < 9 }) { hurt(by: "a laser curtain") }
+            if u.hits(ship, pad: -6) { hurt(by: .abductorHull) }
+            if let c = u.curtain, c.firing(at: clock), ship.y > u.p.y, c.columns.contains(where: { abs($0 - ship.x) < 9 }) { hurt(by: .curtain) }
         }
         if let d = dragon, d.pearlHit(ship, pad: -6) || d.bodyHit(ship, pad: -6) {
-            hurt(by: "Ryūjin's coils")
+            hurt(by: .ryujinCoils)
         }
         if let h = hydra {
-            if h.head(at: ship, pad: -6) != nil || h.bodyHit(ship, pad: -6) { hurt(by: "Orochi's jaws") }
-            if h.breathHits(ship, clock: clock) { hurt(by: "Orochi's breath") }
+            if h.head(at: ship, pad: -6) != nil || h.bodyHit(ship, pad: -6) { hurt(by: .orochiJaws) }
+            if h.breathHits(ship, clock: clock) { hurt(by: .orochiBreath) }
         }
     }
 
@@ -1563,16 +1583,16 @@ final class ArcadeGame {
     }
 
     /// What a bullet was, for the game-over card.
-    func bulletCause(_ b: Bomb) -> LocalizedStringResource {
-        guard b.orb else { return "an invader's bomb" }
-        if boss != nil { return "Bitjelly's bullets" }
-        if ufo != nil { return "the Abductor's bullets" }
-        if dragon != nil { return "Ryūjin's storm" }
-        if hydra != nil { return "Orochi's venom" }
-        return "a stray bullet"
+    func bulletCause(_ b: Bomb) -> ArcadeCause {
+        guard b.orb else { return .bomb }
+        if boss != nil { return .bitjellyBullets }
+        if ufo != nil { return .abductorBullets }
+        if dragon != nil { return .ryujinStorm }
+        if hydra != nil { return .orochiVenom }
+        return .strayBullet
     }
 
-    func hurt(by cause: LocalizedStringResource) {
+    func hurt(by cause: ArcadeCause) {
         guard !isOver, clock >= invulnerableUntil, !rolling, !ghost else { return }
         lastHitBy = cause
         hurtAt = clock
@@ -1642,18 +1662,23 @@ final class ArcadeGame {
 
     // MARK: Drawing
 
+    /// Where the raiders still flying are.
+    var raiderSpots: ArcadeSpots {
+        var spots = ArcadeSpots()
+        guard let raid else { return spots }
+        for k in 0 ..< 5 where raid.alive[k] { spots.append(raiderPosition(raid, k).0) }
+        return spots
+    }
+
     /// This frame, as a value the canvas can take off the main actor.
     var scene: ArcadeScene {
         ArcadeScene(
             arcade: arcade, size: size, clock: clock, top: formationTop, idle: idle, isOver: isOver,
             snake: snakeAway ? [] : snake.body, food: snakeAway ? nil : snake.food, fruit: snake.kind, fruitHits: snake.hitsLeft, nextFood: snake.nextFood, nextFruit: snake.nextKind,
             foodAt: foodAt, egg: egg, charmedUntil: charmedUntil, mood: mood, walls: walls, rivals: rivals,
-            aliens: formation.presentIndices.map { i in
-                let m = formation.members[i]
-                return .init(alien: m.alien, hp: m.hp, tint: m.tint, frame: formation.march, p: formation.center(i))
-            } + divers.map { .init(alien: $0.alien, hp: $0.hp, tint: $0.row, frame: Int($0.age * 6) % 2, p: $0.p) },
+            formation: formation, divers: divers,
             brood: brood, mothership: mothership,
-            raiders: raid.map { r in (0 ..< 5).filter { r.alive[$0] }.map { raiderPosition(r, $0).0 } } ?? [],
+            raiders: raiderSpots,
             pows: pows, shots: shots, rockets: rockets, missileLevel: missileLevel, pierceLevel: pierceLevel, orbitals: orbitalSpots,
             focused: focused && !idle, hurtAt: hurtAt, bombAt: bombAt, pendingHit: pendingHitAt != nil,
             bombs: bombs, bursts: bursts, boss: boss, ufo: ufo, dragon: dragon, hydra: hydra, spellActive: spellShow?.name != nil,

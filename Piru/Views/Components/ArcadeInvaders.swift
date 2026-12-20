@@ -393,13 +393,19 @@ nonisolated enum ArcadeDraw {
     /// A many-colored sprite: one dark edge round all of it, then each
     /// color's pixels. `palette` maps a sprite letter to its color.
     static func pixelArt(_ art: PixelArt, at p: CGPoint, rotation: Angle = .zero, scale: CGFloat = 1, palette: [Character: Color], flash: Bool = false, in context: inout GraphicsContext) {
-        let t = CGAffineTransform(translationX: p.x, y: p.y).rotated(by: rotation.radians).scaledBy(x: scale, y: scale)
-        context.stroke(art.all.applying(t), with: .color(outline), lineWidth: 2)
+        // Placed by moving a copy of the context rather than the paths: one
+        // sprite is an edge and a path per color, and each would be copied.
+        var placed = context
+        placed.translateBy(x: p.x, y: p.y)
+        if rotation != .zero { placed.rotate(by: rotation) }
+        if scale != 1 { placed.scaleBy(x: scale, y: scale) }
+        // The edge keeps its width on screen whatever the sprite's scale.
+        placed.stroke(art.all, with: .color(outline), lineWidth: 2 / scale)
         for (letter, path) in art.layers {
             guard let color = palette[letter] else { continue }
-            context.fill(path.applying(t), with: .color(color))
+            placed.fill(path, with: .color(color))
         }
-        if flash { context.fill(art.all.applying(t), with: .color(.white.opacity(0.4))) }
+        if flash { placed.fill(art.all, with: .color(.white.opacity(0.4))) }
     }
 
     static func ship(at p: CGPoint, arcade: SkinArcade, time: Double, glow: Bool, rotation: Angle = .zero, scale: CGFloat = 1, in context: inout GraphicsContext) {
@@ -409,21 +415,13 @@ nonisolated enum ArcadeDraw {
         sprite(ArcadeSprite.ship, at: p, color: arcade.star, glow: glow, rotation: rotation, scale: scale, in: &context)
     }
 
-    static func shot(at p: CGPoint, color: Color, in context: inout GraphicsContext) {
-        context.fill(Path(CGRect(x: p.x - 2, y: p.y - 5, width: 4, height: 10)), with: .color(outline))
-        context.fill(Path(CGRect(x: p.x - 1, y: p.y - 4, width: 2, height: 8)), with: .color(color))
-    }
-
-    /// An invader's bomb: a zigzag, the arcade's own shorthand.
-    static func bomb(at p: CGPoint, color: Color, time: Double, in context: inout GraphicsContext) {
+    /// An invader's bomb, added to `path`: a zigzag, the arcade's own shorthand.
+    static func addZigzag(to path: inout Path, at p: CGPoint, time: Double) {
         let flip: CGFloat = sin(time * 20 + p.y) > 0 ? 1 : -1
-        var z = Path()
-        z.move(to: CGPoint(x: p.x, y: p.y - 5))
-        z.addLine(to: CGPoint(x: p.x + 2 * flip, y: p.y - 2))
-        z.addLine(to: CGPoint(x: p.x - 2 * flip, y: p.y + 1))
-        z.addLine(to: CGPoint(x: p.x, y: p.y + 4))
-        context.stroke(z, with: .color(outline), lineWidth: 3.5)
-        context.stroke(z, with: .color(color), lineWidth: 1.5)
+        path.move(to: CGPoint(x: p.x, y: p.y - 5))
+        path.addLine(to: CGPoint(x: p.x + 2 * flip, y: p.y - 2))
+        path.addLine(to: CGPoint(x: p.x - 2 * flip, y: p.y + 1))
+        path.addLine(to: CGPoint(x: p.x, y: p.y + 4))
     }
 
     /// Eight pixels thrown outward, fading over `life`.
@@ -431,10 +429,12 @@ nonisolated enum ArcadeDraw {
         let u = age / life
         guard u < 1 else { return }
         let r = reach * CGFloat(0.3 + u)
+        // All eight in one fill: they share the burst's fade.
+        var pixels = Path()
         for k in 0 ..< 8 {
             let a = Double(k) / 8 * 2 * .pi
-            let q = CGPoint(x: p.x + cos(a) * r, y: p.y + sin(a) * r)
-            context.fill(Path(CGRect(x: q.x - 1.5, y: q.y - 1.5, width: 3, height: 3)), with: .color(color.opacity(1 - u)))
+            pixels.addRect(CGRect(x: p.x + cos(a) * r - 1.5, y: p.y + sin(a) * r - 1.5, width: 3, height: 3))
         }
+        context.fill(pixels, with: .color(color.opacity(1 - u)))
     }
 }

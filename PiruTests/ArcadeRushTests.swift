@@ -347,7 +347,8 @@ struct ArcadeRushTests {
         game.volley([bullet(past: game, dx: 2)])
         run(game, from: &date, seconds: 0.5)
         #expect(game.lives == 2)
-        #expect(game.lastHitBy?.key == "a stray bullet")
+        #expect(game.lastHitBy == .strayBullet)
+        #expect(ArcadeCause.strayBullet.name.key == "a stray bullet")
     }
 
     @Test

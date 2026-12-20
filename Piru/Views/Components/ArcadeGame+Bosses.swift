@@ -301,6 +301,9 @@ extension ArcadeGame {
     func moveUFO(_ dt: Double) {
         ufoLifting = false
         guard var u = ufo else { return }
+        // Taken out while it steps and put back after, so what it holds is
+        // changed where it is rather than copied first. The same below.
+        ufo = nil
         if let dying = u.dyingAt {
             // Comes apart in bursts, then drops two POWs.
             if rng.unit() < 0.6 {
@@ -392,6 +395,7 @@ extension ArcadeGame {
 
     func moveDragon(_ dt: Double) {
         guard var d = dragon else { return }
+        dragon = nil
         if let dying = d.dyingAt {
             if rng.unit() < 0.6 {
                 let q = d.body[Int(rng.next() % UInt64(ArcadeDragon.segments))]
@@ -453,6 +457,7 @@ extension ArcadeGame {
 
     func moveHydra(_ dt: Double) {
         guard var h = hydra else { return }
+        hydra = nil
         if let dying = h.dyingAt {
             var none: [Bomb] = []
             h.step(dt, clock: clock, ship: ship, size: size, top: formationTop, density: 1, rng: &cardRNG, into: &none)

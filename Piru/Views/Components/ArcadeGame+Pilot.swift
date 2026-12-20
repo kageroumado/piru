@@ -26,8 +26,14 @@ extension ArcadeGame {
             let nearest = offsets.min { abs(formation.origin.x + $0 - goal.x) < abs(formation.origin.x + $1 - goal.x) }!
             let col = rng.unit() < 0.7 ? nearest : offsets[Int(rng.next() % UInt64(offsets.count))]
             focus = { [unowned self] in
-                let live = formation.presentIndices.filter { formation.members[$0].offset.x == col }
-                guard let low = live.map({ formation.center($0) }).max(by: { $0.y < $1.y }) else { return nil }
+                // The lowest alien still in that column. Asked every step, so
+                // it walks the formation rather than listing it.
+                var low: CGPoint?
+                for i in formation.members.indices where formation.members[i].present && formation.members[i].offset.x == col {
+                    let p = formation.center(i)
+                    if low.map({ p.y >= $0.y }) ?? true { low = p }
+                }
+                guard let low else { return nil }
                 let lost = 1 - CGFloat(formation.liveCount) / CGFloat(formation.total)
                 return (low.x, low.y, formation.dir * (20 + 4 * CGFloat(wave) + 40 * lost))
             }

@@ -173,6 +173,54 @@ nonisolated enum ArcadeBossKind: CaseIterable, Sendable {
     }
 }
 
+/// What hit the ship, for the game-over card. A case rather than its words:
+/// the round names one on every touch, and the words are only wanted once.
+nonisolated enum ArcadeCause: Sendable {
+    case landing
+    case tractorBeam
+    case diver
+    case brood
+    case raider
+    case snake
+    case rival
+    case bitjelly
+    case abductorHull
+    case curtain
+    case ryujinCoils
+    case orochiJaws
+    case orochiBreath
+    case bomb
+    case bitjellyBullets
+    case abductorBullets
+    case ryujinStorm
+    case orochiVenom
+    case strayBullet
+
+    var name: LocalizedStringResource {
+        switch self {
+        case .landing: "the invaders, landing"
+        case .tractorBeam: "a saucer's tractor beam"
+        case .diver: "a diving invader"
+        case .brood: "one of Bitjelly's brood"
+        case .raider: "a red raider"
+        case .snake: "the snake"
+        case .rival: "a rival snake"
+        case .bitjelly: "Bitjelly herself"
+        case .abductorHull: "the Abductor's hull"
+        case .curtain: "a laser curtain"
+        case .ryujinCoils: "Ryūjin's coils"
+        case .orochiJaws: "Orochi's jaws"
+        case .orochiBreath: "Orochi's breath"
+        case .bomb: "an invader's bomb"
+        case .bitjellyBullets: "Bitjelly's bullets"
+        case .abductorBullets: "the Abductor's bullets"
+        case .ryujinStorm: "Ryūjin's storm"
+        case .orochiVenom: "Orochi's venom"
+        case .strayBullet: "a stray bullet"
+        }
+    }
+}
+
 // MARK: - Maze
 
 /// Hebi's maze, laid in the sky between the formation and the ship: its

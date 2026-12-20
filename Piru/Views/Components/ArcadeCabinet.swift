@@ -355,7 +355,7 @@ final class ArcadeCabinet {
         ended = true
         // Nothing to pick back up.
         profile.checkpoint = nil
-        var outcome = Outcome(score: game.score, cleared: game.cleared && !training, training: training, cause: game.isOver ? game.lastHitBy : nil)
+        var outcome = Outcome(score: game.score, cleared: game.cleared && !training, training: training, cause: game.isOver ? game.lastHitBy?.name : nil)
         if training {
             outcome.coins = 0
         } else if daily {
@@ -393,6 +393,9 @@ final class ArcadeCabinet {
         game = nil
         isPlaying = false
         reset()
+        // Nothing of the machine outlives the round: the profile is read
+        // again from the defaults the next time the ship is taken.
+        loadedProfile = nil
         #if DEBUG
             if let pacing = ArcadePacing.shared {
                 print("ArcadePacing: \(pacing.line)")

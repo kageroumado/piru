@@ -118,11 +118,24 @@ nonisolated struct ArcadeFormation {
 
     var liveCount: Int { members.count(where: \.alive) }
     var isCleared: Bool { !members.contains(where: \.alive) }
+    /// The slots whose aliens are in formation, as an array: for what runs
+    /// now and then. What runs every step asks ``hasPresent`` or
+    /// ``firstPresent(where:)``, or walks `members` itself, and allocates nothing.
     var presentIndices: [Int] { members.indices.filter { members[$0].present } }
+    var hasPresent: Bool { members.contains(where: \.present) }
+
+    func firstPresent(where matches: (Int) -> Bool) -> Int? {
+        members.indices.first { members[$0].present && matches($0) }
+    }
 
     /// The lowest alien still in formation, for landing.
     var lowestY: CGFloat? {
-        presentIndices.map { center($0).y }.max()
+        var lowest: CGFloat?
+        for i in members.indices where members[i].present {
+            let y = center(i).y
+            if lowest.map({ y > $0 }) ?? true { lowest = y }
+        }
+        return lowest
     }
 
     /// One step of the march: across, down at a wall, quicker as it thins.
@@ -133,8 +146,13 @@ nonisolated struct ArcadeFormation {
         let lost = 1 - CGFloat(liveCount) / CGFloat(total)
         let speed = (20 + 4 * CGFloat(wave) + 40 * lost) * hurry
         origin.x += dir * speed * dt
-        let xs = presentIndices.map { center($0).x }
-        if let lo = xs.min(), let hi = xs.max(), lo < 16 || hi > width - 16 {
+        var lo = CGFloat.infinity, hi = -CGFloat.infinity
+        for i in members.indices where members[i].present {
+            let x = center(i).x
+            lo = min(lo, x)
+            hi = max(hi, x)
+        }
+        if lo <= hi, lo < 16 || hi > width - 16 {
             dir = lo < 16 ? 1 : -1
             origin.x += dir * speed * dt
             origin.y += 10
