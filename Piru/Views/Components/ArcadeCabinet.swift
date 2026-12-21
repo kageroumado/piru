@@ -269,6 +269,9 @@ final class ArcadeCabinet {
     /// the cards. Returns the round's clock.
     func step(to date: Double) -> Double {
         guard let game else { return 0 }
+        // A fold, a turn or a resize carries the round on into the new window,
+        // paused or not: only a comparison, until the window changes.
+        if windowSize.width > 0, game.size != windowSize { game.resize(to: windowSize) }
         game.isPaused = card != nil || !offer.isEmpty || victory
         if game.isPaused { game.focused = false }
         let clock = game.advance(to: date)
@@ -446,7 +449,8 @@ private struct ArcadePlayView: View {
     @State private var skins = SkinStore.shared
     /// Where the finger went down and where the ship was aiming then: the ship
     /// moves by the finger's travel, so it never hides under the finger.
-    @State private var grab: (touch: CGPoint, target: CGPoint, gain: CGFloat)?
+    /// A resize starts it over too (`field`), as its points are the old window's.
+    @State private var grab: (touch: CGPoint, target: CGPoint, gain: CGFloat, field: CGSize)?
     @State private var lastDown = 0.0
     /// Resolved once: the face lookup goes through UIKit and the HUD is
     /// rebuilt every frame.
@@ -565,8 +569,8 @@ private struct ArcadePlayView: View {
                     if now - lastDown < 0.3 { game.roll() }
                     lastDown = now
                 }
-                if grab == nil || grab?.gain != gain {
-                    grab = (value.location, game.target, gain)
+                if grab == nil || grab?.gain != gain || grab?.field != game.size {
+                    grab = (value.location, game.target, gain, game.size)
                 }
                 if let grab {
                     game.target = CGPoint(x: grab.target.x + (value.location.x - grab.touch.x) * gain, y: grab.target.y + (value.location.y - grab.touch.y) * gain)
