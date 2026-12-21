@@ -8,8 +8,12 @@ extension SyncCoordinator {
     /// Asks the host's push provider for this device's token while sync runs over the relay, and
     /// immediately retries registering any already-cached token (e.g. after an earlier offline
     /// launch or `turnOn()`).
+    ///
+    /// Only Piru's relay is given a token: another server has no way to send a push to Piru, and
+    /// a token is one more identifier to hand over. On a person's own server, changes arrive
+    /// while Piru is open.
     func wantPush() async {
-        guard running?.transport is SyncRelayTransport, Self.isEnabled else { return }
+        guard Self.pushReaches(running?.transport), Self.isEnabled else { return }
         await MainActor.run { SyncPushHost.provider?.requestToken() }
         if SyncPushRegistration.shared.token != nil {
             await registerPush()
@@ -22,8 +26,14 @@ extension SyncCoordinator {
         await registerPush()
     }
 
+    /// Whether `transport` is a relay that can wake this device with a push: Piru's.
+    nonisolated static func pushReaches(_ transport: (any SyncTransport)?) -> Bool {
+        (transport as? SyncRelayTransport).flatMap { RelayHost(base: $0.base) } == .piru
+    }
+
     func registerPush() async {
-        guard Self.isEnabled, let relay = running?.transport as? SyncRelayTransport else { return }
+        guard Self.isEnabled, Self.pushReaches(running?.transport), let relay = running?.transport as? SyncRelayTransport
+        else { return }
         do {
             try await SyncPushRegistration.shared.register(over: relay)
         } catch {

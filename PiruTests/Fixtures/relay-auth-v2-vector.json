@@ -1,0 +1,133 @@
+{
+  "context": "glass.kagerou.piru.relay.auth.v2",
+  "description": "Relay request authentication v2: the signature names the relay it was made for. Signatures are RFC 8032 Ed25519, which is deterministic; a client whose library randomizes signatures matches signing_string_hex byte for byte and verifies Piru-Signature.",
+  "ed25519_public_key_base64url": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+  "ed25519_seed_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+  "mailbox": "ZbYGc9btiEvwHCwiLYKtoHQPKawzVdapJcgfF_R6J7g",
+  "vectors": [
+    {
+      "method": "POST",
+      "target": "/v1/send",
+      "host": "relay.example.org",
+      "body_base64url": "eyJ0byI6WyI0N0RFUXBqOEhCU2EtX1RJbVctNUpDZXVRZVJrbTVOTXBKV1pHM2hTdUZVIl0sImJsb2IiOiJBQUVDIn0",
+      "time": 1765000000,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "20416a6ddc4c1b60321b4ac0018a2546a11aec1c69878e8ac1ed1c71ebfab2e6",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76320a504f53540a2f76312f73656e640a313736353030303030300a6f4b47696f36536c7071656f71617172724b327572770a72656c61792e6578616d706c652e6f72670a32303431366136646463346331623630333231623461633030313861323534366131316165633163363938373865386163316564316337316562666162326536",
+      "headers": {
+        "Piru-Host": "relay.example.org",
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "7HuRqB2kUBCsWQR39tIOhypdfunWpfss3hJqVuH0WfDowLZ0gYyqyn4uxvHCEjzcSnepWqwoeYhR1q-AFk66Aw",
+        "Piru-Time": "1765000000"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/v1/inbox?wait=25",
+      "host": "relay.example.org:8443",
+      "body_base64url": "",
+      "time": 1765000001,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76320a4745540a2f76312f696e626f783f776169743d32350a313736353030303030310a6f4b47696f36536c7071656f71617172724b327572770a72656c61792e6578616d706c652e6f72673a383434330a65336230633434323938666331633134396166626634633839393666623932343237616534316534363439623933346361343935393931623738353262383535",
+      "headers": {
+        "Piru-Host": "relay.example.org:8443",
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "ojqve7wb0_hPOhRPOK1GVoHOBt-Bxh387aFf1dhvUtQTuxze4IEigGTFPJZtIzLGAe34nkRfoNBqPjkhDz4QBQ",
+        "Piru-Time": "1765000001"
+      }
+    },
+    {
+      "method": "DELETE",
+      "target": "/v1/mailbox",
+      "host": "relay.kagerou.glass",
+      "body_base64url": "",
+      "time": 1765000002,
+      "nonce_base64url": "oKGio6SlpqeoqaqrrK2urw",
+      "body_sha256_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signing_string_hex": "676c6173732e6b616765726f752e706972752e72656c61792e617574682e76320a44454c4554450a2f76312f6d61696c626f780a313736353030303030320a6f4b47696f36536c7071656f71617172724b327572770a72656c61792e6b616765726f752e676c6173730a65336230633434323938666331633134396166626634633839393666623932343237616534316534363439623933346361343935393931623738353262383535",
+      "headers": {
+        "Piru-Host": "relay.kagerou.glass",
+        "Piru-Key": "ebVWLo_mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ",
+        "Piru-Nonce": "oKGio6SlpqeoqaqrrK2urw",
+        "Piru-Signature": "e05cdqGFZl2EXTTMBvayJCnwUbFbFOilTDUiiBsvk6VoJwszmfbUXO_eE8d1XbRmkxWja5M6spVhKU5-6lOMCQ",
+        "Piru-Time": "1765000002"
+      }
+    }
+  ],
+  "canonical_host": {
+    "description": "wire.CanonicalHost: the spelling of host[:port] that goes in Piru-Host. Only A-Z change case, byte by byte (never a locale's lowercasing: under a Turkish locale I must still become i). Anything in rejected has no canonical form.",
+    "accepted": [
+      {
+        "input": "relay.example.org",
+        "canonical": "relay.example.org"
+      },
+      {
+        "input": "RELAY.Example.ORG",
+        "canonical": "relay.example.org"
+      },
+      {
+        "input": "PIRU.IO",
+        "canonical": "piru.io"
+      },
+      {
+        "input": "relay.example.org.",
+        "canonical": "relay.example.org"
+      },
+      {
+        "input": "relay.example.org:443",
+        "canonical": "relay.example.org"
+      },
+      {
+        "input": "relay.example.org.:443",
+        "canonical": "relay.example.org"
+      },
+      {
+        "input": "relay.example.org:8443",
+        "canonical": "relay.example.org:8443"
+      },
+      {
+        "input": "relay.example.org:80",
+        "canonical": "relay.example.org:80"
+      },
+      {
+        "input": "xn--bcher-kva.example",
+        "canonical": "xn--bcher-kva.example"
+      },
+      {
+        "input": "localhost:8787",
+        "canonical": "localhost:8787"
+      },
+      {
+        "input": "127.0.0.1:8787",
+        "canonical": "127.0.0.1:8787"
+      }
+    ],
+    "rejected": [
+      "",
+      ".",
+      "relay..example.org",
+      "-relay.example.org",
+      "relay-.example.org",
+      "relay_1.example.org",
+      "https://relay.example.org",
+      "relay.example.org/path",
+      "user@relay.example.org",
+      "relay.example.org:",
+      "relay.example.org:0",
+      "relay.example.org:65536",
+      "relay.example.org:08443",
+      "relay.example.org:+80",
+      "[::1]:8787",
+      "::1",
+      "bücher.example",
+      "relay.example.org ",
+      "relay example.org",
+      "Kelvin.example",
+      "İstanbul.example",
+      "relay.example.org:44٣"
+    ]
+  }
+}

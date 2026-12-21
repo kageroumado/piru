@@ -54,7 +54,7 @@ struct SyncRelayLiveTests {
         var ahead = transport(mac, members: [mac])
         ahead.clock = { Date().addingTimeInterval(600) }
         #expect(try await ahead.incoming().isEmpty)
-        #expect(abs(ahead.clockOffset.seconds + 600) <= 30)
+        #expect(abs((ahead.clockOffset?.seconds ?? -1) + 600) <= 30)
         #expect(try await ahead.incoming().isEmpty)
     }
 

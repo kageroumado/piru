@@ -306,6 +306,8 @@ private let excludedSettingKeys: [String: String] = [
     "sync.sameAccount.admission": "this device's sync state: same-account joining bookkeeping",
     "sync.sameAccount.announced": "this device's sync state: same-account joining bookkeeping",
     "sync.sameAccount.since": "this device's sync state: same-account joining bookkeeping",
+    "sync.server": "this device's sync server; a journal is tied to the server it was founded on, so a restore elsewhere chooses its own",
+    "sync.server.own": "this device's sync state: whether a server of the person's own was chosen, kept so a lost address never reads as Piru's",
     "watchSync.boundJournal": "which journal the watch logs into on this device",
     "watchSync.generationOwners": "which journal the watch logs into on this device",
     "watchSync.resetGenerations": "which journal the watch logs into on this device",

@@ -29,7 +29,7 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 - Offline substance reference, source comparison, and custom substances.
 - Interaction checks, estimated drug-level curves, and effect estimates.
 - Medication calendar, supply tracking, and usage history.
-- Sync between your devices and sharing with people you choose, through an [open-source relay](https://github.com/kageroumado/piru-relay) that cannot read your journal.
+- Sync between your devices and sharing with people you choose, through an [open-source relay](https://github.com/kageroumado/piru-relay) that cannot read your journal. Use ours, or run your own and choose it in Settings.
 - App Lock, a decoy journal, and several profiles on one device.
 - Record exports, session reports, and encrypted backups.
 - Apple Health heart rate and blood pressure on iPhone, with permission.

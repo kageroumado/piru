@@ -36,19 +36,28 @@ nonisolated struct SyncRelayJoin: SyncJoinRendezvous, SyncJoinWelcomeDelivery, S
         do {
             answer = try await relay.request(
                 "GET", "/v1/join/\(slot)?after=\(after)&wait=\(wait)", timeout: TimeInterval(wait + 20),
+                limit: SyncRelayTransport.AnswerLimit.joinSlot,
             )
         } catch let SyncRelayError.unavailable(_, retryAfter) {
-            try await Task.sleep(for: min(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(25)))
+            try await Task.sleep(for: Self.pollWait(retryAfter))
             return []
         } catch let SyncRelayError.rateLimited(retryAfter) {
-            try await Task.sleep(for: min(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(25)))
+            try await Task.sleep(for: Self.pollWait(retryAfter))
             return []
         }
-        guard let read = try? JSONDecoder().decode(ReadAnswer.self, from: answer) else { throw SyncRelayError.badAnswer }
+        guard let read = try? JSONDecoder().decode(ReadAnswer.self, from: answer),
+              read.msgs.count <= SyncRelayTransport.AnswerLimit.joinMessages
+        else { throw SyncRelayError.badAnswer }
         return try read.msgs.map { message in
             guard let body = Data(base64URLEncoded: message.msg) else { throw SyncRelayError.badAnswer }
             return SyncJoinSlotMessage(number: message.number, from: message.from, body: body)
         }
+    }
+
+    /// How long a refused poll waits before the exchange asks again: what the relay asked for,
+    /// between 1 and 25 s, so a relay answering "retry now" cannot make the join spin.
+    private static func pollWait(_ retryAfter: Duration?) -> Duration {
+        min(max(retryAfter ?? SyncRelayTransport.defaultRetryAfter, .seconds(1)), .seconds(25))
     }
 
     func spend(_ slot: String) async throws {

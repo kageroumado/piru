@@ -328,7 +328,7 @@ extension SyncCoordinator {
     }
 
     /// The relay hellos travel through: the one sync runs over, or while sync is off the one this
-    /// build ships with.
+    /// device uses (``SyncServerChoice``).
     private var helloRelay: URL? {
         if let running {
             return (running.transport as? SyncRelayTransport)?.base

@@ -4641,6 +4641,34 @@ ES = {
     "No": "No",
     "What they logged around this time shows on the session's graph.": "Lo que registró por esas horas se muestra en el gráfico de la sesión.",
     "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": "Lo que registró por esas horas se muestra en el gráfico de la sesión. Quien se agrega por un tiempo determinado sale de esta sesión por sí solo cuando se cumple el tiempo.",
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "Server": "Servidor",
+    "Your Own": "El tuyo",
+    "Not Set": "Sin configurar",
+    "Address": "Dirección",
+    "Checking…": "Comprobando…",
+    "Another Server": "Otro servidor",
+    "Server: %@": "Servidor: %@",
+    "This device's server address was lost. Enter it again, or choose Piru.": "La dirección del servidor de este dispositivo se perdió. Escríbela de nuevo o elige Piru.",
+    "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.": "El servidor pasa tu diario entre tus dispositivos y a las personas con las que compartes. Tu diario se cifra antes de salir de este dispositivo, y ningún servidor puede leerlo.",
+    "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.": "Conectado a %@. En tu propio servidor, los cambios llegan cuando abres Piru. Tus otros dispositivos necesitan el mismo servidor.",
+    "The name of a server that runs Piru's relay, like relay.example.org.": "El nombre de un servidor que ejecuta el relé de Piru, como relay.example.org.",
+    "To change the server, turn off Send & Receive Journal first. Your entries stay.": "Para cambiar de servidor, primero desactiva “Enviar y recibir el diario”. Tus registros se quedan.",
+    "To change the server, stop sharing with %@ first. Sharing works between people on the same server.": "Para cambiar de servidor, primero deja de compartir con %@. Compartir funciona entre personas que usan el mismo servidor.",
+    "Use the server's name. Piru can't check the certificate of an IP address.": "Usa el nombre del servidor. Piru no puede comprobar el certificado de una dirección IP.",
+    "Enter the server's name, like relay.example.org.": "Escribe el nombre del servidor, como relay.example.org.",
+    "Nothing answered at %@. Check the address and that the server is running.": "Nada respondió en %@. Revisa la dirección y que el servidor esté funcionando.",
+    "%@ has a certificate this device doesn't trust.": "%@ tiene un certificado en el que este dispositivo no confía.",
+    "%@ is not a Piru server.": "%@ no es un servidor de Piru.",
+    "The server at %@ is too old for this version of Piru. Update it, then connect again.": "El servidor en %@ es demasiado antiguo para esta versión de Piru. Actualízalo y vuelve a conectar.",
+    "The server at %@ is set up under another address.": "El servidor en %@ está configurado con otra dirección.",
+    "The server wasn't changed. Try again.": "El servidor no se cambió. Inténtalo de nuevo.",
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Configuración ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código.",
+    "This invite is from someone who uses another server. Sharing works between people on the same server.": "Esta invitación es de alguien que usa otro servidor. Compartir funciona entre personas que usan el mismo servidor.",
+    "Change the server?": "¿Cambiar de servidor?",
+    "Change Server": "Cambiar de servidor",
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Este dispositivo sale del diario que comparte con tus otros dispositivos. Sus registros se quedan. Para volver a conectarlo, elige el mismo servidor en ellos y usa un código.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -4685,4 +4713,7 @@ ES_ES = {
     "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "Cada registro, sesión y nota, y las dosis de %@ se muestran en tus sesiones de las mismas horas.",
     "%@'s doses show in your sessions once %@'s journal is shared with you.": "Las dosis de %@ se muestran en tus sesiones en cuanto el diario de %@ se comparta contigo.",
     "Always together": "Siempre juntos",
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": "Este código es de un dispositivo que usa el servidor de Piru. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor.",
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": "Este código es de un dispositivo que usa su propio servidor. Para conectar los dos, elige el mismo servidor en ambos en Ajustes ▸ Dispositivos y copia de seguridad ▸ Servidor. El otro dispositivo muestra su servidor debajo del código.",
 }

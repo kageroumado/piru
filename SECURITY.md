@@ -27,12 +27,15 @@ Piru has no analytics and no crash reporting. The one server of ours it talks to
 only once you turn on sync or open Add Someone. The rest of this list is Apple's or GitHub's services and
 copies you asked for.
 
+Settings ▸ Devices & Backup ▸ Server replaces our relay with one you run. "The relay" below is then
+yours, and Piru sends ours nothing.
+
 | What | When | Where it goes |
 |---|---|---|
 | Journal changes, your profile name and photo | Sync or sharing is on | Sealed on the device, through the relay, to the devices you chose. The relay cannot read them; what it can see is in [its README](https://github.com/kageroumado/piru-relay#what-the-relay-sees) |
 | A new device's name, platform and public keys, and the journal's id | While you add a device with a code | The relay, which can read them and deletes them after 10 minutes |
-| A push token | Sync is on, on an Apple device | The relay, so Apple can wake the app when a change arrives |
-| The journal's id, its list of devices and the key that lets your other Apple devices join | From when sync is first on, until Remove This Device or Delete Everything | iCloud Keychain, which carries it to devices on your Apple Account |
+| A push token | Sync is on, on an Apple device, through our relay | The relay, so Apple can wake the app when a change arrives. A relay you run gets none |
+| The journal's id, its list of devices and the key that lets your other Apple devices join, under your server's address when you run your own | From when sync is first on, until Remove This Device or Delete Everything | iCloud Keychain, which carries it to devices on your Apple Account |
 | An encrypted backup file | You turned one of Piru's backups on | iCloud Drive, a folder you picked, or the device's own backup |
 | The key to those backups, unless you chose a passphrase | You turned one of Piru's backups on, on an Apple device | iCloud Keychain |
 | The journal file as it is | Your device backs itself up (iCloud Backup, a computer) and Settings ▸ Devices & Backup ▸ Device Backup is set to Journal | That backup. Encrypted Journal and Nothing keep it out |
@@ -51,7 +54,8 @@ copies you asked for.
   own Keychain and are never synced to another device. In scope: a way for the relay or the network to read or change
   journal data, or to learn who is behind a mailbox; a way to join a journal without its code and check
   words, or to keep receiving after being removed; a person who was shared only some sessions reading
-  more; sharing that continues after Stop Sharing.
+  more; sharing that continues after Stop Sharing; a request signed for one relay that another relay accepts; a
+  device set to its own server that sends anything to ours.
 - **Weaknesses in the encrypted-backup path.** Backups are AES-256-GCM, with a random key held in the
   iCloud Keychain on Apple devices, or a key derived from a passphrase (PBKDF2-HMAC-SHA256, 600,000 rounds). A backup
   that's weaker than advertised — recoverable without the key, leaking plaintext, nonce reuse, a broken or

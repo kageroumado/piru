@@ -22,6 +22,8 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     /// This device holds entries and its Apple Account has a journal: whether the two merge is
     /// answered before a code is shown.
     case accountQuestion
+    /// The code is for a device on another server. Nothing was sent anywhere.
+    case otherServer(SyncServerChoice)
 
     /// What stopped the old device admitting the new one.
     static func admitting(_ error: any Error, guest: String) -> Self {
@@ -933,7 +935,20 @@ final class SyncJoinModel {
         }
         task?.cancel()
         joinTask?.cancel()
-        let secret = scanned?.code == code ? scanned?.secret : parsedInvite?.secret
+        let read = scanned?.code == code ? scanned : parsedInvite
+        // A code for a device on another server stops here, before any request: a link never
+        // sends this device to a server, and the two devices would not meet on this one.
+        guard let mine = SyncServerChoice.inUse else {
+            activeCode = nil
+            phase = .stopped(.unavailable)
+            return
+        }
+        if let theirs = read?.server, theirs != mine {
+            activeCode = nil
+            phase = .stopped(.otherServer(theirs))
+            return
+        }
+        let secret = read?.secret
         let invite = SyncJoinInvite(code: code, secret: secret)
         let asksFirst = scanned?.source != .camera
         activeCode = code

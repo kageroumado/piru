@@ -14,8 +14,8 @@ extension SyncCoordinator {
     /// ships sync: the switch appears in onboarding and Your Devices.
     nonisolated static let relayShips = true
 
-    /// The relay this build talks to, or `nil` while it links through no relay.
-    nonisolated static var relayURL: URL? {
+    /// The relay a debug launch names with `-piruRelayURL`, which outranks the person's choice.
+    nonisolated static var relayOverride: URL? {
         #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if let index = arguments.firstIndex(of: "-piruRelayURL"), arguments.indices.contains(index + 1),
@@ -23,7 +23,14 @@ extension SyncCoordinator {
                 return url
             }
         #endif
-        return relayShips ? SyncRelayTransport.defaultBaseURL : nil
+        return nil
+    }
+
+    /// The relay this device talks to (``SyncServerChoice``), or `nil` while it links through
+    /// none: this build ships no sync, or the address of the person's own server is lost.
+    nonisolated static var relayURL: URL? {
+        if let relayOverride { return relayOverride }
+        return relayShips ? SyncServerChoice.inUse?.url : nil
     }
 
     private nonisolated static let relayJournalKey = "sync.relay.journal"
@@ -120,7 +127,66 @@ extension SyncCoordinator {
         }
     }
 
-    /// Clears the device-local relay journal and owner defaults during Delete Everything.
+    // MARK: Changing the server
+
+    /// Why the server cannot change yet.
+    nonisolated enum ServerChangeBlock: Equatable, Sendable {
+        /// Send & Receive Journal is on.
+        case syncOn
+        /// The owner shares with these people.
+        case people([String])
+    }
+
+    /// What stands in the way of a server change, or `nil` from a clean state: sync off on this
+    /// device and nobody shared with. A change moves no journal and no pairing, so there must
+    /// be none to move. People are counted from the profiles on this device as well as from
+    /// the pairings it can read, so a pairing whose key does not read still counts. Nothing
+    /// stands in the way while the address is lost: naming it again changes no server.
+    func serverChangeBlock() async -> ServerChangeBlock? {
+        guard SyncServerChoice.inUse != nil else { return nil }
+        if Self.isEnabled { return .syncOn }
+        let people = await MainActor.run {
+            var names = ProfileDirectory.shared.people.map(\.profile.name)
+            names += SyncLinkedMirror.pairedPeers().map(\.name).filter { !names.contains($0) }
+            return names
+        }
+        return people.isEmpty ? nil : .people(people)
+    }
+
+    nonisolated enum ServerChangeError: Error {
+        case blocked(ServerChangeBlock)
+        /// No launch has named the journal's store yet, or another reset is running.
+        case notReady
+    }
+
+    /// Moves this device to `choice` from a clean state (``serverChangeBlock()``). It runs the
+    /// Remove This Device reset, so no membership, sync state, invite or mailbox of the old
+    /// server stays, and takes a new device identity, so the two servers' operators hold no key
+    /// in common for this device. The journal's entries stay. The device then founds a journal
+    /// alone on the new server the next time sync is turned on.
+    ///
+    /// With the address lost (``SyncServerChoice/Kept/lost``) there is no server to leave:
+    /// `choice` is saved and sync picks up where the switch stands.
+    func changeServer(to choice: SyncServerChoice) async throws {
+        guard let old = SyncServerChoice.inUse else {
+            SyncServerChoice.save(choice)
+            await resume()
+            return
+        }
+        if let block = await serverChangeBlock() { throw ServerChangeError.blocked(block) }
+        guard old != choice else { return SyncServerChoice.save(choice) }
+        guard try await resetSync(leavingAccount: true, restarting: false) else { throw ServerChangeError.notReady }
+        _ = try SyncIdentity.load(renew: true)
+        SyncRelayClockOffset.forget(old.host)
+        Self.clearRelayDefaults()
+        SyncPushRegistration.shared.forget()
+        SyncServerChoice.save(choice)
+        // Someone who said hello on the old server is reached through it and no other.
+        await MainActor.run { SyncIntroductionsModel.shared.load() }
+    }
+
+    /// Clears the relay journal and owner ids this device keeps in its defaults: the next
+    /// journal it founds takes new ones.
     nonisolated static func clearRelayDefaults() {
         UserDefaults.standard.removeObject(forKey: relayJournalKey)
         UserDefaults.standard.removeObject(forKey: relayOwnerKey)
@@ -158,7 +224,9 @@ extension SyncCoordinator {
 
     /// The listener's loop. It waits for items newer than the newest it has seen, so an item a
     /// pass leaves behind (held, or failing) is retried by the regular pass, never in a spin. A
-    /// failed read waits ``SyncRelayTransport/listenerBackoff(failures:after:)`` before the next.
+    /// failed read waits ``SyncRelayTransport/listenerBackoff(failures:after:)`` before the next,
+    /// and a read that found something waits a second, so a relay that always answers "new"
+    /// costs a pass a second and no more.
     private func listenUntilStopped() async {
         var newest: String?
         var failures = 0
@@ -168,6 +236,7 @@ extension SyncCoordinator {
                 if let seen = try await relay.waitForItems(after: newest) {
                     newest = seen
                     await pass()
+                    try? await Task.sleep(for: .seconds(1))
                 }
                 failures = 0
             } catch {
@@ -247,6 +316,7 @@ extension SyncCoordinator {
                 if let seen = try await relay.waitForItems(after: newest) {
                     newest = seen
                     await takeHellosOutsideAPass()
+                    try? await Task.sleep(for: .seconds(1))
                 }
                 failures = 0
             } catch {
@@ -270,6 +340,7 @@ extension SyncCoordinator {
                     newest = seen
                     linkPolledAt = 0
                     await pass()
+                    try? await Task.sleep(for: .seconds(1))
                 }
                 failures = 0
             } catch {
