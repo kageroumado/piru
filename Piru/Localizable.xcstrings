@@ -5905,6 +5905,12 @@
             "value" : "%@ a un certificat auquel cet appareil ne fait pas confiance."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の証明書は、このデバイスで信頼されていません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6732,6 +6738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ n’est pas un serveur Piru."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はPiruのサーバーではありません。"
           }
         },
         "ko" : {
@@ -38956,6 +38968,12 @@
             "value" : "Adresse"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレス"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46404,6 +46422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autre serveur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のサーバー"
           }
         },
         "ko" : {
@@ -63800,6 +63824,12 @@
             "value" : "Changer de serveur"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを変更"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63856,6 +63886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changer de serveur ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを変更しますか？"
           }
         },
         "ko" : {
@@ -65577,6 +65613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérification…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認中…"
           }
         },
         "ko" : {
@@ -75062,6 +75104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecté à %@. Sur ton propre serveur, les modifications arrivent quand tu ouvres Piru. Tes autres appareils doivent utiliser le même serveur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に接続しました。自分のサーバーでは、変更はPiruを開いたときに届きます。ほかのデバイスも同じサーバーを使う必要があります。"
           }
         },
         "ko" : {
@@ -102706,6 +102754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisis le nom du serveur, comme relay.example.org."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの名前を入力してください（例：relay.example.org）。"
           }
         },
         "ko" : {
@@ -172820,6 +172874,12 @@
             "value" : "Non défini"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未設定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173900,6 +173960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’a répondu à l’adresse %@. Vérifie l’adresse et que le serveur est en marche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から応答がありません。アドレスと、サーバーが動作していることを確認してください。"
           }
         },
         "ko" : {
@@ -225356,6 +225422,12 @@
             "value" : "Serveur"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225412,6 +225484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serveur : %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバー：%@"
           }
         },
         "ko" : {
@@ -257188,6 +257266,12 @@
             "value" : "Le nom d’un serveur qui fait tourner le relais de Piru, comme relay.example.org."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruのリレーを実行しているサーバーの名前です（例：relay.example.org）。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258341,6 +258425,12 @@
             "value" : "Le serveur à l’adresse %@ est configuré sous une autre adresse."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のサーバーは、別のアドレスで設定されています。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258397,6 +258487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur à l’adresse %@ est trop ancien pour cette version de Piru. Mets-le à jour, puis reconnecte-toi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のサーバーは、このバージョンのPiruには古すぎます。サーバーを更新してから、もう一度接続してください。"
           }
         },
         "ko" : {
@@ -258457,6 +258553,12 @@
             "value" : "Le serveur fait passer ton journal entre tes appareils et vers les personnes avec qui tu partages. Ton journal est chiffré avant de quitter cet appareil, et aucun serveur ne peut le lire."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーは、お使いのデバイスの間や共有相手との間で記録を受け渡します。記録はこのデバイスから送られる前に暗号化されるため、どのサーバーも読むことはできません。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258513,6 +258615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur n’a pas été changé. Réessaie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーは変更されませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -261304,6 +261412,12 @@
             "value" : "Ce code vient d’un appareil qui utilise son propre serveur. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur. L’autre appareil affiche son serveur sous le code."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードは、独自のサーバーを使っているデバイスのものです。2台を接続するには、両方の「設定 ▸ デバイスとバックアップ ▸ サーバー」で同じサーバーを選択してください。相手のデバイスでは、コードの下にサーバーが表示されます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -261360,6 +261474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce code vient d’un appareil qui utilise le serveur de Piru. Pour connecter les deux, choisis le même serveur sur les deux dans Réglages ▸ Appareils et sauvegarde ▸ Serveur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードは、Piruのサーバーを使っているデバイスのものです。2台を接続するには、両方の「設定 ▸ デバイスとバックアップ ▸ サーバー」で同じサーバーを選択してください。"
           }
         },
         "ko" : {
@@ -262498,6 +262618,12 @@
             "value" : "Cet appareil quitte le journal qu’il partage avec tes autres appareils. Ses entrées restent. Pour le reconnecter, choisis le même serveur sur eux et utilise un code."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスは、ほかのデバイスと共有している記録から外れます。このデバイスの記録は残ります。もう一度接続するには、ほかのデバイスで同じサーバーを選択し、コードを使ってください。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263234,6 +263360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’adresse du serveur de cet appareil a été perdue. Saisis-la à nouveau, ou choisis Piru."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのサーバーアドレスが失われました。もう一度入力するか、Piruを選択してください。"
           }
         },
         "ko" : {
@@ -264317,6 +264449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette invitation vient de quelqu’un qui utilise un autre serveur. Le partage fonctionne entre personnes sur le même serveur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この招待は、別のサーバーを使っている人からのものです。共有できるのは、同じサーバーを使っている人どうしです。"
           }
         },
         "ko" : {
@@ -268617,6 +268755,12 @@
             "value" : "Pour changer de serveur, arrête d’abord le partage avec %@. Le partage fonctionne entre personnes sur le même serveur."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを変更するには、先に%@との共有を停止してください。共有できるのは、同じサーバーを使っている人どうしです。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268673,6 +268817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pour changer de serveur, désactive d’abord Envoyer et recevoir le journal. Tes entrées restent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを変更するには、先に「記録の送受信」をオフにしてください。記録は残ります。"
           }
         },
         "ko" : {
@@ -278847,6 +278997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utilise le nom du serveur. Piru ne peut pas vérifier le certificat d’une adresse IP."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーの名前を入力してください。PiruはIPアドレスの証明書を確認できません。"
           }
         },
         "ko" : {
@@ -293582,6 +293738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le tien"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のサーバー"
           }
         },
         "ko" : {
