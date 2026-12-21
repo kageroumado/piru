@@ -88,9 +88,11 @@ nonisolated enum DoseReadout {
 
 nonisolated extension String {
     /// The plural count units that read singular at exactly one: "units"
-    /// (legacy/imported alcohol doses) and the inventory's counted pieces,
-    /// which must match `InventoryMath.countUnits` (a test pins the two).
-    static let singularizableCountUnits: Set<String> = ["units", "tabs", "caps", "drops"]
+    /// (legacy/imported alcohol doses), counted pieces, and inhaled/buccal counts.
+    static let singularizableCountUnits: Set<String> = [
+        "units", "tabs", "caps", "drops",
+        "puffs", "hits", "cigarettes", "pouches",
+    ]
 
     /// A stored unit as the reader sees it beside an amount. Stored units are
     /// English data ("mg", "tabs"); the four count units read in the app
@@ -133,6 +135,14 @@ nonisolated extension String {
         case "drops": String(localized: "drops", comment: "Count unit after a number: drops")
         case "unit": String(localized: "unit", comment: "Count unit after a number: one unit")
         case "units": String(localized: "units", comment: "Count unit after a number: units")
+        case "puff": String(localized: "puff", comment: "Count unit after a number: one puff")
+        case "puffs": String(localized: "puffs", comment: "Count unit after a number: puffs")
+        case "hit": String(localized: "hit", comment: "Count unit after a number: one hit")
+        case "hits": String(localized: "hits", comment: "Count unit after a number: hits")
+        case "cigarette": String(localized: "cigarette", comment: "Count unit after a number: one cigarette")
+        case "cigarettes": String(localized: "cigarettes", comment: "Count unit after a number: cigarettes")
+        case "pouch": String(localized: "pouch", comment: "Count unit after a number: one pouch")
+        case "pouches": String(localized: "pouches", comment: "Count unit after a number: pouches")
         default: nil
         }
     }

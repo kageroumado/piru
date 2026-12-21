@@ -139,10 +139,13 @@ struct TrayCommitBar: View {
     // MARK: Commit
 
     private var commitButton: some View {
-        Button(action: onCommit) {
+        let isSingle = model.staged.count <= 1
+        return Button(action: onCommit) {
             Text(commitLabel)
                 .cardTitle()
                 .multilineTextAlignment(.center)
+                .contentTransition(.numericText(value: Double(model.staged.count)))
+                .id(isSingle)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: DoseTrayMetrics.controlHeight)
                 .skinProminentFill(in: skinChipShape())
@@ -360,7 +363,7 @@ struct TrayRowContextMenu: View {
 
     var body: some View {
         Button {
-            withAnimation(.snappy) { _ = model.expandedItemIDs.insert(item.id) }
+            withAnimation(.snappy) { model.openForEditing(item.id, focusesAmount: false) }
         } label: {
             Label("Edit", systemImage: "slider.horizontal.3")
         }

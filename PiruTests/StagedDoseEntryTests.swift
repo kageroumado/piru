@@ -122,4 +122,16 @@ struct StagedDoseEntryTests {
         #expect(injected.makeEntry(timestamp: time).injectionSite == site)
         #expect(oral.makeEntry(timestamp: time).injectionSite == nil)
     }
+
+    @Test
+    func `Count units commit as counted doses and format singular or plural`() {
+        let puff = staged("Nicotine", amount: 1, unit: "puffs", route: .inhalation)
+        #expect(puff.amountLabel == "1 puff")
+        let entry = puff.makeEntry(timestamp: time)
+        #expect(entry.amount == 1)
+        #expect(entry.unit == "puffs")
+
+        let cigs = staged("Nicotine", amount: 2, unit: "cigarettes", route: .inhalation)
+        #expect(cigs.amountLabel == "2 cigarettes")
+    }
 }

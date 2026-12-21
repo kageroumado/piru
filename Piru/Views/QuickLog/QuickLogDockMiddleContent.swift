@@ -35,6 +35,8 @@ struct DockMiddleContent: View {
     /// and settle onto medium with the new row's editor open — so the results
     /// list doesn't cover the row the user just added.
     let onDidStage: () -> Void
+    /// Dismiss search and reveal the staged tray (compact dock only).
+    var onShowTray: (() -> Void)?
 
     @State private var customSubstanceStore = CustomSubstanceStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -43,6 +45,9 @@ struct DockMiddleContent: View {
         VStack(alignment: .leading, spacing: 14) {
             if !isBare {
                 if searchActive {
+                    if showsStagedBasket, !tray.isEmpty, let onShowTray {
+                        stagedBannerDuringSearch(onShowTray: onShowTray)
+                    }
                     if CrisisKeywords.matches(searchText) {
                         QuickLogHelpBanner()
                     } else if searchText.isEmpty {
@@ -83,6 +88,38 @@ struct DockMiddleContent: View {
                 }
             }
         }
+    }
+
+    private func stagedBannerDuringSearch(onShowTray: @escaping () -> Void) -> some View {
+        Button(action: onShowTray) {
+            HStack(spacing: Spacing.md) {
+                HStack(spacing: -5) {
+                    ForEach(tray.staged.prefix(4)) { dose in
+                        Circle()
+                            .fill(dose.tint?.color ?? .gray)
+                            .frame(width: 14, height: 14)
+                            .overlay(Circle().stroke(Color.platformSecondarySystemGroupedBackground, lineWidth: 1.5))
+                    }
+                }
+                .accessibilityHidden(true)
+                Text("^[\(tray.staged.count) dose](inflect: true) staged")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Text("Show tray")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.xl)
+            .padding(.vertical, Spacing.lg)
+            .background(Color.platformSecondarySystemGroupedBackground, in: skinChipShape())
+        }
+        .buttonStyle(.plain)
     }
 
     private var suggestions: some View {

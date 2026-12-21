@@ -46,9 +46,13 @@ struct StagedDoseEditor: View {
         Binding(
             get: { byDrinkPreferred },
             set: { newValue in
-                if isSolution { solutionByVolume = newValue }
-                else if byVolumeCapability?.isMassPerVolume == true { esterByVolume = newValue }
-                else { alcoholByVolume = newValue }
+                if isSolution {
+                    solutionByVolume = newValue
+                } else if byVolumeCapability?.isMassPerVolume == true {
+                    esterByVolume = newValue
+                } else {
+                    alcoholByVolume = newValue
+                }
             },
         )
     }
@@ -210,21 +214,24 @@ struct StagedDoseEditor: View {
         }
     }
 
-    /// The amount surface: the alcohol logger, the branded-pill picker, or the
-    /// plain −/+ stepper. An unknown amount is a state *of* the stepper's field —
-    /// emptied text, an "Unknown" placeholder — not a surface of its own.
+    /// The amount surface: the alcohol/ester/solution logger, the branded-pill
+    /// picker, or the plain −/+ stepper. Generic solutions hide the segmented
+    /// mode picker while in mass mode (discoverable inside the unit menu) and
+    /// surface it whenever volume mode is active or the substance has native
+    /// by-volume dosing (alcohol, injectable esters).
     @ViewBuilder
     private var inputBlock: some View {
         if let capability = byVolumeCapability {
-            // The concentration+volume logger vs the plain mass stepper: one
-            // label pair for a drink and a vial alike.
-            let modes = ByVolumeDosing.modeLabels
-            Picker("Input", selection: byDrinkBinding) {
-                Text(modes.volume).tag(true)
-                Text(modes.mass).tag(false)
+            let showsModePicker = !isSolution || solutionByVolume
+            if showsModePicker {
+                let modes = ByVolumeDosing.modeLabels
+                Picker("Input", selection: byDrinkBinding) {
+                    Text(modes.volume).tag(true)
+                    Text(modes.mass).tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             if byDrinkPreferred {
                 StagedDoseByDrinkBlock(
@@ -241,6 +248,9 @@ struct StagedDoseEditor: View {
                     model: model,
                     namespace: namespace,
                     amountFocus: $amountFocused,
+                    onMeasureByVolume: isSolution ? {
+                        withAnimation(.snappy) { solutionByVolume = true }
+                    } : nil,
                 )
             }
         } else if let product = tabletProduct {

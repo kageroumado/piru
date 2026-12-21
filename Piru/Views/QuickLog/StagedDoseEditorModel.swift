@@ -64,6 +64,22 @@ final class StagedDoseEditorModel {
 
     private static let unitChoices = ["µg", "mg", "g", "mL"]
 
+    /// Count units offered alongside mass/volume units for a given route.
+    static func countUnits(for route: RouteOfAdministration) -> [String] {
+        switch route {
+        case .inhalation: ["puffs", "hits", "cigarettes"]
+        case .buccal: ["pouches"]
+        case .oral, .sublingual: ["tabs", "caps", "drops"]
+        default: []
+        }
+    }
+
+    /// Whether `unit` is a whole-count unit (steps by 1 rather than fractional mass).
+    static func isCountUnit(_ unit: String, aliases: [UnitAlias] = []) -> Bool {
+        String.singularizableCountUnits.contains(unit.lowercased())
+            || aliases.contains { $0.label == unit }
+    }
+
     // MARK: - Derived values
 
     var enteredVolumeML: Double? {
@@ -97,6 +113,16 @@ final class StagedDoseEditorModel {
 
     func unitMenuChoices(current: String) -> [String] {
         Self.unitChoices.contains(current) ? Self.unitChoices : [current] + Self.unitChoices
+    }
+
+    /// Standard mass/volume units plus any unknown custom unit currently on the dose.
+    func standardUnitChoices(current: String, route: RouteOfAdministration, aliases: [UnitAlias]) -> [String] {
+        let countSet = Set(Self.countUnits(for: route))
+        let aliasSet = Set(aliases.map(\.label))
+        if Self.unitChoices.contains(current) || countSet.contains(current) || aliasSet.contains(current) {
+            return Self.unitChoices
+        }
+        return [current] + Self.unitChoices
     }
 
     // MARK: - Amount

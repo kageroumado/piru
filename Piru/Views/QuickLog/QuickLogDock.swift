@@ -89,13 +89,32 @@ enum DockDetentPolicy {
         hasExpandedRows: Bool,
         compactOutgrowsMedium: Bool = false,
         keepsSummary: Bool = false,
+        settleWhenCollapsed: Bool = false,
     ) -> PresentationDetent {
+        if settleWhenCollapsed, !hasExpandedRows, current == .medium || current == .large {
+            return compact
+        }
         let atSummary = current == QuickLogDockMetrics.peekDetent
         let staged: Set<PresentationDetent> = [compact, .medium, .large]
         let needsMove = wasCompact || atSummary || !staged.contains(current)
         guard needsMove else { return current }
         if hasExpandedRows { return compactOutgrowsMedium ? .large : .medium }
         return atSummary && keepsSummary ? current : compact
+    }
+
+    /// The selection for an empty tray. Collapses to the bare search pill
+    /// whenever the last staged dose leaves the tray outside search; keeps
+    /// browse height during incidental refreshes while the user is browsing.
+    static func emptySelection(
+        current: PresentationDetent,
+        searchActive: Bool,
+        collapseToPeek: Bool,
+    ) -> PresentationDetent {
+        if searchActive { return .large }
+        if collapseToPeek { return QuickLogDockMetrics.peekDetent }
+        return QuickLogDockMetrics.emptyDetents.contains(current)
+            ? current
+            : QuickLogDockMetrics.peekDetent
     }
 }
 
@@ -195,6 +214,7 @@ struct QuickLogDock: View {
     @Binding var detents: Set<PresentationDetent>
 
     let onCreateCustom: () -> Void
+    var onScan: (() -> Void)?
     let onCommit: () -> Void
 
     @FocusState private var searchFocused: Bool
@@ -334,6 +354,12 @@ struct QuickLogDock: View {
                 searchText: $searchText,
                 searchActive: searchActive,
                 searchFocused: $searchFocused,
+                onScan: onScan.map { scan in
+                    {
+                        searchFocused = false
+                        scan()
+                    }
+                },
                 onCancel: cancelSearch,
             )
             .padding(.horizontal, Spacing.xxl)
@@ -360,10 +386,11 @@ struct QuickLogDock: View {
                         onCreateCustom()
                     },
                     onDidStage: finishStagingFromSearch,
+                    onShowTray: cancelSearch,
                 )
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.top, Spacing.md)
-                .padding(.bottom, Spacing.xl)
+                .padding(.bottom, Spacing.xxl)
             }
             // Maps behavior: dragging up inside the dock resizes it first;
             // content scrolls only at the tallest detent. At accessibility
@@ -395,6 +422,7 @@ struct QuickLogDock: View {
                     tray: tray,
                     content: content,
                     isBare: isBare,
+                    searchActive: searchActive,
                     commitBarHeight: $commitBarHeight,
                     onCommit: onCommit,
                 )
@@ -543,7 +571,7 @@ struct QuickLogDock: View {
         bookkeeping.fitCheckGeneration &+= 1
         let generation = bookkeeping.fitCheckGeneration
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: .milliseconds(250))
             guard generation == bookkeeping.fitCheckGeneration,
                   detent == .medium, !searchActive, !tray.expandedItemIDs.isEmpty,
                   geometry.contentOverflows
@@ -553,28 +581,24 @@ struct QuickLogDock: View {
     }
 
     private func handleExpandedItemsChanged() {
-        guard !tray.expandedItemIDs.isEmpty,
-              detent == QuickLogDockMetrics.peekDetent || detent == bookkeeping.compactDetent
-        else { return }
-        // Through the shared refresh, not a bare `.medium` move: an expansion
-        // that arrives in the same transaction as the staging (the sliders
-        // pill, a library card) races the staging handlers, and only one
-        // ``applyDetents`` wins — so every contender must resolve `.medium`.
-        refreshDetents()
+        guard !tray.isEmpty else { return }
+        if !tray.expandedItemIDs.isEmpty {
+            guard detent == QuickLogDockMetrics.peekDetent || detent == bookkeeping.compactDetent else { return }
+            // Through the shared refresh, not a bare `.medium` move: an expansion
+            // that arrives in the same transaction as the staging (the sliders
+            // pill, a library card) races the staging handlers, and only one
+            // ``applyDetents`` wins — so every contender must resolve `.medium`.
+            refreshDetents()
+        } else if !searchActive, detent == .medium || detent == .large {
+            refreshDetents(settleWhenCollapsed: true)
+        }
     }
 
     private func handleTrayEmptinessChanged() {
-        // Only arm the suppression when the dock is headed for the bare pill.
-        // ``refreshDetents()`` keeps the current selection whenever it is
-        // already a valid empty-tray detent (`.medium` and `.large` are), so
-        // deleting the last dose there moves nothing and `detentChanged` never
-        // runs. A flag armed anyway never clears and unmounts the browse face:
-        // a blank half-height sheet with only a search bar, recoverable only by
-        // closing the cover.
-        awaitingBareCollapse = tray.isEmpty && !searchActive
-            && !QuickLogDockMetrics.emptyDetents.contains(detent)
+        let shouldCollapse = tray.isEmpty && !searchActive
+        awaitingBareCollapse = shouldCollapse && detent != QuickLogDockMetrics.peekDetent
         if tray.isEmpty { unrevealedItemIDs.removeAll() }
-        refreshDetents()
+        refreshDetents(collapseIfEmpty: shouldCollapse)
     }
 
     private func handleAppear() {
@@ -645,23 +669,28 @@ struct QuickLogDock: View {
     /// generation guard, so all of them must compute the same answer — which
     /// is why the selection rule lives in ``DockDetentPolicy`` and not in the
     /// individual handlers.
-    private func refreshDetents(onSettled: (() -> Void)? = nil) {
+    private func refreshDetents(
+        collapseIfEmpty: Bool = false,
+        settleWhenCollapsed: Bool = false,
+        onSettled: (() -> Void)? = nil,
+    ) {
         if tray.isEmpty {
             bookkeeping.summaryHeld = false
             geometry.setCompactOverflows(false)
             bookkeeping.compactDetent = nil
             bookkeeping.compactValue = 0
             let target = QuickLogDockMetrics.emptyDetents
-            if target.contains(detent) || searchActive {
-                applyDetents(target, selecting: searchActive ? .large : detent, onSettled: onSettled)
-            } else {
-                applyDetents(
-                    target,
-                    selecting: QuickLogDockMetrics.peekDetent,
-                    height: QuickLogDockMetrics.peekHeight,
-                    onSettled: onSettled,
-                )
-            }
+            let selection = DockDetentPolicy.emptySelection(
+                current: detent,
+                searchActive: searchActive,
+                collapseToPeek: collapseIfEmpty,
+            )
+            applyDetents(
+                target,
+                selecting: selection,
+                height: selection == QuickLogDockMetrics.peekDetent ? QuickLogDockMetrics.peekHeight : nil,
+                onSettled: onSettled,
+            )
         } else {
             let wasCompact = bookkeeping.compactDetent != nil && detent == bookkeeping.compactDetent
             // Fresh staged-card term, not the mirrored @State: a handler can
@@ -688,6 +717,7 @@ struct QuickLogDock: View {
                 // stays folded; a first staging (one dose, or a whole routine
                 // at once) from the bare pill opens the tray.
                 keepsSummary: bookkeeping.summaryHeld,
+                settleWhenCollapsed: settleWhenCollapsed,
             )
             applyDetents(
                 target,
@@ -1008,9 +1038,14 @@ struct QuickLogDock: View {
                   newValue == .medium || newValue == .large,
                   tray.expandedItemIDs.isEmpty {
             Task { @MainActor in
-                // Growing the dock re-opens every staged editor.
-                withAnimation(.snappy) {
-                    tray.expandedItemIDs = Set(tray.staged.map(\.id))
+                // Growing the dock opens one row for editing: any row still
+                // needing an amount first, else the most recently staged row.
+                let targetID = tray.staged.first(where: { $0.totalAmount <= 0 && !$0.isUnknownAmount })?.id
+                    ?? tray.staged.last?.id
+                if let targetID {
+                    withAnimation(.snappy) {
+                        tray.expandedItemIDs = [targetID]
+                    }
                 }
             }
         }
@@ -1111,7 +1146,9 @@ struct QuickLogDock: View {
     private func finishStagingFromSearch() {
         guard searchActive else { return }
         Task { @MainActor in
-            tray.expandedItemIDs = Set(tray.staged.map(\.id))
+            if let newest = tray.staged.last {
+                tray.expandedItemIDs = [newest.id]
+            }
             searchFocused = false
             withAnimation(.snappy) {
                 searchActive = false

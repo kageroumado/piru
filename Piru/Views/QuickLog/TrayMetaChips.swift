@@ -7,9 +7,10 @@ import SwiftUI
 /// Tags. Rendered inside ``TrayCommitBar`` normally; at
 /// accessibility sizes the dock hosts them in the scroll content, stacked.
 ///
-/// An unset chip names its category ("Food", "Location"); a set one shows its
-/// value, tinted. When the row can't hold every label, labels drop one step at a
-/// time (``TrayChipFit``) rather than the row squeezing or wrapping.
+/// An unset chip names its category ("Food", "Location", "Tags"); a set one shows
+/// its value, tinted. When all labels fit (wide iPad or Mac), every chip shows
+/// its title; otherwise every unset secondary chip collapses together into
+/// uniform icon-only pills (``TrayChipFit``) while set chips keep their value.
 struct TrayMetaChips: View {
     @Bindable var model: DoseTrayModel
     /// Source of the tag suggestions and recent locations. A stable reference
@@ -43,7 +44,7 @@ struct TrayMetaChips: View {
                     whenChip
                     if showsMeal { TrayMealChip(model: model, showsLabel: true) }
                     locationChip(showsLabel: true)
-                    tagsChip
+                    tagsChip(showsLabel: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -67,16 +68,18 @@ struct TrayMetaChips: View {
     }
 
     private var row: some View {
-        let tier = fit.tier(showsMeal: showsMeal, mealSet: model.meal != nil, locationSet: model.location != nil)
+        let mealSet = model.meal != nil
+        let locationSet = model.location != nil
+        let tagsSet = !model.tags.isEmpty
+        let tier = fit.tier(showsMeal: showsMeal, mealSet: mealSet, locationSet: locationSet, tagsSet: tagsSet)
         return HStack(spacing: Spacing.md) {
             whenChip
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.when = $0 }
             if showsMeal {
-                TrayMealChip(model: model, showsLabel: TrayChipFit.mealShowsLabel(tier: tier, isSet: model.meal != nil))
+                TrayMealChip(model: model, showsLabel: TrayChipFit.showsLabel(tier: tier, isSet: mealSet))
             }
-            locationChip(showsLabel: TrayChipFit.locationShowsLabel(tier: tier, isSet: model.location != nil))
-            tagsChip
-                .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.tags = $0 }
+            locationChip(showsLabel: TrayChipFit.showsLabel(tier: tier, isSet: locationSet))
+            tagsChip(showsLabel: TrayChipFit.showsLabel(tier: tier, isSet: tagsSet))
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
@@ -96,6 +99,10 @@ struct TrayMetaChips: View {
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.locationLabeled = $0 }
             TrayChipFace(systemImage: "mappin.and.ellipse", title: nil, isSet: false)
                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.locationIcon = $0 }
+            TrayChipFace(systemImage: "tag", title: String(localized: "Tags"), isSet: !model.tags.isEmpty)
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.tagsLabeled = $0 }
+            TrayChipFace(systemImage: "tag", title: nil, isSet: false)
+                .onGeometryChange(for: CGFloat.self, of: \.size.width) { fit.tagsIcon = $0 }
         }
         .hidden()
         .allowsHitTesting(false)
@@ -198,23 +205,27 @@ struct TrayMetaChips: View {
 
     /// The least-used chip, last in the row and badged with the count once tags
     /// are set. Toggles live in an anchored popover.
-    private var tagsChip: some View {
+    private func tagsChip(showsLabel: Bool) -> some View {
         Button {
             showTagsPopover = true
         } label: {
-            TrayChipFace(systemImage: "tag", title: String(localized: "Tags"), isSet: !model.tags.isEmpty)
-                .overlay(alignment: .topTrailing) {
-                    if !model.tags.isEmpty {
-                        Text(verbatim: "\(model.tags.count)")
-                            .font(.caption2.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .frame(minWidth: 17, minHeight: 17)
-                            .background(Theme.accent, in: Capsule())
-                            .offset(x: 4, y: -4)
-                    }
+            TrayChipFace(
+                systemImage: "tag",
+                title: showsLabel ? String(localized: "Tags") : nil,
+                isSet: !model.tags.isEmpty,
+            )
+            .overlay(alignment: .topTrailing) {
+                if !model.tags.isEmpty {
+                    Text(verbatim: "\(model.tags.count)")
+                        .font(.caption2.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 17, minHeight: 17)
+                        .background(Theme.accent, in: Capsule())
+                        .offset(x: 4, y: -4)
                 }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Tags")
@@ -302,15 +313,20 @@ struct TrayChipFace: View {
     let isSet: Bool
     var isBusy = false
 
+    @ScaledMetric(relativeTo: .subheadline) private var iconSlotWidth: CGFloat = 18
+
     var body: some View {
         HStack(spacing: 5) {
-            if isBusy {
-                ProgressView()
-                    .controlSize(.mini)
-            } else {
-                Image(systemName: systemImage)
-                    .imageScale(.small)
+            Group {
+                if isBusy {
+                    ProgressView()
+                        .controlSize(.mini)
+                } else {
+                    Image(systemName: systemImage)
+                        .imageScale(.small)
+                }
             }
+            .frame(minWidth: title == nil ? iconSlotWidth : nil)
             if let title {
                 CappedWidthLayout(maxWidth: TrayChipFit.titleMaxWidth) {
                     Text(title)
@@ -319,7 +335,7 @@ struct TrayChipFace: View {
             }
         }
         .sectionLabel()
-        .padding(.horizontal, 14)
+        .padding(.horizontal, title == nil ? Spacing.xl : 14)
         .padding(.vertical, Spacing.lg)
         .background(
             isSet ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
@@ -349,45 +365,44 @@ struct CappedWidthLayout: Layout {
 
 // MARK: - Fit
 
-/// Which chip titles the row can afford, measured rather than guessed so it holds
-/// in every language and text size. Tiers, each dropping one more set of titles:
-/// 0 every title; 1 an unset Location's (the longest category word); 2 every unset
-/// chip's; 3 every collapsible chip's. When never collapses: the time is the one
-/// value the dock is always asked.
+/// Which secondary chip titles the row can afford, measured rather than guessed
+/// so it holds in every language and text size. Symmetrical all-or-nothing tiers:
+/// 0 every secondary chip shows its title (wide iPad/Mac or ample room);
+/// 1 every unset secondary chip collapses together to a uniform icon-only pill
+/// while set chips keep their value; 2 every secondary chip is icon-only.
+/// When never collapses: the time is the one value the dock is always asked.
 struct TrayChipFit: Equatable {
     static let titleMaxWidth: CGFloat = 140
 
     var available: CGFloat = 0
     var when: CGFloat = 0
-    var tags: CGFloat = 0
     var mealLabeled: CGFloat = 0
     var mealIcon: CGFloat = 0
     var locationLabeled: CGFloat = 0
     var locationIcon: CGFloat = 0
+    var tagsLabeled: CGFloat = 0
+    var tagsIcon: CGFloat = 0
 
-    static func mealShowsLabel(tier: Int, isSet: Bool) -> Bool {
-        tier <= 1 || (isSet && tier < 3)
-    }
-
-    static func locationShowsLabel(tier: Int, isSet: Bool) -> Bool {
-        tier == 0 || (isSet && tier < 3)
+    static func showsLabel(tier: Int, isSet: Bool) -> Bool {
+        tier == 0 || (isSet && tier == 1)
     }
 
     /// The first tier whose row fits; tier 0 until the row has been measured.
-    func tier(showsMeal: Bool, mealSet: Bool, locationSet: Bool) -> Int {
+    func tier(showsMeal: Bool, mealSet: Bool, locationSet: Bool, tagsSet: Bool) -> Int {
         guard available > 0 else { return 0 }
-        for tier in 0 ... 2 where width(tier: tier, showsMeal: showsMeal, mealSet: mealSet, locationSet: locationSet) <= available {
+        for tier in 0 ... 1 where width(tier: tier, showsMeal: showsMeal, mealSet: mealSet, locationSet: locationSet, tagsSet: tagsSet) <= available {
             return tier
         }
-        return 3
+        return 2
     }
 
-    func width(tier: Int, showsMeal: Bool, mealSet: Bool, locationSet: Bool) -> CGFloat {
-        var chips = [when, tags]
+    func width(tier: Int, showsMeal: Bool, mealSet: Bool, locationSet: Bool, tagsSet: Bool) -> CGFloat {
+        var chips = [when]
         if showsMeal {
-            chips.append(Self.mealShowsLabel(tier: tier, isSet: mealSet) ? mealLabeled : mealIcon)
+            chips.append(Self.showsLabel(tier: tier, isSet: mealSet) ? mealLabeled : mealIcon)
         }
-        chips.append(Self.locationShowsLabel(tier: tier, isSet: locationSet) ? locationLabeled : locationIcon)
+        chips.append(Self.showsLabel(tier: tier, isSet: locationSet) ? locationLabeled : locationIcon)
+        chips.append(Self.showsLabel(tier: tier, isSet: tagsSet) ? tagsLabeled : tagsIcon)
         return chips.reduce(0, +) + Spacing.md * CGFloat(chips.count - 1)
     }
 }

@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import VisionKit
 import WidgetKit
 
 #if canImport(UIKit)
@@ -72,6 +71,9 @@ struct QuickLogView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @Environment(\.profileDirectory) private var directory
+    #if os(iOS)
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     /// Recent dose history only (since ``historyCutoff``), newest-first — every
     /// consumer (`rebuildEntryDerived`, the notification check) relies on the
@@ -221,48 +223,57 @@ struct QuickLogView: View {
                 // presentation update.
                 .background(QuickLogLibrarySearch(searchText: $searchText, content: content))
         }
-        #if os(iOS)
-        // The staging dock: a native detented sheet over this cover, mounted
-        // for the cover's whole lifetime (never dismissible — it's the
-        // staging basket). Sheets launched from quick log (custom-substance
-        // form, favorites editor) stack *on the dock*, not on the cover: the
-        // dock permanently occupies the cover's presentation slot, so a
-        // sibling sheet here would never present.
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { newValue in
-            containerHeight = newValue
-        }
-        .sheet(isPresented: $dockPresented) {
-            DockSheetHost(
+    }
+
+    private var usesSplitLayout: Bool {
+        #if os(macOS)
+            true
+        #elseif os(iOS)
+            horizontalSizeClass == .regular
+        #else
+            false
+        #endif
+    }
+
+    /// The screen under the shared data plumbing: in compact width the card list
+    /// a detented dock floats over; on wide surfaces (macOS, iPad regular width,
+    /// unfolded iPhone Duo) one two-pane layout holding the cards, search, and
+    /// staged tray side by side (``QuickLogSplitLayout``).
+    @ViewBuilder
+    private var page: some View {
+        #if os(macOS)
+            QuickLogSplitLayout(
                 tray: tray,
                 content: content,
-                containerHeight: containerHeight,
-                geometry: dockGeometry,
                 searchText: $searchText,
-                searchActive: $searchActive,
                 showCustomForm: $showCustomForm,
                 showEditSheet: $showEditSheet,
                 showScanner: $showScanner,
                 onCommit: commitTray,
             )
-        }
+        #else
+            #if os(iOS)
+                if usesSplitLayout {
+                    QuickLogSplitLayout(
+                        tray: tray,
+                        content: content,
+                        searchText: $searchText,
+                        showCustomForm: $showCustomForm,
+                        showEditSheet: $showEditSheet,
+                        showScanner: $showScanner,
+                        onCommit: commitTray,
+                    )
+                } else {
+                    compactPage
+                }
+            #else
+                compactPage
+            #endif
         #endif
     }
 
-    /// The screen under the shared data plumbing: on iOS the card list a
-    /// detented dock floats over; on macOS one two-pane window that holds the
-    /// cards, search and the staged tray side by side (``QuickLogMacLayout``).
-    @ViewBuilder
-    private var page: some View {
-        #if os(macOS)
-            QuickLogMacLayout(
-                tray: tray,
-                content: content,
-                searchText: $searchText,
-                showCustomForm: $showCustomForm,
-                showEditSheet: $showEditSheet,
-                onCommit: commitTray,
-            )
-        #else
+    #if !os(macOS)
+        private var compactPage: some View {
             ScrollView {
                 // The scroll content is a closure-free child, so a re-run of
                 // this body doesn't cascade into every card.
@@ -317,24 +328,30 @@ struct QuickLogView: View {
                             .accessibilityLabel("Edit routines and favorites")
                         }
                     }
-                    // The label scanner, split into its own glass group — point the
-                    // camera at a medication box to stage its substance and strength.
-                    #if canImport(UIKit)
-                        if DataScannerViewController.isSupported {
-                            ToolbarSpacer(.fixed, placement: .platformTopBarTrailing)
-                            ToolbarItem(placement: .platformTopBarTrailing) {
-                                Button {
-                                    showScanner = true
-                                } label: {
-                                    Image(systemName: "camera")
-                                }
-                                .accessibilityLabel("Scan a label")
-                            }
-                        }
-                    #endif
                 }
-        #endif
-    }
+            #if os(iOS)
+                // The staging dock: a native detented sheet over compact covers
+                // only (regular width uses ``QuickLogSplitLayout`` instead).
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { newValue in
+                    containerHeight = newValue
+                }
+                .sheet(isPresented: $dockPresented) {
+                    DockSheetHost(
+                        tray: tray,
+                        content: content,
+                        containerHeight: containerHeight,
+                        geometry: dockGeometry,
+                        searchText: $searchText,
+                        searchActive: $searchActive,
+                        showCustomForm: $showCustomForm,
+                        showEditSheet: $showEditSheet,
+                        showScanner: $showScanner,
+                        onCommit: commitTray,
+                    )
+                }
+            #endif
+        }
+    #endif
 
     // MARK: - Daily routine
 
@@ -495,7 +512,9 @@ struct QuickLogView: View {
                     librarySubstance: group.librarySubstance,
                     productName: group.stageProductName,
                 )
-                tray.expandedItemIDs = Set(tray.staged.map(\.id))
+                if let newest = tray.staged.last {
+                    tray.expandedItemIDs = [newest.id]
+                }
             }
             searchText = query
         }

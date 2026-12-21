@@ -73,3 +73,6 @@ Piru/Utilities/Perf/*
 # The Kaleidoscope skin's controls on the Skins page. Android wears no skin, so they never show;
 # Android/Views/Kaleidoscope+Android.swift stands in the two rows the page names.
 Piru/Views/Settings/KaleidoscopeControls.swift
+
+# Two-pane split Quick Log for macOS, iPad, and unfolded iPhone Duo; Android uses the inline dock.
+Piru/Views/QuickLog/QuickLogSplitLayout.swift

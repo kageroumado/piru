@@ -120,7 +120,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: match.displayName,
-                source: String(localized: "Library"),
+                source: nil,
                 tint: match.substance.category.color,
                 detail: substanceDetail(match.substance, matchedAlias: match.matchedAlias),
             )
@@ -184,7 +184,7 @@ struct QuickLogSearchResults: View {
     private func resultRow(
         result: QuickLogSearchResult,
         name: String,
-        source: String,
+        source: String?,
         tint: Color,
         detail: String?,
     ) -> some View {
@@ -206,8 +206,10 @@ struct QuickLogSearchResults: View {
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                         Spacer(minLength: 0)
-                        Text(source)
-                            .captionSecondary()
+                        if let source {
+                            Text(source)
+                                .captionSecondary()
+                        }
                     }
                     // The detail line always renders (a space when absent),
                     // so the title sits at the same height in every row.

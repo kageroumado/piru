@@ -146,6 +146,25 @@ struct DoseTrayModelTests {
         #expect(!tray.staged[0].wantsAmountFocus)
     }
 
+    @Test
+    func `Opening a second row collapses the first (single-open accordion)`() {
+        let tray = DoseTrayModel()
+        stage(tray, "Caffeine", amount: 100)
+        stage(tray, "Memantine", amount: 20)
+        let first = tray.staged[0]
+        let second = tray.staged[1]
+
+        tray.openForEditing(first.id)
+        #expect(tray.expandedItemIDs == [first.id])
+
+        tray.openForEditing(second.id)
+        #expect(tray.expandedItemIDs == [second.id])
+
+        tray.stageDraft(substance: "Melatonin", route: .oral, unit: "mg", tint: nil, librarySubstance: nil)
+        let third = tray.staged[2]
+        #expect(tray.expandedItemIDs == [third.id])
+    }
+
     /// Two different substances are two rows, each visible to the card snapshot —
     /// the "Log 2 Doses" button counts rows, and every counted row needs a card.
     @Test

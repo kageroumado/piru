@@ -89,4 +89,34 @@ struct QuickLogDockDetentTests {
         )
         #expect(selection == current)
     }
+
+    /// Collapsing the last open editor at medium or large settles back down to
+    /// compact so the dock doesn't strand empty space below the collapsed card.
+    @Test(arguments: [PresentationDetent.medium, .large])
+    func `collapsing the last open editor settles to compact`(current: PresentationDetent) {
+        let selection = DockDetentPolicy.stagedSelection(
+            current: current, wasCompact: false, compact: compact, hasExpandedRows: false,
+            settleWhenCollapsed: true,
+        )
+        #expect(selection == compact)
+    }
+
+    /// Deleting the last staged dose at medium or large collapses to the bare
+    /// search pill rather than stranding the user in full-screen browse.
+    @Test(arguments: [PresentationDetent.medium, .large])
+    func `emptying the tray collapses to peek outside search`(current: PresentationDetent) {
+        let selection = DockDetentPolicy.emptySelection(
+            current: current, searchActive: false, collapseToPeek: true,
+        )
+        #expect(selection == peek)
+    }
+
+    /// An active search stays at large even when the tray empties.
+    @Test
+    func `emptying the tray during search stays at large`() {
+        let selection = DockDetentPolicy.emptySelection(
+            current: .large, searchActive: true, collapseToPeek: true,
+        )
+        #expect(selection == .large)
+    }
 }

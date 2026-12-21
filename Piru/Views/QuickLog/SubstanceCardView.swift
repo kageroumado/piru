@@ -58,6 +58,9 @@ struct SubstanceCardView: View, Equatable {
     /// (substance|route) groups showing their full chip set instead of the
     /// single folded row.
     @State private var expandedGroups: Set<String> = []
+    /// Active route on multi-route cards; defaults to `card.routes.first` (most
+    /// recently used) so each card renders one chip row at a time.
+    @State private var selectedRoute: RouteOfAdministration?
 
     private var color: Color {
         card.tint?.color ?? .gray
@@ -173,7 +176,7 @@ struct SubstanceCardView: View, Equatable {
 
             inventoryHint
 
-            ForEach(card.routes) { group in
+            if let group = activeRouteGroup {
                 routeSection(group)
             }
         }
@@ -218,9 +221,18 @@ struct SubstanceCardView: View, Equatable {
         return "\(SharedOwnerTag.attribution(for: owner)) · \(amount)"
     }
 
+    private var activeRouteGroup: SubstanceGroup? {
+        if let selectedRoute, let match = card.routes.first(where: { $0.route == selectedRoute }) {
+            return match
+        }
+        return card.routes.first
+    }
+
     private func routeSection(_ group: SubstanceGroup) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            if showsRouteLabel(group) {
+            if card.routes.count > 1 {
+                routeSwitcher(active: group)
+            } else if showsRouteLabel(group) {
                 Text(group.route.localizedName)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
@@ -229,6 +241,51 @@ struct SubstanceCardView: View, Equatable {
 
             doseChips(for: group)
         }
+    }
+
+    /// Compact inline route switcher for multi-route cards, keeping the card to
+    /// one chip row while flagging any staged doses on sibling routes.
+    private func routeSwitcher(active: SubstanceGroup) -> some View {
+        let otherStaged = card.routes
+            .filter { $0.route != active.route }
+            .reduce(0) { $0 + stagedCounts.totalCount(for: $1.route) }
+        return Menu {
+            ForEach(card.routes) { option in
+                let routeCount = stagedCounts.totalCount(for: option.route)
+                Button {
+                    withAnimation(.snappy) { selectedRoute = option.route }
+                } label: {
+                    let routeTitle = String(localized: option.route.localizedName)
+                    let labelText = routeCount > 0 ? "\(routeTitle) (\(routeCount))" : routeTitle
+                    if option.route == active.route {
+                        Label(labelText, systemImage: "checkmark")
+                    } else {
+                        Text(labelText)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(active.route.localizedName)
+                if otherStaged > 0 {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                }
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Theme.secondaryLabel)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.xs)
+            .background(Color.platformSecondarySystemFill, in: skinChipShape())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Route: \(String(localized: active.route.localizedName))")
+        .accessibilityHint("Switches between logged routes for this substance")
     }
 
     /// The route earns its line only when it tells the reader something: the
@@ -270,12 +327,12 @@ struct SubstanceCardView: View, Equatable {
                 // the one that stages an amount of your own. The word goes in
                 // translated: Skip drops an interpolated system image from the
                 // catalog key, so "%@ Custom" would miss on Android.
-                Text("\(Image(systemName: "pencil")) \(String(localized: "Custom"))")
+                Text("\(Image(systemName: "slider.horizontal.3")) \(String(localized: "Custom"))")
                     .font(OneRowChipMetrics.font)
                     .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
                     .padding(.vertical, OneRowChipMetrics.verticalPadding)
-                    .background(.tint.opacity(Theme.Opacity.tint))
-                    .foregroundStyle(.tint)
+                    .background(Color.platformSecondarySystemFill)
+                    .foregroundStyle(Theme.secondaryLabel)
                     .clipShape(skinChipShape())
             }
             .buttonStyle(.plain)

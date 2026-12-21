@@ -17,7 +17,7 @@ diff --git a/Piru/Views/QuickLog/QuickLogSupport.swift b/Piru/Views/QuickLog/Qui
 index 04eff986..1c3d0519 100644
 --- a/Piru/Views/QuickLog/QuickLogSupport.swift
 +++ b/Piru/Views/QuickLog/QuickLogSupport.swift
-@@ -90,6 +90,8 @@ struct DockSheetHost: View {
+@@ -94,6 +94,8 @@ struct DockSheetHost: View {
          // Routine…) present here, stacked on the dock — the dock occupies
          // the cover's only presentation slot, so they can't present there.
          .hostsNestedNavigatorSheets(navigator)
@@ -26,19 +26,19 @@ index 04eff986..1c3d0519 100644
          .presentationDetents(detents, selection: $detent)
          // At every height, never `upThrough: .medium`: a tall staged stack sets
          // its compact detent above medium, and past that threshold the sheet
-@@ -103,6 +105,7 @@ struct DockSheetHost: View {
+@@ -107,6 +109,7 @@ struct DockSheetHost: View {
          )
          .presentationBackground { Color.clear }
          .interactiveDismissDisabled()
 +        #endif
      }
  
-     /// Stage a scanned label as a complete dose — the strength read off the box
+     private var scanAction: (() -> Void)? {
 diff --git a/Piru/Views/QuickLog/QuickLogView.swift b/Piru/Views/QuickLog/QuickLogView.swift
 index 0891a67b..abf62256 100644
 --- a/Piru/Views/QuickLog/QuickLogView.swift
 +++ b/Piru/Views/QuickLog/QuickLogView.swift
-@@ -302,11 +302,48 @@ struct QuickLogView: View {
+@@ -321,11 +321,48 @@ struct QuickLogView: View {
              // Staging haptics live in a leaf, not this body: reading the tick
              // counters here would re-run the whole `QuickLogView.body` on
              // every stage/increment.
@@ -87,9 +87,11 @@ index 0891a67b..abf62256 100644
              #if canImport(UIKit)
                  .background(CoverAccessibilityUnmasker())
              #endif
-@@ -376,6 +413,16 @@ struct QuickLogView: View {
-         #endif
-     }
+@@ -351,6 +388,16 @@ struct QuickLogView: View {
+                 }
+             #endif
+         }
+     #endif
  
 +    #if os(Android)
 +        /// The height the dock's detent gives it on iOS: the search pill alone, room for the
@@ -102,5 +104,3 @@ index 0891a67b..abf62256 100644
 +    #endif
 +
      // MARK: - Daily routine
- 
-     /// Cheap change-signature for the group pills' inputs (tiny N), used to

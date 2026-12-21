@@ -15,10 +15,17 @@ extension StagedDose {
         meal: MealState? = nil,
         location: PickedLocation? = nil,
     ) -> DoseEntry {
-        DoseEntry(
+        let resolved: (amount: Double, unit: String) = if isUnknownAmount {
+            (0, unit)
+        } else if let alias = librarySubstance?.unitAliases.first(where: { $0.label == unit }) {
+            (totalAmount * alias.amountPerUnit, alias.unit)
+        } else {
+            (totalAmount, unit)
+        }
+        return DoseEntry(
             substance: substanceName,
-            amount: isUnknownAmount ? 0 : totalAmount,
-            unit: unit,
+            amount: resolved.amount,
+            unit: resolved.unit,
             route: route,
             saltForm: saltForm,
             isomer: isomer,

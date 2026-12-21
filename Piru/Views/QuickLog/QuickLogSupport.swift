@@ -1,6 +1,9 @@
 import OSLog
 import SwiftData
 import SwiftUI
+#if canImport(UIKit)
+    import VisionKit
+#endif
 import WidgetKit
 
 /// The dock sheet's content root: owns the detent state and applies the
@@ -59,6 +62,7 @@ struct DockSheetHost: View {
             detent: $detent,
             detents: $detents,
             onCreateCustom: { showCustomForm = true },
+            onScan: scanAction,
             onCommit: onCommit,
         )
         .sheet(isPresented: $showCustomForm, onDismiss: onCustomFormDismiss) {
@@ -103,6 +107,14 @@ struct DockSheetHost: View {
         )
         .presentationBackground { Color.clear }
         .interactiveDismissDisabled()
+    }
+
+    private var scanAction: (() -> Void)? {
+        #if canImport(UIKit)
+            DataScannerViewController.isSupported ? { showScanner = true } : nil
+        #else
+            nil
+        #endif
     }
 
     /// Stage a scanned label as a complete dose — the strength read off the box

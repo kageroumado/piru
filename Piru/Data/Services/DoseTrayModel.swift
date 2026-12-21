@@ -38,6 +38,13 @@ struct StagedChipCounts: Equatable {
     func count(route: RouteOfAdministration, amount: Double, unit: String) -> Int {
         counts[StagedChipKey(route: route, unit: unit, amountKey: DoseTrayModel.displayKey(amount))] ?? 0
     }
+
+    /// Total staged chip count across all doses on `route`.
+    func totalCount(for route: RouteOfAdministration) -> Int {
+        counts.reduce(0) { sum, entry in
+            entry.key.route == route ? sum + entry.value : sum
+        }
+    }
 }
 
 // MARK: - Tray Model
@@ -64,8 +71,8 @@ final class DoseTrayModel {
     /// The people already marked in the live session, which a log at ``time`` joins: the With chip
     /// shows them checked, and a log that opens a session of its own marks them there too.
     var inSession: Set<UUID> = []
-    /// Every staged dose the user has opened inline — multiple can stay
-    /// expanded at once, so a complex stack can be composed in one pass.
+    /// The staged dose currently open inline for editing — at most one row
+    /// stays expanded at a time so the dock never overflows with stacked editors.
     var expandedItemIDs: Set<UUID> = []
 
     /// Haptic triggers — bumped on discrete staging events so the view can
@@ -625,14 +632,14 @@ final class DoseTrayModel {
         )
     }
 
-    /// Open a staged row for editing on the user's behalf: expands it and, with
-    /// `focusesAmount`, asks the editor to focus the amount field (see
-    /// ``StagedDose/wantsAmountFocus``).
+    /// Open a staged row for editing on the user's behalf: collapses any
+    /// sibling editor so one row is open at a time, and with `focusesAmount`
+    /// asks the editor to focus the amount field (see ``StagedDose/wantsAmountFocus``).
     func openForEditing(_ id: UUID, focusesAmount: Bool = true) {
         if focusesAmount, let index = staged.firstIndex(where: { $0.id == id }) {
             staged[index].wantsAmountFocus = true
         }
-        expandedItemIDs.insert(id)
+        expandedItemIDs = [id]
     }
 
     /// Stage a draft (from search / the sliders pill) and open it for editing.
@@ -686,7 +693,7 @@ final class DoseTrayModel {
         )
         draft.wantsAmountFocus = focusesAmount
         staged.append(draft)
-        expandedItemIDs.insert(draft.id)
+        expandedItemIDs = [draft.id]
         stageTick += 1
         syncEmptiness()
     }

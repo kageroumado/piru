@@ -114,15 +114,34 @@ struct StagedDoseStepperBlock: View {
     @Bindable var model: StagedDoseEditorModel
     let namespace: Namespace.ID
     var amountFocus: FocusState<Bool>.Binding
+    /// Switches a generic mass dose into volumetric solution entry from inside
+    /// the unit menu; `nil` when native by-volume controls or non-solution units apply.
+    var onMeasureByVolume: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
 
-    /// Stepper increment anchored to the substance's reference dose when the
-    /// library knows one (LSD → 10 µg, pregabalin → 25 mg), falling back to a
-    /// magnitude table for unknowns.
+    private var unitAliases: [UnitAlias] {
+        item.librarySubstance?.unitAliases ?? []
+    }
+
+    /// Stepper increment: whole count (1) for count units and colloquial aliases,
+    /// otherwise anchored to the substance's reference dose when known.
     private var amountStep: Double {
-        DoseStepping.step(referenceDose: item.referenceDose, amount: item.amount)
+        if StagedDoseEditorModel.isCountUnit(item.unit, aliases: unitAliases) {
+            return 1
+        }
+        return DoseStepping.step(referenceDose: item.referenceDose, amount: item.amount)
+    }
+
+    /// Equivalent canonical mass when the user picked a colloquial alias unit
+    /// ("2 drink" → "= 28 g").
+    private var aliasBreakdown: String? {
+        guard item.totalAmount > 0,
+              let alias = unitAliases.first(where: { $0.label == item.unit })
+        else { return nil }
+        let mass = item.totalAmount * alias.amountPerUnit
+        return "= \(mass.doseFormatted) \(alias.unit)"
     }
 
     var body: some View {
@@ -157,9 +176,9 @@ struct StagedDoseStepperBlock: View {
                     .foregroundStyle(Color.Semantic.Caution.text)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-            } else if item.breakdownLabel != nil || item.doseLevel != nil {
+            } else if item.breakdownLabel != nil || aliasBreakdown != nil || item.doseLevel != nil {
                 StagedDoseReadout(
-                    breakdown: item.breakdownLabel.map { "= \($0) \(item.unit)" },
+                    breakdown: aliasBreakdown ?? item.breakdownLabel.map { "= \($0) \(item.unit.unitDisplay(for: item.totalAmount))" },
                     level: item.doseLevel,
                 )
             }
@@ -186,8 +205,15 @@ struct StagedDoseStepperBlock: View {
             // composited on top (which keeps its own "Dose unit" label).
             .accessibilityLabel("Amount")
             .overlay(alignment: .trailing) {
-                StagedDoseUnitMenu(unit: $item.unit, choices: model.unitMenuChoices(current: item.unit))
-                    .padding(.trailing, Spacing.xl)
+                StagedDoseUnitMenu(
+                    unit: $item.unit,
+                    amount: item.totalAmount,
+                    standardChoices: model.standardUnitChoices(current: item.unit, route: item.route, aliases: unitAliases),
+                    countChoices: StagedDoseEditorModel.countUnits(for: item.route),
+                    aliases: unitAliases,
+                    onMeasureByVolume: onMeasureByVolume,
+                )
+                .padding(.trailing, Spacing.xl)
             }
             .trayMorph(id: "amount-\(item.id)", in: namespace, isSource: false)
     }
@@ -204,17 +230,23 @@ struct StagedDoseStepperBlock: View {
     }
 }
 
-/// The unit picker overlaid on the amount field.
+/// The unit picker overlaid on the amount field: standard mass/volume units,
+/// route-appropriate count units (puffs, hits, cigarettes, tabs…), substance
+/// unit aliases, and the volumetric solution toggle when available.
 struct StagedDoseUnitMenu: View {
     @Binding var unit: String
-    let choices: [String]
+    let amount: Double
+    let standardChoices: [String]
+    let countChoices: [String]
+    let aliases: [UnitAlias]
+    var onMeasureByVolume: (() -> Void)?
 
     var body: some View {
         // Decoupled + fixed-size like the route pill: as a `Menu` label the
         // UIKit button sized "mg" outside the transaction, so the amount field's
         // morph squeezed it into two stacked letters ("m / g") mid-flight.
         HStack(spacing: Spacing.xxs) {
-            Text(unit)
+            Text(unit.unitDisplay(for: amount > 0 ? amount : 2))
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.semibold))
         }
@@ -224,14 +256,30 @@ struct StagedDoseUnitMenu: View {
         .accessibilityHidden(true)
         .overlay {
             Menu {
-                ForEach(choices, id: \.self) { choice in
-                    Button {
-                        unit = choice
-                    } label: {
-                        if choice == unit {
-                            Label(choice, systemImage: "checkmark")
-                        } else {
-                            Text(choice)
+                Section {
+                    ForEach(standardChoices, id: \.self) { choice in
+                        unitButton(choice, title: choice.unitChoiceLabel)
+                    }
+                }
+                if !countChoices.isEmpty {
+                    Section("Count") {
+                        ForEach(countChoices, id: \.self) { choice in
+                            unitButton(choice, title: choice.unitChoiceLabel)
+                        }
+                    }
+                }
+                if !aliases.isEmpty {
+                    Section("Custom Units") {
+                        ForEach(aliases, id: \.label) { alias in
+                            let detail = "\(alias.label) (\(alias.amountPerUnit.doseFormatted) \(alias.unit))"
+                            unitButton(alias.label, title: detail)
+                        }
+                    }
+                }
+                if let onMeasureByVolume {
+                    Section {
+                        Button(action: onMeasureByVolume) {
+                            Label("Measure by volume…", systemImage: "drop")
                         }
                     }
                 }
@@ -239,7 +287,19 @@ struct StagedDoseUnitMenu: View {
                 Color.clear.contentShape(Rectangle())
             }
             .accessibilityLabel("Dose unit")
-            .accessibilityValue(unit)
+            .accessibilityValue(unit.unitDisplay(for: amount > 0 ? amount : 2))
+        }
+    }
+
+    private func unitButton(_ choice: String, title: String) -> some View {
+        Button {
+            unit = choice
+        } label: {
+            if choice == unit {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
         }
     }
 }

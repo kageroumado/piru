@@ -15,6 +15,9 @@ struct DockSearchBar: View {
     @Binding var searchText: String
     let searchActive: Bool
     @FocusState.Binding var searchFocused: Bool
+    /// Box-label scanner grouped inside the search capsule on supported iOS
+    /// devices; `nil` hides the scan button (macOS or unsupported hardware).
+    var onScan: (() -> Void)?
     let onCancel: () -> Void
 
     @Environment(\.colorSchemeContrast) private var contrast
@@ -40,6 +43,16 @@ struct DockSearchBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
+                } else if let onScan {
+                    Button(action: onScan) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.body)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .frame(minWidth: 30, minHeight: 30)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Scan a label")
                 }
             }
             .padding(.horizontal, 14)
