@@ -64,6 +64,14 @@ nonisolated struct ArcadeDragon: Sendable {
 
     private var card: Int { book.index }
 
+    /// The field was resized: his head and the path behind it move with
+    /// it (`move`), and his scales are laid along it again.
+    mutating func remap(_ move: (CGPoint) -> CGPoint) {
+        head = move(head)
+        for i in trail.indices { trail[i] = move(trail[i]) }
+        layBody()
+    }
+
     private mutating func layBody() {
         for i in 0 ..< Self.segments {
             body[i] = spine(min(trail.count - 1, (i + 1) * Self.spacing))

@@ -189,9 +189,10 @@ nonisolated struct ArcadeSnake {
     var nextFood: Cell?
     var nextKind = ArcadeFruit.normal
     var growth = 0
-    let cols: Int, rows: Int
+    /// Set at the start and when the field is resized (`ArcadeGame.remap`).
+    var cols: Int, rows: Int
     /// The fruit lands in the sky, above the horizon.
-    let skyRows: Int
+    var skyRows: Int
 
     /// `bit`: a bite out of a fruit that takes more than one.
     enum Outcome { case moved, ate, bit, crashed(at: CGPoint) }

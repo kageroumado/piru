@@ -19,7 +19,9 @@ final class ArcadeGame {
     typealias Burst = ArcadeBurst
     typealias Diver = ArcadeRules.Diver
 
-    let size: CGSize
+    /// The field: the window the round fills. It follows the window
+    /// (`resize(to:)`), so a fold, a turn or a resize carries the round on.
+    private(set) var size: CGSize
     let arcade: SkinArcade
 
     /// The pilot is flying: the round cannot be lost, the fruit cannot be
@@ -286,6 +288,17 @@ final class ArcadeGame {
         for i in formation.members.indices { formation.members[i].alive = false }
         divers = []
         nextFormationAt = nil
+    }
+
+    /// The window changed: the round goes on at `new` as if it had been
+    /// opened at it (`remap(from:)`). A size comparison until it does.
+    func resize(to new: CGSize) {
+        guard new != size, new.width > 0, new.height > 0 else { return }
+        let old = size
+        size = new
+        let move = Self.mover(from: old, to: new)
+        for i in floats.indices { floats[i].p = move(floats[i].p) }
+        remap(from: old)
     }
 
     // MARK: Checkpoints
