@@ -256,6 +256,7 @@ struct SharingDirectionLines: View {
 
     var body: some View {
         switch state.sees {
+        case .everything where state.isTogether: Text("Always together")
         case .everything: Text("Sees everything")
         case .sessions: Text("Sees sessions with them")
         case nil: EmptyView()

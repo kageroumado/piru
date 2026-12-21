@@ -2,8 +2,9 @@ import Foundation
 import SwiftData
 
 /// The linked people the owner was with in a session of theirs (``SessionAudienceMember``): what
-/// Add People and the Journal's "Is your current session with…?" question change for a linked profile, and
-/// what the For chip sets when it logs for one during the owner's live session.
+/// Add People and the Journal's "Is your current session with…?" question change for a linked profile,
+/// what the For chip sets when it logs for one during the owner's live session, and what Always
+/// Together (``AlwaysTogether``) sets for someone on its own.
 ///
 /// Marking someone puts the session in a shared experience of the owner's
 /// (``Session/sharedExperienceID``), and their session from that time, in the journal they share
@@ -67,10 +68,20 @@ enum SessionAudience {
 
     /// Takes `person` out of `session` and saves. The session leaves its shared experience when
     /// nobody else is in it, and the Journal stops asking whether it is with them.
+    /// Someone Always Together (``AlwaysTogetherStore``) stays out of the session after.
     static func remove(_ person: UUID, from session: Session, directory: ProfileDirectory = .shared) throws {
         guard session.audiencePeople.contains(person) else { return }
-        session.removeFromAudience(person)
+        takeOut(person, from: session, directory: directory)
         TogetherQuestion.decline(session: session.id, person: person)
+        AlwaysTogetherStore.shared.keepOut(session: session.id, person: person)
+        try save(session, directory: directory)
+    }
+
+    /// Takes `person` out of `session` without saving, and the session out of its shared
+    /// experience when nobody else is in it. Records no answer: ending Always Together takes
+    /// people out this way, and the Journal may still ask about them later.
+    static func takeOut(_ person: UUID, from session: Session, directory: ProfileDirectory = .shared) {
+        session.removeFromAudience(person)
         if let experience = session.sharedExperienceID {
             leave(experience, person: person, directory: directory)
         }
@@ -79,7 +90,6 @@ enum SessionAudience {
         }) {
             session.sharedExperienceID = nil
         }
-        try save(session, directory: directory)
     }
 
     /// `person`'s session from the time of `session`, in the journal they share with the owner.

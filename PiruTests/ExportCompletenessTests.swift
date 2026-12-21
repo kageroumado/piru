@@ -340,6 +340,7 @@ private let excludedSettingKeys: [String: String] = [
     "watchMedChange": "watch sync bookkeeping",
     "watchMedUntake": "watch sync payload",
     "shareLimits": "when this device ends the shares it made; a restore elsewhere has no such shares to end",
+    "alwaysTogether": "who this device keeps in the owner's sessions and the marks it made; a restore elsewhere has no such pairings",
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
     "skinsPickerSeen": "prompt flag",
 ]

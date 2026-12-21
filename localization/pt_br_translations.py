@@ -4587,8 +4587,8 @@ PT_BR: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "Vocês estão juntos em uma sessão. Um momento para ver como cada um está.",
     "Next reminder at %@.": "Próximo lembrete: %@.",
     "No reminders left for this session.": "Não há mais lembretes para esta sessão.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Sincronizar por",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Compartilhar por",
     "Until Turned Off": "Até desativar",
     "6 Hours": "6 horas",
     "12 Hours": "12 horas",
@@ -4611,4 +4611,8 @@ PT_BR: dict[str, str] = {
     "Who's With You": "Quem está com você",
     "Ask About Sessions Together": "Perguntar sobre sessões juntos",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Quando alguém registrou algo perto do horário da sua sessão atual, e por perto se vocês dois registraram um lugar, o Diário pergunta se vocês estavam juntos.",
+    "Always Together": "Sempre juntos",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "Todos os registros, sessões e notas, e as doses de %@ aparecem nas suas sessões do mesmo horário.",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "As doses de %@ aparecem nas suas sessões assim que o diário de %@ for compartilhado com você.",
+    "Always together": "Sempre juntos",
 }

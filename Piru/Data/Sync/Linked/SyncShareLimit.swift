@@ -2,7 +2,7 @@ import Foundation
 import os
 import SwiftData
 
-/// How long a share lasts (Synchronize For): until it is turned off, or a set
+/// How long a share lasts (Sharing Duration): until it is turned off, or a set
 /// time, after which it ends by itself.
 nonisolated enum ShareDuration: Hashable, CaseIterable, Identifiable, Sendable {
     case untilOff
@@ -235,12 +235,15 @@ extension ShareLimitSweeper.Actions {
                 // Unpaired since: removing them already stopped the share.
                 guard ProfileDirectory.shared.person(id: person) != nil else { return true }
                 guard ProfileDirectory.shared.syncsOwnerJournal else { return false }
-                return await ShareLimitSweeper.stopSharing(person, status: { try await SyncCoordinator.shared.linkedStatus() }) { person in
+                let stopped = await ShareLimitSweeper.stopSharing(person, status: { try await SyncCoordinator.shared.linkedStatus() }) { person in
                     let model = SyncPeopleModel.shared
                     await model.load()
                     await model.stopSharing(with: person)
                     return model.failures[person] == nil && model.sees(person) == nil
                 }
+                // Always Together is a share of everything; it ends with the share.
+                if stopped { AlwaysTogether.stop(person) }
+                return stopped
             },
             removeFromSession: { sessionID, person in
                 let directory = ProfileDirectory.shared

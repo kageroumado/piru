@@ -89,7 +89,7 @@ final class AddPeopleModel {
     var states: [UUID: PersonState] = [:]
     /// The linked profiles the session is shared with.
     private(set) var audience: Set<UUID> = []
-    /// Synchronize For: how long the next linked person added stays in the session.
+    /// Sharing Duration: how long the next linked person added stays in the session.
     var duration = ShareDuration.untilOff
     var error: String?
 

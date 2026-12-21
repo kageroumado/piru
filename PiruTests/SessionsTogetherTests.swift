@@ -134,6 +134,109 @@ struct SessionsTogetherTests {
         #expect(TogetherQuestion.isEnabled(defaults))
     }
 
+    // MARK: - Always Together
+
+    private let reach = ExperienceReach(tolerance: 3600, horizon: 24 * 3600)
+
+    private func span(_ id: UUID = UUID(), hours: Double, length: Double = 2, people: Set<UUID> = []) -> SessionSpan {
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000 + hours * 3600)
+        return SessionSpan(id: id, window: DateInterval(start: start, duration: length * 3600), people: people)
+    }
+
+    private func toMark(
+        _ person: UUID, mine: [SessionSpan], theirs: [SessionSpan], marked: Set<UUID> = [], keptOut: Set<UUID> = [],
+        declined: Set<String> = [], apart: (SessionSpan, SessionSpan) -> Bool = { _, _ in false },
+    ) -> (mark: [UUID], takenOutElsewhere: [UUID]) {
+        AlwaysTogether.sessions(
+            toMark: person, mine: mine, theirs: theirs, marked: marked, keptOut: keptOut, declined: declined, reach: reach,
+            apart: apart,
+        )
+    }
+
+    /// Each of the owner's sessions they logged around gets them, and only those, in any order of
+    /// their journal.
+    @Test
+    func `Always Together marks the sessions they logged around`() {
+        let ely = UUID()
+        let together = span(hours: 0), later = span(hours: 48), alone = span(hours: 100)
+        let theirs = [span(hours: 47.5), span(hours: 300), span(hours: 1)]
+        let found = toMark(ely, mine: [together, later, alone], theirs: theirs)
+        #expect(found.mark == [together.id, later.id])
+        #expect(found.takenOutElsewhere.isEmpty)
+    }
+
+    /// The closest start wins among several of theirs in reach, as the Journal's question picks.
+    @Test
+    func `Always Together weighs the session of theirs that started closest`() {
+        let ely = UUID()
+        let mine = span(hours: 10)
+        let near = span(hours: 10.5), farther = span(hours: 8.5, length: 3)
+        var weighed: [UUID] = []
+        _ = toMark(ely, mine: [mine], theirs: [farther, near]) { _, theirs in
+            weighed.append(theirs.id)
+            return false
+        }
+        #expect(weighed == [near.id])
+    }
+
+    /// A session they are already in, were taken out of, that was answered No about, or where
+    /// their places say apart is left as it is.
+    @Test
+    func `Always Together leaves sessions they are in, left, were answered No about, or were apart for`() {
+        let ely = UUID()
+        let marked = span(hours: 0, people: [ely])
+        let keptOut = span(hours: 10)
+        let answeredNo = span(hours: 20)
+        let apart = span(hours: 30)
+        let near = span(hours: 40)
+        let theirs = [span(hours: 0), span(hours: 10), span(hours: 20), span(hours: 30), span(hours: 40)]
+        let found = toMark(
+            ely, mine: [marked, keptOut, answeredNo, apart, near], theirs: theirs, keptOut: [keptOut.id],
+            declined: [TogetherQuestion.key(session: answeredNo.id, person: ely)],
+        ) { mine, _ in mine.id == apart.id }
+        #expect(found.mark == [near.id])
+    }
+
+    /// A session this device put them in that no longer has them was taken out on another of the
+    /// owner's devices: reported, never marked again.
+    @Test
+    func `A session taken out of on another device is reported, not marked again`() {
+        let ely = UUID()
+        let left = span(hours: 0), still = span(hours: 10, people: [ely])
+        let found = toMark(ely, mine: [left, still], theirs: [span(hours: 0), span(hours: 10)], marked: [left.id, still.id])
+        #expect(found.mark.isEmpty)
+        #expect(found.takenOutElsewhere == [left.id])
+    }
+
+    /// The store keeps who is Always Together and what this device did for them across launches.
+    /// Turning it off hands back nothing to mark again and keeps the sessions they were taken out
+    /// of; forgetting them drops everything.
+    @Test
+    func `The Always Together store survives a relaunch and keeps removals through off and on`() throws {
+        let defaults = try defaults()
+        let ely = UUID(), sam = UUID(), session = UUID(), left = UUID()
+        let store = AlwaysTogetherStore(defaults: defaults)
+        store.start(ely)
+        store.recordMarked([session, left], for: ely)
+        store.recordMarked([session], for: sam)
+        store.keepOut(session: left, person: ely)
+
+        let relaunched = AlwaysTogetherStore(defaults: defaults)
+        #expect(relaunched.contains(ely) && !relaunched.contains(sam))
+        #expect(relaunched.together == [ely])
+        #expect(relaunched.people[ely] == AlwaysTogetherStore.Person(marked: [session], keptOut: [left]))
+
+        relaunched.stop(ely)
+        #expect(!relaunched.contains(ely))
+        relaunched.start(ely)
+        #expect(relaunched.people[ely] == AlwaysTogetherStore.Person(marked: [], keptOut: [left]))
+
+        relaunched.keepOut(session: session, person: sam)
+        #expect(!relaunched.contains(sam))
+        relaunched.forget(ely)
+        #expect(AlwaysTogetherStore(defaults: defaults).people.keys.sorted { $0.uuidString < $1.uuidString } == [sam])
+    }
+
     // MARK: - The With chip
 
     /// The log takes the people picked and the people already in the session; the pick lasts one

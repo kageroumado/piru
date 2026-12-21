@@ -66,6 +66,15 @@ private struct SharedSessionIndexRefresh: ViewModifier {
             TogetherQuestion.Current.shared.refresh(in: modelContext, directory: directory)
             await SharedExperienceStore.shared.refreshIndex()
         }
+        // Apart from the marks above, which never wait on it: what it marks moves the revision,
+        // and they re-read then.
+        .task(id: TaskKey(
+            revision: DoseLogService.shared.revision,
+            active: directory.activeProfileID,
+            profiles: directory.everyone.map(\.id),
+        )) {
+            await AlwaysTogether.sweep(directory: directory)
+        }
         .task(id: directory.activeProfileID) {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))

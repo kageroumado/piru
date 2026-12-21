@@ -4594,7 +4594,7 @@ JA: dict[str, str] = {
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%1$@との共有は%2$@に自動で終了します。その後、次にPiruを開いたときにこのデバイスが共有を終了します。",
     "Show Everyone on Graph": "全員をグラフに表示",
     "Shows or hides their curves on the graph": "相手の曲線をグラフに表示または非表示にします",
-    "Synchronize For": "同期する期間",
+    "Sharing Duration": "共有する期間",
     "Until %@": "%@まで",
     "Until Turned Off": "オフにするまで",
     "What they logged around this time shows on the session's graph.": "この時間の前後に相手が記録した内容が、セッションのグラフに表示されます。",
@@ -4604,4 +4604,8 @@ JA: dict[str, str] = {
     "With": "一緒に",
     "Yes": "はい",
     "You are in a session together. A moment to see how they are doing.": "同じセッション中です。相手の様子を確認するタイミングです。",
+    "Always Together": "いつも一緒",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "すべての記録、セッション、メモ。同じ時間帯の%@の用量もあなたのセッションに表示されます。",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "%2$@の記録が共有されると、%1$@の用量があなたのセッションに表示されます。",
+    "Always together": "いつも一緒",
 }

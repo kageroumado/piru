@@ -4622,8 +4622,8 @@ ES = {
     "You are in a session together. A moment to see how they are doing.": "Están juntos en una sesión. Un momento para ver cómo les va.",
     "Next reminder at %@.": "Próximo recordatorio: %@.",
     "No reminders left for this session.": "No quedan recordatorios para esta sesión.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Sincronizar durante",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Compartir durante",
     "Until Turned Off": "Hasta desactivarlo",
     "6 Hours": "6 horas",
     "12 Hours": "12 horas",
@@ -4681,4 +4681,8 @@ ES_ES = {
     "Who's With You": "Quién está contigo",
     "Ask About Sessions Together": "Preguntar por sesiones juntos",
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": "Cuando alguien registró algo en torno a la hora de tu sesión actual, y cerca si ambos registraron un lugar, el Diario pregunta si estaban juntos.",
+    "Always Together": "Siempre juntos",
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": "Cada registro, sesión y nota, y las dosis de %@ se muestran en tus sesiones de las mismas horas.",
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": "Las dosis de %@ se muestran en tus sesiones en cuanto el diario de %@ se comparta contigo.",
+    "Always together": "Siempre juntos",
 }
