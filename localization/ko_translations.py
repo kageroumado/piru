@@ -4629,8 +4629,8 @@ KO = {
     "You are in a session together. A moment to see how they are doing.": "함께 세션 중입니다. 다들 어떻게 지내는지 살펴볼 때입니다.",
     "Next reminder at %@.": "다음 알림: %@.",
     "No reminders left for this session.": "이 세션에 남은 알림이 없습니다.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "동기화 기간",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "공유 기간",
     "Until Turned Off": "끌 때까지",
     "6 Hours": "6시간",
     "12 Hours": "12시간",

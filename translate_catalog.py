@@ -10583,8 +10583,8 @@ T = {
     ),
     "Next reminder at %@.": ("下次提醒时间：%@。", "下次提醒時間：%@。"),
     "No reminders left for this session.": ("此场次没有后续提醒了。", "此場次沒有後續提醒了。"),
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": ("同步时长", "同步時長"),
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": ("共享时长", "共享時長"),
     "Until Turned Off": ("直到关闭", "直到關閉"),
     "6 Hours": ("6 小时", "6 小時"),
     "12 Hours": ("12 小时", "12 小時"),
@@ -13182,7 +13182,7 @@ if __name__ == "__main__":
     )
     NEW_KEYS.update(
         {
-            "Synchronize For",
+            "Sharing Duration",
             "Until Turned Off",
             "6 Hours",
             "12 Hours",

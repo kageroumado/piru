@@ -2,7 +2,7 @@ import Foundation
 import os
 import SwiftData
 
-/// How long a share lasts (Synchronize For): until it is turned off, or a set
+/// How long a share lasts (Sharing Duration): until it is turned off, or a set
 /// time, after which it ends by itself.
 nonisolated enum ShareDuration: Hashable, CaseIterable, Identifiable, Sendable {
     case untilOff

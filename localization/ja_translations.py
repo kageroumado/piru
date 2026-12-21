@@ -4594,7 +4594,7 @@ JA: dict[str, str] = {
     "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": "%1$@との共有は%2$@に自動で終了します。その後、次にPiruを開いたときにこのデバイスが共有を終了します。",
     "Show Everyone on Graph": "全員をグラフに表示",
     "Shows or hides their curves on the graph": "相手の曲線をグラフに表示または非表示にします",
-    "Synchronize For": "同期する期間",
+    "Sharing Duration": "共有する期間",
     "Until %@": "%@まで",
     "Until Turned Off": "オフにするまで",
     "What they logged around this time shows on the session's graph.": "この時間の前後に相手が記録した内容が、セッションのグラフに表示されます。",

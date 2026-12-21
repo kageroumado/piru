@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// <Name> Sees: Always Together, Everything, Only Sessions with them, or Nothing, the current one
-/// checked. Choosing a share shares with it; choosing Nothing asks first, and the check stays where
+/// checked, then Sharing Duration in a section of its own. Choosing a share shares with it; choosing Nothing asks first, and the check stays where
 /// it was until the answer. Always Together is a share of everything that also puts them in the
 /// owner's sessions (``AlwaysTogether``); leaving it for any other choice takes them out of the
 /// sessions it put them in.
@@ -12,7 +12,7 @@ struct PersonSeesSection: View {
     @State private var choosing: Choice?
     @State private var limits = ShareLimitStore.shared
     @State private var together = AlwaysTogetherStore.shared
-    /// Synchronize For, chosen before anything is shared: the share made next takes it.
+    /// Sharing Duration, chosen before anything is shared: the share made next takes it.
     @State private var pendingDuration = ShareDuration.untilOff
 
     enum Choice: Hashable {
@@ -70,25 +70,10 @@ struct PersonSeesSection: View {
                         )
                     }
                 }
-            ShareDurationMenu(
-                value: sees == nil ? Text(pendingDuration.title) : ShareDurationMenu.value(end: limits.journalEnd(for: person.id)),
-            ) { duration in
-                if sees == nil {
-                    pendingDuration = duration
-                } else {
-                    limits.setJournalEnd(duration.end(from: .now), for: person.id)
-                    ShareLimitSweeper.refresh()
-                }
-            }
         } header: {
             Text("\(name) Sees")
         } footer: {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                if sees != nil, let end = limits.journalEnd(for: person.id) {
-                    Text(
-                        "Sharing with \(name) ends by itself on \(end.formatted(date: .abbreviated, time: .shortened)). This device ends it, the next time Piru is open after that.",
-                    )
-                }
                 if isTogether, !model.sharesWithOwner(person.id) {
                     Text("\(name)'s doses show in your sessions once \(name)'s journal is shared with you.")
                 }
@@ -100,6 +85,26 @@ struct PersonSeesSection: View {
                 if let failure = model.failures[person.id] {
                     SyncFailureLine(text: failure.message)
                 }
+            }
+        }
+        .listRowBackground(CardBackground())
+        .disabled(isWorking)
+        Section {
+            ShareDurationMenu(
+                value: sees == nil ? Text(pendingDuration.title) : ShareDurationMenu.value(end: limits.journalEnd(for: person.id)),
+            ) { duration in
+                if sees == nil {
+                    pendingDuration = duration
+                } else {
+                    limits.setJournalEnd(duration.end(from: .now), for: person.id)
+                    ShareLimitSweeper.refresh()
+                }
+            }
+        } footer: {
+            if sees != nil, let end = limits.journalEnd(for: person.id) {
+                Text(
+                    "Sharing with \(name) ends by itself on \(end.formatted(date: .abbreviated, time: .shortened)). This device ends it, the next time Piru is open after that.",
+                )
             }
         }
         .listRowBackground(CardBackground())

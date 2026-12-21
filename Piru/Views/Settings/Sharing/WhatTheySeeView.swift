@@ -147,13 +147,17 @@ private struct ShareChoiceSection: View {
                 title: "Not Now", detail: "You still get what \(name) shares with you.",
                 isAccented: false, isWorking: false, action: onDone,
             )
-            ShareDurationMenu(value: Text(duration.title)) { duration = $0 }
         } header: {
             Text("Let \(name) See Your Journal?")
         } footer: {
             if let failure = model.failures[personID] {
                 SyncFailureLine(text: failure.message)
             }
+        }
+        .listRowBackground(CardBackground())
+        .disabled(isWorking)
+        Section {
+            ShareDurationMenu(value: Text(duration.title)) { duration = $0 }
         }
         .listRowBackground(CardBackground())
         .disabled(isWorking)

@@ -4591,8 +4591,8 @@ FR: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "Vous êtes ensemble dans une session. Un moment pour voir comment va chacun.",
     "Next reminder at %@.": "Prochain rappel à %@.",
     "No reminders left for this session.": "Plus aucun rappel pour cette session.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Synchroniser pendant",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Durée du partage",
     "Until Turned Off": "Jusqu’à désactivation",
     "6 Hours": "6 heures",
     "12 Hours": "12 heures",

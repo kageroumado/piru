@@ -4513,8 +4513,8 @@ TR: dict[str, str] = {
     "You are in a session together. A moment to see how they are doing.": "Aynı seanstasınız. Nasıl olduklarına bakmak için bir an.",
     "Next reminder at %@.": "Sonraki hatırlatıcı: %@.",
     "No reminders left for this session.": "Bu seans için hatırlatıcı kalmadı.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Eşzamanlama süresi",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Paylaşım süresi",
     "Until Turned Off": "Kapatılana kadar",
     "6 Hours": "6 saat",
     "12 Hours": "12 saat",

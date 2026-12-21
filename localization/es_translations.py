@@ -4622,8 +4622,8 @@ ES = {
     "You are in a session together. A moment to see how they are doing.": "Están juntos en una sesión. Un momento para ver cómo les va.",
     "Next reminder at %@.": "Próximo recordatorio: %@.",
     "No reminders left for this session.": "No quedan recordatorios para esta sesión.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Sincronizar durante",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Compartir durante",
     "Until Turned Off": "Hasta desactivarlo",
     "6 Hours": "6 horas",
     "12 Hours": "12 horas",

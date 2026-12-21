@@ -4567,8 +4567,8 @@ RU = {
     "You are in a session together. A moment to see how they are doing.": "Вы в одной сессии. Момент, чтобы узнать, как у них дела.",
     "Next reminder at %@.": "Следующее напоминание в %@.",
     "No reminders left for this session.": "Напоминаний для этой сессии больше нет.",
-    # Sharing: Synchronize For, a share that ends by itself
-    "Synchronize For": "Срок синхронизации",
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": "Срок доступа",
     "Until Turned Off": "До отключения",
     "6 Hours": "6 часов",
     "12 Hours": "12 часов",
