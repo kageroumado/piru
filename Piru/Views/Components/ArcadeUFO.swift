@@ -160,7 +160,10 @@ nonisolated struct ArcadeUFO: Sendable {
                 nextCurtainAt = clock + (card == 4 ? 4 : card == 1 ? 5 : 5.5)
                 let n = furious ? 5 : 3
                 var columns = [ship.x]
-                while columns.count < n {
+                // Tries, not until: on a narrow field the columns already
+                // placed can leave no room 50 apart, and the curtain comes
+                // with fewer.
+                for _ in 0 ..< 64 where columns.count < n {
                     let x = 24 + CGFloat(rng.unit()) * (size.width - 48)
                     if columns.allSatisfy({ abs($0 - x) > 50 }) { columns.append(x) }
                 }
