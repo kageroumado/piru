@@ -11118,6 +11118,16 @@ T = {
     "My Med": ("我的用药", "我的用藥"),
     "Log %lld entries": ("添加 %lld 条记录", "新增 %lld 筆記錄"),
     "Log %lld entries for %@": ("为%2$@添加 %1$lld 条记录", "為%2$@新增 %1$lld 筆記錄"),
+    "in %@": ("%@ 后", "%@ 後"),
+    "Gabapentinoid": ("加巴喷丁类", "加巴噴丁類"),
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": (
+        "α2δ 配体：加巴喷丁、普瑞巴林、菲尼布特。",
+        "α2δ 配體：加巴噴丁、普瑞巴林、菲尼布特。",
+    ),
+    "Shown with this correction in the item's history.": (
+        "会与这次更正一起显示在该物品的历史记录中。",
+        "會與這次更正一起顯示在該物品的歷史紀錄中。",
+    ),
 }
 
 # Widget translations

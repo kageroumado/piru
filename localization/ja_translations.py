@@ -4907,4 +4907,8 @@ JA: dict[str, str] = {
     "My Med": "服用中の薬",
     "Log %lld entries": "%lld件を記録",
     "Log %lld entries for %@": "%2$@の%1$lld件を記録",
+    "in %@": "%@後",
+    "Gabapentinoid": "ガバペンチノイド",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δリガンド：ガバペンチン、プレガバリン、フェニブト。",
+    "Shown with this correction in the item's history.": "この補正とあわせて、項目の履歴に表示されます。",
 }

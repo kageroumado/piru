@@ -288,4 +288,46 @@ struct ActiveSessionRecoveryTests {
         #expect(ActiveSessionManager.shared.currentSession(in: context)?.id == live.id)
         ActiveSessionManager.shared.clearSession()
     }
+
+    @Test
+    func `A dose logged for later is tracked, and joins the live session at its time`() throws {
+        ActiveSessionManager.shared.clearSession()
+        let container = try makeContainer()
+        let now = Date.now
+
+        try insert([
+            DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-30 * 60)),
+            DoseEntry(substance: "Kratom", amount: 1, unit: "g", route: .oral, timestamp: now.addingTimeInterval(90 * 60)),
+        ], into: container)
+
+        ActiveSessionManager.shared.recoverSession(container: container)
+
+        // Both are tracked, so the manager can publish the later one when it starts.
+        #expect(ActiveSessionManager.shared.activeEntries.count == 2)
+        #expect(ActiveSessionManager.shared.hasActiveSession)
+        let states = ActiveSessionManager.shared.activeSubstanceStates
+        #expect(states.count == 1)
+        #expect(states.first?.substanceName == "Caffeine")
+        ActiveSessionManager.shared.clearSession()
+    }
+
+    @Test
+    func `A session with only a dose logged for later is not running yet`() throws {
+        ActiveSessionManager.shared.clearSession()
+        let container = try makeContainer()
+
+        try insert([
+            DoseEntry(
+                substance: "Caffeine", amount: 100, unit: "mg", route: .oral,
+                timestamp: Date.now.addingTimeInterval(90 * 60),
+            ),
+        ], into: container)
+
+        ActiveSessionManager.shared.recoverSession(container: container)
+
+        #expect(ActiveSessionManager.shared.activeEntries.count == 1)
+        #expect(!ActiveSessionManager.shared.hasActiveSession)
+        #expect(ActiveSessionManager.shared.activeSubstanceStates.isEmpty)
+        ActiveSessionManager.shared.clearSession()
+    }
 }

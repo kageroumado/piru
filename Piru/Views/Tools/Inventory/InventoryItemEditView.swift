@@ -43,6 +43,8 @@ struct InventoryItemEditView: View {
     @State private var baseline: Double
     @State private var doseSize: Double
     @State private var threshold: Double
+    /// Why On hand was corrected, kept with the correction in the item's history.
+    @State private var correctionNote = ""
     @State private var sharedWith: Set<UUID>
     @State private var stepperColumn = StepperColumn()
 
@@ -72,6 +74,11 @@ struct InventoryItemEditView: View {
         _doseSize = State(initialValue: item.doseSize ?? 0)
         _threshold = State(initialValue: item.lowStockThreshold ?? 0)
         _sharedWith = State(initialValue: Set(item.sharedWith))
+    }
+
+    /// Whether saving logs a correction: On hand was moved.
+    private var correctsOnHand: Bool {
+        abs(onHand - item.currentQuantity) > 0.0001
     }
 
     /// The profiles the owner can share this item with: everyone else, once
@@ -113,6 +120,15 @@ struct InventoryItemEditView: View {
                 }
                 .listRowBackground(CardBackground())
 
+                if correctsOnHand {
+                    Section {
+                        TextField("Note", text: $correctionNote, axis: .vertical)
+                    } footer: {
+                        Text("Shown with this correction in the item's history.")
+                    }
+                    .listRowBackground(CardBackground())
+                }
+
                 let candidates = shareCandidates
                 if !candidates.isEmpty {
                     InventorySharingSection(others: candidates, selection: $sharedWith)
@@ -148,8 +164,9 @@ struct InventoryItemEditView: View {
 
             // Only log a correction when the on-hand figure actually moved.
             let current = InventoryMath.quantity(for: item, in: modelContext)
+            let note = correctionNote.trimmingCharacters(in: .whitespacesAndNewlines)
             if abs(onHand - current) > 0.0001 {
-                InventoryService.correctTo(item, exact: onHand, note: nil, in: modelContext)
+                InventoryService.correctTo(item, exact: onHand, note: note.isEmpty ? nil : note, in: modelContext)
             }
 
             InventoryService.setBaseline(item, value: baseline, in: modelContext)

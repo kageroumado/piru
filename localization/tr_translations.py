@@ -4840,4 +4840,8 @@ TR: dict[str, str] = {
     "My Med": "İlacım",
     "Log %lld entries": "%lld kayıt ekle",
     "Log %lld entries for %@": "%2$@ için %1$lld kayıt ekle",
+    "in %@": "%@ sonra",
+    "Gabapentinoid": "Gabapentinoid",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δ ligandları: gabapentin, pregabalin, phenibut.",
+    "Shown with this correction in the item's history.": "Bu düzeltmeyle birlikte öğenin geçmişinde görünür.",
 }

@@ -4940,6 +4940,10 @@ ES = {
     "My Med": "Mi medicamento",
     "Log %lld entries": "Agregar %lld registros",
     "Log %lld entries for %@": "Agregar %1$lld registros para %2$@",
+    "in %@": "en %@",
+    "Gabapentinoid": "Gabapentinoide",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Ligandos α2δ: gabapentina, pregabalina, fenibut.",
+    "Shown with this correction in the item's history.": "Se muestra junto a esta corrección en el historial del artículo.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

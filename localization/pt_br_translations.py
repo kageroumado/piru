@@ -4914,4 +4914,8 @@ PT_BR: dict[str, str] = {
     "My Med": "Meu medicamento",
     "Log %lld entries": "Adicionar %lld registros",
     "Log %lld entries for %@": "Adicionar %lld registros para %@",
+    "in %@": "em %@",
+    "Gabapentinoid": "Gabapentinoide",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Ligantes α2δ: gabapentina, pregabalina, fenibut.",
+    "Shown with this correction in the item's history.": "Aparece junto com esta correção no histórico do item.",
 }

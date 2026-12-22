@@ -145,8 +145,8 @@ struct SessionNoteRow: View, Equatable {
                 .background(Theme.accent, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                if display.kind != .observation {
-                    Text(display.kind == .summary ? "Summary" : "Check-in")
+                if display.kind == .checkIn {
+                    Text("Check-in")
                         .font(.caption2.weight(.semibold))
                         .textCase(.uppercase)
                         .foregroundStyle(Theme.secondaryLabel)
@@ -201,7 +201,7 @@ struct SessionNoteRow: View, Equatable {
 /// The toggle is `.borderless`, like ``SessionNoteRow``'s worked link: the rest
 /// of the row is a tap gesture that opens the editor, and a List row hands every
 /// tap to the single row-activated control it finds.
-private struct ExpandableNoteText: View {
+struct ExpandableNoteText: View {
     let text: String
 
     @State private var isExpanded = false

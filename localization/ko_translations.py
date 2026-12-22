@@ -4956,4 +4956,8 @@ KO = {
     "My Med": "내 약",
     "Log %lld entries": "기록 %lld개 남기기",
     "Log %lld entries for %@": "%2$@ 기록 %1$lld개 남기기",
+    "in %@": "%@ 후",
+    "Gabapentinoid": "가바펜티노이드",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δ 리간드: 가바펜틴, 프레가발린, 페니부트.",
+    "Shown with this correction in the item's history.": "이 보정과 함께 항목 이력에 표시됩니다.",
 }

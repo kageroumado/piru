@@ -294,6 +294,21 @@ enum CheckInScheduler {
         }
     }
 
+    /// Follow a notification's link. A check-in already on screen can outlive its
+    /// session: with the last dose deleted the session is gone from the journal,
+    /// so the tap opens Piru and goes no further.
+    static func land(_ outcome: DeepLinkOutcome, in context: ModelContext, navigator: AppNavigator = .shared) {
+        if case .sessionNoteEditor(let sessionID, nil, true, _)? = outcome.sheet, !holdsDose(sessionID, in: context) { return }
+        navigator.apply(outcome)
+    }
+
+    private static func holdsDose(_ sessionID: UUID, in context: ModelContext) -> Bool {
+        var descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.id == sessionID })
+        descriptor.fetchLimit = 1
+        guard let sessions = try? context.fetch(descriptor) else { return true }
+        return sessions.first?.orderedDoses.isEmpty == false
+    }
+
     /// Classes where a timed prompt has something to learn: a psychoactive dose
     /// with a course someone can report on. A supplement or an antibiotic is
     /// logged, not experienced, so asking about it hourly would be noise.

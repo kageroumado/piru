@@ -368,11 +368,16 @@ struct EntryTimelineGraph: View {
 }
 
 /// Shared relative-time grammar for the entry-detail subviews — "44m ago" /
-/// "3h 21m ago" / "2d ago", reusing the row grammar's localized keys.
+/// "3h 21m ago" / "2d ago", and "in 3h 30m" for a dose logged for later.
 enum EntryDoseFormat {
     static func relativeText(from date: Date, now: Date) -> String {
-        let elapsed = max(0, now.timeIntervalSince(date))
-        let totalMinutes = Int(elapsed / 60)
+        let elapsed = now.timeIntervalSince(date)
+        if elapsed <= -60 {
+            // Rounded up to the next minute, so the wait never reads a minute short.
+            let wait = (-elapsed / 60).rounded(.up) * 60
+            return String(localized: "in \(wait.durationHM)")
+        }
+        let totalMinutes = Int(max(0, elapsed) / 60)
         guard totalMinutes >= 1 else { return String(localized: "just now") }
         let hours = totalMinutes / 60
         if hours >= 24 {

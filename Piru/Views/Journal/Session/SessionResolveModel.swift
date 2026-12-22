@@ -170,6 +170,7 @@ enum SessionResolveModel {
             hasher.combine(entry.releaseForm)
             hasher.combine(entry.productName)
             hasher.combine(entry.mealRaw)
+            hasher.combine(entry.notes)
         }
         hasher.combine(colorSignature)
         hasher.combine(startDate)
@@ -254,8 +255,8 @@ enum SessionResolveModel {
         return result
     }
 
-    /// The session's notes as graph markers. The summary sits at the session start
-    /// and carries no rating, so it is left off the axis — the row list shows it.
+    /// The session's notes as graph markers. The summary is about the whole session
+    /// and has no moment on the axis; ``SessionSummaryCard`` shows it.
     static func noteMarkers(notes: [SessionNote]) -> [NoteMarker] {
         notes
             .filter { $0.kind != .summary }

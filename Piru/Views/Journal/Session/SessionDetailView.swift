@@ -182,6 +182,11 @@ struct SessionDetailView: View {
                         description: Text("No substances logged in this session."),
                     )
                 } else {
+                    let orderedNotes = session.orderedNotes
+                    if let summary = orderedNotes.first(where: { $0.kind == .summary }), !summary.text.isEmpty {
+                        SessionSummaryCard(note: summary, noteID: summary.id, text: summary.text, sessionID: session.id)
+                    }
+
                     if let experienceID = session.sharedExperienceID {
                         SharedSessionHeader(experienceID: experienceID, participants: model.sharedParticipants)
                     }
@@ -206,7 +211,7 @@ struct SessionDetailView: View {
                             timelineEnlarged: $timelineEnlarged,
                             hasOngoingDose: ongoing,
                             vitals: model.sessionVitals,
-                            noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
+                            noteMarkers: SessionResolveModel.noteMarkers(notes: orderedNotes),
                             onNoteTap: { id in
                                 guard directory.canEditShown(id) else { return }
                                 navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id))
@@ -248,7 +253,7 @@ struct SessionDetailView: View {
                         VitalsOfferBanner()
                     }
 
-                    let notes = session.orderedNotes
+                    let notes = orderedNotes.filter { $0.kind != .summary }
                     SessionEntryListSection(
                         entries: entries, displays: entryDisplays(day),
                         notes: notes, noteDisplays: SessionNoteDisplay.make(from: notes),

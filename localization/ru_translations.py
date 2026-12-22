@@ -4763,6 +4763,10 @@ RU = {
     "My Med": "Мой препарат",
     "Log %lld entries": "Сохранить записи (%lld)",
     "Log %lld entries for %@": "Сохранить записи (%lld) для %@",
+    "in %@": "через %@",
+    "Gabapentinoid": "Габапентиноид",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Лиганды α2δ: габапентин, прегабалин, фенибут.",
+    "Shown with this correction in the item's history.": "Показывается вместе с этой поправкой в истории элемента.",
 }
 
 

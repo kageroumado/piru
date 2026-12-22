@@ -42,6 +42,8 @@ struct DayEntryCore: Equatable {
     /// The volume taken of a liquid combination product, in mL ("Part of
     /// Oramorph · 2.5 mL"). `nil` for a per-unit product or a lone dose.
     let combinationVolumeML: Double?
+    /// The first line of what the person wrote on the dose, `nil` without one.
+    let noteLine: String?
 
     /// The "Part of …" line under a combination component's name.
     var combinationLine: String? {
@@ -98,6 +100,11 @@ struct DayEntryCore: Equatable {
                 category: resolved?.category,
                 combinationName: entry.combinationName,
                 combinationVolumeML: entry.combinationName == nil ? nil : entry.volumeML,
+                noteLine: entry.notes?
+                    .split(whereSeparator: \.isNewline)
+                    .lazy
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .first { !$0.isEmpty },
             )
         }
     }
@@ -151,30 +158,19 @@ struct EntryRowView: View {
     /// the day detail for today/yesterday so every row in a recent day matches;
     /// older days show the clock time alone, keeping the column symmetric.
     var showRelativeTime: Bool = false
+    /// Whether the dose's note is printed under it. Off by default: the share
+    /// image draws these rows too, and a note is private until its writer
+    /// opens it.
+    var showsNote = false
     /// The disclosure chevron, for a row that opens its dose. A read-only row
     /// (another person's dose in a shared session) leaves it out.
     var showsChevron = true
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Elapsed time since the dose, e.g. "45m ago", "13h 25m ago", or "1d ago".
+    /// Time since the dose, or until it when it is logged for later: "13h 25m ago", "in 3h 30m".
     private var relativeTime: String {
-        let elapsed = max(0, Date.now.timeIntervalSince(display.core.timestamp))
-        let totalMinutes = Int(elapsed / 60)
-        guard totalMinutes >= 1 else { return String(localized: "just now") }
-        let hours = totalMinutes / 60
-        if hours >= 24 {
-            let days = hours / 24
-            return String(localized: "\(days)d ago")
-        }
-        let minutes = totalMinutes % 60
-        if hours > 0, minutes > 0 {
-            return String(localized: "\(hours)h \(minutes)m ago")
-        } else if hours > 0 {
-            return String(localized: "\(hours)h ago")
-        } else {
-            return String(localized: "\(minutes)m ago")
-        }
+        EntryDoseFormat.relativeText(from: display.core.timestamp, now: .now)
     }
 
     var body: some View {
@@ -209,6 +205,12 @@ struct EntryRowView: View {
             }
 
             eliminationFooter
+
+            if showsNote, let noteLine = display.core.noteLine {
+                Text(verbatim: noteLine)
+                    .captionSecondary()
+                    .lineLimit(1)
+            }
 
             if !display.core.tags.isEmpty {
                 tagRow
@@ -302,9 +304,10 @@ struct EntryRowView: View {
     private var eliminationFooter: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
             let now = context.date
-            let elapsed = max(0, now.timeIntervalSince(display.core.timestamp) / 60)
+            let elapsed = now.timeIntervalSince(display.core.timestamp) / 60
             let total = display.core.totalMinutes
-            let active = total.map { elapsed < $0 } ?? false
+            // A dose logged for later has nothing left to run down yet.
+            let active = total.map { elapsed >= 0 && elapsed < $0 } ?? false
 
             VStack(alignment: .leading, spacing: 7) {
                 if dynamicTypeSize.isAccessibilitySize {

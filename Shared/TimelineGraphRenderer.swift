@@ -203,12 +203,15 @@ struct TimelineGraphRenderer {
     // MARK: - Scrub inspection
 
     /// One curve's value at a scrubbed instant, used by both the in-canvas dots
-    /// and the SwiftUI callout. `value` is the normalized [0, 1] height.
+    /// and the SwiftUI callout. `value` is the normalized [0, 1] height on the
+    /// scale every curve shares, where the dot sits; `shareOfPeak` is that height
+    /// over the curve's own highest point, which is what the callout prints.
     struct ScrubSample: Identifiable {
         let id: Int
         let name: String
         let color: Color
         let value: Double
+        let shareOfPeak: Double
         let phase: LocalizedStringResource?
     }
 
@@ -232,7 +235,12 @@ struct TimelineGraphRenderer {
                 guard global >= gStart, global <= gEnd else { continue }
                 let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group) * yNorm * stackedAmplitudeFactor(gi)))
                 guard v > 0.01 else { continue }
-                out.append(ScrubSample(id: gi, name: first.substanceName, color: first.tint.color, value: v, phase: scrubPhaseName(elapsed: global - gStart, for: first)))
+                let leading = leadingDose(of: group, atMinute: global) ?? first
+                out.append(ScrubSample(
+                    id: gi, name: first.substanceName, color: first.tint.color,
+                    value: v, shareOfPeak: shareOfPeak(v, curve: gi),
+                    phase: scrubPhaseName(elapsed: global - minutesFromStart(of: leading), for: leading),
+                ))
             }
         } else {
             for (i, s) in substances.enumerated() {
@@ -241,10 +249,46 @@ struct TimelineGraphRenderer {
                 guard local >= 0, local <= TimelineCurveModel.curveExtent(for: s) else { continue }
                 let v = min(1, max(0, TimelineCurveModel.intensity(at: local, for: s) * drawnAmplitude(for: s)))
                 guard v > 0.01 else { continue }
-                out.append(ScrubSample(id: i, name: s.substanceName, color: s.tint.color, value: v, phase: scrubPhaseName(elapsed: local, for: s)))
+                out.append(ScrubSample(
+                    id: i, name: s.substanceName, color: s.tint.color,
+                    value: v, shareOfPeak: shareOfPeak(v, curve: i),
+                    phase: scrubPhaseName(elapsed: local, for: s),
+                ))
             }
         }
         return out.sorted { $0.value > $1.value }
+    }
+
+    /// Minutes between the first dose drawn and this one.
+    private func minutesFromStart(of dose: ActiveSubstanceState) -> Double {
+        dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
+    }
+
+    /// The dose of a stack that contributes most at `global` minutes. Its phase
+    /// is the stack's: after a redose the first dose may be wearing off while
+    /// the curve on screen climbs to the second one's peak.
+    private func leadingDose(of group: [ActiveSubstanceState], atMinute global: Double) -> ActiveSubstanceState? {
+        guard group.count > 1 else { return group.first }
+        return group
+            .filter { global >= minutesFromStart(of: $0) }
+            .max { contribution(of: $0, atMinute: global) < contribution(of: $1, atMinute: global) }
+    }
+
+    private func contribution(of dose: ActiveSubstanceState, atMinute global: Double) -> Double {
+        dose.doseMagnitude * TimelineCurveModel.intensity(at: global - minutesFromStart(of: dose), for: dose)
+    }
+
+    /// A drawn height as a share of its own curve's highest point, so the crest
+    /// reads 100% whatever else is on the graph.
+    private func shareOfPeak(_ value: Double, curve index: Int) -> Double {
+        guard derived.drawnPeaks.indices.contains(index), derived.drawnPeaks[index] > 0 else { return value }
+        return min(1, value / derived.drawnPeaks[index])
+    }
+
+    /// "+2:15": hours and minutes since the first dose drawn.
+    nonisolated static func scrubElapsed(atMinute global: Double) -> String {
+        let minutes = max(0, Int(global.rounded(.down)))
+        return "+\(minutes / 60):" + String(format: "%02d", minutes % 60)
     }
 
     func scrubClockTime(atMinute global: Double) -> String {
@@ -312,6 +356,19 @@ struct TimelineGraphRenderer {
             let x = geom.inset + CGFloat((minute - visibleStart) / visibleSpan) * geom.width
             guard x >= geom.inset - size / 2, x <= geom.inset + geom.width + size / 2 else { return nil }
             return CGRect(x: x - size / 2, y: y - size / 2, width: size, height: size)
+        }
+    }
+
+    /// A dashed hairline from each note glyph down to the baseline, behind the
+    /// curves, so a note can be read against the moment on every curve.
+    private func drawNoteRules(context: GraphicsContext, geom: GraphGeometry, visibleStart: Double, visibleSpan: Double) {
+        guard !compact else { return }
+        for frame in noteGlyphFrames(geom: geom, visibleStart: visibleStart, visibleSpan: visibleSpan)
+            where frame.midX >= geom.inset && frame.midX <= geom.inset + geom.width {
+            var rule = Path()
+            rule.move(to: CGPoint(x: frame.midX, y: frame.maxY))
+            rule.addLine(to: CGPoint(x: frame.midX, y: geom.top + geom.height))
+            context.stroke(rule, with: .color(.accentColor.opacity(0.45)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
     }
 
@@ -638,6 +695,8 @@ struct TimelineGraphRenderer {
             origin.addLine(to: CGPoint(x: right, y: baseline))
             context.stroke(origin, with: .color(.primary.opacity(0.28)), lineWidth: 1)
         }
+
+        drawNoteRules(context: context, geom: geom, visibleStart: vStart, visibleSpan: vSpan)
 
         let milestoneStacks = milestoneFrames(
             milestonePlacements(geom: geom, visibleStart: vStart, visibleSpan: vSpan),
