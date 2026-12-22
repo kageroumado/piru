@@ -101,5 +101,5 @@ index e5065097..fcad81f6 100644
      }
 +    #endif
  
-     /// The floating readout above the scrub rule: scrubbed clock time plus each
-     /// present curve's name and intensity, and the heart rate. SwiftUI (not Canvas
+     /// The floating readout above the scrub rule: scrubbed clock time, the time
+     /// since the first dose, each present curve's name and how far up its own

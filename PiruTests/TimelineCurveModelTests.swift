@@ -469,4 +469,20 @@ struct TimelineCurveModelTests {
         // Beyond every candidate, the interval clamps to a day.
         #expect(TimelineCurveModel.intervalForSpan(20_000) == 1_440)
     }
+
+    @Test
+    func `A day-bounded axis keeps the whole 24 h after the last redose`() {
+        let first = dose()
+        let late = dose(timestamp: t0.addingTimeInterval(10 * 3_600))
+        let cap = TimelineCurveModel.displayCap(
+            substances: [first, late], markers: [], earliestDose: t0, dayBounded: true,
+        )
+        #expect(cap == 34 * 60)
+
+        // Not day-bounded, the 48 h ceiling still governs.
+        let open = TimelineCurveModel.displayCap(
+            substances: [first, late], markers: [], earliestDose: t0, dayBounded: false,
+        )
+        #expect(open == TimelineCurveModel.maxDisplayMinutes)
+    }
 }

@@ -26,6 +26,10 @@ nonisolated enum TimelineCurveModel {
         /// (``stackedAmplitudeFactor(_:earliestDose:yNorm:)``): the drawn
         /// curve, the scrub dots and the milestones all read this one value.
         let stackedAmplitudeFactors: [Double]
+        /// The highest point of each curve as drawn, in drawing order: one per
+        /// ``stackedGroups`` entry when redoses stack, else one per dose. A
+        /// height over its own entry here is that curve's share of its peak.
+        let drawnPeaks: [Double]
         let peakCurveValue: Double
         let yNormalization: Double
         /// `renderedTail(threshold: 0.01)` — the full scrollable extent, out to
@@ -54,6 +58,9 @@ nonisolated enum TimelineCurveModel {
     /// Hard cap on the timeline window (48h). Activity past this is clipped so
     /// the meaningful first two days stay legible.
     nonisolated static let maxDisplayMinutes: Double = 48 * 60
+
+    /// How long after its last dose a day-bounded graph keeps drawing.
+    nonisolated static let dayBoundMinutes: Double = 24 * 60
 
     /// Target number of time labels on the x-axis for consistency.
     nonisolated static let targetTickCount: Int = 8
@@ -90,19 +97,54 @@ nonisolated enum TimelineCurveModel {
             stackRedoses: stackRedoses,
         )
         let yNorm = min(1.0 / peak, 20.0)
-        let displayCap = dayBounded ? 24 * 60 : maxDisplayMinutes
+        let displayCap = displayCap(substances: substances, markers: markers, earliestDose: earliest, dayBounded: dayBounded)
+        let amplitudeFactors = groups.map { stackedAmplitudeFactor($0, earliestDose: earliest, yNorm: yNorm) }
+        let drawnPeaks: [Double] = if stackRedoses {
+            zip(groups, amplitudeFactors).map { group, factor in
+                let range = stackedGroupRange(group, earliestDose: earliest)
+                return sampledPeak(from: range.start, to: range.end) {
+                    stackedIntensity(atGlobalMinutes: $0, group: group, earliestDose: earliest) * yNorm * factor
+                }
+            }
+        } else {
+            substances.map { substance in
+                let amplitude = drawnAmplitude(for: substance, substances: substances, maxDose: maxDose, yNorm: yNorm)
+                return sampledPeak(from: 0, to: curveExtent(for: substance)) { intensity(at: $0, for: substance) * amplitude }
+            }
+        }
         let dataTail = Self.renderedTail(threshold: 0.01, framing: false, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         let activityTail = Self.renderedTail(threshold: 0.20, framing: true, substances: substances, stackedGroups: groups, earliestDose: earliest, yNorm: yNorm, maxDose: maxDose, stackRedoses: stackRedoses, displayCap: displayCap)
         return Derived(
             earliestDose: earliest,
             maxDoseBySubstance: maxDose,
             stackedGroups: groups,
-            stackedAmplitudeFactors: groups.map { stackedAmplitudeFactor($0, earliestDose: earliest, yNorm: yNorm) },
+            stackedAmplitudeFactors: amplitudeFactors,
+            drawnPeaks: drawnPeaks,
             peakCurveValue: peak,
             yNormalization: yNorm,
             rawDataTail: dataTail,
             rawActivityTail: activityTail,
         )
+    }
+
+    /// How far the axis may reach, in minutes after the first dose. A
+    /// day-bounded host (journal card, day detail) shows the 24 h after the
+    /// *last* dose, so a late redose keeps its whole curve; every other host
+    /// stops at ``maxDisplayMinutes``.
+    nonisolated static func displayCap(
+        substances: [ActiveSubstanceState], markers: [DoseMarker], earliestDose: Date, dayBounded: Bool,
+    ) -> Double {
+        guard dayBounded else { return maxDisplayMinutes }
+        let latest = (substances.map(\.doseTimestamp) + markers.map(\.timestamp)).max() ?? earliestDose
+        return latest.timeIntervalSince(earliestDose) / 60 + dayBoundMinutes
+    }
+
+    /// The highest value `height` takes at ``stackedCurveSteps`` even steps.
+    private nonisolated static func sampledPeak(from start: Double, to end: Double, height: (Double) -> Double) -> Double {
+        guard end > start else { return 0 }
+        return (0 ... stackedCurveSteps).reduce(0) { peak, step in
+            max(peak, height(start + Double(step) / Double(stackedCurveSteps) * (end - start)))
+        }
     }
 
     /// Empirically find where the rendered curve envelope returns toward
