@@ -1,23 +1,23 @@
 # Piru SQLite build report
 
-Built 2026-12-22.1 → `Piru/Data/piru-substances.sqlite` (22,614,016 bytes, sha256 `2d0e43d9b821643cb5b60f3039bf61130b943e6768d1aae5da914986df3f86d8`)
+Built 2026-12-22.3 → `Piru/Data/piru-substances.sqlite` (22,097,920 bytes, sha256 `31fbbcfd372ddc4fc56fae136686dc17035d659740329402ab13e280171b4b1c`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 1,692 |
-| aliases | 6,081 |
+| substances | 1,693 |
+| aliases | 6,082 |
 | sources | 18 |
 | source_field_priority | 2 |
-| citations | 2,958 |
-| categories | 1,608 |
+| citations | 2,959 |
+| categories | 1,609 |
 | tags | 7,124 |
 | dose_ranges | 2,725 |
 | durations | 10,486 |
 | drug_community_timelines | 755 |
 | half_lives | 713 |
-| mechanisms_summary | 1,250 |
+| mechanisms_summary | 1,251 |
 | effects | 2,952 |
 | subjective_effects | 23,653 |
 | subjective_effect_concepts | 506 |
@@ -48,7 +48,7 @@ Built 2026-12-22.1 → `Piru/Data/piru-substances.sqlite` (22,614,016 bytes, sha
 | localized_names | 5,032 |
 | opioid_mme | 11 |
 | interaction_rules | 96 |
-| substance_interaction_classes | 233 |
+| substance_interaction_classes | 234 |
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
@@ -154,7 +154,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 150 | 457 | 675 | 2,334 |
+| piru-curated | 150 | 457 | 676 | 2,334 |
 | peer-review-primary | 0 | 1,002 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |

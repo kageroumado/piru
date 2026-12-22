@@ -1,0 +1,15 @@
+{
+  "name": "Benadryl Cough Formula",
+  "aliases": [
+    "Benadryl Cough Syrup"
+  ],
+  "category": "Deliriant",
+  "defaultRoute": "oral",
+  "routes": [],
+  "sources": [
+    "https://www.apollopharmacy.in/otc/benadryl-cough-formula-syrup-150ml"
+  ],
+  "mechanismOfAction": {
+    "summary": "An Indian cough syrup of diphenhydramine, ammonium chloride and sodium citrate: the diphenhydramine blocks H1 and muscarinic receptors, and the two salts thin and loosen airway secretions."
+  }
+}

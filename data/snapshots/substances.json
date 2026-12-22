@@ -16986,6 +16986,33 @@
     ]
   },
   {
+    "name": "Benadryl Cough Formula",
+    "display_name": "",
+    "aliases": [
+      "Benadryl Cough Syrup"
+    ],
+    "category": "Deliriant",
+    "display_class": "medical_rx",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "An Indian cough syrup of diphenhydramine, ammonium chloride and sodium citrate: the diphenhydramine blocks H1 and muscarinic receptors, and the two salts thin and loosen airway secretions.",
+    "effects": [],
+    "references": [
+      "https://www.apollopharmacy.in/otc/benadryl-cough-formula-syrup-150ml"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes"
+    ]
+  },
+  {
     "name": "Benazepril",
     "display_name": "",
     "aliases": [
