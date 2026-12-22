@@ -1,0 +1,17 @@
+{
+  "name": "Tramadol-Acetaminophen",
+  "aliases": [
+    "Ultracet",
+    "Tramadol/Acetaminophen",
+    "Tramadol/Paracetamol"
+  ],
+  "category": "Opioid",
+  "defaultRoute": "oral",
+  "routes": [],
+  "sources": [
+    "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021123"
+  ],
+  "mechanismOfAction": {
+    "summary": "Tramadol activates mu-opioid receptors and blocks serotonin and norepinephrine reuptake, and acetaminophen reduces prostaglandin synthesis in the brain."
+  }
+}

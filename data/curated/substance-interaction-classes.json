@@ -71,7 +71,8 @@
       ],
       "why": "Dual-class substances. Tramadol, meperidine, and DXM are serotonin *adders* (releaser / reuptake inhibitor), NOT antidepressant SERT blockers — so they ride `.serotonergic` (genuine serotonin-toxicity danger) rather than `.ssri/.snri` (which now read as empathogen *blunting*). Evidence: Foundation-C serotonergic run, 2026-06-22 (tramadol SS grade B/HIGH + seizure A/HIGH).",
       "names": [
-        "tramadol"
+        "tramadol",
+        "Tramadol-Acetaminophen"
       ]
     },
     {
@@ -132,12 +133,14 @@
       "classes": [
         "ghb"
       ],
-      "why": "GHB/GBL",
+      "why": "GHB, and the compounds the body turns into it: GBL, 1,4-butanediol and aceburic acid (4-acetoxybutanoic acid).",
       "names": [
         "ghb",
         "gbl",
         "ghb/gbl",
-        "1,4-butanediol"
+        "1,4-butanediol",
+        "1,4-BDO",
+        "Aceburic acid"
       ]
     },
     {
@@ -533,6 +536,24 @@
         "Aprobarbital",
         "Talbutal",
         "Primidone"
+      ]
+    },
+    {
+      "classes": [
+        "barbiturate"
+      ],
+      "why": "Chloral hydrate's active metabolite trichloroethanol is a positive modulator of the GABA-A receptor, and its deaths are mostly in combination with alcohol, opioids or other sedatives. Its `Depressant` category routes to `.other`, which has no rules.",
+      "names": [
+        "Chloral Hydrate"
+      ]
+    },
+    {
+      "classes": [
+        "benzodiazepine"
+      ],
+      "why": "CL-218,872 is a partial agonist at the benzodiazepine site of the GABA-A receptor.",
+      "names": [
+        "CL-218,872"
       ]
     },
     {

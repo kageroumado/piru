@@ -15348,12 +15348,12 @@ class Build:
         "Metizolam": "Benzodiazepine",
         "Mexazolam": "Benzodiazepine",
         "Oxazolam": "Benzodiazepine",
-        # --- GABAergic ---
-        "1,4-BDO": "GABAergic",
-        "Aceburic acid": "GABAergic",
-        "Chloral Hydrate": "GABAergic",
+        # --- GABAergic: the app's Gabapentinoid class, so α2δ ligands only ---
         "Mirogabalin": "GABAergic",
         # --- Depressant ---
+        "1,4-BDO": "Depressant",
+        "Aceburic acid": "Depressant",
+        "Chloral Hydrate": "Depressant",
         "Nitromethaqualone": "Depressant",
         "SL-164": "Depressant",
         # --- Empathogen ---

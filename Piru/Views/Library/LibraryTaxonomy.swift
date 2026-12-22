@@ -246,7 +246,7 @@ extension LibraryFamily {
             source: nil,
             subclasses: [
                 .init(category: .benzodiazepine, blurb: "GABA-A modulators: diazepam, alprazolam."),
-                .init(category: .gabapentinoid, blurb: "GABAergics & gabapentinoids: GHB, pregabalin, phenibut."),
+                .init(category: .gabapentinoid, blurb: "α2δ ligands: gabapentin, pregabalin, phenibut."),
                 .init(category: .depressant, blurb: "Barbiturates, sedative-hypnotics, and Z-drugs."),
             ],
         ),

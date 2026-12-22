@@ -2795,6 +2795,19 @@
         "kind": "product"
       }
     ],
+    "Tramadol": [
+      {
+        "alias": "Ultracet",
+        "kind": "distinct_substance",
+        "belongsTo": "Tramadol-Acetaminophen"
+      }
+    ],
+    "Tramadol-Acetaminophen": [
+      {
+        "alias": "Ultracet",
+        "kind": "brand"
+      }
+    ],
     "Zopiclone": [
       {
         "alias": "Eszopiclone",

@@ -136,7 +136,7 @@ enum SubstanceCategory: String, Codable, CaseIterable, Identifiable {
         case .deliriant: "Deliriant"
         case .opioid: "Opioid"
         case .benzodiazepine: "Benzodiazepine"
-        case .gabapentinoid: "GABAergic"
+        case .gabapentinoid: "Gabapentinoid"
         case .empathogen: "Empathogen"
         case .cannabinoid: "Cannabinoid"
         case .nootropic: "Nootropic"

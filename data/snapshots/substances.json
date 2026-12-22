@@ -41,7 +41,7 @@
       "one-four bee",
       "tetramethylene glycol"
     ],
-    "category": "GABAergic",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [],
     "default_route": "oral",
@@ -11359,7 +11359,7 @@
       "Benzo Fury",
       "Benzofury"
     ],
-    "category": "Psychedelic",
+    "category": "Empathogen",
     "display_class": "recreational",
     "tags": [
       "5-HT2B-strong-agonist",
@@ -11389,10 +11389,11 @@
     "half_life_minutes": null,
     "mechanism_summary": "Benzofuran Empathogen (Monoamine Releasing Agent)",
     "effects": [],
-    "references": [],
+    "references": [
+      "Pharmacological profile of novel psychoactive benzofurans."
+    ],
     "data_gaps": [
-      "half_life_minutes",
-      "references"
+      "half_life_minutes"
     ]
   },
   {
@@ -12164,7 +12165,7 @@
       "4-acetoxybutanoic acid",
       "4-acetoxybutyric acid"
     ],
-    "category": "GABAergic",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "GHB-prodrug-ester"
@@ -14272,6 +14273,7 @@
     "name": "Aluminum hydroxide",
     "display_name": "",
     "aliases": [
+      "Aluminium hydroxide",
       "Extra Strength Heartburn Relief",
       "Gavis-care Antacid",
       "Geri-lanta Antacid Antigas",
@@ -16825,6 +16827,7 @@
     "name": "Beclomethasone",
     "display_name": "",
     "aliases": [
+      "Beclometasone",
       "Beclomethasone-inhaled",
       "Beclomethasone-nasal",
       "Beconase",
@@ -19675,6 +19678,7 @@
     "display_name": "",
     "aliases": [
       "Antacid Relief",
+      "Calcium carbonate",
       "Calgest",
       "Careone Calcium Antacid",
       "Equate Ultra Strength Antacid",
@@ -21178,7 +21182,7 @@
       "Welldorm",
       "chloral-hydrate"
     ],
-    "category": "GABAergic",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "ADH-substrate-prodrug",
@@ -21961,7 +21965,7 @@
     "name": "CL-218,872",
     "display_name": "",
     "aliases": [],
-    "category": "GABAergic",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "gaba-a-tool-compound",
@@ -25756,7 +25760,8 @@
     "name": "Dicyclomine",
     "display_name": "",
     "aliases": [
-      "Bentyl"
+      "Bentyl",
+      "Dicycloverine"
     ],
     "category": "",
     "display_class": "medical_rx",
@@ -39248,8 +39253,10 @@
     "name": "Levothyroxine",
     "display_name": "",
     "aliases": [
+      "L-Thyroxine",
       "Levoxyl",
       "Synthroid",
+      "Thyroxine",
       "Tirosint",
       "Unithroid"
     ],
@@ -61022,7 +61029,8 @@
     "name": "Torsemide",
     "display_name": "",
     "aliases": [
-      "Demadex"
+      "Demadex",
+      "Torasemide"
     ],
     "category": "Cardiovascular",
     "display_class": "medical_rx",
@@ -61092,7 +61100,6 @@
       "Tramadolum",
       "Tramal",
       "Tramundin",
-      "Ultracet",
       "Ultram",
       "tram",
       "传蒙丁",
@@ -61149,6 +61156,35 @@
       "Wikipedia: Tramadol, §Mechanism of action (revision 1381269081)"
     ],
     "data_gaps": []
+  },
+  {
+    "name": "Tramadol-Acetaminophen",
+    "display_name": "",
+    "aliases": [
+      "Tramadol/Acetaminophen",
+      "Tramadol/Paracetamol",
+      "Ultracet"
+    ],
+    "category": "Opioid",
+    "display_class": "recreational",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "Tramadol activates mu-opioid receptors and blocks serotonin and norepinephrine reuptake, and acetaminophen reduces prostaglandin synthesis in the brain.",
+    "effects": [],
+    "references": [
+      "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021123"
+    ],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes"
+    ]
   },
   {
     "name": "Tranylcypromine",
@@ -62172,6 +62208,7 @@
       "Depakote",
       "Divalproex",
       "Epilim",
+      "Sodium Valproate",
       "Valproic Acid",
       "divalproex sodium"
     ],

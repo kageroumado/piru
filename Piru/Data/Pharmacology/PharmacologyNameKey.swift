@@ -98,6 +98,7 @@ nonisolated enum PharmacologyNameKey {
         "roxicodone": "oxycodone",
         "vicodin": "hydrocodone",
         "norco": "hydrocodone",
+        "ultracet": "tramadol",
         "suboxone": "buprenorphine",
         "subutex": "buprenorphine",
         "mitragynine": "kratom",
