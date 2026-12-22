@@ -344,6 +344,13 @@ extension DatePicker where Label == Text {
     init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>) {
         self.init(titleKey, selection: selection, in: Date.distantPast ... range.upperBound)
     }
+
+    init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
+        displayedComponents: DatePickerComponents,
+    ) {
+        self.init(titleKey, selection: selection, in: Date.distantPast ... range.upperBound, displayedComponents: displayedComponents)
+    }
 }
 
 extension Shape {

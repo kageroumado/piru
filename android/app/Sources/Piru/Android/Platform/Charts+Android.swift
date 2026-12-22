@@ -538,6 +538,11 @@ extension View {
         return configureChart { $0.yDomain = domain }
     }
 
+    /// An automatic domain takes the renderer's own fit unless its closure replaces it.
+    func chartYScale(domain: AutomaticScaleDomain) -> some View {
+        configureChart { $0.yDomain = domain.replacement }
+    }
+
     func chartXScale(domain: ClosedRange<some Plottable>, type _: ScaleType? = nil) -> some View {
         let domain = domain.androidDomain
         return configureChart { $0.xDomain = domain }
@@ -587,6 +592,22 @@ extension View {
     func chartScrollPosition(initialX _: some Any) -> some View { self }
     func chartXScrollWindow(fullLength _: some Any, window _: some Any, initialX _: some Any) -> some View { self }
     func chartGesture(_: @escaping (ChartProxy) -> Void) -> some View { self }
+}
+
+/// A domain the chart fits to its data, which a closure may replace with one of its own.
+struct AutomaticScaleDomain {
+    /// What the closure put in place of the fitted domain, `nil` when it left it alone.
+    let replacement: ClosedRange<Double>?
+
+    static func automatic(
+        includesZero _: Bool? = nil, dataType _: Double.Type,
+        modifyInferredDomain: (inout [Double]) -> Void = { _ in },
+    ) -> Self {
+        var domain: [Double] = []
+        modifyInferredDomain(&domain)
+        guard let low = domain.min(), let high = domain.max() else { return Self(replacement: nil) }
+        return Self(replacement: low ... high)
+    }
 }
 
 enum ScaleType { case linear, log, squareRoot, date, category, symmetricLog }
