@@ -114,4 +114,27 @@ struct UnitDisplayTests {
             #expect(unit.unitDisplay(for: 1) == String(unit.dropLast()))
         }
     }
+
+    /// The one relative-time grammar the entry row and the dose detail share.
+    @Suite("Entry relative time")
+    struct EntryDoseFormatTests {
+        private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+        @Test
+        func `A dose already taken counts up`() {
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(-30), now: now) == "just now")
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(-45 * 60), now: now) == "45m ago")
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(-(3 * 3_600 + 21 * 60)), now: now) == "3h 21m ago")
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(-2 * 86_400), now: now) == "2d ago")
+        }
+
+        @Test
+        func `A dose logged for later counts down`() {
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(3 * 3_600 + 30 * 60), now: now) == "in 3h 30m")
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(20 * 60), now: now) == "in 20m")
+            // Under a minute either way is "just now": a countdown of seconds would
+            // tick in the row for no one's benefit.
+            #expect(EntryDoseFormat.relativeText(from: now.addingTimeInterval(30), now: now) == "just now")
+        }
+    }
 }
