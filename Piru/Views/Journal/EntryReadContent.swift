@@ -209,6 +209,7 @@ struct EntryReadHero: View {
             isApproximate: entry.isApproximate,
             deviation: entry.amountDeviation,
             isUnknown: entry.isUnknownDose,
+            relative: entry.relativeAmount,
             numberStyle: .largeTitle,
             numberWeight: .bold,
             unitStyle: .title3,

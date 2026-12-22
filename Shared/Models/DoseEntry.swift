@@ -206,10 +206,23 @@ final class DoseEntry {
     /// Defaults `false`, keeping the field-add a lightweight migration.
     var isUnknownDose: Bool = false
 
-    /// The amount as a journal readout: `?` for an unknown dose, else the
-    /// magnitude-rounded numeral. The one string every "amount unit" line prints.
+    /// How much an unmeasured dose was, as ``RelativeAmount``'s raw value. Set
+    /// only beside ``isUnknownDose``: it says "a bit more than usual" about a
+    /// dose that has no number. `nil` for every other dose, keeping the
+    /// field-add a lightweight migration.
+    var relativeAmountRaw: Int?
+
+    var relativeAmount: RelativeAmount? {
+        get { isUnknownDose ? relativeAmountRaw.flatMap(RelativeAmount.init(rawValue:)) : nil }
+        set { relativeAmountRaw = newValue?.rawValue }
+    }
+
+    /// The amount as a journal readout: the level or `?` for an unknown dose,
+    /// else the magnitude-rounded numeral. The one string every "amount unit"
+    /// line prints.
     var amountDisplay: String {
-        isUnknownDose ? "?" : amount.doseFormatted
+        guard isUnknownDose else { return amount.doseFormatted }
+        return relativeAmount.map { String(localized: $0.label) } ?? "?"
     }
 
     /// By-volume input metadata for drinks logged by concentration × volume
@@ -305,6 +318,7 @@ final class DoseEntry {
         isApproximate: Bool = false,
         amountDeviation: Double? = nil,
         isUnknownDose: Bool = false,
+        relativeAmount: RelativeAmount? = nil,
         volumeML: Double? = nil,
         abv: Double? = nil,
         drinkName: String? = nil,
@@ -337,6 +351,7 @@ final class DoseEntry {
         self.isApproximate = (isApproximate || deviation != nil) && !isUnknownDose
         self.amountDeviation = deviation
         self.isUnknownDose = isUnknownDose
+        self.relativeAmountRaw = isUnknownDose ? relativeAmount?.rawValue : nil
         self.volumeML = volumeML
         self.abv = abv
         self.drinkName = drinkName

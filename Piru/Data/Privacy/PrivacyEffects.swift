@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import UserNotifications
 import WidgetKit
 
@@ -9,6 +10,10 @@ enum PrivacyEffects {
     /// Wire the effects to the stores. Called once, as the store opens.
     static func install() {
         PrivacyStore.shared.detailsVisibilityChanged = { applyDetailsVisibility() }
+        PrivacyStore.shared.reminderNamesChanged = {
+            guard let container = DoseNotificationManager.modelContainer else { return }
+            DoseNotificationManager.syncMedReminders(in: container.mainContext)
+        }
         PrivacyStore.shared.sealChanged = { applySeal() }
         DecoyEffects.install()
         let lock = AppLockStore.shared

@@ -206,7 +206,7 @@ struct StagedDoseStepperBlock: View {
             .accessibilityLabel("Amount")
             .overlay(alignment: .trailing) {
                 StagedDoseUnitMenu(
-                    unit: $item.unit,
+                    unit: Binding(get: { item.unit }, set: { model.setUnit($0, item: &item) }),
                     amount: item.totalAmount,
                     standardChoices: model.standardUnitChoices(current: item.unit, route: item.route, aliases: unitAliases),
                     countChoices: StagedDoseEditorModel.countUnits(for: item.route),
@@ -231,7 +231,7 @@ struct StagedDoseStepperBlock: View {
 }
 
 /// The unit picker overlaid on the amount field: standard mass/volume units,
-/// route-appropriate count units (puffs, hits, cigarettes, tabs…), substance
+/// route-appropriate count units (puffs, hits, tabs…), substance
 /// unit aliases, and the volumetric solution toggle when available.
 struct StagedDoseUnitMenu: View {
     @Binding var unit: String
@@ -471,26 +471,22 @@ struct StagedDosePillBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Spacing.md) {
-                    ForEach(product.strengths, id: \.self) { mg in
-                        StagedDoseStrengthChip(
-                            mg: mg,
-                            selected: model.pillStrength == mg,
-                            pillHeight: pillHeight,
-                            action: { model.selectStrength(mg, item: &item) },
-                        )
-                    }
-                    StagedDoseFreeFormChip(
-                        selected: model.pillStrength == nil,
+            StagedDoseChipRow {
+                // The bare number: every chip in the row is the same unit, and the
+                // readout under the stepper names it ("= 36 mg").
+                ForEach(product.strengths, id: \.self) { mg in
+                    StagedDoseValueChip(
+                        title: Text(verbatim: mg.doseFormatted),
+                        isSelected: model.pillStrength == mg,
                         pillHeight: pillHeight,
-                        action: { model.selectFreeForm(item: item) },
-                    )
+                    ) { model.selectStrength(mg, item: &item) }
+                        .accessibilityLabel(Text("\(mg.doseFormatted) mg"))
                 }
-                // The selected chip's border straddles its edge; the inset keeps
-                // the scroll view's clip off its top and bottom.
-                .padding(.horizontal, Spacing.xxs)
-                .padding(.vertical, Spacing.xxs)
+                StagedDoseFreeFormChip(
+                    selected: model.pillStrength == nil,
+                    pillHeight: pillHeight,
+                    action: { model.selectFreeForm(item: item) },
+                )
             }
             if model.pillStrength != nil {
                 StagedDosePillCountRow(item: $item, model: model, product: product)
@@ -503,35 +499,6 @@ struct StagedDosePillBlock: View {
                 )
             }
         }
-    }
-}
-
-struct StagedDoseStrengthChip: View {
-    let mg: Double
-    let selected: Bool
-    let pillHeight: CGFloat
-    let action: () -> Void
-
-    var body: some View {
-        // The bare number: every chip in the row is the same unit, and the
-        // readout under the stepper names it ("= 36 mg").
-        Button(action: action) {
-            Text(mg.doseFormatted)
-                .sectionLabel()
-                .monospacedDigit()
-                .frame(minWidth: 26)
-                .padding(.horizontal, 13)
-                .frame(height: pillHeight)
-                .background(
-                    selected ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
-                    in: skinChipShape(),
-                )
-                .foregroundStyle(selected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
-                .overlay(skinChipShape().stroke(selected ? Theme.accent : .clear, lineWidth: 1.5))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("\(mg.doseFormatted) mg"))
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
 

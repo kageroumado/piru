@@ -38,6 +38,7 @@ extension DoseEntry: SyncRecord {
         .bool("isApproximate", \.isApproximate),
         .double("amountDeviation", \.amountDeviation, min: 0),
         .bool("isUnknownDose", \.isUnknownDose),
+        .int("relativeAmountRaw", \.relativeAmountRaw, range: 1 ... 5),
         .double("volumeML", \.volumeML, min: 0),
         .double("abv", \.abv, min: 0),
         .string("drinkName", \.drinkName),

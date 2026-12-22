@@ -67,7 +67,7 @@ final class StagedDoseEditorModel {
     /// Count units offered alongside mass/volume units for a given route.
     static func countUnits(for route: RouteOfAdministration) -> [String] {
         switch route {
-        case .inhalation: ["puffs", "hits", "cigarettes"]
+        case .inhalation: ["puffs", "hits"]
         case .buccal: ["pouches"]
         case .oral, .sublingual: ["tabs", "caps", "drops"]
         default: []
@@ -111,10 +111,6 @@ final class StagedDoseEditorModel {
         return volumeUnit == .fluidOunces ? 0.5 : 10
     }
 
-    func unitMenuChoices(current: String) -> [String] {
-        Self.unitChoices.contains(current) ? Self.unitChoices : [current] + Self.unitChoices
-    }
-
     /// Standard mass/volume units plus any unknown custom unit currently on the dose.
     func standardUnitChoices(current: String, route: RouteOfAdministration, aliases: [UnitAlias]) -> [String] {
         let countSet = Set(Self.countUnits(for: route))
@@ -131,13 +127,34 @@ final class StagedDoseEditorModel {
         stepTick += 1
         item.amount = value
         item.isUnknownAmount = false
-        amountTextIsUnreadable = false
-        let newText = value > 0 ? value.doseFormatted : ""
-        // Only arm the suppress flag when onChange will actually fire, otherwise
-        // it would stay latched and swallow the next keystroke.
-        if newText != amountText {
-            suppressAmountSync = true
-            amountText = newText
+        showAmount(value)
+    }
+
+    /// Measure the dose as `form`, or weigh it again when `nil`: a weighed dose
+    /// restarts at the substance's reference amount, as a fresh draft does.
+    func measure(as form: EverydayForm?, item: inout StagedDose) {
+        if let form {
+            item.measure(as: form)
+        } else {
+            item.measure(inMass: item.librarySubstance?.unit(for: item.route) ?? "mg")
+            item.amount = item.referenceDose ?? 0
+        }
+        stepTick += 1
+        guard item.everydayForm?.measure != .level else { return }
+        showAmount(item.amount)
+    }
+
+    /// The unit menu's pick. Between weights the number stays, since the person
+    /// is correcting its unit; a piece count or a level says nothing about
+    /// milligrams, so leaving one empties the field.
+    func setUnit(_ unit: String, item: inout StagedDose) {
+        if let form = EverydayForm(unit: unit) {
+            measure(as: form, item: &item)
+        } else if item.everydayForm != nil {
+            item.measure(inMass: unit)
+            showAmount(item.amount)
+        } else {
+            item.unit = unit
         }
     }
 
@@ -167,8 +184,12 @@ final class StagedDoseEditorModel {
     /// Show `amount` in the field without letting the sync write it back.
     func showAmount(_ amount: Double) {
         amountTextIsUnreadable = false
+        let text = amount > 0 ? amount.doseFormatted : ""
+        // Armed only when the text changes: with no change `onChange` never
+        // fires, and the flag would swallow the next keystroke.
+        guard text != amountText else { return }
         suppressAmountSync = true
-        amountText = amount > 0 ? amount.doseFormatted : ""
+        amountText = text
     }
 
     // MARK: - By-volume dials

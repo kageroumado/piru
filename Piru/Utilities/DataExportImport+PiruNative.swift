@@ -244,6 +244,9 @@ nonisolated struct PiruDoseData: Codable {
     /// ``DoseEntry/amountDeviation``: the ± on an estimated amount. Optional on
     /// both sides: omitted for a dose without one, absent from older files.
     var amountDeviation: Double?
+    /// ``RelativeAmount`` raw value of an unmeasured dose. Optional on both
+    /// sides: omitted for a dose without one, absent from older files.
+    var relativeAmount: Int?
     /// The grapefruit flag and a by-volume drink's detail. Optional on both
     /// sides: omitted for an ordinary dose, absent from older files.
     var hadGrapefruit: Bool?
@@ -425,7 +428,7 @@ extension DataExportImport {
                 isBackgroundMed: e.isBackgroundMed,
                 locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
                 isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
-                amountDeviation: e.amountDeviation,
+                amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
                 hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
                 volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
                 combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
@@ -589,6 +592,7 @@ extension DataExportImport {
                 meal: d.meal.flatMap(MealState.init(rawValue:)),
                 isApproximate: d.isApproximate ?? false, amountDeviation: d.amountDeviation,
                 isUnknownDose: d.isUnknownDose ?? false,
+                relativeAmount: d.relativeAmount.flatMap(RelativeAmount.init(rawValue:)),
                 volumeML: d.volumeML, abv: d.abv, drinkName: d.drinkName,
                 combinationName: d.combinationName,
                 injectionSite: d.injectionSite.flatMap(InjectionSite.init(rawValue:)),

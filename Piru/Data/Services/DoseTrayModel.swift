@@ -377,7 +377,10 @@ final class DoseTrayModel {
         combinationName: String? = nil,
     ) {
         let identity = Self.stagedIdentity(substance: substance, productName: productName, librarySubstance: librarySubstance, route: route, saltForm: saltForm)
+        let isLevel = EverydayForm(unit: unit)?.measure == .level
         if let index = stagedIndex(identity: identity, route: route, unit: unit, combinationName: combinationName) {
+            // A level is one answer about one session, so a second tap adds nothing to it.
+            guard !isLevel else { return }
             if let componentIndex = staged[index].components.firstIndex(where: { Self.sameAmount($0.amount, amount) }) {
                 staged[index].components[componentIndex].count += count
             } else {
@@ -404,6 +407,10 @@ final class DoseTrayModel {
             dose.drinkName = drinkName
             dose.emoji = emoji
             dose.combinationName = combinationName
+            if isLevel {
+                dose.isUnknownAmount = true
+                dose.relativeAmount = .usual
+            }
             staged.append(dose)
             stageTick += 1
             syncEmptiness()

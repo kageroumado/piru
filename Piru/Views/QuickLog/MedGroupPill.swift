@@ -142,16 +142,16 @@ struct MedGroupPill: View {
         allStaged ? Theme.accent : Theme.secondaryLabel
     }
 
-    /// The due pill's second line: the slot that opened, or "Due now" for an
+    /// What the due pill shows after its name: the slot that opened, or "Due now" for an
     /// anytime med (its own title may already be "Anytime").
     private var dueText: String {
-        group.dueSlotMinutes.map(Self.timeText) ?? String(localized: "Due now")
+        group.dueSlotMinutes.map(ClockTime.text) ?? String(localized: "Due now")
     }
 
     private var accessibilityValue: Text {
         if allStaged { return Text("Staged") }
         if group.isDue {
-            let due = group.dueSlotMinutes.map { String(localized: "Due at \(Self.timeText($0))") } ?? String(localized: "Due now")
+            let due = group.dueSlotMinutes.map { String(localized: "Due at \(ClockTime.text($0))") } ?? String(localized: "Due now")
             guard count > 1 else { return Text(due) }
             let items = String(inflecting: "^[\(count) item](inflect: true)")
             let value = "\(due), \(items)"
@@ -160,12 +160,5 @@ struct MedGroupPill: View {
         if done { return Text("^[\(count) item](inflect: true), all logged today") }
         if taken > 0 { return Text("\(taken) of \(count) logged today") }
         return Text("^[\(count) item](inflect: true)")
-    }
-
-    private static func timeText(_ minutes: Int) -> String {
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-        ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
     }
 }

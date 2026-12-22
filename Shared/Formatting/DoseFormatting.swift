@@ -91,16 +91,21 @@ nonisolated extension String {
     /// (legacy/imported alcohol doses), counted pieces, and inhaled/buccal counts.
     static let singularizableCountUnits: Set<String> = [
         "units", "tabs", "caps", "drops",
-        "puffs", "hits", "cigarettes", "pouches",
+        "puffs", "hits", "cigarettes", "pouches", "joints", "bowls",
     ]
 
+    /// Units that name what was used and are never counted: they stand beside
+    /// a ``RelativeAmount`` ("Usual vape").
+    static let uncountedUnits: Set<String> = ["vape", "hookah"]
+
     /// A stored unit as the reader sees it beside an amount. Stored units are
-    /// English data ("mg", "tabs"); the four count units read in the app
+    /// English data ("mg", "tabs"); the count units read in the app
     /// language and agree with the amount as printed ("1 tab", "1,5 comprimé",
     /// "2 comprimés", "2 片"). A count unit stored with other casing keeps it
     /// and stays English, and mass, volume and every other unit pass through
     /// untouched.
     func unitDisplay(for amount: Double) -> String {
+        if Self.uncountedUnits.contains(self) { return Self.localizedCountUnit(self) ?? self }
         guard Self.singularizableCountUnits.contains(lowercased()) else { return self }
         let localized = self == lowercased()
         let language = AppLanguageRuntime.localization
@@ -141,6 +146,12 @@ nonisolated extension String {
         case "hits": String(localized: "hits", comment: "Count unit after a number: hits")
         case "cigarette": String(localized: "cigarette", comment: "Count unit after a number: one cigarette")
         case "cigarettes": String(localized: "cigarettes", comment: "Count unit after a number: cigarettes")
+        case "joint": String(localized: "joint", comment: "Count unit after a number: one joint (cannabis cigarette)")
+        case "joints": String(localized: "joints", comment: "Count unit after a number: joints (cannabis cigarettes)")
+        case "bowl": String(localized: "bowl", comment: "Count unit after a number: one bowl of a pipe or bong")
+        case "bowls": String(localized: "bowls", comment: "Count unit after a number: bowls of a pipe or bong")
+        case "vape": String(localized: "vape", comment: "After a level, as in 'A little vape': an e-cigarette session")
+        case "hookah": String(localized: "hookah", comment: "After a level, as in 'A little hookah': a water-pipe session")
         case "pouch": String(localized: "pouch", comment: "Count unit after a number: one pouch")
         case "pouches": String(localized: "pouches", comment: "Count unit after a number: pouches")
         default: nil

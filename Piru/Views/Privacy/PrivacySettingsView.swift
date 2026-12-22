@@ -182,6 +182,10 @@ private struct OutsidePiruSection: View {
             .tint(Theme.accent)
             .disabled(privacy.sealsWhenLocked)
 
+            HideReminderNamesToggle {
+                Label("Hide Names in Reminders", systemImage: "bell.slash")
+            }
+
             #if os(iOS)
                 Toggle(isOn: Binding(
                     get: { privacy.blursAppSwitcher },

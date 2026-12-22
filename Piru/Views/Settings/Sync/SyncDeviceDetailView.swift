@@ -14,7 +14,7 @@ struct SyncDeviceDetailView: View {
         List {
             Section {
                 VStack(spacing: Spacing.md) {
-                    OnboardingIconHero(symbol: member.symbol, size: 64)
+                    DeviceSymbolTile(symbol: member.symbol)
                     Text(verbatim: member.displayName)
                         .font(.title3.weight(.semibold))
                     if isThisDevice {
@@ -90,5 +90,19 @@ struct SyncDeviceDetailView: View {
                 Text("It stops getting changes to your journal. Entries already on it stay there.")
             }
         }
+    }
+}
+
+/// The device's symbol on a tile in the accent's tint.
+private struct DeviceSymbolTile: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.title.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(width: 64, height: 64)
+            .background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 18, style: .continuous))
+            .accessibilityHidden(true)
     }
 }

@@ -13,6 +13,9 @@ enum QuickLogSearchResult: Identifiable {
     /// A combination product (co-codamol): its own case because picking it
     /// stages one dose per component, not a single substance.
     case combination(CustomSubstanceEntry)
+    /// Something people name by what it is ("vape", "joint"), staged by the
+    /// piece or by level.
+    case everyday(EverydayDose, Substance)
 
     var id: String {
         switch self {
@@ -20,6 +23,7 @@ enum QuickLogSearchResult: Identifiable {
         case let .library(match): "library|\(match.substance.name.lowercased())"
         case let .custom(substance): "custom|\(substance.name.lowercased())"
         case let .combination(entry): "combination|\(entry.id.uuidString)"
+        case let .everyday(dose, _): "everyday|\(dose.id)"
         }
     }
 }
@@ -140,6 +144,14 @@ struct QuickLogSearchResults: View {
                 tint: entry.category.color,
                 detail: entry.componentsListing,
             )
+        case let .everyday(dose, substance):
+            resultRow(
+                result: result,
+                name: String(localized: dose.form.title),
+                source: nil,
+                tint: substance.category.color,
+                detail: substance.displayTitle,
+            )
         }
     }
 
@@ -238,7 +250,8 @@ struct QuickLogSearchResults: View {
         }
         guard let payload = payload(for: result) else { return }
         let hasRecordedDrink = payload.volumeML != nil && payload.abv != nil && payload.amount > 0
-        if (payload.librarySubstance?.byVolumeDosing != nil && !hasRecordedDrink) || payload.amount <= 0 {
+        let isLevel = EverydayForm(unit: payload.unit)?.measure == .level
+        if (payload.librarySubstance?.byVolumeDosing != nil && !hasRecordedDrink) || (payload.amount <= 0 && !isLevel) {
             onAddDraft(payload)
         } else {
             onAdd(payload)
@@ -287,7 +300,20 @@ struct QuickLogSearchResults: View {
             // A combination has no single substance to stage; `add` hands it to
             // `onAddCombination`, which stages one row per component.
             return nil
+        case let .everyday(dose, substance):
+            return payload(for: substance, as: dose.form)
         }
+    }
+
+    private func payload(for substance: Substance, as form: EverydayForm) -> QuickLogStagePayload {
+        QuickLogStagePayload(
+            substance: substance.name,
+            route: .inhalation,
+            unit: form.unit,
+            amount: form.measure == .count ? 1 : 0,
+            tint: nil,
+            librarySubstance: substance,
+        )
     }
 
     private func payload(for substance: Substance, productName: String?, saltForm: String? = nil) -> QuickLogStagePayload {
@@ -296,6 +322,10 @@ struct QuickLogSearchResults: View {
         // a depot ester by mouth is meaningless.
         let named = NamedSubstance(substance: substance, productName: productName, saltForm: saltForm)
         let route = named.esterRoute ?? substance.defaultRoute
+        // Something smoked opens on its usual form: one cigarette, one joint.
+        if productName == nil, saltForm == nil, let form = EverydayForm.forms(of: substance.name, route: route).first {
+            return payload(for: substance, as: form)
+        }
         let unit = substance.unit(for: route, saltForm: saltForm, isomer: nil)
         return QuickLogStagePayload(
             // Canonical, always — `substance` is the lookup key every downstream

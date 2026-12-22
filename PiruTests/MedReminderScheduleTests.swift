@@ -224,6 +224,22 @@ struct MedReminderScheduleTests {
         #expect(plan.resyncAfter == nil)
     }
 
+    @Test @MainActor
+    func `With names hidden no reminder says what or how much`() {
+        let regular = DailyDoseItem(substance: "Sertraline", amount: 50, unit: "mg", route: .oral, reminderTimesMinutes: [8 * 60], remind: true)
+        let quiet = DailyDoseItem(
+            substance: "Magnesium", amount: 300, unit: "mg", route: .oral,
+            reminderTimesMinutes: [8 * 60], remind: true, isQuiet: true,
+        )
+        let plan = DoseNotificationManager.planMedRequests(
+            items: [regular, quiet], satisfiedSlots: [], askAgainDefault: [10], hidesNames: true, now: Self.localTime(7, 0),
+        )
+        #expect(plan.primaries.count == 2)
+        let said = plan.primaries.flatMap { [$0.notice.title, $0.notice.body, $0.notice.followUpBody] }
+            + plan.followUps.flatMap { [$0.title, $0.body] }
+        #expect(!said.contains { text in ["Sertraline", "Magnesium", "50", "300"].contains { text.contains($0) } })
+    }
+
     // MARK: - Start date on save
 
     @Test

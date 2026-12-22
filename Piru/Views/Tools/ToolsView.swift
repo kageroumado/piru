@@ -281,7 +281,7 @@ private struct MyMedsToolCard: View {
                     if let nextSlot, let time = nextSlot.time {
                         footerLine(
                             systemImage: "clock",
-                            text: Text("Next: \(displayName(for: nextSlot.med)) at \(Self.timeText(time))"),
+                            text: Text("Next: \(displayName(for: nextSlot.med)) at \(ClockTime.text(time))"),
                         )
                     }
                 }
@@ -327,7 +327,7 @@ private struct MyMedsToolCard: View {
                     .font(.footnote.monospacedDigit())
                 if let time = slot.time {
                     Text("·")
-                    Text(Self.timeText(time))
+                    Text(ClockTime.text(time))
                         .font(.footnote.monospacedDigit())
                 }
             }
@@ -361,12 +361,5 @@ private struct MyMedsToolCard: View {
         } else {
             item.productName ?? item.substance
         }
-    }
-
-    private static func timeText(_ minutes: Int) -> String {
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-        ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
     }
 }

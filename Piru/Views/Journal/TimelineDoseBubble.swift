@@ -69,7 +69,7 @@ struct TimelineDoseBubble: View {
     }
 
     private var doseText: String {
-        if item.isUnknownDose { return "? \(item.unit)" }
+        if item.isUnknownDose { return item.relativeAmount?.text(unit: item.unit) ?? "? \(item.unit)" }
         return DoseReadout.text(
             amount: item.amount, unit: item.unit, isApproximate: item.isApproximate, deviation: item.amountDeviation,
         )

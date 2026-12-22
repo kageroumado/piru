@@ -48,7 +48,8 @@ enum QuickLogManager {
         var groupMeta: [String: GroupMeta] = [:]
         var groupMeasures: [String: [String: Measure]] = [:]
 
-        for entry in history {
+        // An unknown amount is no chip to tap again, unless it was taken by level.
+        for entry in history where !entry.isUnknownDose || entry.relativeAmount != nil {
             // Group by substance *identity* + route so a Concerta history seeds a
             // distinct chip from a Ritalin one (both canonical Methylphenidate).
             let groupKey = "\(entry.identityKey)|\(entry.route.rawValue)"

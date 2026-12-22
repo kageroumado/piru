@@ -344,6 +344,7 @@ enum DoseNotificationManager {
             items: items, satisfiedSlots: satisfiedSlots, askAgainDefault: askAgainDefault, nextSites: nextSites,
             remindersAllowed: remindersAllowed,
             followUpsAllowed: remindersAllowed && NotificationPreferencesStore.allows(.routineFollowUp),
+            hidesNames: PrivacySettings.hidesReminderNames(),
         )
         #if os(iOS)
             if let resyncAfter = plan.resyncAfter {
@@ -389,7 +390,15 @@ enum DoseNotificationManager {
         }
     }
 
-    /// The med reminders and re-asks for `items`, as plain values.
+    /// What a reminder is titled when its medication's name is hidden
+    /// (``PrivacySettings/hidesReminderNames(defaults:)``).
+    static var unnamedTitle: String {
+        String(localized: "Time for your dose")
+    }
+
+    /// The med reminders and re-asks for `items`, as plain values. With
+    /// `hidesNames` every notice says the same three words and no name, amount
+    /// or injection site.
     static func planMedRequests(
         items: [DailyDoseItem],
         satisfiedSlots: Set<String>,
@@ -397,6 +406,7 @@ enum DoseNotificationManager {
         nextSites: [String: InjectionSite] = [:],
         remindersAllowed: Bool = true,
         followUpsAllowed: Bool = true,
+        hidesNames: Bool = false,
         now: Date = .now,
     ) -> MedRequestPlan {
         var primaries: [PrimaryRequest] = []
@@ -509,11 +519,12 @@ enum DoseNotificationManager {
                         // + route + time — without it their requests collide to
                         // one identifier and the second silently wins.
                         anchor: "\(anchorSlug(for: item)).\(item.sortOrder).\(time)",
-                        title: name,
-                        body: body,
+                        title: hidesNames ? unnamedTitle : name,
+                        body: hidesNames ? "" : body,
                         // A question, deliberately — a follow-up re-asks, it
                         // never implies the dose was taken or scolds.
-                        followUpBody: String(localized: "Still need to log \(name)?"),
+                        followUpBody: hidesNames
+                            ? String(localized: "Still need to log it?") : String(localized: "Still need to log \(name)?"),
                         threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
                         skipTarget: "slot|\(slotKey)",
                         deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: time).slug)?.absoluteString,
@@ -565,9 +576,11 @@ enum DoseNotificationManager {
                 }
                 let notice = SlotNotice(
                     anchor: anchor,
-                    title: title,
-                    body: uniqueNames.joined(separator: ", "),
-                    followUpBody: String(localized: "Still need your \(groupLabel.localizedLowercase) supplements?"),
+                    title: hidesNames ? unnamedTitle : title,
+                    body: hidesNames ? "" : uniqueNames.joined(separator: ", "),
+                    followUpBody: hidesNames
+                        ? String(localized: "Still need to log it?")
+                        : String(localized: "Still need your \(groupLabel.localizedLowercase) supplements?"),
                     threadID: medThreadIdentifier(anchor: anchor),
                     skipTarget: "group|\(group.slug)",
                     deepLink: groupDeepLink(slug: group.slug)?.absoluteString,

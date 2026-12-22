@@ -420,14 +420,14 @@ struct SubstanceCardView: View, Equatable {
                     if let name = chip.drinkName, !name.isEmpty {
                         Text(name).fontWeight(.semibold)
                     } else {
-                        Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))").fontWeight(.semibold)
+                        Text(verbatim: chip.title).fontWeight(.semibold)
                     }
                 }
                 Text(chip.detailLine)
                     .font(.caption.weight(.semibold))
             }
         } else {
-            Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
+            Text(verbatim: chip.title)
         }
     }
 
@@ -437,7 +437,7 @@ struct SubstanceCardView: View, Equatable {
     private func chipAccessibilityLabel(_ chip: DoseChip, group: SubstanceGroup) -> Text {
         let substance = customSubstanceStore.displayName(for: group.substanceName)
         guard chip.hasDrinkDetail else {
-            return Text("Log \(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount)) of \(substance)")
+            return Text("Log \(chip.title) of \(substance)")
         }
         if let name = chip.drinkName, !name.isEmpty {
             return Text("Log \(name), \(chip.detailLine)")
@@ -449,7 +449,7 @@ struct SubstanceCardView: View, Equatable {
         if chip.hasDrinkDetail, let name = chip.drinkName, !name.isEmpty {
             return Text(verbatim: name)
         }
-        return Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
+        return Text(verbatim: chip.title)
     }
 
     private func chipCountBadge(_ count: Int) -> some View {

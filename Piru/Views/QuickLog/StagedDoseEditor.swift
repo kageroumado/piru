@@ -221,7 +221,15 @@ struct StagedDoseEditor: View {
     /// by-volume dosing (alcohol, injectable esters).
     @ViewBuilder
     private var inputBlock: some View {
-        if let capability = byVolumeCapability {
+        let forms = EverydayForm.forms(of: item.substanceName, route: item.route)
+        if !forms.isEmpty {
+            StagedDoseFormChips(forms: forms, selection: item.everydayForm, pillHeight: pillHeight) { form in
+                withAnimation(.snappy) { model.measure(as: form, item: &item) }
+            }
+        }
+        if item.everydayForm?.measure == .level {
+            StagedDoseLevelBlock(item: $item)
+        } else if let capability = byVolumeCapability {
             let showsModePicker = !isSolution || solutionByVolume
             if showsModePicker {
                 let modes = ByVolumeDosing.modeLabels
@@ -234,6 +242,14 @@ struct StagedDoseEditor: View {
             }
 
             if byDrinkPreferred {
+                if !capability.isMassPerVolume {
+                    DrinkPresetChips(
+                        substanceName: item.substanceName,
+                        selectedName: item.drinkName,
+                        pillHeight: pillHeight,
+                        onSelect: apply(preset:),
+                    )
+                }
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -269,6 +285,11 @@ struct StagedDoseEditor: View {
                 namespace: namespace,
                 amountFocus: $amountFocused,
             )
+            if let form = item.everydayForm {
+                StagedDoseCountChips(form: form, amount: item.totalAmount, pillHeight: pillHeight) { count in
+                    model.setAmount(count, item: &item)
+                }
+            }
         }
     }
 
@@ -461,6 +482,40 @@ struct StagedDoseEditor: View {
 /// sheet. Same affordance as the route pill beside it, so no bespoke inline
 /// surface to discover. Copy is kind-aware: alcohol saves *drinks*, an injectable
 /// ester saves *concentrations*, so the placeholder and edit item read accordingly.
+/// The saved drinks as one-tap chips above the strength and volume steppers.
+private struct DrinkPresetChips: View {
+    let selectedName: String?
+    let pillHeight: CGFloat
+    let onSelect: (CustomDrinkPreset) -> Void
+
+    @Query private var presets: [CustomDrinkPreset]
+
+    init(substanceName: String, selectedName: String?, pillHeight: CGFloat, onSelect: @escaping (CustomDrinkPreset) -> Void) {
+        self.selectedName = selectedName
+        self.pillHeight = pillHeight
+        self.onSelect = onSelect
+        let lower = substanceName.lowercased()
+        _presets = Query(
+            filter: #Predicate { $0.substanceName == lower },
+            sort: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)],
+        )
+    }
+
+    var body: some View {
+        StagedDoseChipRow {
+            ForEach(presets) { preset in
+                StagedDoseValueChip(
+                    title: Text(verbatim: "\(preset.emoji) \(preset.name)"),
+                    isSelected: selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame,
+                    pillHeight: pillHeight,
+                ) { onSelect(preset) }
+                    .accessibilityLabel(Text(verbatim: preset.name))
+                    .accessibilityHint(Text(verbatim: preset.detailLabel))
+            }
+        }
+    }
+}
+
 private struct DrinkPresetMenu: View {
     let selectedName: String?
     let currentName: String

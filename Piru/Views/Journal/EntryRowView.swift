@@ -31,6 +31,8 @@ struct DayEntryCore: Equatable {
     let amountDeviation: Double?
     /// Whether the dose has no amount at all — draws `?`, no level, no rail.
     let isUnknownDose: Bool
+    /// The level an unknown amount was given in words, drawn in place of `?`.
+    let relativeAmount: RelativeAmount?
     /// The dose's class, carried so the row can state a sleep clause without a
     /// lookup of its own. `nil` for a substance the catalog cannot resolve.
     let category: SubstanceCategory?
@@ -92,6 +94,7 @@ struct DayEntryCore: Equatable {
                 isApproximate: entry.isApproximate,
                 amountDeviation: entry.amountDeviation,
                 isUnknownDose: entry.isUnknownDose,
+                relativeAmount: entry.relativeAmount,
                 category: resolved?.category,
                 combinationName: entry.combinationName,
                 combinationVolumeML: entry.combinationName == nil ? nil : entry.volumeML,
@@ -257,6 +260,7 @@ struct EntryRowView: View {
             isApproximate: display.core.isApproximate,
             deviation: display.core.amountDeviation,
             isUnknown: display.core.isUnknownDose,
+            relative: display.core.relativeAmount,
         )
         .accessibilityLabel(doseAccessibilityLabel)
     }
@@ -382,7 +386,9 @@ struct EntryRowView: View {
     /// VoiceOver spells out the dose *and* its level, since the level is conveyed
     /// only by color on screen.
     private var doseAccessibilityLabel: Text {
-        if display.core.isUnknownDose { return Text("unknown amount") }
+        if display.core.isUnknownDose {
+            return display.core.relativeAmount.map { Text($0.text(unit: display.core.unit)) } ?? Text("unknown amount")
+        }
         let dose = MeasurementLabel.spoken(
             amount: display.core.amount, unit: display.core.unit,
             isApproximate: display.core.isApproximate, deviation: display.core.amountDeviation,

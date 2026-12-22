@@ -1,17 +1,14 @@
 import SwiftUI
-#if canImport(UIKit)
-    import VisionKit
-#endif
 
 // MARK: - Split Layout (iPad, iPhone Duo Open, macOS)
 
 /// The Log screen on wide surfaces (macOS, iPad regular width, unfolded iPhone Duo):
 /// two panes side by side — the picker (search, box scanner, meds, favorites and
-/// recents) beside the staged tray and its Record button.
+/// recents) beside the staged tray and its Log button.
 ///
 /// Compact widths layer a detented dock over a single-column card list; wide
-/// surfaces have room for both surfaces at once, and on iPhone Duo `ArrangementView`
-/// aligns the split with the fold automatically. State, data loading, and commit
+/// surfaces have room for both surfaces at once, and an unfolded iPhone Duo
+/// splits them evenly so the divider meets the fold. State, data loading, and commit
 /// stay on `QuickLogView`; this view owns only the two-pane layout and the nested
 /// sheets the compact dock would otherwise host.
 struct QuickLogSplitLayout: View {
@@ -29,7 +26,6 @@ struct QuickLogSplitLayout: View {
     #if os(macOS)
         @State private var confirmingDiscard = false
     #endif
-    @State private var pendingCustomPrefill: EntryPrefillPayload?
 
     var body: some View {
         splitContent
@@ -84,30 +80,14 @@ struct QuickLogSplitLayout: View {
                 }
             }
         #endif
-            .sheet(isPresented: $showCustomForm, onDismiss: onCustomFormDismiss) {
-                CustomSubstanceFormView(initialName: searchText.trimmingCharacters(in: .whitespaces)) { saved in
-                    pendingCustomPrefill = EntryPrefillPayload(
-                        substance: saved.name,
-                        route: saved.defaultRoute,
-                        unit: saved.unit,
-                    )
-                }
-                .splitSheetSize()
-            }
-            .sheet(isPresented: $showEditSheet) {
-                QuickLogEditSheet()
-                    .splitSheetSize()
-            }
-        #if os(iOS)
-            .fullScreenCover(isPresented: $showScanner) {
-                LabelScannerView(
-                    onResolved: stageScanned,
-                    onSearch: { text in
-                        searchText = text
-                    },
-                )
-            }
-        #endif
+            .modifier(QuickLogNestedSheets(
+                tray: tray,
+                content: content,
+                searchText: $searchText,
+                showCustomForm: $showCustomForm,
+                showEditSheet: $showEditSheet,
+                showScanner: $showScanner,
+            ))
             // Navigator sheets launched from quick log (Manage Routines, Edit
             // Routine…) stack here when no compact dock sheet is mounted.
             .hostsNestedNavigatorSheets(navigator)
@@ -147,21 +127,13 @@ struct QuickLogSplitLayout: View {
             tray: tray,
             content: content,
             searchText: $searchText,
-            onScan: scanAction,
+            onScan: LabelScannerSupport.isAvailable ? { showScanner = true } : nil,
             onCreateCustom: { showCustomForm = true },
         )
     }
 
     private var trayPane: some View {
         QuickLogSplitTray(tray: tray, content: content, onCommit: onCommit)
-    }
-
-    private var scanAction: (() -> Void)? {
-        #if canImport(UIKit)
-            DataScannerViewController.isSupported ? { showScanner = true } : nil
-        #else
-            nil
-        #endif
     }
 
     #if os(macOS)
@@ -175,38 +147,6 @@ struct QuickLogSplitLayout: View {
         }
     #endif
 
-    #if os(iOS)
-        private func stageScanned(_ resolved: ResolvedDrug) {
-            withAnimation(.snappy) {
-                tray.stage(
-                    substance: resolved.canonicalName,
-                    route: resolved.stagingRoute,
-                    amount: resolved.stagingAmount,
-                    unit: resolved.stagingUnit,
-                    tint: SubstancePalette.tint(for: resolved.canonicalName, tintMap: content.cachedColorLookup),
-                    librarySubstance: resolved.substance,
-                    productName: resolved.brandName,
-                )
-                searchText = ""
-            }
-        }
-    #endif
-
-    private func onCustomFormDismiss() {
-        guard let prefill = pendingCustomPrefill else { return }
-        pendingCustomPrefill = nil
-        withAnimation(.snappy) {
-            tray.stageDraft(
-                substance: prefill.substance,
-                route: prefill.route,
-                unit: prefill.unit,
-                tint: SubstancePalette.tint(for: prefill.substance, tintMap: content.cachedColorLookup),
-                librarySubstance: SubstanceLibrary.lookup(prefill.substance.lowercased()),
-            )
-            searchText = ""
-        }
-    }
-
     private enum Metrics {
         static let pickerMinWidth: CGFloat = 380
         static let iosPickerMinWidth: CGFloat = 300
@@ -216,19 +156,6 @@ struct QuickLogSplitLayout: View {
         static let idealWidth: CGFloat = 880
         static let minHeight: CGFloat = 420
         static let idealHeight: CGFloat = 680
-    }
-}
-
-private extension View {
-    /// A `List` or `Form` has no height of its own, and a macOS sheet sizes to
-    /// its content, so without a frame these sheets open as a bare title bar.
-    @ViewBuilder
-    func splitSheetSize() -> some View {
-        #if os(macOS)
-            frame(minWidth: 460, idealWidth: 520, minHeight: 420, idealHeight: 620)
-        #else
-            self
-        #endif
     }
 }
 

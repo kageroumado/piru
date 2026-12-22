@@ -237,6 +237,9 @@ struct DockMiddleContent: View {
 
         var results: [QuickLogSearchResult] = recentCards.map { .recent($0) }
         results += filteredCombinations.prefix(1).map { .combination($0) }
+        results += EverydayDose.matching(query).prefix(2).compactMap { dose in
+            SubstanceLibrary.lookup(dose.substance).map { .everyday(dose, $0) }
+        }
         results += content.cachedLibraryResults
             .filter { match in
                 // An ester match ("Estradiol Valerate") is a distinct form from a

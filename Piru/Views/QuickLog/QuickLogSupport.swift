@@ -1,9 +1,6 @@
 import OSLog
 import SwiftData
 import SwiftUI
-#if canImport(UIKit)
-    import VisionKit
-#endif
 import WidgetKit
 
 /// The dock sheet's content root: owns the detent state and applies the
@@ -49,8 +46,6 @@ struct DockSheetHost: View {
     /// fit-to-content once doses are staged. ``QuickLogDock`` owns the swaps.
     @State private var detents: Set<PresentationDetent> = QuickLogDockMetrics.emptyDetents
 
-    @State private var pendingCustomPrefill: EntryPrefillPayload?
-
     var body: some View {
         QuickLogDock(
             tray: tray,
@@ -62,34 +57,18 @@ struct DockSheetHost: View {
             detent: $detent,
             detents: $detents,
             onCreateCustom: { showCustomForm = true },
-            onScan: scanAction,
+            onScan: LabelScannerSupport.isAvailable ? { showScanner = true } : nil,
             onCommit: onCommit,
         )
-        .sheet(isPresented: $showCustomForm, onDismiss: onCustomFormDismiss) {
-            CustomSubstanceFormView(initialName: searchText.trimmingCharacters(in: .whitespaces)) { saved in
-                pendingCustomPrefill = EntryPrefillPayload(
-                    substance: saved.name,
-                    route: saved.defaultRoute,
-                    unit: saved.unit,
-                )
-            }
-        }
-        .sheet(isPresented: $showEditSheet) {
-            QuickLogEditSheet()
-        }
-        // The label scanner stacks on the dock (the cover's slot is taken), like
-        // the sheets above — full-screen for the live camera.
-        #if os(iOS)
-        .fullScreenCover(isPresented: $showScanner) {
-            LabelScannerView(
-                onResolved: stageScanned,
-                onSearch: { text in
-                    searchText = text
-                    searchActive = true
-                },
-            )
-        }
-        #endif
+        .modifier(QuickLogNestedSheets(
+            tray: tray,
+            content: content,
+            searchText: $searchText,
+            searchActive: $searchActive,
+            showCustomForm: $showCustomForm,
+            showEditSheet: $showEditSheet,
+            showScanner: $showScanner,
+        ))
         // Navigator sheets launched from quick log (Manage Routines, Edit
         // Routine…) present here, stacked on the dock — the dock occupies
         // the cover's only presentation slot, so they can't present there.
@@ -107,50 +86,6 @@ struct DockSheetHost: View {
         )
         .presentationBackground { Color.clear }
         .interactiveDismissDisabled()
-    }
-
-    private var scanAction: (() -> Void)? {
-        #if canImport(UIKit)
-            DataScannerViewController.isSupported ? { showScanner = true } : nil
-        #else
-            nil
-        #endif
-    }
-
-    /// Stage a scanned label as a complete dose — the strength read off the box
-    /// pre-fills the amount, so it lands like a tapped chip. The scanned brand
-    /// rides along as `productName` (canonical name stays the substance's own),
-    /// exactly as a search hit does.
-    private func stageScanned(_ resolved: ResolvedDrug) {
-        withAnimation(.snappy) {
-            tray.stage(
-                substance: resolved.canonicalName,
-                route: resolved.stagingRoute,
-                amount: resolved.stagingAmount,
-                unit: resolved.stagingUnit,
-                tint: SubstancePalette.tint(for: resolved.canonicalName, tintMap: content.cachedColorLookup),
-                librarySubstance: resolved.substance,
-                productName: resolved.brandName,
-            )
-            searchActive = false
-            searchText = ""
-        }
-    }
-
-    private func onCustomFormDismiss() {
-        guard let prefill = pendingCustomPrefill else { return }
-        pendingCustomPrefill = nil
-        withAnimation(.snappy) {
-            tray.stageDraft(
-                substance: prefill.substance,
-                route: prefill.route,
-                unit: prefill.unit,
-                tint: SubstancePalette.tint(for: prefill.substance, tintMap: content.cachedColorLookup),
-                librarySubstance: SubstanceLibrary.lookup(prefill.substance.lowercased()),
-            )
-            searchActive = false
-            searchText = ""
-        }
     }
 }
 

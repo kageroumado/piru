@@ -160,6 +160,7 @@ final class SessionEditingService {
         entry.displayNameSnapshot = DoseTitle.snapshot(canonicalName: entry.substance, isomer: draft.isomer, releaseForm: entry.releaseForm)
         entry.timestamp = draft.timestamp
         entry.isUnknownDose = draft.isUnknownDose
+        if !draft.isUnknownDose { entry.relativeAmount = nil }
         entry.isApproximate = draft.isApproximate && !draft.isUnknownDose
         entry.amountDeviation = draft.parsedDeviation
         entry.notes = draft.notes.isEmpty ? nil : draft.notes

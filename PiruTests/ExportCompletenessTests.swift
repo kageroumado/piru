@@ -36,7 +36,7 @@ private enum Fields {
         field("isBackgroundMed", \.isBackgroundMed), field("locationName", \.locationName),
         field("latitude", \.latitude), field("longitude", \.longitude), field("hadGrapefruit", \.hadGrapefruit), field("mealRaw", \.mealRaw),
         field("isApproximate", \.isApproximate), field("amountDeviation", \.amountDeviation),
-        field("isUnknownDose", \.isUnknownDose),
+        field("isUnknownDose", \.isUnknownDose), field("relativeAmountRaw", \.relativeAmountRaw),
         field("volumeML", \.volumeML), field("abv", \.abv), field("drinkName", \.drinkName),
         field("combinationName", \.combinationName), field("injectionSiteRaw", \.injectionSiteRaw),
     ]
@@ -265,6 +265,7 @@ private let excludedSettingKeys: [String: String] = [
     "privacy.decoy.usesPasscode": "which journal this device shows and how; never leaves it",
     "privacy.blursAppSwitcher": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "privacy.hidesDetails": "a privacy choice for this device; an exported file must not say how a device is guarded",
+    "privacy.hidesReminderNames": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "privacy.lens": "which journal this device shows; never leaves it",
     "privacy.sealsWhenLocked": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "backup.lastPlaintextHash": "this device's backup state",
@@ -530,7 +531,7 @@ struct ExportRoundTripTests {
         context.insert(drink)
         let unknown = DoseEntry(
             substance: "Caffeine", amount: 0, unit: "mg", route: .oral, substanceUID: "uid-caffeine",
-            timestamp: t1, isUnknownDose: true,
+            timestamp: t1, isUnknownDose: true, relativeAmount: .more,
         )
         unknown.session = session
         context.insert(unknown)

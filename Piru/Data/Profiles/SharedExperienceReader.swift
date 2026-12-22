@@ -26,6 +26,8 @@ nonisolated struct SharedDoseSnapshot: Hashable, Sendable, Codable {
     let isApproximate: Bool
     let amountDeviation: Double?
     let isUnknownDose: Bool
+    /// ``DoseEntry/relativeAmountRaw``; absent from snapshots without a level.
+    let relativeAmountRaw: Int?
     let isBackgroundMed: Bool
     /// The substance's color in their journal.
     let tint: P3Color
@@ -51,6 +53,7 @@ nonisolated struct SharedDoseSnapshot: Hashable, Sendable, Codable {
         isApproximate = entry.isApproximate
         amountDeviation = entry.amountDeviation
         isUnknownDose = entry.isUnknownDose
+        relativeAmountRaw = entry.relativeAmountRaw
         isBackgroundMed = entry.isBackgroundMed
         self.tint = tint
     }
@@ -78,6 +81,7 @@ extension SharedDoseSnapshot {
             isApproximate: isApproximate,
             amountDeviation: amountDeviation,
             isUnknownDose: isUnknownDose,
+            relativeAmount: relativeAmountRaw.flatMap(RelativeAmount.init(rawValue:)),
             volumeML: volumeML,
             abv: abv,
             drinkName: drinkName,

@@ -43,20 +43,12 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
     /// format; `nil` for the groups without one, whose name already says it.
     var rangeLabel: String? {
         switch self {
-        case .morning: String(localized: "before \(Self.clockText(720))")
-        case .afternoon: "\(Self.clockText(720)) – \(Self.clockText(1_020))"
-        case .evening: "\(Self.clockText(1_020)) – \(Self.clockText(1_260))"
-        case .night: String(localized: "after \(Self.clockText(1_260))")
+        case .morning: String(localized: "before \(ClockTime.text(720))")
+        case .afternoon: "\(ClockTime.text(720)) – \(ClockTime.text(1_020))"
+        case .evening: "\(ClockTime.text(1_020)) – \(ClockTime.text(1_260))"
+        case .night: String(localized: "after \(ClockTime.text(1_260))")
         case .anytime, .asNeeded: nil
         }
-    }
-
-    /// Minutes from midnight as a time of day in the device's clock format.
-    static func clockText(_ minutes: Int) -> String {
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-        ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
     }
 
     var symbol: String {
@@ -423,9 +415,9 @@ private struct MedRow: View {
         } else {
             let inGroup = times.filter { MedTimeGroup.group(forMinutes: $0) == group }
             let others = times.filter { MedTimeGroup.group(forMinutes: $0) != group }
-            text = "\(dose) · \(inGroup.map(MedTimeGroup.clockText).joined(separator: " · "))"
+            text = "\(dose) · \(inGroup.map(ClockTime.text).joined(separator: " · "))"
             if !others.isEmpty {
-                text += " · \(String(localized: "also \(others.map(MedTimeGroup.clockText).joined(separator: ", "))"))"
+                text += " · \(String(localized: "also \(others.map(ClockTime.text).joined(separator: ", "))"))"
             }
         }
         if item.frequency != .daily {

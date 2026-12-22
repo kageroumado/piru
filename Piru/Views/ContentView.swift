@@ -136,14 +136,14 @@ private struct OnboardingGateModifier: ViewModifier {
             content.fullScreenCover(isPresented: .init(
                 get: { !hasCompletedOnboarding },
                 set: { if !$0 { hasCompletedOnboarding = true } },
-            )) {
+            ), onDismiss: { OnboardingFlow.openLanding() }) {
                 OnboardingView()
             }
         #else
             content.sheet(isPresented: .init(
                 get: { !hasCompletedOnboarding },
                 set: { if !$0 { hasCompletedOnboarding = true } },
-            )) {
+            ), onDismiss: { OnboardingFlow.openLanding() }) {
                 OnboardingView()
             }
         #endif

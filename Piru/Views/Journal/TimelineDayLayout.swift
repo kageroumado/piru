@@ -132,6 +132,8 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         let unit: String
         /// Whether the dose has no amount — the bubble prints `?` for it.
         let isUnknownDose: Bool
+        /// The level an unknown amount was given in words, printed in place of `?`.
+        let relativeAmount: RelativeAmount?
         /// Whether the amount is an estimate, and how far off it may be — the
         /// bubble prints `~10` or `10 ± 1` for it.
         let isApproximate: Bool
@@ -157,6 +159,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             amount = entry.amount
             unit = entry.unit
             isUnknownDose = entry.isUnknownDose
+            relativeAmount = entry.relativeAmount
             isApproximate = entry.isApproximate
             amountDeviation = entry.amountDeviation
             route = entry.route
@@ -173,6 +176,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             case amount
             case unit
             case isUnknownDose
+            case relativeAmount
             case isApproximate
             case amountDeviation
             case route
@@ -190,6 +194,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             amount = try c.decode(Double.self, forKey: .amount)
             unit = try c.decode(String.self, forKey: .unit)
             isUnknownDose = try c.decodeIfPresent(Bool.self, forKey: .isUnknownDose) ?? false
+            relativeAmount = try c.decodeIfPresent(RelativeAmount.self, forKey: .relativeAmount)
             isApproximate = try c.decodeIfPresent(Bool.self, forKey: .isApproximate) ?? false
             amountDeviation = try c.decodeIfPresent(Double.self, forKey: .amountDeviation)
             route = try c.decode(RouteOfAdministration.self, forKey: .route)
@@ -207,6 +212,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             try c.encode(amount, forKey: .amount)
             try c.encode(unit, forKey: .unit)
             try c.encode(isUnknownDose, forKey: .isUnknownDose)
+            try c.encodeIfPresent(relativeAmount, forKey: .relativeAmount)
             try c.encode(isApproximate, forKey: .isApproximate)
             try c.encodeIfPresent(amountDeviation, forKey: .amountDeviation)
             try c.encode(route, forKey: .route)

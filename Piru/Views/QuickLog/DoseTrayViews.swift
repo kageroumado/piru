@@ -155,16 +155,16 @@ struct TrayCommitBar: View {
         .opacity(model.isCommittable ? 1 : 0.5)
     }
 
-    /// The CTA echoes a backdate ("Log 2 · 1h ago") so a stale time can't be
+    /// The CTA echoes a backdate ("Log 2 Entries · 1h ago") so a stale time can't be
     /// committed blind, and names the person when the For chip picked someone
     /// other than the active profile.
     private var commitLabel: String {
         let count = model.staged.count
         let base = switch (model.recipientID.flatMap(directory.profile(id:)), count == 1) {
-        case let (recipient?, true): String(localized: "Record for \(recipient.name)")
-        case let (recipient?, false): String(localized: "Record \(count) Entries for \(recipient.name)")
-        case (nil, true): String(localized: "Record an Entry")
-        case (nil, false): String(localized: "Record \(count) Entries")
+        case let (recipient?, true): String(localized: "Log for \(recipient.name)")
+        case let (recipient?, false): String(localized: "Log \(count) Entries for \(recipient.name)")
+        case (nil, true): String(localized: "Log an Entry")
+        case (nil, false): String(localized: "Log \(count) Entries")
         }
         return model.time.isNow ? base : "\(base) · \(model.time.chipLabel)"
     }

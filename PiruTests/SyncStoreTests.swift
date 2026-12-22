@@ -487,6 +487,7 @@ private struct Fixture {
             combinationName: "Combo",
         )
         entry.isUnknownDose = true
+        entry.relativeAmountRaw = 4
         entry.injectionSiteRaw = "thigh.left"
         entry.session = session
         entryValues = [
@@ -498,7 +499,7 @@ private struct Fixture {
             "tagsRaw": .string("a,b"), "isBackgroundMed": .bool(true), "locationName": .string("Home"),
             "latitude": .double(48.85), "longitude": .double(2.35), "hadGrapefruit": .bool(false),
             "mealRaw": .string(meal.rawValue), "isApproximate": .bool(true), "amountDeviation": .double(0.2),
-            "isUnknownDose": .bool(true), "volumeML": .double(330), "abv": .double(5.2), "drinkName": .string("Beer"),
+            "isUnknownDose": .bool(true), "relativeAmountRaw": .int(4), "volumeML": .double(330), "abv": .double(5.2), "drinkName": .string("Beer"),
             "combinationName": .string("Combo"), "injectionSiteRaw": .string("thigh.left"), "session": .uuid(session.id),
         ]
 
