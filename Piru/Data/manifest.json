@@ -1,10 +1,30 @@
 {
-  "content_version": "2026-12-22.3",
-  "generated_at": "2026-12-22T11:37:55.865923+00:00",
+  "content_version": "2026-12-22.8",
+  "generated_at": "2026-12-22T11:45:08.355494+00:00",
   "generator_version": "pipeline/build/sqlite.py",
-  "schema_version": 6,
+  "schema_version": 7,
   "sources": {
+    "aemps-cima": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "ansm-bdpm": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "anvisa": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
     "benzos-cited": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "cpic": {
       "bindings": 0,
       "categories": 0,
       "dose_ranges": 0
@@ -39,12 +59,42 @@
       "categories": 47,
       "dose_ranges": 37
     },
+    "fda-ddi-table": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "fda-gsrs": {
+      "bindings": 0,
+      "categories": 578,
+      "dose_ranges": 0
+    },
     "freeodwiki": {
       "bindings": 0,
       "categories": 45,
       "dose_ranges": 378
     },
+    "health-canada-dpd": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "juriscription": {
+      "bindings": 0,
+      "categories": 15,
+      "dose_ranges": 0
+    },
+    "kiesel-2018": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
     "medtap": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "mhlw-nhi": {
       "bindings": 0,
       "categories": 0,
       "dose_ranges": 0
@@ -52,6 +102,16 @@
     "nps-datahub": {
       "bindings": 0,
       "categories": 0,
+      "dose_ranges": 0
+    },
+    "openfda-moa": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
+    "openfda-ndc": {
+      "bindings": 0,
+      "categories": 262,
       "dose_ranges": 0
     },
     "pdsp": {
@@ -66,7 +126,7 @@
     },
     "piru-curated": {
       "bindings": 469,
-      "categories": 676,
+      "categories": 651,
       "dose_ranges": 150
     },
     "psychonautwiki": {
@@ -84,6 +144,11 @@
       "categories": 106,
       "dose_ranges": 0
     },
+    "tfda": {
+      "bindings": 0,
+      "categories": 0,
+      "dose_ranges": 0
+    },
     "tripsit": {
       "bindings": 0,
       "categories": 409,
@@ -96,7 +161,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "31fbbcfd372ddc4fc56fae136686dc17035d659740329402ab13e280171b4b1c",
-  "sqlite_size_bytes": 22097920,
-  "substance_count": 1693
+  "sqlite_sha256": "003db94742465f773a9277a7cdc9986d9276901592abdc6401842250c0d47bbc",
+  "sqlite_size_bytes": 29917184,
+  "substance_count": 2286
 }

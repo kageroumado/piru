@@ -1,0 +1,783 @@
+"""
+Schema v7 open-pharma ingestion passes for Piru's SQLite database build.
+
+Ingests verified commercial-safe (CC0 / Public Domain / OGL / Etalab / PDL 1.0 / CC BY 4.0)
+datasets compiled by the 2026-12 data pass:
+  - Approved Rx/OTC medicines & ATC / WHO-EML / dual-mode medical framing (`open-pharma-catalog.json`)
+  - Per-country regulatory & Rx/OTC status (`regional-regulatory.json`)
+  - Country-scoped proprietary brands (`regional-brands.json`)
+  - Wikidata CC0 multilingual generic labels (`localized-names-wikidata.json`)
+  - Structured multi-ingredient combination products (`combination-products.json`)
+  - Commercial-safe mechanistic PK/PD interaction tables (`enzyme-transporter-roles.json`,
+    `pd-risk-profiles.json`, `pd-interaction-rules.json`, `pair-interaction-overrides.json`,
+    `clinical-ddi-flags.json`)
+  - Per-country most-used medications (`common-medications-by-country.json`, board F294)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+SOURCES_DIR = REPO / "data" / "sources"
+CURATED_DIR = REPO / "data" / "curated"
+
+OPEN_PHARMA_CATALOG = SOURCES_DIR / "open-pharma-catalog.json"
+REGIONAL_REGULATORY = SOURCES_DIR / "regional-regulatory.json"
+REGIONAL_BRANDS = SOURCES_DIR / "regional-brands.json"
+COMBINATION_PRODUCTS = SOURCES_DIR / "combination-products.json"
+WIKIDATA_LOCALIZED = SOURCES_DIR / "localized-names-wikidata.json"
+
+ENZYME_TRANSPORTER_ROLES = CURATED_DIR / "enzyme-transporter-roles.json"
+PD_RISK_PROFILES = CURATED_DIR / "pd-risk-profiles.json"
+PD_INTERACTION_RULES = CURATED_DIR / "pd-interaction-rules.json"
+PAIR_INTERACTION_OVERRIDES = CURATED_DIR / "pair-interaction-overrides.json"
+CLINICAL_DDI_FLAGS = CURATED_DIR / "clinical-ddi-flags.json"
+COMMON_MEDICATIONS = CURATED_DIR / "common-medications-by-country.json"
+
+SCHEMA_V7_TABLES_SQL = r"""
+-- WHO ATC codes per substance (factual code links from FDA GSRS CC0 + national registries).
+CREATE TABLE substance_atc (
+    substance_id INTEGER NOT NULL REFERENCES substances(id),
+    atc_code     TEXT NOT NULL,
+    is_primary   INTEGER NOT NULL DEFAULT 0,
+    source_id    INTEGER NOT NULL REFERENCES sources(id),
+    PRIMARY KEY (substance_id, atc_code)
+);
+CREATE INDEX idx_substance_atc_code ON substance_atc(atc_code);
+
+-- Per-country regulatory & Rx/OTC status (drives Medical mode filtering, OTC badges, and
+-- country-scoped naming like UK Diamorphine or US-only Desoxyn).
+CREATE TABLE substance_regulatory (
+    substance_id          INTEGER NOT NULL REFERENCES substances(id),
+    country_code          TEXT NOT NULL,
+    status                TEXT NOT NULL,
+    schedule              TEXT,
+    approved_generic_name TEXT,
+    source_id             INTEGER NOT NULL REFERENCES sources(id),
+    PRIMARY KEY (substance_id, country_code)
+);
+CREATE INDEX idx_substance_regulatory_country ON substance_regulatory(country_code, status);
+
+-- Bundled multi-ingredient combination medications (Vicodin, Percocet, Ultracet, Co-codamol,
+-- Augmentin, Excedrin, Pan-D, イブA錠, etc.). Maps 1:1 onto Swift's CombinationComponent model.
+CREATE TABLE combination_products (
+    id                INTEGER PRIMARY KEY,
+    slug              TEXT NOT NULL UNIQUE,
+    canonical_name    TEXT NOT NULL,
+    display_name      TEXT,
+    brand_family      TEXT,
+    strength_label    TEXT,
+    category          TEXT NOT NULL,
+    unit_word         TEXT NOT NULL DEFAULT 'tablet',
+    serving_size      REAL,
+    default_route     TEXT NOT NULL DEFAULT 'oral',
+    country_codes     TEXT,
+    regulatory_status TEXT,
+    display_class     TEXT NOT NULL DEFAULT 'medical_rx',
+    release_form      TEXT,
+    atc_code          TEXT,
+    popularity        REAL NOT NULL DEFAULT 0,
+    source_id         INTEGER NOT NULL REFERENCES sources(id)
+);
+CREATE INDEX idx_combo_brand_family ON combination_products(brand_family);
+
+CREATE TABLE combination_components (
+    product_id        INTEGER NOT NULL REFERENCES combination_products(id) ON DELETE CASCADE,
+    position          INTEGER NOT NULL,
+    substance_id      INTEGER NOT NULL REFERENCES substances(id),
+    amount_per_unit   REAL,
+    unit              TEXT NOT NULL,
+    route             TEXT NOT NULL DEFAULT 'oral',
+    release_form      TEXT,
+    is_active_primary INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (product_id, position)
+);
+CREATE INDEX idx_combo_components_sub ON combination_components(substance_id);
+
+CREATE TABLE combination_product_aliases (
+    product_id        INTEGER NOT NULL REFERENCES combination_products(id) ON DELETE CASCADE,
+    alias             TEXT NOT NULL,
+    alias_normalized  TEXT NOT NULL,
+    country_codes     TEXT,
+    locale            TEXT,
+    kind              TEXT NOT NULL DEFAULT 'brand',
+    exact_match_only  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (product_id, alias)
+);
+CREATE INDEX idx_combo_aliases_norm ON combination_product_aliases(alias_normalized);
+
+-- Mechanistic PK perpetrator/substrate roles across CYP enzymes, UGTs, MAO, and transporters
+-- (FDA Clinical DDI Table ICH M12 + CPIC CC0 + openFDA MoA), with explicit FDA strength/sensitivity
+-- tiers and prodrug bioactivation polarity to prevent alert fatigue and inverted harm warnings.
+CREATE TABLE enzyme_transporter_roles (
+    id                      INTEGER PRIMARY KEY,
+    substance_id            INTEGER REFERENCES substances(id),
+    entity_key              TEXT NOT NULL,
+    origin                  TEXT NOT NULL DEFAULT 'substance',
+    pathway                 TEXT NOT NULL,
+    role                    TEXT NOT NULL,
+    tier                    TEXT NOT NULL,
+    is_prodrug_activation   INTEGER NOT NULL DEFAULT 0,
+    fm                      REAL,
+    kinetics                TEXT,
+    washout_hours           REAL,
+    confidence              TEXT NOT NULL DEFAULT 'medium',
+    source_id               INTEGER NOT NULL REFERENCES sources(id),
+    citation_id             INTEGER REFERENCES citations(id),
+    notes                   TEXT,
+    UNIQUE (entity_key, pathway, role)
+);
+CREATE INDEX idx_etr_substance ON enzyme_transporter_roles(substance_id);
+CREATE INDEX idx_etr_pathway_role ON enzyme_transporter_roles(pathway, role);
+
+-- Orthogonal pharmacodynamic risk traits (bleeding, QT prolongation, lithium renal clearance,
+-- hyperkalemia, AV block, anticholinergic burden, seizure threshold, serotonergic).
+CREATE TABLE pd_risk_profiles (
+    substance_id INTEGER NOT NULL REFERENCES substances(id),
+    trait        TEXT NOT NULL,
+    grade        INTEGER NOT NULL DEFAULT 2,
+    source_id    INTEGER NOT NULL REFERENCES sources(id),
+    citation_id  INTEGER REFERENCES citations(id),
+    notes        TEXT,
+    PRIMARY KEY (substance_id, trait)
+);
+CREATE INDEX idx_pd_risk_trait ON pd_risk_profiles(trait);
+
+CREATE TABLE pd_interaction_rules (
+    id            INTEGER PRIMARY KEY,
+    trait_a       TEXT NOT NULL,
+    min_grade_a   INTEGER NOT NULL DEFAULT 1,
+    trait_b       TEXT NOT NULL,
+    min_grade_b   INTEGER NOT NULL DEFAULT 1,
+    severity      TEXT NOT NULL,
+    mechanism     TEXT NOT NULL,
+    is_persistent INTEGER NOT NULL DEFAULT 0,
+    rule_key      TEXT NOT NULL UNIQUE,
+    note          TEXT NOT NULL,
+    source_id     INTEGER NOT NULL REFERENCES sources(id),
+    citation_id   INTEGER REFERENCES citations(id)
+);
+
+-- Curated clinical exceptions overriding mechanistic PK/PD rules (e.g. Simvastatin + Amiodarone,
+-- Clopidogrel + Pantoprazole suppress, Allopurinol + Azathioprine, Levothyroxine + Calcium/Iron).
+CREATE TABLE pair_interaction_overrides (
+    substance_id_a INTEGER NOT NULL REFERENCES substances(id),
+    substance_id_b INTEGER NOT NULL REFERENCES substances(id),
+    verdict        TEXT NOT NULL,
+    mechanism      TEXT NOT NULL,
+    note           TEXT NOT NULL,
+    source_id      INTEGER NOT NULL REFERENCES sources(id),
+    citation_id    INTEGER REFERENCES citations(id),
+    PRIMARY KEY (substance_id_a, substance_id_b),
+    CHECK (substance_id_a < substance_id_b)
+);
+
+-- Per-country most-used medications for first-run pickers (board F294: FR Open Medic, UK NHSBSA PCA).
+CREATE TABLE common_medications_by_country (
+    country_code  TEXT NOT NULL,
+    rank          INTEGER NOT NULL,
+    substance_id  INTEGER NOT NULL REFERENCES substances(id),
+    metric_source TEXT NOT NULL,
+    volume        INTEGER,
+    PRIMARY KEY (country_code, rank)
+);
+CREATE INDEX idx_common_meds_sub ON common_medications_by_country(substance_id);
+"""
+
+
+def _norm_key(s: str) -> str:
+    if not s:
+        return ""
+    out = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", out.lower()).strip()
+
+
+def _norm_alias_search(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s or "").strip()
+    if any("a" <= ch.lower() <= "z" for ch in s):
+        out = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+        return re.sub(r"[^a-z0-9]+", " ", out.lower()).strip()
+    return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def _build_substance_resolver(cur) -> dict[str, int]:
+    """Build normalized-name + non-street alias -> substance_id map against final substances."""
+    lookup: dict[str, int] = {}
+    for sid, cname, dname, nname in cur.execute(
+        "SELECT id, canonical_name, display_name, normalized_name FROM substances"
+    ).fetchall():
+        for v in (cname, dname, nname):
+            if v:
+                lookup.setdefault(v.lower().strip(), sid)
+                nk = _norm_key(v)
+                if nk:
+                    lookup.setdefault(nk, sid)
+    for sid, alias, anorm, kind in cur.execute(
+        "SELECT substance_id, alias, alias_normalized, kind FROM aliases"
+    ).fetchall():
+        if kind in {"street", "combination", "malformed"}:
+            continue
+        for v in (alias, anorm):
+            if v:
+                nk = _norm_key(v)
+                if nk:
+                    lookup.setdefault(nk, sid)
+    return lookup
+
+
+def _resolve(name: str | None, lookup: dict[str, int]) -> int | None:
+    if not name:
+        return None
+    low = name.lower().strip()
+    if low in lookup:
+        return lookup[low]
+    nk = _norm_key(name)
+    return lookup.get(nk)
+
+
+def _src_id(build, slug: str) -> int:
+    return build.source_ids.get(slug) or build.source_ids["piru-curated"]
+
+
+def ingest_catalog(build) -> dict[str, int]:
+    """
+    Runs before dedup/classify/PSID assignment:
+    1. Inserts net-new approved Rx/OTC medicines from data/sources/open-pharma-catalog.json.
+    2. Applies ATC / WHO-EML / is_approved_medicine / medical_category / missing-category backfill
+       onto existing substances.
+    """
+    if not OPEN_PHARMA_CATALOG.exists():
+        return {"new_added": 0, "existing_enriched": 0, "atc_rows": 0}
+
+    data = json.loads(OPEN_PHARMA_CATALOG.read_text())
+    new_added = 0
+    existing_enriched = 0
+    atc_rows = 0
+    cat_backfilled = 0
+
+    for item in data.get("new_substances") or []:
+        cname = item["canonical_name"]
+        src_slug = item.get("source_slug") or "fda-gsrs"
+        sid = build.upsert_substance(
+            cname,
+            aliases=item.get("synonyms") or None,
+            inchikey=item.get("inchikey"),
+            pubchem_cid=item.get("pubchem_cid"),
+            cas=item.get("cas"),
+            smiles=item.get("smiles"),
+            formula=item.get("formula"),
+            molecular_weight=item.get("molecular_weight"),
+            regulatory_status=item.get("regulatory_status"),
+            source_slug=src_slug,
+        )
+        if not sid:
+            continue
+        new_added += 1
+        build.cur.execute(
+            """UPDATE substances
+                  SET is_approved_medicine = 1,
+                      medical_category = COALESCE(medical_category, ?),
+                      atc_primary = COALESCE(atc_primary, ?),
+                      who_essential = MAX(who_essential, ?),
+                      default_route = COALESCE(default_route, ?)
+                WHERE id = ?""",
+            (
+                item.get("medical_category"),
+                item.get("atc_primary"),
+                1 if item.get("who_essential") else 0,
+                item.get("default_route") or "oral",
+                sid,
+            ),
+        )
+        cat = item.get("category") or "Other"
+        build.cur.execute(
+            "INSERT OR IGNORE INTO categories(substance_id, source_id, category) VALUES (?, ?, ?)",
+            (sid, _src_id(build, src_slug), cat),
+        )
+        for idx, atc in enumerate(item.get("atc_codes") or []):
+            build.cur.execute(
+                "INSERT OR IGNORE INTO substance_atc(substance_id, atc_code, is_primary, source_id) VALUES (?, ?, ?, ?)",
+                (sid, atc, 1 if idx == 0 else 0, _src_id(build, "fda-gsrs")),
+            )
+            atc_rows += build.cur.rowcount
+
+    # Enrich existing substances (also runs cleanly again after dedup via enrich_post_merge)
+    lookup = _build_substance_resolver(build.cur)
+    for cname, enr in (data.get("existing_enrichment") or {}).items():
+        sid = _resolve(cname, lookup)
+        if not sid:
+            continue
+        existing_enriched += 1
+        build.cur.execute(
+            """UPDATE substances
+                  SET is_approved_medicine = ?,
+                      medical_category = COALESCE(?, medical_category),
+                      atc_primary = COALESCE(?, atc_primary),
+                      who_essential = MAX(who_essential, ?)
+                WHERE id = ?""",
+            (
+                1 if enr.get("is_approved_medicine") else 0,
+                enr.get("medical_category"),
+                enr.get("atc_primary"),
+                1 if enr.get("who_essential") else 0,
+                sid,
+            ),
+        )
+        for idx, atc in enumerate(enr.get("atc_codes") or []):
+            build.cur.execute(
+                "INSERT OR IGNORE INTO substance_atc(substance_id, atc_code, is_primary, source_id) VALUES (?, ?, ?, ?)",
+                (sid, atc, 1 if idx == 0 else 0, _src_id(build, "fda-gsrs")),
+            )
+            atc_rows += build.cur.rowcount
+        # Backfill missing categories for uncategorized Rx rows (never overwrite curated categories)
+        bf_cat = enr.get("backfill_category")
+        if bf_cat:
+            has_cat = build.cur.execute(
+                "SELECT 1 FROM categories WHERE substance_id = ? AND category != 'Other' LIMIT 1",
+                (sid,),
+            ).fetchone()
+            if not has_cat:
+                build.cur.execute(
+                    "INSERT OR IGNORE INTO categories(substance_id, source_id, category) VALUES (?, ?, ?)",
+                    (sid, _src_id(build, "openfda-ndc"), bf_cat),
+                )
+                cat_backfilled += build.cur.rowcount
+
+    # Ensure Ketamine has US C-III regulatory_status populated when NULL
+    ket_sid = _resolve("Ketamine", lookup)
+    if ket_sid:
+        build.cur.execute(
+            "UPDATE substances SET regulatory_status = COALESCE(regulatory_status, 'controlled_schedule_3') WHERE id = ?",
+            (ket_sid,),
+        )
+
+    # Ensure Simethicone aliases to Dimethicone (GitHub #82)
+    dim_sid = _resolve("Dimethicone", lookup)
+    if dim_sid:
+        build.cur.execute(
+            """INSERT OR IGNORE INTO aliases(substance_id, alias, alias_normalized, kind, source_id, owns_key)
+               VALUES (?, 'Simethicone', 'simethicone', 'generic', ?, 1)""",
+            (dim_sid, _src_id(build, "piru-curated")),
+        )
+
+    return {
+        "new_added": new_added,
+        "existing_enriched": existing_enriched,
+        "atc_rows": atc_rows,
+        "categories_backfilled": cat_backfilled,
+    }
+
+
+def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict[str, int]:
+    """
+    Runs after dedup/folds/PSIDs settle and before final resolve_alias_owners():
+    1. Per-country regulatory status -> substance_regulatory
+    2. Regional proprietary brands -> aliases (country_codes, rx_otc_status, exact_match_only, brand_rank)
+    3. Wikidata CC0 localized names -> localized_names (INSERT OR IGNORE; curated always wins)
+    4. Multi-ingredient combination products -> combination_products / combination_components / combination_product_aliases
+    5. Mechanistic DDI tables -> enzyme_transporter_roles, pd_risk_profiles, pd_interaction_rules,
+       pair_interaction_overrides, clinical substance_flags
+    6. F294 most-used medications -> common_medications_by_country
+    """
+    lookup = _build_substance_resolver(build.cur)
+    stats: dict[str, int] = {}
+
+    # 1. Re-apply existing_enrichment metadata for any merged survivors
+    if OPEN_PHARMA_CATALOG.exists():
+        cat_data = json.loads(OPEN_PHARMA_CATALOG.read_text())
+        for cname, enr in (cat_data.get("existing_enrichment") or {}).items():
+            sid = _resolve(cname, lookup)
+            if not sid:
+                continue
+            build.cur.execute(
+                """UPDATE substances
+                      SET is_approved_medicine = ?,
+                          medical_category = COALESCE(?, medical_category),
+                          atc_primary = COALESCE(?, atc_primary),
+                          who_essential = MAX(who_essential, ?)
+                    WHERE id = ?""",
+                (
+                    1 if enr.get("is_approved_medicine") else 0,
+                    enr.get("medical_category"),
+                    enr.get("atc_primary"),
+                    1 if enr.get("who_essential") else 0,
+                    sid,
+                ),
+            )
+
+    # 2. Regional regulatory status
+    reg_n = 0
+    if REGIONAL_REGULATORY.exists():
+        reg_data = json.loads(REGIONAL_REGULATORY.read_text())
+        for row in reg_data.get("rows") or []:
+            sid = _resolve(row.get("substance"), lookup)
+            if not sid:
+                continue
+            build.cur.execute(
+                """INSERT OR REPLACE INTO substance_regulatory
+                   (substance_id, country_code, status, schedule, approved_generic_name, source_id)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (
+                    sid,
+                    row["country_code"],
+                    row["status"],
+                    row.get("schedule"),
+                    row.get("approved_generic_name"),
+                    _src_id(build, row.get("source_slug") or "juriscription"),
+                ),
+            )
+            reg_n += 1
+    stats["substance_regulatory"] = reg_n
+
+    # 3. Regional proprietary brands -> aliases
+    brands_added = 0
+    brands_updated = 0
+    if REGIONAL_BRANDS.exists():
+        bdata = json.loads(REGIONAL_BRANDS.read_text())
+        for b in bdata.get("brands") or []:
+            sid = _resolve(b.get("substance"), lookup)
+            if not sid:
+                continue
+            alias = (b.get("alias") or "").strip()
+            if not alias:
+                continue
+            # Never insert chemistry/salt-noise strings into aliases (test_no_chemnoise_aliases_survive)
+            if is_chemnoise_fn and is_chemnoise_fn(alias):
+                continue
+            anorm = (
+                normalise_fn(alias)
+                if (normalise_fn and any("a" <= ch.lower() <= "z" for ch in alias))
+                else _norm_alias_search(alias)
+            )
+            if len(anorm) < 2:
+                continue
+            # Normalize release_form to uppercase radix-36 PSID-safe codes (test_release_codes_are_psid_encodable)
+            rel_raw = b.get("release_form")
+            rel = re.sub(r"[^0-9A-Z]", "", rel_raw.upper()) if rel_raw else None
+            if rel == "":
+                rel = None
+            # Check by normalized alias key (prevents intra-substance case/salt duplicates like Ritalin La vs Ritalin LA!)
+            existing = build.cur.execute(
+                "SELECT alias, kind, brand_rank, country_codes FROM aliases WHERE substance_id = ? AND alias_normalized = ? LIMIT 1",
+                (sid, anorm),
+            ).fetchone()
+            if existing:
+                old_alias, old_kind, old_rank, old_cc = existing
+                new_cc_set = {c for c in (old_cc or "").split(",") if c} | {
+                    c for c in (b.get("country_codes") or "").split(",") if c
+                }
+                new_cc = ",".join(sorted(new_cc_set)) or None
+                new_rank = old_rank
+                if b.get("brand_rank") is not None and (
+                    old_rank is None or b["brand_rank"] < old_rank
+                ):
+                    new_rank = b["brand_rank"]
+                build.cur.execute(
+                    """UPDATE aliases
+                          SET kind = COALESCE(kind, 'brand'),
+                              country_codes = ?,
+                              locale = COALESCE(locale, ?),
+                              rx_otc_status = COALESCE(rx_otc_status, ?),
+                              release_form = COALESCE(release_form, ?),
+                              brand_rank = ?,
+                              exact_match_only = MAX(exact_match_only, ?)
+                        WHERE substance_id = ? AND alias = ?""",
+                    (
+                        new_cc,
+                        b.get("locale"),
+                        b.get("rx_otc_status"),
+                        rel,
+                        new_rank,
+                        1 if b.get("exact_match_only") else 0,
+                        sid,
+                        old_alias,
+                    ),
+                )
+                brands_updated += 1
+            else:
+                build.cur.execute(
+                    """INSERT OR IGNORE INTO aliases
+                       (substance_id, alias, alias_normalized, locale, source_id, release_form,
+                        kind, brand_rank, owns_key, country_codes, rx_otc_status, exact_match_only)
+                       VALUES (?, ?, ?, ?, ?, ?, 'brand', ?, 1, ?, ?, ?)""",
+                    (
+                        sid,
+                        alias,
+                        anorm,
+                        b.get("locale"),
+                        _src_id(build, b.get("source_slug") or "juriscription"),
+                        rel,
+                        b.get("brand_rank"),
+                        b.get("country_codes") or None,
+                        b.get("rx_otc_status"),
+                        1 if b.get("exact_match_only") else 0,
+                    ),
+                )
+                brands_added += build.cur.rowcount
+    stats["regional_brands_added"] = brands_added
+    stats["regional_brands_updated"] = brands_updated
+
+    # 4. Wikidata CC0 localized names (curated always wins; enforce unique titles per language!)
+    wd_added = 0
+    if WIKIDATA_LOCALIZED.exists():
+        wdata = json.loads(WIKIDATA_LOCALIZED.read_text())
+        claimed_titles: set[tuple[str, str]] = {
+            (r[0], r[1])
+            for r in build.cur.execute(
+                "SELECT lang, name_normalized FROM localized_names"
+            ).fetchall()
+        }
+        canon_owner: dict[str, int] = {
+            r[1].lower(): r[0]
+            for r in build.cur.execute("SELECT id, canonical_name FROM substances").fetchall()
+        }
+        for cname, lmap in sorted((wdata.get("names") or {}).items()):
+            sid = _resolve(cname, lookup)
+            if not sid:
+                continue
+            for lang, lbl in lmap.items():
+                if not lbl:
+                    continue
+                lnorm = _norm_alias_search(lbl)
+                if not lnorm or (lang, lnorm) in claimed_titles:
+                    continue
+                # Never assign another substance's canonical_name as a localized title
+                if lbl.lower() in canon_owner and canon_owner[lbl.lower()] != sid:
+                    continue
+                build.cur.execute(
+                    """INSERT OR IGNORE INTO localized_names(substance_id, lang, name, name_normalized)
+                       VALUES (?, ?, ?, ?)""",
+                    (sid, lang, lbl, lnorm),
+                )
+                if build.cur.rowcount:
+                    claimed_titles.add((lang, lnorm))
+                    wd_added += 1
+    stats["wikidata_localized_added"] = wd_added
+
+    # 5. Combination products
+    combo_n = 0
+    comp_n = 0
+    combo_alias_n = 0
+    if COMBINATION_PRODUCTS.exists():
+        cdata = json.loads(COMBINATION_PRODUCTS.read_text())
+        for c in cdata.get("combinations") or []:
+            resolved_comps = []
+            ok = True
+            for comp in c.get("components") or []:
+                csid = _resolve(comp.get("substance"), lookup)
+                if not csid:
+                    ok = False
+                    break
+                resolved_comps.append((comp, csid))
+            if not ok or len(resolved_comps) < 2:
+                continue
+            cc_str = ",".join(c.get("country_codes") or []) or None
+            build.cur.execute(
+                """INSERT OR IGNORE INTO combination_products
+                   (slug, canonical_name, display_name, brand_family, strength_label, category,
+                    unit_word, serving_size, default_route, country_codes, regulatory_status,
+                    display_class, release_form, atc_code, popularity, source_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    c["slug"],
+                    c["canonical_name"],
+                    c.get("display_name"),
+                    c.get("brand_family"),
+                    c.get("strength_label"),
+                    c.get("category") or "Other",
+                    c.get("unit_word") or "tablet",
+                    c.get("serving_size"),
+                    c.get("default_route") or "oral",
+                    cc_str,
+                    c.get("regulatory_status") or "rx",
+                    c.get("display_class") or "medical_rx",
+                    c.get("release_form"),
+                    c.get("atc_code"),
+                    float(c.get("popularity") or 0),
+                    _src_id(build, c.get("source_slug") or "piru-curated"),
+                ),
+            )
+            if build.cur.rowcount == 0:
+                continue
+            pid = build.cur.lastrowid
+            combo_n += 1
+            for pos, (comp, csid) in enumerate(resolved_comps):
+                build.cur.execute(
+                    """INSERT INTO combination_components
+                       (product_id, position, substance_id, amount_per_unit, unit, route, release_form, is_active_primary)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (
+                        pid,
+                        pos,
+                        csid,
+                        comp.get("amount_per_unit"),
+                        comp.get("unit") or "mg",
+                        comp.get("route") or c.get("default_route") or "oral",
+                        comp.get("release_form"),
+                        int(comp.get("is_active_primary", 1)),
+                    ),
+                )
+                comp_n += 1
+            for al in c.get("aliases") or [c.get("brand_family")]:
+                if not al:
+                    continue
+                build.cur.execute(
+                    """INSERT OR IGNORE INTO combination_product_aliases
+                       (product_id, alias, alias_normalized, country_codes, locale, kind, exact_match_only)
+                       VALUES (?, ?, ?, ?, NULL, 'brand', ?)""",
+                    (pid, al, _norm_alias_search(al), cc_str, int(c.get("exact_match_only", 0))),
+                )
+                combo_alias_n += build.cur.rowcount
+    stats["combination_products"] = combo_n
+    stats["combination_components"] = comp_n
+    stats["combination_product_aliases"] = combo_alias_n
+
+    # 6. Mechanistic DDI tables
+    etr_n = 0
+    if ENZYME_TRANSPORTER_ROLES.exists():
+        for r in json.loads(ENZYME_TRANSPORTER_ROLES.read_text()):
+            sid = _resolve(r.get("canonical_name"), lookup)
+            cit_id = build.cite(r.get("citation_url")) if r.get("citation_url") else None
+            build.cur.execute(
+                """INSERT OR REPLACE INTO enzyme_transporter_roles
+                   (substance_id, entity_key, origin, pathway, role, tier, is_prodrug_activation,
+                    fm, kinetics, washout_hours, confidence, source_id, citation_id, notes)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    sid,
+                    r["entity_key"],
+                    r.get("origin") or "substance",
+                    r["pathway"],
+                    r["role"],
+                    r["tier"],
+                    int(r.get("is_prodrug_activation", 0)),
+                    r.get("fm"),
+                    r.get("kinetics"),
+                    r.get("washout_hours"),
+                    r.get("confidence") or "medium",
+                    _src_id(build, r.get("source_slug") or "fda-ddi-table"),
+                    cit_id,
+                    r.get("notes"),
+                ),
+            )
+            etr_n += 1
+    stats["enzyme_transporter_roles"] = etr_n
+
+    pd_prof_n = 0
+    if PD_RISK_PROFILES.exists():
+        for r in json.loads(PD_RISK_PROFILES.read_text()):
+            sid = _resolve(r.get("canonical_name"), lookup)
+            if not sid:
+                continue
+            cit_id = build.cite(r.get("citation_url")) if r.get("citation_url") else None
+            build.cur.execute(
+                """INSERT OR REPLACE INTO pd_risk_profiles
+                   (substance_id, trait, grade, source_id, citation_id, notes)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (
+                    sid,
+                    r["trait"],
+                    int(r.get("grade", 2)),
+                    _src_id(build, r.get("source_slug") or "openfda-moa"),
+                    cit_id,
+                    r.get("notes"),
+                ),
+            )
+            pd_prof_n += 1
+    stats["pd_risk_profiles"] = pd_prof_n
+
+    pd_rule_n = 0
+    if PD_INTERACTION_RULES.exists():
+        for r in json.loads(PD_INTERACTION_RULES.read_text()):
+            build.cur.execute(
+                """INSERT OR REPLACE INTO pd_interaction_rules
+                   (trait_a, min_grade_a, trait_b, min_grade_b, severity, mechanism,
+                    is_persistent, rule_key, note, source_id, citation_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+                (
+                    r["trait_a"],
+                    int(r.get("min_grade_a", 1)),
+                    r["trait_b"],
+                    int(r.get("min_grade_b", 1)),
+                    r["severity"],
+                    r["mechanism"],
+                    int(r.get("is_persistent", 0)),
+                    r["rule_key"],
+                    r["note"],
+                    _src_id(build, "piru-curated"),
+                ),
+            )
+            pd_rule_n += 1
+    stats["pd_interaction_rules"] = pd_rule_n
+
+    ov_n = 0
+    if PAIR_INTERACTION_OVERRIDES.exists():
+        for r in json.loads(PAIR_INTERACTION_OVERRIDES.read_text()):
+            sa = _resolve(r.get("substance_a"), lookup)
+            sb = _resolve(r.get("substance_b"), lookup)
+            if not sa or not sb or sa == sb:
+                continue
+            a, b = (sa, sb) if sa < sb else (sb, sa)
+            cit_id = build.cite(r.get("citation_url")) if r.get("citation_url") else None
+            build.cur.execute(
+                """INSERT OR REPLACE INTO pair_interaction_overrides
+                   (substance_id_a, substance_id_b, verdict, mechanism, note, source_id, citation_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    a,
+                    b,
+                    r["verdict"],
+                    r["mechanism"],
+                    r["note"],
+                    _src_id(build, "piru-curated"),
+                    cit_id,
+                ),
+            )
+            ov_n += 1
+    stats["pair_interaction_overrides"] = ov_n
+
+    flag_n = 0
+    if CLINICAL_DDI_FLAGS.exists():
+        for flag_name, subs in json.loads(CLINICAL_DDI_FLAGS.read_text()).items():
+            for sname in subs:
+                sid = _resolve(sname, lookup)
+                if not sid:
+                    continue
+                build.cur.execute(
+                    """INSERT OR IGNORE INTO substance_flags(substance_id, flag, source_id, citation_id, notes)
+                       VALUES (?, ?, ?, NULL, 'FDA / CPIC clinical DDI risk flag')""",
+                    (sid, flag_name, _src_id(build, "fda-ddi-table")),
+                )
+                flag_n += build.cur.rowcount
+    stats["clinical_ddi_flags_added"] = flag_n
+
+    # 7. F294 Common medications by country
+    cm_n = 0
+    if COMMON_MEDICATIONS.exists():
+        cm_data = json.loads(COMMON_MEDICATIONS.read_text())
+        for cc in ("FR", "GB"):
+            block = cm_data.get(cc) or {}
+            src_label = block.get("source") or cc
+            rank = 0
+            seen_sids: set[int] = set()
+            for item in block.get("top") or []:
+                sid = _resolve(item.get("canonical_name"), lookup)
+                if not sid or sid in seen_sids:
+                    continue
+                seen_sids.add(sid)
+                rank += 1
+                vol = item.get("boxes_2025") or item.get("items_2025_2026")
+                build.cur.execute(
+                    """INSERT OR REPLACE INTO common_medications_by_country
+                       (country_code, rank, substance_id, metric_source, volume)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (cc, rank, sid, src_label, vol),
+                )
+                cm_n += 1
+    stats["common_medications_by_country"] = cm_n
+
+    return stats

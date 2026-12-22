@@ -1,0 +1,41 @@
+{
+  "narrow-therapeutic-index": [
+    "Warfarin",
+    "Digoxin",
+    "Lithium",
+    "Phenytoin",
+    "Carbamazepine",
+    "Theophylline",
+    "Tacrolimus",
+    "Cyclosporine",
+    "Clozapine",
+    "Colchicine",
+    "Lamotrigine",
+    "Methadone",
+    "Tizanidine",
+    "Quinidine",
+    "Procainamide",
+    "Flecainide",
+    "Levothyroxine",
+    "Dofetilide",
+    "Methotrexate",
+    "Azathioprine"
+  ],
+  "contraceptive-hormonal": [
+    "Ethinyl Estradiol",
+    "Levonorgestrel",
+    "Norethindrone",
+    "Desogestrel",
+    "Drospirenone",
+    "Norgestimate",
+    "Etonogestrel",
+    "Medroxyprogesterone"
+  ],
+  "prodrug-cyp-activated": [
+    "Codeine",
+    "Tramadol",
+    "Clopidogrel",
+    "Tamoxifen",
+    "Hydrocodone"
+  ]
+}

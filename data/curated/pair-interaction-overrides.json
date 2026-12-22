@@ -1,0 +1,90 @@
+[
+  {
+    "substance_a": "Simvastatin",
+    "substance_b": "Amiodarone",
+    "verdict": "unsafe",
+    "mechanism": "myopathy",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "FDA label caps simvastatin at 20 mg/day with amiodarone due to elevated myopathy/rhabdomyolysis risk."
+  },
+  {
+    "substance_a": "Clopidogrel",
+    "substance_b": "Omeprazole",
+    "verdict": "unsafe",
+    "mechanism": "efficacyLoss",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "FDA Boxed/Label Warning: omeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole."
+  },
+  {
+    "substance_a": "Clopidogrel",
+    "substance_b": "Esomeprazole",
+    "verdict": "unsafe",
+    "mechanism": "efficacyLoss",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "FDA Label Warning: esomeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole."
+  },
+  {
+    "substance_a": "Clopidogrel",
+    "substance_b": "Pantoprazole",
+    "verdict": "suppress",
+    "mechanism": "none",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "FDA-preferred PPI with minimal CYP2C19 inhibition on clopidogrel."
+  },
+  {
+    "substance_a": "Allopurinol",
+    "substance_b": "Azathioprine",
+    "verdict": "dangerous",
+    "mechanism": "toxicity",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "Xanthine oxidase inhibition causes severe, potentially fatal myelosuppression unless azathioprine is cut by 67-75%."
+  },
+  {
+    "substance_a": "Methotrexate",
+    "substance_b": "Ibuprofen",
+    "verdict": "unsafe",
+    "mechanism": "renal",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "NSAIDs reduce renal clearance of methotrexate, risking severe hematologic and GI toxicity."
+  },
+  {
+    "substance_a": "Methotrexate",
+    "substance_b": "Naproxen",
+    "verdict": "unsafe",
+    "mechanism": "renal",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "NSAIDs reduce renal clearance of methotrexate, risking severe toxicity."
+  },
+  {
+    "substance_a": "Metronidazole",
+    "substance_b": "Alcohol",
+    "verdict": "unsafe",
+    "mechanism": "toxicity",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "FDA/SmPC warning: disulfiram-like flushing, nausea, vomiting, and tachycardia during and 48-72h after metronidazole."
+  },
+  {
+    "substance_a": "Levothyroxine",
+    "substance_b": "Calcium",
+    "verdict": "caution",
+    "mechanism": "absorption",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "Calcium binds levothyroxine in the gut; separate doses by at least 4 hours."
+  },
+  {
+    "substance_a": "Tamsulosin",
+    "substance_b": "Sildenafil",
+    "verdict": "caution",
+    "mechanism": "cardiovascular",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension."
+  },
+  {
+    "substance_a": "Tamsulosin",
+    "substance_b": "Tadalafil",
+    "verdict": "caution",
+    "mechanism": "cardiovascular",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension."
+  }
+]

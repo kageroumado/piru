@@ -1170,11 +1170,80 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
             ).fetchone()
             self.assertIsNotNone(row, f"combo {combo!r} should remain standalone")
 
-    def test_schema_version_is_six(self):
-        """Stage A adds the isomer facet columns, the substance_forms enumeration,
-        and the facet-annotated aliases, bumping the schema version to 6."""
+    def test_schema_version_is_seven(self):
+        """Schema v7 adds open-pharma dual framing (is_approved_medicine, medical_category,
+        ATC, per-country regulatory), country-scoped brand aliases, structured multi-ingredient
+        combination products, mechanistic PK/PD interaction tables, and F294 country rankings."""
         v = self.db.execute("select value from manifest where key='schema_version'").fetchone()
-        self.assertEqual(v["value"], "6")
+        self.assertEqual(v["value"], "7")
+
+    def test_schema_v7_open_pharma_invariants(self):
+        """Verify Schema v7 data integrity across combinations, dual framing, regional brands, and DDI."""
+        # 1. Dual medical/recreational framing on benchmark substances
+        ket = self.db.execute(
+            "SELECT is_approved_medicine, medical_category, atc_primary, regulatory_status FROM substances WHERE canonical_name='Ketamine'"
+        ).fetchone()
+        self.assertEqual(ket["is_approved_medicine"], 1)
+        self.assertEqual(ket["medical_category"], "Anesthetic")
+        self.assertEqual(ket["atc_primary"], "N01AX03")
+        self.assertIsNotNone(ket["regulatory_status"])
+
+        her_gb = self.db.execute(
+            "SELECT status, approved_generic_name FROM substance_regulatory r JOIN substances s ON s.id=r.substance_id "
+            "WHERE s.canonical_name='Heroin' AND r.country_code='GB'"
+        ).fetchone()
+        self.assertEqual(her_gb["approved_generic_name"], "Diamorphine")
+        her_us = self.db.execute(
+            "SELECT status FROM substance_regulatory r JOIN substances s ON s.id=r.substance_id "
+            "WHERE s.canonical_name='Heroin' AND r.country_code='US'"
+        ).fetchone()
+        self.assertEqual(her_us["status"], "illicit")
+
+        # 2. Acetaminophen regional brand aliases populated (Tylenol US, Doliprane FR, Panadol GB, カロナール JP)
+        apap_brands = {
+            r["alias"]
+            for r in self.db.execute(
+                "SELECT a.alias FROM aliases a JOIN substances s ON s.id=a.substance_id "
+                "WHERE s.canonical_name='Acetaminophen' AND a.kind='brand'"
+            )
+        }
+        for expected in ("Tylenol", "Doliprane", "Panadol", "Dolo 650", "カロナール"):
+            self.assertIn(expected, apap_brands, f"Missing Acetaminophen brand {expected}")
+
+        # 3. Structured multi-ingredient combination products explode to real constituent substances
+        for slug, expected_subs in [
+            ("vicodin-5-300", {"Hydrocodone", "Acetaminophen"}),
+            ("percocet-5-325", {"Oxycodone", "Acetaminophen"}),
+            ("ultracet-37-5-325", {"Tramadol", "Acetaminophen"}),
+            ("co-codamol-30-500", {"Codeine", "Acetaminophen"}),
+            ("eve-a-jp", {"Ibuprofen", "Allylisopropylacetylurea", "Caffeine"}),
+        ]:
+            comps = {
+                r["canonical_name"]
+                for r in self.db.execute(
+                    "SELECT s.canonical_name FROM combination_components cc "
+                    "JOIN combination_products cp ON cp.id=cc.product_id "
+                    "JOIN substances s ON s.id=cc.substance_id WHERE cp.slug=?",
+                    (slug,),
+                )
+            }
+            self.assertEqual(comps, expected_subs, f"Combination {slug} components mismatch")
+
+        # 4. Mechanistic DDI prodrug activation polarity & false-tag fixes
+        prodrugs = {
+            r["canonical_name"]
+            for r in self.db.execute(
+                "SELECT s.canonical_name FROM enzyme_transporter_roles e JOIN substances s ON s.id=e.substance_id "
+                "WHERE e.is_prodrug_activation = 1"
+            )
+        }
+        self.assertTrue({"Codeine", "Tramadol", "Clopidogrel"}.issubset(prodrugs))
+        bad_tags = self.db.execute(
+            "SELECT s.canonical_name, t.tag FROM tags t JOIN substances s ON s.id=t.substance_id "
+            "WHERE (s.canonical_name='Propranolol' AND t.tag='CYP2D6-MBI') "
+            "   OR (s.canonical_name='Fluoxetine' AND t.tag='CYP3A4-inhibitor-moderate')"
+        ).fetchall()
+        self.assertEqual([], bad_tags, f"False CYP tags survived: {bad_tags}")
 
     def test_product_durations_seeded(self):
         """Extended-release brands carry a per-product duration-of-effect envelope

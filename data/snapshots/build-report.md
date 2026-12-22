@@ -1,18 +1,18 @@
 # Piru SQLite build report
 
-Built 2026-12-22.3 → `Piru/Data/piru-substances.sqlite` (22,097,920 bytes, sha256 `31fbbcfd372ddc4fc56fae136686dc17035d659740329402ab13e280171b4b1c`)
+Built 2026-12-22.8 → `Piru/Data/piru-substances.sqlite` (29,917,184 bytes, sha256 `003db94742465f773a9277a7cdc9986d9276901592abdc6401842250c0d47bbc`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 1,693 |
-| aliases | 6,082 |
-| sources | 18 |
+| substances | 2,286 |
+| aliases | 23,051 |
+| sources | 31 |
 | source_field_priority | 2 |
-| citations | 2,959 |
-| categories | 1,609 |
-| tags | 7,124 |
+| citations | 2,962 |
+| categories | 2,439 |
+| tags | 7,122 |
 | dose_ranges | 2,725 |
 | durations | 10,486 |
 | drug_community_timelines | 755 |
@@ -37,15 +37,15 @@ Built 2026-12-22.3 → `Piru/Data/piru-substances.sqlite` (22,097,920 bytes, sha
 | pharmacogenetics | 246 |
 | off_targets | 209 |
 | class_contexts | 50 |
-| substance_classes | 680 |
+| substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 976 |
+| molecule_shapes | 1,496 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
-| substance_flags | 14 |
+| substance_flags | 47 |
 | regional_names | 6 |
-| localized_names | 5,032 |
+| localized_names | 10,554 |
 | opioid_mme | 11 |
 | interaction_rules | 96 |
 | substance_interaction_classes | 234 |
@@ -57,7 +57,7 @@ Built 2026-12-22.3 → `Piru/Data/piru-substances.sqlite` (22,097,920 bytes, sha
 | tolerance_modulation | 0 |
 | enzyme_modulators | 12 |
 | combination_metabolites | 2 |
-| tag_enzyme_interactions | 285 |
+| tag_enzyme_interactions | 210 |
 | pharmacology_matchers | 52 |
 | withdrawal_timing_bands | 3 |
 | withdrawal_acting_class | 9 |
@@ -69,8 +69,18 @@ Built 2026-12-22.3 → `Piru/Data/piru-substances.sqlite` (22,097,920 bytes, sha
 | saturable_kinetics | 6 |
 | bioavailability_by_dose | 10 |
 | attenuation_bands | 1 |
-| coded_products | 15,778 |
-| product_codes | 103,206 |
+| coded_products | 15,822 |
+| product_codes | 103,391 |
+| substance_atc | 2,277 |
+| substance_regulatory | 22,808 |
+| combination_products | 2,040 |
+| combination_components | 4,471 |
+| combination_product_aliases | 2,112 |
+| enzyme_transporter_roles | 396 |
+| pd_risk_profiles | 288 |
+| pd_interaction_rules | 17 |
+| pair_interaction_overrides | 11 |
+| common_medications_by_country | 218 |
 
 ## Identifier corrections
 
@@ -154,8 +164,8 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 150 | 457 | 676 | 2,334 |
-| peer-review-primary | 0 | 1,002 | 0 | 1,580 |
+| piru-curated | 150 | 457 | 651 | 2,334 |
+| peer-review-primary | 0 | 1,002 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
@@ -172,3 +182,16 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 378 | 0 | 45 | 0 |
+| fda-gsrs | 0 | 0 | 578 | 0 |
+| openfda-ndc | 0 | 0 | 262 | 0 |
+| openfda-moa | 0 | 0 | 0 | 0 |
+| fda-ddi-table | 0 | 0 | 0 | 0 |
+| cpic | 0 | 0 | 0 | 0 |
+| juriscription | 0 | 0 | 15 | 0 |
+| ansm-bdpm | 0 | 0 | 0 | 0 |
+| health-canada-dpd | 0 | 0 | 0 | 0 |
+| aemps-cima | 0 | 0 | 0 | 0 |
+| anvisa | 0 | 0 | 0 | 0 |
+| tfda | 0 | 0 | 0 | 0 |
+| mhlw-nhi | 0 | 0 | 0 | 0 |
+| kiesel-2018 | 0 | 0 | 0 | 0 |

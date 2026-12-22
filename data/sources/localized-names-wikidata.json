@@ -1,0 +1,8510 @@
+{
+  "generated_at_utc": "2026-12-22T11:40:00Z",
+  "license": "CC0 1.0 Universal (Wikidata)",
+  "names": {
+    "TB": {
+      "pt-BR": "térbio",
+      "tr": "terbiyum",
+      "ru": "тербий",
+      "es": "terbio",
+      "zh-Hant": "鋱",
+      "fr": "terbium",
+      "zh-Hans": "铽",
+      "ja": "テルビウム",
+      "ko": "터븀"
+    },
+    "Amitriptyline": {
+      "fr": "amitriptyline",
+      "ja": "アミトリプチリン"
+    },
+    "Metronidazole": {
+      "pt-BR": "metronidazol",
+      "ru": "метронидазол",
+      "zh-Hans": "甲硝唑",
+      "es": "metronidazol",
+      "fr": "métronidazole"
+    },
+    "Berberine": {
+      "ja": "ベルベリン"
+    },
+    "Cytarabine": {
+      "es": "Citarabina",
+      "fr": "cytarabine",
+      "ja": "シタラビン",
+      "ko": "사이타라빈",
+      "ru": "цитарабин",
+      "tr": "Sitarabin",
+      "zh-Hans": "阿糖胞苷",
+      "pt-BR": "Citarabina"
+    },
+    "Chromium": {
+      "es": "cromo",
+      "ru": "хром",
+      "pt-BR": "cromo",
+      "zh-Hans": "铬",
+      "zh-Hant": "鉻",
+      "fr": "chrome",
+      "ja": "クロム",
+      "ko": "크로뮴",
+      "tr": "krom"
+    },
+    "Ammonium Chloride": {
+      "es": "cloruro de amonio",
+      "fr": "chlorure d'ammonium",
+      "ja": "塩化アンモニウム",
+      "ko": "염화 암모늄",
+      "pt-BR": "cloreto de amônio",
+      "ru": "хлорид аммония",
+      "zh-Hans": "氯化铵",
+      "zh-Hant": "氯化銨",
+      "tr": "amonyum klorür"
+    },
+    "Diethyl-ether": {
+      "es": "éter etílico",
+      "fr": "éther diéthylique",
+      "ja": "ジエチルエーテル",
+      "pt-BR": "éter etílico",
+      "ru": "диэтиловый эфир",
+      "zh-Hans": "乙醚",
+      "zh-Hant": "乙醚"
+    },
+    "Zopiclone": {
+      "fr": "eszopiclone"
+    },
+    "Indium": {
+      "ru": "индий",
+      "pt-BR": "índio",
+      "es": "indio",
+      "zh-Hans": "铟",
+      "zh-Hant": "銦",
+      "fr": "indium",
+      "ja": "インジウム"
+    },
+    "Diclofenac": {
+      "ja": "ジクロフェナク"
+    },
+    "Lansoprazole": {
+      "es": "Lansoprazol",
+      "fr": "lansoprazole",
+      "pt-BR": "Lansoprazol",
+      "ru": "лансопразол",
+      "zh-Hans": "蘭索拉唑"
+    },
+    "Dimercaprol": {
+      "zh-Hans": "二巯基丙醇",
+      "zh-Hant": "二巰基丙醇",
+      "es": "dimercaprol",
+      "fr": "BAL - British Anti Lewisite",
+      "pt-BR": "dimercaprol",
+      "ru": "Димеркапрол"
+    },
+    "Myristicin": {
+      "ja": "ミリスチシン"
+    },
+    "Etravirine": {
+      "es": "Etravirina",
+      "fr": "étravirine",
+      "ja": "エトラビリン",
+      "ko": "에트라비린",
+      "pt-BR": "etravirine",
+      "ru": "этравирин",
+      "tr": "Etravirin",
+      "zh-Hans": "依曲韦林"
+    },
+    "Misoprostol": {
+      "es": "Misoprostol",
+      "fr": "misoprostol",
+      "ja": "ミソプロストール",
+      "ko": "미소프로스톨",
+      "pt-BR": "misoprostol",
+      "ru": "мизопростол",
+      "tr": "Misoprostol",
+      "zh-Hans": "喜克溃",
+      "zh-Hant": "喜克潰"
+    },
+    "Clomethiazole": {
+      "ja": "クロメチアゾール"
+    },
+    "2C-C": {
+      "fr": "2C-C",
+      "ru": "2C-C",
+      "zh-Hans": "2C-C"
+    },
+    "Topiramate": {
+      "fr": "topiramate"
+    },
+    "DON": {
+      "ja": "6-ジアゾ-5-オキソ-L-ノルロイシン",
+      "zh-Hans": "6-重氮-5-氧代-L-正亮氨酸"
+    },
+    "Tamoxifen": {
+      "fr": "tamoxifène",
+      "ja": "タモキシフェン",
+      "ko": "타목시펜",
+      "pt-BR": "tamoxifeno",
+      "ru": "тамоксифен",
+      "zh-Hans": "他莫昔芬",
+      "zh-Hant": "他莫昔芬",
+      "es": "tamoxifeno",
+      "tr": "tamoksifen"
+    },
+    "Sulfadiazine": {
+      "ja": "スルファジアジン",
+      "ko": "설파디아진",
+      "pt-BR": "sulfadiazina",
+      "ru": "Сульфадиазин натрий",
+      "tr": "Sulfadiazin",
+      "zh-Hans": "磺胺嘧啶",
+      "es": "sulfadiazina",
+      "fr": "sulfadiazine"
+    },
+    "5-MeO-DiPT": {
+      "fr": "5-méthoxy-diisopropyltryptamine",
+      "ja": "5-メトキシ-N,N-ジイソプロピルトリプタミン",
+      "ru": "5-метокси-диизопропилтриптамин",
+      "zh-Hans": "5-MeO-DiPT"
+    },
+    "Picamilon": {
+      "es": "Picamilon",
+      "ja": "ピカミロン",
+      "pt-BR": "Picamilon"
+    },
+    "AH-7921": {
+      "fr": "AH-7921",
+      "es": "AH-7921",
+      "pt-BR": "AH-7921"
+    },
+    "AL-LAD": {
+      "ru": "AL-LAD",
+      "zh-Hans": "AL-LAD"
+    },
+    "Alclometasone": {
+      "fr": "alclométasone",
+      "ja": "アルクロメタゾン",
+      "pt-BR": "Alclometasona",
+      "es": "Alclometasona"
+    },
+    "Bethanechol": {
+      "ja": "ベタネコール",
+      "ko": "베타네콜",
+      "pt-BR": "betanecol",
+      "tr": "Betanekol",
+      "es": "Betanecol",
+      "fr": "bethanechol"
+    },
+    "Tetracaine": {
+      "es": "Tetracaína",
+      "fr": "tétracaïne",
+      "ja": "テトラカイン",
+      "pt-BR": "tetracaína",
+      "ru": "тетракаин",
+      "tr": "Tetrakain",
+      "zh-Hans": "丁卡因"
+    },
+    "Phenoxybenzamine": {
+      "es": "Fenoxibenzamina",
+      "ja": "フェノキシベンザミン",
+      "pt-BR": "fenoxibenzamina",
+      "zh-Hans": "酚苄明",
+      "fr": "Phénoxybenzamine"
+    },
+    "Primidone": {
+      "fr": "primidone"
+    },
+    "MDAI": {
+      "zh-Hans": "MDAI"
+    },
+    "N-methylphenethylamine": {
+      "ja": "N-メチルフェネチルアミン",
+      "pt-BR": "N-Metilfenetilamina",
+      "tr": "N-metilfenetilamin",
+      "zh-Hans": "N-甲基苯乙胺"
+    },
+    "Naldemedine": {
+      "ja": "ナルディメダイン",
+      "ru": "Налдемедин",
+      "tr": "Naldemedin",
+      "zh-Hans": "Naldemedine",
+      "es": "Naldemedina"
+    },
+    "Suvorexant": {
+      "es": "Suvorexant",
+      "fr": "Suvorexant",
+      "pt-BR": "suvorexanto"
+    },
+    "Tivozanib": {
+      "es": "Tivozanib",
+      "fr": "tivozanib",
+      "pt-BR": "tivozanib"
+    },
+    "Vilanterol": {
+      "fr": "vilantérol",
+      "ja": "ビランテロール",
+      "pt-BR": "vilanterol",
+      "zh-Hans": "维兰特罗",
+      "es": "Vilanterol"
+    },
+    "Prucalopride": {
+      "fr": "prucalopride",
+      "ja": "プルカロプリド",
+      "ru": "прукалоприд",
+      "zh-Hans": "普芦卡必利",
+      "es": "Prucaloprida",
+      "pt-BR": "Prucalopride"
+    },
+    "Calcipotriol": {
+      "fr": "calcipotriol",
+      "ja": "カルシポトリオール",
+      "zh-Hans": "钙泊三醇",
+      "es": "calcipotriol",
+      "pt-BR": "calcipotriol",
+      "ru": "кальципотриол",
+      "tr": "kalsipotriol"
+    },
+    "Beta-Alanine": {
+      "ja": "β-アラニン"
+    },
+    "Liothyronine": {
+      "fr": "triiodothyronine",
+      "ja": "トリヨードサイロニン"
+    },
+    "Diclazepam": {
+      "ja": "ジクラゼパム",
+      "pt-BR": "Diclazepam",
+      "zh-Hans": "二氯西泮"
+    },
+    "Ledipasvir": {
+      "es": "Ledipasvir",
+      "fr": "Ledipasvir",
+      "ja": "レジパスビル",
+      "ko": "레디파스비르",
+      "pt-BR": "ledipasvir",
+      "ru": "Ледипасвир",
+      "tr": "Ledipasvir",
+      "zh-Hans": "雷迪帕韦"
+    },
+    "25E-NBOMe": {
+      "zh-Hans": "25E-NBOMe"
+    },
+    "25N-NBOMe": {
+      "ru": "25N-NBOMe"
+    },
+    "Sacubitril": {
+      "es": "sacubitrilo",
+      "fr": "sacubitril",
+      "ja": "サクビトリル",
+      "pt-BR": "sacubitril"
+    },
+    "Magnesium Chloride": {
+      "fr": "chlorure de magnesium hexahydraté"
+    },
+    "Binimetinib": {
+      "fr": "binimétinib",
+      "ja": "ビニメチニブ",
+      "es": "Binimetinib",
+      "pt-BR": "binimetinibe"
+    },
+    "Homosildenafil": {
+      "ja": "ホモシルデナフィル"
+    },
+    "Lemborexant": {
+      "fr": "lemborexant",
+      "pt-BR": "lemborexant",
+      "es": "Lemborexant"
+    },
+    "Ropinirole": {
+      "fr": "ropinirole",
+      "ja": "ロピニロール"
+    },
+    "Fluoxetine": {
+      "ja": "フルオキセチン"
+    },
+    "Levocarnitine": {
+      "es": "L-carnitina",
+      "fr": "L-Carnitine",
+      "pt-BR": "L-carnitina"
+    },
+    "Sonidegib": {
+      "fr": "sonidégib",
+      "es": "Sonidegib"
+    },
+    "Desmethylflunitrazepam": {
+      "zh-Hans": "去甲基氟硝西泮",
+      "ja": "デスメチルフルニトラゼパム"
+    },
+    "Penicillin V Potassium": {
+      "fr": "phénoxyméthylpénicilline potassique"
+    },
+    "Docetaxel": {
+      "fr": "docétaxel trihydraté"
+    },
+    "Voxilaprevir": {
+      "fr": "voxilaprévir",
+      "ru": "Воксилапревир",
+      "zh-Hans": "伏西瑞韦"
+    },
+    "Trifarotene": {
+      "fr": "trifarotène",
+      "pt-BR": "Trifaroteno",
+      "ru": "Трифаротен",
+      "zh-Hans": "曲法罗汀",
+      "es": "Trifaroteno",
+      "tr": "Trifaroten"
+    },
+    "Canagliflozin": {
+      "fr": "canagliflozine hémihydraté"
+    },
+    "Pemetrexed": {
+      "fr": "pémétrexed",
+      "ja": "ペメトレキセド",
+      "ko": "페메트렉시드",
+      "pt-BR": "Pemetrexede",
+      "ru": "пеметрексед",
+      "tr": "Pemetreksed",
+      "zh-Hans": "培美曲塞",
+      "es": "Pemetrexed"
+    },
+    "Nebivolol": {
+      "es": "Nebivolol",
+      "fr": "nébivolol",
+      "ja": "ネビブロール",
+      "pt-BR": "nebivolol",
+      "ru": "небиволол",
+      "tr": "Nebivolol",
+      "zh-Hans": "奈必洛爾"
+    },
+    "Psyllium Husk": {
+      "zh-Hans": "洋車前子",
+      "zh-Hant": "Psyllium seed husks",
+      "ru": "псиллиум",
+      "ja": "サイリウム",
+      "es": "Psyllium",
+      "fr": "ispaghul",
+      "pt-BR": "Psílio"
+    },
+    "Rasburicase": {
+      "fr": "rasburicase",
+      "ja": "ラスブリカーゼ",
+      "pt-BR": "Rasburicase"
+    },
+    "Fosazepam": {
+      "tr": "Fosazepam"
+    },
+    "Eravacycline": {
+      "ja": "エラバサイクリン",
+      "ru": "Eravacycline"
+    },
+    "Alpelisib": {
+      "es": "Alpelisib",
+      "fr": "alpélisib",
+      "pt-BR": "alpelisib",
+      "tr": "Alpelisib",
+      "ru": "алпелисиб"
+    },
+    "Serdexmethylphenidate": {
+      "pt-BR": "Serdexmetilfenidato"
+    },
+    "Eplontersen": {
+      "pt-BR": "Eplontersen"
+    },
+    "Oxaliplatin": {
+      "es": "Oxaliplatino",
+      "fr": "oxaliplatine",
+      "ja": "オキサリプラチン",
+      "ko": "옥살리플라틴",
+      "tr": "Oksaliplatin",
+      "zh-Hans": "奥沙利铂",
+      "zh-Hant": "奧沙利鉑",
+      "pt-BR": "Oxaliplatina",
+      "ru": "оксалиплатин"
+    },
+    "Hydrochlorothiazide": {
+      "fr": "hidrocloratiazida"
+    },
+    "Tiotropium": {
+      "fr": "tiotropium",
+      "es": "Tiotropio",
+      "ja": "チオトロピウム",
+      "ru": "тиотропия бромид",
+      "zh-Hans": "噻托溴铵",
+      "zh-Hant": "噻托溴銨",
+      "pt-BR": "Brometo de Tiotrópio (Spiriva respimat)"
+    },
+    "Rasagiline": {
+      "es": "Rasagilina",
+      "fr": "rasagiline",
+      "ja": "ラサギリン",
+      "pt-BR": "rasagilina",
+      "ru": "разагилин",
+      "tr": "Rasajilin",
+      "zh-Hans": "雷沙吉兰",
+      "zh-Hant": "雷沙吉蘭"
+    },
+    "Tianeptine": {
+      "fr": "(±)-tianeptine",
+      "ja": "チアネプチン"
+    },
+    "Febuxostat": {
+      "es": "Febuxostat",
+      "fr": "febuxostat",
+      "pt-BR": "Febuxostate"
+    },
+    "Bisacodyl": {
+      "fr": "bisacodyl"
+    },
+    "Cilastatin": {
+      "ja": "シラスタチン"
+    },
+    "Agomelatine": {
+      "ja": "アゴメラチン"
+    },
+    "Iodide": {
+      "es": "yoduro",
+      "fr": "iodure",
+      "pt-BR": "iodeto",
+      "tr": "İyodür",
+      "zh-Hans": "碘化物",
+      "ja": "ヨウ化物イオン",
+      "ru": "иодид-ион",
+      "zh-Hant": "碘化物",
+      "ko": "아이오딘화 이온"
+    },
+    "Piroxicam": {
+      "es": "Piroxicam",
+      "fr": "piroxicam",
+      "pt-BR": "piroxicam"
+    },
+    "Rosiglitazone": {
+      "fr": "(RS)-rosiglitazone",
+      "ja": "ロシグリタゾン"
+    },
+    "Huperzine A": {
+      "ja": "フペルジンA"
+    },
+    "Deoxycholic Acid": {
+      "es": "Ácido desoxicólico",
+      "fr": "acide désoxycholique",
+      "ja": "デオキシコール酸",
+      "ru": "Дезоксихолевая кислота",
+      "zh-Hans": "脱氧胆酸",
+      "zh-Hant": "脫氧膽酸",
+      "pt-BR": "ácido desoxicólico"
+    },
+    "Citalopram": {
+      "es": "escitalopram",
+      "fr": "escitalopram",
+      "ja": "エスシタロプラム",
+      "pt-BR": "escitalopram"
+    },
+    "Pilocarpine": {
+      "ru": "пилокарпин",
+      "ja": "ピロカルピン",
+      "es": "Pilocarpina",
+      "fr": "pilocarpine",
+      "ko": "필로카핀",
+      "pt-BR": "pilocarpina",
+      "tr": "Pilokarpin",
+      "zh-Hans": "解表木碱"
+    },
+    "Bufotenin": {
+      "ja": "ブフォテニン",
+      "tr": "Bufotenin"
+    },
+    "MPPP": {
+      "ja": "デスメチルプロジン",
+      "zh-Hans": "1-甲基-4-苯基-4-哌啶丙酸酯",
+      "zh-Hant": "1-甲基-4-苯基-4-哌啶丙酸酯",
+      "pt-BR": "Desmetilprodina"
+    },
+    "Dexrazoxane": {
+      "es": "Dexrazoxano",
+      "fr": "dexrazoxane",
+      "ja": "デクスラゾキサン",
+      "zh-Hans": "右雷佐生",
+      "pt-BR": "dexrazoxano"
+    },
+    "Pheniramine": {
+      "es": "Feniramina",
+      "fr": "phéniramine",
+      "ja": "フェニラミン",
+      "ko": "페니라민",
+      "pt-BR": "feniramina",
+      "tr": "Feniramin",
+      "zh-Hans": "苯吡丙胺"
+    },
+    "Nepafenac": {
+      "es": "Nepafenaco",
+      "fr": "népafénac",
+      "ja": "ネパフェナク",
+      "pt-BR": "Nepafenac",
+      "ru": "Непафенак",
+      "zh-Hans": "奈帕芬胺"
+    },
+    "Roflumilast": {
+      "es": "Roflumilast",
+      "fr": "roflumilast",
+      "ja": "ロフルミラスト",
+      "ko": "로플루밀라스트",
+      "pt-BR": "roflumilaste",
+      "ru": "рофлумиласт"
+    },
+    "Miglitol": {
+      "es": "Miglitol",
+      "fr": "miglitol",
+      "pt-BR": "miglitol"
+    },
+    "Verteporfin": {
+      "es": "Verteporfina",
+      "fr": "vertéporfine",
+      "zh-Hans": "維視達"
+    },
+    "Bupropion": {
+      "fr": "bupropione",
+      "ja": "ブプロピオン",
+      "tr": "Bupropion"
+    },
+    "Fluocinolone Acetonide": {
+      "es": "Acetónido de fluocinolona",
+      "fr": "fluocinolone acetonide",
+      "pt-BR": "Fluocinolona acetonida",
+      "ru": "флуоцинолона ацетонид",
+      "zh-Hans": "氟轻松",
+      "zh-Hant": "氟輕鬆"
+    },
+    "Carvedilol": {
+      "pt-BR": "carvedilol",
+      "es": "carvedilol"
+    },
+    "Galantamine": {
+      "fr": "galantamine",
+      "ja": "ガランタミン"
+    },
+    "Methacholine": {
+      "fr": "méthacholine",
+      "ja": "メタコリン",
+      "tr": "Metakolin",
+      "zh-Hans": "醋甲胆碱",
+      "es": "metacolina"
+    },
+    "Tinidazole": {
+      "es": "tinidazol",
+      "fr": "tinidazole",
+      "pt-BR": "Tinidazol",
+      "ru": "Тинидазол",
+      "zh-Hans": "替硝唑"
+    },
+    "METHYL-MA": {
+      "es": "Parametoximetanfetamina",
+      "fr": "Para-méthoxyméthamphétamine",
+      "ja": "P-メトキシ-N-メチルアンフェタミン",
+      "ru": "пара-метоксиметамфетамин",
+      "zh-Hans": "副甲氧基甲基安非他命"
+    },
+    "Goserelin": {
+      "es": "Goserelina",
+      "fr": "goséréline",
+      "ja": "ゴセレリン",
+      "pt-BR": "gosserrelina",
+      "tr": "Goserelin",
+      "zh-Hans": "戈舍瑞林",
+      "zh-Hant": "戈捨瑞林"
+    },
+    "Prilocaine": {
+      "es": "Prilocaína",
+      "fr": "prilocaïne",
+      "ja": "プリロカイン",
+      "pt-BR": "prilocaína",
+      "zh-Hans": "丙胺卡因",
+      "ru": "Прилокаин"
+    },
+    "TRIS": {
+      "fr": "tris",
+      "es": "Tris",
+      "ja": "トリスヒドロキシメチルアミノメタン",
+      "ko": "트리스(히드록시메틸)아미노메테인",
+      "pt-BR": "Tris",
+      "ru": "трис",
+      "tr": "Tris nedir",
+      "zh-Hans": "三羟甲基氨基甲烷",
+      "zh-Hant": "三羥甲基氨基甲烷"
+    },
+    "Barium": {
+      "es": "bario",
+      "zh-Hans": "钡",
+      "zh-Hant": "鋇",
+      "fr": "baryum",
+      "ru": "барий",
+      "ja": "バリウム",
+      "pt-BR": "bário"
+    },
+    "Becaplermin": {
+      "fr": "becaplermin",
+      "ja": "ベカプレミン",
+      "es": "becaplermina",
+      "pt-BR": "becaplermina",
+      "ru": "бекаплермин"
+    },
+    "Fulvestrant": {
+      "fr": "fulvestrant",
+      "ja": "フルベストラント",
+      "zh-Hans": "氟维司群",
+      "es": "fulvestrant",
+      "pt-BR": "fulvestranto",
+      "ru": "фулвестрант",
+      "tr": "fulvestrant"
+    },
+    "Vitamin B3": {
+      "ja": "ニコチンアミド"
+    },
+    "Pimozide": {
+      "fr": "pimozide"
+    },
+    "Alfentanil": {
+      "fr": "alfentanil",
+      "ja": "アルフェンタニル"
+    },
+    "Ganesha": {
+      "ru": "Ганеша",
+      "zh-Hans": "3-Me-DOM"
+    },
+    "1P-LSD": {
+      "ru": "1P-LSD",
+      "zh-Hans": "1P-LSD"
+    },
+    "Phenylpiracetam hydrazide": {
+      "zh-Hans": "苯基吡拉西坦肼"
+    },
+    "5-MeO-MALT": {
+      "zh-Hans": "5-MeO-MALT",
+      "ja": "5-MeO-MALT"
+    },
+    "Clobromazolam": {
+      "pt-BR": "Fenazolam",
+      "ja": "フェナゾラム"
+    },
+    "Oxazolam": {
+      "fr": "oxazolam",
+      "pt-BR": "Oxazolam"
+    },
+    "SR-17018": {
+      "es": "SR-17018"
+    },
+    "Eletriptan": {
+      "tr": "Eletriptan",
+      "ja": "エレトリプタン"
+    },
+    "Clavulanate": {
+      "es": "Ácido clavulánico",
+      "fr": "acide clavulanique",
+      "ja": "クラブラン酸",
+      "ko": "클라불란산",
+      "pt-BR": "Ácido clavulânico",
+      "ru": "клавулановая кислота",
+      "tr": "klavulanik asit",
+      "zh-Hans": "克拉维酸",
+      "zh-Hant": "克拉維酸"
+    },
+    "Capreomycin": {
+      "es": "capreomicina",
+      "fr": "capreomycin",
+      "ja": "カプレオマイシン",
+      "ru": "Капреомицин",
+      "zh-Hans": "卷曲霉素",
+      "pt-BR": "capreomicina"
+    },
+    "Chlorambucil": {
+      "es": "Clorambucil",
+      "fr": "chlorambucil",
+      "ja": "クロラムブシル",
+      "ko": "클로람부실",
+      "pt-BR": "clorambucila",
+      "ru": "хлорамбуцил",
+      "tr": "Klorambusil",
+      "zh-Hans": "苯丁酸氮芥",
+      "zh-Hant": "苯丁酸氮芥"
+    },
+    "Vitamin D3": {
+      "ja": "コレカルシフェロール"
+    },
+    "Taurine": {
+      "fr": "taurine"
+    },
+    "GABA": {
+      "es": "ácido γ-aminobutírico",
+      "fr": "acide γ-aminobutyrique",
+      "ja": "γ-アミノ酪酸",
+      "pt-BR": "ácido gama-aminobutírico",
+      "tr": "Gamma aminobütirik asit"
+    },
+    "Lithium": {
+      "ja": "リチウム",
+      "fr": "lithium"
+    },
+    "Amlodipine": {
+      "fr": "(RS)-amlodipine",
+      "ja": "アムロジピン"
+    },
+    "Triazolam": {
+      "es": "Triazolam",
+      "fr": "triazolam",
+      "pt-BR": "triazolam",
+      "tr": "Triazolam"
+    },
+    "L-Citrulline": {
+      "pt-BR": "Citrulina",
+      "zh-Hans": "瓜氨酸",
+      "zh-Hant": "瓜氨酸",
+      "es": "Citrulina",
+      "fr": "citrulline",
+      "ja": "シトルリン",
+      "ko": "시트룰린"
+    },
+    "Almotriptan": {
+      "fr": "almotriptan",
+      "ja": "アルモトリプタン",
+      "tr": "Almotriptan"
+    },
+    "Dapagliflozin": {
+      "fr": "dapagliflozin",
+      "pt-BR": "dapagliflozina",
+      "zh-Hans": "达格列净",
+      "es": "dapagliflozina",
+      "ru": "дапаглифлозин",
+      "tr": "dapagliflozin"
+    },
+    "Nabilone": {
+      "fr": "nabilone",
+      "ja": "ナビロン"
+    },
+    "Ciclopirox": {
+      "es": "ciclopirox",
+      "fr": "mycoster",
+      "ja": "シクロピロックス",
+      "ko": "시클로피록스",
+      "pt-BR": "ciclopirox",
+      "ru": "циклопирокс",
+      "zh-Hans": "环吡酮"
+    },
+    "Pyridostigmine": {
+      "es": "piridostigmina",
+      "fr": "pyridostigmine",
+      "ja": "ピリドスチグミン",
+      "pt-BR": "piridostigmina",
+      "ru": "пиридостигмина бромид",
+      "tr": "Piridostigmin",
+      "zh-Hans": "吡斯的明"
+    },
+    "Hydralazine": {
+      "es": "hidralazina",
+      "fr": "hydralazine",
+      "ja": "ヒドララジン",
+      "ko": "히드랄라진",
+      "pt-BR": "hidralazina",
+      "ru": "гидралазин",
+      "tr": "Hidralazin",
+      "zh-Hans": "肼屈嗪",
+      "zh-Hant": "肼屈嗪"
+    },
+    "Carisoprodol": {
+      "fr": "carisoprodol",
+      "pt-BR": "carisoprodol",
+      "es": "carisoprodol"
+    },
+    "Lurasidone": {
+      "fr": "lurasidone",
+      "ja": "ルラシドン"
+    },
+    "Pyrazinamide": {
+      "es": "pirazinamida",
+      "fr": "pyrazinamide",
+      "ja": "ピラジナミド",
+      "ko": "피라진아마이드",
+      "pt-BR": "Pirazinamida",
+      "ru": "Пиразинамид",
+      "tr": "Pirazinamid",
+      "zh-Hans": "吡嗪酰胺",
+      "zh-Hant": "吡嗪醯胺"
+    },
+    "Oseltamivir": {
+      "es": "Oseltamivir",
+      "fr": "oseltamivir",
+      "ja": "オセルタミビル",
+      "pt-BR": "oseltamivir",
+      "ru": "Осельтамивир",
+      "tr": "Oseltamivir",
+      "zh-Hans": "奥司他韦",
+      "zh-Hant": "奧司他韋"
+    },
+    "Zolmitriptan": {
+      "fr": "zolmitriptan"
+    },
+    "Triprolidine": {
+      "ja": "トリプロリジン",
+      "fr": "triprolidine"
+    },
+    "Pivmecillinam": {
+      "fr": "pivmécillinam",
+      "ru": "Пивмециллинам",
+      "zh-Hans": "匹美西林",
+      "pt-BR": "pivmecilinam"
+    },
+    "Clomiphene": {
+      "es": "Clomifeno",
+      "fr": "clomifène",
+      "ja": "クロミフェン",
+      "pt-BR": "clomifeno",
+      "ru": "Клостилбегит",
+      "zh-Hans": "氯米芬"
+    },
+    "Clobazam": {
+      "fr": "clobazam",
+      "pt-BR": "clobazam",
+      "es": "clobazam"
+    },
+    "Secobarbital": {
+      "ja": "セコバルビタール",
+      "pt-BR": "secobarbital",
+      "es": "secobarbital"
+    },
+    "Phenylephrine": {
+      "ja": "フェニレフリン"
+    },
+    "Spironolactone": {
+      "es": "Espironolactona",
+      "fr": "spironolactone",
+      "pt-BR": "Espironolactona",
+      "ru": "спиронолактон",
+      "zh-Hans": "螺内酯",
+      "zh-Hant": "螺內酯"
+    },
+    "Lopinavir": {
+      "es": "Lopinavir",
+      "fr": "lopinavir",
+      "ja": "ロピナビル",
+      "ko": "로피나비르",
+      "pt-BR": "lopinavir",
+      "ru": "лопинавир",
+      "zh-Hans": "洛匹那韦"
+    },
+    "Mexiletine": {
+      "fr": "(RS)-mexilétine",
+      "ja": "メキシレチン",
+      "zh-Hans": "美西律",
+      "es": "Mexiletina",
+      "pt-BR": "Mexiletina",
+      "tr": "Meksiletin"
+    },
+    "Raltegravir": {
+      "es": "Raltegravir",
+      "fr": "raltégravir",
+      "ja": "ラルテグラビル",
+      "ko": "랄테그라빌",
+      "pt-BR": "raltegravir",
+      "ru": "ралтегравир",
+      "tr": "Raltegravir",
+      "zh-Hans": "拉替拉韦",
+      "zh-Hant": "拉替拉韋"
+    },
+    "Ambroxol": {
+      "es": "Ambroxol",
+      "fr": "ambroxol",
+      "ja": "アンブロキソール",
+      "ko": "암브록솔",
+      "pt-BR": "ambroxol",
+      "ru": "Амброксол",
+      "zh-Hans": "氨溴索"
+    },
+    "3-MeO-PCP": {
+      "es": "3-MeO-PCP",
+      "pt-BR": "3-MeO-PCP",
+      "zh-Hans": "3-甲氧基苯環己哌啶"
+    },
+    "Adapalene": {
+      "es": "Adapaleno",
+      "fr": "adapalène",
+      "ja": "アダパレン",
+      "pt-BR": "adapaleno",
+      "tr": "Adapalen",
+      "zh-Hans": "阿达帕林"
+    },
+    "Epidiolex": {
+      "fr": "cannabidiol",
+      "ja": "カンナビジオール",
+      "ko": "칸나비디올",
+      "pt-BR": "cannabidiol",
+      "ru": "каннабидиол",
+      "zh-Hans": "大麻二酚",
+      "es": "cannabidiol",
+      "tr": "kannabidiol"
+    },
+    "Vemurafenib": {
+      "es": "Vemurafenib",
+      "fr": "vemurafenib",
+      "ja": "ベムラフェニブ",
+      "ru": "вемурафениб",
+      "zh-Hans": "维莫非尼",
+      "zh-Hant": "維莫非尼",
+      "pt-BR": "vemurafenibe"
+    },
+    "Deferiprone": {
+      "ja": "デフェリプロン"
+    },
+    "Colesevelam": {
+      "es": "Colesevelam",
+      "fr": "colésévélam",
+      "ja": "コレセベラム",
+      "pt-BR": "Colesevelam"
+    },
+    "Trandolapril": {
+      "es": "Trandolapril",
+      "fr": "trandolapril",
+      "pt-BR": "trandolapril",
+      "zh-Hans": "群多普利"
+    },
+    "Sulindac": {
+      "es": "Sulindaco",
+      "fr": "sulindac",
+      "pt-BR": "sulindaco",
+      "ru": "сулиндак",
+      "zh-Hans": "舒林酸"
+    },
+    "Triamcinolone": {
+      "es": "triamcinolona",
+      "fr": "triamcinolone",
+      "pt-BR": "triamcinolona",
+      "ru": "триамцинолон",
+      "zh-Hans": "去炎松",
+      "zh-Hant": "去炎松"
+    },
+    "Insulin Human": {
+      "ja": "インスリン",
+      "zh-Hans": "胰岛素",
+      "pt-BR": "insulina",
+      "ru": "инсулин",
+      "fr": "insuline",
+      "es": "insulina"
+    },
+    "Sotorasib": {
+      "ja": "ソトラシブ",
+      "fr": "Sotorasib",
+      "es": "Sotorasib",
+      "pt-BR": "Sotorasib",
+      "ru": "соторасиб"
+    },
+    "Rupatadine": {
+      "fr": "rupatadine",
+      "ja": "ルパタジン"
+    },
+    "Salmeterol": {
+      "es": "salmeterol",
+      "ja": "サルメテロール",
+      "pt-BR": "salmeterol",
+      "tr": "salmeterol"
+    },
+    "Xylazine": {
+      "es": "xilacina",
+      "fr": "Xylazine",
+      "ja": "キシラジン",
+      "pt-BR": "Xilazina",
+      "ru": "Ксилазина гидрохлорид",
+      "zh-Hans": "甲苯噻嗪"
+    },
+    "Tolvaptan": {
+      "es": "Tolvaptan",
+      "fr": "tolvaptan",
+      "ja": "トルバプタン",
+      "ko": "톨밥탄",
+      "pt-BR": "Tolvaptano",
+      "tr": "Tolvaptan",
+      "zh-Hans": "托伐普坦"
+    },
+    "Rifabutin": {
+      "es": "Rifabutina",
+      "fr": "rifabutine",
+      "ru": "рифабутин",
+      "tr": "Rifabutin",
+      "zh-Hans": "利福布汀",
+      "zh-Hant": "利福布汀",
+      "pt-BR": "Rifabutina"
+    },
+    "Trifluoperazine": {
+      "ja": "トリフルオペラジン"
+    },
+    "Pentedrone": {
+      "fr": "pentedrone",
+      "ja": "ペンテドローネ"
+    },
+    "Vismodegib": {
+      "fr": "vismodégib",
+      "ja": "ビスモデギブ",
+      "pt-BR": "vismodegib",
+      "es": "Vismodegib"
+    },
+    "Aprepitant": {
+      "es": "Aprepitant",
+      "fr": "aprépitant",
+      "ja": "アプレピタント",
+      "ko": "아프레피탄트",
+      "pt-BR": "aprepitanto",
+      "tr": "Aprepitant",
+      "zh-Hans": "阿瑞匹坦",
+      "ru": "Апрепитант"
+    },
+    "Tafluprost": {
+      "es": "Tafluprost",
+      "fr": "tafluprost",
+      "ja": "タフルプロスト",
+      "ru": "Тафлупрост",
+      "zh-Hans": "他氟前列素",
+      "ko": "타플루프로스트",
+      "pt-BR": "tafluprosta"
+    },
+    "Etodolac": {
+      "es": "Etodolaco",
+      "fr": "(RS)-etodolac",
+      "pt-BR": "etodolaco",
+      "ru": "этодолак",
+      "zh-Hans": "依托度酸"
+    },
+    "6-APB": {
+      "fr": "6-(2-aminopropyl)benzofurane"
+    },
+    "Pterostilbene": {
+      "ja": "プテロスチルベン"
+    },
+    "Brexpiprazole": {
+      "fr": "brexpiprazole"
+    },
+    "Teriflunomide": {
+      "fr": "tériflunomide",
+      "ja": "テリフルノミド",
+      "pt-BR": "teriflunomide",
+      "ru": "Терифлуномид",
+      "tr": "Teriflunomid",
+      "zh-Hans": "特立氟胺",
+      "es": "Teriflunomida"
+    },
+    "Nafarelin": {
+      "fr": "nafaréline",
+      "pt-BR": "Nafarrelina",
+      "zh-Hans": "那法瑞林",
+      "es": "Nafarelina"
+    },
+    "2-Aminoindane": {
+      "ja": "2-アミノインダン",
+      "zh-Hans": "2-氨基茚满",
+      "pt-BR": "2-indanamino"
+    },
+    "2C-O-4": {
+      "pt-BR": "2,5-dimetoxi-4-(1-metiletoxi)benzenoetanamina",
+      "zh-Hans": "2C-O-4"
+    },
+    "Brasofensine": {
+      "zh-Hans": "布索芬新"
+    },
+    "ETH-LAD": {
+      "ru": "ETH-LAD",
+      "zh-Hans": "ETH-LAD"
+    },
+    "EXP-561": {
+      "zh-Hans": "EXP-561"
+    },
+    "Flubromazolam": {
+      "fr": "Flubromazolam",
+      "pt-BR": "Flubromazolam",
+      "ja": "フルブロマゾラム",
+      "zh-Hans": "氟溴唑仑"
+    },
+    "Flutoprazepam": {
+      "pt-BR": "Flutoprazepam",
+      "zh-Hans": "氟托西泮",
+      "es": "Flutoprazepam"
+    },
+    "Ibrutinib": {
+      "es": "Ibrutinib",
+      "fr": "ibrutinib",
+      "ja": "イブルチニブ",
+      "pt-BR": "Ibrutinib",
+      "ru": "ибрутиниб",
+      "tr": "İbrutinib",
+      "zh-Hans": "依鲁替尼",
+      "zh-Hant": "依魯替尼"
+    },
+    "Nefiracetam": {
+      "es": "Nefiracetam"
+    },
+    "Ivacaftor": {
+      "es": "Ivacaftor",
+      "fr": "ivacaftor",
+      "ja": "イヴァカフトール",
+      "pt-BR": "Ivacaftor"
+    },
+    "Morpheridine": {
+      "ja": "モルフェリジン"
+    },
+    "Tipepidine": {
+      "ja": "チペピジン",
+      "pt-BR": "tipepidina"
+    },
+    "5-Bromo-DMT": {
+      "fr": "5-bromo-DMT",
+      "zh-Hans": "5-溴-N,N-二甲基色胺"
+    },
+    "Etiracetam": {
+      "es": "Etiracetam",
+      "ja": "エチラセタム",
+      "ru": "этирацетам",
+      "zh-Hans": "乙拉西坦"
+    },
+    "Letermovir": {
+      "es": "Letermovir",
+      "fr": "Letermovir",
+      "ja": "レテルモビル",
+      "tr": "Letermovir",
+      "zh-Hans": "萊莫維韋",
+      "zh-Hant": "萊莫維韋",
+      "pt-BR": "letermovir"
+    },
+    "Elafibranor": {
+      "fr": "Elafibranor"
+    },
+    "alpha-Pyrrolidinohexiophenone": {
+      "zh-Hans": "Α-吡咯烷基苯己酮"
+    },
+    "Bempedoic Acid": {
+      "fr": "acide bempédoïque",
+      "ru": "Бемпедоевая кислота",
+      "es": "Ácido bempedoico",
+      "ja": "ベムペド酸",
+      "pt-BR": "Ácido bempedoico"
+    },
+    "Tepotinib": {
+      "fr": "Tepotinib",
+      "ja": "テポチニブ",
+      "es": "Tepotinib"
+    },
+    "Citric Acid": {
+      "fr": "acide citrique monohydraté"
+    },
+    "Vaborbactam": {
+      "es": "Vaborbactam",
+      "fr": "vaborbactam",
+      "ru": "Vaborbactam"
+    },
+    "4-AcO-DPT": {
+      "zh-Hans": "4-AcO-DPT"
+    },
+    "Dexpanthenol": {
+      "es": "dexpantenol",
+      "fr": "dexpanthénol",
+      "ja": "デクスパンテノール",
+      "pt-BR": "dexpantenol",
+      "ru": "Декспантенол"
+    },
+    "Selegiline": {
+      "ja": "セレギリン"
+    },
+    "Alcohol": {
+      "es": "etanol",
+      "ja": "エタノール"
+    },
+    "Rabeprazole": {
+      "es": "rabeprazol",
+      "fr": "(RS)-rabéprazole",
+      "ja": "ラベプラゾール",
+      "ko": "라베프라졸",
+      "pt-BR": "rabeprazol",
+      "ru": "рабепразол",
+      "tr": "Rabeprazol",
+      "zh-Hans": "雷贝拉唑"
+    },
+    "Phenol": {
+      "zh-Hans": "苯酚",
+      "zh-Hant": "苯酚",
+      "ru": "фенол",
+      "es": "fenol",
+      "fr": "phénol",
+      "pt-BR": "fenol"
+    },
+    "BZP": {
+      "es": "Bencilpiperazina",
+      "fr": "Benzylpipérazine",
+      "ja": "ベンジルピペラジン",
+      "ru": "бензилпиперазин",
+      "zh-Hans": "苄基哌嗪",
+      "zh-Hant": "苄基呱嗪"
+    },
+    "Opium": {
+      "fr": "opium",
+      "ja": "アヘン"
+    },
+    "Fosfomycin": {
+      "es": "fosfomicina",
+      "fr": "fosfomycine",
+      "ja": "ホスホマイシン",
+      "pt-BR": "Fosfomicina",
+      "ru": "Фосфомицин",
+      "tr": "fosfomisin",
+      "zh-Hans": "磷霉素",
+      "zh-Hant": "磷黴素"
+    },
+    "L-Tyrosine": {
+      "fr": "L-tyrosine"
+    },
+    "Clindamycin": {
+      "ja": "クリンダマイシン"
+    },
+    "Sennosides": {
+      "es": "senósido",
+      "fr": "sennoside",
+      "ja": "センナ配糖体",
+      "pt-BR": "Senosídeo",
+      "ru": "Сеннозид",
+      "zh-Hans": "番泻苷",
+      "zh-Hant": "番瀉苷"
+    },
+    "MDIP": {
+      "ja": "3,4-メチレンジオキシ-N-イソプロピルアンフェタミン",
+      "zh-Hans": "3,4-亚甲二氧基-N-异丙基苯丙胺"
+    },
+    "4-EMC": {
+      "ja": "4-エチルメタカチノン",
+      "zh-Hans": "4-乙基甲卡西酮"
+    },
+    "5,6-MDO-MiPT": {
+      "zh-Hans": "5,6-MDO-MiPT"
+    },
+    "DESOXY": {
+      "ru": "DESOXY",
+      "zh-Hans": "4-甲基-3,5-二甲氧基苯乙胺"
+    },
+    "Icodextrin": {
+      "fr": "icodextrine",
+      "ja": "アイコデキストリン"
+    },
+    "METHYL-DMA": {
+      "ja": "メチルDMA"
+    },
+    "Cerebrolysin": {
+      "es": "Cerebrolisina",
+      "fr": "Cérébrolysine",
+      "ja": "セレブロリシン",
+      "ru": "Церебролизин",
+      "zh-Hans": "腦活素"
+    },
+    "Mefenamic Acid": {
+      "tr": "Mefenamik asit",
+      "zh-Hans": "甲芬那酸",
+      "es": "ácido mefenámico",
+      "fr": "acide méfénamique",
+      "ja": "メフェナム酸",
+      "pt-BR": "ácido mefenâmico",
+      "ru": "мефенамовая кислота"
+    },
+    "Meclizine": {
+      "ja": "メクリジン"
+    },
+    "Phenethylamine": {
+      "ja": "フェネチルアミン"
+    },
+    "Tramadol": {
+      "tr": "Tramadol",
+      "es": "tramadol",
+      "fr": "tramadol",
+      "pt-BR": "tramadol"
+    },
+    "Polyethylene glycol": {
+      "pt-BR": "polietilenoglicol",
+      "es": "polietilenglicol",
+      "fr": "polyéthylène glycol",
+      "ja": "ポリエチレングリコール",
+      "zh-Hans": "聚乙二醇",
+      "zh-Hant": "聚乙二醇",
+      "ru": "полиэтиленгликоль"
+    },
+    "Itraconazole": {
+      "es": "itraconazol",
+      "fr": "itraconazole",
+      "ja": "イトラコナゾール",
+      "ko": "이트라코나졸",
+      "pt-BR": "Itraconazol",
+      "ru": "итраконазол",
+      "tr": "İtrakonazol",
+      "zh-Hans": "伊曲康唑",
+      "zh-Hant": "伊曲康唑"
+    },
+    "Bleomycin": {
+      "ja": "ブレオマイシン"
+    },
+    "Sildenafil": {
+      "tr": "Sildenafil",
+      "ja": "シルデナフィル"
+    },
+    "GHB": {
+      "fr": "oxybate de sodium",
+      "ja": "4-ヒドロキシ酪酸ナトリウム",
+      "ko": "옥시베이트 나트륨",
+      "ru": "оксибутират натрия",
+      "zh-Hans": "Γ-羟基丁酸钠",
+      "es": "Oxibato de sodio",
+      "pt-BR": "Oxibato de sódio"
+    },
+    "Psilocybin": {
+      "ja": "シロシビン"
+    },
+    "Acetorphine": {
+      "zh-Hans": "醋托啡",
+      "zh-Hant": "醋托啡",
+      "es": "Acetorfina",
+      "fr": "acétorphine",
+      "ru": "ацеторфин"
+    },
+    "Testosterone": {
+      "fr": "undécanoate de testostérone",
+      "ru": "Андриол",
+      "zh-Hans": "十一酸睾酮",
+      "zh-Hant": "睪酮十一酸酯",
+      "pt-BR": "undecilato de testosterona"
+    },
+    "Paroxetine": {
+      "ja": "パロキセチン"
+    },
+    "Ibogaine": {
+      "ja": "イボガイン"
+    },
+    "Isocarboxazid": {
+      "ja": "イソカルボキサジド"
+    },
+    "Hydroxyzine": {
+      "fr": "(RS)-hydroxyzine",
+      "ja": "ヒドロキシジン"
+    },
+    "Lamivudine": {
+      "fr": "lamivudine",
+      "ja": "ラミブジン",
+      "ko": "라미부딘",
+      "pt-BR": "lamivudina",
+      "ru": "Ламивудин",
+      "tr": "Lamivudin",
+      "zh-Hans": "拉米夫定",
+      "zh-Hant": "拉米夫定",
+      "es": "lamivudina"
+    },
+    "Dobutamine": {
+      "es": "Dobutamina",
+      "fr": "(RS)-dobutamine",
+      "ja": "ドブタミン",
+      "ko": "도부타민",
+      "pt-BR": "dobutamina",
+      "ru": "Добутамин",
+      "tr": "Dobutamin",
+      "zh-Hans": "多保他命"
+    },
+    "Magnesium Oxide": {
+      "es": "óxido de magnesio",
+      "fr": "oxyde de magnésium",
+      "ja": "酸化マグネシウム",
+      "ko": "산화 마그네슘",
+      "pt-BR": "óxido de magnésio",
+      "ru": "оксид магния",
+      "zh-Hans": "氧化镁"
+    },
+    "Ivabradine": {
+      "es": "Ivabradina",
+      "fr": "ivabradine",
+      "ko": "이바브라딘",
+      "ru": "ивабрадин",
+      "tr": "İvabradin",
+      "pt-BR": "Ivabradina",
+      "zh-Hans": "伊伐布雷定"
+    },
+    "Bezitramide": {
+      "ja": "ベジトラミド"
+    },
+    "Flavoxate": {
+      "es": "Flavoxato",
+      "fr": "flavoxate",
+      "pt-BR": "flavoxato"
+    },
+    "Insulin glargine": {
+      "es": "Insulina glargina",
+      "fr": "insuline glargine",
+      "ja": "インスリングラルギン",
+      "pt-BR": "Insulina glargina",
+      "zh-Hans": "甘精胰岛素",
+      "zh-Hant": "甘精胰島素",
+      "ru": "Инсулин гларгин"
+    },
+    "Mifepristone": {
+      "es": "Mifepristona",
+      "fr": "mifépristone",
+      "ja": "ミフェプリストン",
+      "ko": "미페프리스톤",
+      "pt-BR": "mifepristona",
+      "ru": "мифепристон",
+      "tr": "Mifepristone",
+      "zh-Hans": "美服培酮",
+      "zh-Hant": "美服培酮"
+    },
+    "Dermorphin": {
+      "ja": "デルモルフィン"
+    },
+    "Tiletamine": {
+      "ja": "チレタミン"
+    },
+    "Sulbutiamine": {
+      "fr": "sulbutiamine",
+      "zh-Hans": "舒布硫胺",
+      "zh-Hant": "舒布硫胺",
+      "ja": "スルブチアミン"
+    },
+    "Loxoprofen": {
+      "es": "Loxoprofeno",
+      "ja": "ロキソプロフェン",
+      "pt-BR": "loxoprofeno",
+      "zh-Hans": "洛索洛芬"
+    },
+    "Estazolam": {
+      "es": "Estazolam",
+      "fr": "estazolam",
+      "pt-BR": "estazolam",
+      "tr": "Estazolam"
+    },
+    "Fingolimod": {
+      "es": "fingolimod",
+      "fr": "fingolimod",
+      "ja": "フィンゴリモド",
+      "pt-BR": "fingolimod",
+      "ru": "финголимод",
+      "tr": "Fingolimod",
+      "zh-Hans": "芬戈莫德"
+    },
+    "Pentostatin": {
+      "es": "Pentostatina",
+      "fr": "pentostatin",
+      "ja": "ペントスタチン",
+      "zh-Hans": "喷司他丁",
+      "zh-Hant": "噴司他丁",
+      "pt-BR": "pentostatina"
+    },
+    "Amcinonide": {
+      "fr": "amcinonide",
+      "pt-BR": "Ancinonida"
+    },
+    "Fluocinonide": {
+      "fr": "fluocinonide",
+      "zh-Hans": "氟欣諾能",
+      "pt-BR": "fluocinonida"
+    },
+    "Guanfacine": {
+      "ja": "グアンファシン",
+      "fr": "guanfacine"
+    },
+    "Halazepam": {
+      "es": "Halazepam",
+      "ja": "ヘラゼパム",
+      "pt-BR": "halazepam"
+    },
+    "Pretomanid": {
+      "es": "Pretomanida",
+      "fr": "Prétomanide",
+      "ja": "プレトマニド",
+      "ko": "프레토마니드",
+      "ru": "PA-824",
+      "zh-Hans": "普托馬尼",
+      "pt-BR": "Pretomanida"
+    },
+    "Yohimbine": {
+      "fr": "yohimbine",
+      "ja": "ヨヒンビン"
+    },
+    "Bromocriptine": {
+      "es": "Bromocriptina",
+      "fr": "bromocriptine",
+      "ja": "ブロモクリプチン",
+      "ko": "브로모크립틴",
+      "pt-BR": "bromocriptina",
+      "ru": "бромокриптин",
+      "tr": "Bromokriptin",
+      "zh-Hans": "溴隐亭",
+      "zh-Hant": "溴隱亭"
+    },
+    "DMAE": {
+      "es": "Dimetiletanolamina",
+      "fr": "diméthylaminoéthanol",
+      "ja": "ジメチルアミノエタノール",
+      "ko": "다이메틸에탄올아민",
+      "pt-BR": "Dimetilaminoetanol",
+      "ru": "Диметиламиноэтанол",
+      "zh-Hans": "二甲基乙醇胺"
+    },
+    "Naloxone": {
+      "fr": "naloxone",
+      "ja": "ナロキソン"
+    },
+    "Apixaban": {
+      "fr": "apixaban",
+      "pt-BR": "apixaban",
+      "ru": "апиксабан",
+      "zh-Hans": "阿哌沙班",
+      "es": "apixaban"
+    },
+    "Rosuvastatin": {
+      "ja": "ロスバスタチン",
+      "tr": "Rosuvastatin"
+    },
+    "Ethinyl Estradiol": {
+      "es": "Etinilestradiol",
+      "fr": "éthinylestradiol",
+      "ja": "エチニルエストラジオール",
+      "ko": "에티닐에스트라다이올",
+      "pt-BR": "etinilestradiol",
+      "ru": "этинилэстрадиол",
+      "tr": "Etinilestradiol",
+      "zh-Hans": "炔雌醇"
+    },
+    "Flibanserin": {
+      "ja": "フリバンセリン",
+      "tr": "Flibanserin"
+    },
+    "Griseofulvin": {
+      "tr": "griseofulvin"
+    },
+    "4'-Chlorodiazepam": {
+      "ja": "Ro5-4864"
+    },
+    "Betaine": {
+      "ru": "бетаин",
+      "es": "Betaína",
+      "fr": "triméthylglycine",
+      "ja": "トリメチルグリシン",
+      "ko": "트라이메틸글라이신",
+      "zh-Hans": "甜菜碱",
+      "pt-BR": "betaína"
+    },
+    "4-AcO-DALT": {
+      "zh-Hans": "4-AcO-DALT",
+      "ja": "4-AcO-DALT"
+    },
+    "PRL-8-53": {
+      "es": "PRL-8-53",
+      "ru": "PRL-8-53",
+      "zh-Hans": "PRL-8-53"
+    },
+    "25CN-NBOH": {
+      "zh-Hans": "25CN-NBOH"
+    },
+    "Furanylfentanyl": {
+      "ja": "フラニルフェンタニル"
+    },
+    "Osimertinib": {
+      "es": "Osimertinib",
+      "ja": "オシメルチニブ",
+      "ko": "오시머티닙",
+      "pt-BR": "Osimertinib",
+      "tr": "Osimertinib",
+      "zh-Hans": "奥沙替尼",
+      "zh-Hant": "奧沙替尼",
+      "fr": "osimertinib"
+    },
+    "Vortioxetine": {
+      "es": "vortioxetina",
+      "ja": "ボルチオキセチン",
+      "zh-Hans": "沃替西汀"
+    },
+    "Etonogestrel": {
+      "es": "etonogestrel",
+      "fr": "étonogestrel",
+      "ja": "エトノゲストレル",
+      "pt-BR": "etonogestrel",
+      "zh-Hans": "依托孕烯",
+      "ru": "этоногестрел",
+      "tr": "etonogestrel"
+    },
+    "Aminorex": {
+      "fr": "aminorex",
+      "ja": "アミノレックス",
+      "tr": "aminorex"
+    },
+    "2,5-Dimethoxy-4-ethoxyamphetamine": {
+      "ja": "2,5-ジメトキシ-4-エトキシアンフェタミン"
+    },
+    "TMA-6": {
+      "fr": "2,4,6-triméthoxyamphétamine"
+    },
+    "Selinexor": {
+      "fr": "sélinexor",
+      "es": "Selinexor"
+    },
+    "Avatrombopag": {
+      "fr": "Avatrombopag",
+      "es": "Avatrombopag",
+      "pt-BR": "Avatrombopag"
+    },
+    "Tetrofosmin": {
+      "fr": "tétrofosmin"
+    },
+    "Bicisate": {
+      "fr": "bicisate"
+    },
+    "Pibrentasvir": {
+      "ru": "Пибрентасвир",
+      "fr": "pibrentasvir"
+    },
+    "Tranylcypromine": {
+      "fr": "tranylcypromine",
+      "ja": "トラニルシプロミン"
+    },
+    "Mitapivat": {
+      "es": "mitavivat",
+      "fr": "mitapivat",
+      "ru": "митапиват"
+    },
+    "Remdesivir": {
+      "es": "remdesivir",
+      "fr": "remdésivir",
+      "ja": "レムデシビル",
+      "ko": "렘데시비르",
+      "pt-BR": "Remdesivir",
+      "ru": "Ремдесивир",
+      "tr": "Remdesivir",
+      "zh-Hans": "瑞德西韦",
+      "zh-Hant": "瑞德西韋"
+    },
+    "Odevixibat": {
+      "es": "Odevixibat",
+      "fr": "Odevixibat"
+    },
+    "Sugammadex": {
+      "fr": "sugammadex"
+    },
+    "Regadenoson": {
+      "fr": "régadénoson monohydraté"
+    },
+    "CE-123": {
+      "es": "CE-123"
+    },
+    "Brorphine": {
+      "fr": "Brorphine",
+      "ja": "ブロルフィン"
+    },
+    "Ritlecitinib": {
+      "zh-Hans": "利特昔替尼"
+    },
+    "Maprotiline": {
+      "fr": "maprotiline",
+      "ja": "マプロチリン"
+    },
+    "Procarbazine": {
+      "es": "procarbazina",
+      "fr": "procarbazine",
+      "ja": "プロカルバジン",
+      "ko": "프로카르바진",
+      "ru": "прокарбазин",
+      "tr": "Prokarbazin",
+      "zh-Hans": "甲基芐肼",
+      "pt-BR": "Procarbazina"
+    },
+    "Anastrozole": {
+      "fr": "anastrozole"
+    },
+    "Sevoflurane": {
+      "es": "Sevoflurano",
+      "fr": "sévoflurane",
+      "ja": "セボフルラン",
+      "ko": "세보플루란",
+      "pt-BR": "sevoflurano",
+      "ru": "севофлуран",
+      "tr": "Sevofluran",
+      "zh-Hans": "七氟醚"
+    },
+    "Sulfasalazine": {
+      "fr": "sulfasalazine",
+      "ja": "サラゾスルファピリジン"
+    },
+    "Chlorpheniramine": {
+      "ja": "クロルフェニラミン"
+    },
+    "Penciclovir": {
+      "es": "Penciclovir",
+      "fr": "penciclovir",
+      "ja": "ペンシクロビル",
+      "pt-BR": "penciclovir",
+      "ru": "пенцикловир",
+      "zh-Hans": "喷昔洛韦",
+      "zh-Hant": "噴昔洛韋",
+      "tr": "Pensiklovir"
+    },
+    "Prasugrel": {
+      "es": "Prasugrel",
+      "fr": "prasugrel",
+      "ja": "プラスグレル",
+      "pt-BR": "prasugrel",
+      "ru": "прасугрель",
+      "tr": "Prasugrel",
+      "zh-Hans": "普拉格雷"
+    },
+    "Cyproheptadine": {
+      "fr": "Cyproheptadine",
+      "ja": "シプロヘプタジン"
+    },
+    "Foscarnet": {
+      "es": "Foscarnet",
+      "fr": "foscarnet",
+      "ja": "ホスカルネット",
+      "ko": "포스카르네트",
+      "pt-BR": "foscarnet",
+      "ru": "фоскарнет",
+      "zh-Hans": "膦甲酸"
+    },
+    "Methcathinone": {
+      "ja": "メトカチノン"
+    },
+    "Phenazepam": {
+      "ja": "フェナゼパム"
+    },
+    "Auranofin": {
+      "es": "Auranofín",
+      "fr": "auranofin",
+      "pt-BR": "auranofina",
+      "ru": "ауранофин",
+      "zh-Hans": "金诺芬"
+    },
+    "Flumazenil": {
+      "pt-BR": "flumazenil",
+      "es": "flumazenil",
+      "tr": "flumazenil"
+    },
+    "Methamphetamine": {
+      "ja": "メタンフェタミン"
+    },
+    "Zidovudine": {
+      "es": "zidovudina",
+      "fr": "zidovudine",
+      "pt-BR": "zidovudina",
+      "ru": "зидовудин",
+      "zh-Hans": "齐多夫定"
+    },
+    "Ponatinib": {
+      "fr": "ponatinib",
+      "ja": "ポナチニブ",
+      "zh-Hans": "ponatinib",
+      "es": "Ponatinib",
+      "pt-BR": "ponatinibe"
+    },
+    "Thalidomide": {
+      "ru": "талидомид",
+      "es": "talidomida",
+      "fr": "thalidomide",
+      "ja": "サリドマイド",
+      "ko": "탈리도마이드",
+      "pt-BR": "talidomida",
+      "tr": "talidomid",
+      "zh-Hans": "沙利度胺",
+      "zh-Hant": "沙利度胺"
+    },
+    "Rizatriptan": {
+      "fr": "rizatriptan",
+      "ja": "リザトリプタン"
+    },
+    "Zonisamide": {
+      "fr": "zonisamide"
+    },
+    "Manganese": {
+      "tr": "mangan",
+      "ru": "марганец",
+      "es": "manganeso",
+      "fr": "manganèse",
+      "zh-Hans": "锰",
+      "zh-Hant": "錳",
+      "ja": "マンガン",
+      "ko": "망가니즈",
+      "pt-BR": "manganês"
+    },
+    "Tretinoin": {
+      "tr": "tretinoin"
+    },
+    "Harmine": {
+      "ja": "ハルミン",
+      "zh-Hans": "哈尔明",
+      "fr": "harmine"
+    },
+    "Methimazole": {
+      "ja": "チアマゾール",
+      "pt-BR": "metimazol",
+      "ru": "Methimazole"
+    },
+    "Lacosamide": {
+      "fr": "lacosamide"
+    },
+    "Guaifenesin": {
+      "tr": "Guaifenesin"
+    },
+    "Desoximetasone": {
+      "es": "Desoximetasona",
+      "fr": "désoximétasone",
+      "pt-BR": "Desoximetasona",
+      "zh-Hans": "去羥米松"
+    },
+    "Prasterone": {
+      "es": "deshidroepiandrosterona",
+      "fr": "Déhydroépiandrostérone",
+      "ja": "デヒドロエピアンドロステロン",
+      "ko": "디히드로에피안드로스테론",
+      "pt-BR": "desidroepiandrosterona",
+      "ru": "Дегидроэпиандростерон",
+      "tr": "Dehidroepiandrosteron",
+      "zh-Hans": "脱氢表雄酮",
+      "zh-Hant": "脫氫表雄酮"
+    },
+    "Protriptyline": {
+      "ja": "プロトリプチリン"
+    },
+    "Ondansetron": {
+      "tr": "ondansetron"
+    },
+    "Bromvalerylurea": {
+      "es": "Bromovalerilurea",
+      "fr": "Bromisoval",
+      "ja": "ブロムワレリル尿素",
+      "ru": "Бромизовал",
+      "pt-BR": "bromisoval"
+    },
+    "Hydroxychloroquine": {
+      "es": "hidroxicloroquina",
+      "fr": "hydroxychloroquine",
+      "ja": "ヒドロキシクロロキン",
+      "ko": "하이드록시클로로퀸",
+      "pt-BR": "Hidroxicloroquina",
+      "ru": "гидроксихлорохин",
+      "tr": "Hidroksiklorokin",
+      "zh-Hans": "羟氯喹",
+      "zh-Hant": "羥氯喹"
+    },
+    "Vecuronium": {
+      "es": "Vecuronio",
+      "ja": "ベクロニウム",
+      "fr": "vécuronium",
+      "ko": "베쿠로늄",
+      "pt-BR": "vecurônio",
+      "ru": "Векурония",
+      "tr": "Vekuronyum"
+    },
+    "Mitomycin": {
+      "pt-BR": "mitomicina C",
+      "ru": "митомицин C",
+      "zh-Hans": "丝裂霉素C",
+      "es": "mitomicina",
+      "fr": "mitomycine C",
+      "ja": "マイトマイシンC"
+    },
+    "Apalutamide": {
+      "es": "Apalutamida",
+      "fr": "Apalutamide",
+      "ru": "апалутамид",
+      "pt-BR": "apalutamida"
+    },
+    "RAD-140": {
+      "es": "Testolone RAD140"
+    },
+    "Galcanezumab": {
+      "es": "Galcanezumab",
+      "fr": "galcanézumab",
+      "zh-Hans": "加卡奈珠單抗",
+      "pt-BR": "galcanezumabe"
+    },
+    "Upadacitinib": {
+      "es": "Upadacitinib",
+      "fr": "upadacitinib",
+      "ja": "ウパダシチニブ",
+      "zh-Hans": "烏帕替尼",
+      "pt-BR": "Upadacitinibe",
+      "ru": "упадацитиниб"
+    },
+    "Dasotraline": {
+      "ja": "ダソトラリン",
+      "zh-Hans": "达索曲林"
+    },
+    "Methylprednisolone Acetate": {
+      "fr": "acétate de méthylprednisolone",
+      "ja": "酢酸メチルプレドニゾロン"
+    },
+    "Entecavir": {
+      "fr": "entécavir monohydraté"
+    },
+    "Fruquintinib": {
+      "zh-Hans": "呋喹替尼"
+    },
+    "Semaglutide": {
+      "ja": "セマグルチド"
+    },
+    "Noopept": {
+      "zh-Hans": "N-苯乙酰基-L-脯氨酰甘氨酸乙酯",
+      "es": "Noopept",
+      "fr": "noopept",
+      "ja": "オムベラセタム",
+      "ru": "Ноопепт"
+    },
+    "Pinazepam": {
+      "fr": "pinazepam",
+      "ja": "ピナゼパム",
+      "pt-BR": "Pinazepam"
+    },
+    "RTI-55": {
+      "zh-Hans": "碘苯托烷"
+    },
+    "Retapamulin": {
+      "es": "Retapamulina",
+      "fr": "rétapamuline",
+      "ja": "レタパムリン",
+      "ru": "Ретапамулин",
+      "zh-Hans": "瑞他莫林",
+      "pt-BR": "retapamulina"
+    },
+    "6-MAPB": {
+      "zh-Hans": "6-MAPB",
+      "ja": "6-MAPB"
+    },
+    "Naloxegol": {
+      "es": "Naloxegol",
+      "fr": "naloxégol",
+      "ja": "ナロキセゴール",
+      "ru": "Налоксегол"
+    },
+    "Insulin degludec": {
+      "es": "Insulina degludec",
+      "fr": "Insuline dégludec",
+      "ja": "インスリン デグルデク",
+      "pt-BR": "Insulina degludeca",
+      "zh-Hans": "德谷胰島素"
+    },
+    "Galsulfase": {
+      "fr": "galsulfase",
+      "pt-BR": "galsulfase"
+    },
+    "Ibotenic acid": {
+      "ja": "イボテン酸"
+    },
+    "Met": {
+      "ja": "N-メチル-N-エチルトリプタミン",
+      "pt-BR": "metiletiltriptamina"
+    },
+    "3C-P": {
+      "zh-Hans": "3C-P"
+    },
+    "5-MeO-DET": {
+      "fr": "5-méthoxy-N,N-diéthyltryptamine",
+      "pt-BR": "5-MeO-DET"
+    },
+    "Fosdenopterin": {
+      "ja": "環状ピラノプテリン一リン酸",
+      "pt-BR": "Piranopterina cíclica monofosfato",
+      "tr": "Fosdenopterin",
+      "es": "Fosdenopterina"
+    },
+    "D2pm": {
+      "ja": "ジフェニルプロリノール",
+      "zh-Hans": "二苯基脯氨醇"
+    },
+    "GHRP-6": {
+      "ru": "GHRP"
+    },
+    "MBZP": {
+      "zh-Hans": "1-甲基-4-苄基哌嗪"
+    },
+    "CDP-Choline": {
+      "ja": "CDP-コリン"
+    },
+    "Dihydroergotamine": {
+      "fr": "dihydroergotamine",
+      "ja": "ジヒドロエルゴタミン"
+    },
+    "Nimodipine": {
+      "es": "Nimodipina",
+      "fr": "nimodipine",
+      "ja": "ニモジピン",
+      "pt-BR": "nimodipina",
+      "ru": "нимодипин",
+      "tr": "Nimodipin",
+      "zh-Hans": "尼莫地平"
+    },
+    "Ribavirin": {
+      "tr": "Ribavirin"
+    },
+    "Atenolol": {
+      "tr": "Atenolol",
+      "es": "Atenolol",
+      "pt-BR": "atenolol"
+    },
+    "Permethrin": {
+      "es": "Permetrina",
+      "fr": "perméthrine",
+      "ja": "ペルメトリン",
+      "pt-BR": "permetrina",
+      "ru": "Перметрин",
+      "tr": "Permetrin",
+      "zh-Hans": "氯菊酯",
+      "zh-Hant": "氯菊酯"
+    },
+    "Pregabalin": {
+      "tr": "pregabalin"
+    },
+    "Mesalazine": {
+      "es": "mesalazina",
+      "fr": "acide 5-aminosalicylique",
+      "pt-BR": "aminossalicilato",
+      "ru": "месалазин",
+      "zh-Hans": "美沙拉嗪"
+    },
+    "Pitolisant": {
+      "fr": "pitolisant",
+      "zh-Hans": "替洛利生",
+      "ja": "ピトリサント",
+      "es": "pitolisant",
+      "pt-BR": "pitolisant",
+      "ru": "питолизант"
+    },
+    "Pyrantel": {
+      "fr": "pyrantel",
+      "ja": "ピランテル"
+    },
+    "Benzydamine": {
+      "fr": "Benzydamine",
+      "ja": "ベンジダミン"
+    },
+    "Bosutinib": {
+      "es": "Bosutinib",
+      "fr": "bosutinib",
+      "ja": "ボスチニブ",
+      "zh-Hans": "波舒替尼"
+    },
+    "Tirbanibulin": {
+      "es": "Tirbanibulina",
+      "fr": "Tirbanibuline"
+    },
+    "Fluvastatin": {
+      "ja": "フルバスタチン",
+      "tr": "Fluvastatin"
+    },
+    "Protonitazene": {
+      "zh-Hans": "原尼秦",
+      "es": "Protonitazeno",
+      "ja": "プロトニタゼン"
+    },
+    "Avapritinib": {
+      "fr": "avapritinib",
+      "es": "Avapritinib"
+    },
+    "Baloxavir Marboxil": {
+      "es": "Baloxavir Marboxil",
+      "fr": "baloxavir",
+      "ja": "バロキサビルマルボキシル",
+      "pt-BR": "baloxavir marboxil",
+      "ru": "Балоксавир марбоксил",
+      "zh-Hans": "玛巴洛沙韦",
+      "zh-Hant": "巴洛沙韋馬波地爾"
+    },
+    "Baloxavir": {
+      "zh-Hans": "巴洛沙韦"
+    },
+    "Fluclotizolam": {
+      "ja": "フルクロチゾラム",
+      "pt-BR": "Fluclotizolam",
+      "ko": "플루클로티졸람"
+    },
+    "Futibatinib": {
+      "ja": "フチバチニブ",
+      "zh-Hans": "福巴替尼",
+      "fr": "futibatinib",
+      "es": "futibatinib",
+      "pt-BR": "futibatinib"
+    },
+    "Cabazitaxel": {
+      "es": "Cabazitaxel",
+      "fr": "cabazitaxel",
+      "ja": "カバジタキセル",
+      "pt-BR": "cabazitaxel",
+      "tr": "Kabazitaksel"
+    },
+    "Cladribine": {
+      "es": "cladribina",
+      "fr": "cladribine",
+      "ja": "クラドリビン",
+      "ru": "кладрибин",
+      "zh-Hans": "克拉屈滨",
+      "zh-Hant": "克拉屈濱",
+      "pt-BR": "Cladribina"
+    },
+    "PQQ": {
+      "es": "pyrroloquinol -quinone",
+      "fr": "Pyrroloquinoléine quinone",
+      "ja": "ピロロキノリンキノン",
+      "pt-BR": "Pirroloquinolina Quinona",
+      "ru": "Витамин B14"
+    },
+    "Levetiracetam": {
+      "pt-BR": "Levetiracetam",
+      "es": "Levetiracetam"
+    },
+    "Cytisine": {
+      "fr": "cytisine",
+      "ja": "シチシン"
+    },
+    "Minoxidil": {
+      "es": "minoxidil",
+      "fr": "minoxidil",
+      "pt-BR": "minoxidil"
+    },
+    "Finasteride": {
+      "es": "Finasterida",
+      "fr": "finastéride",
+      "pt-BR": "finasterida",
+      "ru": "финастерид",
+      "zh-Hans": "非那斯特莱",
+      "zh-Hant": "非那斯特萊"
+    },
+    "Domperidone": {
+      "es": "Domperidona",
+      "fr": "dompéridone",
+      "ja": "ドンペリドン",
+      "pt-BR": "domperidona",
+      "ru": "домперидон",
+      "tr": "Domperidon",
+      "zh-Hans": "多潘立酮",
+      "zh-Hant": "多潘立酮"
+    },
+    "Sulfacetamide": {
+      "es": "Sulfacetamida",
+      "fr": "sulfacétamide",
+      "ja": "スルファセタミド",
+      "ru": "сульфацетамид",
+      "zh-Hans": "磺胺醋酰",
+      "pt-BR": "sulfacetamida"
+    },
+    "25I-NBOMe": {
+      "fr": "25I-NBOMe",
+      "pt-BR": "25I-NBOMe",
+      "ru": "25I-NBOMe",
+      "tr": "25I-NBOMe",
+      "zh-Hans": "2-(4-碘-2,5-双甲氧基苯基)-N-((2-甲氧苯基)甲基)乙胺",
+      "es": "25I-NBOMe"
+    },
+    "2C-T-4": {
+      "zh-Hans": "2C-T-4"
+    },
+    "3-Fluoroamphetamine": {
+      "pt-BR": "3-Fluoroanfetamina"
+    },
+    "Crizotinib": {
+      "es": "Crizotinib",
+      "fr": "crizotinib",
+      "ja": "クリゾチニブ",
+      "pt-BR": "crizotinib",
+      "tr": "Krizotinib",
+      "zh-Hans": "克里唑替尼"
+    },
+    "Fasoracetam": {
+      "es": "Fasoracetam",
+      "ja": "ファソラセタム",
+      "zh-Hans": "法索西坦"
+    },
+    "Nimetazepam": {
+      "pt-BR": "Nimetazepam"
+    },
+    "Estradiol": {
+      "es": "valerato de estradiol",
+      "fr": "valérate d'estradiol"
+    },
+    "Arecoline": {
+      "ja": "アレコリン"
+    },
+    "Dicyclomine": {
+      "ja": "ジサイクロミン"
+    },
+    "Elvitegravir": {
+      "fr": "elvitégravir",
+      "ja": "エルビテグラビル",
+      "ko": "엘비테그라비르",
+      "pt-BR": "elvitegravir",
+      "ru": "элвитегравир",
+      "zh-Hans": "埃替拉韦"
+    },
+    "Inositol": {
+      "es": "Mioinositol",
+      "fr": "myo-inositol"
+    },
+    "4-AcO-DET": {
+      "pt-BR": "4-Acetoxi-DET",
+      "zh-Hans": "4-AcO-DET"
+    },
+    "METHYL-K": {
+      "ja": "1,3-ベンゾジオキソリル-N-メチルペンタンアミン"
+    },
+    "Dienogest": {
+      "fr": "dienogest",
+      "ja": "ジエノゲスト",
+      "pt-BR": "dienogeste",
+      "zh-Hans": "地诺孕素",
+      "es": "dienogest",
+      "ru": "диеногест"
+    },
+    "4-HO-MiPT": {
+      "fr": "4-HO-MiPT",
+      "ru": "4-HO-MiPT"
+    },
+    "Insulin detemir": {
+      "es": "Insulina detemir",
+      "fr": "insuline détémir",
+      "ja": "インスリンデテミル",
+      "pt-BR": "Insulina detemir",
+      "zh-Hans": "地特胰岛素注射液",
+      "zh-Hant": "地特胰島素注射液"
+    },
+    "Fusidic Acid": {
+      "ja": "フシジン酸",
+      "ru": "Фузидовая кислота",
+      "zh-Hans": "梭链孢酸",
+      "es": "Ácido fusídico",
+      "fr": "acide fusidique",
+      "ko": "퓨시드산",
+      "pt-BR": "Ácido fusídico"
+    },
+    "Pramiracetam": {
+      "es": "Pramiracetam",
+      "fr": "Pramiracetam",
+      "pt-BR": "pramiracetam"
+    },
+    "Entacapone": {
+      "es": "Entacapona",
+      "fr": "entacapone",
+      "ja": "エンタカポン",
+      "pt-BR": "entacapone",
+      "zh-Hans": "恩他卡朋",
+      "zh-Hant": "恩他卡朋"
+    },
+    "Nefazodone": {
+      "ja": "ネファゾドン"
+    },
+    "TA": {
+      "ru": "тантал",
+      "es": "tántalo",
+      "zh-Hans": "钽",
+      "zh-Hant": "鉭",
+      "fr": "tantale",
+      "ja": "タンタル",
+      "ko": "탄탈럼",
+      "pt-BR": "tântalo",
+      "tr": "tantal"
+    },
+    "Lanthanum": {
+      "ja": "ランタン",
+      "ko": "란타넘",
+      "pt-BR": "lantânio",
+      "ru": "лантан",
+      "es": "lantano",
+      "zh-Hans": "镧",
+      "zh-Hant": "鑭",
+      "fr": "lanthane",
+      "tr": "lantan"
+    },
+    "Panitumumab": {
+      "es": "Panitumumab",
+      "fr": "panitumumab",
+      "ja": "パニツムマブ",
+      "pt-BR": "panitumumabe"
+    },
+    "Gramicidin": {
+      "ru": "Грамицидин",
+      "es": "Gramicidina",
+      "fr": "gramicidine",
+      "ja": "グラミシジン",
+      "tr": "Gramisidin",
+      "zh-Hans": "短杆菌肽",
+      "pt-BR": "gramicidina"
+    },
+    "Palonosetron": {
+      "es": "Palonosetron",
+      "fr": "palonosétron",
+      "ja": "パロノセトロン",
+      "pt-BR": "Palonossetrom",
+      "ru": "Палоносетрон",
+      "tr": "Palonosetron",
+      "zh-Hans": "帕洛诺司琼",
+      "zh-Hant": "帕洛諾司瓊"
+    },
+    "Sargramostim": {
+      "fr": "sargramostim",
+      "ja": "サルグラモスチム",
+      "zh-Hans": "沙格司亭",
+      "pt-BR": "sargramostim"
+    },
+    "Herkinorin": {
+      "ja": "ヘルキノリン",
+      "pt-BR": "Herquinorina",
+      "ru": "Геркинорин"
+    },
+    "Paricalcitol": {
+      "fr": "Paricalcitol",
+      "es": "Paricalcitol",
+      "pt-BR": "paricalcitol"
+    },
+    "Pantothenic Acid": {
+      "es": "Ácido pantoténico",
+      "fr": "vitamine B5",
+      "ja": "パントテン酸",
+      "ko": "판토텐산",
+      "pt-BR": "ácido pantotênico",
+      "ru": "пантотеновая кислота",
+      "tr": "Pantotenik asit",
+      "zh-Hans": "泛酸",
+      "zh-Hant": "泛酸"
+    },
+    "Potassium Chloride": {
+      "fr": "chlorure de potassium",
+      "ja": "塩化カリウム",
+      "ko": "염화 칼륨",
+      "pt-BR": "cloreto de potássio",
+      "ru": "хлорид калия",
+      "zh-Hans": "氯化钾",
+      "zh-Hant": "氯化鉀",
+      "es": "cloruro de potasio",
+      "tr": "potasyum klorür"
+    },
+    "Famotidine": {
+      "fr": "famotidine"
+    },
+    "Diatrizoate": {
+      "es": "Diatrizoato",
+      "fr": "acide diatrizoïque",
+      "ja": "アミドトリゾ酸",
+      "zh-Hans": "泛影酸",
+      "pt-BR": "ácido diatrizoico"
+    },
+    "VIP": {
+      "ja": "血管作動性腸管ペプチド"
+    },
+    "Levonorgestrel": {
+      "es": "levonorgestrel",
+      "fr": "lévonorgestrel",
+      "ru": "левоноргестрел",
+      "zh-Hans": "左炔诺孕酮",
+      "zh-Hant": "左炔諾孕酮",
+      "pt-BR": "levonorgestrel",
+      "tr": "levonorgestrel"
+    },
+    "Aniracetam": {
+      "es": "Aniracetam",
+      "fr": "aniracetam",
+      "pt-BR": "aniracetam"
+    },
+    "Acebutolol": {
+      "es": "Acebutolol",
+      "fr": "acébutolol",
+      "ja": "アセブトロール",
+      "ko": "아세부톨롤",
+      "pt-BR": "acebutolol",
+      "ru": "ацебутолол",
+      "zh-Hans": "醋丁洛尔"
+    },
+    "Bortezomib": {
+      "es": "Bortezomib",
+      "fr": "bortézomib",
+      "ja": "ボルテゾミブ",
+      "ko": "보르테조밉",
+      "pt-BR": "bortezomibe",
+      "ru": "бортезомиб",
+      "tr": "Bortezomib",
+      "zh-Hans": "硼替佐米",
+      "zh-Hant": "硼替佐米"
+    },
+    "Naltrexone": {
+      "fr": "naltrexone",
+      "ja": "ナルトレキソン"
+    },
+    "Gabapentin": {
+      "tr": "Gabapentin"
+    },
+    "Benzonatate": {
+      "fr": "benzonatate",
+      "ja": "ベンゾナテート"
+    },
+    "Methylephedrine": {
+      "ko": "N-메틸에페드린",
+      "pt-BR": "N-Metilefedrina",
+      "ru": "N-метилэфедрин",
+      "zh-Hans": "甲麻黄碱"
+    },
+    "Ornidazole": {
+      "es": "Ornidazol",
+      "fr": "ornidazole",
+      "ja": "オルニダゾール",
+      "zh-Hans": "奥硝唑",
+      "zh-Hant": "奧硝唑",
+      "pt-BR": "ornidazol"
+    },
+    "Demeclocycline": {
+      "es": "Demeclociclina",
+      "fr": "déméclocycline",
+      "ja": "デメクロサイクリン",
+      "pt-BR": "demeclociclina",
+      "tr": "Demeklosiklin",
+      "zh-Hans": "地美环素"
+    },
+    "Chloroprocaine": {
+      "ja": "クロロプロカイン"
+    },
+    "Flunitrazepam": {
+      "es": "Flunitrazepam",
+      "pt-BR": "Flunitrazepam",
+      "tr": "Flunitrazepam"
+    },
+    "Bismuth subsalicylate": {
+      "es": "Subsalicilato de bismuto",
+      "fr": "sous-salicylate de bismuth",
+      "ja": "次サリチル酸ビスマス",
+      "pt-BR": "Subsalicilato de bismuto",
+      "ru": "Висмута субсалицилат",
+      "zh-Hans": "次水杨酸铋"
+    },
+    "Tizanidine": {
+      "fr": "Tizanidine",
+      "ja": "チザニジン"
+    },
+    "Ketoprofen": {
+      "es": "dexketoprofeno",
+      "fr": "dexkétoprofène",
+      "ja": "デクスケトプロフェン",
+      "pt-BR": "Dexcetoprofeno",
+      "ru": "Декскетопрофен",
+      "tr": "deksketoprofen"
+    },
+    "Givinostat": {
+      "fr": "Givinostat",
+      "ja": "ジビノスタット",
+      "pt-BR": "givinostat",
+      "tr": "Givinostat"
+    },
+    "Dexmedetomidine": {
+      "ja": "デクスメデトミジン"
+    },
+    "Oxazepam": {
+      "es": "Oxazepam",
+      "pt-BR": "oxazepam"
+    },
+    "Barbital": {
+      "es": "Barbital",
+      "fr": "Barbital",
+      "pt-BR": "veronal"
+    },
+    "Nordazepam": {
+      "ja": "ノルダゼパム",
+      "pt-BR": "Nordazepam",
+      "tr": "Nordazepam"
+    },
+    "Fesoterodine": {
+      "es": "Fesoterodina",
+      "fr": "Fesoterodine",
+      "ru": "Фезотеродин",
+      "zh-Hans": "弗斯特罗定",
+      "ja": "フェソテロジン"
+    },
+    "ETHYL-J": {
+      "ja": "1,3-ベンゾジオキソリル-N-エチルブタンアミン"
+    },
+    "AM-1248": {
+      "zh-Hans": "AM-1248",
+      "ja": "AM-1248"
+    },
+    "Avizafone": {
+      "fr": "avizafone",
+      "ja": "アビザフォン",
+      "zh-Hans": "阿维扎封"
+    },
+    "Cyclobenzaprine": {
+      "fr": "Cyclobenzaprine",
+      "ja": "シクロベンザプリン"
+    },
+    "DOB": {
+      "es": "Brolamfetamina",
+      "fr": "2,5-diméthoxy-4-bromoamphétamine",
+      "ja": "2,5-ジメトキシ-4-ブロモアンフェタミン",
+      "pt-BR": "2,5-dimetoxi-4-bromoanfetamina",
+      "ru": "ДОБ",
+      "zh-Hans": "布苯丙胺"
+    },
+    "2-Methyl-2-Butanol": {
+      "ja": "2-メチル-2-ブタノール"
+    },
+    "Delafloxacin": {
+      "fr": "Delafloxacine",
+      "ru": "Делафлоксацин",
+      "zh-Hans": "德拉沙星",
+      "es": "Delafloxacina"
+    },
+    "Flutazolam": {
+      "pt-BR": "Flutazolam",
+      "zh-Hans": "氟他唑仑"
+    },
+    "Landiolol": {
+      "fr": "landiolol",
+      "ja": "ランジオロール"
+    },
+    "Sunifiram": {
+      "es": "Sunifiram",
+      "fr": "Sunifiram",
+      "zh-Hans": "桑尼非拉姆"
+    },
+    "Homarylamine": {
+      "ja": "ホマリルアミン"
+    },
+    "Temsirolimus": {
+      "es": "temsirólimus",
+      "fr": "temsirolimus",
+      "ja": "テムシロリムス",
+      "ru": "темсиролимус",
+      "zh-Hans": "坦罗莫司",
+      "zh-Hant": "坦羅莫司",
+      "pt-BR": "tensirolimo"
+    },
+    "Thozalinone": {
+      "ja": "トザリノン",
+      "zh-Hans": "托扎啉酮"
+    },
+    "Methiopropamine": {
+      "ja": "メチオプロパミン"
+    },
+    "Propafenone": {
+      "es": "Propafenona",
+      "fr": "(RS)-propafenone",
+      "ja": "プロパフェノン",
+      "pt-BR": "propafenona",
+      "ru": "пропафенон",
+      "tr": "Propafenon",
+      "zh-Hans": "普罗帕酮"
+    },
+    "Cinolazepam": {
+      "ja": "シノラゼパム",
+      "pt-BR": "Cinolazepam",
+      "zh-Hans": "西诺西泮",
+      "es": "Cinolazepam"
+    },
+    "Artesunate": {
+      "es": "artesunato",
+      "fr": "artésunate",
+      "ja": "アルテスネイト",
+      "ko": "알테수네이트",
+      "pt-BR": "artesunato",
+      "ru": "Артесунат",
+      "tr": "Artesunat",
+      "zh-Hans": "青蒿琥酯"
+    },
+    "Carglumic Acid": {
+      "fr": "acide carglumique",
+      "zh-Hans": "N-氨甲酰谷氨酸",
+      "es": "Ácido carglúmico",
+      "pt-BR": "ácido carglúmico"
+    },
+    "Brotizolam": {
+      "es": "Brotizolam",
+      "fr": "brotizolam",
+      "pt-BR": "brotizolam"
+    },
+    "Dipyridamole": {
+      "es": "Dipiridamol",
+      "fr": "dipyridamole",
+      "ja": "ジピリダモール",
+      "pt-BR": "dipiridamol",
+      "ru": "Дипиридамол",
+      "tr": "Dipiridamol",
+      "zh-Hans": "双嘧达莫",
+      "zh-Hant": "雙嘧達莫"
+    },
+    "Flurbiprofen": {
+      "es": "flurbiprofeno",
+      "fr": "flurbiprofène",
+      "ja": "フルルビプロフェン",
+      "ru": "флурбипрофен",
+      "tr": "Flurbiprofen",
+      "zh-Hans": "氟比洛芬",
+      "pt-BR": "Flurbiprofeno"
+    },
+    "Capecitabine": {
+      "fr": "capécitabine",
+      "ja": "カペシタビン",
+      "ko": "카페시타빈",
+      "pt-BR": "capecitabina",
+      "zh-Hans": "卡培他滨",
+      "es": "capecitabina",
+      "ru": "капецитабин",
+      "tr": "kapesitabin"
+    },
+    "Selexipag": {
+      "fr": "sélexipag",
+      "ja": "セレキシパグ",
+      "zh-Hans": "赛乐西帕",
+      "es": "Selexipag",
+      "ko": "셀렉시팍",
+      "pt-BR": "selexipague"
+    },
+    "Deschloroetizolam": {
+      "pt-BR": "Descloroetizolam",
+      "ja": "デスクロロエチゾラム"
+    },
+    "Choline bitartrate": {
+      "ja": "重酒石酸コリン"
+    },
+    "Encenicline": {
+      "ja": "エンセニクリン"
+    },
+    "5-MeO-EiPT": {
+      "pt-BR": "5-MeO-EiPT"
+    },
+    "Ferric Carboxymaltose": {
+      "fr": "carboxymaltose ferrique"
+    },
+    "D-glucose": {
+      "es": "D-(+)-glucosa",
+      "fr": "D-(+)-glucose",
+      "pt-BR": "D-glicose"
+    },
+    "Etelcalcetide": {
+      "es": "Etelcalcetida",
+      "fr": "ételcalcétide"
+    },
+    "Abemaciclib": {
+      "es": "abemaciclib",
+      "fr": "abémaciclib",
+      "ja": "アベマシクリブ",
+      "pt-BR": "Abemaciclib",
+      "zh-Hans": "截癌寧",
+      "tr": "Abemaciclib",
+      "ru": "Абемациклиб"
+    },
+    "Aminosalicylic Acid": {
+      "es": "Ácido paraaminosalicílico",
+      "fr": "acide para-aminosalycilique",
+      "ja": "4-アミノサリチル酸",
+      "ko": "4-아미노살리실산",
+      "pt-BR": "Ácido 4-aminossalicílico",
+      "ru": "Пара-аминосалициловая кислота",
+      "tr": "P-aminosalisilik asit",
+      "zh-Hans": "4-氨基水杨酸"
+    },
+    "MBT": {
+      "fr": "mercaptobenzothiazole",
+      "ru": "каптакс",
+      "zh-Hans": "2-巯基苯并噻唑"
+    },
+    "Viloxazine": {
+      "fr": "viloxazine",
+      "ja": "ビロキサジン"
+    },
+    "Nelarabine": {
+      "fr": "nélarabine",
+      "ru": "Неларабин",
+      "zh-Hans": "奈拉滨",
+      "zh-Hant": "奈拉濱",
+      "es": "Nelarabina",
+      "pt-BR": "Nelarabina"
+    },
+    "Bentazepam": {
+      "es": "Bentazepam",
+      "fr": "Bentazepam",
+      "ja": "ベンタゼパム",
+      "pt-BR": "bentazepam",
+      "zh-Hans": "苯他西泮"
+    },
+    "Duvelisib": {
+      "ru": "Дувелисиб",
+      "es": "Duvelisib",
+      "fr": "Duvelisib"
+    },
+    "Ertugliflozin": {
+      "fr": "ertugliflozine",
+      "zh-Hans": "曲格列淨",
+      "es": "Ertugliflozina",
+      "pt-BR": "ertugliflozina"
+    },
+    "Gilteritinib": {
+      "es": "Gilteritinib",
+      "fr": "giltéritinib",
+      "ja": "ギルテリチニブ",
+      "zh-Hans": "吉瑞替尼"
+    },
+    "Osilodrostat": {
+      "es": "Osilodrostat",
+      "fr": "osilodrostat",
+      "ja": "オシロドロスタット",
+      "tr": "Osilodrostat"
+    },
+    "Ulipristal": {
+      "fr": "ulipristal",
+      "pt-BR": "ulipristal"
+    },
+    "Levofloxacin": {
+      "ja": "レボフロキサシン半水和物"
+    },
+    "Vincristine": {
+      "es": "vincristina",
+      "fr": "vincristine",
+      "ja": "ビンクリスチン",
+      "ko": "빈크리스틴",
+      "pt-BR": "vincristina",
+      "ru": "винкристин",
+      "tr": "Vinkristin",
+      "zh-Hans": "长春新碱",
+      "zh-Hant": "長春新鹼"
+    },
+    "Vinblastine": {
+      "es": "Vinblastina",
+      "fr": "vinblastine",
+      "ja": "ビンブラスチン",
+      "ko": "빈블라스틴",
+      "pt-BR": "Vimblastina",
+      "ru": "винбластин",
+      "tr": "Vinblastin",
+      "zh-Hans": "长春碱"
+    },
+    "Warfarin": {
+      "ja": "ワルファリン"
+    },
+    "4-Bromoamphetamine": {
+      "pt-BR": "Para-Bromoanfetamina"
+    },
+    "4-Methylthioamphetamine": {
+      "fr": "4-méthylthioamphétamine",
+      "ja": "4-メチルチオアンフェタミン",
+      "ru": "4-метилтиоамфетамин",
+      "zh-Hans": "4-甲硫苯胺",
+      "pt-BR": "4-Metiltioanfetamina"
+    },
+    "Valproate": {
+      "fr": "acide valproïque",
+      "ja": "バルプロ酸"
+    },
+    "Allopurinol": {
+      "fr": "allopurinol",
+      "tr": "Allopurinol"
+    },
+    "4-BR-3,5-DMA": {
+      "zh-Hans": "4-溴-3,5-二甲氧基安非他命"
+    },
+    "Fladrafinil": {
+      "fr": "2-[bis(4-fluorophényl)méthylsulfinyl]-N-hydroxyacétamide"
+    },
+    "EIPT": {
+      "ja": "エチルイソプロピルトリプタミン",
+      "zh-Hans": "N-乙基-N-丙基色胺"
+    },
+    "IDRA-21": {
+      "es": "IDRA-21",
+      "fr": "IDRA-21",
+      "ru": "IDRA-21",
+      "zh-Hans": "IDRA-21"
+    },
+    "4-Fluorophenibut": {
+      "ja": "4-フルオロフェニブト",
+      "zh-Hans": "4-氨基-3-(4-氟苯基)丁酸"
+    },
+    "Elm": {
+      "es": "Ulmus fulva",
+      "fr": "Ulmus fulva",
+      "pt-BR": "Ulmus fulva",
+      "ru": "Ulmus fulva"
+    },
+    "Cefaclor": {
+      "fr": "céfaclor monohydraté"
+    },
+    "Aluminum hydroxide": {
+      "es": "hidróxido de aluminio",
+      "fr": "hydroxyde d'aluminium",
+      "ja": "水酸化アルミニウム",
+      "pt-BR": "hidróxido de alumínio",
+      "ru": "гидроксид алюминия",
+      "zh-Hans": "氢氧化铝",
+      "zh-Hant": "氫氧化鋁"
+    },
+    "Ethosuximide": {
+      "es": "Etosuximida",
+      "fr": "éthosuximide",
+      "ja": "エトスクシミド",
+      "ko": "에토석시미드",
+      "pt-BR": "Etossuximida",
+      "ru": "Этосуксимид",
+      "tr": "Etosüksimid",
+      "zh-Hans": "乙琥胺"
+    },
+    "Enalapril": {
+      "es": "enalapril",
+      "fr": "énalapril",
+      "ja": "エナラプリル",
+      "pt-BR": "enalapril",
+      "ru": "эналаприл",
+      "tr": "Enalapril",
+      "zh-Hans": "依那普利"
+    },
+    "Clonazepam": {
+      "es": "clonazepam",
+      "pt-BR": "clonazepam"
+    },
+    "Acetyl-L-Carnitine": {
+      "ja": "アセチルカルニチン"
+    },
+    "Copper": {
+      "ja": "銅",
+      "tr": "bakır",
+      "ru": "медь",
+      "fr": "cuivre",
+      "es": "cobre",
+      "pt-BR": "cobre",
+      "zh-Hans": "铜",
+      "zh-Hant": "銅",
+      "ko": "구리"
+    },
+    "Sulfate": {
+      "ru": "сульфаты",
+      "es": "sulfato",
+      "fr": "sulfate",
+      "ja": "硫酸イオン",
+      "pt-BR": "sulfato",
+      "tr": "Sülfat",
+      "zh-Hans": "硫酸根离子",
+      "zh-Hant": "硫酸根離子",
+      "ko": "황산 이온"
+    },
+    "Atropine": {
+      "fr": "atropine",
+      "ja": "アトロピン"
+    },
+    "Ceftaroline Fosamil": {
+      "ru": "Цефтаролин",
+      "zh-Hans": "头孢洛林",
+      "zh-Hant": "頭孢洛林",
+      "es": "Ceftarolina fosamil",
+      "pt-BR": "ceftarolina fosamila",
+      "fr": "ceftaroline"
+    },
+    "Miconazole": {
+      "fr": "miconazole"
+    },
+    "Hydrocodone": {
+      "fr": "hydrocodone",
+      "ja": "ヒドロコドン"
+    },
+    "Heroin": {
+      "ja": "ヘロイン"
+    },
+    "Ziconotide": {
+      "ja": "ジコノチド",
+      "pt-BR": "Ziconotida",
+      "tr": "Zikonotid",
+      "zh-Hans": "齐考诺肽",
+      "zh-Hant": "齊考諾肽",
+      "ru": "Зиконотид",
+      "es": "ziconotide",
+      "fr": "ziconotide"
+    },
+    "Ziprasidone": {
+      "fr": "ziprasidone",
+      "ja": "ジプラシドン"
+    },
+    "Zolpidem": {
+      "es": "Zolpidem",
+      "fr": "zolpidem",
+      "ja": "ゾルピデム",
+      "pt-BR": "zolpidem",
+      "tr": "Zolpidem"
+    },
+    "Ursodiol": {
+      "es": "ácido ursodesoxicólico",
+      "fr": "acide ursodesoxycholique",
+      "ja": "ウルソデオキシコール酸",
+      "ko": "우르소데옥시콜산",
+      "pt-BR": "Ácido ursodesoxicólico",
+      "ru": "Урсодезоксихолевая кислота",
+      "tr": "Ursodeoksikolik asit",
+      "zh-Hans": "熊去氧胆酸"
+    },
+    "Biotin": {
+      "ru": "биотин",
+      "es": "biotina",
+      "fr": "vitamine B8",
+      "ja": "ビオチン",
+      "ko": "바이오틴",
+      "pt-BR": "biotina",
+      "tr": "Biyotin",
+      "zh-Hans": "生物素",
+      "zh-Hant": "生物素"
+    },
+    "THC": {
+      "ru": "тетрагидроканнабинол",
+      "es": "Δ-9-Tetrahidrocannabinol",
+      "fr": "Δ-9-tétrahydrocannabinol",
+      "ja": "テトラヒドロカンナビノール",
+      "pt-BR": "Tetraidrocanabinol",
+      "tr": "THC",
+      "ko": "테트라하이드로칸나비놀"
+    },
+    "Morphine": {
+      "fr": "morphine",
+      "ja": "モルヒネ"
+    },
+    "Agmatine": {
+      "fr": "Agmatine",
+      "ja": "アグマチン"
+    },
+    "Dextromethorphan": {
+      "ja": "デキストロメトルファン"
+    },
+    "Chlorothiazide": {
+      "fr": "Chlorothiazide"
+    },
+    "Thiothixene": {
+      "ja": "チオチキセン"
+    },
+    "TMA-2": {
+      "fr": "(RS)-2,4,5-triméthoxyamphétamine"
+    },
+    "Medronic Acid": {
+      "fr": "acide médronique",
+      "ja": "メドロン酸"
+    },
+    "Trihexyphenidyl": {
+      "ja": "トリヘキシフェニジル"
+    },
+    "Toremifene": {
+      "es": "Toremifeno",
+      "fr": "torémifène",
+      "ja": "トレミフェン",
+      "ru": "торемифен",
+      "tr": "Toremifen",
+      "zh-Hans": "托瑞米芬"
+    },
+    "Momelotinib": {
+      "ja": "モメロチニブ",
+      "fr": "momelotinib",
+      "pt-BR": "momelotinib"
+    },
+    "Pseudoephedrine": {
+      "ja": "プソイドエフェドリン"
+    },
+    "PRE-084": {
+      "zh-Hans": "PRE-084"
+    },
+    "Ropivacaine": {
+      "es": "ropivacaína",
+      "fr": "(S)-ropivacaïne",
+      "ja": "ロピバカイン",
+      "pt-BR": "ropivacaína",
+      "ru": "S-ропивакаин",
+      "zh-Hans": "罗哌卡因"
+    },
+    "Alpha-Lipoic Acid": {
+      "ja": "α-リポ酸"
+    },
+    "Trimipramine": {
+      "fr": "trimipramine",
+      "ja": "トリミプラミン"
+    },
+    "Tetracosactide": {
+      "zh-Hans": "肾上腺皮质激素",
+      "es": "Tetracosactida",
+      "fr": "tetracosactide",
+      "pt-BR": "tetracosactídio",
+      "ru": "Тетракозактид"
+    },
+    "Lofentanil": {
+      "fr": "lofentanil",
+      "ja": "ロフェンタニル"
+    },
+    "DOEF": {
+      "fr": "2,5-diméthoxy-4-(2-fluoroéthyl)amphétamine"
+    },
+    "3-Fluoromethcathinone": {
+      "fr": "(RS)-3-fluorométhcathinone",
+      "ja": "3-フルオロメトカチノン"
+    },
+    "F-2": {
+      "zh-Hans": "F-2 (药物)"
+    },
+    "Protamine": {
+      "ru": "протамины",
+      "fr": "protamine",
+      "ja": "プロタミン",
+      "zh-Hans": "精蛋白",
+      "es": "protamina",
+      "ko": "프로타민",
+      "pt-BR": "protamina",
+      "tr": "protamin"
+    },
+    "Loprazolam": {
+      "fr": "Loprazolam",
+      "pt-BR": "loprazolam",
+      "es": "Loprazolam"
+    },
+    "Irinotecan": {
+      "ja": "イリノテカン",
+      "es": "Irinotecán",
+      "fr": "irinotécan",
+      "pt-BR": "irinotecano",
+      "ru": "иринотекан",
+      "zh-Hans": "伊立替康",
+      "zh-Hant": "愛萊諾迪肯"
+    },
+    "Midodrine": {
+      "fr": "midodrine",
+      "ja": "ミドドリン"
+    },
+    "Lomustine": {
+      "es": "Lomustina",
+      "fr": "lomustine",
+      "ja": "ロムスチン",
+      "ru": "Ломустин",
+      "tr": "Lomustin",
+      "zh-Hans": "洛莫司汀",
+      "pt-BR": "lomustina"
+    },
+    "GW-501516": {
+      "es": "GW501516",
+      "fr": "GW501516",
+      "ru": "GW501516"
+    },
+    "Nicotine": {
+      "fr": "nicotine",
+      "ja": "ニコチン"
+    },
+    "Quizartinib": {
+      "ja": "キザルチニブ",
+      "zh-Hans": "奎扎替尼"
+    },
+    "Fedratinib": {
+      "es": "Fedratinib",
+      "fr": "Fedratinib"
+    },
+    "Teduglutide": {
+      "es": "Teduglutida",
+      "fr": "téduglutide",
+      "ja": "テデュグルチド",
+      "zh-Hans": "替度格魯肽",
+      "pt-BR": "teduglutido"
+    },
+    "Carfilzomib": {
+      "es": "Carfilzomib",
+      "fr": "carfilzomib",
+      "ja": "カルフィルゾミブ",
+      "zh-Hans": "卡非佐米",
+      "pt-BR": "carfilzomibe"
+    },
+    "Avibactam": {
+      "es": "avibactam",
+      "fr": "avibactam",
+      "ko": "아비박탐",
+      "ru": "Avibactam"
+    },
+    "Dizocilpine": {
+      "ja": "MK-801",
+      "zh-Hans": "地佐環平"
+    },
+    "4-HO-DET": {
+      "ru": "Этоцин",
+      "zh-Hans": "4-羟二乙基色胺"
+    },
+    "AM-694": {
+      "ja": "AM-694"
+    },
+    "Befuraline": {
+      "ja": "ベフラリン"
+    },
+    "Betrixaban": {
+      "es": "Betrixaban",
+      "fr": "bétrixaban",
+      "ja": "ベトリキサバン",
+      "pt-BR": "Betrixabano"
+    },
+    "Carboprost": {
+      "es": "carboprost",
+      "ja": "カルボプロスト",
+      "zh-Hans": "卡前列素",
+      "pt-BR": "carboprosta"
+    },
+    "Clioquinol": {
+      "es": "Clioquinol",
+      "fr": "clioquinol",
+      "ja": "クリオキノール",
+      "ko": "클리오퀴놀",
+      "ru": "виоформ",
+      "pt-BR": "clioquinol"
+    },
+    "G-130": {
+      "ja": "G-130"
+    },
+    "Topotecan": {
+      "ja": "トポテカン"
+    },
+    "Amiloride": {
+      "fr": "amiloride",
+      "ja": "アミロライド"
+    },
+    "Tigecycline": {
+      "es": "tigeciclina",
+      "fr": "tigécycline",
+      "ja": "チゲサイクリン",
+      "ko": "타이제사이클린",
+      "pt-BR": "tigeciclina",
+      "zh-Hans": "替加环素",
+      "zh-Hant": "替加環素"
+    },
+    "Ampicillin": {
+      "ru": "ампициллин",
+      "es": "ampicilina",
+      "fr": "ampicilline",
+      "ja": "アンピシリン",
+      "ko": "암피실린",
+      "pt-BR": "ampicilina",
+      "tr": "Ampisilin",
+      "zh-Hans": "氨苄西林",
+      "zh-Hant": "氨苄西林"
+    },
+    "2C-P-NBOMe": {
+      "zh-Hans": "25P-NBOMe"
+    },
+    "3-MMC": {
+      "fr": "3-Méthylméthcathinone",
+      "ja": "3-メチルメタカチノン",
+      "zh-Hans": "3-甲基甲卡西酮"
+    },
+    "Netupitant": {
+      "fr": "nétupitant",
+      "zh-Hans": "奈妥匹坦"
+    },
+    "Hydroxynorketamine": {
+      "zh-Hans": "羟基去甲氯胺酮"
+    },
+    "Ixazomib": {
+      "es": "Ixazomib",
+      "fr": "ixazomib",
+      "ja": "イキサゾミブ",
+      "zh-Hans": "伊沙佐米",
+      "pt-BR": "ixazomibe"
+    },
+    "Imipenem": {
+      "fr": "imipénem monohydraté"
+    },
+    "SAM-e": {
+      "ja": "S-アデノシルメチオニン"
+    },
+    "Belzutifan": {
+      "fr": "Belzutifan",
+      "tr": "Belzutifan",
+      "es": "Belzutifan",
+      "pt-BR": "belzutifano"
+    },
+    "Levocetirizine": {
+      "ja": "レボセチリジン"
+    },
+    "Ceftriaxone": {
+      "ru": "цефтриаксон",
+      "es": "ceftriaxona",
+      "fr": "ceftriaxone",
+      "ja": "セフトリアキソン",
+      "ko": "세프트리악손",
+      "pt-BR": "ceftriaxona",
+      "tr": "seftriakson",
+      "zh-Hans": "头孢曲松",
+      "zh-Hant": "頭孢曲松"
+    },
+    "Desomorphine": {
+      "ja": "デソモルヒネ"
+    },
+    "Digoxin": {
+      "es": "Digoxina",
+      "fr": "digoxine",
+      "pt-BR": "digoxina",
+      "ru": "дигоксин",
+      "zh-Hans": "地高辛",
+      "zh-Hant": "地高辛"
+    },
+    "Carbocisteine": {
+      "es": "L-carboximetilcisteína",
+      "fr": "L-carbocystéine",
+      "ja": "カルボシステイン",
+      "pt-BR": "carbocisteína",
+      "ru": "Карбоцистеин",
+      "zh-Hans": "羧甲司坦"
+    },
+    "Propylthiouracil": {
+      "es": "Propiltiouracilo",
+      "fr": "propylthiouracile",
+      "ja": "プロピルチオウラシル",
+      "ko": "프로필티오우라실",
+      "pt-BR": "propiltiouracil",
+      "tr": "Propiltiourasil",
+      "zh-Hans": "丙硫氧嘧啶"
+    },
+    "Isophenidine": {
+      "ja": "NPDPA"
+    },
+    "Glimepiride": {
+      "fr": "glimépiride",
+      "ru": "глимепирид",
+      "zh-Hans": "格列美脲",
+      "es": "glimepirida",
+      "pt-BR": "glimepirida"
+    },
+    "Riluzole": {
+      "es": "Riluzol",
+      "fr": "riluzole",
+      "ja": "リルゾール",
+      "pt-BR": "riluzol",
+      "ru": "Рилузол",
+      "tr": "Riluzol",
+      "zh-Hans": "利鲁唑"
+    },
+    "Dacarbazine": {
+      "es": "dacarbacina",
+      "fr": "dacarbazine",
+      "ja": "ダカルバジン",
+      "ko": "다카바진",
+      "pt-BR": "dacarbazina",
+      "ru": "дакарбазин",
+      "tr": "dakarbazin",
+      "zh-Hans": "达卡巴嗪",
+      "zh-Hant": "達卡巴嗪"
+    },
+    "Econazole": {
+      "es": "Econazol",
+      "fr": "(RS)-éconazole",
+      "ja": "エコナゾール",
+      "pt-BR": "econazol",
+      "zh-Hans": "益康唑",
+      "zh-Hant": "益康唑"
+    },
+    "Vancomycin": {
+      "fr": "vancomycine",
+      "ja": "バンコマイシン",
+      "ko": "반코마이신",
+      "pt-BR": "vancomicina",
+      "ru": "ванкомицин",
+      "zh-Hans": "万古霉素",
+      "zh-Hant": "萬古黴素",
+      "es": "vancomicina",
+      "tr": "vankomisin"
+    },
+    "Nitromethaqualone": {
+      "ja": "ニトロメタクアロン",
+      "zh-Hans": "硝甲喹酮"
+    },
+    "Cyclopentyl-fentanyl": {
+      "ja": "シクロペンチルフェンタニル"
+    },
+    "Risdiplam": {
+      "fr": "Risdiplam",
+      "ja": "リスジプラム",
+      "pt-BR": "Risdiplam",
+      "ru": "Рисдиплам",
+      "es": "Risdiplam",
+      "tr": "Risdiplam"
+    },
+    "Atogepant": {
+      "es": "Atogepant",
+      "fr": "Atogepant",
+      "ru": "Атогепант"
+    },
+    "Eloralintide": {
+      "pt-BR": "eloralintida"
+    },
+    "Mitotane": {
+      "fr": "(RS)-mitotane"
+    },
+    "Pimecrolimus": {
+      "es": "Pimecrolimus",
+      "fr": "pimecrolimus",
+      "ja": "ピメクロリムス",
+      "pt-BR": "pimecrolimus",
+      "ru": "Пимекролимус"
+    },
+    "Tranexamic Acid": {
+      "fr": "acide tranexamique",
+      "ja": "トラネキサム酸",
+      "pt-BR": "ácido tranexâmico",
+      "ru": "транексамовая кислота",
+      "zh-Hans": "传明酸",
+      "zh-Hant": "傳明酸",
+      "es": "ácido tranexámico",
+      "tr": "traneksamik asit"
+    },
+    "Tadalafil": {
+      "fr": "Tadalafil",
+      "tr": "Tadalafil"
+    },
+    "Latanoprost": {
+      "es": "Latanoprost",
+      "fr": "latanoprost",
+      "ja": "ラタノプロスト",
+      "pt-BR": "latanoprosta",
+      "ru": "латанопрост",
+      "tr": "Latanoprost",
+      "zh-Hans": "拉坦前列素",
+      "zh-Hant": "拉坦前列素"
+    },
+    "Icatibant": {
+      "es": "Icatibant",
+      "fr": "icatibant",
+      "pt-BR": "icatibanto",
+      "ru": "инкатибант",
+      "zh-Hans": "艾替班特"
+    },
+    "Posaconazole": {
+      "es": "Posaconazol",
+      "fr": "posaconazole",
+      "ja": "ポサコナゾール",
+      "ko": "포사코나졸",
+      "pt-BR": "posaconazol",
+      "ru": "позаконазол",
+      "zh-Hans": "泊沙康唑"
+    },
+    "Decitabine": {
+      "es": "Decitabina",
+      "fr": "décitabine",
+      "ja": "デシタビン",
+      "zh-Hans": "地西他滨",
+      "zh-Hant": "地西他濱",
+      "pt-BR": "decitabina"
+    },
+    "Loratadine": {
+      "fr": "loratadine"
+    },
+    "Flutamide": {
+      "fr": "flutamide",
+      "ja": "フルタミド",
+      "pt-BR": "flutamida",
+      "ru": "флутамид",
+      "zh-Hans": "氟他胺",
+      "zh-Hant": "氟他胺",
+      "es": "flutamida",
+      "tr": "flutamid"
+    },
+    "Bedaquiline": {
+      "es": "Bedaquilina",
+      "fr": "bédaquiline",
+      "ja": "ベダキリン",
+      "pt-BR": "bedaquiline",
+      "ru": "бедаквилин",
+      "tr": "Bedakuilin",
+      "zh-Hans": "貝達喹啉",
+      "zh-Hant": "貝達喹啉"
+    },
+    "4-HO-MET": {
+      "ja": "4-HO-MET",
+      "pt-BR": "4-Hidroxi-N,N-dimetiltriptamina",
+      "ru": "4-HO-MET",
+      "zh-Hans": "4-羟基-N-甲基-N-乙基色胺"
+    },
+    "Cefoxitin": {
+      "es": "cefoxitina",
+      "fr": "céfoxitine",
+      "ja": "セフォキシチン",
+      "ko": "세폭시틴",
+      "pt-BR": "cefoxitina",
+      "ru": "Цефокситин",
+      "zh-Hans": "头孢西丁"
+    },
+    "TM": {
+      "tr": "tulyum",
+      "ru": "тулий",
+      "es": "tulio",
+      "zh-Hans": "铥",
+      "zh-Hant": "銩",
+      "fr": "thulium",
+      "ja": "ツリウム",
+      "ko": "툴륨",
+      "pt-BR": "túlio"
+    },
+    "Vitamin A": {
+      "ja": "ビタミンA"
+    },
+    "1,4-Butanediol": {
+      "fr": "butane-1,4-diol",
+      "ja": "1,4-ブタンジオール"
+    },
+    "Chloroform": {
+      "es": "cloroformo",
+      "ru": "хлороформ",
+      "fr": "chloroforme",
+      "ja": "クロロホルム",
+      "pt-BR": "clorofórmio",
+      "zh-Hans": "氯仿",
+      "zh-Hant": "氯仿"
+    },
+    "Metformin": {
+      "ja": "メトホルミン",
+      "tr": "metformin"
+    },
+    "LSD": {
+      "es": "LSD",
+      "fr": "LSD",
+      "ja": "LSD",
+      "pt-BR": "LSD",
+      "tr": "LSD",
+      "zh-Hans": "LSD",
+      "zh-Hant": "LSD",
+      "ko": "리세르그산 디에틸아미드",
+      "ru": "ЛСД"
+    },
+    "Valsartan": {
+      "fr": "valsartan",
+      "tr": "Valsartan"
+    },
+    "Doxorubicin": {
+      "es": "doxorrubicina",
+      "fr": "doxorubicine",
+      "ja": "ドキソルビシン",
+      "ko": "독소루비신",
+      "pt-BR": "doxorrubicina",
+      "ru": "доксорубицин",
+      "tr": "Doksorubisin",
+      "zh-Hans": "阿霉素"
+    },
+    "Olmesartan": {
+      "ja": "オルメサルタン",
+      "tr": "Olmesartan"
+    },
+    "Pramipexole": {
+      "fr": "pramipexole",
+      "ja": "プラミペキソール"
+    },
+    "Mebendazole": {
+      "es": "Mebendazol",
+      "fr": "mébendazole",
+      "ja": "メベンダゾール",
+      "ko": "메벤다졸",
+      "pt-BR": "mebendazol",
+      "ru": "Мебендазол",
+      "tr": "Mebendazol",
+      "zh-Hans": "甲苯咪唑"
+    },
+    "Pectin": {
+      "es": "pectina",
+      "fr": "pectine",
+      "ja": "ペクチン",
+      "pt-BR": "pectina",
+      "ru": "пектиновые вещества",
+      "zh-Hans": "果胶",
+      "zh-Hant": "果膠"
+    },
+    "Mephedrone": {
+      "ja": "メフェドロン",
+      "zh-Hans": "甲氧麻黄酮"
+    },
+    "Apigenin": {
+      "ja": "アピゲニン"
+    },
+    "Indacaterol": {
+      "es": "Indacaterol",
+      "fr": "indacatérol",
+      "ja": "インダカテロール",
+      "pt-BR": "Indacaterol",
+      "zh-Hans": "茚达特罗"
+    },
+    "Tafamidis": {
+      "es": "Tafamidis",
+      "fr": "tafamidis",
+      "ja": "タファミディス",
+      "pt-BR": "Tafamidis",
+      "zh-Hans": "氯苯唑酸"
+    },
+    "L-Theanine": {
+      "ja": "テアニン"
+    },
+    "Lomitapide": {
+      "es": "Lomitapida",
+      "fr": "lomitapide",
+      "ja": "ロミタピド",
+      "pt-BR": "lomitapida"
+    },
+    "Dapsone": {
+      "tr": "Dapson",
+      "es": "Dapsona",
+      "fr": "dapsone",
+      "ja": "ジアフェニルスルホン",
+      "ko": "댑손",
+      "pt-BR": "dapsona",
+      "ru": "Дапсон",
+      "zh-Hans": "氨苯砜"
+    },
+    "Aminolevulinic Acid": {
+      "fr": "acide aminolévulinique",
+      "ja": "アミノレブリン酸",
+      "ko": "델타-아미노레불린산",
+      "ru": "аминолевулиновая кислота",
+      "zh-Hans": "δ-氨基乙酰丙酸",
+      "es": "ácido aminolevulínico",
+      "pt-BR": "ácido delta-aminolevulínico",
+      "zh-Hant": "δ-氨基乙醯丙酸"
+    },
+    "Ranitidine": {
+      "fr": "ranitidine",
+      "ja": "ラニチジン"
+    },
+    "CBN": {
+      "es": "Cannabinol",
+      "fr": "cannabinol",
+      "ja": "カンナビノール",
+      "pt-BR": "canabinol",
+      "ru": "Каннабинол",
+      "tr": "Kannabinol"
+    },
+    "Terazosin": {
+      "ja": "テラゾシン",
+      "tr": "Terazosin"
+    },
+    "Cyclosporine": {
+      "ru": "циклоспорин",
+      "es": "ciclosporina",
+      "fr": "ciclosporine",
+      "ja": "シクロスポリン",
+      "ko": "시클로스포린",
+      "pt-BR": "ciclosporina",
+      "tr": "siklosporin",
+      "zh-Hans": "环孢素"
+    },
+    "Bromfenac": {
+      "es": "Bromfenaco",
+      "fr": "bromfénac",
+      "ja": "ブロムフェナク",
+      "ru": "бромфенак",
+      "pt-BR": "bronfenaco"
+    },
+    "Liraglutide": {
+      "fr": "liraglutide",
+      "ja": "リラグルチド"
+    },
+    "Cefepime": {
+      "es": "Cefepima",
+      "fr": "céfépime",
+      "ja": "セフェピム",
+      "ko": "세페핌",
+      "pt-BR": "cefepima",
+      "ru": "Цефепим",
+      "zh-Hans": "头孢吡肟",
+      "zh-Hant": "頭孢吡肟"
+    },
+    "Cordyceps": {
+      "es": "Ophiocordyceps sinensis",
+      "fr": "Ophiocordyceps sinensis",
+      "ja": "冬虫夏草",
+      "pt-BR": "Ophiocordyceps sinensis",
+      "tr": "Tırtıl mantarı"
+    },
+    "Noscapine": {
+      "ru": "Наркотин",
+      "es": "noscapina",
+      "fr": "noscapine",
+      "ja": "ノスカピン",
+      "pt-BR": "Narcotina",
+      "tr": "Narkotin",
+      "zh-Hans": "諾斯卡品"
+    },
+    "Chloroquine": {
+      "es": "Cloroquina",
+      "fr": "chloroquine",
+      "ja": "クロロキン",
+      "ko": "클로로퀸",
+      "pt-BR": "cloroquina",
+      "ru": "хлорохин",
+      "tr": "Klorokin",
+      "zh-Hans": "氯喹"
+    },
+    "DOC": {
+      "ru": "2,5-диметокси-4-хлорамфетамин",
+      "fr": "4-chloro-2,5-diméthoxyamphétamine"
+    },
+    "MDPPP": {
+      "ja": "3',4'-メチレンジオキシ-α-ピロリジノプロピオフェノン",
+      "zh-Hans": "MDPPP"
+    },
+    "4-FMA": {
+      "fr": "4-Fluorométhamphétamine"
+    },
+    "5-IAI": {
+      "ja": "5-ヨード-2-アミノインダン"
+    },
+    "Apraclonidine": {
+      "fr": "apraclonidine"
+    },
+    "Chloral-betaine": {
+      "zh-Hans": "氯醛甜菜碱"
+    },
+    "Dalt": {
+      "tr": "DALT",
+      "zh-Hans": "DALT"
+    },
+    "Dalbavancin": {
+      "es": "Dalbavancin",
+      "fr": "dalbavancine",
+      "pt-BR": "dalbavancina",
+      "ru": "далбаванцин",
+      "zh-Hans": "达巴万星",
+      "zh-Hant": "達巴萬星"
+    },
+    "Flurandrenolide": {
+      "pt-BR": "fludoxicortide",
+      "es": "Fludroxicortida"
+    },
+    "Amikacin": {
+      "es": "Amikacina",
+      "fr": "amikacine",
+      "ja": "アミカシン",
+      "ko": "아미카신",
+      "pt-BR": "amicacina",
+      "ru": "амикацин",
+      "tr": "Amikasin",
+      "zh-Hans": "阿米卡星",
+      "zh-Hant": "阿米卡星"
+    },
+    "Metaraminol": {
+      "fr": "metaraminol",
+      "ja": "メタラミノール",
+      "pt-BR": "metaraminol",
+      "zh-Hans": "间羟胺"
+    },
+    "Insulin glulisine": {
+      "ja": "インスリン グルリジン"
+    },
+    "Meprylcaine": {
+      "ja": "メプリルカイン",
+      "tr": "Meprylcaine"
+    },
+    "Doravirine": {
+      "es": "Doravirina",
+      "fr": "doravirine",
+      "ko": "도라비린",
+      "ru": "Доравирин",
+      "zh-Hans": "多拉韦林",
+      "pt-BR": "doravirina"
+    },
+    "Pazopanib": {
+      "es": "Pazopanib",
+      "fr": "pazopanib",
+      "ja": "パゾパニブ",
+      "pt-BR": "Pazopanibe",
+      "zh-Hans": "帕唑帕尼"
+    },
+    "Ruxolitinib": {
+      "es": "Ruxolitinib",
+      "fr": "ruxolitinib",
+      "ja": "ルキソリチニブ",
+      "tr": "Ruksolitinib",
+      "zh-Hans": "鲁索利替尼",
+      "zh-Hant": "魯索利替尼",
+      "pt-BR": "Ruxolitinibe"
+    },
+    "Methylmethaqualone": {
+      "ja": "メチルメタクアロン",
+      "zh-Hans": "甲基甲喹酮"
+    },
+    "Pyrazolam": {
+      "fr": "Pyrazolam",
+      "ja": "ピラゾラム",
+      "pt-BR": "Pirazolam"
+    },
+    "25D-NBOMe": {
+      "ru": "25D-NBOMe",
+      "zh-Hans": "25D-NBOMe"
+    },
+    "Encorafenib": {
+      "es": "Encorafenib",
+      "fr": "encorafénib",
+      "ja": "エンコラフェニブ",
+      "zh-Hans": "康奈非尼",
+      "pt-BR": "encorafenibe"
+    },
+    "Erdafitinib": {
+      "es": "Erdafitinib",
+      "fr": "Erdafitinib",
+      "pt-BR": "Erdafitinibe"
+    },
+    "Sparsentan": {
+      "es": "Esparsentán",
+      "fr": "Sparsentan",
+      "tr": "Sparsentan"
+    },
+    "Carbonate": {
+      "es": "ion carbonato",
+      "ko": "탄산 이온"
+    },
+    "SS-31": {
+      "ru": "Эламипретид (SS-31)"
+    },
+    "25G-NBOMe": {
+      "zh-Hans": "25G-NBOMe"
+    },
+    "Bictegravir": {
+      "fr": "Bictégravir",
+      "ko": "빅테그라비르",
+      "pt-BR": "Bictegravir",
+      "ru": "Биктегравир"
+    },
+    "DET": {
+      "es": "Dietiltriptamina",
+      "fr": "diéthyltryptamine",
+      "ja": "ジエチルトリプタミン",
+      "pt-BR": "Dietiltriptamina",
+      "ru": "диэтилтриптамин",
+      "zh-Hans": "二乙基色胺"
+    },
+    "Alfuzosin": {
+      "es": "alfusozina",
+      "fr": "alfuzosine",
+      "pt-BR": "Alfuzosina",
+      "ru": "алфузозин",
+      "zh-Hans": "阿夫唑嗪"
+    },
+    "4-AcO-DMT": {
+      "fr": "4-AcO-DMT",
+      "zh-Hans": "4-AcO-DMT"
+    },
+    "Tofacitinib": {
+      "es": "tofacitinib",
+      "fr": "tofacitinib",
+      "ja": "トファシチニブ",
+      "ko": "토파시티닙",
+      "ru": "тофацитиниб",
+      "zh-Hans": "托法替尼",
+      "pt-BR": "tofacitinibe"
+    },
+    "Cefditoren": {
+      "es": "Cefditoren",
+      "fr": "Cefditoren",
+      "pt-BR": "cefditoreno"
+    },
+    "Aripiprazole": {
+      "fr": "aripiprazole"
+    },
+    "Fluconazole": {
+      "fr": "fluconazole"
+    },
+    "2-MMC": {
+      "ja": "2-メチルメトカチノン"
+    },
+    "Adagrasib": {
+      "fr": "Adagrasib",
+      "es": "Adagrasib",
+      "pt-BR": "Adagrasib",
+      "ru": "Адаграсиб"
+    },
+    "Nirmatrelvir": {
+      "es": "nirmatrelvir",
+      "ja": "ニルマトレルビル",
+      "ko": "니르마트렐비르",
+      "pt-BR": "nirmatrelvir",
+      "ru": "PF-07321332",
+      "tr": "PF-07321332",
+      "zh-Hans": "PF-07321332",
+      "fr": "nirmatrelvir"
+    },
+    "N-Pyrrolidino-etonitazene": {
+      "ja": "エトニタゼピン",
+      "zh-Hans": "N-吡咯烷基依托尼秦",
+      "es": "Etonitazepina"
+    },
+    "alpha-N,N-trimethyltryptamine": {
+      "ja": "Α,N,N-トリメチルトリプタミン",
+      "pt-BR": "Alfa,N,N-Trimetiltriptamina",
+      "zh-Hans": "Α,N,N-三甲基色胺"
+    },
+    "5-MES-DMT": {
+      "ru": "5-MeS-DMT",
+      "zh-Hans": "5-MeS-DMT"
+    },
+    "Ariadne": {
+      "ja": "4-メチル-2,5-ジメトキシ-α-エチルフェネチルアミン",
+      "pt-BR": "Ariadne (droga)"
+    },
+    "Isoproscaline": {
+      "ja": "イソプロスカリン",
+      "ru": "Изопроскалин"
+    },
+    "Remimazolam": {
+      "ja": "レミマゾラム",
+      "es": "remimazolam",
+      "ru": "ремимазолам",
+      "tr": "remimazolam"
+    },
+    "Cyclophosphamide": {
+      "fr": "cyclophosphamide monohydraté"
+    },
+    "Cortisone acetate": {
+      "fr": "acétate de cortisone",
+      "ja": "酢酸コルチゾン",
+      "pt-BR": "Acetato de cortisona",
+      "es": "Acetato de cortisona"
+    },
+    "Levomethorphan": {
+      "ja": "レボメトルファン"
+    },
+    "Iptacopan": {
+      "pt-BR": "Iptacopan"
+    },
+    "1Cp-LSD": {
+      "fr": "1CP-LSD",
+      "zh-Hans": "1cP-LSD",
+      "ja": "1cP-LSD"
+    },
+    "Rotigotine": {
+      "es": "Rotigotina",
+      "fr": "rotigotine",
+      "pt-BR": "Rotigotina",
+      "zh-Hans": "羅替戈汀"
+    },
+    "Amphotericin B": {
+      "es": "Anfotericina B",
+      "fr": "amphotéricine B",
+      "ja": "アムホテリシンB",
+      "ko": "암포테리신 B",
+      "pt-BR": "anfotericina b",
+      "ru": "амфотерицин B",
+      "tr": "Amfoterisin B",
+      "zh-Hans": "两性霉素B",
+      "zh-Hant": "兩性黴素B"
+    },
+    "Ethambutol": {
+      "es": "Etambutol",
+      "fr": "éthambutol",
+      "ja": "エタンブトール",
+      "pt-BR": "etambutol",
+      "ru": "Этамбутол",
+      "zh-Hans": "乙胺丁醇"
+    },
+    "Donepezil": {
+      "es": "donepezilo",
+      "fr": "donépézil",
+      "ja": "ドネペジル",
+      "ko": "도네페질",
+      "pt-BR": "donepezila",
+      "ru": "донепезил",
+      "tr": "donepezil",
+      "zh-Hans": "多奈派齊"
+    },
+    "Cefpodoxime": {
+      "es": "Cefpodoxima",
+      "fr": "cefpodoxime",
+      "ko": "세프포독심",
+      "zh-Hans": "头孢泊肟酯",
+      "ja": "セフポドキシム",
+      "pt-BR": "Cefpodoxima"
+    },
+    "Desogestrel": {
+      "pt-BR": "desogestrel",
+      "es": "desogestrel",
+      "tr": "desogestrel"
+    },
+    "Sumatriptan": {
+      "fr": "sumatriptan",
+      "tr": "sumatriptan"
+    },
+    "Ramelteon": {
+      "fr": "ramelteon",
+      "pt-BR": "ramelteon",
+      "tr": "Ramelteon",
+      "es": "Ramelteón"
+    },
+    "Oxymetazoline": {
+      "es": "Oximetazolina",
+      "fr": "oxymétazoline",
+      "ja": "オキシメタゾリン",
+      "pt-BR": "oximetazolina",
+      "ru": "оксиметазолин",
+      "zh-Hans": "羟甲唑啉",
+      "zh-Hant": "羥甲唑啉"
+    },
+    "Amisulpride": {
+      "fr": "(RS)-amisulpride",
+      "ja": "アミスルプリド"
+    },
+    "Allobarbital": {
+      "fr": "Allobarbital",
+      "ja": "アロバルビタール"
+    },
+    "Sodium": {
+      "pt-BR": "sódio",
+      "ru": "натрий",
+      "es": "sodio",
+      "zh-Hans": "钠",
+      "zh-Hant": "鈉",
+      "fr": "sodium",
+      "ja": "ナトリウム"
+    },
+    "SB": {
+      "pt-BR": "antimônio",
+      "tr": "antimon",
+      "ru": "сурьма",
+      "es": "antimonio",
+      "zh-Hans": "锑",
+      "zh-Hant": "銻",
+      "fr": "antimoine",
+      "ja": "アンチモン",
+      "ko": "안티모니"
+    },
+    "Pethidine": {
+      "ja": "ペチジン"
+    },
+    "Lidocaine": {
+      "zh-Hans": "利多卡因",
+      "zh-Hant": "利多卡因",
+      "es": "lidocaína",
+      "fr": "lidocaïne",
+      "ja": "リドカイン",
+      "ko": "리도카인",
+      "pt-BR": "lidocaína",
+      "ru": "лидокаин",
+      "tr": "Lidokain"
+    },
+    "Nevirapine": {
+      "es": "Nevirapina",
+      "fr": "névirapine",
+      "ja": "ネビラピン",
+      "ko": "네비라핀",
+      "pt-BR": "nevirapina",
+      "ru": "Невирапин",
+      "tr": "Nevirapin",
+      "zh-Hans": "奈韦拉平",
+      "zh-Hant": "奈韋拉平"
+    },
+    "Quercetin": {
+      "ja": "クェルセチン"
+    },
+    "Clopidogrel": {
+      "ru": "клопидогрел",
+      "fr": "clopidogrel",
+      "ja": "クロピドグレル",
+      "pt-BR": "clopidogrel",
+      "zh-Hans": "氯吡格雷",
+      "zh-Hant": "氯吡格雷",
+      "es": "clopidogrel"
+    },
+    "Ofloxacin": {
+      "es": "Ofloxacino",
+      "fr": "DL-ofloxacine",
+      "ja": "オフロキサシン",
+      "pt-BR": "ofloxacina",
+      "ru": "офлоксацин",
+      "tr": "Ofloksasin",
+      "zh-Hans": "氧氟沙星",
+      "zh-Hant": "氧氟沙星"
+    },
+    "Brinzolamide": {
+      "fr": "brinzolamide",
+      "ja": "ブリンゾラミド",
+      "ru": "бринзоламид",
+      "es": "brinzolamida",
+      "tr": "brinzolamid",
+      "pt-BR": "brinzolamida"
+    },
+    "Sotalol": {
+      "es": "sotalol",
+      "fr": "sotalol",
+      "ja": "ソタロール",
+      "pt-BR": "sotalol",
+      "tr": "Sotalol"
+    },
+    "Cilnidipine": {
+      "es": "Cilnidipino",
+      "ja": "シルニジピン",
+      "zh-Hans": "西尼地平"
+    },
+    "alpha-PiHP": {
+      "zh-Hans": "Α-吡咯烷基苯异己酮"
+    },
+    "Zanubrutinib": {
+      "zh-Hans": "泽布替尼",
+      "es": "zanubrutinib",
+      "fr": "zanubrutinib",
+      "pt-BR": "zanubrutinib",
+      "ru": "занубрутиниб"
+    },
+    "Delgocitinib": {
+      "ja": "デルゴシチニブ",
+      "fr": "Delgocitinib"
+    },
+    "Ferric Derisomaltose": {
+      "es": "Derisomaltosa férrica"
+    },
+    "Neostigmine Methylsulfate": {
+      "fr": "métilsulfate de néostigmine"
+    },
+    "Lenacapavir": {
+      "ja": "レナカパビル",
+      "zh-Hans": "来那卡帕韦",
+      "es": "lenacapavir",
+      "fr": "lénacapavir",
+      "pt-BR": "lenacapavir",
+      "ru": "ленакапавир",
+      "tr": "lenacapavir"
+    },
+    "Tolbutamide": {
+      "es": "tolbutamida",
+      "fr": "tolbutamide",
+      "zh-Hans": "甲苯磺丁脲",
+      "pt-BR": "tolbutamida"
+    },
+    "Dorzolamide": {
+      "es": "Dorzolamida",
+      "fr": "dorzolamide",
+      "ja": "ドルゾラミド",
+      "ko": "도르졸라미드",
+      "ru": "дорзоламид",
+      "pt-BR": "Dorzolamida"
+    },
+    "Etizolam": {
+      "es": "Etizolam",
+      "pt-BR": "Etizolam",
+      "tr": "Etizolam"
+    },
+    "Nitrazepam": {
+      "es": "Nitrazepam",
+      "pt-BR": "nitrazepam",
+      "tr": "Nitrazepam"
+    },
+    "Technetium Tc-99M Sestamibi": {
+      "zh-Hans": "司他比锝",
+      "ja": "セスタミビ",
+      "pt-BR": "Tecnécio sestamibi 99mTc"
+    },
+    "Docosanol": {
+      "es": "Docosanol",
+      "fr": "docosanol",
+      "ja": "ドコサノール",
+      "zh-Hans": "1-二十二醇",
+      "ru": "Докозанол-1",
+      "ko": "1-도코사놀"
+    },
+    "P": {
+      "fr": "Proscaline",
+      "ja": "プロスカリン",
+      "ru": "Проскалин",
+      "zh-Hans": "丙基麦司卡林"
+    },
+    "Ganaxolone": {
+      "es": "Ganaxolona",
+      "fr": "Ganaxolone",
+      "ja": "ガナキソロン"
+    },
+    "Pasireotide": {
+      "es": "Pasireotida",
+      "fr": "pasiréotide",
+      "ja": "パシレオチド",
+      "pt-BR": "Pasireotide"
+    },
+    "Clobetasol": {
+      "es": "clobetasol",
+      "fr": "clobétasol",
+      "ru": "клобетазол",
+      "pt-BR": "clobetasol"
+    },
+    "2C-H": {
+      "fr": "2C-H",
+      "ru": "2C-H",
+      "zh-Hans": "2,5-二甲氧基苯乙胺"
+    },
+    "MDPBP": {
+      "es": "MDPBP",
+      "fr": "1-(1,3-benzodioxol-5-yl)-2-pyrrolidin-1-ylbutan-1-one",
+      "ja": "3 ',4'-メチレンジオキシ-α-ピロリジノブチオフェノン",
+      "zh-Hans": "MDPBP"
+    },
+    "Pyritinol": {
+      "fr": "pyritinol",
+      "ja": "ピリチノール"
+    },
+    "Lovastatin": {
+      "es": "Lovastatina",
+      "fr": "lovastatine",
+      "ja": "ロバスタチン",
+      "pt-BR": "Lovastatina",
+      "ru": "ловастатин",
+      "tr": "Lovastatin",
+      "zh-Hans": "洛伐他汀"
+    },
+    "Sufentanil": {
+      "fr": "sufentanil",
+      "ja": "スフェンタニル"
+    },
+    "Clemastine": {
+      "ja": "クレマスチン"
+    },
+    "4-MEC": {
+      "fr": "Methylmethcathinone",
+      "es": "4 mec",
+      "ja": "4-メチルエスカチノン"
+    },
+    "Anidulafungin": {
+      "fr": "anidulafungine",
+      "ko": "아니둘라펀진",
+      "tr": "Anidulafungin",
+      "zh-Hans": "阿尼芬净",
+      "es": "Anidulafungina",
+      "pt-BR": "anidulafungina"
+    },
+    "CB-13": {
+      "ja": "CB-13"
+    },
+    "Dimemebfe": {
+      "fr": "dimemebfe"
+    },
+    "Etonitazene": {
+      "zh-Hans": "依托尼秦",
+      "es": "Etonitazeno"
+    },
+    "Ethynodiol": {
+      "ja": "エチノジオール"
+    },
+    "MDBU": {
+      "ja": "メチレンジオキシブチルアンフェタミン",
+      "zh-Hans": "3,4-亞甲二氧-N-丁基苯丙胺",
+      "zh-Hant": "3,4-亞甲二氧-N-丁基苯丙胺"
+    },
+    "Tedizolid": {
+      "ja": "デジゾリドリン酸エステル",
+      "ru": "Тедизолид",
+      "tr": "Tedizolid",
+      "zh-Hans": "泰地唑胺",
+      "fr": "tédizolide",
+      "es": "tedizolid",
+      "pt-BR": "tedizolida"
+    },
+    "Cycloserine": {
+      "es": "Cicloserina",
+      "fr": "cyclosérine",
+      "ja": "サイクロセリン",
+      "ko": "사이클로세린",
+      "pt-BR": "oxamicina",
+      "ru": "Циклосерин",
+      "tr": "Sikloserin",
+      "zh-Hans": "环丝霉素"
+    },
+    "Rivaroxaban": {
+      "es": "rivaroxaban",
+      "fr": "rivaroxaban",
+      "pt-BR": "rivaroxabana",
+      "ru": "ривароксабан",
+      "zh-Hans": "利伐沙班"
+    },
+    "Everolimus": {
+      "es": "Everolimus",
+      "pt-BR": "everolimo",
+      "tr": "Everolimus"
+    },
+    "Captopril": {
+      "es": "captopril",
+      "fr": "captopril",
+      "ja": "カプトプリル",
+      "ko": "캡토프릴",
+      "pt-BR": "captopril",
+      "ru": "каптоприл",
+      "tr": "Kaptopril",
+      "zh-Hans": "卡托普利",
+      "zh-Hant": "卡托普利"
+    },
+    "Sorafenib": {
+      "es": "Sorafenib",
+      "fr": "sorafénib",
+      "ja": "ソラフェニブ",
+      "ko": "소라페닙",
+      "ru": "сорафениб",
+      "zh-Hans": "索拉非尼",
+      "zh-Hant": "索拉非尼",
+      "pt-BR": "Sorafenibe"
+    },
+    "Mirtazapine": {
+      "fr": "mirtazapine"
+    },
+    "Folic Acid": {
+      "es": "ácido fólico",
+      "fr": "acide folique",
+      "pt-BR": "Ácido fólico",
+      "ru": "фолиевая кислота",
+      "zh-Hans": "叶酸",
+      "zh-Hant": "葉酸"
+    },
+    "Nitrofurantoin": {
+      "tr": "Nitrofurantoin"
+    },
+    "Propranolol": {
+      "es": "propranolol",
+      "fr": "propranolol",
+      "ja": "プロプラノロール",
+      "pt-BR": "propranolol",
+      "tr": "Propranolol"
+    },
+    "Quinine": {
+      "ja": "キニーネ",
+      "fr": "quinine"
+    },
+    "Oxymorphone": {
+      "fr": "oxymorphone",
+      "ja": "オキシモルホン"
+    },
+    "Doxylamine": {
+      "fr": "doxylamine",
+      "ja": "ドキシラミン"
+    },
+    "Chlorprothixene": {
+      "ru": "хлорпротиксен"
+    },
+    "L-Arginine": {
+      "es": "Arginina",
+      "fr": "arginine",
+      "ko": "아르기닌",
+      "pt-BR": "Arginina",
+      "tr": "Arjinin",
+      "zh-Hans": "精氨酸",
+      "zh-Hant": "精氨酸"
+    },
+    "Orlistat": {
+      "es": "orlistat",
+      "fr": "orlistat",
+      "ja": "オルリスタット",
+      "ko": "오를리스타트",
+      "pt-BR": "orlistate",
+      "ru": "орлистат",
+      "tr": "orlistat",
+      "zh-Hans": "奥利司他",
+      "zh-Hant": "奧利司他"
+    },
+    "Bendamustine": {
+      "es": "Bendamustina",
+      "fr": "bendamustine",
+      "ja": "ベンダムスチン",
+      "ru": "бендамустин",
+      "tr": "Bendamustin",
+      "zh-Hans": "苯達莫司汀",
+      "zh-Hant": "苯達莫司汀",
+      "pt-BR": "Bendamustina"
+    },
+    "Miglustat": {
+      "es": "Miglustat",
+      "fr": "miglustat",
+      "pt-BR": "miglustate"
+    },
+    "Atorvastatin": {
+      "es": "atorvastatina",
+      "fr": "atorvastatine",
+      "ja": "アトルバスタチン",
+      "pt-BR": "atorvastatina",
+      "ru": "аторвастатин",
+      "tr": "Atorvastatin",
+      "zh-Hans": "阿托伐他汀"
+    },
+    "Simvastatin": {
+      "tr": "Simvastatin"
+    },
+    "Doxapram": {
+      "es": "Doxapram",
+      "fr": "doxapram",
+      "ja": "ドキサプラム",
+      "pt-BR": "doxapram",
+      "tr": "Doksapram",
+      "zh-Hans": "多沙普仑"
+    },
+    "3-Methyl-4-fluoro-A-pyrrolidinovalerophenone": {
+      "ja": "MFPVP"
+    },
+    "Halobetasol": {
+      "fr": "ulobetasol"
+    },
+    "Xanomeline": {
+      "ja": "キサノメリン"
+    },
+    "Prednisolone": {
+      "ru": "преднизолон",
+      "es": "Prednisolona",
+      "fr": "prednisolone",
+      "pt-BR": "prednisolona",
+      "zh-Hans": "泼尼松龙",
+      "zh-Hant": "潑尼松龍"
+    },
+    "Fostemsavir": {
+      "es": "Fostemsavir",
+      "fr": "Fostemsavir",
+      "ko": "포스템사비르",
+      "ru": "Фостемсавир",
+      "zh-Hans": "福替沙韦"
+    },
+    "3-MeO-PCMO": {
+      "es": "3-MeO-PCMo",
+      "zh-Hans": "3-甲氧基苯環己嗎啉",
+      "ja": "3-MeO-PCMo"
+    },
+    "HDEP-28": {
+      "zh-Hans": "HDEP-28"
+    },
+    "Nifoxipam": {
+      "fr": "Nifoxipam",
+      "ja": "ニフォキシパム",
+      "pt-BR": "Nifoxipam"
+    },
+    "Talazoparib": {
+      "es": "Talazoparib",
+      "fr": "talazoparib",
+      "pt-BR": "Talazoparib",
+      "ja": "タラゾパリブ"
+    },
+    "Ripretinib": {
+      "es": "Ripretinib",
+      "fr": "Ripretinib",
+      "zh-Hans": "瑞普替尼",
+      "ja": "リプレチニブ"
+    },
+    "Rimegepant": {
+      "es": "rimegepant",
+      "fr": "rimégépant",
+      "pt-BR": "rimegepant",
+      "tr": "rimegepant"
+    },
+    "Ubrogepant": {
+      "es": "Ubrogepant",
+      "fr": "Ubrogepant",
+      "tr": "Ubrogepant"
+    },
+    "Solriamfetol": {
+      "es": "Solriamfetol",
+      "fr": "solriamfétol",
+      "pt-BR": "Solriamfetol",
+      "ru": "Солриамфетол",
+      "zh-Hans": "索安非托"
+    },
+    "Solifenacin": {
+      "ja": "ソリフェナシン",
+      "ru": "Солифенацин",
+      "es": "Solifenacina",
+      "fr": "solifénacine",
+      "ko": "솔리페나신",
+      "zh-Hans": "索利那新"
+    },
+    "Cefixime": {
+      "fr": "céfixime trihydratée"
+    },
+    "Metonitazene": {
+      "es": "Metonitazeno",
+      "ja": "メトニタゼン"
+    },
+    "Ceftazidime": {
+      "fr": "ceftazidime pentahydratée"
+    },
+    "Drotaverine": {
+      "es": "drotaverini",
+      "fr": "drotaverine",
+      "ja": "ドロタベリン",
+      "ru": "дротаверин",
+      "pt-BR": "drotaverina"
+    },
+    "Ranolazine": {
+      "fr": "ranolazine",
+      "ja": "ラノラジン",
+      "tr": "Ranolazin",
+      "es": "ranolazina",
+      "pt-BR": "ranolazina",
+      "zh-Hans": "雷諾拉嗪"
+    },
+    "DOET": {
+      "es": "DOET",
+      "fr": "DO-ET",
+      "ru": "2,5-диметокси-4-этиламфетамин"
+    },
+    "25C-NBOMe": {
+      "fr": "25C-NBOMe",
+      "ja": "25C-NBOMe",
+      "ru": "2C-C-NBOMe",
+      "zh-Hans": "25C-NBOMe"
+    },
+    "Phendimetrazine": {
+      "ja": "フェンディメトラジン"
+    },
+    "Bicalutamide": {
+      "fr": "bicalutamide"
+    },
+    "Enzalutamide": {
+      "es": "enzalutamida",
+      "fr": "enzalutamide",
+      "ja": "エンザルタミド",
+      "pt-BR": "Enzalutamida",
+      "tr": "Enzalutamid",
+      "zh-Hans": "恩扎卢胺",
+      "zh-Hant": "恩扎盧胺"
+    },
+    "Ketazolam": {
+      "es": "Ketazolam",
+      "ja": "ケタゾラム"
+    },
+    "Naphyrone": {
+      "es": "Nafirona"
+    },
+    "Amphetamine": {
+      "ja": "アンフェタミン"
+    },
+    "Cocoa": {
+      "es": "grano de cacao",
+      "fr": "fève de cacao",
+      "ja": "カカオ豆",
+      "pt-BR": "grão de cacau",
+      "ru": "какао-бобы",
+      "zh-Hans": "可可豆",
+      "zh-Hant": "可可豆"
+    },
+    "J": {
+      "ru": "БДБ"
+    },
+    "Flucytosine": {
+      "fr": "5-fluorocytosine",
+      "ja": "フルシトシン",
+      "ko": "플루시토신",
+      "zh-Hans": "氟胞嘧啶",
+      "es": "5-fluorocitosina",
+      "pt-BR": "5-fluorocitosina",
+      "tr": "flusitozin"
+    },
+    "Imatinib": {
+      "es": "Imatinib",
+      "fr": "imatinib",
+      "ja": "イマチニブ",
+      "ko": "이마티닙",
+      "pt-BR": "Imatinib",
+      "ru": "иматиниб",
+      "tr": "İmatinib",
+      "zh-Hans": "伊马替尼"
+    },
+    "Nortriptyline": {
+      "fr": "nortriptyline",
+      "ja": "ノルトリプチリン"
+    },
+    "Harmaline": {
+      "ja": "ハルマリン",
+      "zh-Hans": "二氢骆驼蓬碱",
+      "fr": "harmaline"
+    },
+    "Migalastat": {
+      "es": "migalastat",
+      "fr": "migalastat",
+      "ja": "ミガラスタット",
+      "zh-Hans": "米加司他",
+      "pt-BR": "migalastate"
+    },
+    "Darifenacin": {
+      "ja": "ダリフェナシン"
+    },
+    "Castor Oil": {
+      "es": "aceite de ricino",
+      "fr": "huile de ricin",
+      "pt-BR": "óleo de rícino",
+      "ru": "касторовое масло",
+      "zh-Hans": "蓖麻油",
+      "zh-Hant": "蓖麻油"
+    },
+    "Adrafinil": {
+      "fr": "(RS)-adrafinil",
+      "ja": "アドラフィニル",
+      "pt-BR": "adrafinila",
+      "tr": "Adrafinil"
+    },
+    "Oxycodone": {
+      "fr": "oxycodone",
+      "ja": "オキシコドン"
+    },
+    "Psilocin": {
+      "ja": "シロシン"
+    },
+    "Amantadine": {
+      "fr": "amantadine",
+      "ja": "アマンタジン"
+    },
+    "Verapamil": {
+      "es": "Verapamilo",
+      "fr": "vérapamil",
+      "ja": "ベラパミル",
+      "pt-BR": "verapamil",
+      "ru": "верапамил",
+      "tr": "Verapamil",
+      "zh-Hans": "维拉帕米",
+      "zh-Hant": "維拉帕米"
+    },
+    "5-Hydroxytryptophan": {
+      "ja": "5-ヒドロキシトリプトファン"
+    },
+    "Mitoxantrone": {
+      "es": "mitoxantrona",
+      "fr": "mitoxantrone",
+      "ja": "ミトキサントロン",
+      "pt-BR": "Mitoxantrona",
+      "ru": "митоксантрон",
+      "tr": "Mitoksantron",
+      "zh-Hans": "米托蒽醌",
+      "zh-Hant": "米托蒽醌"
+    },
+    "Nystatin": {
+      "es": "Nistatina",
+      "fr": "nystatine",
+      "pt-BR": "Nistatina",
+      "ru": "Нистатин",
+      "zh-Hans": "耐絲菌素"
+    },
+    "Mazindol": {
+      "es": "mazindol",
+      "fr": "mazindol",
+      "pt-BR": "mazindol"
+    },
+    "Pantoprazole": {
+      "fr": "pantoprazole",
+      "ja": "パントプラゾール"
+    },
+    "Isoflurane": {
+      "tr": "İzofluran",
+      "zh-Hans": "異氟醚",
+      "zh-Hant": "異氟醚",
+      "es": "Isoflurano",
+      "fr": "isoflurane",
+      "ja": "イソフルラン",
+      "ko": "이소플루레인",
+      "pt-BR": "isoflurano",
+      "ru": "изофлуран"
+    },
+    "Gemcitabine": {
+      "es": "Gemcitabina",
+      "fr": "gemcitabine",
+      "ja": "ゲムシタビン",
+      "pt-BR": "gemcitabina",
+      "ru": "гемцитабин",
+      "zh-Hans": "吉西他滨",
+      "zh-Hant": "吉西他濱"
+    },
+    "Temazepam": {
+      "es": "Temazepam",
+      "ja": "テマゼパム",
+      "pt-BR": "temazepam",
+      "tr": "temazepam"
+    },
+    "Quetiapine": {
+      "ja": "クエチアピン"
+    },
+    "Perflutren": {
+      "ru": "Октафторпропан",
+      "ko": "옥타플루오로프로페인",
+      "fr": "octafluoropropane",
+      "zh-Hans": "八氟丙烷",
+      "zh-Hant": "八氟丙烷"
+    },
+    "Mupirocin": {
+      "ja": "ムピロシン"
+    },
+    "Tolcapone": {
+      "fr": "Tolcapone"
+    },
+    "Trimethoprim": {
+      "ja": "トリメトプリム",
+      "ko": "트리메소프림",
+      "pt-BR": "trimetoprim",
+      "ru": "триметоприм",
+      "tr": "Trimetoprim",
+      "zh-Hans": "甲氧苄啶",
+      "es": "Trimetoprima",
+      "fr": "triméthoprime"
+    },
+    "JWH-073": {
+      "fr": "JWH-073",
+      "zh-Hans": "JWH-073"
+    },
+    "Nicardipine": {
+      "es": "Nicardipina",
+      "fr": "nicardipine",
+      "ja": "ニカルジピン",
+      "ko": "니카르디핀",
+      "tr": "Nikardipin",
+      "zh-Hans": "尼卡地平",
+      "pt-BR": "Nicardipina"
+    },
+    "Fluticasone": {
+      "es": "fluticasona",
+      "fr": "fluticasone",
+      "ja": "フルチカゾン",
+      "pt-BR": "fluticasona",
+      "ru": "флутиказон",
+      "zh-Hans": "氟替卡松"
+    },
+    "Sodium Alginate": {
+      "es": "alginato sódico",
+      "fr": "alginate de sodium",
+      "ja": "アルギン酸ナトリウム",
+      "pt-BR": "alginato de sódio",
+      "ru": "альгинат натрия",
+      "zh-Hans": "海藻酸钠"
+    },
+    "Carboplatin": {
+      "es": "Carboplatino",
+      "fr": "carboplatine",
+      "ja": "カルボプラチン",
+      "ko": "카보플라틴",
+      "pt-BR": "Carboplatina",
+      "ru": "карбоплатин",
+      "tr": "Karboplatin",
+      "zh-Hans": "卡铂",
+      "zh-Hant": "卡鉑"
+    },
+    "Artemether": {
+      "es": "Arteméter",
+      "fr": "artéméther",
+      "ja": "アルテムエーテル",
+      "ko": "아르테메터",
+      "pt-BR": "arteméter",
+      "ru": "Artemether",
+      "tr": "Artemeter",
+      "zh-Hans": "蒿甲醚"
+    },
+    "TMA": {
+      "es": "Trimetilaluminio",
+      "fr": "triméthylaluminium",
+      "ja": "トリメチルアルミニウム",
+      "pt-BR": "trimetilalumínio",
+      "ru": "триметилалюминий",
+      "zh-Hans": "三甲基铝"
+    },
+    "Mepivacaine": {
+      "es": "Mepivacaína",
+      "fr": "mépivacaïne",
+      "ja": "メピバカイン",
+      "pt-BR": "mepivacaína",
+      "zh-Hans": "甲哌卡因",
+      "zh-Hant": "甲呱卡因",
+      "ru": "Мепивакаин"
+    },
+    "Cefdinir": {
+      "es": "Cefdinir",
+      "fr": "cefdinir",
+      "pt-BR": "cefdinir",
+      "zh-Hans": "头孢地尼",
+      "zh-Hant": "头孢地尼",
+      "ru": "цефдинир"
+    },
+    "Pirfenidone": {
+      "es": "Pirfenidona",
+      "fr": "pirfenidone",
+      "ja": "ピルフェニドン",
+      "ko": "피르페니돈",
+      "pt-BR": "Pirfenidona",
+      "tr": "esbriet",
+      "zh-Hans": "吡非尼酮"
+    },
+    "Dicloxacillin": {
+      "ja": "ジクロキサシリン"
+    },
+    "Medium Chain Triglycerides": {
+      "es": "Médium-chain triglicéridos",
+      "fr": "triglycéride à chaîne moyenne",
+      "ja": "中鎖脂肪酸トリグリセリン",
+      "ko": "중간사슬 트라이글리세라이드",
+      "zh-Hans": "中鏈脂肪酸"
+    },
+    "3,3-Diphenylcyclobutanamine": {
+      "zh-Hans": "3,3-二苯基环丁胺"
+    },
+    "MDPR": {
+      "ja": "3,4-メチレンジオキシ-N-プロピルアンフェタミン"
+    },
+    "5,6-MeO-MiPT": {
+      "zh-Hans": "5,6-MeO-MiPT"
+    },
+    "Eutylone": {
+      "fr": "1-(1,3-benzodioxol-5-yl)-2-(éthylamino)butan-1-one"
+    },
+    "MP": {
+      "ja": "メタプロスカリン"
+    },
+    "Methallylescaline": {
+      "zh-Hans": "甲基烯丙基麦司卡林"
+    },
+    "Treosulfan": {
+      "es": "treosulfan",
+      "fr": "tréosulfan",
+      "ja": "トレオサルファン",
+      "pt-BR": "Treosulfan",
+      "ru": "Треосульфан",
+      "zh-Hans": "苏消安"
+    },
+    "5-MeO-NIPT": {
+      "zh-Hans": "5-MeO-NiPT"
+    },
+    "Selpercatinib": {
+      "es": "Selpercatinib",
+      "fr": "selpercatinib",
+      "ja": "セルペルカチニブ",
+      "ru": "Селперкатиниб"
+    },
+    "Bromoketamine": {
+      "zh-Hans": "溴胺酮"
+    },
+    "Phentermine": {
+      "fr": "phentermine",
+      "ja": "フェンテルミン"
+    },
+    "Norbaeocystin": {
+      "fr": "norbaeocystine",
+      "ja": "ノルベオシスチン"
+    },
+    "Clorazepate": {
+      "ja": "クロラゼプ酸"
+    },
+    "Desflurane": {
+      "es": "Desflurano",
+      "fr": "desflurane",
+      "ja": "デスフルラン",
+      "ko": "데스플루란",
+      "pt-BR": "desflurano",
+      "ru": "десфлуран",
+      "tr": "Desfluran",
+      "zh-Hans": "地氟醚"
+    },
+    "Centrophenoxine": {
+      "ja": "セントロフェノキシン"
+    },
+    "Doripenem": {
+      "es": "Doripenem",
+      "fr": "Doripénème",
+      "pt-BR": "doripeném"
+    },
+    "Silodosin": {
+      "fr": "silodosine",
+      "ru": "silodix",
+      "tr": "Silodosin",
+      "zh-Hans": "赛洛多辛",
+      "es": "Silodosina",
+      "pt-BR": "Silodosina"
+    },
+    "Medroxyprogesterone Acetate": {
+      "es": "17-acetato de medroxiprogesterona",
+      "fr": "acétate de médroxyprogestérone",
+      "ja": "メドロキシプロゲステロン酢酸エステル",
+      "ru": "медроксипрогестерона ацетат",
+      "zh-Hans": "醋酸甲羟孕酮",
+      "pt-BR": "acetato de medroxiprogesterona",
+      "tr": "medroksiprogesteron asetat"
+    },
+    "Olopatadine": {
+      "ja": "オロパタジン",
+      "fr": "olopatadine"
+    },
+    "Orphenadrine": {
+      "ja": "オルフェナドリン"
+    },
+    "AMT": {
+      "es": "Methiopropamina",
+      "fr": "alpha-méthyltryptamine",
+      "ja": "α-メチルトリプタミン",
+      "pt-BR": "alfa-metiltriptamina",
+      "ru": "альфа-метилтриптамин",
+      "zh-Hans": "Α-甲基色胺"
+    },
+    "Hexobarbital": {
+      "fr": "hexobarbital",
+      "pt-BR": "hexobarbital"
+    },
+    "Articaine": {
+      "es": "articaina",
+      "fr": "articaïne",
+      "ja": "アーティカイン",
+      "pt-BR": "articaína",
+      "ru": "ультракаин",
+      "zh-Hans": "阿替卡因"
+    },
+    "Tolmetin": {
+      "es": "Tolmetina",
+      "pt-BR": "tolmetina",
+      "ru": "толметин",
+      "zh-Hans": "托美丁"
+    },
+    "3,4-DMMC": {
+      "ja": "3,4-ジメチルメタカチノン"
+    },
+    "ALEPH": {
+      "fr": "2,5-diméthoxy-4-méthylthioamphétamine",
+      "ru": "ALEPH",
+      "zh-Hans": "阿列夫 (精神药品)",
+      "pt-BR": "Aleph (droga)"
+    },
+    "Axitinib": {
+      "es": "Axitinib",
+      "fr": "axitinib",
+      "ja": "アキシチニブ",
+      "zh-Hans": "阿西替尼",
+      "pt-BR": "Axitinibe",
+      "ko": "액시티닙"
+    },
+    "Abaloparatide": {
+      "zh-Hans": "BA058",
+      "fr": "Abaloparatide",
+      "es": "Abaloparatide",
+      "ru": "Абалопаратид"
+    },
+    "Fluorenol": {
+      "ja": "フルオレノール",
+      "ru": "Флуоренол",
+      "zh-Hans": "9-芴甲醇"
+    },
+    "Fosphenytoin": {
+      "es": "Fosfenitoína",
+      "fr": "Fosphénytoïne",
+      "ja": "フォスフェニトイン",
+      "zh-Hans": "磷苯妥英",
+      "pt-BR": "fosfenitoína"
+    },
+    "Atomoxetine": {
+      "ja": "アトモキセチン"
+    },
+    "Pindolol": {
+      "es": "Pindolol",
+      "fr": "pindolol",
+      "pt-BR": "pindolol",
+      "ru": "пиндолол",
+      "tr": "Pindolol",
+      "zh-Hans": "吲哚洛尔"
+    },
+    "Metaclazepam": {
+      "ja": "メタクラゼパム"
+    },
+    "Norgestimate": {
+      "fr": "norgestimate",
+      "ja": "ノルゲスチマート"
+    },
+    "Ospemifene": {
+      "ja": "オスペミフェン",
+      "es": "Ospemifeno",
+      "pt-BR": "ospemifeno"
+    },
+    "Pomalidomide": {
+      "es": "Pomalidomida",
+      "fr": "pomalidomide",
+      "ja": "ポマリドミド",
+      "ru": "помалидомид",
+      "zh-Hans": "泊马度胺",
+      "pt-BR": "Pomalidomida"
+    },
+    "Rilmazafone": {
+      "ja": "リルマザホン",
+      "fr": "Rilmazafone"
+    },
+    "Rimcazole": {
+      "ja": "リムカゾール"
+    },
+    "Lophophine": {
+      "ja": "ロホフィン",
+      "ru": "лофофин",
+      "zh-Hans": "3-甲氧基-4,5-亚甲二氧基苯乙胺"
+    },
+    "Nitracaine": {
+      "ja": "ニトラカイン"
+    },
+    "3-FPM": {
+      "zh-Hans": "2-(3-氟苯基)-3-甲基吗啉"
+    },
+    "THJ-018": {
+      "zh-Hans": "THJ-018"
+    },
+    "Deschloroketamine": {
+      "ja": "デスクロロケタミン",
+      "zh-Hans": "去氯愷他命"
+    },
+    "2-Fluorodeschloroketamine": {
+      "zh-Hans": "氟胺酮",
+      "pt-BR": "2-Fluorodesclorocetamina",
+      "fr": "2-Fluorodeschlorokétamine"
+    },
+    "Pfbt": {
+      "zh-Hans": "五氟苯硫酚"
+    },
+    "Fluocinolone": {
+      "fr": "fluocinolone",
+      "zh-Hans": "氟新龙"
+    },
+    "Cetylpyridinium": {
+      "fr": "cétylpyridinium"
+    },
+    "N-Ethylpentedrone": {
+      "ja": "N-エチルペンテドロン"
+    },
+    "Fosaprepitant Dimeglumine": {
+      "fr": "fosaprépitant diméglumine"
+    },
+    "Theophylline": {
+      "fr": "théophylline monohydratée"
+    },
+    "Fluorexetamine": {
+      "ja": "フルオレキセタミン",
+      "zh-Hans": "3-FXE"
+    },
+    "Flephedrone": {
+      "pt-BR": "4-Fluorometcatinona",
+      "ru": "Флефедрон",
+      "ja": "フレフェドロン",
+      "zh-Hans": "4-氟甲卡西酮"
+    },
+    "Nitroglycerin": {
+      "ja": "ニトログリセリン"
+    },
+    "Calcitriol": {
+      "es": "calcitriol",
+      "fr": "calcitriol",
+      "ja": "1,25-ジヒドロキシコレカルシフェロール",
+      "ko": "칼시트리올",
+      "pt-BR": "calcitriol",
+      "ru": "кальцитриол",
+      "zh-Hans": "骨化三醇",
+      "zh-Hant": "骨化三醇",
+      "tr": "kalsitriol"
+    },
+    "2C-P": {
+      "zh-Hans": "2C-P",
+      "fr": "2cp",
+      "ru": "2C-P"
+    },
+    "Desmopressin": {
+      "es": "Desmopresina",
+      "fr": "desmopressine",
+      "ja": "デスモプレシン",
+      "pt-BR": "desmopressina",
+      "ru": "десмопрессин",
+      "tr": "Desmopressin",
+      "zh-Hans": "去氨加壓素"
+    },
+    "Leflunomide": {
+      "es": "leflunomida",
+      "fr": "leflunomide",
+      "ja": "レフルノミド",
+      "ko": "레플루노미드",
+      "ru": "лефлуномид",
+      "tr": "Leflunomid",
+      "zh-Hans": "來氟米特",
+      "pt-BR": "Leflunomida"
+    },
+    "Isotretinoin": {
+      "es": "Isotretinoína",
+      "fr": "isotrétinoïne",
+      "ja": "イソトレチノイン",
+      "ko": "이소트레티노인",
+      "pt-BR": "isotretinoína",
+      "ru": "изотретиноин",
+      "tr": "İzotretinoin",
+      "zh-Hans": "異維A酸",
+      "zh-Hant": "異維A酸"
+    },
+    "Polyethylene Glycol 3350": {
+      "es": "polietilenglicol",
+      "fr": "polyéthylène glycol",
+      "ja": "ポリエチレングリコール",
+      "pt-BR": "polietilenoglicol",
+      "zh-Hans": "聚乙二醇",
+      "zh-Hant": "聚乙二醇",
+      "ru": "полиэтиленгликоль"
+    },
+    "Megestrol": {
+      "fr": "megestrol",
+      "pt-BR": "megestrol",
+      "es": "megesterol"
+    },
+    "Epoprostenol": {
+      "ja": "プロスタサイクリン",
+      "pt-BR": "prostaciclina",
+      "ru": "простациклин",
+      "zh-Hans": "前列环素",
+      "zh-Hant": "前列環素",
+      "es": "prostaciclina",
+      "fr": "prostacycline"
+    },
+    "Aztreonam": {
+      "pt-BR": "aztreonam",
+      "ru": "азтреонам",
+      "zh-Hans": "卡巴里路",
+      "zh-Hant": "路易斯·內里·卡巴萊羅",
+      "es": "Aztreonam",
+      "fr": "aztréonam",
+      "ja": "アズトレオナム",
+      "ko": "아즈트레오남"
+    },
+    "JWH-018": {
+      "fr": "JWH-018",
+      "ru": "JWH-018",
+      "zh-Hans": "JWH-018",
+      "es": "JWH-018"
+    },
+    "Sapropterin": {
+      "fr": "tétrahydrobioptérine",
+      "ja": "テトラヒドロビオプテリン",
+      "ko": "테트라하이드로비오프테린",
+      "ru": "тетрагидробиоптерин",
+      "zh-Hans": "四氢生物蝶呤",
+      "zh-Hant": "四氫生物蝶呤",
+      "es": "tetrahidrobiopterina",
+      "pt-BR": "tetraidrobiopterina"
+    },
+    "Milnacipran": {
+      "fr": "milnacipran",
+      "ja": "ミルナシプラン"
+    },
+    "Tetrazepam": {
+      "es": "Tetrazepam",
+      "pt-BR": "Tetrazepam"
+    },
+    "Nilotinib": {
+      "es": "Nilotinib",
+      "fr": "nilotinib",
+      "ja": "ニロチニブ",
+      "ru": "нилотиниб",
+      "tr": "Nilotinib",
+      "zh-Hans": "尼罗替尼",
+      "zh-Hant": "尼羅替尼",
+      "pt-BR": "Nilotinibe"
+    },
+    "Azelaic Acid": {
+      "es": "Ácido azelaico",
+      "fr": "acide azélaïque",
+      "ja": "アゼライン酸",
+      "pt-BR": "Ácido azelaico",
+      "ru": "азелаиновая кислота",
+      "tr": "Azelaik asit",
+      "zh-Hans": "杜鵑花酸"
+    },
+    "Clotrimazole": {
+      "es": "clotrimazol",
+      "fr": "clotrimazole",
+      "ja": "クロトリマゾール",
+      "ko": "클로트리마졸",
+      "pt-BR": "clotrimazol",
+      "ru": "клотримазол",
+      "zh-Hans": "克霉唑",
+      "zh-Hant": "克黴唑",
+      "tr": "klotrimazol"
+    },
+    "Nintedanib": {
+      "es": "Nintedanib",
+      "fr": "nintédanib",
+      "ja": "ニンテダニブ",
+      "ko": "닌테다닙",
+      "ru": "Нинтеданиб",
+      "zh-Hans": "尼達尼布",
+      "zh-Hant": "尼達尼布",
+      "pt-BR": "Nintedanib"
+    },
+    "Cobimetinib": {
+      "fr": "cobimétinib",
+      "ja": "コビメチニブ",
+      "pt-BR": "cobimetinibe",
+      "es": "cobimetinib",
+      "tr": "kobimetinib"
+    },
+    "Colistimethate": {
+      "fr": "colistiméthate"
+    },
+    "Eliglustat": {
+      "fr": "éliglustat",
+      "ja": "エリグルスタット",
+      "ru": "элиглустат",
+      "zh-Hans": "艾格司他"
+    },
+    "GHRP-2": {
+      "fr": "pralmoreline",
+      "ja": "プラルモレリン"
+    },
+    "Finerenone": {
+      "ja": "フィネレノン",
+      "zh-Hans": "非奈利酮",
+      "es": "finerenona",
+      "fr": "finérénone",
+      "pt-BR": "finerenona",
+      "ru": "финеренон",
+      "tr": "finerenon"
+    },
+    "Tenofovir Disoproxil": {
+      "fr": "ténofovir disoproxil",
+      "zh-Hans": "替诺福韦酯"
+    },
+    "Cholic Acid": {
+      "zh-Hans": "胆酸",
+      "es": "Ácido cólico",
+      "fr": "acide cholique",
+      "ja": "コール酸",
+      "pt-BR": "Ácido cólico",
+      "ru": "холевая кислота",
+      "zh-Hant": "膽酸"
+    },
+    "Magnesium Sulfate": {
+      "ja": "硫酸マグネシウム",
+      "es": "sulfato de magnesio",
+      "fr": "sulfate de magnésium",
+      "ko": "황산 마그네슘",
+      "pt-BR": "sulfato de magnésio",
+      "ru": "сульфат магния",
+      "tr": "magnezyum sülfat",
+      "zh-Hans": "硫酸镁"
+    },
+    "CoQ10": {
+      "ja": "ユビキノン"
+    },
+    "Scopolamine": {
+      "fr": "scopolamine",
+      "ja": "スコポラミン"
+    },
+    "Estetrol": {
+      "ru": "Эстетрол",
+      "zh-Hans": "雌四醇",
+      "pt-BR": "estetrol",
+      "fr": "estétrol",
+      "ja": "エステトロール"
+    },
+    "Hexaminolevulinate": {
+      "fr": "Cysview"
+    },
+    "Lenvatinib": {
+      "es": "Lenvatinib",
+      "fr": "lenvatinib",
+      "ja": "レンバチニブ",
+      "pt-BR": "Lenvatinibe",
+      "zh-Hans": "乐伐替尼",
+      "zh-Hant": "樂伐替尼"
+    },
+    "Cyproterone": {
+      "es": "Ciproterona",
+      "fr": "cyprotérone",
+      "ja": "シプロテロン",
+      "ru": "cyproterone",
+      "zh-Hans": "环丙孕酮",
+      "zh-Hant": "環丙孕酮",
+      "pt-BR": "ciproterona"
+    },
+    "Tecovirimat": {
+      "es": "Tecovirimat",
+      "fr": "Tecovirimat",
+      "ja": "テコビリマット",
+      "pt-BR": "tecovirimat",
+      "ru": "Тековиримат",
+      "tr": "Tecovirimat",
+      "zh-Hans": "替韦立马"
+    },
+    "Theacrine": {
+      "ja": "テアクリン",
+      "zh-Hans": "苦茶碱"
+    },
+    "Khat": {
+      "fr": "Khat",
+      "ja": "チャット",
+      "es": "Catha edulis",
+      "pt-BR": "Catha edulis"
+    },
+    "Busulfan": {
+      "fr": "busulfan"
+    },
+    "Levobunolol": {
+      "es": "Levobunolol",
+      "fr": "levobunolol",
+      "pt-BR": "levobunolol",
+      "zh-Hans": "左旋布诺洛尔"
+    },
+    "Levalbuterol": {
+      "ja": "レボサルブタモール"
+    },
+    "Dantrolene": {
+      "es": "dantroleno",
+      "fr": "dantrolène",
+      "ja": "ダントロレン",
+      "pt-BR": "Dantrolene",
+      "ru": "дантролен",
+      "zh-Hans": "單挫林",
+      "zh-Hant": "單挫林"
+    },
+    "Rilpivirine": {
+      "es": "Rilpivirina",
+      "fr": "rilpivirine",
+      "ja": "リルピビリン",
+      "ko": "릴피비린",
+      "pt-BR": "rilpivirina",
+      "ru": "Рилпивирин",
+      "tr": "Rilpivirin"
+    },
+    "Diltiazem": {
+      "es": "Diltiazem",
+      "fr": "diltiazem",
+      "ja": "ジルチアゼム",
+      "pt-BR": "diltiazem",
+      "tr": "Diltiazem"
+    },
+    "Mitragynine": {
+      "ja": "ミトラギニン",
+      "fr": "mitragynine"
+    },
+    "Fexofenadine": {
+      "ja": "フェキソフェナジン"
+    },
+    "Terbinafine": {
+      "es": "Terbinafina",
+      "fr": "terbinafine",
+      "ja": "テルビナフィン",
+      "ko": "테르비나핀",
+      "pt-BR": "terbinafina",
+      "ru": "тербинафин",
+      "tr": "Terbinafin",
+      "zh-Hans": "特比萘芬"
+    },
+    "Potassium Citrate": {
+      "fr": "citrate monopotassique anhydre"
+    },
+    "3,4-DMA": {
+      "ru": "3,4-Диметоксиамфетамин"
+    },
+    "Elacestrant": {
+      "fr": "Élacestrant",
+      "ja": "エラケストラント",
+      "pt-BR": "Elacestrante",
+      "es": "Elacestrant"
+    },
+    "Lisinopril": {
+      "fr": "lisinopril dihydraté"
+    },
+    "Meropenem": {
+      "fr": "méropénem trihydraté"
+    },
+    "Asparaginase": {
+      "fr": "Asparaginase",
+      "ja": "アスパラギナーゼ",
+      "pt-BR": "Asparaginase"
+    },
+    "Enoxaparin": {
+      "fr": "énoxaparine",
+      "ko": "에녹사파린",
+      "zh-Hans": "依诺肝素"
+    },
+    "DMXE": {
+      "ja": "デオキシメトキセタミン"
+    },
+    "Cathine": {
+      "ja": "カチン",
+      "fr": "(+)-norpseudoéphédrine"
+    },
+    "Minocycline": {
+      "es": "Minociclina",
+      "fr": "minocycline",
+      "ja": "ミノサイクリン",
+      "pt-BR": "minociclina",
+      "ru": "миноциклин",
+      "zh-Hans": "米诺环素",
+      "zh-Hant": "米諾環素"
+    },
+    "MDPV": {
+      "es": "MDPV",
+      "fr": "Méthylènedioxypyrovalérone",
+      "ja": "メチレンジオキシピロバレロン",
+      "ru": "МДПВ",
+      "zh-Hans": "亚甲基二氧吡咯戊酮",
+      "zh-Hant": "亞甲基二氧吡咯戊酮"
+    },
+    "Emtricitabine": {
+      "fr": "emtricitabine",
+      "ru": "Эмтрицитабин"
+    },
+    "3,4-CTMP": {
+      "zh-Hans": "3,4-二氯哌甲酯"
+    },
+    "FLEA": {
+      "ja": "3,4-メチレンジオキシ-N-ヒドロキシ-N-メチルアンフェタミン"
+    },
+    "Datura": {
+      "es": "Estramonio (farmacología)"
+    },
+    "MDPEA": {
+      "fr": "méthylènedioxyphénéthylamine",
+      "ja": "3,4-メチレンジオキシフェネチルアミン",
+      "zh-Hans": "3,4-亚甲二氧基苯乙胺"
+    },
+    "STS-135": {
+      "ru": "STS-135"
+    },
+    "Nadolol": {
+      "es": "Nadolol",
+      "fr": "nadolol",
+      "pt-BR": "nadolol",
+      "tr": "Nadolol"
+    },
+    "Lenalidomide": {
+      "es": "lenalidomida",
+      "fr": "(RS)-lénalidomide",
+      "pt-BR": "lenalidomida",
+      "ru": "леналидомид",
+      "zh-Hans": "来那度胺"
+    },
+    "Ertapenem": {
+      "es": "Ertapenem",
+      "fr": "ertapénem",
+      "ja": "エルタペネム",
+      "ko": "에르타페넴",
+      "pt-BR": "ertapeném",
+      "tr": "Ertapenem",
+      "zh-Hans": "厄他培南"
+    },
+    "Desloratadine": {
+      "fr": "desloratadine"
+    },
+    "Tamsulosin": {
+      "fr": "tamsulosine",
+      "ja": "タムスロシン",
+      "ru": "тамсулозин",
+      "zh-Hans": "坦索罗辛",
+      "es": "tamsulosina",
+      "pt-BR": "tansulosina",
+      "tr": "tamsulosin"
+    },
+    "Brimonidine": {
+      "es": "Brimonidina",
+      "fr": "brimonidine",
+      "ja": "ブリモニジン",
+      "ru": "бримонидин",
+      "pt-BR": "Brimonidina"
+    },
+    "Alprostadil": {
+      "zh-Hans": "前列腺素E1",
+      "es": "Alprostadil",
+      "fr": "prostaglandine E1",
+      "ja": "アルプロスタジル",
+      "pt-BR": "alprostadil",
+      "ru": "алпростадил",
+      "tr": "Prostaglandin E1"
+    },
+    "Dolutegravir": {
+      "es": "Dolutegravir",
+      "fr": "dolutégravir",
+      "ja": "ドルテグラビル",
+      "ko": "돌루테그라비르",
+      "pt-BR": "Dolutegravir",
+      "ru": "долутегравир",
+      "tr": "Dolutegravir",
+      "zh-Hans": "多替拉韦"
+    },
+    "Indapamide": {
+      "fr": "indapamide"
+    },
+    "Prolintane": {
+      "fr": "prolintane"
+    },
+    "DIPT": {
+      "fr": "diisopropyltryptamine",
+      "ja": "ジイソプロピルトリプタミン",
+      "ru": "диизопропилтриптамин",
+      "zh-Hans": "二异丙基色胺"
+    },
+    "Avanafil": {
+      "es": "Avanafilo",
+      "fr": "avanafil",
+      "pt-BR": "avanafil"
+    },
+    "Cariprazine": {
+      "fr": "cariprazine",
+      "ja": "カリプラジン"
+    },
+    "Fenfluramine": {
+      "fr": "dexfenfluramine",
+      "ja": "デクスフェンフルラミン"
+    },
+    "Ethylpropyltryptamine": {
+      "zh-Hans": "N-乙基-N-异丙基色胺"
+    },
+    "Flualprazolam": {
+      "pt-BR": "Flualprazolam",
+      "tr": "flualprazolam",
+      "ja": "フルアルプラゾラム",
+      "fr": "Flualprazolam",
+      "zh-Hans": "氟阿普唑仑"
+    },
+    "3-Me-PCPy": {
+      "ja": "3-メチル-PCPy",
+      "zh-Hans": "3-甲基咯环利定"
+    },
+    "Zolazepam": {
+      "ja": "ゾラゼパム",
+      "pt-BR": "Zolazepam"
+    },
+    "Botulinum Toxin Type A": {
+      "ru": "ботулотоксин",
+      "fr": "toxine botulique A",
+      "pt-BR": "toxina botulínica tipo A"
+    },
+    "2C-G": {
+      "zh-Hans": "2C-G"
+    },
+    "3-FMA": {
+      "pt-BR": "3-Fluorometanfetamina",
+      "ja": "3-フルオロメタンフェタミン"
+    },
+    "Aceburic acid": {
+      "ja": "アセブリン酸",
+      "zh-Hans": "乙酰氧基丁酸",
+      "zh-Hant": "乙醯氧基丁酸"
+    },
+    "Arformoterol": {
+      "ja": "アルフォルモテロール",
+      "zh-Hans": "阿福特羅",
+      "es": "arformoterol"
+    },
+    "Belinostat": {
+      "es": "Belinostat",
+      "ja": "ベリノスタット",
+      "pt-BR": "belinostate"
+    },
+    "Selenium": {
+      "ja": "セレン"
+    },
+    "Magnesium": {
+      "ja": "水酸化マグネシウム"
+    },
+    "Cocaine": {
+      "ja": "コカイン"
+    },
+    "Zinc Picolinate": {
+      "ja": "亜鉛"
+    },
+    "Tapentadol": {
+      "es": "Tapentadol",
+      "fr": "tapentadol",
+      "ja": "タペンタドール",
+      "pt-BR": "Tapentadol",
+      "tr": "Tapentadol"
+    },
+    "Tirofiban": {
+      "fr": "tirofiban",
+      "ja": "チロフィバン",
+      "pt-BR": "tirofibana",
+      "ru": "тирофибан",
+      "tr": "Tirofiban",
+      "zh-Hans": "替罗非班",
+      "zh-Hant": "替羅非班",
+      "es": "Tirofibán"
+    },
+    "Naphazoline": {
+      "es": "Nafazolina",
+      "fr": "naphazoline",
+      "ja": "ナファゾリン",
+      "pt-BR": "nafazolina",
+      "ru": "Нафазолин",
+      "zh-Hans": "萘甲唑啉"
+    },
+    "Cefazolin": {
+      "es": "Cefazolina",
+      "fr": "céfazoline",
+      "ja": "セファゾリン",
+      "pt-BR": "cefazolina",
+      "ru": "цефазолин",
+      "zh-Hans": "头孢唑啉",
+      "zh-Hant": "頭孢唑啉"
+    },
+    "Sulfamethoxazole": {
+      "es": "Sulfametoxazol",
+      "fr": "sulfaméthoxazole",
+      "ja": "スルファメトキサゾール",
+      "ko": "설파메톡사졸",
+      "pt-BR": "sulfametoxazol",
+      "zh-Hans": "磺胺甲恶唑",
+      "zh-Hant": "磺胺甲噁唑"
+    },
+    "Amobarbital": {
+      "es": "Amobarbital",
+      "fr": "amobarbital",
+      "pt-BR": "amobarbital"
+    },
+    "Medroxyprogesterone": {
+      "es": "medroxiprogesterona",
+      "fr": "médroxyprogestérone",
+      "pt-BR": "medroxiprogesterona",
+      "ru": "медроксипрогестерон",
+      "zh-Hans": "甲羟孕酮"
+    },
+    "Erlotinib": {
+      "es": "Erlotinib",
+      "fr": "erlotinib",
+      "ja": "エルロチニブ",
+      "pt-BR": "erlotinibe",
+      "tr": "Erlotinib",
+      "zh-Hans": "厄洛替尼",
+      "ru": "Эрлотиниб"
+    },
+    "Flurazepam": {
+      "es": "Flurazepam",
+      "pt-BR": "flurazepam",
+      "tr": "Flurazepam"
+    },
+    "Celecoxib": {
+      "es": "Celecoxib"
+    },
+    "Metoprolol": {
+      "ja": "メトプロロール",
+      "pt-BR": "metoprolol",
+      "tr": "beloc",
+      "es": "metoprolol"
+    },
+    "Methenamine": {
+      "pt-BR": "hexametilenotetramina",
+      "es": "hexametilentetramina",
+      "fr": "méthénamine",
+      "ja": "ヘキサメチレンテトラミン",
+      "ko": "헥사메틸렌테트라민",
+      "ru": "гексаметилентетрамин",
+      "tr": "Metenamin",
+      "zh-Hans": "乌洛托品"
+    },
+    "Brigatinib": {
+      "zh-Hans": "布格替尼",
+      "es": "Brigatinib",
+      "fr": "brigatinib",
+      "ja": "ブリグチニブ"
+    },
+    "Erenumab": {
+      "es": "erenumab",
+      "fr": "Érénumab",
+      "pt-BR": "erenumabe",
+      "zh-Hans": "依瑞奈尤單抗"
+    },
+    "Haloperidol": {
+      "es": "haloperidol",
+      "pt-BR": "Haloperidol",
+      "tr": "Haloperidol"
+    },
+    "Vutrisiran": {
+      "es": "Vutrisiran",
+      "fr": "Vutrisiran",
+      "pt-BR": "Vutrisirana",
+      "zh-Hans": "武特里西蘭",
+      "ru": "Вутрисиран"
+    },
+    "Methoxphenidine": {
+      "es": "Metoxfenidina"
+    },
+    "Diphenidine": {
+      "es": "Difenidina",
+      "ja": "ジフェニジン",
+      "zh-Hans": "二苯基乙基哌啶"
+    },
+    "Clonazolam": {
+      "fr": "Clonazolam",
+      "pt-BR": "Clonazolam",
+      "ja": "クロナゾラム",
+      "zh-Hans": "科纳唑仑"
+    },
+    "4-MPD": {
+      "ja": "4-メチルペンテドロン"
+    },
+    "Acalabrutinib": {
+      "es": "Acalabrutinib",
+      "fr": "acalabrutinib",
+      "zh-Hans": "阿卡替尼",
+      "pt-BR": "Acalabrutinib"
+    },
+    "Niraparib": {
+      "es": "Niraparib",
+      "fr": "niraparib",
+      "ja": "ニラパリブ",
+      "pt-BR": "Niraparib"
+    },
+    "Fondaparinux": {
+      "fr": "Fondaparinux",
+      "ja": "フォンダパリヌクス",
+      "ko": "폰다파리눅스",
+      "pt-BR": "Fondaparinux",
+      "ru": "фондапаринукс",
+      "zh-Hans": "磺達肝素"
+    },
+    "Vadadustat": {
+      "es": "Vadadustat",
+      "ja": "バダデュスタット"
+    },
+    "Isosorbide Dinitrate": {
+      "es": "Dinitrato de isosorbida",
+      "fr": "dinitrate d'isosorbide",
+      "ja": "硝酸イソソルビド",
+      "pt-BR": "isossorbida",
+      "ru": "изосорбида динитрат",
+      "tr": "İzosorbid dinitrat",
+      "zh-Hans": "硝酸异山梨酯"
+    },
+    "Lormetazepam": {
+      "es": "Lormetazepam",
+      "pt-BR": "lormetazepam",
+      "tr": "Lormetazepam"
+    },
+    "Camazepam": {
+      "fr": "camazepam",
+      "pt-BR": "Camazepam"
+    },
+    "Pyrilamine": {
+      "ja": "メピラミン"
+    },
+    "Estrogens, Conjugated": {
+      "fr": "estrogènes conjugués",
+      "pt-BR": "premarin",
+      "ru": "cульфат эстрона",
+      "zh-Hans": "普立馬",
+      "zh-Hant": "普立馬"
+    },
+    "Cloxazolam": {
+      "fr": "cloxazolam",
+      "pt-BR": "cloxazolam",
+      "es": "Cloxazolam"
+    },
+    "DMPEA": {
+      "ja": "3,4-ジメトキシフェネチルアミン",
+      "ru": "3,4-диметоксифенетиламин",
+      "zh-Hans": "3,4-二甲氧基苯乙胺"
+    },
+    "Curcumin": {
+      "ja": "クルクミン"
+    },
+    "Abiraterone": {
+      "es": "Abiraterona",
+      "fr": "abiratérone",
+      "ja": "アビラテロン",
+      "pt-BR": "abiraterone",
+      "tr": "Abirateron",
+      "zh-Hans": "阿比特龙",
+      "zh-Hant": "阿比特龍"
+    },
+    "PCP": {
+      "ru": "фенциклидин",
+      "es": "fenciclidina",
+      "fr": "Phéncyclidine",
+      "ja": "フェンサイクリジン",
+      "ko": "펜시클리딘",
+      "pt-BR": "fenilciclidina",
+      "tr": "Fensiklidin",
+      "zh-Hans": "苯环己哌啶",
+      "zh-Hant": "苯環己哌啶"
+    },
+    "Dimenhydrinate": {
+      "fr": "diménhydrinate"
+    },
+    "Ticagrelor": {
+      "es": "Ticagrelor",
+      "fr": "ticagrelor",
+      "pt-BR": "ticagrelor",
+      "zh-Hans": "替格瑞洛"
+    },
+    "Mycophenolate": {
+      "es": "Ácido micofenólico",
+      "fr": "acide mycophénolique",
+      "ja": "ミコフェノール酸",
+      "pt-BR": "Ácido micofenólico",
+      "zh-Hans": "霉酚酸"
+    },
+    "Vildagliptin": {
+      "es": "Vildagliptina",
+      "fr": "vildagliptine",
+      "ja": "ビルダグリプチン",
+      "ko": "빌다글립틴",
+      "pt-BR": "vildagliptina",
+      "ru": "Вилдаглиптин",
+      "tr": "vildagliptin",
+      "zh-Hans": "维格列汀"
+    },
+    "2C-E": {
+      "es": "2C-E",
+      "fr": "2C-E",
+      "ru": "2C-E",
+      "zh-Hans": "2C-E"
+    },
+    "Nitrite": {
+      "es": "nitrito",
+      "ru": "нитрит",
+      "fr": "nitrite",
+      "ja": "亜硝酸イオン",
+      "pt-BR": "nitrito",
+      "zh-Hans": "亚硝酸根离子",
+      "zh-Hant": "亞硝酸根離子",
+      "ko": "아질산 이온"
+    },
+    "Pentobarbital": {
+      "es": "Pentobarbital",
+      "fr": "(RS)-pentobarbital",
+      "ja": "ペントバルビタール",
+      "pt-BR": "pentobarbital",
+      "tr": "Pentobarbital"
+    },
+    "Frovatriptan": {
+      "fr": "frovatriptan",
+      "ja": "フロバトリプタン"
+    },
+    "Ambrisentan": {
+      "fr": "ambrisentan",
+      "ja": "アンブリセンタン",
+      "es": "Ambrisentan",
+      "pt-BR": "ambrisentana"
+    },
+    "Linezolid": {
+      "es": "linezolida",
+      "fr": "linézolide",
+      "ja": "リネゾリド",
+      "ko": "리네졸리드",
+      "pt-BR": "linezolida",
+      "ru": "линезолид",
+      "tr": "Linezolid",
+      "zh-Hans": "利奈唑胺"
+    },
+    "Brompheniramine": {
+      "ja": "ブロモフェニラミン"
+    },
+    "Trabectedin": {
+      "es": "Trabectedina",
+      "fr": "trabectédine",
+      "ja": "トラベクテジン",
+      "pt-BR": "trabectedina",
+      "zh-Hans": "曲贝替定",
+      "zh-Hant": "曲貝替定"
+    },
+    "Lonafarnib": {
+      "es": "Lonafarnib",
+      "fr": "lonafarnib",
+      "ja": "ロナファルニブ",
+      "tr": "Lonafarnib"
+    },
+    "Chlorzoxazone": {
+      "es": "Clorzoxazona",
+      "fr": "Chlorzoxazone",
+      "pt-BR": "clorzoxazona"
+    },
+    "Insulin lispro": {
+      "es": "Insulina lispro",
+      "fr": "insuline lispro",
+      "ja": "インスリンリスプロ",
+      "pt-BR": "Insulina lispro",
+      "ru": "инсулин Лиспро"
+    },
+    "Ephedrine": {
+      "ja": "エフェドリン"
+    },
+    "Clozapine": {
+      "fr": "clozapine"
+    },
+    "4-Benzylpiperidine": {
+      "zh-Hans": "4-苄基哌啶"
+    },
+    "4-MeO-MiPT": {
+      "zh-Hans": "4-MeO-MiPT"
+    },
+    "Empagliflozin": {
+      "tr": "empagliflozin"
+    },
+    "Ethylcathinone": {
+      "ja": "エトカチノン",
+      "pt-BR": "Etcatinona",
+      "zh-Hans": "乙卡西酮"
+    },
+    "Ganirelix": {
+      "fr": "ganirélix",
+      "es": "Ganirelix",
+      "pt-BR": "Ganirelix"
+    },
+    "Lisdexamfetamine": {
+      "ja": "リスデキサンフェタミン",
+      "zh-Hans": "甲磺酸赖氨酸安非他命"
+    },
+    "Dabigatran": {
+      "es": "Dabigatrán",
+      "fr": "dabigatran",
+      "ja": "ダビガトラン",
+      "pt-BR": "dabigatrana",
+      "ru": "dabigatran",
+      "tr": "Dabigatran",
+      "zh-Hans": "达比加群",
+      "zh-Hant": "達比加群"
+    },
+    "Deferoxamine": {
+      "es": "deferoxamina",
+      "fr": "desferrioxamine",
+      "ja": "デフェロキサミン",
+      "pt-BR": "deferoxamina",
+      "zh-Hans": "去铁胺",
+      "zh-Hant": "去鐵胺",
+      "ru": "Дефероксамин"
+    },
+    "APICA": {
+      "ja": "APICA（合成カンナビノイド薬）",
+      "zh-Hans": "SDB-001"
+    },
+    "Allylescaline": {
+      "ja": "アリルエスカリン",
+      "zh-Hans": "烯丙沙林"
+    },
+    "Baricitinib": {
+      "es": "baricitinib",
+      "fr": "baricitinib",
+      "ja": "バリシチニブ",
+      "pt-BR": "baricitinib",
+      "ru": "Барицитиниб",
+      "zh-Hans": "巴瑞替尼",
+      "ko": "바리시티닙"
+    },
+    "Peginterferon alfa-2b": {
+      "es": "Peginterferón alfa-2b",
+      "fr": "peginterféron alfa-2b",
+      "ja": "ペグインターフェロン-α-2b",
+      "tr": "Peginterferon alfa-2b",
+      "zh-Hans": "聚乙二醇化干擾素-α-2b",
+      "zh-Hant": "聚乙二醇化幹擾素-α-2b",
+      "pt-BR": "Alfapeginterferona 2b"
+    },
+    "Benzodioxole-fentanyl": {
+      "ja": "ベンゾジオキソレフェンタニル"
+    },
+    "Argatroban": {
+      "fr": "argatroban monohydrate"
+    },
+    "Etodesnitazene": {
+      "ja": "エトデスニタゼン",
+      "es": "Etodesnitazeno"
+    },
+    "Midostaurin": {
+      "es": "midostaurina",
+      "fr": "midostaurine",
+      "ja": "ミドスタウリン",
+      "pt-BR": "Midostaurina"
+    },
+    "Parafluorofentanyl": {
+      "zh-Hans": "對氟芬太尼"
+    },
+    "Palbociclib": {
+      "es": "Palbociclib",
+      "fr": "palbociclib",
+      "ja": "パルボシクリブ",
+      "pt-BR": "Palbociclib",
+      "ru": "палбоциклиб",
+      "tr": "Palbociclib",
+      "zh-Hans": "帕布昔利布"
+    },
+    "Flubromazepam": {
+      "es": "Flubromazepam",
+      "ja": "フルブロマゼパム",
+      "pt-BR": "Flubromazepam"
+    },
+    "Cabotegravir": {
+      "es": "Cabotegravir",
+      "fr": "Cabotégravir",
+      "ja": "カボテグラビル",
+      "ko": "카보테그라비르",
+      "pt-BR": "cabotegravir",
+      "ru": "Каботегравир"
+    },
+    "Efavirenz": {
+      "pt-BR": "efavirenz",
+      "es": "efavirenz",
+      "tr": "efavirenz"
+    },
+    "Neomycin": {
+      "ru": "неомицин",
+      "fr": "néomycine",
+      "ja": "ネオマイシン",
+      "ko": "네오마이신",
+      "pt-BR": "neomicina",
+      "zh-Hans": "新霉素",
+      "zh-Hant": "新黴素",
+      "es": "neomicina",
+      "tr": "neomisin"
+    },
+    "Ganciclovir": {
+      "es": "Ganciclovir",
+      "fr": "ganciclovir",
+      "pt-BR": "ganciclovir",
+      "ru": "ганцикловир",
+      "zh-Hans": "更昔洛韦",
+      "zh-Hant": "更昔洛韋"
+    },
+    "CBG": {
+      "es": "cannabigerol",
+      "fr": "cannabigerol",
+      "ja": "カンナビゲロール",
+      "ru": "каннабигерол"
+    },
+    "Quinidine": {
+      "fr": "quinidine",
+      "ja": "キニジン"
+    },
+    "Disopyramide": {
+      "es": "disopiramida",
+      "fr": "disopyramide",
+      "ja": "ジソピラミド",
+      "pt-BR": "Disopiramida",
+      "zh-Hans": "丙吡胺"
+    },
+    "Tocilizumab": {
+      "es": "tocilizumab",
+      "fr": "tocilizumab",
+      "ja": "トシリズマブ",
+      "pt-BR": "tocilizumabe",
+      "ru": "тоцилизумаб",
+      "zh-Hans": "托珠單抗"
+    },
+    "Cyclopentolate": {
+      "es": "Ciclopentolato",
+      "fr": "cyclopentolate",
+      "ja": "シクロペントラート",
+      "ru": "Циклопентолат",
+      "zh-Hans": "環戊醇胺酯",
+      "pt-BR": "ciclopentolato"
+    },
+    "Tilidine": {
+      "fr": "(+)-tilidine",
+      "ja": "2α-(ジメチルアミノ)-1-フェニル-3-シクロヘキセン-1β-カルボン酸エチル"
+    },
+    "Penicillamine": {
+      "es": "penicilamina",
+      "fr": "pénicillamine",
+      "ja": "D-ペニシラミン",
+      "ko": "페니실라민",
+      "pt-BR": "penicilamina",
+      "ru": "Пеницилламин",
+      "tr": "Penisilamin",
+      "zh-Hans": "D-青霉胺",
+      "zh-Hant": "D-青黴胺"
+    },
+    "Vigabatrin": {
+      "es": "Vigabatrina",
+      "fr": "vigabatrine",
+      "ja": "ビガバトリン",
+      "pt-BR": "vigabatrina",
+      "zh-Hans": "4-氨基-5-己烯酸",
+      "ru": "вигабатрин"
+    },
+    "Perampanel": {
+      "es": "perampanel",
+      "fr": "Pérampanel",
+      "pt-BR": "Perampanel"
+    },
+    "Venlafaxine": {
+      "fr": "venlafaxine",
+      "ja": "ベンラファキシン"
+    },
+    "Desonide": {
+      "es": "Desonide",
+      "fr": "désonide",
+      "ja": "デソニド",
+      "pt-BR": "desonida",
+      "zh-Hans": "地奈德"
+    },
+    "Polymyxin B": {
+      "es": "Polimixina B",
+      "fr": "polymyxine B",
+      "ja": "ポリマイシンB",
+      "ko": "폴리믹신 B",
+      "tr": "Polimiksin B",
+      "zh-Hans": "多粘菌素B",
+      "zh-Hant": "多粘菌素B",
+      "pt-BR": "Polimixina B",
+      "ru": "Полимиксин B"
+    },
+    "Bacillus Coagulans": {
+      "es": "Bacillus coagulans",
+      "fr": "Bacillus coagulans",
+      "pt-BR": "Bacillus coagulans",
+      "ru": "Bacillus coagulans",
+      "zh-Hans": "凝结芽孢杆菌",
+      "tr": "Heyndrickxia coagulans"
+    },
+    "Methyl Salicylate": {
+      "zh-Hant": "水楊酸甲酯",
+      "es": "Salicilato de metilo",
+      "fr": "salicylate de méthyle",
+      "ja": "サリチル酸メチル",
+      "ko": "살리실산 메틸",
+      "pt-BR": "Salicilato de metila",
+      "ru": "Метилсалицилат",
+      "tr": "Metil salisilat",
+      "zh-Hans": "水杨酸甲酯"
+    },
+    "Anagrelide": {
+      "es": "Anagrelida",
+      "fr": "Anagrélide",
+      "ja": "アナグレリド",
+      "ru": "анагрелид",
+      "pt-BR": "Anagrelida"
+    },
+    "Dronedarone": {
+      "es": "Dronedarona",
+      "fr": "dronédarone",
+      "ja": "ドゥロネダロン",
+      "ko": "드로네다론",
+      "tr": "Dronedaron",
+      "zh-Hans": "決奈達隆",
+      "pt-BR": "Dronedarone"
+    },
+    "Propylhexedrine": {
+      "ja": "プロピルヘキセドリン"
+    },
+    "Eribulin": {
+      "es": "Eribulina",
+      "fr": "éribuline",
+      "ja": "エリブリン",
+      "zh-Hans": "艾日布林",
+      "pt-BR": "eribulina"
+    },
+    "Risedronate": {
+      "es": "Ácido risedrónico",
+      "fr": "acide risédronique",
+      "pt-BR": "ácido risedrônico"
+    },
+    "Melatonin": {
+      "tr": "Melatonin"
+    },
+    "Cysteine": {
+      "es": "L-cysteina",
+      "fr": "l-cystéine",
+      "ja": "L-システイン",
+      "ko": "시스테인",
+      "pt-BR": "L-Cysteina",
+      "ru": "L-Цистеин",
+      "tr": "L-Sistein",
+      "zh-Hans": "半胱氨酸",
+      "zh-Hant": "半胱氨酸"
+    },
+    "MDMA": {
+      "zh-Hans": "摇头丸",
+      "zh-Hant": "搖頭丸",
+      "es": "MDMA",
+      "fr": "MDMA",
+      "ja": "メチレンジオキシメタンフェタミン",
+      "ko": "MDMA",
+      "pt-BR": "MDMA",
+      "ru": "MDMA",
+      "tr": "Ekstazi"
+    },
+    "Hordenine": {
+      "es": "Hordenina",
+      "fr": "hordénine",
+      "ja": "ホルデニン",
+      "ru": "Хордеин",
+      "zh-Hans": "大麦芽碱",
+      "zh-Hant": "大麥芽鹼"
+    },
+    "Zanamivir": {
+      "es": "Zanamivir",
+      "fr": "zanamivir",
+      "ja": "ザナミビル",
+      "pt-BR": "zanamivir",
+      "tr": "Zanamivir"
+    },
+    "Methyldopa": {
+      "ja": "メチルドパ"
+    },
+    "Ramipril": {
+      "es": "Tritace",
+      "fr": "ramipril",
+      "pt-BR": "ramipril",
+      "ru": "рамиприл",
+      "tr": "Ramipril",
+      "zh-Hans": "雷米普利"
+    },
+    "Acitretin": {
+      "es": "acitretina",
+      "fr": "acitrétine",
+      "ja": "アシトレチン",
+      "ko": "아시트레틴",
+      "pt-BR": "acitretina",
+      "tr": "Asitretin",
+      "zh-Hans": "類A酸"
+    },
+    "Emylcamate": {
+      "zh-Hans": "依米氨酯"
+    },
+    "Esmolol": {
+      "ko": "에스모롤",
+      "pt-BR": "esmolol",
+      "zh-Hans": "艾司洛爾",
+      "es": "esmolol",
+      "fr": "esmolol"
+    },
+    "Ethacrynic acid": {
+      "es": "ácido etacrínico",
+      "ja": "エタクリン酸",
+      "ru": "этакриновая кислота",
+      "zh-Hans": "依他尼酸",
+      "pt-BR": "ácido etacrínico"
+    },
+    "Maraviroc": {
+      "es": "Maraviroc",
+      "fr": "maraviroc",
+      "ja": "マラビロク",
+      "ko": "마라비록",
+      "pt-BR": "maraviroc",
+      "ru": "Маравирок",
+      "tr": "Maravirok",
+      "zh-Hans": "马拉韦罗",
+      "zh-Hant": "馬拉韋羅"
+    },
+    "Loxapine": {
+      "fr": "loxapine",
+      "ja": "ロキサピン"
+    },
+    "Azacitidine": {
+      "es": "azacitidina",
+      "fr": "azacitidine",
+      "ja": "アザシチジン",
+      "ru": "азацитидин",
+      "zh-Hans": "氮杂胞苷",
+      "zh-Hant": "氮雜胞苷",
+      "pt-BR": "azacitidina"
+    },
+    "Dinoprostone": {
+      "ja": "ジノプロストン",
+      "es": "Dinoprostona",
+      "fr": "dinoprostone",
+      "pt-BR": "prostaglandina e2",
+      "tr": "Prostaglandin E2",
+      "zh-Hans": "前列腺素E2"
+    },
+    "Procainamide": {
+      "es": "Procainamida",
+      "fr": "procaïnamide",
+      "ja": "プロカインアミド",
+      "ko": "프로카인아마이드",
+      "pt-BR": "procainamida",
+      "ru": "прокаинамид",
+      "zh-Hans": "普鲁卡因胺",
+      "zh-Hant": "普魯卡因胺"
+    },
+    "Flecainide": {
+      "es": "Flecainida",
+      "fr": "flécaïnide",
+      "ja": "フレカイニド",
+      "ko": "플레카이니드",
+      "pt-BR": "flecainida",
+      "tr": "Flekainid",
+      "zh-Hans": "氟卡尼",
+      "ru": "Флекаинид"
+    },
+    "Omeprazole": {
+      "es": "omeprazol",
+      "fr": "oméprazole",
+      "pt-BR": "omeprazol",
+      "ru": "омепразол",
+      "zh-Hans": "奥美拉唑",
+      "zh-Hant": "奧美拉唑"
+    },
+    "Losartan": {
+      "es": "losartán, losartano",
+      "fr": "losartan",
+      "ja": "ロサルタン",
+      "pt-BR": "losartan",
+      "ru": "лозартан",
+      "tr": "Losartan",
+      "zh-Hans": "氯沙坦鉀"
+    },
+    "CBC": {
+      "es": "Cannabicromeno",
+      "fr": "cannabichromène",
+      "ja": "カンナビクロメン",
+      "pt-BR": "canabicromeno"
+    },
+    "Voriconazole": {
+      "es": "Voriconazol",
+      "fr": "voriconazole",
+      "ja": "ボリコナゾール",
+      "ko": "보리코나졸",
+      "pt-BR": "Voriconazol",
+      "ru": "вориконазол",
+      "tr": "Vorikonazol",
+      "zh-Hans": "伏立康唑"
+    },
+    "Cabergoline": {
+      "es": "cabergolina",
+      "fr": "cabergoline",
+      "ja": "カベルゴリン",
+      "ko": "카베르골린",
+      "pt-BR": "cabergolina",
+      "ru": "каберголин",
+      "tr": "Kabergolin",
+      "zh-Hans": "卡麦角林",
+      "zh-Hant": "卡麥角林"
+    },
+    "Carfentanil": {
+      "fr": "carfentanil",
+      "ja": "カルフェンタニル"
+    },
+    "Isosorbide Mononitrate": {
+      "ja": "硝酸イソソルビド",
+      "fr": "mononitrate d'isosorbide",
+      "ko": "이소소르비드 모노니트레이트",
+      "ru": "изосорбида мононитрат",
+      "zh-Hans": "单硝酸异山梨酯",
+      "es": "Mononitrato de isosorbida",
+      "pt-BR": "Mononitrato de isossorbida"
+    },
+    "Iloprost": {
+      "pt-BR": "Iloprosta",
+      "zh-Hans": "伊洛前列素",
+      "es": "Iloprost",
+      "fr": "iloprost"
+    },
+    "Ceritinib": {
+      "es": "Ceritinib",
+      "fr": "ceritinib",
+      "ja": "セリチニブ",
+      "zh-Hans": "色瑞替尼",
+      "pt-BR": "ceritinibe"
+    },
+    "Metizolam": {
+      "pt-BR": "Metizolam",
+      "ja": "メチゾラム"
+    },
+    "Alectinib": {
+      "fr": "alectinib",
+      "ja": "アレクチニブ",
+      "ru": "Алектиниб",
+      "zh-Hans": "艾乐替尼",
+      "es": "Alectinib",
+      "pt-BR": "Alectinibe"
+    },
+    "Sebelipase Alfa": {
+      "fr": "sebelipase alfa",
+      "ja": "セベリパーゼ アルファ",
+      "ru": "Sebelipase alfa",
+      "es": "Sebelipasa alfa",
+      "pt-BR": "alfassebelipase"
+    },
+    "Velpatasvir": {
+      "es": "Velpatasvir",
+      "fr": "velpatasvir",
+      "ru": "Велпатасвир",
+      "zh-Hans": "维帕他韦",
+      "zh-Hant": "維帕他韋",
+      "pt-BR": "velpatasvir"
+    },
+    "Nitrazolam": {
+      "pt-BR": "Nitrazolam",
+      "ja": "ニトラゾラム"
+    },
+    "Entrectinib": {
+      "es": "Entrectinib",
+      "fr": "Entrectinib",
+      "ja": "エヌトレクチニブ",
+      "zh-Hans": "恩曲替尼",
+      "ru": "Энтректиниб"
+    },
+    "Asciminib": {
+      "es": "Asciminib",
+      "fr": "Asciminib"
+    },
+    "Deflazacort": {
+      "es": "Deflazacort",
+      "fr": "déflazacort",
+      "ja": "デフラザコート",
+      "pt-BR": "Deflazacort"
+    },
+    "Nabiximols": {
+      "es": "Sativex",
+      "fr": "nabiximols",
+      "ja": "ナビキシモルス",
+      "pt-BR": "Sativex",
+      "ru": "Набиксимолс"
+    },
+    "Porfimer": {
+      "ja": "ポルフィマー",
+      "zh-Hans": "光卟啉",
+      "pt-BR": "porfímer sódico"
+    },
+    "SL-164": {
+      "ja": "SL-164",
+      "zh-Hans": "SL-164"
+    },
+    "Daridorexant": {
+      "fr": "Daridorexant",
+      "ja": "ダリドレクサント",
+      "es": "Daridorexant",
+      "pt-BR": "Daridorexant"
+    },
+    "MXPr": {
+      "ja": "メトキシプロパミン"
+    },
+    "Vitamin B6": {
+      "ja": "ピリドキシン"
+    },
+    "Nabumetone": {
+      "es": "nabumetona",
+      "fr": "nabumetone",
+      "pt-BR": "nabumetona",
+      "ru": "набуметон",
+      "zh-Hans": "萘丁美酮"
+    },
+    "Aclidinium": {
+      "es": "Bromuro de aclidinio",
+      "ja": "アクリジニウム",
+      "fr": "aclidinium"
+    },
+    "Glasdegib": {
+      "es": "glasdegib",
+      "fr": "glasdegib",
+      "pt-BR": "glasdegibe"
+    },
+    "Cidofovir": {
+      "fr": "cidofovir dihydraté"
+    },
+    "Vericiguat": {
+      "es": "Vericiguat",
+      "fr": "vericiguat",
+      "ja": "ベルイシグアト"
+    },
+    "Methenamine Hippurate": {
+      "fr": "hippurate de méthénamine"
+    },
+    "Vibegron": {
+      "es": "vibegrón",
+      "fr": "Vibegron"
+    },
+    "Ferric Maltol": {
+      "zh-Hans": "麦芽酚铁"
+    },
+    "Glecaprevir": {
+      "fr": "glécaprévir",
+      "ru": "Глекапревир"
+    },
+    "Calcium Chloride": {
+      "fr": "chlorure de calcium dihydraté"
+    },
+    "Beclomethasone": {
+      "fr": "béclométasone"
+    },
+    "Thiopental": {
+      "fr": "(±)-thiopental"
+    },
+    "HXE": {
+      "zh-Hans": "2-乙胺-2-(3-羥基苯基)環己酮",
+      "ja": "ヒドロキセタミン"
+    },
+    "Pitavastatin": {
+      "es": "pitavastatina",
+      "fr": "pitavastatine",
+      "ja": "ピタバスタチン",
+      "pt-BR": "pitavastatina",
+      "tr": "Pitavastatin",
+      "zh-Hans": "匹伐他汀"
+    },
+    "Angiotensin II": {
+      "ja": "アンジオテンシンII",
+      "pt-BR": "Angiotensina II",
+      "zh-Hans": "血管紧张素 II (药物)"
+    },
+    "Rifaximin": {
+      "es": "Rifaximina",
+      "fr": "rifaximine",
+      "ja": "リファキシミン",
+      "ko": "리팍시민",
+      "pt-BR": "Rifaximina",
+      "ru": "рифаксимин",
+      "tr": "rifaksimin",
+      "zh-Hans": "利福昔明"
+    },
+    "Ethenzamide": {
+      "fr": "éthenzamide",
+      "ja": "エテンザミド",
+      "pt-BR": "etenzamida",
+      "tr": "Etenzamid",
+      "zh-Hans": "鄰乙氧苯甲酰胺"
+    },
+    "Milrinone": {
+      "es": "milrinona",
+      "fr": "milrinone",
+      "ja": "ミルリノン",
+      "ko": "밀리논",
+      "pt-BR": "milrinona",
+      "zh-Hans": "米力农"
+    },
+    "Oxybutynin": {
+      "es": "dotropan",
+      "fr": "(RS)-oxybutynine",
+      "ja": "オキシブチニン",
+      "pt-BR": "oxibutinina",
+      "ru": "оксибутинин",
+      "zh-Hans": "奥昔布宁",
+      "zh-Hant": "奧昔布寧",
+      "tr": "Oksibutinin"
+    },
+    "Pravastatin": {
+      "ja": "プラバスタチンナトリウム",
+      "tr": "Pravastatin"
+    },
+    "Fluticasone furoate": {
+      "ja": "フルチカゾンフランカルボン酸エステル",
+      "zh-Hans": "糠酸氟替卡松",
+      "zh-Hant": "糠酸氟替卡鬆",
+      "pt-BR": "furoato de fluticasona",
+      "fr": "furoate de fluticasone"
+    },
+    "6-Monoacetylmorphine": {
+      "ja": "6-モノアセチルモルヒネ"
+    },
+    "Methedrone": {
+      "es": "Metedrona",
+      "ja": "メテドロン",
+      "ru": "метедрон"
+    },
+    "Gepirone": {
+      "ja": "ゲピロン"
+    },
+    "Telithromycin": {
+      "es": "Telitromicina",
+      "fr": "télithromycine",
+      "ru": "телитромицин",
+      "zh-Hans": "泰利霉素",
+      "zh-Hant": "泰利黴素"
+    },
+    "Phenazopyridine": {
+      "es": "Fenazopiridina",
+      "fr": "phénazopyridine",
+      "pt-BR": "Fenazopiridina",
+      "zh-Hans": "非那吡啶",
+      "zh-Hant": "非那吡啶",
+      "ja": "フェナゾピリジン",
+      "ru": "Феназопиридин"
+    },
+    "MIPT": {
+      "ja": "メチルイソプロピルトリプタミン",
+      "pt-BR": "Metilisopropiltriptamina",
+      "ru": "MiPT"
+    },
+    "Defibrotide Sodium": {
+      "es": "Defibrotide",
+      "fr": "defibrotide",
+      "pt-BR": "Defibrotida",
+      "zh-Hans": "去纤苷",
+      "zh-Hant": "去纖苷"
+    },
+    "Nitisinone": {
+      "fr": "nitisinone",
+      "ja": "ニチシノン",
+      "pt-BR": "nitisinona"
+    },
+    "Quazepam": {
+      "es": "Quazepam",
+      "fr": "quazepam",
+      "pt-BR": "Quazepam"
+    },
+    "Methylone": {
+      "es": "Clorhidrato de metilona",
+      "ja": "メチロン",
+      "pt-BR": "Metilona",
+      "tr": "Metilon",
+      "zh-Hans": "3,4-亚甲二氧基甲卡西酮"
+    },
+    "Gaboxadol": {
+      "fr": "gaboxadol",
+      "ja": "ガボクサドール"
+    },
+    "5-MeO-MiPT": {
+      "zh-Hans": "5-MeO-MiPT"
+    },
+    "4-HO-DPT": {
+      "zh-Hans": "4-羟二丙基色胺"
+    },
+    "Adinazolam": {
+      "fr": "adinazolam",
+      "ja": "アジナゾラム",
+      "pt-BR": "Adinazolam"
+    },
+    "Alogliptin": {
+      "ja": "アログリプチン"
+    },
+    "Cobicistat": {
+      "es": "cobicistat",
+      "fr": "cobicistat",
+      "ja": "コビシスタット",
+      "ko": "코비시스타트",
+      "ru": "кобицистат",
+      "pt-BR": "cobicistate"
+    },
+    "Ethylone": {
+      "ja": "エチロン (麻薬)"
+    },
+    "Fluminorex": {
+      "zh-Hans": "氟氨雷司",
+      "ja": "フルミノレックス"
+    },
+    "MDDM": {
+      "fr": "Méthylènedioxydiméthylamphétamine"
+    },
+    "Neratinib": {
+      "es": "Neratinib",
+      "fr": "nératinib",
+      "ja": "ネラチニブ",
+      "pt-BR": "Neratinib",
+      "tr": "Neratinib",
+      "zh-Hans": "来那替尼"
+    },
+    "Evolocumab": {
+      "fr": "évolocumab",
+      "ja": "エボロクマブ",
+      "ru": "эволокумаб",
+      "zh-Hans": "依洛尤單抗",
+      "es": "evolocumab",
+      "pt-BR": "evolocumabe"
+    },
+    "25B-NBOH": {
+      "ru": "25B-NBOH"
+    },
+    "TE": {
+      "tr": "tellür",
+      "ru": "теллур",
+      "es": "telurio",
+      "zh-Hans": "碲",
+      "fr": "tellure",
+      "ja": "テルル",
+      "zh-Hant": "碲",
+      "ko": "텔루륨",
+      "pt-BR": "telúrio"
+    },
+    "Azathioprine": {
+      "es": "azatioprina",
+      "fr": "azathioprine",
+      "pt-BR": "azatioprina",
+      "ru": "азатиоприн",
+      "zh-Hans": "硫唑嘌呤",
+      "zh-Hant": "硫唑嘌呤"
+    },
+    "Tropicamide": {
+      "es": "tropicamida",
+      "fr": "tropicamide",
+      "ja": "トロピカミド",
+      "pt-BR": "Tropicamida",
+      "ru": "тропикамид",
+      "tr": "Tropikamid",
+      "zh-Hans": "托吡卡胺",
+      "ko": "트로픽아미드"
+    },
+    "Thioridazine": {
+      "fr": "thioridazine",
+      "ja": "チオリダジン"
+    },
+    "B": {
+      "fr": "bore",
+      "ru": "бор",
+      "es": "boro",
+      "zh-Hans": "硼",
+      "ja": "ホウ素",
+      "zh-Hant": "硼",
+      "tr": "bor",
+      "ko": "붕소",
+      "pt-BR": "boro"
+    },
+    "Imipramine": {
+      "fr": "imipramine",
+      "ja": "イミプラミン"
+    },
+    "Clomipramine": {
+      "fr": "clomipramine",
+      "ja": "クロミプラミン"
+    },
+    "Exemestane": {
+      "ru": "exemestan",
+      "tr": "eksemestan",
+      "zh-Hans": "依西美坦",
+      "pt-BR": "exemestano",
+      "es": "exemestano",
+      "fr": "exémestane",
+      "ja": "エキセメスタン"
+    },
+    "Drospirenone": {
+      "fr": "drospirénone",
+      "pt-BR": "drospirenona",
+      "zh-Hans": "屈螺酮",
+      "es": "drospirenona"
+    },
+    "Danazol": {
+      "es": "danazol",
+      "fr": "danazol",
+      "ja": "ダナゾール",
+      "pt-BR": "danazol",
+      "ru": "даназол",
+      "tr": "Danazol",
+      "zh-Hans": "达那唑",
+      "zh-Hant": "達那唑"
+    },
+    "Doxazosin": {
+      "ja": "ドキサゾシン"
+    },
+    "Diazoxide": {
+      "es": "Diazóxido",
+      "fr": "diazoxide",
+      "ja": "ジアゾキシド",
+      "ko": "디아족사이드",
+      "ru": "диазоксид",
+      "tr": "Diazoksit",
+      "zh-Hans": "二氮嗪",
+      "zh-Hant": "二氮嗪",
+      "pt-BR": "Diazóxido"
+    },
+    "Serratiopeptidase": {
+      "ja": "セラチオペプチダーゼ",
+      "fr": "serrapeptase"
+    },
+    "Somatropin recombinant": {
+      "fr": "somatropine recombinant",
+      "pt-BR": "somatropina"
+    },
+    "Flunitrazolam": {
+      "fr": "flunitrazolam",
+      "pt-BR": "Flunitrazolam",
+      "ja": "フルニトラゾラム"
+    },
+    "Fludarabine": {
+      "fr": "fludarabine"
+    },
+    "Deucravacitinib": {
+      "es": "Deucravacitinib",
+      "ja": "デュークラバシチニブ"
+    },
+    "Retatrutide": {
+      "zh-Hans": "瑞他鲁肽"
+    },
+    "Monotropa uniflora": {
+      "es": "Monotropa uniflora",
+      "fr": "Monotrope uniflore",
+      "ja": "ギンリョウソウモドキ",
+      "pt-BR": "Monotropa uniflora"
+    },
+    "Nizatidine": {
+      "fr": "nizatidine"
+    },
+    "Fluvoxamine": {
+      "fr": "fluvoxamine",
+      "ja": "フルボキサミン"
+    },
+    "Amiodarone": {
+      "es": "Amiodarona",
+      "fr": "amiodarone",
+      "ja": "アミオダロン",
+      "pt-BR": "amiodarona",
+      "ru": "амиодарон",
+      "zh-Hans": "胺碘酮",
+      "zh-Hant": "胺碘酮"
+    },
+    "Duloxetine": {
+      "ja": "デュロキセチン"
+    },
+    "Felodipine": {
+      "fr": "félodipine",
+      "pt-BR": "felodipina",
+      "zh-Hans": "非洛地平",
+      "es": "felodipina"
+    },
+    "Ritonavir": {
+      "es": "Ritonavir",
+      "fr": "ritonavir",
+      "ja": "リトナビル",
+      "ko": "리토나비르",
+      "pt-BR": "ritonavir",
+      "ru": "ритонавир",
+      "tr": "Ritonavir",
+      "zh-Hans": "利托那韦",
+      "zh-Hant": "利托那韋"
+    },
+    "Calcifediol": {
+      "fr": "calcifédiol monohydraté"
+    },
+    "Cenobamate": {
+      "es": "cenobamato",
+      "fr": "cénobamate",
+      "pt-BR": "cenobamato"
+    },
+    "Imiquimod": {
+      "es": "Imiquimod",
+      "fr": "imiquimod",
+      "ja": "イミキモド",
+      "pt-BR": "imiquimod",
+      "zh-Hans": "咪喹莫特"
+    },
+    "Dipyanone": {
+      "ja": "ジピアノン"
+    },
+    "Clonidine": {
+      "fr": "clonidine"
+    },
+    "Acetazolamide": {
+      "ru": "ацетазоламид",
+      "es": "Acetazolamida",
+      "fr": "acétazolamide",
+      "ja": "アセタゾラミド",
+      "ko": "아세타졸아마이드",
+      "pt-BR": "acetazolamida",
+      "tr": "Asetazolamid",
+      "zh-Hans": "乙酰唑胺",
+      "zh-Hant": "乙醯唑胺"
+    },
+    "Tipiracil": {
+      "fr": "tipiracil",
+      "ja": "チピラシル",
+      "zh-Hans": "替吡嘧啶",
+      "pt-BR": "tipiracilo"
+    },
+    "Setmelanotide": {
+      "es": "setmelanótido",
+      "fr": "Setmélanotide",
+      "pt-BR": "Setmelanotídeo"
+    },
+    "Difelikefalin": {
+      "es": "Difelikefalina",
+      "fr": "difélikéfaline",
+      "ja": "ジフェリケファリン"
+    },
+    "Relugolix": {
+      "fr": "Rélugolix",
+      "es": "Relugolix",
+      "zh-Hans": "瑞盧戈利"
+    },
+    "Venetoclax": {
+      "es": "venetoclax",
+      "fr": "vénétoclax",
+      "ja": "ベネトクラクス",
+      "ru": "венетоклакс",
+      "pt-BR": "Venetoclax",
+      "zh-Hans": "維奈妥拉"
+    },
+    "Doxycycline": {
+      "fr": "doxycycline hydratée"
+    },
+    "Regorafenib": {
+      "fr": "régorafénib monohydraté"
+    },
+    "Ceftobiprole Medocaril": {
+      "fr": "ceftobiprole médocaril sodique",
+      "pt-BR": "ceftobiprol medocarila sódico"
+    },
+    "2C-G-N": {
+      "zh-Hans": "2C-G-N"
+    },
+    "Avacopan": {
+      "fr": "Avacopan",
+      "ja": "アバコパン",
+      "es": "Avacopan",
+      "zh-Hans": "阿伐可泮",
+      "pt-BR": "Avacopan",
+      "ru": "Авакопан"
+    },
+    "Lorlatinib": {
+      "fr": "Lorlatinib",
+      "ja": "ロルラチニブ",
+      "es": "Lorlatinib",
+      "pt-BR": "Lorlatinibe"
+    },
+    "Paclitaxel": {
+      "es": "paclitaxel",
+      "fr": "paclitaxel",
+      "ja": "パクリタキセル",
+      "ko": "파클리탁셀",
+      "pt-BR": "paclitaxel",
+      "ru": "паклитаксел",
+      "tr": "Paklitaksel",
+      "zh-Hans": "紫杉醇",
+      "zh-Hant": "紫杉醇"
+    },
+    "Terbutaline": {
+      "es": "terbutalina",
+      "fr": "terbutaline",
+      "ja": "テルブタリン",
+      "ko": "터부탈린",
+      "pt-BR": "terbutalina",
+      "ru": "тербуталин",
+      "tr": "Terbutalin",
+      "zh-Hans": "特布他林"
+    },
+    "Esomeprazole": {
+      "ja": "エソメプラゾール"
+    },
+    "Medazepam": {
+      "es": "medazepan",
+      "pt-BR": "medazepam",
+      "tr": "Medazepam"
+    },
+    "Betaxolol": {
+      "es": "Betaxolol",
+      "fr": "bétaxolol",
+      "ja": "ベタキソロール",
+      "pt-BR": "betaxolol",
+      "ru": "бетаксолол",
+      "tr": "Betaksolol",
+      "zh-Hans": "倍他洛尔"
+    },
+    "Phenelzine": {
+      "ja": "フェネルジン"
+    },
+    "4-MeO-PCP": {
+      "es": "4-MeO-PCP",
+      "fr": "4-méthoxyphénylcyclidine",
+      "ru": "4-MeO-PCP",
+      "zh-Hans": "4-甲氧基苯環己哌啶",
+      "zh-Hant": "4-甲氧基苯環己呱啶"
+    },
+    "Propyphenazone": {
+      "es": "Propifenazona",
+      "fr": "Propyphénazone",
+      "ja": "イソプロピルアンチピリン",
+      "ko": "이소프로필안티피린",
+      "ru": "Пропифеназон",
+      "zh-Hans": "异丙安替比林",
+      "pt-BR": "propifenazona"
+    },
+    "Eptifibatide": {
+      "fr": "eptifibatide"
+    },
+    "PCE": {
+      "es": "Eticiclidina",
+      "ru": "Этициклидин",
+      "zh-Hans": "乙环利定"
+    },
+    "Glaucine": {
+      "fr": "Glaucine",
+      "ja": "グラウシン"
+    },
+    "Desvenlafaxine": {
+      "fr": "(±)-desvenlafaxine",
+      "ja": "デスベンラファキシン"
+    },
+    "Mirabegron": {
+      "tr": "mirabegron"
+    },
+    "Cefuroxime": {
+      "ja": "セフロキシム"
+    },
+    "Carbidopa": {
+      "es": "Carbidopa",
+      "ja": "カルビドパ",
+      "pt-BR": "Carbidopa",
+      "zh-Hans": "卡比多巴"
+    },
+    "Oxiracetam": {
+      "es": "Oxiracetam",
+      "fr": "oxiracetam",
+      "pt-BR": "oxiracetam"
+    },
+    "Acetylcholine": {
+      "zh-Hans": "乙酰胆碱",
+      "zh-Hant": "乙醯膽鹼",
+      "tr": "asetilkolin",
+      "es": "acetilcolina",
+      "ru": "ацетилхолин",
+      "fr": "acétylcholine",
+      "ja": "アセチルコリン",
+      "ko": "아세틸콜린",
+      "pt-BR": "acetilcolina"
+    },
+    "Salicylic acid": {
+      "es": "ácido salicílico",
+      "fr": "acide salicylique",
+      "ja": "サリチル酸",
+      "pt-BR": "ácido salicílico",
+      "ru": "салициловая кислота",
+      "zh-Hans": "水杨酸",
+      "zh-Hant": "水楊酸"
+    },
+    "GBL": {
+      "fr": "Gamma-butyrolactone",
+      "ja": "γ-ブチロラクトン",
+      "pt-BR": "Gama-butirolactona"
+    },
+    "Droperidol": {
+      "es": "Droperidol",
+      "pt-BR": "droperidol",
+      "tr": "Droperidol"
+    },
+    "Olanzapine": {
+      "fr": "olanzapine"
+    },
+    "Theobromine": {
+      "ja": "テオブロミン"
+    },
+    "Montelukast": {
+      "ja": "モンテルカスト",
+      "es": "montelukast",
+      "tr": "montelukast"
+    },
+    "Norfloxacin": {
+      "es": "Norfloxacino",
+      "fr": "norfloxacine",
+      "ja": "ノルフロキサシン",
+      "pt-BR": "norfloxacino",
+      "ru": "норфлоксацин",
+      "tr": "Norfloksasin",
+      "zh-Hans": "诺氟沙星",
+      "zh-Hant": "諾氟沙星"
+    },
+    "Remifentanil": {
+      "ja": "レミフェンタニル",
+      "es": "remifentanilo"
+    },
+    "Delorazepam": {
+      "fr": "delorazepam",
+      "pt-BR": "Delorazepam"
+    },
+    "Bretazenil": {
+      "es": "Bretazenil",
+      "ja": "ブレタゼニル",
+      "pt-BR": "Bretazenil",
+      "zh-Hans": "溴他西尼"
+    },
+    "Cetrorelix": {
+      "fr": "cétrorélix",
+      "ja": "セトロレリクス",
+      "pt-BR": "Cetrorelix",
+      "es": "Cetrorelix"
+    },
+    "Cyclazodone": {
+      "zh-Hans": "环唑酮"
+    },
+    "Unifiram": {
+      "es": "Unifiram"
+    },
+    "Tesamorelin": {
+      "zh-Hans": "替莫瑞林",
+      "pt-BR": "tesamorelin",
+      "tr": "tesamorelin"
+    },
+    "Thiopropamine": {
+      "zh-Hans": "1-(2-噻吩基)-2-丙胺"
+    },
+    "Fluticasone propionate": {
+      "es": "Propionato de fluticasona",
+      "fr": "propionate de fluticasone",
+      "ja": "フルチカゾンプロピオン酸エステル",
+      "pt-BR": "Propionato de fluticasona",
+      "zh-Hans": "丙酸氟替卡松",
+      "zh-Hant": "丙酸氟替卡鬆"
+    },
+    "METHYL-MMDA-2": {
+      "zh-Hans": "甲基-MMDA-2"
+    },
+    "Ephenidine": {
+      "es": "Efenidina",
+      "zh-Hans": "N-乙基-1,2-二苯基乙胺",
+      "ja": "エフェニジン"
+    },
+    "Edoxaban": {
+      "fr": "édoxaban",
+      "ja": "エドキサバン"
+    },
+    "Valacyclovir": {
+      "fr": "valaciclovir",
+      "ja": "バラシクロビル",
+      "ru": "валацикловир",
+      "zh-Hans": "伐昔洛韦",
+      "zh-Hant": "伐昔洛韋",
+      "es": "valaciclovir",
+      "pt-BR": "valaciclovir"
+    },
+    "Daptomycin": {
+      "es": "daptomicina",
+      "fr": "(2R)-daptomycine",
+      "ja": "ダプトマイシン",
+      "ru": "даптомицин",
+      "tr": "Daptomisin",
+      "zh-Hans": "达托霉素",
+      "pt-BR": "Daptomicina"
+    },
+    "DOI": {
+      "ja": "2,5-ジメトキシ-4-ヨードアンフェタミン",
+      "ru": "2,5-диметокси-4-иодамфетамин",
+      "zh-Hans": "2,5-二甲氧基-4-碘代苯丙胺"
+    },
+    "Mdea": {
+      "es": "MDEA",
+      "fr": "MDEA",
+      "pt-BR": "metilenodioxietilanfetamina",
+      "ru": "MDEA",
+      "zh-Hans": "3,4-亞甲二氧-N-乙基苯丙胺",
+      "zh-Hant": "3,4-亞甲二氧-N-乙基苯丙胺"
+    },
+    "Para-Methoxyamphetamine": {
+      "es": "para-metoxianfetamina",
+      "fr": "4-méthoxyamphétamine",
+      "ja": "パラ-メトキシアンフェタミン",
+      "pt-BR": "para-metoxianfetamina",
+      "ru": "пара-метоксиамфетамин",
+      "zh-Hans": "4-甲氧基安非他命"
+    },
+    "Vitamin B12": {
+      "ja": "シアノコバラミン"
+    },
+    "Cilostazol": {
+      "es": "Cilostazol",
+      "fr": "cilostazol",
+      "ja": "シロスタゾール",
+      "ko": "실로스타졸",
+      "pt-BR": "cilostazol",
+      "ru": "плетал",
+      "zh-Hans": "西洛他唑"
+    },
+    "Apomorphine": {
+      "fr": "apomorphine",
+      "ja": "アポモルヒネ"
+    },
+    "Acamprosate": {
+      "fr": "acamprosate",
+      "ja": "アカンプロセート"
+    },
+    "Balsalazide": {
+      "es": "Balsalazida",
+      "fr": "balsalazide",
+      "pt-BR": "balsalazida"
+    },
+    "Dihydrocodeine": {
+      "ja": "ジヒドロコデイン"
+    },
+    "Bromantane": {
+      "ja": "ブロマンタン"
+    },
+    "Lorazepam": {
+      "es": "lorazepam",
+      "pt-BR": "lorazepam",
+      "tr": "Lorazepam"
+    },
+    "Pentazocine": {
+      "fr": "pentazocine"
+    },
+    "Vinorelbine": {
+      "es": "vinorelbina",
+      "fr": "vinorelbine",
+      "ja": "ビノレルビン",
+      "ko": "비노렐빈",
+      "pt-BR": "Vinorelbina",
+      "ru": "Винорелбин",
+      "tr": "Vinorelbin",
+      "zh-Hans": "长春瑞滨",
+      "zh-Hant": "長春瑞濱"
+    },
+    "Budesonide": {
+      "es": "budesonida",
+      "fr": "budésonide",
+      "pt-BR": "budesonida",
+      "ru": "будесонид",
+      "zh-Hans": "布地奈德",
+      "zh-Hant": "布地奈德"
+    },
+    "Potassium": {
+      "pt-BR": "potássio",
+      "ru": "калий",
+      "es": "potasio",
+      "fr": "potassium",
+      "zh-Hans": "钾",
+      "zh-Hant": "鉀",
+      "ja": "カリウム"
+    },
+    "Aspirin": {
+      "tr": "aspirin"
+    },
+    "Stiripentol": {
+      "fr": "stiripentol",
+      "ja": "スチリペントール",
+      "tr": "Stiripentol",
+      "zh-Hans": "司替戊醇",
+      "es": "Estiripentol",
+      "pt-BR": "Estiripentol"
+    },
+    "Cisplatin": {
+      "fr": "cisplatine",
+      "ja": "シスプラチン",
+      "ko": "시스플라틴",
+      "pt-BR": "cis-platina",
+      "ru": "цисплатин",
+      "zh-Hans": "顺铂",
+      "zh-Hant": "順鉑",
+      "es": "cisplatino",
+      "tr": "sisplatin"
+    },
+    "Sertraline": {
+      "fr": "sertraline"
+    },
+    "Vilazodone": {
+      "fr": "vilazodone",
+      "ja": "ビラゾドン"
+    },
+    "Salbutamol": {
+      "es": "salbutamol",
+      "fr": "salbutamol",
+      "ja": "サルブタモール",
+      "pt-BR": "salbutamol",
+      "tr": "salbutamol"
+    },
+    "Amoxapine": {
+      "fr": "amoxapine"
+    },
+    "Hydroxocobalamin": {
+      "es": "hidroxocobalamina",
+      "fr": "hydroxocobalamine",
+      "ja": "ヒドロキソコバラミン",
+      "ru": "гидроксокобаламин",
+      "tr": "Hidroksokobalamin",
+      "zh-Hans": "羟钴胺",
+      "zh-Hant": "羥鈷胺",
+      "pt-BR": "Hidroxocobalamina (Vitamina B12)",
+      "ko": "하이드록소코발라민"
+    },
+    "Mescaline": {
+      "fr": "mescaline",
+      "ja": "メスカリン"
+    },
+    "Modafinil": {
+      "es": "Modafinilo",
+      "fr": "modafinil",
+      "pt-BR": "modafinil",
+      "tr": "modifil"
+    },
+    "Amifampridine": {
+      "fr": "amifampridine",
+      "ja": "アミファンプリジン",
+      "zh-Hans": "3,4-二氨基吡啶",
+      "es": "Amifampridina",
+      "pt-BR": "amifampridina"
+    },
+    "Rivastigmine": {
+      "es": "Rivastigmina",
+      "fr": "rivastigmine",
+      "ja": "リバスチグミン",
+      "ko": "리바스티그민",
+      "pt-BR": "rivastigmina",
+      "ru": "ривастигмин"
+    },
+    "Gemfibrozil": {
+      "pt-BR": "genfibrozila",
+      "ru": "гемфиброзил",
+      "tr": "Gemfibrozil",
+      "zh-Hans": "吉非貝齊",
+      "zh-Hant": "吉非羅齊",
+      "es": "gemfibrozilo",
+      "fr": "gemfibrozil",
+      "ja": "ゲムフィブロジル"
+    },
+    "Resveratrol": {
+      "es": "Resveratrol",
+      "ja": "レスベラトロール",
+      "pt-BR": "resveratrol",
+      "tr": "Resveratrol"
+    },
+    "Epinastine": {
+      "fr": "(RS)-épinastine",
+      "ja": "エピナスチン",
+      "zh-Hans": "依匹斯汀",
+      "es": "Epinastina"
+    },
+    "5,6-MDO-DMT": {
+      "ja": "5,6-メチレンジオキシ-N,N-ジメチルトリプタミン"
+    },
+    "Alirocumab": {
+      "es": "Alirocumab",
+      "fr": "alirocumab",
+      "ja": "アリロクマブ",
+      "ru": "алирокумаб",
+      "zh-Hans": "阿莫罗布单抗",
+      "pt-BR": "Alirocumab"
+    },
+    "DBT": {
+      "ja": "ジブチルトリプタミン",
+      "ru": "Дибутилтриптамин",
+      "zh-Hans": "N,N-二丁基色胺"
+    },
+    "F-22": {
+      "zh-Hans": "F-22 (药物)"
+    },
+    "PRO-LAD": {
+      "ru": "PRO-LAD",
+      "zh-Hans": "PRO-LAD"
+    },
+    "Fremanezumab": {
+      "es": "fremanezumab",
+      "fr": "fremanezumab",
+      "pt-BR": "fremanezumab",
+      "zh-Hans": "瑞瑪奈珠單抗"
+    },
+    "Leucovorin": {
+      "ja": "フォリン酸"
+    },
+    "Diazepam": {
+      "pt-BR": "Diazepam",
+      "tr": "Diazepam",
+      "es": "diazepam"
+    },
+    "Benzylpenicillin": {
+      "es": "Bencilpenicilina",
+      "fr": "benzylpénicilline",
+      "ja": "ベンジルペニシリン",
+      "pt-BR": "benzilpenicilina",
+      "ru": "бензатина бензилпенициллин",
+      "zh-Hans": "芐基青霉素",
+      "zh-Hant": "芐基青黴素"
+    },
+    "Capsaicin": {
+      "ru": "капсаицин",
+      "es": "capsaicina",
+      "fr": "capsaïcine",
+      "ja": "カプサイシン",
+      "ko": "캡사이신",
+      "pt-BR": "capsaicina",
+      "tr": "Kapsaisin",
+      "zh-Hans": "辣椒素",
+      "zh-Hant": "辣椒素"
+    },
+    "Midazolam": {
+      "pt-BR": "midazolam",
+      "tr": "Midazolam",
+      "es": "midazolam",
+      "fr": "midazolam"
+    },
+    "Atazanavir": {
+      "es": "Atazanavir",
+      "fr": "atazanavir",
+      "ja": "アタザナビル",
+      "ko": "아타자나비르",
+      "pt-BR": "atazanavir",
+      "ru": "атазанавир",
+      "tr": "Atazanavir",
+      "zh-Hans": "阿扎那韦",
+      "zh-Hant": "阿扎那韋"
+    },
+    "Chlorthalidone": {
+      "es": "Clortalidona",
+      "fr": "chlortalidone",
+      "ja": "クロルタリドン",
+      "pt-BR": "Clortalidona",
+      "ru": "хлорталидон",
+      "zh-Hans": "氯苯酮"
+    },
+    "Fosinopril": {
+      "es": "fosinopril",
+      "fr": "fosinopril",
+      "pt-BR": "fosinopril",
+      "ru": "фозиноприл",
+      "zh-Hans": "福辛普利"
+    },
+    "Aceclofenac": {
+      "es": "Aceclofenaco",
+      "fr": "Acéclofénac",
+      "ko": "아세클로페낙",
+      "pt-BR": "aceclofenaco",
+      "ru": "ацеклофенак",
+      "tr": "Aseklofenak",
+      "zh-Hans": "醋氯芬酸"
+    },
+    "Ethylmorphine": {
+      "ja": "エチルモルフィン"
+    },
+    "Quinapril": {
+      "fr": "quinapril",
+      "ja": "キナプリル",
+      "pt-BR": "quinapril",
+      "zh-Hans": "喹那普利",
+      "es": "Quinapril"
+    },
+    "Naratriptan": {
+      "ja": "ナラトリプタン",
+      "tr": "Naratriptan",
+      "fr": "naratriptan"
+    },
+    "Thujone": {
+      "ru": "Туйон",
+      "es": "Tujona",
+      "ja": "ツジョン",
+      "pt-BR": "Tujona",
+      "zh-Hans": "侧柏酮",
+      "fr": "(−)-α-thuyone",
+      "zh-Hant": "側柏酮"
+    },
+    "Moclobemide": {
+      "ja": "モクロベミド"
+    },
+    "Ergotamine": {
+      "es": "ergotamina",
+      "fr": "ergotamine",
+      "ja": "エルゴタミン",
+      "pt-BR": "ergotamina",
+      "ru": "эрготамин",
+      "tr": "ergotamin",
+      "zh-Hans": "邁克寧（又譯麥角胺）",
+      "zh-Hant": "麥角胺"
+    },
+    "Sitagliptin": {
+      "fr": "sitagliptine",
+      "ja": "シタグリプチン",
+      "ru": "ситаглиптин",
+      "tr": "Sitagliptin",
+      "zh-Hans": "西格列汀",
+      "es": "sitagliptina",
+      "pt-BR": "sitagliptina"
+    },
+    "Levothyroxine": {
+      "ja": "レボチロキシン"
+    },
+    "Cyclizine": {
+      "fr": "cyclizine",
+      "ja": "シクリジン"
+    },
+    "Labetalol": {
+      "es": "Labetalol",
+      "fr": "labetalol",
+      "ja": "ラベタロール",
+      "pt-BR": "labetalol",
+      "tr": "Labetalol"
+    },
+    "Bilastine": {
+      "fr": "Bilastine"
+    },
+    "Dabrafenib": {
+      "fr": "dabrafenib",
+      "ja": "ダブラフェニブ",
+      "ru": "дабрафениб",
+      "zh-Hans": "达拉非尼",
+      "zh-Hant": "達拉非尼",
+      "pt-BR": "dabrafenibe"
+    },
+    "Escaline": {
+      "fr": "Escaline",
+      "ja": "エスカリン",
+      "zh-Hans": "乙基麦司卡林"
+    },
+    "Treprostinil": {
+      "es": "Treprostinil",
+      "fr": "tréprostinil",
+      "ja": "トレプロスチニル",
+      "pt-BR": "treprostinila",
+      "tr": "Treprostinil",
+      "zh-Hans": "曲前列环素",
+      "zh-Hant": "曲前列環素"
+    },
+    "Dofetilide": {
+      "fr": "dofétilide",
+      "ja": "ドフェチリド",
+      "zh-Hans": "多非利特",
+      "es": "Dofetilida",
+      "pt-BR": "Dofetilida"
+    },
+    "Dimethocaine": {
+      "ja": "ジメトカイン",
+      "pt-BR": "Dimetocaína",
+      "zh-Hans": "二甲卡因"
+    },
+    "Butorphanol": {
+      "fr": "butorphanol",
+      "ja": "ブトルファノール"
+    },
+    "Prazepam": {
+      "pt-BR": "prazepam"
+    },
+    "Riociguat": {
+      "es": "Riociguat",
+      "fr": "riociguat",
+      "ja": "リオシグアト",
+      "tr": "Riociguat",
+      "pt-BR": "Riociguat"
+    },
+    "Dextropropoxyphene": {
+      "ja": "プロポキシフェン"
+    },
+    "Vitamin C": {
+      "ja": "ビタミンC"
+    },
+    "Octreotide": {
+      "es": "Octreotida",
+      "fr": "octréotide",
+      "ja": "オクトレオチド",
+      "pt-BR": "Octreotida",
+      "ru": "октреотид",
+      "zh-Hans": "善宁",
+      "zh-Hant": "奧曲肽"
+    },
+    "Famciclovir": {
+      "es": "famciclovir",
+      "fr": "famciclovir",
+      "pt-BR": "fanciclovir"
+    },
+    "MMDA": {
+      "ja": "3-メトキシ-4,5-メチレンジオキシアンフェタミン",
+      "ru": "3-метокси-4,5-метилендиоксиамфетамин",
+      "zh-Hans": "3-甲氧基-4,5-亚甲二氧基安非他命"
+    },
+    "ALD-52": {
+      "ru": "ALD-52",
+      "zh-Hans": "ALD-52"
+    },
+    "TMPEA": {
+      "zh-Hans": "2,4,5-三甲氧基苯乙胺"
+    },
+    "Amfonelic acid": {
+      "ja": "アンフォン酸"
+    },
+    "BOHD": {
+      "zh-Hans": "BOHD (药物)"
+    },
+    "2C-B-AN": {
+      "ja": "イソアミニル",
+      "pt-BR": "Isoaminila"
+    },
+    "MT-45": {
+      "zh-Hans": "MT-45"
+    },
+    "Maribavir": {
+      "es": "Maribavir",
+      "fr": "Maribavir",
+      "ja": "マリバビル",
+      "pt-BR": "Maribavir"
+    },
+    "Meclonazepam": {
+      "ja": "メクロナゼパム",
+      "pt-BR": "Meclonazepam",
+      "zh-Hans": "甲氯西泮"
+    },
+    "MDBZ": {
+      "ja": "メチレンジオキシアンフェタミン",
+      "zh-Hans": "3,4-亚甲二氧基-N-苄基苯丙胺"
+    },
+    "Micafungin": {
+      "es": "Mykamine",
+      "fr": "micafungine",
+      "ja": "ミカファンギン",
+      "ko": "미카펑긴",
+      "ru": "Микафунгин",
+      "tr": "Mikafungin",
+      "zh-Hans": "米卡芬净",
+      "zh-Hant": "米卡芬淨",
+      "pt-BR": "Micafungina Sódica"
+    },
+    "Melphalan": {
+      "es": "Melfalán",
+      "fr": "melphalan",
+      "ru": "мелфалан",
+      "zh-Hans": "美法仑",
+      "zh-Hant": "美法侖",
+      "pt-BR": "Melfalana"
+    },
+    "Trifluridine": {
+      "fr": "trifluridine",
+      "ja": "トリフルリジン",
+      "zh-Hans": "三氟胸苷",
+      "pt-BR": "trifluridina",
+      "es": "trifluridina"
+    },
+    "Mavacamten": {
+      "es": "Mavacamten",
+      "fr": "Mavacamten",
+      "ja": "マバカムテン",
+      "pt-BR": "Mavacamten",
+      "tr": "Mavacamten",
+      "zh-Hans": "玛伐凯泰"
+    },
+    "4'-Fluoro-4-methylaminorex": {
+      "ja": "4'-フルオロ-4-メチルアミノレックス"
+    },
+    "Gadopiclenol": {
+      "es": "Gadopiclenol"
+    },
+    "Oritavancin": {
+      "es": "Oritavancina",
+      "fr": "oritavancine",
+      "ru": "оритаванцин",
+      "zh-Hans": "奥利万星",
+      "zh-Hant": "奧利萬星",
+      "pt-BR": "oritavancina"
+    },
+    "Norelgestromin": {
+      "fr": "norelgestromine",
+      "pt-BR": "norelgestromina"
+    },
+    "Methylliberine": {
+      "ja": "メチルリベリン",
+      "zh-Hans": "甲基大果咖啡碱"
+    },
+    "Chlorhexidine": {
+      "es": "clorhexidina",
+      "fr": "chlorhexidine",
+      "ja": "クロルヘキシジン",
+      "pt-BR": "clorexidina",
+      "ru": "хлоргексидин",
+      "zh-Hans": "氯己定",
+      "zh-Hant": "氯己定"
+    },
+    "Givosiran": {
+      "es": "Givosiran",
+      "fr": "givosiran",
+      "ja": "ギボシラン",
+      "zh-Hans": "吉沃西蘭"
+    },
+    "Cisatracurium": {
+      "fr": "cisatracurium"
+    },
+    "Hydromorphone": {
+      "fr": "hydromorphone",
+      "ja": "ヒドロモルフォン"
+    },
+    "5F-PB-22": {
+      "ja": "5F-PB-22"
+    },
+    "ALEPH-7": {
+      "fr": "2,5-diméthoxy-4-propylthioamphétamine"
+    },
+    "4-AcO-MET": {
+      "zh-Hans": "4-乙酰氧基-N-甲基-N-乙基色胺"
+    },
+    "Ab-chminaca": {
+      "ja": "AB-CHMINACA"
+    },
+    "3-MeO-PCE": {
+      "es": "3-MeO-PCE"
+    },
+    "4-CMC": {
+      "zh-Hans": "4-氯甲卡西酮"
+    },
+    "Larotrectinib": {
+      "es": "Larotrectinib",
+      "fr": "larotrectinib",
+      "ja": "ラロトレクチニブ",
+      "zh-Hans": "拉羅替尼",
+      "ru": "Ларотректиниб"
+    },
+    "Bosentan": {
+      "fr": "bosentan monohydraté",
+      "ja": "ボセンタン水和物",
+      "ru": "бозентан гидрат"
+    },
+    "Ketoconazole": {
+      "ja": "レボケトコナゾール"
+    },
+    "Dasatinib": {
+      "fr": "dasatinib monohydraté",
+      "ja": "ダサチニブ一水和物"
+    },
+    "Ivosidenib": {
+      "fr": "ivosidénib",
+      "ja": "イボシデニブ",
+      "es": "ivosidenib",
+      "tr": "ıvosidenib"
+    },
+    "Enclomiphene": {
+      "ja": "エンクロミフェン"
+    },
+    "Flunisolide": {
+      "fr": "flunisolide hémihydraté"
+    },
+    "Lumasiran": {
+      "zh-Hans": "盧馬西蘭",
+      "es": "lumasiran",
+      "pt-BR": "lumasiran",
+      "tr": "Lumasiran"
+    },
+    "Bimatoprost": {
+      "es": "Bimatoprost",
+      "fr": "bimatoprost",
+      "ja": "ビマトプロスト",
+      "pt-BR": "bimatoprosta",
+      "ru": "биматопрост",
+      "zh-Hans": "比馬前列素"
+    },
+    "Ketobemidone": {
+      "ja": "ケトベミドン"
+    },
+    "Fenoprofen": {
+      "ja": "フェノプロフェン",
+      "tr": "Fenoprofen"
+    },
+    "Xylometazoline": {
+      "es": "Xilometazolina",
+      "fr": "xylometazoline",
+      "ja": "キシロメタゾリン",
+      "ko": "크실로메타졸린",
+      "pt-BR": "xilometazolina",
+      "ru": "Ксилометазолин",
+      "tr": "Ksilometazolin",
+      "zh-Hans": "赛洛唑啉"
+    },
+    "Sirolimus": {
+      "es": "sirólimus",
+      "fr": "sirolimus",
+      "ja": "ラパマイシン",
+      "ko": "시롤리무스",
+      "pt-BR": "Sirolimus",
+      "ru": "сиролимус",
+      "tr": "Sirolimus",
+      "zh-Hans": "雷帕霉素"
+    },
+    "Halothane": {
+      "fr": "halothane",
+      "es": "halotano",
+      "pt-BR": "halotano",
+      "ru": "галотан",
+      "zh-Hans": "氟烷"
+    },
+    "Vitamin D2": {
+      "ru": "эргокальциферол",
+      "es": "ergocalciferol",
+      "fr": "ergocalciférol",
+      "ja": "エルゴカルシフェロール",
+      "ko": "에르고칼시페롤",
+      "pt-BR": "ergocalciferol",
+      "tr": "Ergokalsiferol",
+      "zh-Hans": "麦角钙化醇"
+    },
+    "Acyclovir": {
+      "ru": "ацикловир",
+      "es": "aciclovir",
+      "fr": "aciclovir",
+      "ja": "アシクロビル",
+      "pt-BR": "aciclovir",
+      "zh-Hans": "阿昔洛韦",
+      "zh-Hant": "阿昔洛韋"
+    },
+    "Torsemide": {
+      "ja": "トラセミド"
+    },
+    "Alendronate": {
+      "es": "Ácido alendrónico",
+      "fr": "acide alendronique",
+      "ja": "アレンドロン酸",
+      "pt-BR": "alendronato de sódio",
+      "zh-Hans": "阿仑膦酸盐",
+      "zh-Hant": "阿侖膦酸鹽"
+    },
+    "Felbamate": {
+      "fr": "felbamate",
+      "ja": "フェルバメート"
+    },
+    "Bromazepam": {
+      "es": "bromazepam",
+      "pt-BR": "bromazepam",
+      "tr": "Bromazepam"
+    },
+    "Green Tea Extract": {
+      "zh-Hans": "绿茶",
+      "zh-Hant": "綠茶",
+      "es": "té verde",
+      "fr": "thé vert",
+      "ja": "緑茶",
+      "ko": "녹차",
+      "pt-BR": "chá verde",
+      "tr": "yeşil çay"
+    },
+    "Belladonna": {
+      "pt-BR": "Atropa belladonna",
+      "zh-Hant": "顛茄",
+      "ru": "белладонна",
+      "ja": "ベラドンナ",
+      "zh-Hans": "颠茄",
+      "es": "Atropa belladonna",
+      "fr": "belladone"
+    },
+    "Ibandronate": {
+      "es": "Ácido ibandrónico",
+      "fr": "acide ibandronique",
+      "ja": "イバンドロン酸",
+      "ru": "Ибандроновая кислота",
+      "zh-Hans": "伊班膦酸",
+      "pt-BR": "ácido ibandrônico"
+    },
+    "Rocuronium": {
+      "es": "Rocuronio",
+      "fr": "rocuronium",
+      "ja": "ロクロニウム",
+      "ko": "로쿠로늄",
+      "pt-BR": "rocuronio",
+      "ru": "рокуроний",
+      "zh-Hans": "羅庫諾林"
+    },
+    "Melanotan II": {
+      "zh-Hans": "美拉諾坦 II",
+      "es": "melanotan II",
+      "fr": "melanotan II"
+    },
+    "Sibutramine": {
+      "fr": "(RS)-sibutramine",
+      "ja": "シブトラミン"
+    },
+    "Tolterodine": {
+      "es": "tolterodina",
+      "fr": "toltérodine",
+      "ja": "トルテロジン",
+      "pt-BR": "tolterodina",
+      "zh-Hans": "托特罗定",
+      "zh-Hant": "托特羅定"
+    },
+    "Prednisone": {
+      "ru": "преднизон",
+      "es": "Prednisona",
+      "fr": "prednisone",
+      "ja": "プレドニゾン",
+      "pt-BR": "Prednisona",
+      "zh-Hans": "强的松",
+      "zh-Hant": "強的松"
+    },
+    "DOM": {
+      "es": "Dimetoxianfetamina",
+      "fr": "2,5-Diméthoxy-4-méthylamphétamine",
+      "ja": "2,5-ジメトキシ-4-メチルアンフェタミン",
+      "pt-BR": "Dimetoxianfetamina",
+      "ru": "2,5-Диметокси-4-метиламфетамин",
+      "zh-Hans": "2,5-二甲氧基-4-甲基安非他命"
+    },
+    "Triamterene": {
+      "es": "Triamtereno",
+      "fr": "triamtérène",
+      "pt-BR": "triantereno",
+      "zh-Hans": "氨苯蝶啶"
+    },
+    "2C-B": {
+      "es": "2C-B",
+      "fr": "2C-B",
+      "pt-BR": "2C-B",
+      "ru": "2C-B",
+      "tr": "2C-B",
+      "zh-Hans": "2C-B"
+    },
+    "Abacavir": {
+      "es": "abacavir",
+      "fr": "abacavir",
+      "ja": "アバカビル",
+      "ko": "아바카비르",
+      "pt-BR": "abacavir",
+      "zh-Hans": "阿巴卡韦",
+      "zh-Hant": "阿巴卡韋",
+      "ru": "абакавир",
+      "tr": "abakavir"
+    },
+    "2C-T-2": {
+      "fr": "2C-T-2",
+      "ru": "2C-T-2",
+      "zh-Hans": "2C-T-2"
+    },
+    "Ketotifen": {
+      "ja": "ケトチフェン",
+      "tr": "Ketotifen"
+    },
+    "Sofosbuvir": {
+      "es": "sofosbuvir",
+      "fr": "sofosbuvir",
+      "ja": "ソホスブビル",
+      "pt-BR": "sofosbuvir",
+      "ru": "софосбувир",
+      "tr": "Sofosbuvir",
+      "zh-Hans": "索磷布韦",
+      "zh-Hant": "索磷布韋"
+    },
+    "DMAA": {
+      "es": "Dmaa",
+      "fr": "méthylhexanamine",
+      "ja": "メチルヘキサナミン",
+      "pt-BR": "Dimetilamilamina",
+      "ru": "метилгексанамин",
+      "zh-Hans": "甲基己胺"
+    },
+    "Apremilast": {
+      "es": "Apremilast",
+      "fr": "aprémilast",
+      "ja": "アプレミラスト",
+      "pt-BR": "Apremilast",
+      "ru": "апремиласт",
+      "tr": "Apremilast",
+      "zh-Hans": "阿普密蘭特"
+    },
+    "Tofisopam": {
+      "pt-BR": "Tofisopam",
+      "ru": "Тофизопам",
+      "tr": "Tofizopam",
+      "fr": "tofisopam"
+    },
+    "Salsalate": {
+      "ja": "サルサレート",
+      "zh-Hans": "双水杨酯",
+      "pt-BR": "salsalato",
+      "es": "salsalato",
+      "fr": "salsalate"
+    },
+    "Travoprost": {
+      "es": "Travoprost",
+      "fr": "travoprost",
+      "pt-BR": "Travoprost"
+    },
+    "NMH": {
+      "fr": "N-méthyl-N-nitrosourée",
+      "ja": "N-ニトロソ-N-メチル尿酸",
+      "ru": "N-Нитрозо-N-метилмочевина",
+      "zh-Hans": "N-亞硝基-N-甲基尿素"
+    },
+    "Glipizide": {
+      "zh-Hans": "格列吡嗪",
+      "fr": "glipizide",
+      "ru": "глипизид",
+      "es": "glipizida",
+      "pt-BR": "glipizida"
+    },
+    "Phenmetrazine": {
+      "ja": "フェンメトラジン"
+    },
+    "Coluracetam": {
+      "es": "Coluracetam",
+      "fr": "Coluracetam",
+      "ja": "コルラセタム"
+    },
+    "5-MeO-DMT": {
+      "es": "5-MeO-DMT",
+      "fr": "5-MeO-DMT",
+      "ja": "5-メトキシ-N,N-ジメチルトリプタミン",
+      "pt-BR": "5-MeO-DMT",
+      "ru": "5-MeO-DMT",
+      "tr": "5-MeO-DMT",
+      "zh-Hans": "5-甲氧基二甲基色胺"
+    },
+    "Granisetron": {
+      "fr": "granisétron",
+      "pt-BR": "Granisetrona",
+      "tr": "Granisetron",
+      "zh-Hans": "格拉司琼",
+      "zh-Hant": "格拉司瓊",
+      "es": "Granisetrón"
+    },
+    "Rifampin": {
+      "fr": "rifampicine",
+      "ja": "リファンピシン",
+      "ko": "리팜피신",
+      "pt-BR": "rifampicina",
+      "ru": "рифампицин",
+      "tr": "Rifampisin",
+      "zh-Hans": "利福平",
+      "zh-Hant": "利福平",
+      "es": "rifampicina"
+    },
+    "Isoniazid": {
+      "es": "Isoniacida",
+      "fr": "isoniazide",
+      "ja": "イソニアジド",
+      "ko": "이소니아지드",
+      "pt-BR": "isoniazida",
+      "ru": "изониазид",
+      "tr": "İzoniazid",
+      "zh-Hans": "异烟肼",
+      "zh-Hant": "異煙肼"
+    },
+    "4,5-MDO-DiPT": {
+      "ru": "4,5-MDO-DiPT"
+    },
+    "MDPH": {
+      "ja": "3,4-メチレンジオキシフェンテルミン"
+    },
+    "Neb": {
+      "ja": "N-エチルブフェドロン"
+    },
+    "Inclisiran": {
+      "es": "Inclisiran",
+      "fr": "Inclisiran",
+      "ru": "Инклисиран",
+      "pt-BR": "Inclisirana",
+      "zh-Hans": "英克西蘭"
+    },
+    "Olsalazine": {
+      "es": "olsalazina",
+      "fr": "olsalazine",
+      "pt-BR": "olsalazina"
+    },
+    "RK-0202": {
+      "es": "acetilcisteína",
+      "fr": "acétylcystéine",
+      "ja": "アセチルシステイン",
+      "ko": "아세틸시스테인",
+      "pt-BR": "acetilcisteína",
+      "ru": "ацетилцистеин",
+      "zh-Hans": "乙醯半胱氨酸",
+      "tr": "asetilsistein"
+    },
+    "DMT": {
+      "ru": "диметилтриптамин",
+      "es": "Dimetiltriptamina",
+      "fr": "Diméthyltryptamine",
+      "ja": "ジメチルトリプタミン",
+      "pt-BR": "Dimetiltriptamina",
+      "tr": "Dimetiltriptamin",
+      "zh-Hans": "二甲基色胺",
+      "zh-Hant": "二甲基色胺",
+      "ko": "다이메틸트립타민"
+    },
+    "Hydrocortisone": {
+      "fr": "cortisol"
+    },
+    "2-Fluoroamphetamine": {
+      "pt-BR": "2-Fluoroanfetamina",
+      "ru": "2-Фторамфетамин"
+    },
+    "Butylone": {
+      "fr": "Butylone",
+      "ru": "бутилон"
+    },
+    "Hydergine": {
+      "es": "Mesilato ergoloide",
+      "fr": "mésilate de DIHYDROERGOTOXINE",
+      "ja": "エルゴロイド",
+      "pt-BR": "Codergocrina",
+      "ru": "Дигидроэрготоксин"
+    },
+    "Dipipanone": {
+      "es": "Dipipanona",
+      "ja": "ジピパノン",
+      "ru": "Дипипанон",
+      "zh-Hans": "二苯哌己酮",
+      "zh-Hant": "二苯呱己酮"
+    },
+    "Prednicarbate": {
+      "zh-Hans": "潑尼卡酯",
+      "pt-BR": "prednicarbato",
+      "es": "prednicarbato",
+      "ru": "предникарбат"
+    },
+    "25I-NBOH": {
+      "pt-BR": "25I-NBOH",
+      "ru": "25I-NBOH"
+    },
+    "5-IT": {
+      "fr": "5-(2-aminopropyl)indole",
+      "zh-Hans": "5-(2-氨基丙基)吲哚"
+    },
+    "BOH": {
+      "ja": "BOH（薬物）",
+      "zh-Hans": "BOH (药物)"
+    },
+    "Buphedrone": {
+      "ja": "ブフェドロン"
+    },
+    "Deferasirox": {
+      "es": "deferasirox",
+      "fr": "déférasirox",
+      "ja": "デフェラシロクス",
+      "pt-BR": "Deferasirox",
+      "ru": "деферазирокс",
+      "tr": "Deferasiroks",
+      "zh-Hans": "地拉罗司",
+      "zh-Hant": "地拉羅司"
+    },
+    "Dexlansoprazole": {
+      "fr": "dexlansoprazole",
+      "ja": "デキスランソプラゾール",
+      "pt-BR": "Dexlansoprazol",
+      "zh-Hans": "埃索美拉唑鎂",
+      "es": "Dexlansoprazol"
+    },
+    "Olaparib": {
+      "es": "Olaparib",
+      "fr": "olaparib",
+      "ja": "オラパリブ",
+      "pt-BR": "Olaparib",
+      "tr": "Olaparib",
+      "zh-Hans": "令癌莎"
+    },
+    "Olodaterol": {
+      "es": "Olodaterol",
+      "fr": "Olodaterol",
+      "ja": "オロダテロール",
+      "pt-BR": "Olodaterol"
+    },
+    "2-Methylamphetamine": {
+      "ja": "オルテタミン",
+      "pt-BR": "Ortetamina",
+      "zh-Hans": "奧替他明"
+    },
+    "5-MeO-DALT": {
+      "zh-Hans": "5-MeO-DALT",
+      "fr": "5-MeO-DALT"
+    },
+    "3-HO-PCP": {
+      "es": "3-HO-PCP",
+      "zh-Hans": "3-羥基苯環己哌啶"
+    },
+    "Dulaglutide": {
+      "fr": "dulaglutide",
+      "ja": "デュラグルチド"
+    },
+    "Tolibut": {
+      "ja": "トリビュート"
+    },
+    "Darolutamide": {
+      "es": "Darolutamida",
+      "fr": "darolutamide",
+      "tr": "Darolutamid",
+      "pt-BR": "Darolutamida"
+    },
+    "Diclofenac Epolamine": {
+      "fr": "épolamine de diclofénac"
+    },
+    "Tacrolimus": {
+      "fr": "tacrolimus monohydraté"
+    },
+    "Valerylfentanyl": {
+      "ja": "バレリルフェンタニル",
+      "zh-Hans": "戊酰芬太尼"
+    },
+    "2-MAPB": {
+      "zh-Hans": "2-MAPB"
+    },
+    "Netarsudil": {
+      "es": "Netarsudil",
+      "fr": "Nétarsudil",
+      "ru": "Нетарсудил"
+    },
+    "4-Methylphenmetrazine": {
+      "ja": "4-メチルフェンメトラジン"
+    },
+    "1V-LSD": {
+      "zh-Hans": "1V-LSD"
+    },
+    "Fentanyl": {
+      "fr": "fentanyl"
+    },
+    "Rufinamide": {
+      "es": "Rufinamida",
+      "fr": "rufinamide",
+      "ja": "ルフィナミド",
+      "pt-BR": "Rufinamida",
+      "tr": "Rufinamid"
+    },
+    "Lercanidipine": {
+      "es": "Lercanidipino",
+      "fr": "lercanidipine",
+      "ko": "레르카니디핀",
+      "tr": "Lerkanidipin",
+      "zh-Hans": "樂卡地平",
+      "pt-BR": "Lercanidipina"
+    },
+    "Pyrovalerone": {
+      "ja": "ピロバレロン"
+    },
+    "Benzoyl Peroxide": {
+      "es": "peróxido de benzoílo",
+      "fr": "peroxyde de benzoyle",
+      "ja": "過酸化ベンゾイル",
+      "pt-BR": "peróxido de benzoílo",
+      "ru": "бензоилпероксид",
+      "tr": "Benzoil Peroksit",
+      "zh-Hans": "过氧化苯甲酰",
+      "zh-Hant": "過氧化苯甲醯"
+    },
+    "Memantine": {
+      "ja": "メマンチン"
+    },
+    "Meloxicam": {
+      "es": "Meloxicam",
+      "pt-BR": "meloxicam"
+    },
+    "Sunitinib": {
+      "fr": "sunitinib",
+      "ja": "スニチニブ",
+      "ko": "수니티닙",
+      "pt-BR": "sunitinib",
+      "ru": "сунитиниб",
+      "zh-Hans": "舒尼替尼",
+      "es": "sunitinib"
+    },
+    "Pioglitazone": {
+      "es": "pioglitazona",
+      "fr": "(RS)-pioglitazone",
+      "ja": "ピオグリタゾン",
+      "pt-BR": "pioglitazona",
+      "ru": "пиоглитазон",
+      "zh-Hans": "吡格列酮"
+    },
+    "Ifosfamide": {
+      "fr": "ifosfamide"
+    },
+    "Alprazolam": {
+      "pt-BR": "alprazolam",
+      "tr": "alprazolam",
+      "es": "Alprazolam",
+      "fr": "alprazolam"
+    },
+    "Phenobarbital": {
+      "es": "fenobarbital"
+    },
+    "Indomethacin": {
+      "ru": "индометацин",
+      "es": "indometacina",
+      "fr": "indométacine",
+      "ja": "インドメタシン",
+      "pt-BR": "indometacina",
+      "zh-Hans": "吲哚美辛",
+      "zh-Hant": "吲哚美辛"
+    },
+    "Piracetam": {
+      "es": "piracetam",
+      "fr": "piracetam",
+      "pt-BR": "piracetam"
+    },
+    "Trazodone": {
+      "fr": "trazodone",
+      "ja": "トラゾドン"
+    },
+    "Bisoprolol": {
+      "pt-BR": "bisoprolol",
+      "tr": "Bisoprolol",
+      "es": "Bisoprolol",
+      "fr": "bisoprolol"
+    },
+    "Tetrabenazine": {
+      "es": "Tetrabenazina",
+      "fr": "Tétrabénazine",
+      "ja": "テトラベナジン",
+      "pt-BR": "tetrabenazina",
+      "ru": "тетрабеназин",
+      "zh-Hans": "丁苯那嗪",
+      "tr": "Tetrabenazin"
+    },
+    "Cromolyn": {
+      "ja": "クロモグリク酸"
+    },
+    "Atovaquone": {
+      "fr": "atovaquone",
+      "ja": "アトバコン",
+      "ko": "아토바쿠온",
+      "pt-BR": "atovaquona",
+      "ru": "Атовакуон",
+      "tr": "Atovakuon",
+      "zh-Hans": "阿托喹酮",
+      "es": "Atovacuona"
+    },
+    "Daunorubicin": {
+      "es": "Daunorrubicina",
+      "fr": "daunorubicine",
+      "ja": "ダウノルビシン",
+      "ko": "다우노루비신",
+      "pt-BR": "daunomicina",
+      "ru": "даунорубицин",
+      "tr": "Daunorubisin",
+      "zh-Hans": "道诺霉素",
+      "zh-Hant": "道諾黴素"
+    },
+    "Azelastine": {
+      "ja": "アゼラスチン"
+    },
+    "Phentolamine": {
+      "fr": "phentolamine",
+      "ja": "フェントラミン"
+    },
+    "Pyrimethamine": {
+      "es": "pirimetamina",
+      "fr": "pyriméthamine",
+      "ja": "ピリメタミン",
+      "ko": "피리메타민",
+      "pt-BR": "pirimetamina",
+      "tr": "Pirimetamin",
+      "zh-Hans": "乙胺嘧啶",
+      "zh-Hant": "乙胺嘧啶",
+      "ru": "Пириметамин"
+    },
+    "Methotrexate": {
+      "es": "Metotrexato",
+      "fr": "méthotrexate",
+      "ja": "メトトレキサート",
+      "ko": "메토트렉세이트",
+      "pt-BR": "metotrexato",
+      "ru": "метотрексат",
+      "tr": "Metotreksat",
+      "zh-Hans": "氨甲蝶呤",
+      "zh-Hant": "氨甲蝶呤"
+    },
+    "Etomidate": {
+      "ja": "エトミデート"
+    },
+    "Hydroquinone": {
+      "ru": "гидрохинон",
+      "es": "hidroquinona",
+      "fr": "hydroquinone",
+      "ja": "ヒドロキノン",
+      "ko": "하이드로퀴논",
+      "pt-BR": "hidroquinona",
+      "tr": "hidrokuinon",
+      "zh-Hans": "对苯二酚",
+      "zh-Hant": "對苯二酚"
+    },
+    "3,4-Methylenedioxyamphetamine": {
+      "ja": "3,4-メチレンジオキシアンフェタミン"
+    },
+    "4-HO-DiPT": {
+      "fr": "4-HO-DiPT",
+      "zh-Hans": "4-羟二异丙基色胺"
+    },
+    "Perindopril": {
+      "fr": "périndopril",
+      "ja": "ペリンドプリル",
+      "ko": "페린도프릴",
+      "pt-BR": "Perindopril",
+      "ru": "периндоприл",
+      "zh-Hans": "培哚普利",
+      "zh-Hant": "perindopril",
+      "es": "Perindopril"
+    },
+    "Idelalisib": {
+      "zh-Hans": "伊德利塞",
+      "pt-BR": "idelalisibe",
+      "es": "Idelalisib",
+      "fr": "idelalisib",
+      "ru": "иделалиcиб"
+    },
+    "Macitentan": {
+      "es": "Macitentan",
+      "fr": "macitentan",
+      "ja": "マシテンタン",
+      "pt-BR": "macitentana"
+    },
+    "Mdmeoet": {
+      "ja": "メチレンジオキシメトキシエチルアンフェタミン"
+    },
+    "Nicomorphine": {
+      "ja": "ニコモルヒネ"
+    },
+    "Vandetanib": {
+      "fr": "vandétanib",
+      "ja": "バンデタニブ",
+      "zh-Hans": "范得他尼",
+      "zh-Hant": "範得他尼",
+      "pt-BR": "vandetanibe",
+      "es": "vandetanib"
+    },
+    "Vorapaxar": {
+      "es": "Vorapaxar",
+      "fr": "vorapaxar",
+      "ja": "ボラパキサル",
+      "pt-BR": "vorapaxar"
+    },
+    "NSI-189": {
+      "ru": "NSI-189",
+      "zh-Hans": "NSI-189"
+    },
+    "ALEPH-2": {
+      "zh-Hans": "阿列夫-2"
+    },
+    "Prochlorperazine": {
+      "fr": "prochlorpérazine"
+    },
+    "2C-EF": {
+      "fr": "Fluoroéthane",
+      "pt-BR": "Fluoreto de etila",
+      "ru": "Фторэтан",
+      "zh-Hans": "氟乙烷"
+    },
+    "Mequitazine": {
+      "fr": "méquitazine",
+      "ja": "メキタジン",
+      "pt-BR": "mequitazina"
+    },
+    "4-AcO-DiPT": {
+      "fr": "4-AcO-DiPT",
+      "zh-Hans": "4-AcO-DiPT"
+    },
+    "Darunavir": {
+      "es": "Darunavir",
+      "fr": "darunavir",
+      "ja": "ダルナビル",
+      "ko": "다루나비르",
+      "pt-BR": "Darunavir",
+      "ru": "дарунавир",
+      "tr": "Darunavir",
+      "zh-Hans": "达芦那韦",
+      "zh-Hant": "達蘆那韋"
+    },
+    "Loteprednol Etabonate": {
+      "ja": "ロテプレドノール",
+      "pt-BR": "Loteprednol",
+      "fr": "lotéprednol",
+      "es": "Loteprednol"
+    },
+    "Epinephrine": {
+      "ja": "アドレナリン"
+    },
+    "Propofol": {
+      "fr": "propofol",
+      "pt-BR": "propofol",
+      "es": "propofol",
+      "tr": "propofol"
+    },
+    "Gidazepam": {
+      "ja": "ギダゼパム",
+      "pt-BR": "Gidazepam"
+    },
+    "2-FMA": {
+      "pt-BR": "2-flurometanfetamina",
+      "ja": "2-フルオロメタンフェタミン"
+    },
+    "2C-B-FLY": {
+      "ru": "2C-B-FLY"
+    },
+    "3-Fluoroethamphetamine": {
+      "pt-BR": "3-Fluoroetanfetamina"
+    },
+    "5-MAPB": {
+      "zh-Hans": "5-MAPB",
+      "fr": "5-MAPB"
+    },
+    "5-MeO-TMT": {
+      "ru": "5-MeO-TMT"
+    },
+    "AM-2233": {
+      "zh-Hans": "AM-2233"
+    },
+    "A-pbp": {
+      "ja": "Α-ピロリジノブチオフェノン",
+      "zh-Hans": "Α-吡咯烷基苯丁酮"
+    },
+    "BOM": {
+      "zh-Hans": "BOM (药物)"
+    },
+    "CX-516": {
+      "es": "CX-516"
+    },
+    "DMMDA": {
+      "ru": "DMMDA"
+    },
+    "Eflornithine": {
+      "es": "Eflornitina",
+      "fr": "(RS)-éflornithine",
+      "ja": "エフロルニチン",
+      "ko": "에플로르니틴",
+      "tr": "Eflornitin",
+      "zh-Hans": "二氟甲基鸟氨酸",
+      "zh-Hant": "二氟甲基鳥氨酸",
+      "pt-BR": "Eflornitina"
+    },
+    "Temozolomide": {
+      "ru": "темозоломид",
+      "es": "temozolomida",
+      "fr": "témozolomide",
+      "ja": "テモゾロミド",
+      "ko": "테모졸로마이드",
+      "tr": "temodal",
+      "zh-Hans": "替莫唑胺",
+      "pt-BR": "temozolomida"
+    },
+    "Raloxifene": {
+      "es": "Raloxifeno",
+      "fr": "raloxifène",
+      "ja": "ラロキシフェン",
+      "ko": "랄록시펜",
+      "pt-BR": "raloxifeno",
+      "tr": "Raloksifen",
+      "zh-Hans": "雷洛昔芬"
+    },
+    "Prazosin": {
+      "ja": "プラゾシン",
+      "tr": "Prazosin"
+    },
+    "Ozanimod": {
+      "es": "Ozanimod",
+      "fr": "ozanimod"
+    },
+    "4-Methoxybutyrfentanyl": {
+      "ja": "4-メトキシブチルフェンタニル"
+    },
+    "Opicapone": {
+      "es": "Opicapona",
+      "fr": "Opicapone",
+      "pt-BR": "opicapona"
+    },
+    "Relebactam": {
+      "fr": "rélébactam monohydraté"
+    },
+    "Fenethylline": {
+      "ja": "フェネチリン"
+    },
+    "Cloniprazepam": {
+      "ja": "クロニプラゼパム"
+    },
+    "Tetrahydrofuran-fentanyl": {
+      "ja": "テトラヒドロフラニルフェンタニル",
+      "zh-Hans": "四氢呋喃芬太尼"
+    },
+    "4-HO-EPT": {
+      "pt-BR": "4-HO-EPT"
+    },
+    "Bromazolam": {
+      "pt-BR": "Bromazolam"
+    },
+    "Isotonitazene": {
+      "ja": "イソトニタゼン",
+      "es": "Isotonitazeno",
+      "zh-Hans": "N,N-二乙基-2-(2-(4-异丙氧基苯基)-5-硝基-1H苯并[d]咪唑-1-基)-1-乙胺"
+    },
+    "Flubrotizolam": {
+      "zh-Hans": "氟替唑仑",
+      "ja": "フルブロチゾラム"
+    },
+    "Pemigatinib": {
+      "es": "Pemigatinib",
+      "fr": "Pemigatinib",
+      "ja": "ペミガチニブ",
+      "tr": "Pemigatinib"
+    },
+    "Berotralstat": {
+      "es": "Berotralstat",
+      "fr": "Berotralstat",
+      "ja": "ベロトラルスタット"
+    },
+    "3-Me-PCP": {
+      "zh-Hans": "3-甲基苯环己哌啶",
+      "ja": "3-メチル-PCP"
+    },
+    "3F-PiHP": {
+      "ja": "3F-PiHP"
+    },
+    "Zilucoplan": {
+      "fr": "Zilucoplan"
+    },
+    "Vornorexant": {
+      "ja": "ボルノレキサント"
+    },
+    "ADB-BUTINACA": {
+      "zh-Hans": "ADB-BUTINACA"
+    },
+    "Bupivacaine": {
+      "es": "bupivacaína",
+      "fr": "(RS)-bupivacaïne",
+      "ja": "ブピバカイン",
+      "pt-BR": "bupivacaína",
+      "ru": "бупивакаин",
+      "zh-Hans": "布比卡因",
+      "zh-Hant": "布比卡因"
+    },
+    "Cetirizine": {
+      "ja": "セチリジン"
+    },
+    "Metyrapone": {
+      "es": "Metirapona",
+      "fr": "Métyrapone",
+      "ja": "メチラポン",
+      "ko": "메티라폰",
+      "zh-Hans": "美替拉酮",
+      "pt-BR": "metirapona"
+    },
+    "Methoxetamine": {
+      "es": "Metoxetamina",
+      "ja": "メトキセタミン",
+      "zh-Hans": "2-(3-甲氧基苯基)-2-乙胺環己酮",
+      "zh-Hant": "methoxetamine"
+    },
+    "Tiagabine": {
+      "es": "Tiagabina",
+      "fr": "tiagabine",
+      "ja": "チアガビン",
+      "pt-BR": "tiagabina",
+      "ru": "Тиагабин"
+    },
+    "Zafirlukast": {
+      "es": "zafirlukast",
+      "pt-BR": "zafirlucaste",
+      "fr": "Zafirlukast"
+    },
+    "Idarubicin": {
+      "ja": "イダルビシン"
+    },
+    "Ketorolac": {
+      "es": "Ketorolaco",
+      "fr": "kétorolac",
+      "ja": "ケトロラク",
+      "pt-BR": "cetorolaco de trometamina",
+      "ru": "кеторолак",
+      "zh-Hans": "克多炎"
+    },
+    "Clotiazepam": {
+      "pt-BR": "Clotiazepam"
+    }
+  }
+}

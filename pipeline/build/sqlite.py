@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — sh
 
 import collision_registry  # noqa: E402
 import dose_gates  # noqa: E402
+import open_pharma_v7  # noqa: E402
 import product_codes as product_code_keys  # noqa: E402
 import psid  # noqa: E402
 import row_citations  # noqa: E402
@@ -484,6 +485,65 @@ SOURCES = [
         "freeodwiki",
         "FreeOD Wiki",
         "Chinese-language community wiki at freeodwiki.org. CC BY-SA 4.0.",
+    ),
+    # Commercial-safe open pharmaceutical & regulatory registries (Schema v7, 2026-12 pass).
+    # Appended at the end so existing recreational/literature source priority ranks stay unchanged.
+    (
+        "fda-gsrs",
+        "FDA GSRS",
+        "FDA Global Substance Registration System (openFDA other/substance). US Public Domain / CC0 1.0.",
+    ),
+    (
+        "openfda-ndc",
+        "openFDA NDC",
+        "U.S. FDA National Drug Code Directory (openFDA drug/ndc). US Public Domain / CC0 1.0.",
+    ),
+    (
+        "openfda-moa",
+        "openFDA Labels",
+        "Structured pharmacologic classes from openFDA drug labeling. US Public Domain / CC0 1.0.",
+    ),
+    (
+        "fda-ddi-table",
+        "FDA Clinical DDI Table",
+        "FDA Drug Development and Drug Interactions table (ICH M12). US Public Domain.",
+    ),
+    ("cpic", "CPIC", "Clinical Pharmacogenetics Implementation Consortium (cpic-data). CC0 1.0."),
+    (
+        "juriscription",
+        "Juriscription",
+        "Cross-jurisdiction US/UK/EU drug registry (cleaned). CC0 1.0.",
+    ),
+    (
+        "ansm-bdpm",
+        "ANSM BDPM",
+        "Base de Données Publique des Médicaments (ANSM, fetched 2026-12-22). Etalab Licence Ouverte v2.0.",
+    ),
+    (
+        "health-canada-dpd",
+        "Health Canada DPD",
+        "Health Canada Drug Product Database. Open Government Licence — Canada.",
+    ),
+    (
+        "aemps-cima",
+        "AEMPS CIMA",
+        "Spanish Agency of Medicines Nomenclator (2026-12-21). Spanish PSI Ley 37/2007.",
+    ),
+    (
+        "anvisa",
+        "ANVISA",
+        "Brazilian Health Regulatory Agency open medicines catalog. Brazilian Open Data.",
+    ),
+    ("tfda", "TFDA", "Taiwan Food and Drug Administration active drug licenses. OGDL-1.0."),
+    (
+        "mhlw-nhi",
+        "MHLW NHI",
+        "Japan Ministry of Health, Labor and Welfare NHI Drug Price Standard. PDL 1.0.",
+    ),
+    (
+        "kiesel-2018",
+        "Kiesel et al. 2018",
+        "German Anticholinergic Burden Score (BMC Geriatrics 2018;18:239). CC BY 4.0.",
     ),
 ]
 
@@ -1181,7 +1241,8 @@ def erowid_chapter_key(sources: list | None) -> str | None:
 # Schema
 # ---------------------------------------------------------------------------
 
-SCHEMA_SQL = r"""
+SCHEMA_SQL = (
+    r"""
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;
 
@@ -1355,7 +1416,15 @@ CREATE TABLE substances (
     -- duration and logging identity and BORROWS its pharmacology from this row.
     -- Set only where ONE molecule carries the psychoactivity; ayahuasca does not
     -- qualify, its effect being the DMT × β-carboline MAOI interaction.
-    active_ingredient_substance_id INTEGER REFERENCES substances(id)
+    active_ingredient_substance_id INTEGER REFERENCES substances(id),
+    -- Schema v7: dual Medical / Recreational library framing (F028, F289, F290).
+    -- Orthogonal to display_class so dual-use medicines (Ketamine, Methylphenidate,
+    -- Diphenhydramine, Oxycodone) keep their recreational identity while presenting
+    -- accurate clinical categories in Medicines mode.
+    is_approved_medicine    INTEGER NOT NULL DEFAULT 0,
+    medical_category        TEXT,
+    atc_primary             TEXT,
+    who_essential           INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX idx_substances_normalized  ON substances(normalized_name);
 CREATE INDEX idx_substances_inchikey    ON substances(inchikey)    WHERE inchikey    IS NOT NULL;
@@ -1419,6 +1488,12 @@ CREATE TABLE aliases (
     -- resolve_alias_owners(); the others keep the row for display and search
     -- with 0 here. The app's name→substance index reads only the 1 rows.
     owns_key         INTEGER NOT NULL DEFAULT 1,
+    -- Schema v7: country-scoped proprietary brand metadata (F289, F290, #83).
+    -- Comma-separated ISO-3166 alpha-2 codes (NULL = global), product-level Rx/OTC
+    -- status when distinct from base drug, and exact-match guard for collision strings.
+    country_codes    TEXT,
+    rx_otc_status    TEXT,
+    exact_match_only INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (substance_id, alias)
 );
 CREATE INDEX idx_aliases_normalized ON aliases(alias_normalized);
@@ -3142,6 +3217,8 @@ CREATE TABLE attenuation_bands (
     notes          TEXT
 );
 """
+    + open_pharma_v7.SCHEMA_V7_TABLES_SQL
+)
 
 
 # ---------------------------------------------------------------------------
@@ -6178,6 +6255,10 @@ _TAG_BLOCKLIST: dict[str, set[str]] = {
     # among the best-studied supplements. Category pinned to Supplement via
     # curated; strip the rec/quality tags so it doesn't read as a psychedelic.
     "melatonin": {"no-human-data", "TIHKAL"},
+    # Propranolol is not a strong clinical CYP2D6 inhibitor (FDA DDI table); Fluoxetine
+    # is a weak, not moderate, clinical CYP3A4 inhibitor. Both tags generated false alerts.
+    "propranolol": {"CYP2D6-MBI"},
+    "fluoxetine": {"CYP3A4-inhibitor-moderate"},
 }
 
 # Final removal blocklist: rows that are NOT consumable substances and should
@@ -15186,6 +15267,11 @@ class Build:
             "substance_citations",
             "substance_classes",
             "class_warning_exclusions",
+            "substance_atc",
+            "substance_regulatory",
+            "pd_risk_profiles",
+            "enzyme_transporter_roles",
+            "common_medications_by_country",
         }
         all_tnames = [
             r[0]
@@ -15210,6 +15296,7 @@ class Build:
                 f"""
                 SELECT s.id, s.canonical_name, s.normalized_name FROM substances s
                 WHERE {no_content}
+                  AND s.is_approved_medicine = 0
                   AND NOT EXISTS(
                       SELECT 1 FROM categories c
                       WHERE c.substance_id=s.id AND c.source_id IN ({rec_csv}))
@@ -16034,7 +16121,7 @@ class Build:
         sources_summary: dict,
     ) -> None:
         for k, v in [
-            ("schema_version", "6"),
+            ("schema_version", "7"),
             ("content_version", content_version),
             ("generated_at", datetime.now(UTC).isoformat()),
             ("generator_version", generator_version),
@@ -16114,6 +16201,8 @@ def main() -> int:
     print(f"After pyrls: {build.stats}", file=sys.stderr)
     build.ingest_medtap(MEDTAP_EXT)
     print(f"After medtap: {build.stats}", file=sys.stderr)
+    v7_cat = open_pharma_v7.ingest_catalog(build)
+    print(f"After open-pharma v7 catalog: {v7_cat}", file=sys.stderr)
     build.ingest_benzos_cited(BENZOS_EXT)
     print(
         f"After benzos-cited: diazepam_equivalents={build.stats.get('diazepam_equivalents', 0)}",
@@ -16551,13 +16640,7 @@ def main() -> int:
     # Curated first: the UNIQUE class pair is what makes it win over TripSit.
     curated_rules = build.ingest_interaction_rules()
     print(f"Curated class-pair rules: {curated_rules}", file=sys.stderr)
-
-    combos = ingest_tripsit_combos(build, TRIPSIT)
-    print(
-        f"TripSit class-pair rules: {combos['written']} of {combos['pairs']} "
-        f"({combos['pairs'] - combos['written']} already curated)",
-        file=sys.stderr,
-    )
+    # TripSit combo matrix retired (0 surviving rows; closes F248 NC interaction exposure).
 
     assert_binding_actions_are_decodable(build.cur.connection)
 
@@ -16823,6 +16906,10 @@ def main() -> int:
     print(f"Ester PK: {ester_pk}", file=sys.stderr)
     coded = build.build_product_codes()
     print(f"Product codes: {coded}", file=sys.stderr)
+    v7_post = open_pharma_v7.ingest_post_merge(
+        build, normalise_fn=normalise, is_chemnoise_fn=is_chemnoise_alias
+    )
+    print(f"Open-pharma v7 post-merge: {v7_post}", file=sys.stderr)
 
     if REJECT_LOG_PATH and build.rejects:
         with open(REJECT_LOG_PATH, "w") as fh:
@@ -17006,7 +17093,7 @@ def main() -> int:
     size = OUT_SQLITE.stat().st_size
 
     manifest = {
-        "schema_version": 6,
+        "schema_version": 7,
         "content_version": content_version,
         "generated_at": datetime.now(UTC).isoformat(),
         "generator_version": "pipeline/build/sqlite.py",
@@ -17095,6 +17182,16 @@ def main() -> int:
         "attenuation_bands",
         "coded_products",
         "product_codes",
+        "substance_atc",
+        "substance_regulatory",
+        "combination_products",
+        "combination_components",
+        "combination_product_aliases",
+        "enzyme_transporter_roles",
+        "pd_risk_profiles",
+        "pd_interaction_rules",
+        "pair_interaction_overrides",
+        "common_medications_by_country",
     ]
     db = sqlite3.connect(str(OUT_SQLITE))
     for t in tables:

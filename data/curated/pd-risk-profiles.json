@@ -1,0 +1,2603 @@
+[
+  {
+    "canonical_name": "Acebutolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Almotriptan",
+    "piru_substance_id": 105,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Amiloride",
+    "piru_substance_id": 118,
+    "trait": "potassium_sparing_or_k",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Potassium-sparing diuretic"
+  },
+  {
+    "canonical_name": "Amitriptyline",
+    "piru_substance_id": 120,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Amitriptyline",
+    "piru_substance_id": 120,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Amoxapine",
+    "piru_substance_id": 121,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Amoxapine",
+    "piru_substance_id": 121,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Apixaban",
+    "piru_substance_id": 128,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Argatroban",
+    "piru_substance_id": null,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Aspirin",
+    "piru_substance_id": 1103,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Aspirin",
+    "piru_substance_id": 1103,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Aspirin",
+    "piru_substance_id": 1103,
+    "trait": "antiplatelet",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Antiplatelet"
+  },
+  {
+    "canonical_name": "Atenolol",
+    "piru_substance_id": 135,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Avanafil",
+    "piru_substance_id": 137,
+    "trait": "pde5_inhibitor",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: PDE5 inhibitor"
+  },
+  {
+    "canonical_name": "Benazepril",
+    "piru_substance_id": 2108,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Benazepril",
+    "piru_substance_id": 2108,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Benazepril",
+    "piru_substance_id": 2108,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Betaxolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Bisoprolol",
+    "piru_substance_id": 157,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Bivalirudin",
+    "piru_substance_id": 2318,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Bromfenac",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Bromfenac",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Candesartan",
+    "piru_substance_id": null,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Candesartan",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Candesartan",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Captopril",
+    "piru_substance_id": null,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Captopril",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Captopril",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Carvedilol",
+    "piru_substance_id": 190,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Celecoxib",
+    "piru_substance_id": 2009,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Celecoxib",
+    "piru_substance_id": 2009,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Chlorothiazide",
+    "piru_substance_id": 208,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Thiazide sharply raises lithium levels"
+  },
+  {
+    "canonical_name": "Chlorthalidone",
+    "piru_substance_id": 2105,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Thiazide sharply raises lithium levels"
+  },
+  {
+    "canonical_name": "Citalopram",
+    "piru_substance_id": 216,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Citalopram",
+    "piru_substance_id": 216,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Clomipramine",
+    "piru_substance_id": 220,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Clomipramine",
+    "piru_substance_id": 220,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Clopidogrel",
+    "piru_substance_id": 2196,
+    "trait": "antiplatelet",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Antiplatelet"
+  },
+  {
+    "canonical_name": "Dabigatran",
+    "piru_substance_id": 241,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Desipramine",
+    "piru_substance_id": 252,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Desipramine",
+    "piru_substance_id": 252,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Desvenlafaxine",
+    "piru_substance_id": 256,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Desvenlafaxine",
+    "piru_substance_id": 256,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Diclofenac",
+    "piru_substance_id": 2133,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Diclofenac",
+    "piru_substance_id": 2133,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Diclofenac Epolamine",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Diclofenac Epolamine",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Dipyridamole",
+    "piru_substance_id": null,
+    "trait": "antiplatelet",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Antiplatelet"
+  },
+  {
+    "canonical_name": "Doxepin",
+    "piru_substance_id": 277,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Doxepin",
+    "piru_substance_id": 277,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Duloxetine",
+    "piru_substance_id": 283,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Duloxetine",
+    "piru_substance_id": 283,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Edoxaban",
+    "piru_substance_id": 285,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Eletriptan",
+    "piru_substance_id": 287,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Enalapril",
+    "piru_substance_id": 2109,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Enalapril",
+    "piru_substance_id": 2109,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Enalapril",
+    "piru_substance_id": 2109,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Eplerenone",
+    "piru_substance_id": 298,
+    "trait": "potassium_sparing_or_k",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Potassium-sparing diuretic"
+  },
+  {
+    "canonical_name": "Eptifibatide",
+    "piru_substance_id": 299,
+    "trait": "antiplatelet",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Antiplatelet"
+  },
+  {
+    "canonical_name": "Esmolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Etodolac",
+    "piru_substance_id": 2135,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Etodolac",
+    "piru_substance_id": 2135,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Fenoprofen",
+    "piru_substance_id": 326,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Fenoprofen",
+    "piru_substance_id": 326,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Fluoxetine",
+    "piru_substance_id": 343,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Fluoxetine",
+    "piru_substance_id": 343,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Flurbiprofen",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Flurbiprofen",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Fluvoxamine",
+    "piru_substance_id": 347,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Fluvoxamine",
+    "piru_substance_id": 347,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Fondaparinux",
+    "piru_substance_id": null,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Fosinopril",
+    "piru_substance_id": null,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Fosinopril",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Fosinopril",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Frovatriptan",
+    "piru_substance_id": 352,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Hydrochlorothiazide",
+    "piru_substance_id": 388,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Thiazide sharply raises lithium levels"
+  },
+  {
+    "canonical_name": "Ibuprofen",
+    "piru_substance_id": 1190,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Ibuprofen",
+    "piru_substance_id": 1190,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Imipramine",
+    "piru_substance_id": 403,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Imipramine",
+    "piru_substance_id": 403,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Indapamide",
+    "piru_substance_id": 2106,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Thiazide sharply raises lithium levels"
+  },
+  {
+    "canonical_name": "Indomethacin",
+    "piru_substance_id": 2130,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Indomethacin",
+    "piru_substance_id": 2130,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label lithium_renal_raiser (grade 3)"
+  },
+  {
+    "canonical_name": "Irbesartan",
+    "piru_substance_id": 411,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Irbesartan",
+    "piru_substance_id": 411,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Irbesartan",
+    "piru_substance_id": 411,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Isocarboxazid",
+    "piru_substance_id": 413,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: MAOI"
+  },
+  {
+    "canonical_name": "Isosorbide Dinitrate",
+    "piru_substance_id": null,
+    "trait": "nitrate",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Nitrate vasodilator"
+  },
+  {
+    "canonical_name": "Isosorbide Mononitrate",
+    "piru_substance_id": null,
+    "trait": "nitrate",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Nitrate vasodilator"
+  },
+  {
+    "canonical_name": "Ketoprofen",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Ketoprofen",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Ketorolac",
+    "piru_substance_id": 2132,
+    "trait": "nsaid",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label nsaid (grade 3)"
+  },
+  {
+    "canonical_name": "Ketorolac",
+    "piru_substance_id": 2132,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Labetalol",
+    "piru_substance_id": 434,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Landiolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Levobunolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Lisinopril",
+    "piru_substance_id": 2107,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Lisinopril",
+    "piru_substance_id": 2107,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Lisinopril",
+    "piru_substance_id": 2107,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Losartan",
+    "piru_substance_id": 2112,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Losartan",
+    "piru_substance_id": 2112,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Losartan",
+    "piru_substance_id": 2112,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Mefenamic Acid",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Mefenamic Acid",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Meloxicam",
+    "piru_substance_id": 2134,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Meloxicam",
+    "piru_substance_id": 2134,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Metolazone",
+    "piru_substance_id": 506,
+    "trait": "lithium_renal_raiser",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Thiazide sharply raises lithium levels"
+  },
+  {
+    "canonical_name": "Metoprolol",
+    "piru_substance_id": 508,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Milnacipran",
+    "piru_substance_id": 514,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Milnacipran",
+    "piru_substance_id": 514,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Nabumetone",
+    "piru_substance_id": 2136,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Nabumetone",
+    "piru_substance_id": 2136,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Nadolol",
+    "piru_substance_id": 540,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Naproxen",
+    "piru_substance_id": 544,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Naproxen",
+    "piru_substance_id": 544,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Naratriptan",
+    "piru_substance_id": 545,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Nebivolol",
+    "piru_substance_id": 2006,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Nefazodone",
+    "piru_substance_id": 550,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Nefazodone",
+    "piru_substance_id": 550,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Nepafenac",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Nepafenac",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Nitroglycerin",
+    "piru_substance_id": 2317,
+    "trait": "nitrate",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Nitrate vasodilator"
+  },
+  {
+    "canonical_name": "Nortriptyline",
+    "piru_substance_id": 563,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Nortriptyline",
+    "piru_substance_id": 563,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Olmesartan",
+    "piru_substance_id": 568,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Olmesartan",
+    "piru_substance_id": 568,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Olmesartan",
+    "piru_substance_id": 568,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Paroxetine",
+    "piru_substance_id": 582,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Paroxetine",
+    "piru_substance_id": 582,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Phenelzine",
+    "piru_substance_id": 593,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: MAOI"
+  },
+  {
+    "canonical_name": "Pindolol",
+    "piru_substance_id": 2129,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Piroxicam",
+    "piru_substance_id": 605,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Piroxicam",
+    "piru_substance_id": 605,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Prasugrel",
+    "piru_substance_id": 2197,
+    "trait": "antiplatelet",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label antiplatelet (grade 3)"
+  },
+  {
+    "canonical_name": "Propranolol",
+    "piru_substance_id": 618,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Protriptyline",
+    "piru_substance_id": 2086,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Protriptyline",
+    "piru_substance_id": 2086,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Quinapril",
+    "piru_substance_id": 2110,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Quinapril",
+    "piru_substance_id": 2110,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Quinapril",
+    "piru_substance_id": 2110,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Ramipril",
+    "piru_substance_id": 2111,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Ramipril",
+    "piru_substance_id": 2111,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Ramipril",
+    "piru_substance_id": 2111,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Rasagiline",
+    "piru_substance_id": null,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: MAOI"
+  },
+  {
+    "canonical_name": "Rivaroxaban",
+    "piru_substance_id": 646,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Rizatriptan",
+    "piru_substance_id": 647,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Selegiline",
+    "piru_substance_id": 672,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: MAOI"
+  },
+  {
+    "canonical_name": "Sertraline",
+    "piru_substance_id": 679,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Sertraline",
+    "piru_substance_id": 679,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Sildenafil",
+    "piru_substance_id": 680,
+    "trait": "pde5_inhibitor",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: PDE5 inhibitor"
+  },
+  {
+    "canonical_name": "Sparsentan",
+    "piru_substance_id": null,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Sparsentan",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Sparsentan",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Spironolactone",
+    "piru_substance_id": 2153,
+    "trait": "potassium_sparing_or_k",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Potassium-sparing diuretic"
+  },
+  {
+    "canonical_name": "Sulindac",
+    "piru_substance_id": 2131,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Sulindac",
+    "piru_substance_id": 2131,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Sumatriptan",
+    "piru_substance_id": 691,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Tadalafil",
+    "piru_substance_id": 694,
+    "trait": "pde5_inhibitor",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: PDE5 inhibitor"
+  },
+  {
+    "canonical_name": "Telmisartan",
+    "piru_substance_id": null,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Telmisartan",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Telmisartan",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Ticagrelor",
+    "piru_substance_id": 2002,
+    "trait": "antiplatelet",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label antiplatelet (grade 3)"
+  },
+  {
+    "canonical_name": "Timolol",
+    "piru_substance_id": null,
+    "trait": "beta_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Beta-blocker"
+  },
+  {
+    "canonical_name": "Tirofiban",
+    "piru_substance_id": null,
+    "trait": "antiplatelet",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Antiplatelet"
+  },
+  {
+    "canonical_name": "Tolmetin",
+    "piru_substance_id": 2294,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: NSAID"
+  },
+  {
+    "canonical_name": "Tolmetin",
+    "piru_substance_id": 2294,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "NSAID reduces renal lithium clearance"
+  },
+  {
+    "canonical_name": "Trandolapril",
+    "piru_substance_id": null,
+    "trait": "acei",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ACE inhibitor"
+  },
+  {
+    "canonical_name": "Trandolapril",
+    "piru_substance_id": null,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Trandolapril",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ACEi raises lithium levels"
+  },
+  {
+    "canonical_name": "Tranylcypromine",
+    "piru_substance_id": 723,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: MAOI"
+  },
+  {
+    "canonical_name": "Trazodone",
+    "piru_substance_id": 724,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Trazodone",
+    "piru_substance_id": 724,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Triamterene",
+    "piru_substance_id": 2150,
+    "trait": "potassium_sparing_or_k",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "Potassium-sparing diuretic"
+  },
+  {
+    "canonical_name": "Trimipramine",
+    "piru_substance_id": 729,
+    "trait": "tca",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: TCA"
+  },
+  {
+    "canonical_name": "Trimipramine",
+    "piru_substance_id": 729,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "TCA serotonergic activity"
+  },
+  {
+    "canonical_name": "Valsartan",
+    "piru_substance_id": 739,
+    "trait": "arb",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: ARB"
+  },
+  {
+    "canonical_name": "Valsartan",
+    "piru_substance_id": 739,
+    "trait": "raas_blocker",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "RAAS blocker (hyperkalemia)"
+  },
+  {
+    "canonical_name": "Valsartan",
+    "piru_substance_id": 739,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "ARB raises lithium levels"
+  },
+  {
+    "canonical_name": "Vardenafil",
+    "piru_substance_id": 2001,
+    "trait": "pde5_inhibitor",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: PDE5 inhibitor"
+  },
+  {
+    "canonical_name": "Venlafaxine",
+    "piru_substance_id": 741,
+    "trait": "ssri_snri_bleed",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
+  },
+  {
+    "canonical_name": "Venlafaxine",
+    "piru_substance_id": 741,
+    "trait": "serotonergic_sri",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Serotonergic SRI"
+  },
+  {
+    "canonical_name": "Warfarin",
+    "piru_substance_id": 756,
+    "trait": "anticoagulant",
+    "grade": 3,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Anticoagulant"
+  },
+  {
+    "canonical_name": "Zolmitriptan",
+    "piru_substance_id": 1741,
+    "trait": "triptan",
+    "grade": 2,
+    "source_slug": "openfda-moa",
+    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "notes": "openFDA EPC: Triptan"
+  },
+  {
+    "canonical_name": "Aceclofenac",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label nsaid (grade 2)"
+  },
+  {
+    "canonical_name": "Loxoprofen",
+    "piru_substance_id": null,
+    "trait": "nsaid",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label nsaid (grade 2)"
+  },
+  {
+    "canonical_name": "Lithium",
+    "piru_substance_id": 2341,
+    "trait": "lithium",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label lithium (grade 3)"
+  },
+  {
+    "canonical_name": "Perindopril",
+    "piru_substance_id": null,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label lithium_renal_raiser (grade 2)"
+  },
+  {
+    "canonical_name": "Furosemide",
+    "piru_substance_id": 2148,
+    "trait": "lithium_renal_raiser",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label lithium_renal_raiser (grade 2)"
+  },
+  {
+    "canonical_name": "Potassium Chloride",
+    "piru_substance_id": null,
+    "trait": "potassium_sparing_or_k",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label potassium_sparing_or_k (grade 3)"
+  },
+  {
+    "canonical_name": "Verapamil",
+    "piru_substance_id": 1997,
+    "trait": "non_dhp_ccb",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label non_dhp_ccb (grade 3)"
+  },
+  {
+    "canonical_name": "Diltiazem",
+    "piru_substance_id": 2007,
+    "trait": "non_dhp_ccb",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label non_dhp_ccb (grade 3)"
+  },
+  {
+    "canonical_name": "Sotalol",
+    "piru_substance_id": 684,
+    "trait": "beta_blocker",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label beta_blocker (grade 3)"
+  },
+  {
+    "canonical_name": "Moclobemide",
+    "piru_substance_id": 1233,
+    "trait": "maoi",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label maoi (grade 2)"
+  },
+  {
+    "canonical_name": "Linezolid",
+    "piru_substance_id": null,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label maoi (grade 3)"
+  },
+  {
+    "canonical_name": "Methylene blue",
+    "piru_substance_id": 497,
+    "trait": "maoi",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label maoi (grade 3)"
+  },
+  {
+    "canonical_name": "Harmaline",
+    "piru_substance_id": 975,
+    "trait": "maoi",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label maoi (grade 2)"
+  },
+  {
+    "canonical_name": "Harmine",
+    "piru_substance_id": 976,
+    "trait": "maoi",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label maoi (grade 2)"
+  },
+  {
+    "canonical_name": "Tramadol",
+    "piru_substance_id": 722,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "Ondansetron",
+    "piru_substance_id": 1911,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "Dextromethorphan",
+    "piru_substance_id": 1144,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "Pethidine",
+    "piru_substance_id": null,
+    "trait": "serotonergic_adder",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 3)"
+  },
+  {
+    "canonical_name": "Fentanyl",
+    "piru_substance_id": 327,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "Methadone",
+    "piru_substance_id": 487,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "St. John's Wort",
+    "piru_substance_id": null,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "MDMA",
+    "piru_substance_id": 473,
+    "trait": "serotonergic_adder",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 3)"
+  },
+  {
+    "canonical_name": "Lithium",
+    "piru_substance_id": 2341,
+    "trait": "serotonergic_adder",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
+  },
+  {
+    "canonical_name": "Bupropion",
+    "piru_substance_id": 177,
+    "trait": "seizure_threshold_lowering",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
+  },
+  {
+    "canonical_name": "Tramadol",
+    "piru_substance_id": 722,
+    "trait": "seizure_threshold_lowering",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
+  },
+  {
+    "canonical_name": "Clozapine",
+    "piru_substance_id": 225,
+    "trait": "seizure_threshold_lowering",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
+  },
+  {
+    "canonical_name": "Maprotiline",
+    "piru_substance_id": 2085,
+    "trait": "seizure_threshold_lowering",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
+  },
+  {
+    "canonical_name": "Theophylline",
+    "piru_substance_id": null,
+    "trait": "seizure_threshold_lowering",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label seizure_threshold_lowering (grade 2)"
+  },
+  {
+    "canonical_name": "Amiodarone",
+    "piru_substance_id": 1998,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Sotalol",
+    "piru_substance_id": 684,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Dofetilide",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Dronedarone",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Quinidine",
+    "piru_substance_id": 2000,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Procainamide",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Thioridazine",
+    "piru_substance_id": 705,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Pimozide",
+    "piru_substance_id": 603,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Haloperidol",
+    "piru_substance_id": 372,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Methadone",
+    "piru_substance_id": 487,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Domperidone",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Citalopram",
+    "piru_substance_id": 216,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Chlorpromazine",
+    "piru_substance_id": 210,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Ziprasidone",
+    "piru_substance_id": 765,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Citalopram",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Ondansetron",
+    "piru_substance_id": 1911,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Clarithromycin",
+    "piru_substance_id": 219,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Erythromycin",
+    "piru_substance_id": 1999,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Azithromycin",
+    "piru_substance_id": 140,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Ciprofloxacin",
+    "piru_substance_id": 2084,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Levofloxacin",
+    "piru_substance_id": 444,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Moxifloxacin",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Fluconazole",
+    "piru_substance_id": 1889,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Ketoconazole",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Itraconazole",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Hydroxyzine",
+    "piru_substance_id": 394,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Quetiapine",
+    "piru_substance_id": 630,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Olanzapine",
+    "piru_substance_id": 567,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Risperidone",
+    "piru_substance_id": 645,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Lithium",
+    "piru_substance_id": 2341,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Trazodone",
+    "piru_substance_id": 724,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Amitriptyline",
+    "piru_substance_id": 120,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Chloroquine",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 3,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 3)"
+  },
+  {
+    "canonical_name": "Hydroxychloroquine",
+    "piru_substance_id": null,
+    "trait": "qt_prolonging",
+    "grade": 2,
+    "source_slug": "dailymed-extracted",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "notes": "FDA/SmPC label qt_prolonging (grade 2)"
+  },
+  {
+    "canonical_name": "Amitriptyline",
+    "piru_substance_id": 120,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Atropine",
+    "piru_substance_id": 136,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Chlorpheniramine",
+    "piru_substance_id": 209,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Clemastine",
+    "piru_substance_id": 2275,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Clomipramine",
+    "piru_substance_id": 220,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Clozapine",
+    "piru_substance_id": 225,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Cyproheptadine",
+    "piru_substance_id": 238,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Darifenacin",
+    "piru_substance_id": 243,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Dimenhydrinate",
+    "piru_substance_id": 267,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Diphenhydramine",
+    "piru_substance_id": 268,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Doxepin",
+    "piru_substance_id": 277,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Flavoxate",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Hydroxyzine",
+    "piru_substance_id": 394,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Imipramine",
+    "piru_substance_id": 403,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Nortriptyline",
+    "piru_substance_id": 563,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Orphenadrine",
+    "piru_substance_id": 571,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Oxybutynin",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Scopolamine",
+    "piru_substance_id": 670,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Thioridazine",
+    "piru_substance_id": 705,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Tizanidine",
+    "piru_substance_id": 715,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Tolterodine",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Trihexyphenidyl",
+    "piru_substance_id": 727,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Trimipramine",
+    "piru_substance_id": 729,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Doxylamine",
+    "piru_substance_id": 278,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Fluphenazine",
+    "piru_substance_id": 344,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Methocarbamol",
+    "piru_substance_id": 492,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Perphenazine",
+    "piru_substance_id": 590,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Promethazine",
+    "piru_substance_id": 617,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Maprotiline",
+    "piru_substance_id": 2085,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Olanzapine",
+    "piru_substance_id": 567,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Paroxetine",
+    "piru_substance_id": 582,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Quetiapine",
+    "piru_substance_id": 630,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Fesoterodine",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Solifenacin",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Trospium",
+    "piru_substance_id": null,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Brompheniramine",
+    "piru_substance_id": 169,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Chlorpromazine",
+    "piru_substance_id": 210,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Cyclobenzaprine",
+    "piru_substance_id": 1136,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Desipramine",
+    "piru_substance_id": 252,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Dicyclomine",
+    "piru_substance_id": 264,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Meclizine",
+    "piru_substance_id": 478,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Protriptyline",
+    "piru_substance_id": 2086,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Pyrilamine",
+    "piru_substance_id": 626,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Trifluoperazine",
+    "piru_substance_id": 726,
+    "trait": "anticholinergic_strong",
+    "grade": 3,
+    "source_slug": "kiesel-2018",
+    "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
+    "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  }
+]

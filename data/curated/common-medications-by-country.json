@@ -1,0 +1,1686 @@
+{
+  "generated_at_utc": "2026-12-22T11:30:00Z",
+  "otc_prominence_layer": [
+    "Acetaminophen",
+    "Ibuprofen",
+    "Aspirin",
+    "Naproxen",
+    "Cetirizine",
+    "Loratadine",
+    "Fexofenadine",
+    "Diphenhydramine",
+    "Doxylamine",
+    "Omeprazole",
+    "Famotidine",
+    "Dextromethorphan",
+    "Guaifenesin",
+    "Pseudoephedrine",
+    "Loperamide",
+    "Melatonin",
+    "Vitamin D3",
+    "Magnesium",
+    "Caffeine",
+    "Nicotine",
+    "Alcohol"
+  ],
+  "FR": {
+    "source": "CNAM / Assurance Maladie Open Medic 2025 (Etalab Licence Ouverte)",
+    "top": [
+      {
+        "atc5": "N02BE01",
+        "label_fr": "PARACETAMOL",
+        "canonical_name": "Acetaminophen",
+        "boxes_2025": 420269526
+      },
+      {
+        "atc5": "A11CC05",
+        "label_fr": "COLECALCIFEROL",
+        "canonical_name": "Vitamin D3",
+        "boxes_2025": 72016730
+      },
+      {
+        "atc5": "J01CA04",
+        "label_fr": "AMOXICILLINE",
+        "canonical_name": "Amoxicillin",
+        "boxes_2025": 43493411
+      },
+      {
+        "atc5": "B01AC06",
+        "label_fr": "ACETYLSALICYLIQUE ACIDE",
+        "canonical_name": "Aspirin",
+        "boxes_2025": 37506866
+      },
+      {
+        "atc5": "A02BC05",
+        "label_fr": "ESOMEPRAZOLE",
+        "canonical_name": "Esomeprazole",
+        "boxes_2025": 30444152
+      },
+      {
+        "atc5": "N02BE71",
+        "label_fr": "PARACETAMOL EN ASSOCIATION AVEC DES PSYCHOLEPTIQUES",
+        "canonical_name": "Acetaminophen",
+        "boxes_2025": 30157441
+      },
+      {
+        "atc5": "A10BA02",
+        "label_fr": "METFORMINE",
+        "canonical_name": "Metformin",
+        "boxes_2025": 29800953
+      },
+      {
+        "atc5": "A03AX12",
+        "label_fr": "PHLOROGLUCINOL",
+        "canonical_name": null,
+        "boxes_2025": 24789447
+      },
+      {
+        "atc5": "N02AJ06",
+        "label_fr": "CODEINE + PARACETAMOL",
+        "canonical_name": "Codeine",
+        "boxes_2025": 23275071
+      },
+      {
+        "atc5": "C07AB07",
+        "label_fr": "BISOPROLOL",
+        "canonical_name": "Bisoprolol",
+        "boxes_2025": 22789262
+      },
+      {
+        "atc5": "A06AD15",
+        "label_fr": "MACROGOL",
+        "canonical_name": "Polyethylene Glycol 3350",
+        "boxes_2025": 20899549
+      },
+      {
+        "atc5": "H03AA01",
+        "label_fr": "LEVOTHYROXINE SODIQUE",
+        "canonical_name": null,
+        "boxes_2025": 20489210
+      },
+      {
+        "atc5": "C10AA05",
+        "label_fr": "ATORVASTATINE",
+        "canonical_name": "Atorvastatin",
+        "boxes_2025": 20367485
+      },
+      {
+        "atc5": "N06AB05",
+        "label_fr": "PAROXETINE",
+        "canonical_name": "Paroxetine",
+        "boxes_2025": 19912000
+      },
+      {
+        "atc5": "A02BC02",
+        "label_fr": "PANTOPRAZOLE",
+        "canonical_name": "Pantoprazole",
+        "boxes_2025": 19464459
+      },
+      {
+        "atc5": "N05BA12",
+        "label_fr": "ALPRAZOLAM",
+        "canonical_name": "Alprazolam",
+        "boxes_2025": 19158066
+      },
+      {
+        "atc5": "N05BA04",
+        "label_fr": "OXAZEPAM",
+        "canonical_name": "Oxazepam",
+        "boxes_2025": 18867406
+      },
+      {
+        "atc5": "N01BB52",
+        "label_fr": "LIDOCAINE EN ASSOCIATION",
+        "canonical_name": "Lidocaine",
+        "boxes_2025": 17938825
+      },
+      {
+        "atc5": "R06AX27",
+        "label_fr": "DESLORATADINE",
+        "canonical_name": "Desloratadine",
+        "boxes_2025": 17309470
+      },
+      {
+        "atc5": "J01CR02",
+        "label_fr": "AMOXICILLINE ET INHIBITEUR D'ENZYME",
+        "canonical_name": "Amoxicillin",
+        "boxes_2025": 17045964
+      },
+      {
+        "atc5": "C03CA01",
+        "label_fr": "FUROSEMIDE",
+        "canonical_name": "Furosemide",
+        "boxes_2025": 16963285
+      },
+      {
+        "atc5": "A02BC01",
+        "label_fr": "OMEPRAZOLE",
+        "canonical_name": "Omeprazole",
+        "boxes_2025": 16893640
+      },
+      {
+        "atc5": "H02AB06",
+        "label_fr": "PREDNISOLONE",
+        "canonical_name": "Prednisolone",
+        "boxes_2025": 16578742
+      },
+      {
+        "atc5": "B01AF02",
+        "label_fr": "APIXABAN",
+        "canonical_name": "Apixaban",
+        "boxes_2025": 16032627
+      },
+      {
+        "atc5": "A02BX13",
+        "label_fr": "ALGINIQUE ACIDE EN ASSOCIATION AVEC ANTIACIDES",
+        "canonical_name": null,
+        "boxes_2025": 15570789
+      },
+      {
+        "atc5": "R03AC02",
+        "label_fr": "SALBUTAMOL",
+        "canonical_name": "Salbutamol",
+        "boxes_2025": 15002587
+      },
+      {
+        "atc5": "M02AA15",
+        "label_fr": "DICLOFENAC",
+        "canonical_name": "Diclofenac",
+        "boxes_2025": 14619923
+      },
+      {
+        "atc5": "N05CF01",
+        "label_fr": "ZOPICLONE",
+        "canonical_name": "Zopiclone",
+        "boxes_2025": 14314496
+      },
+      {
+        "atc5": "M01AE01",
+        "label_fr": "IBUPROFENE",
+        "canonical_name": "Ibuprofen",
+        "boxes_2025": 13646902
+      },
+      {
+        "atc5": "N06AB06",
+        "label_fr": "SERTRALINE",
+        "canonical_name": "Sertraline",
+        "boxes_2025": 13132404
+      },
+      {
+        "atc5": "M01AE03",
+        "label_fr": "KETOPROFENE",
+        "canonical_name": null,
+        "boxes_2025": 12580951
+      },
+      {
+        "atc5": "B03BB01",
+        "label_fr": "FOLIQUE ACIDE",
+        "canonical_name": "Folic Acid",
+        "boxes_2025": 12512460
+      },
+      {
+        "atc5": "J07BB02",
+        "label_fr": "GRIPPE, VIRUS FRACTIONNE INACTIVE OU ANTIGENE PURIFIE",
+        "canonical_name": null,
+        "boxes_2025": 11675815
+      },
+      {
+        "atc5": "N07BC02",
+        "label_fr": "METHADONE",
+        "canonical_name": "Methadone",
+        "boxes_2025": 11514655
+      },
+      {
+        "atc5": "N06AB03",
+        "label_fr": "FLUOXETINE",
+        "canonical_name": "Fluoxetine",
+        "boxes_2025": 10858754
+      },
+      {
+        "atc5": "A10BK01",
+        "label_fr": "DAPAGLIFLOZINE",
+        "canonical_name": "Dapagliflozin",
+        "boxes_2025": 10696814
+      },
+      {
+        "atc5": "N02AJ13",
+        "label_fr": "TRAMADOL + PARACETAMOL",
+        "canonical_name": "Tramadol",
+        "boxes_2025": 10677043
+      },
+      {
+        "atc5": "N02BG06",
+        "label_fr": "NEFOPAM",
+        "canonical_name": null,
+        "boxes_2025": 10532931
+      },
+      {
+        "atc5": "A12BA01",
+        "label_fr": "POTASSIUM CHLORURE",
+        "canonical_name": "Potassium Chloride",
+        "boxes_2025": 10505188
+      },
+      {
+        "atc5": "R06AE07",
+        "label_fr": "CETIRIZINE",
+        "canonical_name": "Cetirizine",
+        "boxes_2025": 10479422
+      },
+      {
+        "atc5": "N06AX16",
+        "label_fr": "VENLAFAXINE",
+        "canonical_name": "Venlafaxine",
+        "boxes_2025": 10455323
+      },
+      {
+        "atc5": "A01AB11",
+        "label_fr": "DIVERS STOMATO LOCAL (ANTIINFECTIEUX OU ANTISEPTIQUES)",
+        "canonical_name": null,
+        "boxes_2025": 10116043
+      },
+      {
+        "atc5": "N02AA01",
+        "label_fr": "MORPHINE",
+        "canonical_name": "Morphine",
+        "boxes_2025": 9877057
+      },
+      {
+        "atc5": "B05BB01",
+        "label_fr": "ELECTROLYTES",
+        "canonical_name": null,
+        "boxes_2025": 9603037
+      },
+      {
+        "atc5": "C09AA05",
+        "label_fr": "RAMIPRIL",
+        "canonical_name": "Ramipril",
+        "boxes_2025": 9600243
+      },
+      {
+        "atc5": "R01AD07",
+        "label_fr": "TIXOCORTOL",
+        "canonical_name": null,
+        "boxes_2025": 9551155
+      },
+      {
+        "atc5": "D07AC01",
+        "label_fr": "BETAMETHASONE",
+        "canonical_name": "Betamethasone",
+        "boxes_2025": 9434828
+      },
+      {
+        "atc5": "M04AA01",
+        "label_fr": "ALLOPURINOL",
+        "canonical_name": "Allopurinol",
+        "boxes_2025": 9119399
+      },
+      {
+        "atc5": "A01AB03",
+        "label_fr": "CHLORHEXIDINE",
+        "canonical_name": "Chlorhexidine",
+        "boxes_2025": 9030452
+      },
+      {
+        "atc5": "C08CA01",
+        "label_fr": "AMLODIPINE",
+        "canonical_name": "Amlodipine",
+        "boxes_2025": 8673649
+      },
+      {
+        "atc5": "N06AB10",
+        "label_fr": "ESCITALOPRAM",
+        "canonical_name": "Escitalopram",
+        "boxes_2025": 8655880
+      },
+      {
+        "atc5": "N02AX02",
+        "label_fr": "TRAMADOL",
+        "canonical_name": "Tramadol",
+        "boxes_2025": 8491645
+      },
+      {
+        "atc5": "C08CA13",
+        "label_fr": "LERCANIDIPINE",
+        "canonical_name": "Lercanidipine",
+        "boxes_2025": 8259089
+      },
+      {
+        "atc5": "N07BC01",
+        "label_fr": "BUPRENORPHINE",
+        "canonical_name": "Buprenorphine",
+        "boxes_2025": 8257626
+      },
+      {
+        "atc5": "D02AC",
+        "label_fr": "PARAFFINE ET PRODUITS GRAS",
+        "canonical_name": null,
+        "boxes_2025": 8231539
+      },
+      {
+        "atc5": "A02BC03",
+        "label_fr": "LANSOPRAZOLE",
+        "canonical_name": "Lansoprazole",
+        "boxes_2025": 8203867
+      },
+      {
+        "atc5": "C10BA05",
+        "label_fr": "ATORVASTATINE ET EZETIMIBE",
+        "canonical_name": "Atorvastatin",
+        "boxes_2025": 8130339
+      },
+      {
+        "atc5": "C10AA07",
+        "label_fr": "ROSUVASTATINE",
+        "canonical_name": "Rosuvastatin",
+        "boxes_2025": 8116293
+      },
+      {
+        "atc5": "S01ED51",
+        "label_fr": "TIMOLOL EN ASSOCIATION",
+        "canonical_name": "Timolol",
+        "boxes_2025": 8101641
+      },
+      {
+        "atc5": "S01EE01",
+        "label_fr": "LATANOPROST",
+        "canonical_name": "Latanoprost",
+        "boxes_2025": 8055159
+      },
+      {
+        "atc5": "R05CB",
+        "label_fr": "MUCOLYTIQUES",
+        "canonical_name": null,
+        "boxes_2025": 8000294
+      },
+      {
+        "atc5": "C09CA04",
+        "label_fr": "IRBESARTAN",
+        "canonical_name": "Irbesartan",
+        "boxes_2025": 7870906
+      },
+      {
+        "atc5": "S01AX07",
+        "label_fr": "SODIUM BORATE",
+        "canonical_name": null,
+        "boxes_2025": 7865271
+      },
+      {
+        "atc5": "H02AB07",
+        "label_fr": "PREDNISONE",
+        "canonical_name": "Prednisone",
+        "boxes_2025": 7795642
+      },
+      {
+        "atc5": "N07BA01",
+        "label_fr": "NICOTINE",
+        "canonical_name": "Nicotine",
+        "boxes_2025": 7789492
+      },
+      {
+        "atc5": "A03AX58",
+        "label_fr": "ALVERINE EN ASSOCIATION",
+        "canonical_name": null,
+        "boxes_2025": 7521356
+      },
+      {
+        "atc5": "B01AF01",
+        "label_fr": "RIVAROXABAN",
+        "canonical_name": "Rivaroxaban",
+        "boxes_2025": 7408682
+      },
+      {
+        "atc5": "A12AX",
+        "label_fr": "CALCIUM EN ASSOCIATION AVEC VITAMINE D ET/OU AUTRES MEDICAMENTS",
+        "canonical_name": null,
+        "boxes_2025": 7385874
+      },
+      {
+        "atc5": "R06AX29",
+        "label_fr": "BILASTINE",
+        "canonical_name": "Bilastine",
+        "boxes_2025": 7005057
+      },
+      {
+        "atc5": "C09AA04",
+        "label_fr": "PERINDOPRIL",
+        "canonical_name": "Perindopril",
+        "boxes_2025": 6544751
+      },
+      {
+        "atc5": "A07DA03",
+        "label_fr": "LOPERAMIDE",
+        "canonical_name": "Loperamide",
+        "boxes_2025": 6450288
+      },
+      {
+        "atc5": "S01CA01",
+        "label_fr": "DEXAMETHASONE ET ANTIINFECTIEUX",
+        "canonical_name": "Dexamethasone",
+        "boxes_2025": 6363195
+      },
+      {
+        "atc5": "N03AX09",
+        "label_fr": "LAMOTRIGINE",
+        "canonical_name": "Lamotrigine",
+        "boxes_2025": 6215902
+      },
+      {
+        "atc5": "A07XA04",
+        "label_fr": "RACECADOTRIL",
+        "canonical_name": null,
+        "boxes_2025": 6215797
+      },
+      {
+        "atc5": "N05BA08",
+        "label_fr": "BROMAZEPAM",
+        "canonical_name": "Bromazepam",
+        "boxes_2025": 6189163
+      },
+      {
+        "atc5": "R01AD01",
+        "label_fr": "BECLOMETASONE",
+        "canonical_name": "Beclomethasone",
+        "boxes_2025": 6161751
+      },
+      {
+        "atc5": "J01XX01",
+        "label_fr": "FOSFOMYCINE",
+        "canonical_name": "Fosfomycin",
+        "boxes_2025": 6126393
+      },
+      {
+        "atc5": "G04CA02",
+        "label_fr": "TAMSULOSINE",
+        "canonical_name": "Tamsulosin",
+        "boxes_2025": 6033810
+      },
+      {
+        "atc5": "N02AA05",
+        "label_fr": "OXYCODONE",
+        "canonical_name": "Oxycodone",
+        "boxes_2025": 5971735
+      },
+      {
+        "atc5": "D07AD01",
+        "label_fr": "CLOBETASOL",
+        "canonical_name": "Clobetasol",
+        "boxes_2025": 5906337
+      },
+      {
+        "atc5": "D01AC03",
+        "label_fr": "ECONAZOLE",
+        "canonical_name": "Econazole",
+        "boxes_2025": 5868604
+      },
+      {
+        "atc5": "D08AC52",
+        "label_fr": "CHLORHEXIDINE EN ASSOCIATION",
+        "canonical_name": "Chlorhexidine",
+        "boxes_2025": 5857371
+      },
+      {
+        "atc5": "G03AA07",
+        "label_fr": "LEVONORGESTREL ET ESTROGENE",
+        "canonical_name": "Norgestrel",
+        "boxes_2025": 5856617
+      },
+      {
+        "atc5": "A04AD05",
+        "label_fr": "METOPIMAZINE",
+        "canonical_name": null,
+        "boxes_2025": 5813434
+      },
+      {
+        "atc5": "A10BB09",
+        "label_fr": "GLICLAZIDE",
+        "canonical_name": null,
+        "boxes_2025": 5783988
+      },
+      {
+        "atc5": "C09CA06",
+        "label_fr": "CANDESARTAN",
+        "canonical_name": "Candesartan",
+        "boxes_2025": 5762113
+      },
+      {
+        "atc5": "G03AC09",
+        "label_fr": "DESOGESTREL",
+        "canonical_name": "Desogestrel",
+        "boxes_2025": 5632782
+      },
+      {
+        "atc5": "A03AA05",
+        "label_fr": "TRIMEBUTINE",
+        "canonical_name": null,
+        "boxes_2025": 5611084
+      },
+      {
+        "atc5": "N05CD06",
+        "label_fr": "LORMETAZEPAM",
+        "canonical_name": "Lormetazepam",
+        "boxes_2025": 5607343
+      },
+      {
+        "atc5": "C10AA01",
+        "label_fr": "SIMVASTATINE",
+        "canonical_name": "Simvastatin",
+        "boxes_2025": 5605999
+      },
+      {
+        "atc5": "B01AC04",
+        "label_fr": "CLOPIDOGREL",
+        "canonical_name": "Clopidogrel",
+        "boxes_2025": 5584810
+      },
+      {
+        "atc5": "N05BA06",
+        "label_fr": "LORAZEPAM",
+        "canonical_name": "Lorazepam",
+        "boxes_2025": 5543786
+      },
+      {
+        "atc5": "S01XA20",
+        "label_fr": "LARMES ARTIFICIELLES ET DIVERSES AUTRES PREPARATIONS",
+        "canonical_name": null,
+        "boxes_2025": 5526483
+      },
+      {
+        "atc5": "N06AX11",
+        "label_fr": "MIRTAZAPINE",
+        "canonical_name": "Mirtazapine",
+        "boxes_2025": 5498484
+      },
+      {
+        "atc5": "J07CA02",
+        "label_fr": "DIPHTERIE-COQUELUCHE-POLIOMYELITE-TETANOS",
+        "canonical_name": null,
+        "boxes_2025": 5431874
+      },
+      {
+        "atc5": "D08AG02",
+        "label_fr": "POVIDONE IODEE",
+        "canonical_name": null,
+        "boxes_2025": 5402562
+      },
+      {
+        "atc5": "C09DA04",
+        "label_fr": "IRBESARTAN ET DIURETIQUES",
+        "canonical_name": "Irbesartan",
+        "boxes_2025": 5329599
+      },
+      {
+        "atc5": "J05AB11",
+        "label_fr": "VALACICLOVIR",
+        "canonical_name": "Valacyclovir",
+        "boxes_2025": 5327600
+      },
+      {
+        "atc5": "N05CF02",
+        "label_fr": "ZOLPIDEM",
+        "canonical_name": "Zolpidem",
+        "boxes_2025": 5284669
+      },
+      {
+        "atc5": "M01AE02",
+        "label_fr": "NAPROXENE",
+        "canonical_name": "Naproxen",
+        "boxes_2025": 5202938
+      },
+      {
+        "atc5": "A06AD11",
+        "label_fr": "LACTULOSE",
+        "canonical_name": "Lactulose",
+        "boxes_2025": 5151102
+      },
+      {
+        "atc5": "B05XA03",
+        "label_fr": "SODIUM CHLORURE",
+        "canonical_name": null,
+        "boxes_2025": 5107272
+      },
+      {
+        "atc5": "J01FA10",
+        "label_fr": "AZITHROMYCINE",
+        "canonical_name": "Azithromycin",
+        "boxes_2025": 5078108
+      },
+      {
+        "atc5": "N06AX03",
+        "label_fr": "MIANSERINE",
+        "canonical_name": null,
+        "boxes_2025": 5036274
+      },
+      {
+        "atc5": "B03AA07",
+        "label_fr": "SULFATE FERREUX",
+        "canonical_name": null,
+        "boxes_2025": 5006064
+      },
+      {
+        "atc5": "J01FG01",
+        "label_fr": "PRISTINAMYCINE",
+        "canonical_name": null,
+        "boxes_2025": 4995939
+      },
+      {
+        "atc5": "B01AB05",
+        "label_fr": "ENOXAPARINE",
+        "canonical_name": "Enoxaparin",
+        "boxes_2025": 4994329
+      },
+      {
+        "atc5": "R06AX22",
+        "label_fr": "EBASTINE",
+        "canonical_name": null,
+        "boxes_2025": 4974630
+      },
+      {
+        "atc5": "A10AE04",
+        "label_fr": "INSULINE GLARGINE",
+        "canonical_name": "Insulin glargine",
+        "boxes_2025": 4875807
+      },
+      {
+        "atc5": "H02AB01",
+        "label_fr": "BETAMETHASONE",
+        "canonical_name": "Betamethasone",
+        "boxes_2025": 4784459
+      },
+      {
+        "atc5": "D01AE14",
+        "label_fr": "CICLOPIROX",
+        "canonical_name": "Ciclopirox",
+        "boxes_2025": 4767613
+      },
+      {
+        "atc5": "C07AB12",
+        "label_fr": "NEBIVOLOL",
+        "canonical_name": "Nebivolol",
+        "boxes_2025": 4743869
+      },
+      {
+        "atc5": "G04CA01",
+        "label_fr": "ALFUZOSINE",
+        "canonical_name": "Alfuzosin",
+        "boxes_2025": 4709639
+      },
+      {
+        "atc5": "N05BB01",
+        "label_fr": "HYDROXYZINE",
+        "canonical_name": "Hydroxyzine",
+        "boxes_2025": 4687431
+      },
+      {
+        "atc5": "N03AG01",
+        "label_fr": "VALPROIQUE ACIDE",
+        "canonical_name": "Valproate",
+        "boxes_2025": 4683626
+      },
+      {
+        "atc5": "A10BJ06",
+        "label_fr": "SEMAGLUTIDE",
+        "canonical_name": "Semaglutide",
+        "boxes_2025": 4677641
+      },
+      {
+        "atc5": "N05BA01",
+        "label_fr": "DIAZEPAM",
+        "canonical_name": "Diazepam",
+        "boxes_2025": 4675727
+      },
+      {
+        "atc5": "N04BA02",
+        "label_fr": "LEVODOPA ET INHIBITEUR DE LA DECARBOXYLASE",
+        "canonical_name": "Levodopa",
+        "boxes_2025": 4648749
+      },
+      {
+        "atc5": "A10AB05",
+        "label_fr": "INSULINE ASPART",
+        "canonical_name": "Insulin aspart",
+        "boxes_2025": 4639971
+      },
+      {
+        "atc5": "R03AK06",
+        "label_fr": "SALMETEROL ET FLUTICASONE",
+        "canonical_name": "Fluticasone",
+        "boxes_2025": 4584814
+      },
+      {
+        "atc5": "J02AA01",
+        "label_fr": "AMPHOTERICINE B",
+        "canonical_name": "Amphotericin B",
+        "boxes_2025": 4565173
+      },
+      {
+        "atc5": "M02AA13",
+        "label_fr": "IBUPROFENE",
+        "canonical_name": "Ibuprofen",
+        "boxes_2025": 4555563
+      },
+      {
+        "atc5": "N06AX21",
+        "label_fr": "DULOXETINE",
+        "canonical_name": "Duloxetine",
+        "boxes_2025": 4460664
+      },
+      {
+        "atc5": "R03AK07",
+        "label_fr": "FORMOTEROL ET BUDESONIDE",
+        "canonical_name": "Budesonide",
+        "boxes_2025": 4415178
+      },
+      {
+        "atc5": "A06AD65",
+        "label_fr": "MACROGOL EN ASSOCIATION",
+        "canonical_name": "Polyethylene Glycol 3350",
+        "boxes_2025": 4396347
+      },
+      {
+        "atc5": "C07AA05",
+        "label_fr": "PROPRANOLOL",
+        "canonical_name": "Propranolol",
+        "boxes_2025": 4360150
+      },
+      {
+        "atc5": "R01AD09",
+        "label_fr": "MOMETASONE",
+        "canonical_name": "Mometasone",
+        "boxes_2025": 4337320
+      },
+      {
+        "atc5": "C10AA03",
+        "label_fr": "PRAVASTATINE",
+        "canonical_name": "Pravastatin",
+        "boxes_2025": 4288445
+      },
+      {
+        "atc5": "N05AA06",
+        "label_fr": "CYAMEMAZINE",
+        "canonical_name": null,
+        "boxes_2025": 4232680
+      },
+      {
+        "atc5": "A10BH01",
+        "label_fr": "SITAGLIPTINE",
+        "canonical_name": "Sitagliptin",
+        "boxes_2025": 4210386
+      },
+      {
+        "atc5": "N02BF02",
+        "label_fr": "PREGABALINE",
+        "canonical_name": null,
+        "boxes_2025": 4205929
+      },
+      {
+        "atc5": "C02CA06",
+        "label_fr": "URAPIDIL",
+        "canonical_name": null,
+        "boxes_2025": 4185359
+      },
+      {
+        "atc5": "R03DC03",
+        "label_fr": "MONTELUKAST",
+        "canonical_name": "Montelukast",
+        "boxes_2025": 4138380
+      },
+      {
+        "atc5": "C03DA01",
+        "label_fr": "SPIRONOLACTONE",
+        "canonical_name": "Spironolactone",
+        "boxes_2025": 4087964
+      },
+      {
+        "atc5": "C09BB04",
+        "label_fr": "PERINDOPRIL ET AMLODIPINE",
+        "canonical_name": "Perindopril",
+        "boxes_2025": 4082455
+      },
+      {
+        "atc5": "A10BD07",
+        "label_fr": "METFORMINE ET SITAGLIPTINE",
+        "canonical_name": "Metformin",
+        "boxes_2025": 4077954
+      },
+      {
+        "atc5": "N01BB02",
+        "label_fr": "LIDOCAINE",
+        "canonical_name": "Lidocaine",
+        "boxes_2025": 4000940
+      },
+      {
+        "atc5": "N07CA04",
+        "label_fr": "ACETYLLEUCINE",
+        "canonical_name": null,
+        "boxes_2025": 3923295
+      },
+      {
+        "atc5": "J07AL02",
+        "label_fr": "PNEUMOCOCCUS, ANTIGENE POLYSACCHARIDIQUE PURIFIE CONJUGUE",
+        "canonical_name": null,
+        "boxes_2025": 3909839
+      },
+      {
+        "atc5": "L04AX03",
+        "label_fr": "METHOTREXATE",
+        "canonical_name": "Methotrexate",
+        "boxes_2025": 3870432
+      },
+      {
+        "atc5": "R05DA09",
+        "label_fr": "DEXTROMETHORPHANE",
+        "canonical_name": "Dextromethorphan",
+        "boxes_2025": 3854033
+      },
+      {
+        "atc5": "A10BK03",
+        "label_fr": "EMPAGLIFLOZINE",
+        "canonical_name": "Empagliflozin",
+        "boxes_2025": 3794761
+      },
+      {
+        "atc5": "A10BJ05",
+        "label_fr": "DULAGLUTIDE",
+        "canonical_name": "Dulaglutide",
+        "boxes_2025": 3758813
+      },
+      {
+        "atc5": "A06AC01",
+        "label_fr": "ISPAGHUL (GRAINE DE PSYLLIUM)",
+        "canonical_name": null,
+        "boxes_2025": 3750920
+      },
+      {
+        "atc5": "R03AK10",
+        "label_fr": "VILANTEROL ET FLUTICASONE FUROATE",
+        "canonical_name": "Vilanterol",
+        "boxes_2025": 3729206
+      },
+      {
+        "atc5": "S01GX01",
+        "label_fr": "CROMOGLICIQUE ACIDE",
+        "canonical_name": "Cromolyn",
+        "boxes_2025": 3674390
+      },
+      {
+        "atc5": "C01BC04",
+        "label_fr": "FLECAINIDE",
+        "canonical_name": "Flecainide",
+        "boxes_2025": 3629640
+      },
+      {
+        "atc5": "M01AB05",
+        "label_fr": "DICLOFENAC",
+        "canonical_name": "Diclofenac",
+        "boxes_2025": 3627798
+      },
+      {
+        "atc5": "A06AG20",
+        "label_fr": "ASSOCIATIONS",
+        "canonical_name": null,
+        "boxes_2025": 3598750
+      },
+      {
+        "atc5": "N06AA09",
+        "label_fr": "AMITRIPTYLINE",
+        "canonical_name": "Amitriptyline",
+        "boxes_2025": 3594518
+      }
+    ]
+  },
+  "GB": {
+    "source": "NHSBSA Prescription Cost Analysis 2025/2026 (UK OGL v3.0)",
+    "top": [
+      {
+        "bnf_substance": "Atorvastatin",
+        "canonical_name": "Atorvastatin",
+        "items_2025_2026": 78042871
+      },
+      {
+        "bnf_substance": "Amlodipine",
+        "canonical_name": "Amlodipine",
+        "items_2025_2026": 41208448
+      },
+      {
+        "bnf_substance": "Lansoprazole",
+        "canonical_name": "Lansoprazole",
+        "items_2025_2026": 37868775
+      },
+      {
+        "bnf_substance": "Ramipril",
+        "canonical_name": "Ramipril",
+        "items_2025_2026": 36339463
+      },
+      {
+        "bnf_substance": "Omeprazole",
+        "canonical_name": "Omeprazole",
+        "items_2025_2026": 35562793
+      },
+      {
+        "bnf_substance": "Levothyroxine sodium",
+        "canonical_name": "Levothyroxine",
+        "items_2025_2026": 34992603
+      },
+      {
+        "bnf_substance": "Bisoprolol fumarate",
+        "canonical_name": "Bisoprolol",
+        "items_2025_2026": 31266076
+      },
+      {
+        "bnf_substance": "Colecalciferol",
+        "canonical_name": null,
+        "items_2025_2026": 29221677
+      },
+      {
+        "bnf_substance": "Metformin hydrochloride",
+        "canonical_name": "Metformin",
+        "items_2025_2026": 27395015
+      },
+      {
+        "bnf_substance": "Sertraline hydrochloride",
+        "canonical_name": "Sertraline",
+        "items_2025_2026": 25770008
+      },
+      {
+        "bnf_substance": "Aspirin",
+        "canonical_name": "Aspirin",
+        "items_2025_2026": 20322497
+      },
+      {
+        "bnf_substance": "Amitriptyline hydrochloride",
+        "canonical_name": "Amitriptyline",
+        "items_2025_2026": 16560644
+      },
+      {
+        "bnf_substance": "Salbutamol",
+        "canonical_name": "Salbutamol",
+        "items_2025_2026": 16511048
+      },
+      {
+        "bnf_substance": "Paracetamol",
+        "canonical_name": null,
+        "items_2025_2026": 15763745
+      },
+      {
+        "bnf_substance": "Co-codamol (Codeine phosphate/paracetamol)",
+        "canonical_name": null,
+        "items_2025_2026": 14910786
+      },
+      {
+        "bnf_substance": "Mirtazapine",
+        "canonical_name": "Mirtazapine",
+        "items_2025_2026": 13786670
+      },
+      {
+        "bnf_substance": "Losartan potassium",
+        "canonical_name": "Losartan",
+        "items_2025_2026": 13655162
+      },
+      {
+        "bnf_substance": "Influenza",
+        "canonical_name": null,
+        "items_2025_2026": 13459777
+      },
+      {
+        "bnf_substance": "Citalopram hydrobromide",
+        "canonical_name": "Citalopram",
+        "items_2025_2026": 12868995
+      },
+      {
+        "bnf_substance": "Clopidogrel",
+        "canonical_name": "Clopidogrel",
+        "items_2025_2026": 12225940
+      },
+      {
+        "bnf_substance": "Dapagliflozin",
+        "canonical_name": "Dapagliflozin",
+        "items_2025_2026": 11570596
+      },
+      {
+        "bnf_substance": "Furosemide",
+        "canonical_name": "Furosemide",
+        "items_2025_2026": 11312344
+      },
+      {
+        "bnf_substance": "Apixaban",
+        "canonical_name": "Apixaban",
+        "items_2025_2026": 11005705
+      },
+      {
+        "bnf_substance": "Emollients",
+        "canonical_name": null,
+        "items_2025_2026": 10874473
+      },
+      {
+        "bnf_substance": "Other Appliances",
+        "canonical_name": null,
+        "items_2025_2026": 10792282
+      },
+      {
+        "bnf_substance": "Simvastatin",
+        "canonical_name": "Simvastatin",
+        "items_2025_2026": 10273872
+      },
+      {
+        "bnf_substance": "Tamsulosin hydrochloride",
+        "canonical_name": "Tamsulosin",
+        "items_2025_2026": 10086392
+      },
+      {
+        "bnf_substance": "Pregabalin",
+        "canonical_name": "Pregabalin",
+        "items_2025_2026": 10058446
+      },
+      {
+        "bnf_substance": "Folic acid",
+        "canonical_name": "Folic Acid",
+        "items_2025_2026": 9555632
+      },
+      {
+        "bnf_substance": "Eye Products",
+        "canonical_name": null,
+        "items_2025_2026": 9488845
+      },
+      {
+        "bnf_substance": "BeclometDiprop/Formoterol",
+        "canonical_name": null,
+        "items_2025_2026": 9065968
+      },
+      {
+        "bnf_substance": "Candesartan cilexetil",
+        "canonical_name": "Candesartan",
+        "items_2025_2026": 8952139
+      },
+      {
+        "bnf_substance": "Estradiol",
+        "canonical_name": "Estradiol",
+        "items_2025_2026": 8503710
+      },
+      {
+        "bnf_substance": "Propranolol hydrochloride",
+        "canonical_name": "Propranolol",
+        "items_2025_2026": 8341100
+      },
+      {
+        "bnf_substance": "Amoxicillin",
+        "canonical_name": "Amoxicillin",
+        "items_2025_2026": 8312633
+      },
+      {
+        "bnf_substance": "Doxazosin mesilate",
+        "canonical_name": "Doxazosin",
+        "items_2025_2026": 7838189
+      },
+      {
+        "bnf_substance": "Macrogol 3350",
+        "canonical_name": null,
+        "items_2025_2026": 7771001
+      },
+      {
+        "bnf_substance": "Fluoxetine hydrochloride",
+        "canonical_name": "Fluoxetine",
+        "items_2025_2026": 7603442
+      },
+      {
+        "bnf_substance": "Naproxen",
+        "canonical_name": "Naproxen",
+        "items_2025_2026": 7541183
+      },
+      {
+        "bnf_substance": "Lisinopril",
+        "canonical_name": "Lisinopril",
+        "items_2025_2026": 7497903
+      },
+      {
+        "bnf_substance": "Allopurinol",
+        "canonical_name": "Allopurinol",
+        "items_2025_2026": 7494398
+      },
+      {
+        "bnf_substance": "Rosuvastatin calcium",
+        "canonical_name": "Rosuvastatin",
+        "items_2025_2026": 7397842
+      },
+      {
+        "bnf_substance": "Gabapentin",
+        "canonical_name": "Gabapentin",
+        "items_2025_2026": 7359436
+      },
+      {
+        "bnf_substance": "Fexofenadine hydrochloride",
+        "canonical_name": "Fexofenadine",
+        "items_2025_2026": 7058089
+      },
+      {
+        "bnf_substance": "Prednisolone",
+        "canonical_name": "Prednisolone",
+        "items_2025_2026": 6680712
+      },
+      {
+        "bnf_substance": "Venlafaxine",
+        "canonical_name": "Venlafaxine",
+        "items_2025_2026": 6430122
+      },
+      {
+        "bnf_substance": "Ezetimibe",
+        "canonical_name": "Ezetimibe",
+        "items_2025_2026": 6361839
+      },
+      {
+        "bnf_substance": "Indapamide",
+        "canonical_name": "Indapamide",
+        "items_2025_2026": 6188447
+      },
+      {
+        "bnf_substance": "Gliclazide",
+        "canonical_name": null,
+        "items_2025_2026": 5853611
+      },
+      {
+        "bnf_substance": "Codeine phosphate",
+        "canonical_name": "Codeine",
+        "items_2025_2026": 5733419
+      },
+      {
+        "bnf_substance": "Duloxetine hydrochloride",
+        "canonical_name": "Duloxetine",
+        "items_2025_2026": 5519353
+      },
+      {
+        "bnf_substance": "Ferrous fumarate",
+        "canonical_name": null,
+        "items_2025_2026": 5467268
+      },
+      {
+        "bnf_substance": "Beclometasone dipropionate",
+        "canonical_name": null,
+        "items_2025_2026": 5268158
+      },
+      {
+        "bnf_substance": "Glucose blood testing reagents",
+        "canonical_name": null,
+        "items_2025_2026": 5187122
+      },
+      {
+        "bnf_substance": "Alendronic acid",
+        "canonical_name": null,
+        "items_2025_2026": 5047615
+      },
+      {
+        "bnf_substance": "Tramadol hydrochloride",
+        "canonical_name": "Tramadol",
+        "items_2025_2026": 5034175
+      },
+      {
+        "bnf_substance": "Morphine sulfate",
+        "canonical_name": "Morphine",
+        "items_2025_2026": 5010523
+      },
+      {
+        "bnf_substance": "Montelukast",
+        "canonical_name": "Montelukast",
+        "items_2025_2026": 4907834
+      },
+      {
+        "bnf_substance": "Budesonide",
+        "canonical_name": "Budesonide",
+        "items_2025_2026": 4859531
+      },
+      {
+        "bnf_substance": "Bendroflumethiazide",
+        "canonical_name": null,
+        "items_2025_2026": 4778257
+      },
+      {
+        "bnf_substance": "Senna",
+        "canonical_name": "Senna",
+        "items_2025_2026": 4722999
+      },
+      {
+        "bnf_substance": "Empagliflozin",
+        "canonical_name": "Empagliflozin",
+        "items_2025_2026": 4715991
+      },
+      {
+        "bnf_substance": "Lercanidipine hydrochloride",
+        "canonical_name": "Lercanidipine",
+        "items_2025_2026": 4711364
+      },
+      {
+        "bnf_substance": "Ibuprofen",
+        "canonical_name": "Ibuprofen",
+        "items_2025_2026": 4703389
+      },
+      {
+        "bnf_substance": "Quetiapine",
+        "canonical_name": "Quetiapine",
+        "items_2025_2026": 4691495
+      },
+      {
+        "bnf_substance": "Rivaroxaban",
+        "canonical_name": "Rivaroxaban",
+        "items_2025_2026": 4677223
+      },
+      {
+        "bnf_substance": "Isosorbide mononitrate",
+        "canonical_name": "Isosorbide Mononitrate",
+        "items_2025_2026": 4566095
+      },
+      {
+        "bnf_substance": "Other emollient preparations",
+        "canonical_name": null,
+        "items_2025_2026": 4557425
+      },
+      {
+        "bnf_substance": "Finasteride",
+        "canonical_name": "Finasteride",
+        "items_2025_2026": 4519661
+      },
+      {
+        "bnf_substance": "Famotidine",
+        "canonical_name": "Famotidine",
+        "items_2025_2026": 4519241
+      },
+      {
+        "bnf_substance": "Detection Sensor Interstitial Fluid/Gluc",
+        "canonical_name": null,
+        "items_2025_2026": 4469629
+      },
+      {
+        "bnf_substance": "Hydrocortisone",
+        "canonical_name": "Hydrocortisone",
+        "items_2025_2026": 4452674
+      },
+      {
+        "bnf_substance": "Lamotrigine",
+        "canonical_name": "Lamotrigine",
+        "items_2025_2026": 4445117
+      },
+      {
+        "bnf_substance": "Nitrofurantoin",
+        "canonical_name": "Nitrofurantoin",
+        "items_2025_2026": 4429854
+      },
+      {
+        "bnf_substance": "Alginic acid compound preparations",
+        "canonical_name": null,
+        "items_2025_2026": 4392531
+      },
+      {
+        "bnf_substance": "Spironolactone",
+        "canonical_name": "Spironolactone",
+        "items_2025_2026": 4181506
+      },
+      {
+        "bnf_substance": "Edoxaban",
+        "canonical_name": "Edoxaban",
+        "items_2025_2026": 4118877
+      },
+      {
+        "bnf_substance": "Zopiclone",
+        "canonical_name": "Zopiclone",
+        "items_2025_2026": 4088705
+      },
+      {
+        "bnf_substance": "Felodipine",
+        "canonical_name": "Felodipine",
+        "items_2025_2026": 4084078
+      },
+      {
+        "bnf_substance": "Carbocisteine",
+        "canonical_name": "Carbocisteine",
+        "items_2025_2026": 4068258
+      },
+      {
+        "bnf_substance": "Skin Fillers And Protectives",
+        "canonical_name": null,
+        "items_2025_2026": 4025266
+      },
+      {
+        "bnf_substance": "Ferrous sulfate",
+        "canonical_name": null,
+        "items_2025_2026": 4004846
+      },
+      {
+        "bnf_substance": "Flucloxacillin sodium",
+        "canonical_name": null,
+        "items_2025_2026": 3990751
+      },
+      {
+        "bnf_substance": "Doxycycline hyclate",
+        "canonical_name": "Doxycycline",
+        "items_2025_2026": 3968466
+      },
+      {
+        "bnf_substance": "Mometasone furoate",
+        "canonical_name": "Mometasone",
+        "items_2025_2026": 3966816
+      },
+      {
+        "bnf_substance": "Thiamine hydrochloride",
+        "canonical_name": null,
+        "items_2025_2026": 3919816
+      },
+      {
+        "bnf_substance": "Diazepam",
+        "canonical_name": "Diazepam",
+        "items_2025_2026": 3809615
+      },
+      {
+        "bnf_substance": "Atenolol",
+        "canonical_name": "Atenolol",
+        "items_2025_2026": 3713417
+      },
+      {
+        "bnf_substance": "BeclometDiprop/Formoterol/Glycopyrronium (Corticosteroids)",
+        "canonical_name": null,
+        "items_2025_2026": 3711516
+      },
+      {
+        "bnf_substance": "Cetirizine hydrochloride",
+        "canonical_name": "Cetirizine",
+        "items_2025_2026": 3571835
+      },
+      {
+        "bnf_substance": "Solifenacin",
+        "canonical_name": "Solifenacin",
+        "items_2025_2026": 3523944
+      },
+      {
+        "bnf_substance": "Wound Management & Other Dressings",
+        "canonical_name": null,
+        "items_2025_2026": 3486050
+      },
+      {
+        "bnf_substance": "Latanoprost",
+        "canonical_name": "Latanoprost",
+        "items_2025_2026": 3465909
+      },
+      {
+        "bnf_substance": "Perindopril erbumine",
+        "canonical_name": "Perindopril",
+        "items_2025_2026": 3424440
+      },
+      {
+        "bnf_substance": "Sildenafil (Erectile Dysfunction)",
+        "canonical_name": "Sildenafil",
+        "items_2025_2026": 3391797
+      },
+      {
+        "bnf_substance": "Levetiracetam",
+        "canonical_name": "Levetiracetam",
+        "items_2025_2026": 3345759
+      },
+      {
+        "bnf_substance": "Hydroxocobalamin",
+        "canonical_name": "Hydroxocobalamin",
+        "items_2025_2026": 3332230
+      },
+      {
+        "bnf_substance": "Progesterone",
+        "canonical_name": "Progesterone",
+        "items_2025_2026": 3313302
+      },
+      {
+        "bnf_substance": "Mirabegron",
+        "canonical_name": "Mirabegron",
+        "items_2025_2026": 3118578
+      },
+      {
+        "bnf_substance": "Tirzepatide",
+        "canonical_name": "Tirzepatide",
+        "items_2025_2026": 3064223
+      },
+      {
+        "bnf_substance": "Sitagliptin",
+        "canonical_name": "Sitagliptin",
+        "items_2025_2026": 3046122
+      },
+      {
+        "bnf_substance": "Desogestrel",
+        "canonical_name": "Desogestrel",
+        "items_2025_2026": 3007482
+      },
+      {
+        "bnf_substance": "Melatonin",
+        "canonical_name": "Melatonin",
+        "items_2025_2026": 2992141
+      },
+      {
+        "bnf_substance": "Phenoxymethylpenicillin (Penicillin V)",
+        "canonical_name": null,
+        "items_2025_2026": 2981784
+      },
+      {
+        "bnf_substance": "Betamethasone valerate",
+        "canonical_name": "Betamethasone",
+        "items_2025_2026": 2938343
+      },
+      {
+        "bnf_substance": "Esomeprazole",
+        "canonical_name": "Esomeprazole",
+        "items_2025_2026": 2910423
+      },
+      {
+        "bnf_substance": "Promethazine hydrochloride",
+        "canonical_name": "Promethazine",
+        "items_2025_2026": 2895697
+      },
+      {
+        "bnf_substance": "Docusate sodium",
+        "canonical_name": "Docusate",
+        "items_2025_2026": 2862896
+      },
+      {
+        "bnf_substance": "Warfarin sodium",
+        "canonical_name": "Warfarin",
+        "items_2025_2026": 2849317
+      },
+      {
+        "bnf_substance": "Buprenorphine",
+        "canonical_name": "Buprenorphine",
+        "items_2025_2026": 2762051
+      },
+      {
+        "bnf_substance": "Insulin aspart",
+        "canonical_name": "Insulin aspart",
+        "items_2025_2026": 2735988
+      },
+      {
+        "bnf_substance": "Cyanocobalamin",
+        "canonical_name": null,
+        "items_2025_2026": 2710185
+      },
+      {
+        "bnf_substance": "Diclofenac diethyl",
+        "canonical_name": "Diclofenac",
+        "items_2025_2026": 2703527
+      },
+      {
+        "bnf_substance": "Olanzapine",
+        "canonical_name": "Olanzapine",
+        "items_2025_2026": 2701116
+      },
+      {
+        "bnf_substance": "Sumatriptan succinate",
+        "canonical_name": "Sumatriptan",
+        "items_2025_2026": 2648047
+      },
+      {
+        "bnf_substance": "Linagliptin",
+        "canonical_name": "Linagliptin",
+        "items_2025_2026": 2569744
+      },
+      {
+        "bnf_substance": "Digoxin",
+        "canonical_name": "Digoxin",
+        "items_2025_2026": 2564373
+      },
+      {
+        "bnf_substance": "Lactulose",
+        "canonical_name": "Lactulose",
+        "items_2025_2026": 2500629
+      },
+      {
+        "bnf_substance": "Memantine hydrochloride",
+        "canonical_name": "Memantine",
+        "items_2025_2026": 2394901
+      },
+      {
+        "bnf_substance": "Estradiol with progestogen",
+        "canonical_name": "Estradiol",
+        "items_2025_2026": 2373058
+      },
+      {
+        "bnf_substance": "Fluticasone propionate (Inhalation)",
+        "canonical_name": "Fluticasone",
+        "items_2025_2026": 2288889
+      },
+      {
+        "bnf_substance": "Methylphenidate hydrochloride",
+        "canonical_name": "Methylphenidate",
+        "items_2025_2026": 2280373
+      },
+      {
+        "bnf_substance": "Methotrexate",
+        "canonical_name": "Methotrexate",
+        "items_2025_2026": 2277665
+      },
+      {
+        "bnf_substance": "Mebeverine hydrochloride",
+        "canonical_name": null,
+        "items_2025_2026": 2258851
+      },
+      {
+        "bnf_substance": "Escitalopram",
+        "canonical_name": null,
+        "items_2025_2026": 2165619
+      },
+      {
+        "bnf_substance": "Donepezil hydrochloride",
+        "canonical_name": "Donepezil",
+        "items_2025_2026": 2111868
+      },
+      {
+        "bnf_substance": "Sodium valproate",
+        "canonical_name": "Sodium",
+        "items_2025_2026": 2078747
+      },
+      {
+        "bnf_substance": "Insulin glargine",
+        "canonical_name": "Insulin glargine",
+        "items_2025_2026": 2074061
+      },
+      {
+        "bnf_substance": "Combined ethinylestradiol 30mcg",
+        "canonical_name": null,
+        "items_2025_2026": 2049515
+      },
+      {
+        "bnf_substance": "Eplerenone",
+        "canonical_name": "Eplerenone",
+        "items_2025_2026": 2047274
+      },
+      {
+        "bnf_substance": "Pravastatin sodium",
+        "canonical_name": "Pravastatin",
+        "items_2025_2026": 2038019
+      },
+      {
+        "bnf_substance": "Carbamazepine",
+        "canonical_name": "Carbamazepine",
+        "items_2025_2026": 2020477
+      },
+      {
+        "bnf_substance": "Aripiprazole",
+        "canonical_name": "Aripiprazole",
+        "items_2025_2026": 2009264
+      },
+      {
+        "bnf_substance": "Diltiazem hydrochloride",
+        "canonical_name": "Diltiazem",
+        "items_2025_2026": 1988866
+      },
+      {
+        "bnf_substance": "Pantoprazole",
+        "canonical_name": "Pantoprazole",
+        "items_2025_2026": 1948435
+      },
+      {
+        "bnf_substance": "Bumetanide",
+        "canonical_name": "Bumetanide",
+        "items_2025_2026": 1916471
+      },
+      {
+        "bnf_substance": "Sacubitril/valsartan",
+        "canonical_name": "Sacubitril",
+        "items_2025_2026": 1896071
+      },
+      {
+        "bnf_substance": "Tiotropium bromide",
+        "canonical_name": "Tiotropium",
+        "items_2025_2026": 1890261
+      },
+      {
+        "bnf_substance": "Quinine sulfate",
+        "canonical_name": "Quinine",
+        "items_2025_2026": 1882273
+      },
+      {
+        "bnf_substance": "Clarithromycin",
+        "canonical_name": "Clarithromycin",
+        "items_2025_2026": 1870389
+      },
+      {
+        "bnf_substance": "Oxycodone hydrochloride",
+        "canonical_name": "Oxycodone",
+        "items_2025_2026": 1859956
+      },
+      {
+        "bnf_substance": "Estriol",
+        "canonical_name": null,
+        "items_2025_2026": 1842051
+      },
+      {
+        "bnf_substance": "Risperidone",
+        "canonical_name": "Risperidone",
+        "items_2025_2026": 1824234
+      },
+      {
+        "bnf_substance": "Methadone hydrochloride",
+        "canonical_name": "Methadone",
+        "items_2025_2026": 1809606
+      },
+      {
+        "bnf_substance": "Hyoscine butylbromide",
+        "canonical_name": null,
+        "items_2025_2026": 1789624
+      },
+      {
+        "bnf_substance": "Dexamethasone",
+        "canonical_name": "Dexamethasone",
+        "items_2025_2026": 1772695
+      },
+      {
+        "bnf_substance": "Glyceryl trinitrate",
+        "canonical_name": null,
+        "items_2025_2026": 1750910
+      },
+      {
+        "bnf_substance": "Betahistine hydrochloride",
+        "canonical_name": null,
+        "items_2025_2026": 1725204
+      },
+      {
+        "bnf_substance": "Clobetasone butyrate",
+        "canonical_name": null,
+        "items_2025_2026": 1721767
+      },
+      {
+        "bnf_substance": "Loperamide hydrochloride",
+        "canonical_name": "Loperamide",
+        "items_2025_2026": 1696127
+      }
+    ]
+  }
+}

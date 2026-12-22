@@ -1,0 +1,189 @@
+[
+  {
+    "rule_key": "pd_pde5_nitrate",
+    "trait_a": "pde5_inhibitor",
+    "min_grade_a": 2,
+    "trait_b": "nitrate",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Severe, potentially fatal hypotension from synergistic cGMP vasodilation (FDA Contraindication)."
+  },
+  {
+    "rule_key": "pd_anticoag_nsaid",
+    "trait_a": "anticoagulant",
+    "min_grade_a": 2,
+    "trait_b": "nsaid",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "bleeding",
+    "is_persistent": 1,
+    "note": "High risk of major gastrointestinal and systemic bleeding when combining anticoagulants with NSAIDs."
+  },
+  {
+    "rule_key": "pd_anticoag_antiplatelet",
+    "trait_a": "anticoagulant",
+    "min_grade_a": 2,
+    "trait_b": "antiplatelet",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "bleeding",
+    "is_persistent": 1,
+    "note": "Substantially increased risk of major bleeding with combined anticoagulant and antiplatelet therapy."
+  },
+  {
+    "rule_key": "pd_ssri_nsaid",
+    "trait_a": "ssri_snri_bleed",
+    "min_grade_a": 2,
+    "trait_b": "nsaid",
+    "min_grade_b": 2,
+    "severity": "caution",
+    "mechanism": "bleeding",
+    "is_persistent": 1,
+    "note": "Increased risk of upper gastrointestinal bleeding; SSRIs/SNRIs impair platelet aggregation."
+  },
+  {
+    "rule_key": "pd_ssri_antiplatelet",
+    "trait_a": "ssri_snri_bleed",
+    "min_grade_a": 2,
+    "trait_b": "antiplatelet",
+    "min_grade_b": 2,
+    "severity": "caution",
+    "mechanism": "bleeding",
+    "is_persistent": 1,
+    "note": "Modestly increased bleeding risk when combining SSRIs/SNRIs with antiplatelet agents."
+  },
+  {
+    "rule_key": "pd_qt_high_pair",
+    "trait_a": "qt_prolonging",
+    "min_grade_a": 3,
+    "trait_b": "qt_prolonging",
+    "min_grade_b": 3,
+    "severity": "dangerous",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Additive QTc prolongation with high risk of Torsades de Pointes arrhythmia."
+  },
+  {
+    "rule_key": "pd_qt_moderate_pair",
+    "trait_a": "qt_prolonging",
+    "min_grade_a": 2,
+    "trait_b": "qt_prolonging",
+    "min_grade_b": 2,
+    "severity": "unsafe",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Additive QTc prolongation; avoid combining or monitor ECG and electrolytes."
+  },
+  {
+    "rule_key": "pd_lithium_renal",
+    "trait_a": "lithium",
+    "min_grade_a": 2,
+    "trait_b": "lithium_renal_raiser",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "renal",
+    "is_persistent": 1,
+    "note": "Reduced renal clearance raises serum lithium into the toxic range (monitor levels closely or avoid)."
+  },
+  {
+    "rule_key": "pd_raas_hyperkalemia",
+    "trait_a": "raas_blocker",
+    "min_grade_a": 2,
+    "trait_b": "potassium_sparing_or_k",
+    "min_grade_b": 2,
+    "severity": "unsafe",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Risk of clinically significant hyperkalemia; monitor serum potassium and renal function."
+  },
+  {
+    "rule_key": "pd_dual_raas",
+    "trait_a": "acei",
+    "min_grade_a": 2,
+    "trait_b": "arb",
+    "min_grade_b": 2,
+    "severity": "unsafe",
+    "mechanism": "renal",
+    "is_persistent": 1,
+    "note": "Dual RAAS blockade increases risks of hypotension, hyperkalemia, and acute kidney injury."
+  },
+  {
+    "rule_key": "pd_bb_nondhp_ccb",
+    "trait_a": "beta_blocker",
+    "min_grade_a": 2,
+    "trait_b": "non_dhp_ccb",
+    "min_grade_b": 2,
+    "severity": "unsafe",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Additive AV-nodal suppression risks severe bradycardia, heart block, and hypotension."
+  },
+  {
+    "rule_key": "pd_maoi_triptan",
+    "trait_a": "maoi",
+    "min_grade_a": 2,
+    "trait_b": "triptan",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "serotoninToxicity",
+    "is_persistent": 1,
+    "note": "Risk of serotonin toxicity and elevated triptan exposure with MAO inhibitors."
+  },
+  {
+    "rule_key": "pd_maoi_serotonergic",
+    "trait_a": "maoi",
+    "min_grade_a": 2,
+    "trait_b": "serotonergic_sri",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "serotoninToxicity",
+    "is_persistent": 1,
+    "note": "Life-threatening serotonin syndrome risk (FDA Contraindication)."
+  },
+  {
+    "rule_key": "pd_sri_triptan",
+    "trait_a": "serotonergic_sri",
+    "min_grade_a": 2,
+    "trait_b": "triptan",
+    "min_grade_b": 2,
+    "severity": "caution",
+    "mechanism": "serotoninToxicity",
+    "is_persistent": 1,
+    "note": "Low-frequency serotonin syndrome warning; monitor for tremor, agitation, or autonomic symptoms."
+  },
+  {
+    "rule_key": "pd_sri_ondansetron_tramadol",
+    "trait_a": "serotonergic_sri",
+    "min_grade_a": 2,
+    "trait_b": "serotonergic_adder",
+    "min_grade_b": 2,
+    "severity": "caution",
+    "mechanism": "serotoninToxicity",
+    "is_persistent": 1,
+    "note": "Additive serotonergic activity increases serotonin syndrome risk."
+  },
+  {
+    "rule_key": "pd_anticholinergic_stack",
+    "trait_a": "anticholinergic_strong",
+    "min_grade_a": 3,
+    "trait_b": "anticholinergic_strong",
+    "min_grade_b": 3,
+    "severity": "unsafe",
+    "mechanism": "sedation",
+    "is_persistent": 0,
+    "note": "High cumulative anticholinergic burden (delirium, confusion, urinary retention, tachycardia)."
+  },
+  {
+    "rule_key": "pd_seizure_stack",
+    "trait_a": "seizure_threshold_lowering",
+    "min_grade_a": 3,
+    "trait_b": "seizure_threshold_lowering",
+    "min_grade_b": 3,
+    "severity": "unsafe",
+    "mechanism": "seizure",
+    "is_persistent": 1,
+    "note": "Additive lowering of seizure threshold; avoid combining high-risk agents."
+  }
+]
