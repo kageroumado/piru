@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Usage ▸ Edit Sections: every section the screen can show, by group, with a
-/// switch to show it and a grip to move it within its group.
+/// Usage ▸ Edit Sections: the presets, then every section the screen can show,
+/// by group, with a switch to show it and a grip to move it within its group.
 ///
 /// A sheet over the screen and not rows dragged in place: the screen's cards
 /// are charts with their own gestures, and a hidden section has no card to
@@ -17,6 +17,7 @@ struct UsageSectionsEditor: View {
     var body: some View {
         NavigationStack {
             List {
+                UsageSectionsEditorPresets()
                 ForEach(UsageSectionGroup.allCases) { group in
                     UsageSectionsEditorGroup(group: group, unfilled: unfilled)
                 }
@@ -35,6 +36,46 @@ struct UsageSectionsEditor: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+    }
+}
+
+/// The presets, with a checkmark on the one the shown sections match.
+private struct UsageSectionsEditorPresets: View {
+    @State private var store = UsageLayoutStore.shared
+
+    var body: some View {
+        let current = store.layout.preset
+        Section {
+            ForEach(UsagePreset.allCases) { preset in
+                Button {
+                    store.apply(preset)
+                } label: {
+                    HStack(spacing: Spacing.md) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
+                            Text(preset.title)
+                                .font(.body)
+                                .foregroundStyle(.primary)
+                            Text(preset.summary)
+                                .font(.caption)
+                                .foregroundStyle(Theme.secondaryLabel)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        if preset == current {
+                            Image(systemName: "checkmark")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(preset == current ? .isSelected : [])
+                .listRowBackground(CardBackground())
+            }
+        } header: {
+            Text("Presets")
         }
     }
 }

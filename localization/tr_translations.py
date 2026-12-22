@@ -4661,4 +4661,9 @@ TR: dict[str, str] = {
     "Energy highest %@ after the first dose": "Enerji ilk dozdan %@ sonra en yüksek",
     "Last logged %@ ago": "Son kayıt %@ önce",
     "Half the days start within %@ of it": "Günlerin yarısı bu saatten en çok %@ farkla başlar",
+    "Presets": "Ön ayarlar",
+    "Daily meds": "Günlük ilaçlar",
+    "Every section the journal can fill": "Günlüğün doldurabildiği tüm bölümler",
+    "Timing, days in a row, breaks, amounts and food": "Saatler, art arda günler, aralar, miktarlar ve yemek",
+    "Combinations, order, length, mood and heart rate": "Kombinasyonlar, sıra, süre, ruh hâli ve nabız",
 }

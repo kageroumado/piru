@@ -416,6 +416,30 @@ struct UsageInsightsTests {
     }
 
     @Test
+    func `A preset sets which sections show and keeps the user's order`() throws {
+        let suite = "UsageInsightsTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let store = UsageLayoutStore(defaults: defaults)
+        #expect(store.layout.preset == .everything)
+        store.move(in: .when, fromOffsets: [0], toOffset: 2)
+        store.apply(.dailyMeds)
+
+        let reread = UsageLayoutStore(defaults: defaults)
+        #expect(reread.layout.preset == .dailyMeds)
+        #expect(reread.layout.sections(in: .when) == [.weekClock, .activity, .hourRows, .daySpan])
+        #expect(reread.layout.shown(in: .when) == [.weekClock, .activity, .daySpan])
+        #expect(reread.layout.shown(in: .sessions) == [.heart])
+
+        reread.setHidden(.heart, true)
+        #expect(reread.layout.preset == nil)
+        reread.apply(.everything)
+        #expect(reread.layout.hidden.isEmpty)
+        #expect(Set(UsagePreset.allCases.map(\.hidden)).count == UsagePreset.allCases.count)
+    }
+
+    @Test
     func `Every section left off the screen for lack of data says what it needs`() {
         let alwaysFilled: Set<UsageSectionID> = [.overview, .activity, .weekClock, .trends, .routes]
         for section in UsageSectionID.allCases {

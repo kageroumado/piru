@@ -4735,4 +4735,9 @@ PT_BR: dict[str, str] = {
     "Energy highest %@ after the first dose": "Energia mais alta %@ após a primeira dose",
     "Last logged %@ ago": "Último registro há %@",
     "Half the days start within %@ of it": "Metade dos dias começa a até %@ desse horário",
+    "Presets": "Predefinições",
+    "Daily meds": "Medicação diária",
+    "Every section the journal can fill": "Todas as seções que o diário consegue preencher",
+    "Timing, days in a row, breaks, amounts and food": "Horários, dias seguidos, pausas, quantidades e comida",
+    "Combinations, order, length, mood and heart rate": "Combinações, ordem, duração, humor e frequência cardíaca",
 }

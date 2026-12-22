@@ -4765,6 +4765,11 @@ ES = {
     "Energy highest %@ after the first dose": "Energía más alta %@ después de la primera dosis",
     "Last logged %@ ago": "Último registro hace %@",
     "Half the days start within %@ of it": "La mitad de los días empieza a menos de %@ de esa hora",
+    "Presets": "Preajustes",
+    "Daily meds": "Medicación diaria",
+    "Every section the journal can fill": "Todas las secciones que el diario puede llenar",
+    "Timing, days in a row, breaks, amounts and food": "Horarios, días seguidos, pausas, cantidades y comida",
+    "Combinations, order, length, mood and heart rate": "Combinaciones, orden, duración, ánimo y frecuencia cardíaca",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

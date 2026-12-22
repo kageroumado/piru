@@ -211,6 +211,11 @@ nonisolated struct UsageLayout: Equatable, Sendable {
         hidden = Set(storedHidden.compactMap(UsageSectionID.init(rawValue:)))
     }
 
+    /// The preset whose sections are exactly the ones shown, whatever their order.
+    var preset: UsagePreset? {
+        UsagePreset.allCases.first { $0.hidden == hidden }
+    }
+
     /// The shown sections of `group`, in the user's order.
     func shown(in group: UsageSectionGroup) -> [UsageSectionID] {
         order.filter { $0.group == group && !hidden.contains($0) }
@@ -235,5 +240,56 @@ nonisolated struct UsageLayout: Equatable, Sendable {
         members.insert(contentsOf: moved, at: min(max(insertion, 0), members.count))
         var iterator = members.makeIterator()
         order = order.map { $0.group == group ? (iterator.next() ?? $0) : $0 }
+    }
+}
+
+/// A one-tap choice of which sections show, by the kind of journal it suits.
+/// A preset sets what is hidden and leaves the user's order alone.
+nonisolated enum UsagePreset: String, CaseIterable, Identifiable, Sendable {
+    case everything
+    case dailyMeds
+    case sessions
+
+    var id: String {
+        rawValue
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .everything: "Everything"
+        case .dailyMeds: "Daily meds"
+        case .sessions: "Sessions"
+        }
+    }
+
+    /// What the preset is about: the line under its name in Edit Sections.
+    var summary: LocalizedStringResource {
+        switch self {
+        case .everything: "Every section the journal can fill"
+        case .dailyMeds: "Timing, days in a row, breaks, amounts and food"
+        case .sessions: "Combinations, order, length, mood and heart rate"
+        }
+    }
+
+    var shown: Set<UsageSectionID> {
+        switch self {
+        case .everything:
+            Set(UsageSectionID.allCases)
+        case .dailyMeds:
+            [
+                .overview, .activity, .weekClock, .daySpan, .timeline, .gaps, .runs,
+                .amounts, .dayDoses, .routes, .heart, .meals, .sites,
+            ]
+        case .sessions:
+            [
+                .overview, .activity, .weekClock, .trends, .gaps, .firsts, .classMix,
+                .doseLevels, .amounts, .routes, .coUse, .order, .dayStack,
+                .sessions, .felt, .heart, .tags, .places,
+            ]
+        }
+    }
+
+    var hidden: Set<UsageSectionID> {
+        Set(UsageSectionID.allCases).subtracting(shown)
     }
 }

@@ -4803,4 +4803,9 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
     "Energy highest %@ after the first dose": "Энергия выше всего через %@ после первой дозы",
     "Last logged %@ ago": "Последняя запись %@ назад",
     "Half the days start within %@ of it": "Половина дней начинается в пределах %@ от этого времени",
+    "Presets": "Пресеты",
+    "Daily meds": "Ежедневные препараты",
+    "Every section the journal can fill": "Все разделы, которые журнал может заполнить",
+    "Timing, days in a row, breaks, amounts and food": "Время, дни подряд, перерывы, количества и еда",
+    "Combinations, order, length, mood and heart rate": "Комбинации, порядок, длительность, настроение и пульс",
 }

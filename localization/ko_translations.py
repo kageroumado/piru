@@ -4777,4 +4777,9 @@ KO = {
     "Energy highest %@ after the first dose": "첫 복용 %@ 후 에너지가 가장 높음",
     "Last logged %@ ago": "마지막 기록 %@ 전",
     "Half the days start within %@ of it": "날의 절반이 이 시각 전후 %@ 이내에 시작",
+    "Presets": "프리셋",
+    "Daily meds": "매일 복용하는 약",
+    "Every section the journal can fill": "일지로 채울 수 있는 모든 섹션",
+    "Timing, days in a row, breaks, amounts and food": "시간대, 연속 일수, 공백, 양, 식사",
+    "Combinations, order, length, mood and heart rate": "조합, 순서, 길이, 기분, 심박수",
 }

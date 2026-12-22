@@ -59,6 +59,10 @@ final class UsageLayoutStore {
         layout.move(in: group, fromOffsets: source, toOffset: destination)
     }
 
+    func apply(_ preset: UsagePreset) {
+        layout.hidden = preset.hidden
+    }
+
     func reset() {
         layout = .default
     }

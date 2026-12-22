@@ -4739,4 +4739,9 @@ FR: dict[str, str] = {
     "Energy highest %@ after the first dose": "Énergie au plus haut %@ après la première dose",
     "Last logged %@ ago": "Dernière entrée il y a %@",
     "Half the days start within %@ of it": "La moitié des jours commencent à moins de %@ de cette heure",
+    "Presets": "Préréglages",
+    "Daily meds": "Médicaments quotidiens",
+    "Every section the journal can fill": "Toutes les sections que le journal peut remplir",
+    "Timing, days in a row, breaks, amounts and food": "Horaires, jours d’affilée, pauses, quantités et repas",
+    "Combinations, order, length, mood and heart rate": "Associations, ordre, durée, humeur et fréquence cardiaque",
 }

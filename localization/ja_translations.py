@@ -4728,4 +4728,9 @@ JA: dict[str, str] = {
     "Energy highest %@ after the first dose": "エネルギーは初回の使用から%@後に最高",
     "Last logged %@ ago": "最後の記録は%@前",
     "Half the days start within %@ of it": "半数の日は、この時刻の前後%@以内に開始",
+    "Presets": "プリセット",
+    "Daily meds": "毎日の薬",
+    "Every section the journal can fill": "日記の記録で表示できるすべてのセクション",
+    "Timing, days in a row, breaks, amounts and food": "時間帯、連続日数、間隔、量、食事",
+    "Combinations, order, length, mood and heart rate": "組み合わせ、順番、長さ、気分、心拍数",
 }

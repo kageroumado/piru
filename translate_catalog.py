@@ -10861,6 +10861,17 @@ T = {
         "半数的日子在其前后 %@ 内开始",
         "半數的日子在其前後 %@ 內開始",
     ),
+    "Presets": ("预设", "預設"),
+    "Daily meds": ("日常用药", "日常用藥"),
+    "Every section the journal can fill": ("日记能填满的所有板块", "日記能填滿的所有區塊"),
+    "Timing, days in a row, breaks, amounts and food": (
+        "时间、连续天数、间隔、用量和饮食",
+        "時間、連續天數、間隔、用量和飲食",
+    ),
+    "Combinations, order, length, mood and heart rate": (
+        "组合、先后顺序、时长、心情和心率",
+        "組合、先後順序、時長、心情和心率",
+    ),
 }
 
 # Widget translations
@@ -13557,6 +13568,15 @@ if __name__ == "__main__":
             "Energy highest %@ after the first dose",
             "Last logged %@ ago",
             "Half the days start within %@ of it",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Presets",
+            "Daily meds",
+            "Every section the journal can fill",
+            "Timing, days in a row, breaks, amounts and food",
+            "Combinations, order, length, mood and heart rate",
         }
     )
     print("--- Piru main app catalog ---")
