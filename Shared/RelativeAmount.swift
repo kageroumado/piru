@@ -28,6 +28,10 @@ nonisolated enum RelativeAmount: Int, CaseIterable, Codable, Sendable, Identifia
 
     /// The level with the thing it was, as a journal row prints it: "Usual vape".
     func text(unit: String) -> String {
-        "\(String(localized: label)) \(unit.unitDisplay(for: 1))"
+        let level = String(localized: label)
+        return String(
+            localized: "relativeAmount.form", defaultValue: "\(level) \(unit.unitDisplay(for: 1))",
+            comment: "A dose nobody measured: its level, then what it was. Usual vape",
+        )
     }
 }

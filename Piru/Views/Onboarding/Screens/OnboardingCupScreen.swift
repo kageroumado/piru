@@ -18,17 +18,11 @@ struct OnboardingCupScreen: View {
                     .onboardingRow(isFirst: true)
                 CupSizePicker(cup: cup)
                     .onboardingRow()
-                if cup.time != nil {
-                    LogTimeRow(time: $cup.time)
-                        .onboardingRow()
-                }
+                LogTimeRow(time: $cup.time)
             }
             CupAmount(cup: cup)
         } footer: {
             GlassPillButton(title: "Log") { flow.didLog(cup.log(in: modelContext)) }
-            if cup.time == nil {
-                OnboardingLinkButton(title: "Another Time") { withAnimation(.snappy) { cup.time = .now } }
-            }
         }
         .sensoryFeedback(.selection, trigger: cup.type)
     }
@@ -82,26 +76,5 @@ private struct CupAmount: View {
         .padding(.horizontal, Spacing.xs)
         .padding(.top, Spacing.md)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// When it was, once it wasn't just now. The cross goes back to now.
-struct LogTimeRow: View {
-    @Binding var time: Date?
-
-    var body: some View {
-        HStack(spacing: Spacing.md) {
-            DatePicker(
-                "When", selection: Binding(get: { time ?? .now }, set: { time = $0 }),
-                in: ...Date.now, displayedComponents: [.date, .hourAndMinute],
-            )
-            Button("Just Now", systemImage: "xmark.circle.fill") { withAnimation(.snappy) { time = nil } }
-                .labelStyle(.iconOnly)
-                .foregroundStyle(Theme.secondaryLabel)
-                .frame(width: IconSize.touchTarget, height: IconSize.touchTarget)
-                .contentShape(.rect)
-                .buttonStyle(.plain)
-                .padding(.trailing, -OnboardingMetrics.accessoryOutset)
-        }
     }
 }

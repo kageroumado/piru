@@ -27,8 +27,7 @@ struct OnboardingSpokenScreen: View {
                 .padding(.vertical, Spacing.md)
                 .onboardingRow(isFirst: true)
                 if dose.time != nil {
-                    LogTimeRow(time: $dose.time)
-                        .onboardingRow()
+                    LogTimePickerRow(time: $dose.time)
                 }
                 DayStrip(
                     marks: [ClockTime.minutes(of: dose.time ?? .now)], now: ClockTime.minutes(of: .now),
@@ -84,19 +83,12 @@ private struct SpokenCountMenu: View {
 }
 
 private struct SpokenTimeMenu: View {
-    let dose: SpokenDose
+    @Bindable var dose: SpokenDose
 
     var body: some View {
         SpokenMenu(value: dose.time.map { $0.formatted(date: .omitted, time: .shortened) } ?? String(localized: "just now")) {
-            Button("Just Now") { set(nil) }
-            Button("An Hour Ago") { set(-1) }
-            Button("2 Hours Ago") { set(-2) }
-            Button("Another Time") { set(0) }
+            LogTimeChoices(time: $dose.time)
         }
-    }
-
-    private func set(_ hours: Double?) {
-        withAnimation(.snappy) { dose.time = hours.map { Date.now.addingTimeInterval($0 * 3_600) } }
     }
 }
 

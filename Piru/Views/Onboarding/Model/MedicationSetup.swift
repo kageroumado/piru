@@ -179,7 +179,7 @@ final class MedicationSetup {
             frequency: rhythm == .everyDays ? .everyNDays : .daily, frequencyIntervalDays: intervalDays,
             startDate: Calendar.current.journalDay(for: now), isBackgroundMed: isQuiet,
             substanceUID: SubstanceLibrary.lookup(choice.substance)?.substanceUID,
-            isomer: SubstanceLibrary.isomer(for: named), releaseForm: SubstanceLibrary.releaseForm(for: named),
+            isomer: choice.isomer, releaseForm: SubstanceLibrary.releaseForm(for: named),
             saltForm: choice.saltForm, productName: choice.productName,
             reminderTimesMinutes: sortedTimes, remind: remind, isQuiet: isQuiet,
         )
@@ -188,10 +188,9 @@ final class MedicationSetup {
     /// Logs one dose taken as needed.
     func logDose(in context: ModelContext) -> LoggedLine? {
         guard let amount else { return nil }
-        let named = choice.productName ?? choice.substance
         let dose = StagedDose(
             substanceName: choice.substance, amount: amount, unit: unit, route: choice.route,
-            saltForm: choice.saltForm, isomer: SubstanceLibrary.isomer(for: named), productName: choice.productName,
+            saltForm: choice.saltForm, isomer: choice.isomer, productName: choice.productName,
             librarySubstance: SubstanceLibrary.lookup(choice.substance),
         )
         let entry = FirstLog.log(dose, at: takenAt, in: context)

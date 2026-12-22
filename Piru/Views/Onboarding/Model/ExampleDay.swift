@@ -37,10 +37,7 @@ struct ExampleDay {
 
     @MainActor
     private init(medication choice: MedicationChoice, kind: LogKind, region: String?) {
-        let others = StarterList.choices(for: kind == .hormones ? .supplements : kind, region: region)
-            .filter { $0.substance != choice.substance && $0.rhythm == .daily(minutes: MedicationChoice.Rhythm.morning) }
-            .prefix(2)
-        let picks = [choice] + others
+        let picks = [choice] + Self.companions(of: choice, kind: kind, region: region)
         title = "A morning, one tap each"
         isChecklist = true
         if choice.rhythm != .asNeeded {
@@ -57,6 +54,20 @@ struct ExampleDay {
         }
     }
 
+    /// Two others for the same morning. Medications each come from a class of
+    /// their own: two of one class are rarely taken together, and a pair of
+    /// them reads as a mistake.
+    @MainActor
+    private static func companions(of choice: MedicationChoice, kind: LogKind, region: String?) -> [MedicationChoice] {
+        var classes = Set([SubstanceLibrary.lookup(choice.substance)?.category])
+        return Array(
+            StarterList.choices(for: kind == .hormones ? .supplements : kind, region: region)
+                .filter { $0.substance != choice.substance && $0.rhythm == .daily(minutes: MedicationChoice.Rhythm.morning) }
+                .filter { kind != .medication || classes.insert(SubstanceLibrary.lookup($0.substance)?.category).inserted }
+                .prefix(2),
+        )
+    }
+
     @MainActor
     private init(cup family: CupFamily, region: String?) {
         let pours: [(CupType, Int)] = family == .hot
@@ -64,11 +75,13 @@ struct ExampleDay {
             : [(.beer, 19 * 60 + 30), (.wine, 21 * 60)]
         title = family == .hot ? "A day, cup by cup" : "An evening, glass by glass"
         let tint = SubstanceColorStore.defaultTint(for: family.substance)
+        let substance = SubstanceLibrary.lookup(family.substance)?.displayTitle ?? family.substance
         items = pours.enumerated().map { index, pour in
             let draft = CupDraft(family: family, region: region)
             draft.choose(pour.0)
             return Item(
-                id: index, title: String(localized: pour.0.title), detail: draft.amountLabel, minutes: pour.1, tint: tint,
+                id: index, title: String(localized: pour.0.title), detail: "\(substance) · \(draft.amountLabel)",
+                minutes: pour.1, tint: tint,
             )
         }
     }

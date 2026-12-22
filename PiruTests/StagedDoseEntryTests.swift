@@ -210,4 +210,31 @@ struct EverydayFormTests {
         #expect(EverydayForm.forms(of: "Nicotine", route: .buccal).isEmpty)
         #expect(EverydayForm.forms(of: "Caffeine", route: .inhalation).isEmpty)
     }
+
+    @Test @MainActor
+    func `Correcting a weight's unit keeps the number, leaving a count or a level drops it`() {
+        let model = StagedDoseEditorModel()
+        var dose = StagedDose(substanceName: "Nicotine", amount: 2, unit: "mg", route: .inhalation)
+
+        model.setUnit("g", item: &dose)
+        #expect(dose.amount == 2)
+        #expect(dose.unit == "g")
+
+        model.setUnit(EverydayForm.cigarette.unit, item: &dose)
+        #expect(dose.amount == 1)
+        #expect(model.amountText == "1")
+
+        model.setUnit("mg", item: &dose)
+        #expect(dose.amount == 0)
+        #expect(model.amountText.isEmpty)
+
+        model.setUnit(EverydayForm.vape.unit, item: &dose)
+        #expect(dose.isUnknownAmount)
+        #expect(dose.relativeAmount == .usual)
+
+        model.setUnit("mg", item: &dose)
+        #expect(!dose.isUnknownAmount)
+        #expect(dose.amount == 0)
+        #expect(dose.makeEntry(timestamp: .now, tags: [], meal: nil, location: nil).relativeAmount == nil)
+    }
 }

@@ -44,7 +44,7 @@ private struct GlassTileButton: View {
                     .minimumScaleFactor(0.85)
             }
             .padding(.vertical, Spacing.xxl)
-            .padding(.horizontal, Spacing.xs)
+            .padding(.horizontal, Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .themeCard()
             .contentShape(.rect)

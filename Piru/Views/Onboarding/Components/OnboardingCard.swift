@@ -20,7 +20,9 @@ extension View {
             .padding(.vertical, Spacing.md)
             .contentShape(.rect)
             .overlay(alignment: .top) {
-                Divider()
+                // Its own stack keeps the line horizontal inside a menu's label,
+                // which lays out as a row.
+                VStack(spacing: 0) { Divider() }
                     .padding(.leading, Spacing.xxl)
                     .opacity(isFirst ? 0 : 1)
             }
@@ -74,6 +76,46 @@ struct OnboardingLinkRow: View {
             .onboardingRow(isFirst: isFirst)
         }
         .buttonStyle(PressableCardStyle(scale: 1))
+    }
+}
+
+/// A row that opens a menu: its name, then what is chosen, which moves under
+/// the name at a text size where the two don't fit on a line.
+struct OnboardingMenuRow<Items: View>: View {
+    let title: LocalizedStringResource
+    let value: LocalizedStringResource
+    var isFirst = false
+    @ViewBuilder let items: Items
+
+    var body: some View {
+        Menu {
+            items
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.md) {
+                    Text(title)
+                    Spacer(minLength: Spacing.md)
+                    choice
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(title)
+                    choice
+                }
+            }
+            .foregroundStyle(.primary)
+            .onboardingRow(isFirst: isFirst)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var choice: some View {
+        HStack(spacing: Spacing.sm) {
+            Text(value)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.footnote.weight(.medium))
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(Theme.accent)
     }
 }
 

@@ -6,8 +6,12 @@ struct ReminderPreview: View {
     var message: String?
     let time: String
 
+    private var isTitleOnly: Bool {
+        message?.isEmpty ?? true
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: Spacing.lg) {
+        HStack(alignment: isTitleOnly ? .center : .top, spacing: Spacing.lg) {
             Image("AppIconArtwork")
                 .resizable()
                 .interpolation(.high)
@@ -21,7 +25,7 @@ struct ReminderPreview: View {
                     Text(verbatim: time)
                         .captionSecondary()
                 }
-                if let message, !message.isEmpty {
+                if let message, !isTitleOnly {
                     Text(verbatim: message)
                         .font(.subheadline)
                 }

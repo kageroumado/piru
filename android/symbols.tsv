@@ -68,6 +68,7 @@ calendar.badge.minus	event_busy	0
 calendar.day.timeline.left	view_timeline	0
 camera	photo_camera	0
 camera.fill	photo_camera	1
+camera.viewfinder	center_focus_strong	0
 capsule	pill	0
 carrot	nutrition	0
 cart	shopping_cart	0
@@ -93,6 +94,7 @@ chevron.left	chevron_left	0
 chevron.left.forwardslash.chevron.right	code	0
 chevron.right	chevron_right	0
 chevron.up	expand_less	0
+chevron.up.chevron.down	unfold_more	0
 circle	circle	0
 circle.bottomhalf.filled	radio_button_partial	0
 circle.dashed	motion_photos_off	0
@@ -137,6 +139,7 @@ exclamationmark.triangle	warning	0
 exclamationmark.triangle.fill	warning	1
 externaldrive	hard_drive	0
 externaldrive.badge.xmark	block	0
+eye	visibility	0
 eye.fill	visibility	1
 eye.slash	visibility_off	0
 eyedropper.halffull	colorize	0
@@ -310,6 +313,7 @@ trash	delete	0
 trash.fill	delete	1
 tray	inbox	0
 tray.and.arrow.down	move_to_inbox	0
+tray.fill	inbox	1
 tray.full	inbox	0
 triangle.fill	change_history	1
 viewfinder	center_focus_weak	0

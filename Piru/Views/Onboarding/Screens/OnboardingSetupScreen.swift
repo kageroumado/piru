@@ -36,23 +36,25 @@ private struct MedicationSetupForm: View {
             }
         } footer: {
             if setup.rhythm == .asNeeded {
-                GlassPillButton(title: "Log") {
+                GlassPillButton(title: setup.missingAmountTitle ?? "Log") {
                     guard let line = setup.logDose(in: modelContext) else { return }
                     flow.didLog(line)
                 }
                 .disabled(setup.amount == nil)
             } else {
-                GlassPillButton(title: setup.remindTitle) { save(reminding: true) }
-                    .disabled(setup.amount == nil || setup.isSaving)
+                GlassPillButton(title: setup.missingAmountTitle ?? setup.remindTitle) { save(reminding: true) }
+                    .disabled(setup.amount == nil)
                 OnboardingLinkButton(title: "No Reminder") { save(reminding: false) }
-                    .disabled(setup.amount == nil || setup.isSaving)
-                    .opacity(setup.amount == nil ? Theme.Opacity.muted : 1)
+                    .disabled(setup.amount == nil)
             }
         }
         .dismissesKeyboardOnTap()
     }
 
+    /// Asking the system for permission can take a while, so a second tap
+    /// during it does nothing.
     private func save(reminding: Bool) {
+        guard !setup.isSaving else { return }
         Task(name: "Save the first medication") {
             await setup.save(reminding: reminding, in: modelContext)
             flow.finish()
@@ -61,6 +63,12 @@ private struct MedicationSetupForm: View {
 }
 
 private extension MedicationSetup {
+    /// What the button waits for, while there is no amount to save.
+    var missingAmountTitle: LocalizedStringResource? {
+        guard amount == nil else { return nil }
+        return isTyping || strengths.isEmpty ? "Enter the Amount" : "Choose a Strength"
+    }
+
     var remindTitle: LocalizedStringResource {
         guard rhythm == .daily else { return "Remind Me on Dose Days" }
         let times = sortedTimes.map(ClockTime.text)
@@ -138,14 +146,13 @@ private struct SetupScheduleCard: View {
 
     var body: some View {
         OnboardingCard {
-            Picker(selection: $setup.rhythm.animation(.snappy)) {
-                ForEach(MedicationSetup.Rhythm.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Text("How Often")
+            OnboardingMenuRow(title: "How Often", value: setup.rhythm.title, isFirst: true) {
+                Picker("How Often", selection: $setup.rhythm.animation(.snappy)) {
+                    ForEach(MedicationSetup.Rhythm.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
             }
-            .pickerStyle(.menu)
-            .setupPickerRow(title: "How Often")
-            .onboardingRow(isFirst: true)
 
             switch setup.rhythm {
             case .daily:
@@ -195,18 +202,6 @@ private struct SetupTimeRow: View {
             }
         }
         .onboardingRow()
-    }
-}
-
-private extension View {
-    /// Outside a `List` a menu picker shows only its value; the row names it.
-    func setupPickerRow(title: LocalizedStringResource) -> some View {
-        HStack {
-            Text(title)
-            Spacer(minLength: Spacing.md)
-            labelsHidden()
-                .padding(.trailing, -OnboardingMetrics.accessoryOutset)
-        }
     }
 }
 

@@ -102,7 +102,7 @@ struct DockMiddleContent: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text("^[\(tray.staged.count) dose](inflect: true) staged")
+                Text("^[\(tray.staged.count) staged dose](inflect: true)")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)

@@ -6,6 +6,9 @@ nonisolated struct MedicationChoice: Hashable, Identifiable {
     /// The canonical catalog name.
     let substance: String
     var productName: String?
+    /// What the box holds, where the catalog doesn't list the brand under that
+    /// form: Seroplex is escitalopram, filed with citalopram.
+    var soldAs: String?
     var saltForm: String?
     var route = RouteOfAdministration.oral
     /// The unit its amount is written in, `nil` for the catalog's.
@@ -28,6 +31,11 @@ nonisolated struct MedicationChoice: Hashable, Identifiable {
         [productName ?? substance, saltForm ?? "", route.rawValue].joined(separator: "|")
     }
 
+    /// The single isomer it is, when it is one.
+    @MainActor var isomer: String? {
+        SubstanceLibrary.isomer(for: productName ?? substance) ?? soldAs.flatMap(SubstanceLibrary.isomer(for:))
+    }
+
     /// What the app calls it: the box's name, else the catalog's title with an
     /// ester folded in.
     @MainActor var title: String {
@@ -42,8 +50,7 @@ nonisolated struct MedicationChoice: Hashable, Identifiable {
     /// same one comes as a tablet, a patch and an injection.
     @MainActor
     func detail(for kind: LogKind) -> String? {
-        guard let productName else { return kind == .hormones ? route.displayName : nil }
-        let isomer = SubstanceLibrary.isomer(for: productName)
+        guard productName != nil else { return kind == .hormones ? route.displayName : nil }
         return DoseTitle.resolve(
             substance: substance, productName: nil, namesForm: isomer != nil,
             isomer: isomer, releaseForm: nil, saltForm: saltForm,
@@ -96,8 +103,11 @@ nonisolated enum StarterList {
     }
 
     private static func medication(region: String?) -> [MedicationChoice] {
-        func box(_ name: String?, _ substance: String, unit: String? = nil, _ rhythm: MedicationChoice.Rhythm = .daily(minutes: MedicationChoice.Rhythm.morning)) -> MedicationChoice {
-            MedicationChoice(substance: substance, productName: name, unit: unit, rhythm: rhythm)
+        func box(
+            _ name: String?, _ substance: String, soldAs: String? = nil, unit: String? = nil,
+            _ rhythm: MedicationChoice.Rhythm = .daily(minutes: MedicationChoice.Rhythm.morning),
+        ) -> MedicationChoice {
+            MedicationChoice(substance: substance, productName: name, soldAs: soldAs, unit: unit, rhythm: rhythm)
         }
         return switch region {
         case "US": [
@@ -106,7 +116,7 @@ nonisolated enum StarterList {
                 box("Advil", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]
         case "FR": [
-                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Seroplex", "Citalopram"),
+                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Seroplex", "Citalopram", soldAs: "Escitalopram"),
                 box("Levothyrox", "Levothyroxine", unit: "µg"), box("Doliprane", "Acetaminophen", .asNeeded),
                 box("Nurofen", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]

@@ -78,6 +78,23 @@ struct OnboardingMedicationTests {
     func `A brand of one isomer names that isomer`() {
         #expect(MedicationChoice(substance: "Citalopram", productName: "Lexapro").detail(for: .medication) == "Escitalopram")
         #expect(MedicationChoice(substance: "Sertraline", productName: "Zoloft").detail(for: .medication) == "Sertraline")
+
+        let seroplex = StarterList.choices(for: .medication, region: "FR").first { $0.productName == "Seroplex" }
+        #expect(seroplex?.detail(for: .medication) == "Escitalopram")
+        #expect(seroplex.map { setup($0, region: "FR").makeItem(amount: 10, remind: false, sortOrder: 0).isomer } == "S")
+    }
+
+    @Test(arguments: ["US", "FR", "DE", nil])
+    func `An example never sets two medications of one class side by side`(region: String?) {
+        for choice in StarterList.choices(for: .medication, region: region) {
+            let day = ExampleDay(.medication(choice, .medication), region: region)
+            let names = StarterList.choices(for: .medication, region: region)
+            let classes = day.items.compactMap { item in
+                names.first { $0.title == item.title }.flatMap { SubstanceLibrary.lookup($0.substance)?.category }
+            }
+            #expect(classes.count == day.items.count)
+            #expect(Set(classes).count == classes.count, "\(choice.title): \(day.items.map(\.title))")
+        }
     }
 
     @Test
@@ -211,7 +228,7 @@ struct OnboardingArrivalTests {
     @Test
     func `The census counts what came in and names what the catalog lacks`() async throws {
         let container = try ModelContainer(
-            for: Schema(PiruSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true),
+            for: Schema(PiruSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
         )
         let context = container.mainContext
         let start = Date(timeIntervalSinceReferenceDate: 600_000_000)
@@ -242,7 +259,7 @@ struct OnboardingArrivalTests {
     @Test
     func `A file that isn't a journal says so and brings nothing in`() async throws {
         let container = try ModelContainer(
-            for: Schema(PiruSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true),
+            for: Schema(PiruSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
         )
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).json")
         try Data("not a journal".utf8).write(to: url)

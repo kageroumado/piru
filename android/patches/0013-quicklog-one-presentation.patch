@@ -1,7 +1,7 @@
 Quick log on Android is one full-screen cover with the dock inline at the foot of its scroll view, sized as its detent would size it: a detented sheet over the cover is a second window that takes every tap. Off a sheet, presentationDetents swallows the dock, so the sheet modifiers stay iOS-only. DockClearance stays iOS-only: the inline dock already ends the cards above it
 
 diff --git a/Piru/Navigation/SheetStackPresenter.swift b/Piru/Navigation/SheetStackPresenter.swift
-index 6e7bb649..a2aabdb2 100644
+index a8d2759..da0bbf4 100644
 --- a/Piru/Navigation/SheetStackPresenter.swift
 +++ b/Piru/Navigation/SheetStackPresenter.swift
 @@ -55,7 +55,7 @@ private struct SheetLayer: ViewModifier {
@@ -14,10 +14,10 @@ index 6e7bb649..a2aabdb2 100644
                      // swiftlint:disable:next redundant_discardable_let
                      let _ = assert(
 diff --git a/Piru/Views/QuickLog/QuickLogSupport.swift b/Piru/Views/QuickLog/QuickLogSupport.swift
-index 04eff986..1c3d0519 100644
+index 2dded30..1648901 100644
 --- a/Piru/Views/QuickLog/QuickLogSupport.swift
 +++ b/Piru/Views/QuickLog/QuickLogSupport.swift
-@@ -94,6 +94,8 @@ struct DockSheetHost: View {
+@@ -73,6 +73,8 @@ struct DockSheetHost: View {
          // Routine…) present here, stacked on the dock — the dock occupies
          // the cover's only presentation slot, so they can't present there.
          .hostsNestedNavigatorSheets(navigator)
@@ -26,19 +26,19 @@ index 04eff986..1c3d0519 100644
          .presentationDetents(detents, selection: $detent)
          // At every height, never `upThrough: .medium`: a tall staged stack sets
          // its compact detent above medium, and past that threshold the sheet
-@@ -107,6 +109,7 @@ struct DockSheetHost: View {
+@@ -86,6 +88,7 @@ struct DockSheetHost: View {
          )
          .presentationBackground { Color.clear }
          .interactiveDismissDisabled()
 +        #endif
      }
+ }
  
-     private var scanAction: (() -> Void)? {
 diff --git a/Piru/Views/QuickLog/QuickLogView.swift b/Piru/Views/QuickLog/QuickLogView.swift
-index 0891a67b..abf62256 100644
+index 67905e4..eb3eb81 100644
 --- a/Piru/Views/QuickLog/QuickLogView.swift
 +++ b/Piru/Views/QuickLog/QuickLogView.swift
-@@ -321,11 +321,48 @@ struct QuickLogView: View {
+@@ -289,11 +289,48 @@ struct QuickLogView: View {
              // Staging haptics live in a leaf, not this body: reading the tick
              // counters here would re-run the whole `QuickLogView.body` on
              // every stage/increment.
@@ -87,9 +87,7 @@ index 0891a67b..abf62256 100644
              #if canImport(UIKit)
                  .background(CoverAccessibilityUnmasker())
              #endif
-@@ -351,6 +388,16 @@ struct QuickLogView: View {
-                 }
-             #endif
+@@ -353,6 +390,16 @@ struct QuickLogView: View {
          }
      #endif
  
@@ -104,3 +102,5 @@ index 0891a67b..abf62256 100644
 +    #endif
 +
      // MARK: - Daily routine
+ 
+     /// Cheap change-signature for the group pills' inputs (tiny N), used to
